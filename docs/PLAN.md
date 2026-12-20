@@ -159,16 +159,17 @@ What the modern build is to have, in addition to the fixes in
 
 ## Open questions
 
-- **The other compilers in `client.exe`.** One C and one C++ object of cl
-  13.00.8830 and 8 objects of tool 0x25 build 8755 (also in AvP2's
-  `d3d.ren`), probably a DirectX SDK library, and objects without a
-  `@comp.id` in most binaries. No toolchain here has them yet.
+- **The other compilers in `client.exe`.** The objects of cl 13.00.8830
+  and of tool 0x25 build 8755 are from the DirectX 8.0 SDK's `dinput.lib`,
+  `dxguid.lib` and `dplayx.lib` (`ext/toolchains/dxsdk-8.0`,
+  `progress/COMPILERS.md`). The objects without a `@comp.id` in most
+  binaries are not identified yet.
 - **The linker of `client.exe`.** Its objects are 8799's, but its link is
   6.00.8168's. The other binaries use the link of their compiler.
 - **Third-party code inside `app`.** None is placed yet. Candidates:
-  GameSpy's SDK in `dedicated.exe` (and possibly in `cshell.dll`), a
-  DirectX SDK library in `client.exe`, the Smacker and Miles import
-  thunks.
+  GameSpy's SDK in `dedicated.exe` (and possibly in `cshell.dll`), the
+  DirectX 8.0 SDK's `dinput.lib` and `dxguid.lib` data in `client.exe`,
+  the Smacker and Miles import thunks.
 - **The ranges of `psycho.exe` and `cdaudio.dll`.** Between the C
   runtime and the second run of MFC there is code that `libscan.py` does
   not place (`psycho.exe` 0x411672..0x414e32). It is outside `app` for
