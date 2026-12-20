@@ -134,6 +134,20 @@ Done.
   of the C runtime, or of MFC, that `libscan.py` finds). Pin each one from
   our own `.map` when the binary links, as nolfsrc did.
 
+### 3. build
+
+Not started. Notes from the other LithTech projects:
+
+- **Run `link.exe` and `lib.exe` with Microsoft's `msvcrt.dll`, not
+  Wine's.** With `/OPT:ICF`, `link.exe` uses the `qsort` of `MSVCRT.dll`
+  to sort the COMDATs that it folds. The `qsort` of Wine's builtin
+  `msvcrt.dll` puts equal elements in a different order. Thus, under Wine
+  with the builtin, a folded function goes to a different address, and
+  all of the code after it moves. To prevent this, run `link.exe` and
+  `lib.exe` from a directory that holds Microsoft's `msvcrt.dll`, with
+  `WINEDLLOVERRIDES='msvcrt=n'`. shogosrc (`build/build.mk`,
+  `out/linkbin/`) and avp2src (`build/build.mk`, `nlink`) do this.
+
 ### 9. modern
 
 What the modern build is to have, in addition to the fixes in
