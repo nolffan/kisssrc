@@ -1,0 +1,344 @@
+## The retail game the build takes its data from: KISS Psycho Circus: The
+## Nightmare Child (Europe), as its setup installs it ("Complete"), with
+## Third Law's English (UK) patches 1.12 and 1.13 over it. This list holds
+## no game data. It tells build/discs.py (`make retail`) which bytes of the
+## disc image, and which records of which patch, make each file, and what
+## each file must be (its size and SHA-256). `build/discs.py scan` writes it
+## again from the disc and the patches.
+##
+## D <id> <volume label> <volume blocks> <image size> <image SHA-256> <redump name>
+##   The disc image. It is recognised by its volume label and its volume
+##   size (blocks of 2048 bytes). The image size and SHA-256 are those of
+##   the .iso made from the redump .bin (2048-byte sectors).
+## P <id> <size> <SHA-256> <file name>
+##   A patch program, as Third Law released it, in the order applied.
+## F <path> <size> <SHA-256>
+##   One installed file: its path in the install (game/: the game
+##   directory), its size and SHA-256.
+## W copy <id>:<offset>:<length> ...
+##   How to read the file before it: those byte ranges of the disc image
+##   (of its 2048-byte-sector form), joined, are the file.
+## W rtp [<id>:<offset>:<length> ...] <patch>:<record> ...
+##   A file of the patches: the byte ranges (if any) are the file on the
+##   disc, and each patch record, in turn, makes the next version of it
+##   (build/rtpatch.py).
+## The fields are separated by one TAB.
+D	eu	KPC	311485	638228480	bb15e03b29c7714b7cb061f0761cfc2d71464904dd2a394d2f40640305933248	KISS Psycho Circus - The Nightmare Child (Europe)
+P	uk112	12610085	5ed01b92965f56d3e778dd34db5b54c18c980afc281b5215f628f3a9f84f6b90	kpcptch_UK_to_112.exe
+P	uk113	754743	f0e4850209614d7fa04ed127b5036099e56382159095fcccb3884e5a4d764589	kpcptch_UK_112_to_113.exe
+F	game/AphexInstallFull10b5.EXE	4049690	ecd875d31c1285095c4e2d0d2d6a3f5b7da797e4415118beef58977f27696cdc
+W	rtp	uk112:AphexInstallFull10b5.EXE
+F	game/cdaudio.dll	86016	bd2d7f17c3e622c8d2bd62b2ebd0773ee2427efea3eda001f5e0a04c82518814
+W	copy	eu:28442624:86016
+F	game/changes.txt	6742	876505c5ae1d4750f5362c031639752d0f6c5387d3b38ad0e76ac2742f1e4571
+W	rtp	uk112:changes.txt uk113:changes.txt
+F	game/client.exe	720948	16131ccf2f80a7569a347f8311158b38bab816e6d08a0c1d9a6e861df472f156
+W	rtp	eu:28528640:1138176 uk112:client.exe uk113:client.exe
+F	game/console.pcx	16265	bf8674f932075122f1fb50b4dcd8a56ee6b6807411e8395cc3a8d44d21a43939
+W	copy	eu:29667328:16265
+F	game/cres.dll	65536	9ac58201a6c5cf55469384a678d1b402d2bfde526b1088e237e2ff953ae4de36
+W	rtp	eu:29683712:61440 uk112:cres.dll
+F	game/cshell.dll	1282100	703813a4dff8da967f5cc81bd587ad63b3c20b2b3b15dbbdb04459cf9f0db5e9
+W	rtp	eu:29745152:1245236 uk112:cshell.dll uk113:cshell.dll
+F	game/d3d.ren	327680	b021cc3640c8cca36805f916e34b4c773a40a260cc25c5229fbf9f59d0f9212a
+W	rtp	eu:30992384:327680 uk112:d3d.ren
+F	game/DE_Msg.dll	32768	2df25ca1f894060bb3b2d32af08d5193432877ab9c014fe8f88c5fcb1ca2fa4b
+W	copy	eu:31326208:32768
+F	game/dedicated.exe	69632	b940fd6d3fb7ef91c965631b72b0856e17ed14d91f11cda7c7d50cf8c4668ad8
+W	rtp	uk112:dedicated.exe
+F	game/dedicated.txt	8494	ba31250a71cd181888906fe2c0e18b3cf7c5e01078b99ef1159e432524892d44
+W	rtp	uk112:dedicated.txt
+F	game/default.cfg	6079	2ea075fac9bf1407f050c9ce405cb8624af24c5d8414f6dd6c63db77f3194cc9
+W	rtp	eu:31320064:5939 uk112:default.cfg
+F	game/Help.txt	6242	bc5db88e05f8341bd647a0d3256980aa1044056463885e956e858d6a8b3cdc6c
+W	rtp	eu:31358976:6796 uk112:help.txt
+F	game/ima.dll	110592	1ea9897028f497e7313857f60d917dc5cbd65a211a3468666fd4246f1554463b
+W	rtp	eu:31367168:110592 uk112:ima.dll
+F	game/KPCPatch.rez	17118272	f740b787c684cc27830594f50395d2596a9de02fd7b0e49fddf0f6fd471f37fd
+W	rtp	uk112:KPCPatch.rez
+F	game/MapLists/default_map_list.txt	240	8480158a98f82ce6a05f893ac72d668e530b0bca13bb635c57ee79f4c1910298
+W	rtp	uk112:MapLists\default_map_list.txt
+F	game/Miles/MSS16.DLL	276992	9295c812620ae66db510dfaaaa05b81b488dff97abf6fb95a96b8b9e3a34b5dd
+W	copy	eu:493983744:276992
+F	game/Miles/MSS32.DLL	328704	fc3fedfab8cafebe263e331ce91a967614eb77605b5f15c2349a7bfdcd0869fd
+W	copy	eu:494262272:328704
+F	game/Miles/MSSA3D.M3D	50176	eb1e1b769d4944f92436d4802158966c03455381f351ed42de050450151f2f48
+W	copy	eu:494592000:50176
+F	game/Miles/MSSB16.TSK	4640	9e610c299313f5a95d31e779b0b846f7006758ae416a27a62fa2e2fb13884b7e
+W	copy	eu:494643200:4640
+F	game/Miles/MSSDS3DH.M3D	50176	c806bfac676a8c9307dc40fb0d1ff91cd1fc419e1936019a311b74147b8b1447
+W	copy	eu:494649344:50176
+F	game/Miles/MSSDS3DS.M3D	49664	ad61f6ff128e02a10f01bcf57fe8ffc1a62b2494578cb4a48aa8d3765feb07ad
+W	copy	eu:494700544:49664
+F	game/Miles/MSSEAX.M3D	52736	9590614acf191d29cb0fdfe7a1bacd27d20270e8b1381258639ddaaafed1b8b0
+W	copy	eu:494751744:52736
+F	game/Miles/MSSFAST.M3D	59392	7e853d97248d9f70dedfe82220264534e1d1c125679bde1e6735eb1cf3ba91ea
+W	copy	eu:494804992:59392
+F	game/Miles/MSSRSX.M3D	49152	58089dfd2005310a908cfd478f64a8667e6f7ff241b13dd270745f38fc35d5c9
+W	copy	eu:494864384:49152
+F	game/Movies/blank.smk	596	242492df729430a16ba421666d28fd789247bdc71e601b6ed545d28ce55ce89e
+W	copy	eu:494913536:596
+F	game/Movies/EndCine.smk	39671580	407a1780c00ef0125a2b480c8077acdbb51404d673923b41b14c3774bda62173
+W	copy	eu:494915584:39671580
+F	game/Movies/Gathering.smk	6602992	ff1402244f6681d11d1ab68ca2f2222e17c171be7b1d258e348e743d63cecc9c
+W	copy	eu:534587392:6602992
+F	game/Movies/IntroCine.smk	30485964	2bbf5e397f262b0af7992aed3005ba5781fa3e538835a758da79fbc319736be3
+W	copy	eu:541192192:30485964
+F	game/Movies/LithTechLogo.smk	4866308	1d982355f2c256ca96425938686a1d89063298f778efa9aa7b8fb0a32903a9a5
+W	copy	eu:571678720:4866308
+F	game/Movies/ThirdLaw.smk	2208600	e434d85824bd9338cc9b24e450a7f43296f87be2074463a31e8ba524df9b30fe
+W	copy	eu:576546816:2208600
+F	game/MSS16.DLL	276992	9295c812620ae66db510dfaaaa05b81b488dff97abf6fb95a96b8b9e3a34b5dd
+W	rtp	uk112:MSS16.DLL
+F	game/mss32.dll	328704	fc3fedfab8cafebe263e331ce91a967614eb77605b5f15c2349a7bfdcd0869fd
+W	rtp	eu:31477760:319488 uk112:MSS32.DLL
+F	game/MSSA3D.M3D	50176	eb1e1b769d4944f92436d4802158966c03455381f351ed42de050450151f2f48
+W	rtp	uk112:MSSA3D.M3D
+F	game/MSSB16.TSK	4640	9e610c299313f5a95d31e779b0b846f7006758ae416a27a62fa2e2fb13884b7e
+W	rtp	uk112:MSSB16.TSK
+F	game/MSSDS3DH.M3D	50176	c806bfac676a8c9307dc40fb0d1ff91cd1fc419e1936019a311b74147b8b1447
+W	rtp	uk112:MSSDS3DH.M3D
+F	game/MSSDS3DS.M3D	49664	ad61f6ff128e02a10f01bcf57fe8ffc1a62b2494578cb4a48aa8d3765feb07ad
+W	rtp	uk112:MSSDS3DS.M3D
+F	game/MSSEAX.M3D	52736	9590614acf191d29cb0fdfe7a1bacd27d20270e8b1381258639ddaaafed1b8b0
+W	rtp	uk112:MSSEAX.M3D
+F	game/MSSFAST.M3D	59392	7e853d97248d9f70dedfe82220264534e1d1c125679bde1e6735eb1cf3ba91ea
+W	rtp	uk112:MSSFAST.M3D
+F	game/MSSRSX.M3D	49152	58089dfd2005310a908cfd478f64a8667e6f7ff241b13dd270745f38fc35d5c9
+W	rtp	uk112:MSSRSX.M3D
+F	game/Music/boss1/boss1-1.sty	28314	6df78a69b097be06e39bb6317b582a10180a8ce17bb84738d191b2e1883dc950
+W	copy	eu:578758656:28314
+F	game/Music/boss1/boss1-1.tpl	272	ce407867c33975fc0d32fd339ccaab146218671bb19cae6f21c7837564646ef3
+W	copy	eu:578787328:272
+F	game/Music/boss1/boss1-2.sty	62602	899f44736d9cdf764aec9d9d443052392c935cfb8ded6a87f1f4ea53f3d4821f
+W	copy	eu:578789376:62602
+F	game/Music/boss1/boss1-3.sty	64878	f4e794bff715f999e5188ba136aeb35bf22e8b90682a91314157d888640d01fb
+W	copy	eu:578852864:64878
+F	game/Music/boss1/boss1-4.sty	20986	2874d2fd7822c2b652c9ccb64b9debf1c6426e8b442743847dcb2c88ae761fe0
+W	copy	eu:578918400:20986
+F	game/Music/boss1/boss1dls.dls	4036004	48d977103936d5c1fa9ac1c7ce17aea4abb1f8f70a4be1468fcdf736f8bd35a4
+W	copy	eu:578940928:4036004
+F	game/Music/boss1/ChordMap1.cdm	3942	c1d7be6d4599be268eeae88ed71ac85c8ae95f2e34b0d85d7cfb71ac8d5c5fc0
+W	copy	eu:582977536:3942
+F	game/Music/boss2/boss2-1.sty	54776	33b647d78a802eff572f56465e1e1aad1a6c46333e449d5e5528a5dd98eafe91
+W	copy	eu:582981632:54776
+F	game/Music/boss2/boss2-1.tpl	272	ae839942fb92d73220d14e7957ce0d42241eed02664d5d6dfa21751707888dd4
+W	copy	eu:583036928:272
+F	game/Music/boss2/boss2-2.sty	130000	b7ff6b11a6f2dea750fe613aad249552c64b2c9c42208a73cb7b65715e20766d
+W	copy	eu:583038976:130000
+F	game/Music/boss2/boss2-4.sty	37450	5293f84c86e63ca1661fb3e455825dddf0bda1558cd99604fe2d940f8b85d426
+W	copy	eu:583170048:37450
+F	game/Music/boss2/boss2dls.dls	4130778	d6c6f6ec5055262b25e6b0d31dde4625a32efe9946fbd4aceb5c250bcd53ebd5
+W	copy	eu:583208960:4130778
+F	game/Music/boss2/ChordMap1.cdm	3942	c1d7be6d4599be268eeae88ed71ac85c8ae95f2e34b0d85d7cfb71ac8d5c5fc0
+W	copy	eu:587339776:3942
+F	game/Music/boss3/boss3-1.sty	60846	190524a193abaf76f745d62103042d28b66831d3f49d36f878798e71340e42eb
+W	copy	eu:587343872:60846
+F	game/Music/boss3/boss3-1.tpl	272	849249b0c4644934c02bbd9776ebcd2f1f66bad532be82380803fc71fb12a961
+W	copy	eu:587405312:272
+F	game/Music/boss3/boss3-2.sty	87426	1070717ef06503821f626a0fd184df94900011bf2d8a75a98c1dea85b2bda174
+W	copy	eu:587407360:87426
+F	game/Music/boss3/boss3-3.sty	63704	974c7ca0bab475c4f668211ff1fb24c6d0563a9ff70081762a332d64b94aeb58
+W	copy	eu:587495424:63704
+F	game/Music/boss3/boss3-4.sty	44608	6e757112df9d398f8f66e48ebd8b74ecae33e6931e1d527aa5799b2fe86d617c
+W	copy	eu:587560960:44608
+F	game/Music/boss3/boss3dls.dls	3094034	7ee935b3003dc07fd509e5b081f37a39cf187a3846602f7120379d18152222c7
+W	copy	eu:587606016:3094034
+F	game/Music/boss3/ChordMap1.cdm	3942	c1d7be6d4599be268eeae88ed71ac85c8ae95f2e34b0d85d7cfb71ac8d5c5fc0
+W	copy	eu:590700544:3942
+F	game/Music/boss4/boss4-1.sty	56064	6539ed440446ad3f71e3afc7410050e4421fce6ac93e1b66d0e25eb8dbcdd909
+W	copy	eu:590704640:56064
+F	game/Music/boss4/boss4-1.tpl	320	be2f11ed4d5d271095dd192c38ce708d47e9bac96f9352d98f759a8be48dbf99
+W	copy	eu:590761984:320
+F	game/Music/boss4/boss4-2.sty	191062	bedcd8154f06138eb9e309c386e4e36e182621c0d9c9139de17e7eef72d307b7
+W	copy	eu:590764032:191062
+F	game/Music/boss4/boss4-4.sty	54136	4a041590a764e437c0b5b5f52d98b809530d9aa7d571bd3742093fd958dec6c4
+W	copy	eu:590956544:54136
+F	game/Music/boss4/boss4dls.dls	3062412	de832cab6d71734a35de98ddc25950e64908f0e0c2d416be8558ac7ca99735d4
+W	copy	eu:591011840:3062412
+F	game/Music/boss4/ChordMap1.cdm	3942	c1d7be6d4599be268eeae88ed71ac85c8ae95f2e34b0d85d7cfb71ac8d5c5fc0
+W	copy	eu:594075648:3942
+F	game/Music/menu/ChordMap1.cdm	3942	c1d7be6d4599be268eeae88ed71ac85c8ae95f2e34b0d85d7cfb71ac8d5c5fc0
+W	copy	eu:594079744:3942
+F	game/Music/menu/menu1-1.tpl	392	2648acb9ecd4a5a2c5b99688047176f0d3f20ba30bdf2a727efa857648547678
+W	copy	eu:594083840:392
+F	game/Music/menu/MenuDLS1.dls	2641034	544c17b6208e36a678f1eb063b0278d51b566f5df13b4e3503d3e2bfabf48729
+W	copy	eu:594085888:2641034
+F	game/Music/menu/menus1.sty	91606	472b7c4ffddf6f4b870b28041a70431f225dcc9f3cd557937735c5a49c394500
+W	copy	eu:596727808:91606
+F	game/Music/MusicIndices.txt	50	01381be86bef82af2369d2dbd58924bea76d7c6d05daf280ccb9c1d4e578f6bb
+W	copy	eu:578756608:50
+F	game/Music/nightmare1/ChordMap1.cdm	3942	c1d7be6d4599be268eeae88ed71ac85c8ae95f2e34b0d85d7cfb71ac8d5c5fc0
+W	copy	eu:596819968:3942
+F	game/Music/nightmare1/nightmare1-1.sty	28376	b6a150c4edc364bdbe1777ecbb72e7369e424dbd1522dcb0688a918305060bf1
+W	copy	eu:601331712:28376
+F	game/Music/nightmare1/nightmare1-1.tpl	330	eb4f0a814032edddf6a5b58487cef3392d8a512af7f7064d7c4d0949500c9659
+W	copy	eu:601360384:330
+F	game/Music/nightmare1/nightmare1-2.sty	202166	71518014e8e6fbee1912f1e64335046bbc2d0a29e60714ac713d885e89f70f89
+W	copy	eu:601362432:202166
+F	game/Music/nightmare1/nightmare1-3.sty	114442	641b035dae325af833d77e7a03bd5d74ec61ec923c8ec52dfbb28c6b976aca15
+W	copy	eu:601565184:114442
+F	game/Music/nightmare1/nightmare1dls.dls	4507510	643c377d5001da69eaa1e9f253384b7bed64b8321e431980571aa99c7689792c
+W	copy	eu:596824064:4507510
+F	game/Music/ravensong/ChordMap1.cdm	3942	c1d7be6d4599be268eeae88ed71ac85c8ae95f2e34b0d85d7cfb71ac8d5c5fc0
+W	copy	eu:601679872:3942
+F	game/Music/ravensong/ravensong-1.sty	44288	b896a7e309b45d7a35ffd00b919fb057fe3867e3a604c8cf2b0a8b917d959ebc
+W	copy	eu:602132480:44288
+F	game/Music/ravensong/ravensong-1.tpl	320	e6e583ed999178f635d2d8da0383ed80ab6a20c6ca9f372a723423c20c4dcd00
+W	copy	eu:602177536:320
+F	game/Music/ravensong/ravensongdls.dls	447318	312d58b7d0a292818e9f5075674dfb307b98d0a6bd928c0a8e7ae9a4ad3f2666
+W	copy	eu:601683968:447318
+F	game/Music/song1/ChordMap1.cdm	3942	c1d7be6d4599be268eeae88ed71ac85c8ae95f2e34b0d85d7cfb71ac8d5c5fc0
+W	copy	eu:602179584:3942
+F	game/Music/song1/song1-1.sty	81246	8c53791edc2d15184ebb72bfabdb1adb5ae205b971d843073eba10186e8ef0e5
+W	copy	eu:602183680:81246
+F	game/Music/song1/song1-1.tpl	320	e6e583ed999178f635d2d8da0383ed80ab6a20c6ca9f372a723423c20c4dcd00
+W	copy	eu:602265600:320
+F	game/Music/song1/song1-2.sty	157642	9d9488ec5b50d4e23aac826c1ab0d98dbbcad194dd5de78cab00942e6802da35
+W	copy	eu:602267648:157642
+F	game/Music/song1/song1-3.sty	154722	4677eee993ec6b472e1e448e03ac2af6e71ae078f79455b45b8baa5778beee8a
+W	copy	eu:602425344:154722
+F	game/Music/song1/song1-5.sty	33818	d5075a9db37fae731b9da3ef84df14ba6065ff2b7d6bea809431a1ab797615a0
+W	copy	eu:602580992:33818
+F	game/Music/song1/song1-9.sty	14636	d6cff71e22ef0dfac534a18c86596c20506e488647ba3c941d1b64e1158196aa
+W	copy	eu:602615808:14636
+F	game/Music/song1/song1dls.dls	3548864	ef821d7d694646f6160c304f3c4f832e75a3c071b03297247f9000c21fbd96a8
+W	copy	eu:602632192:3548864
+F	game/Music/song2/ChordMap1.cdm	3942	c1d7be6d4599be268eeae88ed71ac85c8ae95f2e34b0d85d7cfb71ac8d5c5fc0
+W	copy	eu:606181376:3942
+F	game/Music/song2/song2-1.sty	161526	750b5b2bf9bf9bb922e24cc60a1f6c49fcf3bcf852f2fce2462ba0b7b1e42953
+W	copy	eu:606185472:161526
+F	game/Music/song2/song2-1.tpl	320	359cb0a5a2dcac2b345a33627c5a6a6ff6c0d1a8f90a6128a8eff94f9c0591bb
+W	copy	eu:606347264:320
+F	game/Music/song2/song2-2.sty	143538	83a93af74feb58f1d27491bedb65ce12e5b8ada13a3a5a513de2bf946e32db3c
+W	copy	eu:606349312:143538
+F	game/Music/song2/song2-3.sty	247258	63602866cc4e79a89867acc2ae97f6b70335007f394d5e70ce041c32dd79b6f2
+W	copy	eu:606494720:247258
+F	game/Music/song2/song2dls.dls	3666792	403619fd53bebbde93b6a7b6101de1a97673ac22dcf68d3fd56bd17f83f3b762
+W	copy	eu:606742528:3666792
+F	game/Music/song3/ChordMap1.cdm	3942	c1d7be6d4599be268eeae88ed71ac85c8ae95f2e34b0d85d7cfb71ac8d5c5fc0
+W	copy	eu:610410496:3942
+F	game/Music/song3/song3-1.sty	29928	a04fd06c551e46699044c5db4fbfcfd708214000deaa85b93ea03a682e39b784
+W	copy	eu:610414592:29928
+F	game/Music/song3/song3-1.tpl	320	2ef083e33d52e87a4072932089e5ebc32b404fe3a425be5cfeb3cd872a0fdc23
+W	copy	eu:610445312:320
+F	game/Music/song3/song3-2.sty	66680	063d57dc5d93d18adcf85f10be53cc528cce4fee4778350a75e94175439c2f04
+W	copy	eu:610447360:66680
+F	game/Music/song3/song3-3.sty	137458	13d7c768651f5b5c89fb5211c29c6f833430e6f191b7842a493cb332286eb8ac
+W	copy	eu:610514944:137458
+F	game/Music/song3/song3dls.dls	2811972	0270612ff9c11307e2d48a1e97a1b1195b0dec971516bbe1db9746e12d5be77e
+W	copy	eu:610654208:2811972
+F	game/Music/song4/ChordMap1.cdm	3942	c1d7be6d4599be268eeae88ed71ac85c8ae95f2e34b0d85d7cfb71ac8d5c5fc0
+W	copy	eu:613468160:3942
+F	game/Music/song4/song4-1.sty	78384	c9b3c7346d79ddf1198e83d21d74b4486f5cfb395578b4cdc766ee1a1260397d
+W	copy	eu:613472256:78384
+F	game/Music/song4/song4-1.tpl	320	603df89ac57559909fa51e8861b1bd57f4e52238827dc2c8eeb077ba56aebc8e
+W	copy	eu:613552128:320
+F	game/Music/song4/song4-2.sty	198756	bd7a4ffd6b2e95a2531a8fb69ba1a4aa8a7830276a223517fd1bbb1f1c1f434a
+W	copy	eu:613554176:198756
+F	game/Music/song4/song4-3.sty	261248	46d00b45292414a5931e1ee432870abee5645a053833e8fe916b4efe88c78ca9
+W	copy	eu:613754880:261248
+F	game/Music/song4/song4dls.dls	1133542	190d1d1eda8b4d37f8a880fb808523736ec320f136b3c1a862aca570b25066e4
+W	copy	eu:614017024:1133542
+F	game/Music/song5/ChordMap1.cdm	3942	c1d7be6d4599be268eeae88ed71ac85c8ae95f2e34b0d85d7cfb71ac8d5c5fc0
+W	copy	eu:615151616:3942
+F	game/Music/song5/song5-1.sty	103410	e9cf0e7d1823c7fd638de858a6edb4ffc48045b0444ff3722bebe0036a33ee81
+W	copy	eu:615155712:103410
+F	game/Music/song5/song5-1.tpl	320	0bd1653df9cd9f92459e0e2c49e79a6e1ad0fef7d6bc4e04f24e431c1b821601
+W	copy	eu:615260160:320
+F	game/Music/song5/song5-2.sty	81814	36daffbf013c06805b933d5a842479dc0d54279a5129af6fedc41c4e99ba95a8
+W	copy	eu:615262208:81814
+F	game/Music/song5/song5-3.sty	146160	4e0022d77f3d179dcf65cb6c69054726e4efde11e99d0d07ccbf559b098c31e6
+W	copy	eu:615344128:146160
+F	game/Music/song5/song5-8.sty	23506	6e9b67441d4d04c4fe47af5693fc829d6d10953e51c7d044983d58fa11272587
+W	copy	eu:615491584:23506
+F	game/Music/song5/song5-9.sty	7776	2050abaddfc19abef944755d02bb5db92bc0495a6008c88624a35c8055423ef8
+W	copy	eu:615516160:7776
+F	game/Music/song5/song5dls.dls	4233724	df4a97b267d9341af40c799db92cf738c4748912c82ff3d1cadff4c217902d63
+W	copy	eu:615524352:4233724
+F	game/Music/song6/ChordMap1.cdm	3942	c1d7be6d4599be268eeae88ed71ac85c8ae95f2e34b0d85d7cfb71ac8d5c5fc0
+W	copy	eu:619759616:3942
+F	game/Music/song6/song6-1.sty	73054	f35678add0220ee745b6028b59a0aae38b714cf0e4cc530fdad1ec245e660f20
+W	copy	eu:619763712:73054
+F	game/Music/song6/song6-1.tpl	320	abb5a4e3453a5053e23e27fdc9185c959bee29c24d16a85d864de27965799048
+W	copy	eu:619837440:320
+F	game/Music/song6/song6-2.sty	123930	0ae501ec56a02ea9c11988847ba2228f374f49b6d43f7a0ce69656b7306dbc3e
+W	copy	eu:619839488:123930
+F	game/Music/song6/song6-3.sty	367384	9f7fbdfbd49fc6e645a1577f04bc3584b1d343565934953c38656f7a79523b76
+W	copy	eu:619964416:367384
+F	game/Music/song6/song6-9.sty	13848	2d36c89d897aa8c330fc04adff3357d030fb5027b97bcf14f720d4b3f7cc7072
+W	copy	eu:620333056:13848
+F	game/Music/song6/song6dls.dls	3701962	ef20bd1778c37354601959c8cb5bed06a6281b97720171684864ef8675f44579
+W	copy	eu:620347392:3701962
+F	game/Music/tallyscreen/ChordMap1.cdm	3942	c1d7be6d4599be268eeae88ed71ac85c8ae95f2e34b0d85d7cfb71ac8d5c5fc0
+W	copy	eu:624050176:3942
+F	game/Music/tallyscreen/tallydls.dls	4367752	18dfc4186323e3f71d5080324468a378e1917e7af4d9cf0dd1df9ed93454f1f9
+W	copy	eu:624054272:4367752
+F	game/Music/tallyscreen/tallyscreen-1.sty	139260	4f4bf27fd8e52f9b871d09df85899cbc60e3bcbd6ddb58983ea095fdf0be45aa
+W	copy	eu:632621056:139260
+F	game/Music/tallyscreen/tallyscreen-1.tpl	332	94d99b72fc4d4af49478ed2818c6a54b90fcf5fe94ea68d2fe2f108dd8f6299f
+W	copy	eu:632760320:332
+F	game/Music/tallyscreen/tallyscreendls.dls	4198062	8ef62b0cf8cd540af6d84925c8465ef6567e46ada406495453c7d9d95294745c
+W	copy	eu:628422656:4198062
+F	game/Music/tutorial/ChordMap1.cdm	3942	c1d7be6d4599be268eeae88ed71ac85c8ae95f2e34b0d85d7cfb71ac8d5c5fc0
+W	copy	eu:632762368:3942
+F	game/Music/tutorial/tutorial-1.dls	4190504	f53c036d9b082b0390fbd67727e290a4bf46d4ebb4f872fb3f35372c3a820d3c
+W	copy	eu:632766464:4190504
+F	game/Music/tutorial/Tutorial-1.sty	26100	e1b6c3afbecfcb30f56ec8180f6391b15bc6cdb46072671a1458ffbca241baaa
+W	copy	eu:636964864:26100
+F	game/Music/tutorial/tutorial-1.tpl	326	cd8784c8a7060160822ecb1d5ca2bb151b0411716ea6d5d53669a0a6a18c8da7
+W	copy	eu:636962816:326
+F	game/Music/tutorial/tutorial-2.sty	24858	ed895593fb164c932fb491126c69d0e1680a4cb023ae996ec0d5c6f3e79cdfe0
+W	copy	eu:636991488:24858
+F	game/Music/tutorial/Tutorial-9.sty	3292	42df81781fe20a7c0a80e74a92226c8edc92a5b3c39640d3c9339836bd5d1941
+W	copy	eu:636958720:3292
+F	game/object.lto	1511424	3a03f8796c482b1a7ad72755df33ee8f1f8056bb10957f6f700e64bd006b3e5b
+W	rtp	eu:31797248:1478656 uk112:object.lto uk113:object.lto
+F	game/psycho.exe	1888256	848caa3e00a4ef5012fe9c1085972874c15142448f8a3af40e7cd3f99a24ece6
+W	rtp	eu:33275904:1884160 uk112:Psycho.exe
+F	game/PSYCHO.REZ	458316731	2546d746cc9559a3bead0554f92d4035b4d116b1052931fe047893b3246253a5
+W	copy	eu:35160064:458316731
+F	game/ReadMe.txt	19080	f6504e2b6cc3160e790c1c1c678e00b824de5a13337b154aa558a5180e77e2b2
+W	rtp	eu:493477888:19692 uk112:readme.txt
+F	game/server.cfg	654	0dd37bb552ad75a6586e444f436ef8ed45be31dbba46df1bce3ee9b31553c205
+W	rtp	uk112:server.cfg
+F	game/server.dll	323584	83b7bce809948b6f70ed3f35a77a771b6087f1104d90d06a62ac3dc0d4bd37d5
+W	rtp	eu:493498368:319488 uk112:server.dll
+F	game/server_bighead.cfg	654	19219128c53c1fb89de89ead8951336acf4bcfc84e2c6a9a7d68fb8a7a0cf121
+W	rtp	uk112:server_bighead.cfg
+F	game/smackw32.dll	129536	766e5ae74145b3d736b6c1c9645f4f27206c9a4af0c5ed59443764a42a8bdd09
+W	copy	eu:493817856:129536
+F	game/sres.dll	32768	fc0e1f80dfd9fe2ad69d5f8473271f0427a1c75abe88e816e4ed2ff5a178d590
+W	rtp	eu:493948928:32768 uk112:sres.dll
+F	game/StrategyGuide/index.htm	411	fb608e263e9b6d1fea5766d3122692d1d444a5001592eeb3941c7cbc178365cb
+W	copy	eu:637018112:411
+F	game/StrategyGuide/jpg/pg_1a.jpg	117899	0d164ec51d9d2a93cc1cf31e1c68327110c129b1dda59f46263b2999f102f9ac
+W	copy	eu:637034496:117899
+F	game/StrategyGuide/jpg/pg_2a.jpg	81684	ed1b4daf66efb5673b35a761edc045d5e0d4e2475fae342dfe92c72bcea0dfdf
+W	copy	eu:637153280:81684
+F	game/StrategyGuide/jpg/pg_3a.jpg	122123	d6f387a651dde4469529689f6af34528d766b016c5243b93e08cd910362a2d9b
+W	copy	eu:637235200:122123
+F	game/StrategyGuide/jpg/pg_4a.jpg	120440	f9b8d02b7d7d3d0dd42ceab7bd77eb8d6f1e2c16daa7e68c6bee5e74a5d70ff8
+W	copy	eu:637358080:120440
+F	game/StrategyGuide/jpg/pg_5a.jpg	116190	8afff9f4f4a155b69d2feacb3c41f0d3ed08f833bb16d6a008e125d53a6c9067
+W	copy	eu:637478912:116190
+F	game/StrategyGuide/jpg/pg_6a.jpg	119215	9df3ada68d2e3cc3af2f691bdd42d73d4cf4f019cfc7bef34e45c807c2af80d1
+W	copy	eu:637595648:119215
+F	game/StrategyGuide/jpg/pg_7a.jpg	114549	50dd2377745cb7c4520b984ee59ef777b2718edf19e9d5a50a669d3051f3e547
+W	copy	eu:637716480:114549
+F	game/StrategyGuide/jpg/pg_8a.jpg	88908	bc987669a27a4e9febbff5720e52cb40c31717735e479dfba92f3315de5390b4
+W	copy	eu:637831168:88908
+F	game/StrategyGuide/kiss_strategy2.htm	472	0d1b364ae745e7246b5d901dce5812dc0173aba5417dc21d78d7d4568484a605
+W	copy	eu:637026304:472
+F	game/StrategyGuide/kiss_strategy3.htm	481	da92416773eb581b4a27069679a419da380049a9bafe9525d93aeb791aeb3228
+W	copy	eu:637028352:481
+F	game/StrategyGuide/kiss_strategy4.htm	481	cee62149e33e1a2b493ccf99598ca7bda12687c58530debe9299f1a52433ef26
+W	copy	eu:637030400:481
+F	game/StrategyGuide/kiss_strategy5.htm	481	4954581f3c2a4892e60fd8c330c78adc2fefda82218a0b9470e337ade74f4949
+W	copy	eu:637032448:481
+F	game/StrategyGuide/kiss_strategy6.htm	481	187ad5345ae2eb9630d4bee796b0dac5aa04d10379c100fb8e166d4ec993fe38
+W	copy	eu:637020160:481
+F	game/StrategyGuide/kiss_strategy7.htm	481	fafaeadb557ee7a121927cc5ddb73a582a9aea867b9ebdc66375f1fa5660506d
+W	copy	eu:637022208:481
+F	game/StrategyGuide/kiss_strategy8.htm	410	c9cd260316ef5feaeebcac0df00f20b962e40694a164088a759dd3dec7d52c1e
+W	copy	eu:637024256:410

@@ -1,0 +1,150 @@
+"""What the scoreboard scores: the binaries of KISS Psycho Circus: The
+Nightmare Child (Europe) at 1.13, and where each one's own code, and ours,
+is.
+
+ext/tools/progress.py and ext/tools/ratchet.py read this file and nothing
+else about the project, so they know no binary by name: a binary is added
+here, not in the tools. Plain data, with the evidence for every address
+beside it.
+
+TARGETS, one dict per shipped binary, in the README's order:
+
+  label      the binary's name, as the README and functions.csv show it
+  what       what it is, for the README
+  kind       "image": scored function by function against the shipped
+             image's code; "resources": a resource-only image
+  shipped    the retail binary, copied by build/reference.sh
+  stem       the prefix of its files here and in out/reference/
+             (<stem>-functions.csv)
+  built      our build of it: a path or glob under the repository, or None
+             while it has no source. Its link is read from the response
+             file beside it (<built>.rsp): every object and library of ours
+             it names is scored, and its .map places our functions. A
+             target without a build scores as all unwritten
+  optional   True: a missing build is expected (no source yet)
+  app        [(lo, hi)]: the image's own code -- everything the scoreboard
+             counts. Above it is the C runtime (the static parts of
+             libcmt.lib, and MFC's nafxcw.lib where it is linked, the
+             import thunks): status `crt`, listed, not counted
+  middleware [(lo, hi)]: third-party code linked inside `app`: status
+             `middleware`, listed, not counted
+  third_party  link inputs of ours (file names) that build `middleware`:
+             left out of our side
+
+The reconstruction tools (ext/tools/tgt.py) read the same entries: a tool
+is given a target by label or stem (`client.exe`, `client`).
+
+Where the binaries come from: the European disc, as its setup installs it,
+with the 1.12 patch (kpcptch_UK_to_112.exe) and the 1.13 patch
+(kpcptch_UK_112_to_113.exe) over it (build/discs.py). 1.13 replaced
+client.exe, cshell.dll and object.lto (linked 2001-02-08..10); 1.12 the
+rest of the engine and game binaries (linked 2000-08..09). cdaudio.dll
+(2000-04) and DE_Msg.dll (2000-06) are the disc's.
+
+How the ranges were found: `ext/tools/libscan.py <image> <lib>...` puts
+each library's functions in the image. The libraries are those of the
+toolchain the Rich header names (COMPILERS.md): msvc-6.00-8799's libcmt.lib
+(C objects of build 8797, as the Rich headers of the 1.13 binaries count
+them) for client.exe, cshell.dll and object.lto; msvc-6.00-8447's
+libcmt.lib (its objects are 8168) and nafxcw.lib for the 1.12 binaries;
+msvc-6.00-8168's libcmt.lib and nafxcw.lib for the 8168 ones. Every one of
+these images links the C runtime statically. The image's own code ends
+where the runtime's (or MFC's) first unique hit starts. Until a binary has
+a link of ours, that boundary is "provisional", to be pinned from our .map
+(which names the library of every function) once there is one, as
+nolf2src did. No third-party library is placed inside `app` yet
+(docs/PLAN.md, open questions).
+"""
+
+REFERENCE = "out/reference"     # build/reference.sh writes it
+OUT = "out/progress"            # each run's functions.csv and summary.json
+DATA = "progress"               # the recorded baseline and the evidence
+
+# Every hex address cited in these source trees marks the address
+# `attempted` in a target with `cites`.
+CITED_SRC = []
+
+# No prebuilt static library of the game's ships: every library is built
+# from source and scored inside the binaries that link it.
+LIBS = []
+SHIPPED_LIB = None
+SHIPPED_AS = {}
+SHIPPED_ENV = None
+
+DRIVER_OBJS = set()
+
+TARGETS = [
+    # ---- the engine (LithTech 1.5) ---------------------------------------
+    dict(label="client.exe", what="the engine", kind="image",
+         shipped=REFERENCE + "/client.exe", stem="client",
+         built="src/engine/client/Release/client.exe", optional=True,
+         # 1.13 (2001-02-08). provisional: libcmt.lib (8799's) from
+         # onexit.obj (0x1d203ac) to .text's end; 429 unique hits, one run
+         app=[(0x01ca1000, 0x01d203ac)]),
+    dict(label="server.dll", what="the engine's server", kind="image",
+         shipped=REFERENCE + "/server.dll", stem="server",
+         built="src/engine/server/Release/server.dll", optional=True,
+         # 1.12. provisional: libcmt.lib (8447's) from fabs.obj
+         # (0x1003209c); 327 unique hits, one run
+         app=[(0x10001000, 0x1003209c)]),
+    dict(label="d3d.ren", what="the Direct3D renderer", kind="image",
+         shipped=REFERENCE + "/d3d.ren", stem="d3d",
+         built="src/engine/d3d/Release/d3d.ren", optional=True,
+         # 1.12. provisional: libcmt.lib (8447's) from ftol.obj
+         # (0x10037fcc); 226 unique hits, one run
+         app=[(0x10001000, 0x10037fcc)]),
+    dict(label="cdaudio.dll", what="the engine's CD-audio music driver", kind="image",
+         shipped=REFERENCE + "/cdaudio.dll", stem="cdaudio",
+         built="src/engine/cdaudio/Release/cdaudio.dll", optional=True,
+         # the disc's (2000-04-22; no patch replaces it), MFC linked
+         # statically. provisional: nafxcw.lib (8168's) from fixalloc.obj
+         # (0x100022cb), then libcmt.lib from trnsctrl.obj (0x10002903)
+         # and nafxcw.lib again from except.obj (0x1000712e)
+         app=[(0x10001000, 0x100022cb)]),
+    dict(label="ima.dll", what="the engine's DirectMusic (IMA) music driver",
+         kind="image",
+         shipped=REFERENCE + "/ima.dll", stem="ima",
+         built="src/engine/ima/Release/ima.dll", optional=True,
+         # 1.12 (2000-08-16; imports IMUSIC25.DLL and MSYNTH25.DLL).
+         # provisional: libcmt.lib (8168's) from onexit.obj (0x10003274)
+         app=[(0x10001000, 0x10003274)]),
+    dict(label="DE_Msg.dll", what="the engine's messages", kind="resources",
+         shipped=REFERENCE + "/DE_Msg.dll", stem="DE_Msg",
+         built="src/engine/DE_Msg/Release/DE_Msg.dll", optional=True),
+    # ---- the launcher and the dedicated server ---------------------------
+    dict(label="psycho.exe", what="the launcher", kind="image",
+         shipped=REFERENCE + "/psycho.exe", stem="psycho",
+         built="src/launcher/Release/psycho.exe", optional=True,
+         # 1.12 (2000-09-27), MFC linked statically. provisional:
+         # nafxcw.lib (8447's) from wincore.obj's InitMultipleMonitorStubs
+         # (0x407404), libcmt.lib from trnsctrl.obj (0x407aad), nafxcw.lib
+         # again from strex.obj (0x414e32). 0x411672..0x414e32, between
+         # the runtime's last unique hit and MFC's second run, is not
+         # placed yet: left outside `app`
+         app=[(0x00401000, 0x00407404)]),
+    dict(label="dedicated.exe", what="the dedicated server", kind="image",
+         shipped=REFERENCE + "/dedicated.exe", stem="dedicated",
+         built="src/server/Release/dedicated.exe", optional=True,
+         # 1.12 (2000-09-08), added by that patch. provisional: libcmt.lib
+         # (8447's) from ftol.obj (0x405504)
+         app=[(0x00401000, 0x00405504)]),
+    # ---- the game ------------------------------------------------------
+    dict(label="cshell.dll", what="the game: client", kind="image",
+         shipped=REFERENCE + "/cshell.dll", stem="cshell",
+         built="src/game/ClientShellDLL/Release/cshell.dll", optional=True,
+         # 1.13 (2001-02-10). provisional: libcmt.lib (8799's) from
+         # trnsctrl.obj (0x200e4fc6); 348 unique hits, one run
+         app=[(0x20001000, 0x200e4fc6)]),
+    dict(label="object.lto", what="the game: server objects", kind="image",
+         shipped=REFERENCE + "/object.lto", stem="object",
+         built="src/game/ObjectDLL/Release/object.lto", optional=True,
+         # 1.13 (2001-02-09). provisional: libcmt.lib (8799's) from
+         # trnsctrl.obj (0x10104c90); 260 unique hits, one run
+         app=[(0x10001000, 0x10104c90)]),
+    dict(label="cres.dll", what="the game's client resources", kind="resources",
+         shipped=REFERENCE + "/cres.dll", stem="cres",
+         built="src/game/ClientRes/Release/cres.dll", optional=True),
+    dict(label="sres.dll", what="the game's server resources", kind="resources",
+         shipped=REFERENCE + "/sres.dll", stem="sres",
+         built="src/game/ServerRes/Release/sres.dll", optional=True),
+]

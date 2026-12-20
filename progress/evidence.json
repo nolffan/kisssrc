@@ -1,0 +1,30 @@
+{
+ "build": {},
+ "config": {
+  "progress/COMPILERS.md": "4aa030c652d6cb4d83dbb673bd105830fe00b4877e01105514c6278d50fd8134",
+  "progress/reference.sha256": "feed15a091754e8bf0dd645acee62160495b5cd553cee5fb3c1683088193a564",
+  "progress/targets.py": "7c7034a8ad0ea89612ca592bc06c77e21396de0f9446b706f91838d9ef36e0e4"
+ },
+ "reference": {
+  "out/reference/DE_Msg.dll": "2df25ca1f894060bb3b2d32af08d5193432877ab9c014fe8f88c5fcb1ca2fa4b",
+  "out/reference/cdaudio.dll": "bd2d7f17c3e622c8d2bd62b2ebd0773ee2427efea3eda001f5e0a04c82518814",
+  "out/reference/client.exe": "16131ccf2f80a7569a347f8311158b38bab816e6d08a0c1d9a6e861df472f156",
+  "out/reference/cres.dll": "9ac58201a6c5cf55469384a678d1b402d2bfde526b1088e237e2ff953ae4de36",
+  "out/reference/cshell.dll": "703813a4dff8da967f5cc81bd587ad63b3c20b2b3b15dbbdb04459cf9f0db5e9",
+  "out/reference/d3d.ren": "b021cc3640c8cca36805f916e34b4c773a40a260cc25c5229fbf9f59d0f9212a",
+  "out/reference/dedicated.exe": "b940fd6d3fb7ef91c965631b72b0856e17ed14d91f11cda7c7d50cf8c4668ad8",
+  "out/reference/ima.dll": "1ea9897028f497e7313857f60d917dc5cbd65a211a3468666fd4246f1554463b",
+  "out/reference/object.lto": "3a03f8796c482b1a7ad72755df33ee8f1f8056bb10957f6f700e64bd006b3e5b",
+  "out/reference/psycho.exe": "848caa3e00a4ef5012fe9c1085972874c15142448f8a3af40e7cd3f99a24ece6",
+  "out/reference/server.dll": "83b7bce809948b6f70ed3f35a77a771b6087f1104d90d06a62ac3dc0d4bd37d5",
+  "out/reference/sres.dll": "fc0e1f80dfd9fe2ad69d5f8473271f0427a1c75abe88e816e4ed2ff5a178d590"
+ },
+ "result": {
+  "out/progress/functions.csv": "ea06ab64930b34432e122fcd6b32316eaf5959f779598c5676d58d5b8db15f9b",
+  "out/progress/summary.json": "4e18c9d4c27d048547bb9b2bc8868dc9df3b48fabc0eee4689a2b42126b8ba51"
+ },
+ "source": {
+  "revision": null
+ },
+ "toolchains": {}
+}
