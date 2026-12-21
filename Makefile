@@ -85,11 +85,18 @@ reference: check-tools retail
 # The scoreboard (build/progress.sh, progress/README.md). COMPLETE=1,
 # COVERED=1: the stricter checks; ACCEPT_LOSSES=1: record a run that lost
 # functions.
+# What ext/tools/evidence.py cannot ask git for in the container (the build
+# image has no git): the revision, the count of modified files and the
+# submodules' revisions, from the host.
+EVIDENCE_ENV = EVIDENCE_REVISION=$(shell git rev-parse HEAD 2>/dev/null) \
+	EVIDENCE_MODIFIED=$(shell git status --porcelain --untracked-files=no 2>/dev/null | wc -l) \
+	EVIDENCE_SUBMODULES="$(shell git submodule status 2>/dev/null | sed 's/^ *//' | tr '\n' ';')"
+
 progress: check-tools retail
-	$(DOCKER_RUN) bash -c '$(if $(COMPLETE),COMPLETE=1) $(if $(COVERED),COVERED=1) bash build/progress.sh check'
+	$(DOCKER_RUN) env COMPLETE=$(COMPLETE) COVERED=$(COVERED) $(EVIDENCE_ENV) bash build/progress.sh check
 
 progress-update: check-tools retail
-	$(DOCKER_RUN) bash -c '$(if $(ACCEPT_LOSSES),ACCEPT_LOSSES=1) bash build/progress.sh update'
+	$(DOCKER_RUN) env ACCEPT_LOSSES=$(ACCEPT_LOSSES) $(EVIDENCE_ENV) bash build/progress.sh update
 
 progress-ci: check-tools image
 	$(DOCKER_RUN) bash build/progress.sh ci
