@@ -1,44 +1,37 @@
 # kisssrc
 
 *KISS Psycho Circus: The Nightmare Child* (Third Law Interactive, 2000),
-rebuilt from source, for preservation. The game runs on LithTech 1.5,
-Monolith's engine of *Shogo* and *Blood II*, developed further.
+built from source, for preservation. The legacy build is to compile to
+exactly the machine code of the retail game; the modern build is to make
+it playable on modern machines.
 
-Third Law never released any source of the game, and Monolith never
-released the source of this engine. Thus all of it is a reconstruction
-from the retail binaries. As for the other LithTech projects
-([nolfsrc](https://github.com/nolffan/nolfsrc),
-[avp2src](https://github.com/nolffan/avp2src) and others), the aim is two
-builds:
+The game runs on LithTech 1.5, Monolith's engine of *Shogo* and *Blood
+II*, developed further. Third Law never released any source of the game,
+and Monolith never released the source of this engine. Thus every binary
+is reconstructed from the retail game, with the help of the *Shogo* source
+release, the 1998 LithTech SDK, and the reconstructions of the LithTech
+1.0 engine ([shogosrc](https://github.com/nolffan/shogosrc),
+[blood2src](https://github.com/nolffan/blood2src); `docs/PLAN.md`). There
+are two builds:
 
-- **legacy**: the retail game, rebuilt so that it compiles back to the
+- **legacy**: *KISS Psycho Circus: The Nightmare Child* (Europe) with the
+  English 1.12 and 1.13 patches, rebuilt so that it compiles back to the
   retail binaries byte for byte, as far as that can be done -- with the
-  compilers Third Law used, Visual C++ 6.0 in the revisions that each
-  binary's Rich header names, under Wine;
+  compilers that built it, Visual C++ 6.0 in the revisions each binary's
+  Rich header names, under Wine;
 - **modern**: the same source with fixes and new features
-  (`KISSSRC_MODERN`, `docs/MODERN.md`), to make the game playable on modern
-  machines.
+  (`KISSSRC_MODERN`, `docs/MODERN.md`).
+
+To compile back to the retail bytes is to compile the retail game's bugs
+as well. Their fixes go behind `KISSSRC_MODERN`, into the modern build
+only (`docs/RETAIL_BUGS.md`), so the legacy build continues to match the
+retail one.
 
 The retail game is *KISS Psycho Circus: The Nightmare Child* (Europe) with
-Third Law's English patches 1.12 and 1.13 over it. This repository holds
-no part of it: `make retail` installs it from your own image of the disc
-and the two patch programs (`docs/BUILDING.md`).
-
-```sh
-git submodule update --init
-ln <your disc image> <the two patches> isos/   # isos/SHA256SUMS
-make retail                     # install the retail game into out/retail/
-make progress                   # score our build against the retail binaries
-make help                       # everything else
-```
-
-## Where it stands
-
-Started. `make retail` installs the retail game from the disc image and
-the patches, the compilers are in `ext/toolchains/` (`msvc-6.00-8168`,
-`-8447`, `-8799`), and the scoreboard scores every retail binary against
-our build. There is no source yet. `docs/PLAN.md` is the plan, package by
-package.
+Third Law's English patches 1.12 and 1.13. This repository holds no part
+of it: `make retail` installs it from your own image of the disc and the
+two patch programs. [`docs/LICENSE_NOTES.md`](docs/LICENSE_NOTES.md)
+tells which code is whose.
 
 ## Progress
 
@@ -47,6 +40,62 @@ function by function: the table, and how the scoring works and what it
 leaves out, are in [`progress/README.md`](progress/README.md). Which
 compiler built each binary, and the evidence, is `progress/COMPILERS.md`.
 
-The bugs of the retail game, as they are found, are in
-[`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md); what the modern build
-changes is in [`docs/MODERN.md`](docs/MODERN.md).
+## Build
+
+You need Linux with Docker, the submodules (`git submodule update
+--init`), and your own image of the disc, *KISS Psycho Circus - The
+Nightmare Child (Europe)*, and the two English patches,
+`kpcptch_UK_to_112.exe` and `kpcptch_UK_112_to_113.exe`, in `isos/`. See
+[`docs/BUILDING.md`](docs/BUILDING.md), "What you need".
+
+```sh
+git submodule update --init
+ln <your disc image> <the two patches> isos/   # isos/SHA256SUMS
+make            # now: the retail game, installed into out/retail/kiss-eu-1.13/game/
+make progress   # how much of the build matches the retail binaries
+```
+
+There is no build of the game yet: `make` installs the retail game, and
+the scoreboard scores each retail binary as unwritten. `make help` lists
+the other targets. [`docs/BUILDING.md`](docs/BUILDING.md) explains the
+build in detail.
+
+## Play
+
+There is no release to download and no build to play yet. See
+[`docs/INSTALL.md`](docs/INSTALL.md) for what there is now. What the
+modern build is to change is listed in [`CHANGELOG.md`](CHANGELOG.md),
+and in detail in [`docs/MODERN.md`](docs/MODERN.md). The retail bugs that
+it is to fix are to go in [`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md).
+The console and its commands are in [`docs/CONSOLE.md`](docs/CONSOLE.md),
+and the console variables in [`docs/VARIABLES.md`](docs/VARIABLES.md).
+
+## Contributing
+
+All the work is still to do: no function is written yet.
+[`docs/PLAN.md`](docs/PLAN.md) gives the plan, package by package, the
+sources, and the open questions. `ext/tools/guides/` explains the
+method, from reading the retail machine code to the compiler quirks that
+decide the last few bytes. `make progress` (after `make`) shows where
+things stand, and it fails when a change breaks a function that matched
+before. When a change makes more functions identical, run `make
+progress-update` and commit `progress/` with the subject `progress: N ->
+M identical`. There is no CI yet: `make progress-ci` checks a build
+against the hashes that `make progress-update` records, but it finds no
+new matches (`progress/README.md`).
+
+## Credits
+
+This project builds on the work of others:
+
+- **Third Law Interactive**, for _KISS Psycho Circus: The Nightmare
+  Child_.
+- **Monolith Productions**, for LithTech, and for releasing the game
+  code of _Shogo_ and the 1998 LithTech SDK.
+- **shogosrc** and **blood2src**, whose reconstructions of the LithTech
+  1.0 engine this project is to start from.
+- **rtptool** (bwrsandman), the reader of the RTPatch format that
+  `build/rtpatch.py` is a port of.
+- **Wine**, which runs the compilers on Linux.
+- **redump.org**, for the verified disc image that the install checks
+  against.

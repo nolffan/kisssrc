@@ -73,6 +73,21 @@ the 1.13 binaries is protected or encrypted. (The 1.0 European
 (`mss32.dll`, `MSS16.DLL`, the providers), Smacker (`smackw32.dll`) and
 the Aphex installer that the 1.12 patch adds.
 
+## The tree
+
+* `build/` -- the build scripts (`build/discs.py`, `build/rtpatch.py`:
+  the retail install; `build/retail.sh`: the retail layout;
+  `build/reference.sh`, `build/progress.sh`: the scoreboard).
+* `progress/` -- the scoreboard's baseline and evidence
+  (`progress/README.md`; `progress/targets.py`: what is scored;
+  `progress/COMPILERS.md`: what built each binary).
+* `docs/` -- `BUILDING.md`, `INSTALL.md`, `PLAN.md`, `MODERN.md`,
+  `RETAIL_BUGS.md`, `CONSOLE.md`, `VARIABLES.md`, `LICENSE_NOTES.md`.
+* `ext/tools/`, `ext/toolchains/` -- the reconstruction tools and the
+  compilers (submodules).
+* `isos/` -- your disc image and the two patches (not committed;
+  `isos/SHA256SUMS` is).
+
 ## Ground rules (every package)
 
 - **Source.** Each function is written from the retail disassembly, and
