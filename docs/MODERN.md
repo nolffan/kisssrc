@@ -38,7 +38,7 @@ many of the ideas do.
 ## Planned
 
 To add when the game runs (examine KISS's code for each one first;
-`docs/PLAN.md`, package 10):
+`docs/PLAN.md`, package 9):
 
 * widescreen: menus, HUD and field of view at modern resolutions and
   aspect ratios, with an option to keep the cinematics at 4:3;

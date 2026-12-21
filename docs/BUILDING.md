@@ -1,6 +1,7 @@
 # Building
 
-This file tells what the build needs and what `make retail` does.
+This file tells what the build needs, what `make` does, and how to play
+what it builds.
 
 ## What you need
 
@@ -48,7 +49,12 @@ This file tells what the build needs and what `make retail` does.
   image in `isos/` (none if it is a hard link), and 0.7 GB for the
   installed game in `out/retail/`.
 
-## `make retail`
+## What `make` does
+
+`make` runs `make retail`. There is no build of the game yet
+(`docs/PLAN.md`, packages 2 and 3).
+
+### The retail game: `make retail`
 
 `make retail` installs the retail game into
 `out/retail/kiss-eu-1.13/game/`. It does this one time; later runs only
@@ -63,13 +69,13 @@ again from the disc and the patches: it reads the ISO 9660 file system
 (with the Joliet names), the InstallShield 6 header (`data1.hdr`) of the
 setup, and the patch records.
 
-### What the setup installs
+#### What the setup installs
 
 Setup type "Complete": the components "Program Files", "Game Content",
 "Movies", "Music", "StrategyGuide", "Direct X" and "Disk<1>", 142 files
 into the game directory. None of them is compressed on the disc.
 
-### What the patches change
+#### What the patches change
 
 The two patches are RTPatch 5.21 ("EZPatch") programs by Pocket Soft. The
 patch data is attached after the program. `build/rtpatch.py` reads it.
@@ -99,8 +105,73 @@ the disc has names in mixed case. The install keeps the name from the
 disc when a patch changes a file, and the name from the patch for a file
 that the patch adds.
 
-## The scoreboard
+### The game: `build/all.sh`
 
-`make progress` scores our build against the retail binaries
-(`progress/README.md`). It copies the binaries into `out/reference/` the
-first time (`build/reference.sh`).
+This does not exist yet (`docs/PLAN.md`, package 3). As in the other
+projects, `build/all.sh` is to make the game directory
+`out/kiss-legacy-release/`: the game's data from the retail game, the
+third-party runtime from the retail game, each binary that has source
+compiled by `build/build.mk` (`build/compile.sh`), and an audit of each
+PE file (`MANIFEST.txt`).
+
+The compilers are to run under Wine in the container: Visual C++ 6.0 in
+the revision that each binary's Rich header names, and the DirectX 8.0
+SDK (`progress/COMPILERS.md`). The linker is to run with Microsoft's
+`msvcrt.dll`, not Wine's (`docs/PLAN.md`, "3. build").
+
+## Other targets
+
+```sh
+make retail       # install the retail game from your disc image and the patches (once), and check it
+make retail-list  # build/retail-files.txt again, from the disc image and the patches
+make reference    # the retail binaries and their function tables, in out/reference/
+make progress     # score the build against the retail binaries, function by
+                  #   function; fails if a function recorded as byte-identical
+                  #   in progress/identical.txt no longer is
+make progress-update   # record the score in progress/ (the table in
+                  #   progress/README.md), and the hashes that make
+                  #   progress-ci checks in progress/hashes/
+make progress-ci  # the check without the retail game, against progress/hashes/
+make shell        # a shell in the build container, at /repo
+make image        # (re)build the docker image
+make clean        # remove out/ (and with it the installed retail game)
+make distclean    # clean, and remove the docker image
+```
+
+`make progress` scores what the last build left (it compiles nothing).
+The first time, it copies the retail binaries that it compares against
+into `out/reference/` (`build/reference.sh`). `progress/README.md`
+describes the scoring.
+
+## Variant builds: debug and modern
+
+This does not exist yet (`docs/PLAN.md`, package 3). As in the other
+projects, `make` is to build the legacy release game, the only build
+that `make progress` scores. `make debug` (`KISSSRC_DEBUG`: symbols and
+logging), `make modern` (`KISSSRC_MODERN`: the fixes and features of the
+modern build) and `make modern-debug` (both) are to build the same
+source with those defines, each in a copy of the source
+(`build/variant.sh`), so that the outputs of the release build never
+change. [`MODERN.md`](MODERN.md) gives what is planned, and
+[`RETAIL_BUGS.md`](RETAIL_BUGS.md) the retail bugs that the modern build
+is to fix.
+
+## Playing your build
+
+There is no build to play yet. `out/retail/kiss-eu-1.13/game/` is the
+retail game, and [`INSTALL.md`](INSTALL.md) tells what is known of how
+the launcher starts the engine. There are no archives and no install
+scripts yet (`docs/PLAN.md`, package 10).
+
+## Without the retail game: the CI build
+
+This does not exist yet. There is no `NODISCS=1`, no `make ci` and no CI
+workflow. They are planned for the release package (`docs/PLAN.md`,
+package 10), as in the other projects: the retail art that the build
+needs committed in `assets/art/`, a build without the retail game, and a
+CI that builds the variants and runs `make progress-ci`.
+
+What exists now: `make progress-ci` checks a build against the hashes
+that `make progress-update` records in `progress/hashes/`, without the
+retail binaries (`progress/README.md`, "The check without the retail
+game"). With no build, it has nothing to check.
