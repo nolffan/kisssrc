@@ -59,6 +59,7 @@ nolf2src did. No third-party library is placed inside `app` yet
 REFERENCE = "out/reference"     # build/reference.sh writes it
 OUT = "out/progress"            # each run's functions.csv and summary.json
 DATA = "progress"               # the recorded baseline and the evidence
+README = "progress/README.md"   # the file holding the progress table (ratchet.py)
 
 # Every hex address cited in these source trees marks the address
 # `attempted` in a target with `cites`.

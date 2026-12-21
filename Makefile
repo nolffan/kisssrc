@@ -44,7 +44,7 @@ help:
 	@echo "make reference  copy the retail binaries and their function tables into out/reference/"
 	@echo "make progress   score the build against the retail binaries; fails if a"
 	@echo "                function recorded in progress/identical.txt stops matching"
-	@echo "make progress-update  record the score in progress/ and README.md"
+	@echo "make progress-update  record the score in progress/ (the table in progress/README.md)"
 	@echo "make progress-ci  the check without the retail game: the build against"
 	@echo "                progress/hashes/ (finds no new matches)"
 	@echo "make shell      a shell in the build container"
