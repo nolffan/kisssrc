@@ -92,8 +92,6 @@ This project builds on the work of others:
   Child_.
 - **Monolith Productions**, for LithTech, and for releasing the game
   code of _Shogo_ and the 1998 LithTech SDK.
-- **shogosrc** and **blood2src**, whose reconstructions of the LithTech
-  1.0 engine this project is to start from.
 - **rtptool** (bwrsandman), the reader of the RTPatch format that
   `build/rtpatch.py` is a port of.
 - **Wine**, which runs the compilers on Linux.
