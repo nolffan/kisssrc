@@ -140,6 +140,7 @@
 		void				SetGameInfo(void *pData, DDWORD dataLen);			// Server 0x10026432.
 		int					GetNumClients();									// Server 0x10026474.
 		BOOL				GetClientName(int index, char *pName, int maxChars);	// BOOL: `push 1; pop eax` (server 0x100264b5).	// Server 0x1002647b.
+		BOOL				GetShellClientInfo(int index, void *pData);				// KISS server 0x10029b1f (name ours).
 		BOOL				GetClientInfo(int index, ClientInfo *pInfo);		// Server 0x100264c0.
 		BOOL				BootClient(DDWORD dwClientID);						// Server 0x1002652d.
 

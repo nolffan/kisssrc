@@ -150,6 +150,7 @@
 	// The matrix that scales, then rotates, then moves. Each of pPos,
 	// pRot and pScale can be NULL. geomroutines.cpp: Client 0x425f00,
 	// server 0x1000e210.
+	void gr_BuildFrameOfReference(DVector *pVec, DVector *pUp, DVector *pRight, DVector *pNewUp, DVector *pForward);	// KISS client 0x1cce890, server 0x1000fc46
 	void gr_SetupTransformation(DVector *pPos, DRotation *pRot, DVector *pScale, DMatrix *pMat);
 
 

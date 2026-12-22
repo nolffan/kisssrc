@@ -23,6 +23,7 @@
 	void			trk_Init(LTAnimTracker *pTracker, Model *pModel, DDWORD iAnim);				// Client 0x401000, server 0x10001000
 	void			trk_Update(LTAnimTracker *pTracker, DDWORD msDelta);						// Client 0x401070, server 0x10001055
 	DBOOL			trk_IsStopped(LTAnimTracker *pTracker);										// Client 0x401090, server 0x1000106f
+	DBOOL			trk_SetCurFrame(LTAnimTracker *pTracker, DDWORD iFrame);					// KISS client 0x1ca3d40 (name ours)
 	void			trk_SetCurTime(LTAnimTracker *pTracker, DDWORD msTime, DBOOL bTransition);	// Client 0x4010d0, server 0x10001099
 
 	// Returns the result in al (callers test it).

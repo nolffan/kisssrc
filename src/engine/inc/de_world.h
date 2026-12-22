@@ -68,7 +68,8 @@
 	struct SPolyVertex
 	{
 		Vertex		*m_Vertex;			// +0x00 (wb_Load 0x100067ce: m_Points + index*16)
-		DBYTE		m_Unknown_0x4[0x10];// +0x04 not known
+		float		m_U, m_V;			// +0x04 in texels (KISS client 0x1cae2ec). Names ours.
+		DBYTE		m_Unknown_0xc[8];	// +0x0c not known
 		DBYTE		m_Color[4];			// +0x14 wb_Load reads +0x16, +0x15, +0x14 from the
 										//       file and sets +0x17 to 0xFF (0x100067d4..0x10006808)
 	};

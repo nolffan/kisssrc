@@ -181,7 +181,7 @@ ObjectHandler g_ObjectHandlers[NUM_OBJECTTYPES] =
 	NULL, NULL, 0, d3d_LineSystemPreFrame, d3d_ProcessLineSystem,
 	// OT_CONTAINER
 	NULL, NULL, 0, NULL, d3d_ProcessWorldModel,
-	// OT_UNKNOWN_10 (KISS; the functions are not known yet)
+	// OT_CANVAS (KISS; the functions are not known yet)
 	NULL, NULL, 0, NULL, NULL
 };
 

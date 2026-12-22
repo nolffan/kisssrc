@@ -99,10 +99,16 @@
 		// Run a world.
 		virtual DBOOL	StartWorld(StartGameRequest *pRequest)=0;
 
+		// KISS: new (name ours). Stop the world.
+		virtual DBOOL	EndWorld()=0;
+
 		// Look at the clients.
 		virtual int		GetNumClients()=0;
 		virtual DBOOL	GetClientName(int index, char *pName, int maxChars)=0;
 		virtual DBOOL	GetClientInfo(int index, ClientInfo* pInfo)=0;
+
+		// KISS: new (name ours). The server shell fills in pData.
+		virtual DBOOL	GetShellClientInfo(int index, void *pData)=0;
 		virtual	DBOOL	BootClient(DDWORD dwClientID)=0;
 
 		// When an error occurs, you can get the error code and error string.

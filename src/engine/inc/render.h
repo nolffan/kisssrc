@@ -95,7 +95,7 @@
 		int			(*SetMasterTexture)(void *pTexture);						// 0x74 0x10019c10 (?)
 		void*		(*CreateContext)(void *pParams);							// 0x78 0x10014710
 		void		(*DeleteContext)(void *pContext);							// 0x7c 0x10014420
-		void		(*Clear)(RECT *pRect, DWORD flags);						// 0x80 0x10011930
+		void		(*Clear)(RECT *pRect, DWORD flags, DWORD color);						// 0x80 0x10011930
 		int			(*Start3D)();											// 0x84 0x10014660
 		int			(*End3D)();												// 0x88 0x100146a0
 		// Returns a byte (Client 0x407676: test al,al).
@@ -127,7 +127,7 @@
 		// KISS: new (names ours).
 		void		(*UnknownE4)(DWORD *pNumBackBuffers);						// 0xe4 d3d.ren 0x1002278e
 		void		(*UnknownE8)();											// 0xe8 d3d.ren 0x1001a6b0
-		void		(*UnknownEC)();											// 0xec d3d.ren 0x10021c36
+		void		(*UnknownEC)(void *p1, void *p2, void *p3);											// 0xec d3d.ren 0x10021c36
 		void		(*SetShadowTexture)(void *pTexture);					// 0xf0 d3d.ren 0x100209f0
 		void		(*SetSkyBoxTextures)(DWORD *pTextures);					// 0xf4 d3d.ren 0x10020a00 (six dwords)
 		void		(*UnknownF8)(DBYTE val);								// 0xf8 d3d.ren 0x10020a20

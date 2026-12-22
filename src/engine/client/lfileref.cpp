@@ -59,13 +59,15 @@ ObjRef* CreateObjRef(ObjRefType *pType, void *pUser)
 
 DRESULT AddObjRef(ObjRefList *pList, ObjRef *pRef)
 {
-	if(!pRef)
-		return LT_ERROR;
+	if(pRef)
+	{
+		g_ObjRefListCS.Enter();
+			pRef->m_pNext = pList->m_pHead;
+			pList->m_pHead = pRef;
+		g_ObjRefListCS.Leave();
 
-	g_ObjRefListCS.Enter();
-		pRef->m_pNext = pList->m_pHead;
-		pList->m_pHead = pRef;
-	g_ObjRefListCS.Leave();
+		return LT_OK;
+	}
 
-	return LT_OK;
+	return LT_ERROR;
 }

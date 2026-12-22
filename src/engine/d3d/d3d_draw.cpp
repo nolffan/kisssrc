@@ -958,7 +958,7 @@ static void d3d_DrawLightAddPoly(float *pAdd)
 // (icl passes -m options to mcpcom; none gives the lea form).
 // ----------------------------------------------------------------------- //
 
-void d3d_Clear(RECT *pRect, DWORD flags)
+void d3d_Clear(RECT *pRect, DWORD flags, DWORD color)
 {
 	RECT rect;
 	DWORD d3dFlags;

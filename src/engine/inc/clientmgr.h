@@ -315,7 +315,7 @@
 		// KISS: the video manager.
 		CVideoMgr		*m_pVideoMgr;			// +0x1130 (KISS client 0x1cb3d0e, 0x1cb371d)
 
-		DDWORD			m_Unknown_0x1134;		// +0x1134 KISS (client 0x1ca46e9, 0x1caf68e)
+		DDWORD			m_bPaused;		// +0x1134 KISS: new (UpdateObjects client 0x1ca46e9, ci_SetPaused 0x1caf68e). Name ours.
 		SharedTexture	*m_Unknown_0x1138;		// +0x1138 KISS: a texture (client 0x1ca5476, 0x1cbd701)
 	};
 

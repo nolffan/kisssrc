@@ -358,6 +358,7 @@
 	{
 		char					strDeviceName[INPUTNAME_LEN];		// name of device for this trigger
 		char					strTriggerName[INPUTNAME_LEN];		// name of this trigger (device object name)
+		char					strRealName[INPUTNAME_LEN];			// KISS: new, the name for the player (input_GetDeviceBindings 0x1cd631c). Name ours.
 		float					nScale;								// scale to multiply input by
 		float					nRangeScaleMin;						// min for range scale
 		float					nRangeScaleMax;						// max for range scale

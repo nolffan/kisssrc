@@ -96,6 +96,38 @@
 	class CPhysicsLT;
 
 
+
+
+	// ------------------------------------------------------------------ //
+	// KISS: the video manager interface. The name of the class and the names
+	// of StartOnScreenVideo, StartTextureVideo, UpdateVideo and
+	// BindTextureVideoToPoly are from the strings (client 0x1d3f98c). Vtable:
+	// client 0x1d374f8.
+	// ------------------------------------------------------------------ //
+
+	typedef struct HVIDEO_t *HVIDEO;
+
+	class LVideoMgr
+	{
+	public:
+
+		// Starts a video. The flags are not known.
+		virtual DRESULT	StartOnScreenVideo(char *pFilename, DDWORD flags, HVIDEO *phVideo)=0;
+		virtual DRESULT	StartTextureVideo(char *pFilename, DDWORD flags, HVIDEO *phVideo)=0;
+
+		// Draws the next frame of an on-screen video.
+		virtual DRESULT	UpdateVideo(HVIDEO hVideo)=0;
+
+		// DE_OK while the video plays, LT_FINISHED at the end.
+		virtual DRESULT	GetVideoStatus(HVIDEO hVideo)=0;
+
+		virtual DRESULT	StopVideo(HVIDEO hVideo)=0;
+
+		// Shows a texture video on a polygon.
+		virtual DRESULT	BindTextureVideoToPoly(HVIDEO hVideo, HPOLY hPoly)=0;
+	};
+
+
 	// ------------------------------------------------------------------ //
 	// ClientDE interface. This is what the ClientShells and special
 	// effect plugins use to do the interface and client objects for the game.
@@ -118,6 +150,7 @@
 
 			CommonLT*	Common()	{return m_pCommonLT;}
 			CPhysicsLT*	Physics()	{return m_pPhysicsLT;}
+			LVideoMgr*	VideoMgr()	{return m_pVideoMgr;}	// KISS: new. Name ours.
 
 		
 		// Connection stuff.
@@ -167,7 +200,7 @@
 			// Clear the backbuffer.  Pass in NULL to clear the whole screen.
 			// Flags is a combination of the CLEARSCREEN_ flags in de_codes.h.
 			// Returns LT_OK or LT_NOTINITIALIZED.
-			DRESULT		(*ClearScreen)(DRect *pClearRect, DDWORD flags);
+			DRESULT		(*ClearScreen)(DRect *pClearRect, DDWORD flags, HDECOLOR hColor);	// KISS: hColor is new.
 
 			// You must be in a Start3D()/End3D() block in order to render
 			// through any cameras.
@@ -216,6 +249,11 @@
 			// Open a file up.  Pass in the relative filename.
 			// Free the file by calling DStream::Release().
 			virtual DRESULT	OpenFile(char *pFilename, DStream **pStream)=0;
+
+			// KISS: gives the full name of a file ("<tree>\<file>"), and the
+			// "exedir" parameter of the command line. Names ours.
+			virtual DRESULT	GetFullFilename(char *pFilename, char *pFullName, DDWORD maxLen)=0;
+			virtual DRESULT	GetExeDir(char *pDir, DDWORD maxLen)=0;
 		
 			// Get a list of files/directories in a directory (pass in "" to start with).
 			// The list is a noncircular linked list with DNULL terminating it.
@@ -319,6 +357,12 @@
 			short		(*GetMusicVolume)();
 			void		(*SetMusicVolume)( short wVolume );
 
+			// KISS: Makes and frees the DirectMusic loader of the engine. Not written yet:
+			// client 0x1ca2780, 0x1ca27f0.
+			void		(*CreateMusicLoader)();
+
+			void		(*FreeMusicLoader)();
+
 
 		// Sound functions.
 
@@ -335,6 +379,9 @@
 
 			// Initializes the sound driver.
 			DRESULT			(*InitSound)( InitSoundInfo *pSoundInfo );
+
+			// KISS: Stops the sound engine.
+			void		(*TermSound)();
 
 			// Volume controls between 0 - 100
 			unsigned short	( *GetSoundVolume )();
@@ -432,9 +479,9 @@
 			HSTRING		(*CopyString)(HSTRING hString);
 			HSTRING		(*CreateString)(char *pString);
 			void		(*FreeString)(HSTRING hString);
+			DBOOL		(*CompareStringsUpper)(HSTRING hString1, HSTRING hString2);
 
 			DBOOL		(*CompareStrings)(HSTRING hString1, HSTRING hString2);
-			DBOOL		(*CompareStringsUpper)(HSTRING hString1, HSTRING hString2);
 
 			// Get the string's data.. you really should only use this for strings
 			// that you stored off and want to pass to the engine for a filename 
@@ -476,11 +523,11 @@
 			// Note: anywhere you can pass a color, if you pass in NULL, it'll use black.
 			HDECOLOR	(*CreateColor)(float r, float g, float b, DBOOL bTransparent);
 			void		(*DeleteColor)(HDECOLOR hColor);
+			HDECOLOR	(*SetupColor2)(float r, float g, float b, DBOOL bTransparent);
 
 			// Just for convenience.  You don't have to create/delete these colors,
 			// and they're always around!
 			HDECOLOR	(*SetupColor1)(float r, float g, float b, DBOOL bTransparent);
-			HDECOLOR	(*SetupColor2)(float r, float g, float b, DBOOL bTransparent);
 
 		
 		// Surface management.
@@ -613,37 +660,23 @@
 			// Draw a filled rectangle into the surface.
 			DRESULT		(*FillRect)(HSURFACE hDest, DRect *pRect, HDECOLOR hColor);
 
+			// KISS: The alpha (0 to 1) and a second value of a surface. The meaning of the
+			// second value is not known.
+			DRESULT		(*GetSurfaceAlpha)(HSURFACE hSurface, float *pAlpha, DDWORD *pFlags);
 
+			DRESULT		(*SetSurfaceAlpha)(HSURFACE hSurface, float alpha, DDWORD flags);
 
-		// Access to client console variables...
+			// KISS: The number of back buffers of the renderer.
+			DRESULT		(*GetNumBackBuffers)(DWORD *pNumBackBuffers);
 
-			// Register a console program.  pName is just stored so it should either be
-			// static or allocated.  When the client shell DLL is unloaded, it gets 
-			// rid of any registered programs.
-			// Returns DE_OK or DE_ALREADYEXISTS.
-			DRESULT			(*RegisterConsoleProgram)(char *pName, ConsoleProgramFn fn);
-			
-			// Returns DE_OK or DE_NOTFOUND.
-			DRESULT			(*UnregisterConsoleProgram)(char *pName);
+			// KISS: Sets the environment map. Returns DE_ERROR if there is no such texture.
+			DRESULT		(*SetEnvMapTexture)(char *pFilename);
 
-			// Returns NULL if the parameter doesn't exist.
-			HCONSOLEVAR		(*GetConsoleVar)(char *pName);
-			
-			// Gets the value of a parameter .. returns 0/NULL if you pass in NULL.
-			float			(*GetVarValueFloat)(HCONSOLEVAR hVar);
-			char*			(*GetVarValueString)(HCONSOLEVAR hVar);
+			// KISS: Calls the function 0xec of the renderer, not known.
+			DRESULT		(*RenderUnknownEC)(void *p1, void *p2, void *p3);
 
-		// Access to server console mirror variables...
-
-			// The 'new' accessors for server console variables.  Returns DE_NOTFOUND
-			// if the variable isn't found.
-			virtual DRESULT	GetSConValueFloat(char *pName, float &val)=0;
-			virtual DRESULT	GetSConValueString(char *pName, char *valBuf, DDWORD bufLen)=0;
-
-			// Gets the value of a parameter .. returns 0/NULL if you pass in NULL.
-			// OBSOLETE (will be removed soon).  Use the GetSCon functions.
-			virtual float	GetServerConVarValueFloat(char *pName)=0;
-			virtual char*	GetServerConVarValueString(char *pName)=0;
+			// KISS: Calls the function 0xf8 of the renderer, not known.
+			void		(*RenderUnknownF8)(DBYTE val);
 					
 
 		// Helpers..
@@ -669,6 +702,9 @@
 			// is interacting with menus and you don't want their mouse movement or
 			// keystrokes to get sent to the server.  This defaults to ON.
 			void		(*SetInputState)(DBOOL bOn);
+
+			// KISS: The user can open the console or not.
+			void		(*SetConsoleEnabled)(DBOOL bEnabled);
 
 			// Clears all the keyboard, command, and axis offset input.
 			DRESULT		(*ClearInput)();
@@ -731,9 +767,6 @@
 
 			DBOOL		(*IsCommandOn)(int commandNum);
 
-			// Same as typing a string into the console.
-			void		(*RunConsoleString)(char *pString);
-
 			// Gives you a pointer to the client shell you created.
 			LPCLIENTSHELLDE (*GetClientShell)();
 
@@ -762,6 +795,13 @@
 
 			// OBSOLETE.  Use CommonLT::GetRotationVectors.
 			virtual DRESULT GetRotationVectors(DRotation *pRotation, DVector *pUp, DVector *pRight, DVector *pForward)=0;
+
+			// Plays one video on the screen. KISS: these are virtual, and use
+			// VideoMgr().
+			virtual DRESULT	StartVideo(char *pFilename, DDWORD flags)=0;
+			virtual DRESULT	StopVideo()=0;
+			virtual DRESULT	UpdateVideo()=0;
+			virtual DRESULT	IsVideoPlaying()=0;	// VIDEO_PLAYING or VIDEO_NOTPLAYING.
 
 
 			// You can set a global light scale that's applied to all rendering.
@@ -826,9 +866,17 @@
 			DDWORD		(*GetObjectFlags)(HLOCALOBJ hObj);
 			void		(*SetObjectFlags)(HLOCALOBJ hObj, DDWORD flags);
 
-			// Get/Set object user flags.  Can't set user flags on an object
-			// created on the server.
-			DRESULT		(*GetObjectUserFlags)(HLOCALOBJ hObj, DDWORD *pFlags);
+			// KISS: The second flags.
+			DDWORD		(*GetObjectFlags2)(HLOCALOBJ hObj);
+
+			void		(*SetObjectFlags2)(HLOCALOBJ hObj, DDWORD flags);
+
+			// KISS: The second user flags.
+			DDWORD		(*GetObjectUserFlags2)(HLOCALOBJ hObj);
+
+			DRESULT		(*SetObjectUserFlags2)(HLOCALOBJ hObj, DDWORD flags);
+
+			DDWORD		(*GetObjectUserFlags)(HLOCALOBJ hObj);
 			DRESULT		(*SetObjectUserFlags)(HLOCALOBJ hObj, DDWORD flags);
 			
 			// Get/set the client flags (defined above).
@@ -838,6 +886,17 @@
 			// User data for the object..
 			void*		(*GetObjectUserData)(HLOCALOBJ hObj);
 			void		(*SetObjectUserData)(HLOCALOBJ hObj, void *pData);
+
+			// KISS: The polygons of a world model or a container.
+			DBOOL		(*GetWorldModelNumPolies)(HLOCALOBJ hObj, DDWORD *pCount);
+
+			DBOOL		(*GetWorldModelNumVerts)(HLOCALOBJ hObj, int iPoly, DDWORD *pCount);
+
+			DBOOL		(*GetWorldModelVertex)(HLOCALOBJ hObj, int iPoly, int iVert, PolyVertexInfo *pInfo);
+
+			// KISS: The name of the first control (mouse, keyboard, joystick) that is bound
+			// to a command.
+			char*		(*GetCommandObjectName)(int commandNum);
 
 
 		// Camera functions.
@@ -929,11 +988,25 @@
 			HDELINE		(*GetNextLine)(HLOCALOBJ hObj, HDELINE hPrev);
 
 			void		(*GetLineInfo)(HDELINE hLine, DELine *pLine);
-			void		(*SetLineInfo)(HDELINE hLine, DELine *pLine);
 
 			// Adds a line to the end of the line system's list.
 			HDELINE		(*AddLine)(HLOCALOBJ hObj, DELine *pLine);
+			void		(*SetLineInfo)(HDELINE hLine, DELine *pLine);
 			void		(*RemoveLine)(HLOCALOBJ hObj, HDELINE hLine);
+
+			// KISS: RemoveLine with the parameters in the other order.
+			void		(*RemoveLine2)(HDELINE hLine, HLOCALOBJ hObj);
+
+			// KISS: The sprite of a line.
+			void		(*SetLineSpriteFlags)(HDELINE hLine, DDWORD flags);
+
+			DDWORD		(*GetLineSpriteFlags)(HDELINE hLine);
+
+			void		(*SetLineSpriteFrame)(HDELINE hLine, DDWORD iFrame);
+
+			DDWORD		(*GetLineSpriteFrame)(HDELINE hLine);
+
+			DRESULT		(*SetLineSprite)(HDELINE hLine, char *pFilename);
 
 
 		// Poly grid manipulation.
@@ -1001,6 +1074,23 @@
 			// if the object is not a sprite.
 			virtual DRESULT GetSpriteControl(HLOCALOBJ hObj, SpriteControl* &pControl)=0;
 
+		// KISS: canvas manipulation. The engine calls the function when it
+		// draws the canvas.
+
+			virtual DRESULT GetCanvasFn(HLOCALOBJ hObj, CanvasDrawFn &fn, void* &pUser)=0;
+			virtual DRESULT SetCanvasFn(HLOCALOBJ hObj, CanvasDrawFn fn, void *pUser)=0;
+			virtual DRESULT GetCanvasRadius(HLOCALOBJ hObj, float *pRadius)=0;
+			virtual DRESULT SetCanvasRadius(HLOCALOBJ hObj, float radius)=0;
+
+			// The sprites of a canvas. Names ours.
+			virtual DRESULT AddCanvasSprite(HLOCALOBJ hObj, char *pFilename, HCANVASSPRITE *phSprite)=0;
+			virtual DRESULT RemoveCanvasSprite(HLOCALOBJ hObj, HCANVASSPRITE hSprite)=0;
+
+			// KISS: A value of a sprite or a canvas, not known.
+			DRESULT	(*SetSpriteUnknown_0x160)(HLOCALOBJ hObj, float val);
+
+			DRESULT	(*GetSpriteUnknown_0x160)(HLOCALOBJ hObj, float *pVal);
+
 
 		// Client-side models..
 		
@@ -1027,6 +1117,29 @@
 			// Returns the animation the model is currently on.  (DDWORD)-1 if none.
 			DDWORD	(*GetModelAnimation)(HLOCALOBJ hObj);
 			void	(*SetModelAnimation)(HLOCALOBJ hObj, DDWORD iAnim);
+
+			// KISS: As ServerDE.
+			void	(*SetModelUnknown_0x1a0)(HOBJECT hObj, DVector *pVec);
+
+			void	(*GetModelUnknown_0x1a0)(HOBJECT hObj, DVector *pVec);
+
+			// KISS: The key frame of the animation of a model.
+			void	(*SetModelFrame)(HLOCALOBJ hObj, DDWORD iFrame);
+
+			DDWORD	(*GetNumAnimFrames)(HLOCALOBJ hObj, DDWORD iAnim);
+
+			// KISS: Not proven: sets CClientMgr +0x1134.
+			void	(*SetPaused)(DBOOL bPaused);
+
+			void	(*SetModelLastFrame)(HLOCALOBJ hObj);
+
+			char*	(*GetAnimName)(HOBJECT hObj, HMODELANIM hAnim);
+
+			DDWORD	(*GetModelUnknown_0xc)(HOBJECT hObj);
+
+			char*	(*GetModelSkinFilename)(HOBJECT hObj);
+
+			DRESULT	(*GetAnimTime)(HOBJECT hObj, HMODELANIM hAnim, DDWORD *pTime);
 
 			// Get an animation index from a model.
 			// Returns -1 if the animation doesn't exist (or if the object isn't a model).
@@ -1131,10 +1244,14 @@
 			// Gets the tcp/ip address of the main driver if available.
 			DRESULT (*GetTcpIpAddress)(char* sAddress, DDWORD dwBufferSize);
 
+			// KISS: Not written yet: client 0x1ca8290.
+			DBOOL	(*CastRayUnknown_0x40c)(void *p1, void *p2, void *p3, void *p4, void *p5, void *p6, void *p7);
+
 	protected:
 		
 			CommonLT	*m_pCommonLT;
 			CPhysicsLT	*m_pPhysicsLT;
+			LVideoMgr	*m_pVideoMgr;			// KISS: new.
 	};
 
 

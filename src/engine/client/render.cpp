@@ -70,6 +70,7 @@ void		cm_EmptyMemoryHandler(void *pUser);
 
 // engine_vars.cpp. Client 0x48b21c ("NullRender").
 extern int	g_CV_NullRender;
+extern long	g_CV_CursorCenter;
 
 // The palette table of the renderer (names ours). The code is in the
 // file before particlesystem.cpp (Client 0x440430..0x440626).
@@ -254,9 +255,12 @@ static DWORD* r_AllocDword()
 
 	pRet = (DWORD*)new DWORD;
 	if (pRet)
+	{
 		*pRet = 0;
+		return pRet;
+	}
 
-	return pRet;
+	return DNULL;
 }
 
 
@@ -698,7 +702,7 @@ DRESULT r_TermRender(CClientMgr *pClientMgr, int surfaceHandling)
 		}
 
 		// Un-clip the cursor.
-		if (!g_CV_NullRender)
+		if (g_CV_CursorCenter)
 			ClipCursor(DNULL);
 
 		RS_INITTED = FALSE;

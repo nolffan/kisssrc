@@ -19,6 +19,12 @@
 #include "bdefs.h"
 #include "de_objects.h"
 #include "client_de.h"
+#include "clientmgr.h"
+#include "filemgr.h"
+#include "sprite.h"
+
+// The fields of the sprite tracker of a line.
+#define LINE_TRACKER(hLine)	((SpriteTrackerFields*)&((LSLine*)(hLine))->m_SpriteTracker)
 
 
 
@@ -194,4 +200,93 @@ void ci_RemoveLine(HLOCALOBJ hObj, HDELINE hLine)
 	pLine->m_pNext->m_pPrev = pLine->m_pPrev;
 	pLine->m_pPrev->m_pNext = pLine->m_pNext;
 	sb_Free(pSystem->m_pLineBank, pLine);
+}
+
+
+// KISS client 0x1cdb650 (name ours).
+void ci_RemoveLine2(HDELINE hLine, HLOCALOBJ hObj)
+{
+	ci_RemoveLine(hObj, hLine);
+}
+
+
+// KISS client 0x1cdb670 (name ours).
+void ci_SetLineSpriteFlags(HDELINE hLine, DDWORD flags)
+{
+	LINE_TRACKER(hLine)->m_Flags = flags;
+}
+
+
+// KISS client 0x1cdb680 (name ours).
+DDWORD ci_GetLineSpriteFlags(HDELINE hLine)
+{
+	return LINE_TRACKER(hLine)->m_Flags;
+}
+
+
+// KISS client 0x1cdb690 (name ours).
+void ci_SetLineSpriteFrame(HDELINE hLine, DDWORD iFrame)
+{
+	SpriteTrackerFields *pTracker;
+	SpriteAnim *pAnim;
+
+	pTracker = LINE_TRACKER(hLine);
+	if(!pTracker->m_pCurAnim)
+		return;
+
+	pAnim = pTracker->m_pSprite->m_Anims;
+	if(iFrame < pAnim->m_nFrames)
+	{
+		pTracker->m_pCurAnim = pAnim;
+		pTracker->m_pCurFrame = &pAnim->m_Frames[iFrame];
+		pTracker->m_MsCurTime = (DDWORD)((float)(int)iFrame / (float)pAnim->m_nFrames * (float)pAnim->m_MsAnimLength);
+	}
+}
+
+
+// KISS client 0x1cdb700 (name ours).
+DDWORD ci_GetLineSpriteFrame(HDELINE hLine)
+{
+	SpriteTrackerFields *pTracker;
+
+	pTracker = LINE_TRACKER(hLine);
+	if(!pTracker->m_pCurAnim)
+		return 0;
+
+	return pTracker->m_pCurFrame - pTracker->m_pCurAnim->m_Frames;
+}
+
+
+// KISS client 0x1cdb720 (name ours). No name removes the sprite.
+DRESULT ci_SetLineSprite(HDELINE hLine, char *pFilename)
+{
+	LSLine *pLine;
+	LineSystem *pSystem;
+	FileRef ref;
+	Sprite *pSprite;
+
+	pLine = (LSLine*)hLine;
+	if(!pLine)
+		return DE_OK;
+
+	pSystem = pLine->m_pSystem;
+	if(!pFilename)
+	{
+		LINE_TRACKER(hLine)->m_pCurFrame = DNULL;
+		LINE_TRACKER(hLine)->m_pCurAnim = DNULL;
+		return DE_OK;
+	}
+
+	ref.m_FileType = FILE_CLIENTFILE;
+	ref.m_pFilename = pFilename;
+	pSystem->m_ColorR = pSystem->m_ColorG = pSystem->m_ColorB = 255;
+	if(spr_Load(g_pClientMgr, &ref, &pSprite) != DE_OK)
+	{
+		LINE_TRACKER(hLine)->m_pCurFrame = DNULL;
+		LINE_TRACKER(hLine)->m_pCurAnim = DNULL;
+		return DE_OK;
+	}
+
+	spr_InitTracker(&pLine->m_SpriteTracker, pSprite);
+	return DE_OK;
 }

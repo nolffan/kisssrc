@@ -843,6 +843,24 @@ BOOL CServerMgr::GetClientInfo(int index, ClientInfo *pInfo)
 }
 
 
+// KISS server 0x10029b1f (name ours). Asks the server shell.
+BOOL CServerMgr::GetShellClientInfo(int index, void *pData)
+{
+	ServerShellDE *pShell;
+
+	if (!pData)
+		return FALSE;
+
+	SetupGlobals();
+
+	pShell = m_ClassMgr.m_pServerShell;
+	if (pShell && pShell->GetClientInfo(pShell, index, pData) == DE_OK)
+		return TRUE;
+
+	return FALSE;
+}
+
+
 // Server 0x1002652d. Not in Client.exe (not used: the linker removed it).
 BOOL CServerMgr::BootClient(DDWORD dwClientID)
 {

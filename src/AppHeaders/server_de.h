@@ -149,18 +149,6 @@
 		D_WORD		m_Unknown_0x30;		// +0x30 not known
 	};
 
-	// KISS: the result of ServerDE::GetWorldModelVertex (server 0x100282ef;
-	// names ours). 0x28 bytes.
-	struct PolyVertexInfo
-	{
-		DVector		m_Pos;				// +0x00
-		float		m_Unknown_0xc[2];	// +0x0c = 0
-		DDWORD		m_Unknown_0x14;		// +0x14 = 0
-		DVector		m_Normal;			// +0x18 the plane of the polygon
-		float		m_Dist;				// +0x24
-	};
-
-
 	class ServerDE : public CSBase
 	{	
 	friend class CServerMgr;

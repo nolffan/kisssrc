@@ -69,9 +69,11 @@
 		virtual struct FileEntry_t*	GetFileList(char *pDirName);
 		virtual void	FreeFileList(struct FileEntry_t *pList);
 		virtual DBOOL	StartWorld(StartGameRequest *pRequest);
+		virtual DBOOL	EndWorld();
 		virtual int		GetNumClients();
 		virtual DBOOL	GetClientName(int index, char *pName, int maxChars);
 		virtual DBOOL	GetClientInfo(int index, ClientInfo* pInfo);
+		virtual DBOOL	GetShellClientInfo(int index, void *pData);
 		virtual	DBOOL	BootClient(DDWORD dwClientID);
 		virtual int		GetErrorCode();
 		virtual void	GetErrorString(char *pString, int maxLen);

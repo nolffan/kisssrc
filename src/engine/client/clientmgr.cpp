@@ -222,7 +222,7 @@
 	// The sound manager (soundmgr.cpp), 0x644 bytes at CClientMgr+0x284:
 	// soundmgr.h.
 
-	// The music driver (musicdriver.cpp), 0x5c bytes at CClientMgr+0x8c8,
+	// The music driver (musicdriver.cpp), 0x5c bytes at CClientMgr+0x8d0,
 	// and the two flags after it. The parts that this file uses.
 	struct MusicMgr
 	{
@@ -1221,7 +1221,7 @@ CClientMgr* CreateClientMgr()
 	pMgr->m_nResTrees = 0;
 	pMgr->m_Unknown_0x101c = 0;
 	memset(pMgr->m_Unknown_0x1020, 0, sizeof(pMgr->m_Unknown_0x1020));
-	pMgr->m_Unknown_0x1134 = 0;
+	pMgr->m_bPaused = 0;
 	pMgr->m_Unknown_0x1138 = DNULL;
 	memset(pMgr->m_Unknown_0x1038, 0, sizeof(pMgr->m_Unknown_0x1038));
 
@@ -1379,8 +1379,9 @@ void cm_FreeSpriteList(DList *pList)
 // Client 0x40f240.
 CPacket* CClientMgr::AllocPacket()
 {
-	CPacketRef cPacket = (CPacket*)packet_Get();
+	CPacketRef cPacket;
 
+	cPacket = packet_Get();
 	cPacket->AddRef();
 	cPacket->m_Msg.m_pObjectIO = m_pObjectIO;
 	return cPacket;
@@ -1781,6 +1782,26 @@ void cm_SetMasterPalette(CClientMgr *pClientMgr, char *pFilename)
 // are here only for the link (the stand-ins do not have them yet).
 // ------------------------------------------------------------------ //
 
+// KISS client 0x1cb4e40 (name ours). Tells the server about a new shared
+// variable of the console.
+void cm_NewConsoleVar(ConsoleState *pState, LTCommandVar *pVar, DDWORD setter)
+{
+	if (g_pConClientMgr && g_pConClientMgr->m_pCurShell && setter == VARSETTER_CLIENT && pVar->m_Owner)
+	{
+		g_pConClientMgr->m_pCurShell->SendConsoleVar(pVar->pVarName, pVar->pStringVal,
+			(DBYTE)pVar->m_Owner, (DBYTE)pVar->m_VarFlags);
+	}
+}
+
+
+// KISS client 0x1cb4e80 (name ours).
+void cm_ConsoleVarChange(ConsoleState *pState, LTCommandVar *pVar, DDWORD setter)
+{
+	if (setter == VARSETTER_CLIENT && pVar->m_Owner)
+		cm_NewConsoleVar(pState, pVar, VARSETTER_CLIENT);
+}
+
+
 // Client 0x446920 (an empty function).
 void cm_OnLoadWorldProgress(CClientMgr *pClientMgr)
 {
@@ -1798,7 +1819,3 @@ void cm_EmptyMemoryHandler(void *pUser)
 {
 }
 
-// Client 0x446920 (an empty function; name from client.cpp's WinMain).
-void cl_SetInstance(HINSTANCE hInstance)
-{
-}

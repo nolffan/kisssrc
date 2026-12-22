@@ -95,7 +95,7 @@
 #define POLY_LMPLANEPOINT(pPoly)	(*(DVector*)&(pPoly)->m_Unknown_0x18[0xc])		// +0x24 (Client 0x41b16d)
 #define POLY_LMDATA(pPoly)		(*(DBYTE**)&(pPoly)->m_Unknown_0x18[0x20])		// +0x38 (Client 0x41b21b)
 #define SURF_FIRSTPOLY(pSurf)	((pSurf)->m_iFirstPoly)
-#define VERT_TEXCOORDS(pVert)	((float*)&(pVert)->m_Unknown_0x4[0])		// +0x04, +0x08 (server 0x10007d61)
+#define VERT_TEXCOORDS(pVert)	(&(pVert)->m_U)		// +0x04, +0x08 (server 0x10007d61)
 #define BSP_DATAPOS(pBsp)		((pBsp)->m_Unknown_0x4)						// the file position of the light map data
 #define BSP_LMDATA(pBsp)		(*(DBYTE**)&(pBsp)->m_Unknown_0x128[0])		// +0x128 (Client 0x41b1a0)
 #define BSP_LMUNKNOWN(pBsp)		(*(DDWORD*)&(pBsp)->m_Unknown_0x114[0])		// +0x114 (Client 0x41b157)
@@ -980,6 +980,10 @@ void w_DeleteWorldBsp(WorldBsp *pBsp)
 
 	if (!pBsp)
 		return;
+
+#ifdef LT_CLIENT_BUILD
+	w_DeletePolyData(pBsp);
+#endif
 
 	for (i=0; i < pBsp->m_Grid.m_nCells; i++)
 	{

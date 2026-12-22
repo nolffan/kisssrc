@@ -27,7 +27,7 @@
 // Includes....
 #include "bdefs.h"
 
-#define DIRECTINPUT_VERSION		0x0500
+#define DIRECTINPUT_VERSION		0x0700
 #include <dinput.h>
 
 #include "console.h"
@@ -68,7 +68,7 @@ enum InputType
 #define INPUT_BUFFER_SIZE		64
 
 // The most actions (AddAction, Client 0x42c175).
-#define MAX_ACTIONS				100
+#define MAX_ACTIONS				256
 
 // An action code at this value or less sends the trigger value to the
 // console variable with the name of the action.
@@ -1101,8 +1101,8 @@ static BOOL input_Init(InputMgr *pMgr, ConsoleState *pState)
 	g_InputHWND = (HWND)dsi_GetMainWindow();
 	g_pInputConsoleState = pState;
 
-	// Create the DirectInput object (DirectInput 5, or 3).
-	hResult = DirectInputCreate( (HINSTANCE)dsi_GetInstanceHandle(), 0x0500, &g_pDirectInput, NULL );
+	// Create the DirectInput object (DirectInput 7, or 3).
+	hResult = DirectInputCreate( (HINSTANCE)dsi_GetInstanceHandle(), 0x0700, &g_pDirectInput, NULL );
 	if( hResult != DI_OK )
 	{
 		hResult = DirectInputCreate( (HINSTANCE)dsi_GetInstanceHandle(), 0x0300, &g_pDirectInput, NULL );
@@ -2038,6 +2038,7 @@ static DeviceBinding* input_GetDeviceBindings ( DDWORD nDevice )
 
 		SAFE_STRCPY( pBinding->strDeviceName, pDevice->m_InstanceName );
 		SAFE_STRCPY( pBinding->strTriggerName, pTrigger->m_TriggerName );
+		SAFE_STRCPY( pBinding->strRealName, pTrigger->m_RealName );
 
 		// store all the scale information for the trigger
 		pBinding->nScale = pTrigger->m_Scale;
@@ -2677,4 +2678,59 @@ DRESULT in_CreateInputMgr(InputMgr **ppMgr)
 {
 	*ppMgr = &g_MainInputMgr;
 	return DE_OK;
+}
+
+
+// KISS client 0x1cd7080 (name ours). The name of the first control that is
+// bound to a command: the mouse, then the keyboard, then the joystick.
+char* input_GetCommandObjectName(int commandNum)
+{
+	DeviceDef *pDev;
+	TriggerObject *pObject;
+	TriggerAction *pAction;
+	GPOS pos;
+
+	pDev = input_FindDeviceByName("##mouse");
+	if (pDev)
+	{
+		for (pos=pDev->m_Triggers; pos; )
+		{
+			pObject = pDev->m_Triggers.GetNext(pos);
+			for (pAction=pObject->m_pActionHead; pAction; pAction=pAction->m_pNext)
+			{
+				if (commandNum == pAction->m_pAction->m_ActionCode)
+					return pObject->m_TriggerName;
+			}
+		}
+	}
+
+	pDev = input_FindDeviceByName("##keyboard");
+	if (pDev)
+	{
+		for (pos=pDev->m_Triggers; pos; )
+		{
+			pObject = pDev->m_Triggers.GetNext(pos);
+			for (pAction=pObject->m_pActionHead; pAction; pAction=pAction->m_pNext)
+			{
+				if (commandNum == pAction->m_pAction->m_ActionCode)
+					return pObject->m_TriggerName;
+			}
+		}
+	}
+
+	pDev = input_FindDeviceByName("##joystick");
+	if (pDev)
+	{
+		for (pos=pDev->m_Triggers; pos; )
+		{
+			pObject = pDev->m_Triggers.GetNext(pos);
+			for (pAction=pObject->m_pActionHead; pAction; pAction=pAction->m_pNext)
+			{
+				if (commandNum == pAction->m_pAction->m_ActionCode)
+					return pObject->m_TriggerName;
+			}
+		}
+	}
+
+	return NULL;
 }

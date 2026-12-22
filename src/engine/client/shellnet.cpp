@@ -321,9 +321,9 @@ void InitShellNetHandlers()
 	g_ShellHandlers[SMSG_UNKNOWN20] = OnLightGridPacket;
 	g_ShellHandlers[SMSG_PRELOADLIST] = OnPreloadListPacket;
 	g_ShellHandlers[SMSG_NETPROTOCOLVERSION] = OnNetProtocolVersionPacket;
+	g_ShellHandlers[SMSG_CTABLE] = OnCTablePacket;
 	g_ShellHandlers[SMSG_THREADLOAD] = OnThreadLoadPacket;
 	g_ShellHandlers[SMSG_UNLOAD] = OnUnloadPacket;
-	g_ShellHandlers[SMSG_CTABLE] = OnCTablePacket;
 }
 
 
@@ -1696,6 +1696,67 @@ static DRESULT OnNetProtocolVersionPacket(CClientShell *pShell, CPacket *pPacket
 }
 
 
+// Client 0x4593e0, KISS client 0x1d0d8d0.
+static DRESULT OnCTablePacket(CClientShell *pShell, CPacket *pPacket)
+{
+	DBYTE type, index;
+	DBYTE buf[0xc00];
+	DDWORD len;
+
+	type = pPacket->ReadType((DBYTE)0);
+	index = pPacket->ReadType((DBYTE)0);
+	if (index >= NUM_CTABLES)
+	{
+		RETURN_ERROR_PARAM(1, OnCTablePacket, DE_INVALIDSERVERPACKET, "invalid index");
+	}
+
+	if (type == CTABLE_START)
+	{
+		if (pShell->m_Unknown_0x5c[index])
+		{
+			RETURN_ERROR_PARAM(1, OnCTablePacket, DE_INVALIDSERVERPACKET, "duplicate CTABLE_START");
+		}
+
+		pShell->m_Unknown_0x5c[index] = new CCompressTable;
+		pShell->m_Unknown_0x54[index] = streamsim_MemStream();
+		if (!pShell->m_Unknown_0x5c[index] || !pShell->m_Unknown_0x54[index])
+		{
+			RETURN_ERROR(1, OnCTablePacket, DE_OUTOFMEMORY);
+		}
+	}
+	else if (type == CTABLE_UPDATE)
+	{
+		if (!pShell->m_Unknown_0x5c[index] || !pShell->m_Unknown_0x54[index])
+		{
+			RETURN_ERROR_PARAM(1, OnCTablePacket, DE_INVALIDSERVERPACKET, "invalid CTABLE_UPDATE");
+		}
+
+		len = pPacket->m_DataLen - pPacket->m_Pos;
+		pPacket->ReadRaw(buf, (D_WORD)len);
+		((DStream*)pShell->m_Unknown_0x54[index])->Write(buf, len);
+	}
+	else if (type == CTABLE_END)
+	{
+		if (!pShell->m_Unknown_0x5c[index] || !pShell->m_Unknown_0x54[index])
+		{
+			RETURN_ERROR_PARAM(1, OnCTablePacket, DE_INVALIDSERVERPACKET, "invalid CTABLE_END");
+		}
+
+		((DStream*)pShell->m_Unknown_0x54[index])->SeekTo(0);
+		if (!((CCompressTable*)pShell->m_Unknown_0x5c[index])->Load((DStream*)pShell->m_Unknown_0x54[index]))
+		{
+			RETURN_ERROR_PARAM(1, OnCTablePacket, DE_INVALIDSERVERPACKET, "invalid table in CTABLE_END");
+		}
+	}
+	else
+	{
+		RETURN_ERROR_PARAM(1, OnCTablePacket, DE_INVALIDSERVERPACKET, "invalid type");
+	}
+
+	return DE_OK;
+}
+
+
 // KISS client 0x1d0dc30. The server wants the client to load a file: the
 // loader thread loads a model; a texture goes into the system memory.
 static DRESULT OnThreadLoadPacket(CClientShell *pShell, CPacket *pPacket)
@@ -1758,67 +1819,6 @@ static DRESULT OnUnloadPacket(CClientShell *pShell, CPacket *pPacket)
 }
 
 
-// Client 0x4593e0.
-static DRESULT OnCTablePacket(CClientShell *pShell, CPacket *pPacket)
-{
-	DBYTE type, index;
-	DBYTE buf[1024];
-	DDWORD len;
-
-	type = pPacket->ReadType((DBYTE)0);
-	index = pPacket->ReadType((DBYTE)0);
-	if (index >= NUM_CTABLES)
-	{
-		RETURN_ERROR_PARAM(1, OnCTablePacket, DE_INVALIDSERVERPACKET, "invalid index");
-	}
-
-	if (type == CTABLE_START)
-	{
-		if (pShell->m_Unknown_0x5c[index])
-		{
-			RETURN_ERROR_PARAM(1, OnCTablePacket, DE_INVALIDSERVERPACKET, "duplicate CTABLE_START");
-		}
-
-		pShell->m_Unknown_0x5c[index] = new CCompressTable;
-		pShell->m_Unknown_0x54[index] = streamsim_MemStream();
-		if (!pShell->m_Unknown_0x5c[index] || !pShell->m_Unknown_0x54[index])
-		{
-			RETURN_ERROR(1, OnCTablePacket, DE_OUTOFMEMORY);
-		}
-	}
-	else if (type == CTABLE_UPDATE)
-	{
-		if (!pShell->m_Unknown_0x5c[index] || !pShell->m_Unknown_0x54[index])
-		{
-			RETURN_ERROR_PARAM(1, OnCTablePacket, DE_INVALIDSERVERPACKET, "invalid CTABLE_UPDATE");
-		}
-
-		len = pPacket->m_DataLen - pPacket->m_Pos;
-		pPacket->ReadRaw(buf, (D_WORD)len);
-		((DStream*)pShell->m_Unknown_0x54[index])->Write(buf, len);
-	}
-	else if (type == CTABLE_END)
-	{
-		if (!pShell->m_Unknown_0x5c[index] || !pShell->m_Unknown_0x54[index])
-		{
-			RETURN_ERROR_PARAM(1, OnCTablePacket, DE_INVALIDSERVERPACKET, "invalid CTABLE_END");
-		}
-
-		((DStream*)pShell->m_Unknown_0x54[index])->SeekTo(0);
-		if (!((CCompressTable*)pShell->m_Unknown_0x5c[index])->Load((DStream*)pShell->m_Unknown_0x54[index]))
-		{
-			RETURN_ERROR_PARAM(1, OnCTablePacket, DE_INVALIDSERVERPACKET, "invalid table in CTABLE_END");
-		}
-	}
-	else
-	{
-		RETURN_ERROR_PARAM(1, OnCTablePacket, DE_INVALIDSERVERPACKET, "invalid type");
-	}
-
-	return DE_OK;
-}
-
-
 // ------------------------------------------------------------------ //
 // CClientShell functions.
 // ------------------------------------------------------------------ //
@@ -1859,12 +1859,32 @@ DRESULT CClientShell::ProcessPackets()
 // Client 0x459800.
 void CClientShell::SendGoodbye()
 {
-	CPacketRef pPacket = (CPacket*)packet_Get();
+	CPacketRef pPacket;
 
+	pPacket = packet_Get();
 	if (m_pServerConn)
 	{
 		pPacket->m_Data[0] = CMSG_GOODBYE;
 		CLIENT_NETMGR(m_pClientMgr)->SendPacket(pPacket, m_pServerConn, 0x80);
+	}
+}
+
+
+// KISS client 0x1d0e1a0 (name ours). Tells the server about a console
+// variable. Server: OnConsoleVarPacket (s_net.cpp).
+void CClientShell::SendConsoleVar(char *pName, char *pValue, DBYTE owner, DBYTE varFlags)
+{
+	if (m_bLocal && m_pServerConn)
+	{
+		CPacketRef pPacket;
+
+		pPacket = packet_Get();
+		pPacket->m_Data[0] = CMSG_CONSOLEVAR;
+		pPacket->WriteString(pName);
+		pPacket->WriteString(pValue);
+		pPacket->WriteType(owner);
+		pPacket->WriteType(varFlags);
+		SendToServer(pPacket);
 	}
 }
 

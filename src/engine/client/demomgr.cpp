@@ -303,7 +303,6 @@ DRESULT CDemoMgr::ProcessInput(DDWORD *pChanged, DDWORD *pnChanged, DDWORD *pOn,
 	if (!m_pClientMgr->m_Unknown_0x1014 || bClear)
 	{
 		memset(pNew, 0, MAX_CLIENT_COMMANDS);
-		memset(MGR_AXIS(m_pClientMgr), 0, sizeof(float)*3);
 	}
 
 	for (i=0; i < MAX_CLIENT_COMMANDS; i++)

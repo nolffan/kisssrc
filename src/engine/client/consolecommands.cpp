@@ -178,9 +178,7 @@ LTCommandStruct g_ClientConsoleCommands[] =
 	"SoftSky", con_SoftSky, 0,
 	"HeapCompact", con_HeapCompact, 0,
 	"SkyBox", con_SkyBox, 0,
-	"ShadowTexture", con_ShadowTexture, 0,
-	"ShowDeviceObjects", con_ShowDeviceObjects, 0,
-	"ShowInputDevices", con_ShowInputDevices, 0
+	"ShadowTexture", con_ShadowTexture, 0
 };
 
 #define NUM_COMMANDSTRUCTS	(sizeof(g_ClientConsoleCommands) / sizeof(LTCommandStruct))
@@ -381,10 +379,11 @@ static void con_RangeBind(int argc, char *argv[])
 {
 	int i, nActions;
 
-	if(argc >= 4)
-	{
+	if(argc >= 2)
 		INPUTMGR->ClearBindings(INPUTMGR, argv[0], argv[1]);
 
+	if(argc >= 4)
+	{
 		nActions = (argc - 2) / 3;
 		for(i=0; i < nActions; i++)
 		{
@@ -808,6 +807,18 @@ static void con_Set(int argc, char *argv[])
 // Main parsing / command handler
 // ------------------------------------------------------------------ //
 
+// KISS client 0x1cbd960 and 0x1cbd970 (names ours).
+static void* c_ConsoleAlloc(unsigned long size)
+{
+	return dalloc(size);
+}
+
+static void c_ConsoleFree(void *ptr)
+{
+	dfree(ptr);
+}
+
+
 // Client 0x417000.
 void c_InitConsoleCommands()
 {
@@ -824,8 +835,11 @@ void c_InitConsoleCommands()
 
 	g_ClientConsoleState.ConsolePrint = con_WhitePrintf;
 
-	g_ClientConsoleState.Alloc = (void* (*)(unsigned long))(void* (*)(size_t))operator new;
-	g_ClientConsoleState.Free = (void (*)(void*))operator delete;
+	g_ClientConsoleState.Alloc = c_ConsoleAlloc;
+	g_ClientConsoleState.Free = c_ConsoleFree;
+
+	g_ClientConsoleState.NewVar = cm_NewConsoleVar;
+	g_ClientConsoleState.VarChange = cm_ConsoleVarChange;
 
 	cc_InitState(&g_ClientConsoleState, VAROWNER_CLIENT, FALSE);
 }

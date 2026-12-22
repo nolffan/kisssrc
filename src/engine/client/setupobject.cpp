@@ -313,7 +313,7 @@ static DRESULT ModelExtraInit(CClientMgr *pClientMgr, LTObject *pObject,
 
 	pInstance = (ModelInstance*)pObject;
 	bWait = pSetup->m_pSetup->m_Unknown_0x04 & 1;
-	pInstance->m_Unknown_0x1a0.x = pInstance->m_Unknown_0x1a0.y = pInstance->m_Unknown_0x1a0.z = 0.0f;
+	pInstance->m_Unknown_0x1a0.z = pInstance->m_Unknown_0x1a0.y = pInstance->m_Unknown_0x1a0.x = 0.0f;
 
 	if (!bLocalFromServer)
 	{

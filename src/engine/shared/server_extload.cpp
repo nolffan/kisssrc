@@ -75,7 +75,7 @@ ExtraDataStruct g_ExtraDataStructs[NUM_OBJECTTYPES] =
 	DNULL, DNULL,					// OT_POLYGRID
 	DNULL, DNULL,					// OT_LINESYSTEM
 	se_InitContainer, DNULL,		// OT_CONTAINER
-	se_InitSprite, DNULL			// OT_UNKNOWN_10 (KISS)
+	se_InitSprite, DNULL			// OT_CANVAS (KISS)
 };
 
 

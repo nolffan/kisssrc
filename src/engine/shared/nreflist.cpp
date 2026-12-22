@@ -67,15 +67,18 @@ DRESULT ObjRefList::Notify(DDWORD a1, void *a2)
 
 void ObjRefList::Remove(ObjRef *pRef)
 {
-	ObjRef **ppCur;
+	ObjRef **ppCur, *pCur;
 
-	for(ppCur=&m_pHead; *ppCur; ppCur=&(*ppCur)->m_pNext)
+	ppCur = &m_pHead;
+	for(pCur=m_pHead; pCur; pCur=pCur->m_pNext)
 	{
-		if(*ppCur == pRef)
+		if(pCur == pRef)
 		{
-			*ppCur = (*ppCur)->m_pNext;
+			*ppCur = pCur->m_pNext;
 			return;
 		}
+
+		ppCur = &pCur->m_pNext;
 	}
 }
 

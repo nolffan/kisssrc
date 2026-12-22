@@ -485,8 +485,8 @@
 	public:
 		char		*m_Data;			// +0x140 width*height bytes (pg_Setup Client 0x441125)
 		D_WORD		*m_Indices;			// +0x144 (pg_Setup Client 0x441144)
-		SpriteTracker m_SpriteTracker;	// +0x148 (SetPolyGridTexture Client 0x40a1f0)
-		DDWORD		m_Unknown_0x144;	// +0x15c not known
+		struct Sprite *m_pSprite;		// +0x148 (SetPolyGridTexture KISS client 0x1caed6d)
+		SpriteTracker m_SpriteTracker;	// +0x14c (KISS client 0x1caed94)
 		SharedTexture *m_pEnvMap;		// +0x160 (ClientDE::SetPolyGridEnvMap Client 0x40a2d3)
 		float		m_xPan;				// +0x164 (ClientDE::SetPolyGridTextureInfo Client 0x40a466)
 		float		m_yPan;				// +0x168
@@ -541,27 +541,28 @@
 	typedef char __check_LineSystem[(sizeof(LineSystem) == 0x248) ? 1 : -1];
 
 
-	// OT_UNKNOWN_10: KISS, 0x190 bytes. A sprite with a list of items
+	// OT_CANVAS: KISS, 0x190 bytes. A sprite with a list of items
 	// (init server 0x1001d146, which calls the init of the sprite; term
-	// 0x1001d1a0; GetRadius 0x1001d195). Names ours.
-	struct Type10Item
+	// 0x1001d1a0; GetRadius 0x1001d195). "Canvas" is from the strings of
+	// ClientDE (client 0x1d3fa9c); the other names are ours.
+	struct CanvasSprite
 	{
-		DDWORD		m_Unknown_0x0[5];	// +0x00 not known
-		Type10Item	*m_pPrev;			// +0x14 (server 0x1001d186)
-		Type10Item	*m_pNext;			// +0x18 (server 0x1001d18c)
+		SpriteTracker m_SpriteTracker;	// +0x00 (client 0x1caa79d)
+		CanvasSprite	*m_pPrev;			// +0x14 (server 0x1001d186)
+		CanvasSprite	*m_pNext;			// +0x18 (server 0x1001d18c)
 	};
-	typedef char __check_Type10Item[(sizeof(Type10Item) == 0x1c) ? 1 : -1];
+	typedef char __check_CanvasSprite[(sizeof(CanvasSprite) == 0x1c) ? 1 : -1];
 
-	class Type10Instance : public SpriteInstance
+	class CanvasInstance : public SpriteInstance
 	{
 	public:
-		DDWORD		m_Unknown_0x164;	// +0x164 = 0
-		DDWORD		m_Unknown_0x168;	// +0x168 = 0
-		float		m_Radius10;			// +0x16c = 1.0 (GetRadius)
-		StructBank	*m_pItemBank;		// +0x170 = &pMgr->m_Type10Bank
-		Type10Item	m_ItemHead;			// +0x174
+		CanvasDrawFn m_CanvasFn;		// +0x164 = 0 (ClientDE::SetCanvasFn client 0x1caa5a0)
+		void		*m_pCanvasUser;		// +0x168 = 0
+		float		m_CanvasRadius;			// +0x16c = 1.0 (GetRadius)
+		StructBank	*m_pSpriteBank;		// +0x170 = &pMgr->m_CanvasSpriteBank
+		CanvasSprite	m_SpriteHead;			// +0x174
 	};
-	typedef char __check_Type10Instance[(sizeof(Type10Instance) == 0x190) ? 1 : -1];
+	typedef char __check_CanvasInstance[(sizeof(CanvasInstance) == 0x190) ? 1 : -1];
 
 
 	// ---------------------------------------------------------------- //

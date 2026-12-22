@@ -159,7 +159,7 @@ DBOOL si_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo);
 // impl_common.cpp: three vectors at right angles from a direction and
 // an up vector (the 3.x name). pForward gets the direction, normalized;
 // pRight = pNewUp x pForward. Client 0x4273b0, server 0x1000f0a7.
-void gr_BuildFrameOfReference(DVector *pVec, DVector *pUp, DVector *pRight, DVector *pNewUp, DVector *pForward);
+void ic_BuildFrameOfReference(DVector *pVec, DVector *pUp, DVector *pRight, DVector *pNewUp, DVector *pForward);
 
 // impl_common.cpp: a rotation from euler angles (name ours).
 // Client 0x427d80, server 0x1000f903.
@@ -2478,7 +2478,7 @@ ObjectList* si_FindObjectsTouchingCone(DVector *pPos, DVector *pDir, float angle
 	g_ConeCos = (float)cos(angle);
 
 	vUp.Init(0.0f, 1.0f, 0.0f);
-	gr_BuildFrameOfReference(pDir, &vUp, &vRight, &vNewUp, &vForward);
+	ic_BuildFrameOfReference(pDir, &vUp, &vRight, &vNewUp, &vForward);
 
 	// Do not let the half angle be 90 degrees (the tangent).
 	angle *= 0.5f;
@@ -4173,9 +4173,9 @@ DBOOL si_GetWorldModelVertex(HOBJECT hObj, int iPoly, int iVert, PolyVertexInfo 
 		return FALSE;
 
 	VEC_COPY(pInfo->m_Pos, pVert->m_Vertex->m_Vec);
-	pInfo->m_Unknown_0xc[0] = 0.0f;
-	pInfo->m_Unknown_0xc[1] = 0.0f;
-	pInfo->m_Unknown_0x14 = 0;
+	pInfo->m_U = 0.0f;
+	pInfo->m_V = 0.0f;
+	pInfo->m_pTextureName = 0;
 
 	pPlane = pSurface->m_pPlane;
 	if (!pPlane)
@@ -4360,7 +4360,7 @@ DRESULT si_ClipSprite(HOBJECT hObj, HPOLY hPoly)
 	if (!pSprite)
 		return DE_ERROR;
 
-	if (pSprite->m_ObjectType != OT_SPRITE && pSprite->m_ObjectType != OT_UNKNOWN_10)
+	if (pSprite->m_ObjectType != OT_SPRITE && pSprite->m_ObjectType != OT_CANVAS)
 		return DE_ERROR;
 
 	if (pSprite->m_ClipperPoly != hPoly)
@@ -4379,7 +4379,7 @@ DRESULT si_SetSpriteUnknown_0x160(HOBJECT hObj, float val)
 	if (!hObj)
 		return DE_ERROR;
 
-	if (hObj->m_ObjectType != OT_SPRITE && hObj->m_ObjectType != OT_UNKNOWN_10)
+	if (hObj->m_ObjectType != OT_SPRITE && hObj->m_ObjectType != OT_CANVAS)
 		return DE_ERROR;
 
 	if (((SpriteInstance*)hObj)->m_Unknown_0x160 != val)
@@ -4398,7 +4398,7 @@ DRESULT si_GetSpriteUnknown_0x160(HOBJECT hObj, float *pVal)
 	if (!hObj)
 		return DE_ERROR;
 
-	if (hObj->m_ObjectType != OT_SPRITE && hObj->m_ObjectType != OT_UNKNOWN_10)
+	if (hObj->m_ObjectType != OT_SPRITE && hObj->m_ObjectType != OT_CANVAS)
 		return DE_ERROR;
 
 	*pVal = ((SpriteInstance*)hObj)->m_Unknown_0x160;

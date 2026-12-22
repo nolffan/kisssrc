@@ -243,9 +243,9 @@
 	#define LT_NOTSAMEGUID					82	// The host you tried to connect to was running a game
 												// with a different app DGUID.
 
-	#define LT_NO3DSOUNDPROVIDER			83	// Unable to initialize the 3d sound provider
+	#define LT_NO3DSOUNDPROVIDER			85	// KISS: 85 (client 0x1d12739); 1.0: 83. Unable to initialize the 3d sound provider
 
-	#define LT_UNSUPPORTED					83	// KISS: the name in the string (server 0x10046c48). 1.0 has LT_NO3DSOUNDPROVIDER here.
+	#define LT_UNSUPPORTED					83	// KISS: the name in the string (server 0x10046c48).
 
 	#define LT_INPROGRESS					84	// KISS: new. The loader thread loads the file. Name ours.
 

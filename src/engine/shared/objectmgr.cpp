@@ -84,9 +84,9 @@ static float		ls_GetRadius(LTObject *pObject);
 
 static void			container_Init(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObject *pObject);
 
-static void			type10_Init(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObject *pObject);
-static void			type10_Term(ObjectMgr *pMgr, LTObject *pObject);
-static float		type10_GetRadius(LTObject *pObject);
+static void			canvas_Init(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObject *pObject);
+static void			canvas_Term(ObjectMgr *pMgr, LTObject *pObject);
+static float		canvas_GetRadius(LTObject *pObject);
 
 
 // Client 0x4840b0, server 0x10048088. OT_WORLDMODEL takes obj_NormalGetCenter
@@ -105,7 +105,7 @@ ObjectTypeFns g_ObjectTypeFns[NUM_OBJECTTYPES] =
 	{pg_Init,			pg_Term,		obj_NormalGetCenter,	pg_GetRadius},			// OT_POLYGRID
 	{ls_Init,			ls_Term,		ls_GetCenter,			ls_GetRadius},			// OT_LINESYSTEM
 	{container_Init,	obj_NormalTerm,	wm_GetCenter,			wm_GetRadius},			// OT_CONTAINER
-	{type10_Init,		type10_Term,	obj_NormalGetCenter,	type10_GetRadius},		// OT_UNKNOWN_10 (KISS)
+	{canvas_Init,		canvas_Term,	obj_NormalGetCenter,	canvas_GetRadius},		// OT_CANVAS (KISS)
 };
 
 
@@ -344,7 +344,7 @@ static void pg_Init(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObject *pObj
 	dl_TieOff(&pGrid->m_LeafLinks);
 	pGrid->m_Data = DNULL;
 	pGrid->m_Indices = DNULL;
-	pGrid->m_SpriteTracker.m_Unknown_0x0[0] = 0;
+	pGrid->m_pSprite = DNULL;
 	pGrid->m_xPan = pGrid->m_yPan = 0.0f;
 	pGrid->m_xScale = pGrid->m_yScale = 1.0f;
 	pGrid->m_pEnvMap = DNULL;
@@ -451,44 +451,44 @@ static void container_Init(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObjec
 
 
 // KISS server 0x1001d146. The type is a sprite with a list of items.
-static void type10_Init(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObject *pObject)
+static void canvas_Init(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObject *pObject)
 {
-	Type10Instance *pInstance = (Type10Instance*)pObject;
+	CanvasInstance *pInstance = (CanvasInstance*)pObject;
 
-	pInstance->m_Unknown_0x164 = 0;
-	pInstance->m_Unknown_0x168 = 0;
-	pInstance->m_Radius10 = 1.0f;
+	pInstance->m_CanvasFn = 0;
+	pInstance->m_pCanvasUser = 0;
+	pInstance->m_CanvasRadius = 1.0f;
 
 	sprite_Init(pMgr, pStruct, pObject);
 
-	pInstance->m_pItemBank = &pMgr->m_Type10Bank;
-	pInstance->m_ItemHead.m_pNext = pInstance->m_ItemHead.m_pPrev = &pInstance->m_ItemHead;
+	pInstance->m_pSpriteBank = &pMgr->m_CanvasSpriteBank;
+	pInstance->m_SpriteHead.m_pNext = pInstance->m_SpriteHead.m_pPrev = &pInstance->m_SpriteHead;
 }
 
 
 // KISS server 0x1001d195.
-static float type10_GetRadius(LTObject *pObject)
+static float canvas_GetRadius(LTObject *pObject)
 {
-	return ((Type10Instance*)pObject)->m_Radius10;
+	return ((CanvasInstance*)pObject)->m_CanvasRadius;
 }
 
 
 // KISS server 0x1001d1a0.
-static void type10_Term(ObjectMgr *pMgr, LTObject *pObject)
+static void canvas_Term(ObjectMgr *pMgr, LTObject *pObject)
 {
-	Type10Instance *pInstance = (Type10Instance*)pObject;
-	Type10Item *pCur, *pNext;
+	CanvasInstance *pInstance = (CanvasInstance*)pObject;
+	CanvasSprite *pCur, *pNext;
 
-	pCur = pInstance->m_ItemHead.m_pNext;
-	while (pCur != &pInstance->m_ItemHead)
+	pCur = pInstance->m_SpriteHead.m_pNext;
+	while (pCur != &pInstance->m_SpriteHead)
 	{
 		pNext = pCur->m_pNext;
-		sb_Free(pInstance->m_pItemBank, pCur);
+		sb_Free(pInstance->m_pSpriteBank, pCur);
 		pCur = pNext;
 	}
 
-	pInstance->m_ItemHead.m_pNext = pInstance->m_ItemHead.m_pPrev = &pInstance->m_ItemHead;
-	pInstance->m_pItemBank = DNULL;
+	pInstance->m_SpriteHead.m_pNext = pInstance->m_SpriteHead.m_pPrev = &pInstance->m_SpriteHead;
+	pInstance->m_pSpriteBank = DNULL;
 
 	obj_NormalTerm(pMgr, pObject);
 }
@@ -509,19 +509,19 @@ DRESULT om_Init(ObjectMgr *pMgr, BOOL bClient)
 	sb_Init2(&pMgr->m_ObjectBankList[OT_POLYGRID], sizeof(LTPolyGrid), 0x20, 0x20);
 	sb_Init2(&pMgr->m_ObjectBankList[OT_LINESYSTEM], sizeof(LineSystem), 0x20, 0x20);
 	sb_Init2(&pMgr->m_ObjectBankList[OT_CONTAINER], sizeof(ContainerInstance), 0x20, 0x20);
-	sb_Init2(&pMgr->m_ObjectBankList[OT_UNKNOWN_10], sizeof(Type10Instance), 0x20, 0x20);
+	sb_Init2(&pMgr->m_ObjectBankList[OT_CANVAS], sizeof(CanvasInstance), 0x20, 0x20);
 
 	if (bClient)
 	{
 		sb_Init2(&pMgr->m_ParticleBank, sizeof(PSParticle), 0x400, 0x400);
 		sb_Init2(&pMgr->m_LineBank, sizeof(LSLine), 0x40, 0x40);
-		sb_Init2(&pMgr->m_Type10Bank, sizeof(Type10Item), 0x80, 0x100);
+		sb_Init2(&pMgr->m_CanvasSpriteBank, sizeof(CanvasSprite), 0x80, 0x100);
 	}
 	else
 	{
 		sb_Init(&pMgr->m_ParticleBank, sizeof(PSParticle), 0x40);
 		sb_Init(&pMgr->m_LineBank, sizeof(LSLine), 0x40);
-		sb_Init(&pMgr->m_Type10Bank, sizeof(Type10Item), 0x40);
+		sb_Init(&pMgr->m_CanvasSpriteBank, sizeof(CanvasSprite), 0x40);
 	}
 
 	sb_Init2(&pMgr->m_AttachmentBank, sizeof(Attachment), 0x10, 0x20);
@@ -551,7 +551,7 @@ DRESULT om_Term(ObjectMgr *pMgr)
 	sb_Term(&pMgr->m_ParticleBank);
 	sb_Term(&pMgr->m_LineBank);
 	sb_Term(&pMgr->m_AttachmentBank);
-	sb_Term(&pMgr->m_Type10Bank);
+	sb_Term(&pMgr->m_CanvasSpriteBank);
 
 	for (pCur=g_ObjectMgrs.m_pNext; pCur != &g_ObjectMgrs; pCur=pCur->m_pNext)
 	{

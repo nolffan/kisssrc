@@ -85,16 +85,16 @@
 	// are from the table.
 	// ---------------------------------------------------------------- //
 
-	#define PACKETID_CLIENTBASE			35
+	#define PACKETID_CLIENTBASE			5	// KISS: 5 (server 0x100215ac is number 13); 1.0: 35
 
-	#define CMSG_HELLO					(PACKETID_CLIENTBASE+0)		// 35 server 0x1001e99e
-	#define CMSG_GOODBYE				(PACKETID_CLIENTBASE+1)		// 36 server 0x1001e8ce (calls the net manager, 0x10018bd2)
-	#define CMSG_UPDATE					(PACKETID_CLIENTBASE+2)		// 37 server 0x1001e79c
-	#define CMSG_SOUNDUPDATE			(PACKETID_CLIENTBASE+3)		// 38 server 0x1001e728 (name probable)
-	#define CMSG_CONNECTSTAGE			(PACKETID_CLIENTBASE+4)		// 39 server 0x1001e972 (one byte; SMSG_LOADWORLD answers with stage 0, Client 0x455eaa and 0x455ef5)
-	#define CMSG_COMMANDSTRING			(PACKETID_CLIENTBASE+5)		// 40 server 0x1001e8ee (a console string)
-	#define CMSG_CONSOLEVAR				(PACKETID_CLIENTBASE+8)		// 43 KISS: new (server 0x100215ac). Name ours.
-	#define CMSG_MESSAGE				(PACKETID_CLIENTBASE+6)		// 41 server 0x1001e91a (server shell slot 0x20)
+	#define CMSG_HELLO					(PACKETID_CLIENTBASE+0)		// 5 server 0x1001e99e
+	#define CMSG_GOODBYE				(PACKETID_CLIENTBASE+1)		// 6 server 0x1001e8ce (calls the net manager, 0x10018bd2)
+	#define CMSG_UPDATE					(PACKETID_CLIENTBASE+2)		// 7 server 0x1001e79c
+	#define CMSG_SOUNDUPDATE			(PACKETID_CLIENTBASE+3)		// 8 server 0x1001e728 (name probable)
+	#define CMSG_CONNECTSTAGE			(PACKETID_CLIENTBASE+4)		// 9 server 0x1001e972 (one byte; SMSG_LOADWORLD answers with stage 0, Client 0x455eaa and 0x455ef5)
+	#define CMSG_COMMANDSTRING			(PACKETID_CLIENTBASE+5)		// 10 server 0x1001e8ee (a console string)
+	#define CMSG_CONSOLEVAR				(PACKETID_CLIENTBASE+8)		// 13 KISS: new (server 0x100215ac). Name ours.
+	#define CMSG_MESSAGE				(PACKETID_CLIENTBASE+6)		// 11 server 0x1001e91a (server shell slot 0x20)
 
 
 	// ---------------------------------------------------------------- //

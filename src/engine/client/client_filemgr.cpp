@@ -550,6 +550,83 @@ DStream* cfm_OpenFile(ClientFileMgr *pMgr, FileRef *pFileRef)
 }
 
 
+// KISS client 0x1ca8030 (name ours). Makes "<tree>\<file>" for a file.
+// RETAIL BUG: for a server file, the name is copied into the m_pFilename of
+// the file reference, which is not set for a server file.
+DRESULT cfm_GetFullFilename(ClientFileMgr *pMgr, FileRef *pFileRef, char *pDest, DDWORD maxLen)
+{
+	FileIdentifier *pIdent;
+	FileTreeLink *pTreeLink;
+	DLink *pCur;
+	DStream *pStream;
+	char *pFilename;
+	HLTFileTree hTree;
+
+	pFilename = pFileRef->m_pFilename;
+	hTree = DNULL;
+
+	if (!pMgr)
+		return DE_ERROR;
+
+	if (pFileRef->m_FileType == FILE_SERVERFILE)
+	{
+		pIdent = cfm_FindServerFile(pMgr, (WORD)pFileRef->m_FileID);
+		if (pIdent)
+		{
+			hTree = pIdent->m_hFileTree;
+			strcpy(pFilename, pIdent->m_Filename);
+			pFilename = pIdent->m_Filename;
+			if (!hTree || strlen(hTree->m_BaseName) + strlen(pFilename) >= maxLen - 1)
+				return DE_ERROR;
+		}
+		else
+		{
+			return LT_MISSINGFILE;
+		}
+	}
+	else
+	{
+		for (pCur=pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur=pCur->m_pNext)
+		{
+			pTreeLink = (FileTreeLink*)pCur->m_pData;
+			pStream = df_Open(pTreeLink->m_hTree, pFilename, DFOPEN_READ);
+			if (pStream)
+			{
+				pStream->Release();
+				hTree = pTreeLink->m_hTree;
+				if (!hTree)
+					continue;
+
+				if (strlen(hTree->m_BaseName) + strlen(pFilename) < maxLen - 1)
+					break;
+			}
+
+			hTree = DNULL;
+		}
+
+		if (pFileRef->m_FileType == FILE_ANYFILE)
+		{
+			pStream = df_Open(pMgr->m_hCacheTree, pFilename, DFOPEN_READ);
+			if (pStream)
+			{
+				pStream->Release();
+				hTree = pMgr->m_hCacheTree;
+				if (!hTree || strlen(hTree->m_BaseName) + strlen(pFilename) >= maxLen - 1)
+					return DE_ERROR;
+			}
+		}
+	}
+
+	if (hTree)
+	{
+		sprintf(pDest, "%s\\%s", hTree->m_BaseName, pFilename);
+		return DE_OK;
+	}
+
+	return DE_ERROR;
+}
+
+
 // Client 0x404790. Copies a file of the client file trees to a file.
 DRESULT cfm_CopyFile(ClientFileMgr *pMgr, char *pSrc, char *pDest)
 {

@@ -186,32 +186,34 @@ DRESULT DStream::ReadTextLine(char *pStr, int maxBytes)
 	int i;
 	char c;
 
-	if(maxBytes < 2)
-		return LT_OK;
-
-	i = 0;
-	while((result = Read(&c, 1)) == LT_OK)
+	if(maxBytes >= 2)
 	{
-		if(c == '\r')
-			continue;
-
-		if(c == '\n')
+		i = 0;
+		while((result = Read(&c, 1)) == LT_OK)
 		{
-			pStr[i] = 0;
-			return LT_OK;
+			if(c == '\r')
+				continue;
+
+			if(c == '\n')
+			{
+				pStr[i] = 0;
+				return LT_OK;
+			}
+
+			pStr[i] = c;
+			i++;
+			if(i >= maxBytes-1)
+			{
+				pStr[maxBytes-1] = 0;
+				return LT_OK;
+			}
 		}
 
-		pStr[i] = c;
-		i++;
-		if(i >= maxBytes-1)
-		{
-			pStr[maxBytes-1] = 0;
-			return LT_OK;
-		}
+		pStr[i] = 0;
+		return (i > 0) ? LT_OK : result;
 	}
 
-	pStr[i] = 0;
-	return (i > 0) ? LT_OK : result;
+	return LT_OK;
 }
 
 

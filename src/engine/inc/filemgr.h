@@ -341,6 +341,8 @@
 	DStream* cfm_OpenFileIdent(ClientFileMgr *pMgr, ClientFileIdent *pIdent);
 	// Client 0x404700.
 	DStream* cfm_OpenFile(ClientFileMgr *pMgr, FileRef *pFileRef);
+	// KISS client 0x1ca8030 (name ours).
+	DRESULT cfm_GetFullFilename(ClientFileMgr *pMgr, FileRef *pFileRef, char *pDest, DDWORD maxLen);
 	// DE_OK, DE_ERROR or DE_NOTFOUND. Client 0x404790.
 	DRESULT cfm_CopyFile(ClientFileMgr *pMgr, char *pSrc, char *pDest);
 

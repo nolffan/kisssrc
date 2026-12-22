@@ -59,6 +59,7 @@
 		// (Client 0x459800).
 		DRESULT			ProcessPackets();
 		void			SendGoodbye();
+		void			SendConsoleVar(char *pName, char *pValue, DBYTE owner, DBYTE varFlags);	// KISS 0x1d0e1a0 (name ours)
 
 		// Loads the world of the SMSG_LOADWORLD packet (name ours;
 		// thiscall, `ret 8`). Client 0x410690.

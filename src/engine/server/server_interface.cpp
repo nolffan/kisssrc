@@ -212,6 +212,17 @@ DBOOL MyServerInterface::StartWorld(StartGameRequest *pRequest)
 }
 
 
+// KISS server 0x10023476 (name ours).
+DBOOL MyServerInterface::EndWorld()
+{
+	if (!m_pServerMgr)
+		return FALSE;
+
+	m_pServerMgr->DoEndWorld(FALSE);
+	return TRUE;
+}
+
+
 // Server 0x10020a42.
 int MyServerInterface::GetNumClients()
 {
@@ -239,6 +250,16 @@ DBOOL MyServerInterface::GetClientInfo(int index, ClientInfo* pInfo)
 		return FALSE;
 
 	return m_pServerMgr->GetClientInfo(index, pInfo);
+}
+
+
+// KISS server 0x10023501 (name ours).
+DBOOL MyServerInterface::GetShellClientInfo(int index, void *pData)
+{
+	if (!m_pServerMgr)
+		return FALSE;
+
+	return m_pServerMgr->GetShellClientInfo(index, pData);
 }
 
 

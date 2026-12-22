@@ -41,11 +41,14 @@
 #include "bindmgr.h"
 #include "soundmgr.h"
 #include "render.h"
+#include "dtxmgr.h"
 #include "../cdaudio/musicmgr.h"
 #include "sprite.h"
 #include "model.h"
 #include "load_pcx.h"
 #include "clientsurface.h"
+#include "videomgr.h"
+#include "animtracker.h"
 
 
 // ------------------------------------------------------------------ //
@@ -92,11 +95,6 @@ struct GlobalPanInfo
 // The model of a model instance (ClientDE::GetModelAnimation, Client
 // 0x40aa3e): model.h.
 
-// The sprite of a poly grid (+0x130) and its tracker (+0x134):
-// ClientDE::SetPolyGridTexture (Client 0x40a20d, 0x40a234).
-#define POLYGRID_SPRITE(pGrid)		(*(Sprite**)((DBYTE*)(pGrid) + 0x130))
-#define POLYGRID_TRACKER(pGrid)		((void*)((DBYTE*)(pGrid) + 0x134))
-
 // The draw modes of cm_Render (the 3.x DRAWMODE_).
 #define DRAWMODE_NORMAL		1
 #define DRAWMODE_OBJECTLIST	2
@@ -136,7 +134,7 @@ struct SoundMgrProvider
 
 // The sound buffers and the sound instances: soundmgr.h.
 
-// The music driver of the client manager (+0x8c8; cdaudio/musicmgr.h).
+// The music driver of the client manager (+0x8d0; cdaudio/musicmgr.h).
 // Client 0x40d970 gives it.
 SMusicMgr* GetMusicMgr();
 
@@ -212,8 +210,20 @@ void		ci_GetLineInfo(HDELINE hLine, DELine *pLine);		// Client 0x431540
 void		ci_SetLineInfo(HDELINE hLine, DELine *pLine);		// Client 0x4315a0
 HDELINE		ci_AddLine(HLOCALOBJ hObj, DELine *pLine);			// Client 0x431850
 void		ci_RemoveLine(HLOCALOBJ hObj, HDELINE hLine);		// Client 0x431b60
-DDWORD		si_GetObjectFlags(HOBJECT hObj);					// Client 0x450680 (serverde_impl.cpp)
-float		si_GetLightRadius(HOBJECT hObj);					// Client 0x450fb0 (serverde_impl.cpp)
+// KISS: new in the table (impl_common.cpp, linesystem.cpp, input.cpp).
+void		ci_SetModelUnknown_0x1a0(HOBJECT hObj, DVector *pVec);	// KISS client 0x1cd33b0
+void		ci_GetModelUnknown_0x1a0(HOBJECT hObj, DVector *pVec);	// KISS client 0x1cd33e0
+char*		ci_GetAnimName(HOBJECT hObj, HMODELANIM hAnim);			// KISS client 0x1cd3300
+DDWORD		ci_GetModelUnknown_0xc(HOBJECT hObj);					// KISS client 0x1cd3330
+char*		ci_GetModelSkinFilename(HOBJECT hObj);					// KISS client 0x1cd3340
+DRESULT		ci_GetAnimTime(HOBJECT hObj, HMODELANIM hAnim, DDWORD *pTime);	// KISS client 0x1cd3360
+void		ci_RemoveLine2(HDELINE hLine, HLOCALOBJ hObj);			// KISS client 0x1cdb650
+void		ci_SetLineSpriteFlags(HDELINE hLine, DDWORD flags);		// KISS client 0x1cdb670
+DDWORD		ci_GetLineSpriteFlags(HDELINE hLine);					// KISS client 0x1cdb680
+void		ci_SetLineSpriteFrame(HDELINE hLine, DDWORD iFrame);	// KISS client 0x1cdb690
+DDWORD		ci_GetLineSpriteFrame(HDELINE hLine);					// KISS client 0x1cdb700
+DRESULT		ci_SetLineSprite(HDELINE hLine, char *pFilename);		// KISS client 0x1cdb720
+char*		input_GetCommandObjectName(int commandNum);				// KISS client 0x1cd7080
 
 
 // concommand.cpp. Client 0x415010.
@@ -343,19 +353,62 @@ public:
 };
 
 
-// The class that implements the virtual functions of ClientDE. 0x3b0
-// bytes (Client 0x404a72).
+// The function table of ClientDE. Client 0x406c40.
+void ci_SetupClientDE(ClientDE *pClientDE);
+
+
+// KISS: LVideoMgr for the client. 8 bytes (client 0x1ca8664). Name ours.
+class CLTVideoMgr : public LVideoMgr
+{
+public:
+
+					CLTVideoMgr(CClientMgr *pClientMgr)
+					{
+						m_pClientMgr = pClientMgr;
+					}
+
+	virtual DRESULT	StartOnScreenVideo(char *pFilename, DDWORD flags, HVIDEO *phVideo);
+	virtual DRESULT	StartTextureVideo(char *pFilename, DDWORD flags, HVIDEO *phVideo);
+	virtual DRESULT	UpdateVideo(HVIDEO hVideo);
+	virtual DRESULT	GetVideoStatus(HVIDEO hVideo);
+	virtual DRESULT	StopVideo(HVIDEO hVideo);
+	virtual DRESULT	BindTextureVideoToPoly(HVIDEO hVideo, HPOLY hPoly);
+
+public:
+
+	CClientMgr		*m_pClientMgr;		// +0x04
+};
+
+
+// The class that implements the virtual functions of ClientDE. KISS: 0x424
+// bytes (client 0x1ca85e1).
 class CLTClient : public ClientDE
 {
 public:
 
-	friend ClientDE* ci_CreateClientDE(CClientMgr *pClientMgr);
+	friend ClientDE* ci_AllocClientDE(CClientMgr *pClientMgr);
 
-	// Client 0x406460 (the scalar deleting destructor).
+	// Client 0x406460 (the scalar deleting destructor), KISS client
+	// 0x1caac40.
 	virtual			~CLTClient()
 	{
-		delete m_pCommonLT;
-		delete m_pPhysicsLT;
+		if (m_pCommonLT)
+		{
+			delete m_pCommonLT;
+			m_pCommonLT = DNULL;
+		}
+
+		if (m_pPhysicsLT)
+		{
+			delete m_pPhysicsLT;
+			m_pPhysicsLT = DNULL;
+		}
+
+		if (m_pVideoMgr)
+		{
+			delete m_pVideoMgr;
+			m_pVideoMgr = DNULL;
+		}
 	}
 
 	// CSBase.
@@ -365,12 +418,14 @@ public:
 	virtual DRESULT GetPointStatus(DVector *pPoint);
 	virtual DRESULT	GetPointShade(DVector *pPoint, DVector *pColor);
 	virtual DRESULT	OpenFile(char *pFilename, DStream **pStream);
-	virtual DRESULT	GetSConValueFloat(char *pName, float &val);
-	virtual DRESULT	GetSConValueString(char *pName, char *valBuf, DDWORD bufLen);
-	virtual float	GetServerConVarValueFloat(char *pName);
-	virtual char*	GetServerConVarValueString(char *pName);
+	virtual DRESULT	GetFullFilename(char *pFilename, char *pFullName, DDWORD maxLen);
+	virtual DRESULT	GetExeDir(char *pDir, DDWORD maxLen);
 	virtual DRESULT	SetupEuler(DRotation *pRotation, float pitch, float yaw, float roll);
 	virtual DRESULT GetRotationVectors(DRotation *pRotation, DVector *pUp, DVector *pRight, DVector *pForward);
+	virtual DRESULT	StartVideo(char *pFilename, DDWORD flags);
+	virtual DRESULT	StopVideo();
+	virtual DRESULT	UpdateVideo();
+	virtual DRESULT	IsVideoPlaying();
 	virtual HMESSAGEWRITE	StartMessage(DBYTE messageID);
 	virtual DRESULT			EndMessage(HMESSAGEWRITE hMessage);
 	virtual DRESULT			EndMessage2(HMESSAGEWRITE hMessage, DDWORD flags);
@@ -378,6 +433,12 @@ public:
 	virtual DRESULT	ProcessAttachments(HOBJECT hObj);
 	virtual DEParticle*	AddParticle(HLOCALOBJ hObj, DVector *pPos, DVector *pVelocity, DVector *pColor, float lifeTime);
 	virtual DRESULT GetSpriteControl(HLOCALOBJ hObj, SpriteControl* &pControl);
+	virtual DRESULT GetCanvasFn(HLOCALOBJ hObj, CanvasDrawFn &fn, void* &pUser);
+	virtual DRESULT SetCanvasFn(HLOCALOBJ hObj, CanvasDrawFn fn, void *pUser);
+	virtual DRESULT GetCanvasRadius(HLOCALOBJ hObj, float *pRadius);
+	virtual DRESULT SetCanvasRadius(HLOCALOBJ hObj, float radius);
+	virtual DRESULT AddCanvasSprite(HLOCALOBJ hObj, char *pFilename, HCANVASSPRITE *phSprite);
+	virtual DRESULT RemoveCanvasSprite(HLOCALOBJ hObj, HCANVASSPRITE hSprite);
 	virtual DRESULT	StartQuery(char *pInfo);
 	virtual DRESULT UpdateQuery();
 	virtual DRESULT GetQueryResults(NetSession* &pListHead);
@@ -385,12 +446,12 @@ public:
 
 public:
 
-	CClientMgr		*m_pClientMgr;		// +0x3ac (Client 0x404a9b)
+	CClientMgr		*m_pClientMgr;		// +0x41c (KISS client 0x1ca8615)
+	HVIDEO			m_hVideo;			// +0x420 KISS: the video of StartVideo. Name ours.
 };
 
 
-// The function table of ClientDE. Client 0x406c40.
-void ci_SetupClientDE(ClientDE *pClientDE);
+static ClientDE* ci_AllocClientDE(CClientMgr *pClientMgr);
 // The surface functions of the table. Client 0x40b3a0.
 void ci_SetupSurfaceFunctions(ClientDE *pClientDE);
 
@@ -403,13 +464,32 @@ void ci_SetupSurfaceFunctions(ClientDE *pClientDE);
 // Client 0x404a70.
 ClientDE* ci_CreateClientDE(CClientMgr *pClientMgr)
 {
+	return ci_AllocClientDE(pClientMgr);
+}
+
+
+// KISS client 0x1ca85e0 (name ours).
+static ClientDE* ci_AllocClientDE(CClientMgr *pClientMgr)
+{
 	CLTClient *pClientDE;
 
 	pClientDE = new CLTClient;
+	if (!pClientDE)
+		return DNULL;
+
+	pClientDE->m_hVideo = DNULL;
 	ci_SetupClientDE(pClientDE);
 	pClientDE->m_pClientMgr = pClientMgr;
 	pClientDE->m_pCommonLT = new CLTCommonClient(pClientMgr);
 	pClientDE->m_pPhysicsLT = new CLTPhysicsClient(pClientMgr);
+	pClientDE->m_pVideoMgr = new CLTVideoMgr(pClientMgr);
+
+	if (!pClientDE->m_pCommonLT || !pClientDE->m_pPhysicsLT || !pClientDE->m_pVideoMgr)
+	{
+		delete pClientDE;
+		return DNULL;
+	}
+
 	return pClientDE;
 }
 
@@ -541,7 +621,7 @@ DRESULT CLTPhysicsClient::SetObjectDims(HOBJECT hObj, DVector *pNewMin, DVector 
 // KISS client 0x1ca8b20.
 DRESULT CLTPhysicsClient::SetClipFlags(HOBJECT hObj, D_WORD flags)
 {
-	CHECK_PARAMS(hObj, SPhysicsLT::SetClipFlags);
+	CHECK_PARAMS(hObj, CPhysicsLT::SetClipFlags);
 
 	hObj->m_ClipFlags = flags;
 	return DE_OK;
@@ -561,7 +641,7 @@ DDWORD CLTPhysicsClient::GetClipFlags(HOBJECT hObj)
 // KISS client 0x1ca8ba0.
 DRESULT CLTPhysicsClient::SetClipToFlags(HOBJECT hObj, D_WORD flags)
 {
-	CHECK_PARAMS(hObj, SPhysicsLT::SetClipToFlags);
+	CHECK_PARAMS(hObj, CPhysicsLT::SetClipToFlags);
 
 	hObj->m_ClipToFlags = flags;
 	return DE_OK;
@@ -801,20 +881,20 @@ HCONSOLEVAR CLTCommonClient::GetConVar(char *pName)
 // KISS client 0x1ca98a0.
 float CLTCommonClient::GetVarValueFloat(HCONSOLEVAR hVar)
 {
-	if (!hVar)
-		return 0.0f;
+	if (hVar)
+		return ((LTCommandVar*)hVar)->floatVal;
 
-	return ((LTCommandVar*)hVar)->floatVal;
+	return 0.0f;
 }
 
 
 // KISS client 0x1ca98c0.
 char* CLTCommonClient::GetVarValueString(HCONSOLEVAR hVar)
 {
-	if (!hVar)
-		return DNULL;
+	if (hVar)
+		return ((LTCommandVar*)hVar)->pStringVal;
 
-	return ((LTCommandVar*)hVar)->pStringVal;
+	return DNULL;
 }
 
 
@@ -961,6 +1041,105 @@ void w_DoLightLookup(LightTable *pTable, DVector *pPos, DBYTE *pRGB)
 // CLTClient.
 // ------------------------------------------------------------------ //
 
+// ------------------------------------------------------------------ //
+// KISS: CLTVideoMgr.
+// ------------------------------------------------------------------ //
+
+// Tests the video manager and the video. The error of all three functions
+// that only take a video has the name of UpdateVideo.
+#define CHECK_VIDEO(pMgr, hVideo, fnName) \
+	if (!pMgr) \
+	{ \
+		RETURN_ERROR(2, fnName, LT_NOTINITIALIZED); \
+	} \
+	if (!hVideo || pMgr->m_Videos.FindElement((CVideoInst*)hVideo) == BAD_INDEX) \
+	{ \
+		RETURN_ERROR(2, fnName, DE_INVALIDPARAMS); \
+	}
+
+// KISS client 0x1ca9930.
+DRESULT CLTVideoMgr::StartOnScreenVideo(char *pFilename, DDWORD flags, HVIDEO *phVideo)
+{
+	CVideoMgr *pMgr = m_pClientMgr->m_pVideoMgr;
+
+	if (!pMgr)
+	{
+		RETURN_ERROR(2, LVideoMgr::StartOnScreenVideo, LT_NOTINITIALIZED);
+	}
+
+	CHECK_PARAMS(pFilename, LVideoMgr::StartOnScreenVideo);
+
+	return pMgr->CreateScreenVideo(pFilename, flags, (CVideoInst**)phVideo);
+}
+
+
+// KISS client 0x1ca99d0.
+DRESULT CLTVideoMgr::StartTextureVideo(char *pFilename, DDWORD flags, HVIDEO *phVideo)
+{
+	CVideoMgr *pMgr = m_pClientMgr->m_pVideoMgr;
+
+	if (!pMgr)
+	{
+		RETURN_ERROR(2, LVideoMgr::StartTextureVideo, LT_NOTINITIALIZED);
+	}
+
+	CHECK_PARAMS(pFilename, LVideoMgr::StartTextureVideo);
+
+	return pMgr->CreateTextureVideo(pFilename, flags, (CVideoInst**)phVideo);
+}
+
+
+// KISS client 0x1ca9a70.
+DRESULT CLTVideoMgr::UpdateVideo(HVIDEO hVideo)
+{
+	CVideoMgr *pMgr = m_pClientMgr->m_pVideoMgr;
+
+	CHECK_VIDEO(pMgr, hVideo, LVideoMgr::UpdateVideo);
+	return ((CVideoInst*)hVideo)->DrawOnScreen();
+}
+
+
+// KISS client 0x1ca9b40 (name ours).
+DRESULT CLTVideoMgr::GetVideoStatus(HVIDEO hVideo)
+{
+	CVideoMgr *pMgr = m_pClientMgr->m_pVideoMgr;
+
+	CHECK_VIDEO(pMgr, hVideo, LVideoMgr::UpdateVideo);
+	return ((CVideoInst*)hVideo)->GetVideoStatus();
+}
+
+
+// KISS client 0x1ca9c10 (name ours).
+DRESULT CLTVideoMgr::StopVideo(HVIDEO hVideo)
+{
+	CVideoMgr *pMgr = m_pClientMgr->m_pVideoMgr;
+
+	CHECK_VIDEO(pMgr, hVideo, LVideoMgr::UpdateVideo);
+	((CVideoInst*)hVideo)->Release();
+	return DE_OK;
+}
+
+
+// KISS client 0x1ca9ce0.
+DRESULT CLTVideoMgr::BindTextureVideoToPoly(HVIDEO hVideo, HPOLY hPoly)
+{
+	CVideoMgr *pMgr = m_pClientMgr->m_pVideoMgr;
+	WorldPoly *pPoly;
+
+	CHECK_VIDEO(pMgr, hVideo, LVideoMgr::BindTextureVideoToPoly);
+	CHECK_PARAMS(hPoly, LVideoMgr::BindTextureVideoToPoly);
+
+	if (m_pClientMgr->m_pCurShell && m_pClientMgr->m_pCurShell->m_pWorld)
+	{
+		pPoly = w_GetPolyFromHPoly(m_pClientMgr->m_pCurShell->m_pWorld, hPoly);
+		if (pPoly && pPoly->m_pSurface)
+			return ((CVideoInst*)hVideo)->BindToSurface(pPoly->m_pSurface);
+	}
+
+	RETURN_ERROR(1, LVideoMgr::BindTextureVideoToPoly, LT_NOTINITIALIZED);
+}
+
+
 // Client 0x4059c0.
 DRESULT CLTClient::OpenFile(char *pFilename, DStream **pStream)
 {
@@ -982,6 +1161,34 @@ DRESULT CLTClient::OpenFile(char *pFilename, DStream **pStream)
 	{
 		RETURN_ERROR(3, ClientDE::OpenFile, DE_NOTFOUND);
 	}
+}
+
+
+// KISS client 0x1ca9f30 (name ours).
+DRESULT CLTClient::GetFullFilename(char *pFilename, char *pFullName, DDWORD maxLen)
+{
+	FileRef ref;
+
+	if (!pFilename)
+		return DE_ERROR;
+
+	ref.m_FileType = FILE_ANYFILE;
+	ref.m_pFilename = pFilename;
+	return cfm_GetFullFilename(m_pClientMgr->m_hFileMgr, &ref, pFullName, maxLen);
+}
+
+
+// KISS client 0x1ca9f80 (name ours).
+DRESULT CLTClient::GetExeDir(char *pDir, DDWORD maxLen)
+{
+	if (!g_pLocalDir)
+	{
+		pDir[0] = 0;
+		return DE_ERROR;
+	}
+
+	_snprintf(pDir, maxLen-1, "%s", g_pLocalDir);
+	return DE_OK;
 }
 
 
@@ -1092,83 +1299,6 @@ DRESULT CLTClient::EndQuery()
 }
 
 
-// Client 0x405d60.
-DRESULT CLTClient::GetSConValueFloat(char *pName, float &val)
-{
-	LTCommandVar *pVar;
-
-	CHECK_PARAMS(pName, ClientDE::GetSConValueFloat);
-
-	val = 0.0f;
-
-	pVar = cc_FindConsoleVar(&g_ClientConsoleState, pName);
-	if (pVar)
-	{
-		val = pVar->floatVal;
-		return DE_OK;
-	}
-	else
-	{
-		RETURN_ERROR_PARAM(2, ClientDE::GetSConValueFloat, DE_NOTFOUND, pName);
-	}
-}
-
-
-// Client 0x405e10.
-DRESULT CLTClient::GetSConValueString(char *pName, char *valBuf, DDWORD bufLen)
-{
-	LTCommandVar *pVar;
-
-	CHECK_PARAMS(pName && (bufLen > 0), ClientDE::GetSConValueString);
-
-	valBuf[0] = 0;
-
-	pVar = cc_FindConsoleVar(&g_ClientConsoleState, pName);
-	if (pVar)
-	{
-		strncpy(valBuf, pVar->pStringVal, bufLen-1);
-		valBuf[bufLen-1] = 0;
-		return DE_OK;
-	}
-	else
-	{
-		RETURN_ERROR_PARAM(2, ClientDE::GetSConValueString, DE_NOTFOUND, pName);
-	}
-}
-
-
-// Client 0x405ee0.
-float CLTClient::GetServerConVarValueFloat(char *pName)
-{
-	LTCommandVar *pVar;
-
-	if (pName)
-	{
-		pVar = cc_FindConsoleVar(&g_ClientConsoleState, pName);
-		if (pVar)
-			return pVar->floatVal;
-	}
-
-	return 0.0f;
-}
-
-
-// Client 0x405f10.
-char* CLTClient::GetServerConVarValueString(char *pName)
-{
-	LTCommandVar *pVar;
-
-	if (pName)
-	{
-		pVar = cc_FindConsoleVar(&g_ClientConsoleState, pName);
-		if (pVar)
-			return pVar->pStringVal;
-	}
-
-	return DNULL;
-}
-
-
 // Client 0x405f40.
 DRESULT CLTClient::SendToServer(LMessage &msg, DBYTE msgID, DDWORD flags)
 {
@@ -1206,10 +1336,155 @@ DRESULT CLTClient::ProcessAttachments(HOBJECT hObj)
 // Client 0x406180.
 DRESULT CLTClient::GetSpriteControl(HLOCALOBJ hObj, SpriteControl* &pControl)
 {
-	CHECK_PARAMS(hObj && hObj->m_ObjectType == OT_SPRITE, ClientDE::GetSpriteControl);
+	CHECK_PARAMS(hObj && (hObj->m_ObjectType == OT_SPRITE || hObj->m_ObjectType == OT_CANVAS), ClientDE::GetSpriteControl);
 
 	pControl = (SpriteControl*)&((SpriteInstance*)hObj)->m_SpriteControl_vfptr;
 	return DE_OK;
+}
+
+
+// KISS client 0x1caa530.
+DRESULT CLTClient::GetCanvasFn(HLOCALOBJ hObj, CanvasDrawFn &fn, void* &pUser)
+{
+	CHECK_PARAMS(hObj && hObj->m_ObjectType == OT_CANVAS, ClientDE::GetCanvasFn);
+
+	fn = ((CanvasInstance*)hObj)->m_CanvasFn;
+	pUser = ((CanvasInstance*)hObj)->m_pCanvasUser;
+	return DE_OK;
+}
+
+
+// KISS client 0x1caa5a0.
+DRESULT CLTClient::SetCanvasFn(HLOCALOBJ hObj, CanvasDrawFn fn, void *pUser)
+{
+	CHECK_PARAMS(hObj && hObj->m_ObjectType == OT_CANVAS, ClientDE::SetCanvasFn);
+
+	((CanvasInstance*)hObj)->m_CanvasFn = fn;
+	((CanvasInstance*)hObj)->m_pCanvasUser = pUser;
+	return DE_OK;
+}
+
+
+// KISS client 0x1caa600.
+DRESULT CLTClient::GetCanvasRadius(HLOCALOBJ hObj, float *pRadius)
+{
+	CHECK_PARAMS(hObj && hObj->m_ObjectType == OT_CANVAS, ClientDE::GetCanvasRadius);
+
+	*pRadius = ((CanvasInstance*)hObj)->m_CanvasRadius;
+	return DE_OK;
+}
+
+
+// KISS client 0x1caa660.
+DRESULT CLTClient::SetCanvasRadius(HLOCALOBJ hObj, float radius)
+{
+	CHECK_PARAMS(hObj && hObj->m_ObjectType == OT_CANVAS, ClientDE::SetCanvasRadius);
+
+	((CanvasInstance*)hObj)->m_CanvasRadius = radius;
+	cm_RelinkLight(m_pClientMgr, hObj);
+	return DE_OK;
+}
+
+
+// KISS client 0x1caa6d0 (name ours). The errors of this function and of
+// the next one have the name of GetCanvasRadius.
+DRESULT CLTClient::AddCanvasSprite(HLOCALOBJ hObj, char *pFilename, HCANVASSPRITE *phSprite)
+{
+	FileRef ref;
+	Sprite *pSprite;
+	CanvasInstance *pCanvas;
+	CanvasSprite *pNew;
+
+	CHECK_PARAMS(hObj && hObj->m_ObjectType == OT_CANVAS, ClientDE::GetCanvasRadius);
+
+	if (!pFilename)
+	{
+		*phSprite = DNULL;
+		return DE_ERROR;
+	}
+
+	hObj->m_ColorR = 255;
+	hObj->m_ColorG = 255;
+	hObj->m_ColorB = 255;
+	hObj->m_ColorA = 255;
+
+	ref.m_FileType = FILE_CLIENTFILE;
+	ref.m_pFilename = pFilename;
+	if (spr_Load(g_pClientMgr, &ref, &pSprite) != DE_OK)
+	{
+		*phSprite = DNULL;
+		return DE_ERROR;
+	}
+
+	pCanvas = (CanvasInstance*)hObj;
+	pNew = (CanvasSprite*)sb_Allocate(pCanvas->m_pSpriteBank);
+	pNew->m_pNext = &pCanvas->m_SpriteHead;
+	pNew->m_pPrev = pCanvas->m_SpriteHead.m_pPrev;
+	pNew->m_pNext->m_pPrev = pNew;
+	pNew->m_pPrev->m_pNext = pNew;
+
+	spr_InitTracker(&pNew->m_SpriteTracker, pSprite);
+	*phSprite = (HCANVASSPRITE)pNew;
+	return DE_OK;
+}
+
+
+// KISS client 0x1caa800 (name ours).
+DRESULT CLTClient::RemoveCanvasSprite(HLOCALOBJ hObj, HCANVASSPRITE hSprite)
+{
+	CanvasSprite *pSprite;
+
+	CHECK_PARAMS(hObj && hObj->m_ObjectType == OT_CANVAS, ClientDE::GetCanvasRadius);
+
+	pSprite = (CanvasSprite*)hSprite;
+	pSprite->m_pNext->m_pPrev = pSprite->m_pPrev;
+	pSprite->m_pPrev->m_pNext = pSprite->m_pNext;
+	sb_Free(((CanvasInstance*)hObj)->m_pSpriteBank, pSprite);
+	return DE_OK;
+}
+
+
+// KISS client 0x1caa880.
+DRESULT CLTClient::StartVideo(char *pFilename, DDWORD flags)
+{
+	CHECK_PARAMS(pFilename, ClientDE::StartVideo);
+
+	if (m_hVideo)
+	{
+		m_pVideoMgr->StopVideo(m_hVideo);
+		m_hVideo = DNULL;
+	}
+
+	return m_pVideoMgr->StartOnScreenVideo(pFilename, flags, &m_hVideo);
+}
+
+
+// KISS client 0x1caa910.
+DRESULT CLTClient::StopVideo()
+{
+	DRESULT dResult;
+
+	dResult = m_pVideoMgr->StopVideo(m_hVideo);
+	m_hVideo = DNULL;
+	return dResult;
+}
+
+
+// KISS client 0x1caa940.
+DRESULT CLTClient::UpdateVideo()
+{
+	return m_pVideoMgr->UpdateVideo(m_hVideo);
+}
+
+
+// KISS client 0x1caa960.
+DRESULT CLTClient::IsVideoPlaying()
+{
+	if (m_pVideoMgr->GetVideoStatus(m_hVideo) == DE_OK)
+		return VIDEO_PLAYING;
+
+	StopVideo();
+	return VIDEO_NOTPLAYING;
 }
 
 
@@ -1314,6 +1589,29 @@ inline WorldPoly* ci_GetPolyFromHPoly(HPOLY hPoly)
 		return DNULL;
 
 	return w_GetPolyFromHPoly(pShell->m_pWorld, hPoly);
+}
+
+
+// KISS client 0x1caadf0 (name ours). The size of a texture. FALSE if the
+// renderer is not there or cannot load the texture.
+static DBOOL ci_GetTextureDims(SharedTexture *pTexture, int *pWidth, int *pHeight)
+{
+	TextureData *pData;
+	DDWORD nUnloaded;
+
+	if (!pTexture)
+		return FALSE;
+
+	if (g_pCisRender->m_bInitted != TRUE)
+		return FALSE;
+
+	pData = ((TextureData* (*)(void*, DDWORD*))g_pCisRender->GetTexture)(pTexture, &nUnloaded);
+	if (!pData)
+		return FALSE;
+
+	*pWidth = pData->m_Mips[0].m_Width;
+	*pHeight = pData->m_Mips[0].m_Height;
+	return TRUE;
 }
 
 
@@ -1563,7 +1861,7 @@ void ci_Disconnect();
 void ci_Shutdown();
 void ci_ShutdownWithMessage(char *pMsg, ...);
 DRESULT ci_FlipScreen(DDWORD flags);
-DRESULT ci_ClearScreen(DRect *pClearRect, DDWORD flags);
+DRESULT ci_ClearScreen(DRect *pClearRect, DDWORD flags, HDECOLOR hColor);
 DRESULT ci_Start3D();
 DRESULT ci_RenderCamera(HLOCALOBJ hCamera);
 DRESULT ci_RenderObjects(HLOCALOBJ hCamera, HLOCALOBJ *pObjects, int nObjects);
@@ -1641,7 +1939,6 @@ float ci_GetGameTime();
 float ci_GetGameFrameTime();
 void ci_CPrint(char *pMsg, ...);
 DBOOL ci_IsCommandOn(int commandNum);
-void ci_RunConsoleString(char *pString);
 LPCLIENTSHELLDE ci_GetClientShell();
 HLOCALOBJ ci_GetClientObject();
 void ci_GetGlobalLightScale(DVector *pScale);
@@ -1660,7 +1957,7 @@ void ci_SetObjectPosAndRotation(HLOCALOBJ hObj, DVector *pPos, DRotation *pRotat
 void ci_GetObjectColor(HLOCALOBJ hObject, float *r, float *g, float *b, float *a);
 void ci_SetObjectColor(HLOCALOBJ hObject, float r, float g, float b, float a);
 void ci_SetObjectFlags(HLOCALOBJ hObj, DDWORD flags);
-DRESULT ci_GetObjectUserFlags(HLOCALOBJ hObj, DDWORD *pFlags);
+DDWORD ci_GetObjectUserFlags(HLOCALOBJ hObj);
 DRESULT ci_SetObjectUserFlags(HLOCALOBJ hObj, DDWORD flags);
 DDWORD ci_GetObjectClientFlags(HLOCALOBJ hObj);
 void ci_SetObjectClientFlags(HLOCALOBJ hObj, DDWORD flags);
@@ -1702,6 +1999,25 @@ DDWORD ci_GetModelPlaybackState(HLOCALOBJ hObj);
 DBOOL ci_GetModelLooping(HLOCALOBJ hObj);
 void ci_SetModelLooping(HLOCALOBJ hObj, DBOOL bLoop);
 int ci_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);
+
+
+// KISS: new.
+void ci_TermSound();
+DDWORD ci_GetObjectFlags(HLOCALOBJ hObj);
+DDWORD ci_GetObjectFlags2(HLOCALOBJ hObj);
+void ci_SetObjectFlags2(HLOCALOBJ hObj, DDWORD flags);
+DDWORD ci_GetObjectUserFlags2(HLOCALOBJ hObj);
+DRESULT ci_SetObjectUserFlags2(HLOCALOBJ hObj, DDWORD flags);
+DBOOL ci_GetWorldModelNumPolies(HLOCALOBJ hObj, DDWORD *pnPolies);
+DBOOL ci_GetWorldModelNumVerts(HLOCALOBJ hObj, int iPoly, DDWORD *pnVertices);
+DBOOL ci_GetWorldModelVertex(HLOCALOBJ hObj, int iPoly, int iVertex, PolyVertexInfo *pInfo);
+float ci_GetLightRadius(HLOCALOBJ hObj);
+DRESULT ci_SetSpriteUnknown_0x160(HLOCALOBJ hObj, float val);
+DRESULT ci_GetSpriteUnknown_0x160(HLOCALOBJ hObj, float *pVal);
+void ci_SetModelFrame(HLOCALOBJ hObj, DDWORD iFrame);
+DDWORD ci_GetNumAnimFrames(HLOCALOBJ hObj, DDWORD iAnim);
+void ci_SetPaused(DBOOL bPaused);
+void ci_SetModelLastFrame(HLOCALOBJ hObj);
 
 
 // Client 0x406c40. Fills the function table. The order of the stores is the
@@ -1752,6 +2068,9 @@ void ci_SetupClientDE(ClientDE *pClientDE)
 	pClientDE->GetMusicVolume = ci_GetMusicVolume;
 	pClientDE->SetMusicVolume = ci_SetMusicVolume;
 	pClientDE->InitSound = ci_InitSound;
+	pClientDE->TermSound = ci_TermSound;
+	// CreateMusicLoader (KISS client 0x1ca2780) is not written yet.
+	// FreeMusicLoader (KISS client 0x1ca27f0) is not written yet.
 	pClientDE->GetSound3DProviderLists = ci_GetSound3DProviderLists;
 	pClientDE->ReleaseSound3DProviderList = ci_ReleaseSound3DProviderList;
 	pClientDE->GetSoundVolume = ci_GetSoundVolume;
@@ -1771,17 +2090,12 @@ void ci_SetupClientDE(ClientDE *pClientDE)
 	pClientDE->CopyString = ci_CopyString;
 	pClientDE->CreateString = ci_CreateString;
 	pClientDE->FreeString = ci_FreeString;
-	pClientDE->CompareStrings = ci_CompareStrings;
 	pClientDE->CompareStringsUpper = ci_CompareStringsUpper;
+	pClientDE->CompareStrings = ci_CompareStrings;
 	pClientDE->GetStringData = ci_GetStringData;
 	pClientDE->IntersectSegment = ci_IntersectSegment;
 	pClientDE->CastRay = ci_CastRay;
 	pClientDE->FindObjectsInSphere = ci_FindObjectsInSphere;
-	pClientDE->RegisterConsoleProgram = ci_RegisterConsoleProgram;
-	pClientDE->UnregisterConsoleProgram = ci_UnregisterConsoleProgram;
-	pClientDE->GetConsoleVar = ci_GetConsoleVar;
-	pClientDE->GetVarValueFloat = ci_GetVarValueFloat;
-	pClientDE->GetVarValueString = ci_GetVarValueString;
 	pClientDE->StartCounter = ci_StartCounter;
 	pClientDE->EndCounter = ci_EndCounter;
 	pClientDE->SetGlobalPanTexture = ci_SetGlobalPanTexture;
@@ -1806,7 +2120,6 @@ void ci_SetupClientDE(ClientDE *pClientDE)
 	pClientDE->CPrint = ci_CPrint;
 	pClientDE->DebugOut = DebugOut;
 	pClientDE->IsCommandOn = ci_IsCommandOn;
-	pClientDE->RunConsoleString = ci_RunConsoleString;
 	pClientDE->GetClientShell = ci_GetClientShell;
 	pClientDE->GetClientObject = ci_GetClientObject;
 	pClientDE->EulerRotateX = ci_EulerRotateX;
@@ -1830,14 +2143,22 @@ void ci_SetupClientDE(ClientDE *pClientDE)
 	pClientDE->SetObjectPosAndRotation = ci_SetObjectPosAndRotation;
 	pClientDE->GetObjectColor = ci_GetObjectColor;
 	pClientDE->SetObjectColor = ci_SetObjectColor;
-	pClientDE->GetObjectFlags = si_GetObjectFlags;
+	pClientDE->GetObjectFlags = ci_GetObjectFlags;
 	pClientDE->SetObjectFlags = ci_SetObjectFlags;
+	pClientDE->GetObjectFlags2 = ci_GetObjectFlags2;
+	pClientDE->SetObjectFlags2 = ci_SetObjectFlags2;
+	pClientDE->GetObjectUserFlags2 = ci_GetObjectUserFlags2;
+	pClientDE->SetObjectUserFlags2 = ci_SetObjectUserFlags2;
 	pClientDE->GetObjectUserFlags = ci_GetObjectUserFlags;
 	pClientDE->SetObjectUserFlags = ci_SetObjectUserFlags;
 	pClientDE->GetObjectClientFlags = ci_GetObjectClientFlags;
 	pClientDE->SetObjectClientFlags = ci_SetObjectClientFlags;
 	pClientDE->GetObjectUserData = ci_GetObjectUserData;
 	pClientDE->SetObjectUserData = ci_SetObjectUserData;
+	pClientDE->GetWorldModelNumPolies = ci_GetWorldModelNumPolies;
+	pClientDE->GetWorldModelNumVerts = ci_GetWorldModelNumVerts;
+	pClientDE->GetWorldModelVertex = ci_GetWorldModelVertex;
+	pClientDE->GetCommandObjectName = input_GetCommandObjectName;
 	pClientDE->GetObjectType = ci_GetObjectType;
 	pClientDE->Get3DCameraPt = ci_Get3DCameraPt;
 	pClientDE->GetCameraFOV = ci_GetCameraFOV;
@@ -1856,9 +2177,15 @@ void ci_SetupClientDE(ClientDE *pClientDE)
 	pClientDE->OptimizeParticles = ci_OptimizeParticles;
 	pClientDE->GetNextLine = ci_GetNextLine;
 	pClientDE->GetLineInfo = ci_GetLineInfo;
-	pClientDE->SetLineInfo = ci_SetLineInfo;
 	pClientDE->AddLine = ci_AddLine;
+	pClientDE->SetLineInfo = ci_SetLineInfo;
 	pClientDE->RemoveLine = ci_RemoveLine;
+	pClientDE->RemoveLine2 = ci_RemoveLine2;
+	pClientDE->SetLineSpriteFlags = ci_SetLineSpriteFlags;
+	pClientDE->GetLineSpriteFlags = ci_GetLineSpriteFlags;
+	pClientDE->SetLineSpriteFrame = ci_SetLineSpriteFrame;
+	pClientDE->GetLineSpriteFrame = ci_GetLineSpriteFrame;
+	pClientDE->SetLineSprite = ci_SetLineSprite;
 	pClientDE->SetupPolyGrid = ci_SetupPolyGrid;
 	pClientDE->SetPolyGridEnvMap = ci_SetPolyGridEnvMap;
 	pClientDE->SetPolyGridTexture = ci_SetPolyGridTexture;
@@ -1868,11 +2195,13 @@ void ci_SetupClientDE(ClientDE *pClientDE)
 	pClientDE->FitPolyGrid = ci_FitPolyGrid;
 	pClientDE->GetLightColor = ci_GetLightColor;
 	pClientDE->SetLightColor = ci_SetLightColor;
-	pClientDE->GetLightRadius = si_GetLightRadius;
+	pClientDE->GetLightRadius = ci_GetLightRadius;
 	pClientDE->SetLightRadius = ci_SetLightRadius;
 	pClientDE->GetContainerCode = ci_GetContainerCode;
 	pClientDE->GetPointContainers = ci_GetPointContainers;
 	pClientDE->ClipSprite = ci_ClipSprite;
+	pClientDE->SetSpriteUnknown_0x160 = ci_SetSpriteUnknown_0x160;
+	pClientDE->GetSpriteUnknown_0x160 = ci_GetSpriteUnknown_0x160;
 	pClientDE->GetNextModelNode = ci_GetNextModelNode;
 	pClientDE->GetModelNodeName = ci_GetModelNodeName;
 	pClientDE->GetModelNodeHideStatus = ci_GetModelNodeHideStatus;
@@ -1880,6 +2209,17 @@ void ci_SetupClientDE(ClientDE *pClientDE)
 	pClientDE->GetModelNodeTransform = ci_GetModelNodeTransform;
 	pClientDE->GetModelAnimation = ci_GetModelAnimation;
 	pClientDE->SetModelAnimation = ci_SetModelAnimation;
+	pClientDE->SetModelUnknown_0x1a0 = ci_SetModelUnknown_0x1a0;
+	pClientDE->GetModelUnknown_0x1a0 = ci_GetModelUnknown_0x1a0;
+	pClientDE->SetModelFrame = ci_SetModelFrame;
+	pClientDE->GetNumAnimFrames = ci_GetNumAnimFrames;
+	pClientDE->SetPaused = ci_SetPaused;
+	pClientDE->SetModelLastFrame = ci_SetModelLastFrame;
+	pClientDE->GetAnimName = ci_GetAnimName;
+	// CastRayUnknown_0x40c (KISS client 0x1ca8290) is not written yet.
+	pClientDE->GetModelUnknown_0xc = ci_GetModelUnknown_0xc;
+	pClientDE->GetModelSkinFilename = ci_GetModelSkinFilename;
+	pClientDE->GetAnimTime = ci_GetAnimTime;
 	pClientDE->GetAnimIndex = ci_GetAnimIndex;
 	pClientDE->ResetModelAnimation = ci_ResetModelAnimation;
 	pClientDE->GetModelPlaybackState = ci_GetModelPlaybackState;
@@ -1990,7 +2330,7 @@ DRESULT ci_FlipScreen(DDWORD flags)
 
 
 // Client 0x407520.
-DRESULT ci_ClearScreen(DRect *pClearRect, DDWORD flags)
+DRESULT ci_ClearScreen(DRect *pClearRect, DDWORD flags, HDECOLOR hColor)
 {
 	DRect clearRect;
 
@@ -2016,7 +2356,7 @@ DRESULT ci_ClearScreen(DRect *pClearRect, DDWORD flags)
 	if (g_CV_ForceClear)
 		flags |= CLEARSCREEN_SCREEN;
 
-	g_RenderStruct.Clear((RECT*)&clearRect, flags);
+	g_RenderStruct.Clear((RECT*)&clearRect, flags, hColor);
 	return DE_OK;
 }
 
@@ -2442,6 +2782,13 @@ DRESULT ci_InitSound(InitSoundInfo *pSoundInfo)
 }
 
 
+// KISS client 0x1cacb30 (name ours).
+void ci_TermSound()
+{
+	GetSoundMgr()->Term(TRUE);
+}
+
+
 // Client 0x4080f0.
 unsigned short ci_GetSoundVolume()
 {
@@ -2580,7 +2927,7 @@ DBOOL ci_IsDone(HSOUNDDE pSoundHandle)
 	{
 		pInstance = GetSoundMgr()->FindSoundInstance(pSoundHandle, TRUE);
 		if (pInstance)
-			return (DBOOL)((pInstance->m_dwSoundInstanceFlags >> 2) & 1);
+			return (DBOOL)((DBOOL)(pInstance->m_dwSoundInstanceFlags >> 2) & 1);
 	}
 
 	return TRUE;
@@ -3118,13 +3465,6 @@ DBOOL ci_IsCommandOn(int commandNum)
 }
 
 
-// Client 0x4090b0.
-void ci_RunConsoleString(char *pString)
-{
-	c_CommandHandler(pString, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ALL);
-}
-
-
 // Client 0x4090c0.
 LPCLIENTSHELLDE ci_GetClientShell()
 {
@@ -3180,6 +3520,8 @@ HLOCALOBJ ci_CreateObject(ObjectCreateStruct *pStruct)
 	setup.m_Filename.m_pFilename = pStruct->m_Filename;
 	setup.m_SkinName.m_FileType = FILE_CLIENTFILE;
 	setup.m_SkinName.m_pFilename = pStruct->m_SkinName;
+	setup.m_EnvMapName.m_FileType = FILE_CLIENTFILE;
+	setup.m_EnvMapName.m_pFilename = pStruct->m_EnvMapName;
 
 	if (cm_AddObjectToClientWorld(g_pClientMgr, (D_WORD)-1, &setup, &pObject, TRUE, TRUE) == DE_OK)
 		return pObject;
@@ -3296,6 +3638,16 @@ void ci_SetObjectColor(HLOCALOBJ hObject, float r, float g, float b, float a)
 }
 
 
+// KISS client 0x1cadfb0.
+DDWORD ci_GetObjectFlags(HLOCALOBJ hObj)
+{
+	if (hObj)
+		return hObj->m_Flags;
+
+	return 0;
+}
+
+
 // Client 0x4096d0.
 void ci_SetObjectFlags(HLOCALOBJ hObj, DDWORD flags)
 {
@@ -3304,16 +3656,57 @@ void ci_SetObjectFlags(HLOCALOBJ hObj, DDWORD flags)
 }
 
 
-// Client 0x4096e0.
-DRESULT ci_GetObjectUserFlags(HLOCALOBJ hObj, DDWORD *pFlags)
+// KISS client 0x1cadfd0.
+DDWORD ci_GetObjectFlags2(HLOCALOBJ hObj)
 {
-	if (hObj && pFlags)
+	if (hObj)
+		return hObj->m_Flags2;
+
+	return 0;
+}
+
+
+// KISS client 0x1cadfe0.
+void ci_SetObjectFlags2(HLOCALOBJ hObj, DDWORD flags)
+{
+	if (hObj)
+		hObj->m_Flags2 = flags;
+}
+
+
+// Client 0x4096e0.
+DDWORD ci_GetObjectUserFlags(HLOCALOBJ hObj)
+{
+	if (!hObj)
+		return 0;
+
+	return hObj->m_UserFlags;
+}
+
+
+// KISS client 0x1cae000.
+DDWORD ci_GetObjectUserFlags2(HLOCALOBJ hObj)
+{
+	if (!hObj)
+		return 0;
+
+	return hObj->m_UserFlags2;
+}
+
+
+// KISS client 0x1cae010.
+DRESULT ci_SetObjectUserFlags2(HLOCALOBJ hObj, DDWORD flags)
+{
+	if (!hObj)
+		RETURN_ERROR(1, ClientDE::SetObjectUserFlags2, DE_INVALIDPARAMS);
+
+	if (hObj->m_ObjectID == (D_WORD)-1)
 	{
-		*pFlags = hObj->m_UserFlags;
+		hObj->m_UserFlags2 = flags;
 		return DE_OK;
 	}
 
-	RETURN_ERROR(1, ClientDE::GetObjectUserFlags, DE_INVALIDPARAMS);
+	RETURN_ERROR(1, ClientDE::SetObjectUserFlags2, DE_ERROR);
 }
 
 
@@ -3369,6 +3762,118 @@ void ci_SetObjectUserData(HLOCALOBJ hObj, void *pData)
 }
 
 
+// KISS: the polygons of a world model or a container (names ours).
+static WorldBsp* ci_GetObjectWorldBsp(HLOCALOBJ hObj);
+static char* ci_GetSurfaceTextureName(Surface *pSurface);
+
+// KISS client 0x1cae190.
+DBOOL ci_GetWorldModelNumPolies(HLOCALOBJ hObj, DDWORD *pnPolies)
+{
+	WorldBsp *pWorldBsp;
+
+	pWorldBsp = ci_GetObjectWorldBsp(hObj);
+	if (!pWorldBsp)
+		return FALSE;
+
+	*pnPolies = pWorldBsp->m_nPolies;
+	return TRUE;
+}
+
+
+// KISS client 0x1cae1b0.
+static WorldBsp* ci_GetObjectWorldBsp(HLOCALOBJ hObj)
+{
+	WorldData *pWorldData;
+
+	if (hObj->m_ObjectType != OT_WORLDMODEL && hObj->m_ObjectType != OT_CONTAINER)
+		return DNULL;
+
+	pWorldData = ((WorldModelInstance*)hObj)->m_pWorldData;
+	if (!pWorldData)
+		return DNULL;
+
+	return pWorldData->m_pWorldBsp;
+}
+
+
+// KISS client 0x1cae1e0.
+DBOOL ci_GetWorldModelNumVerts(HLOCALOBJ hObj, int iPoly, DDWORD *pnVertices)
+{
+	WorldBsp *pWorldBsp;
+	WorldPoly *pPoly;
+
+	pWorldBsp = ci_GetObjectWorldBsp(hObj);
+	if (pWorldBsp && iPoly >= 0 && iPoly < (int)pWorldBsp->m_nPolies)
+	{
+		pPoly = pWorldBsp->m_Polies[iPoly];
+		if (pPoly)
+		{
+			*pnVertices = pPoly->m_nVertices;
+			return TRUE;
+		}
+	}
+
+	return FALSE;
+}
+
+
+// KISS client 0x1cae220.
+DBOOL ci_GetWorldModelVertex(HLOCALOBJ hObj, int iPoly, int iVertex, PolyVertexInfo *pInfo)
+{
+	WorldBsp *pWorldBsp;
+	WorldPoly *pPoly;
+	Surface *pSurface;
+	DPlane *pPlane;
+	int width, height;
+
+	pWorldBsp = ci_GetObjectWorldBsp(hObj);
+	if (!pWorldBsp || iPoly < 0 || iPoly >= (int)pWorldBsp->m_nPolies)
+		return FALSE;
+
+	pPoly = pWorldBsp->m_Polies[iPoly];
+	if (!pPoly || iVertex < 0 || iVertex >= pPoly->m_nVertices)
+		return FALSE;
+
+	pSurface = pPoly->m_pSurface;
+	if (!pSurface || !pSurface->m_Unknown_0x44)
+		return FALSE;
+
+	if (!ci_GetTextureDims((SharedTexture*)pSurface->m_Unknown_0x44, &width, &height) || !width || !height)
+		return FALSE;
+
+	if (!pPoly->m_Vertices[iVertex].m_Vertex)
+		return FALSE;
+
+	pInfo->m_Pos.x = pPoly->m_Vertices[iVertex].m_Vertex->m_Vec.x;
+	pInfo->m_Pos.y = pPoly->m_Vertices[iVertex].m_Vertex->m_Vec.y;
+	pInfo->m_Pos.z = pPoly->m_Vertices[iVertex].m_Vertex->m_Vec.z;
+	pInfo->m_U = pPoly->m_Vertices[iVertex].m_U / width;
+	pInfo->m_V = pPoly->m_Vertices[iVertex].m_V / height;
+	pInfo->m_pTextureName = ci_GetSurfaceTextureName(pSurface);
+
+	pPlane = pSurface->m_pPlane;
+	if (!pPlane)
+		return FALSE;
+
+	VEC_COPY(pInfo->m_Normal, pPlane->m_Normal);
+	pInfo->m_Dist = pPlane->m_Dist;
+	return TRUE;
+}
+
+
+// KISS client 0x1cae340.
+static char* ci_GetSurfaceTextureName(Surface *pSurface)
+{
+	SharedTexture *pTexture;
+
+	pTexture = (SharedTexture*)pSurface->m_Unknown_0x44;
+	if (pTexture && pTexture->m_pFile && pTexture->m_pFile->m_FileID != 2)
+		return pTexture->m_pFile->m_Filename;
+
+	return DNULL;
+}
+
+
 // Client 0x409820.
 void ci_GetObjectPos(HLOCALOBJ hObj, DVector *pPos)
 {
@@ -3380,8 +3885,18 @@ void ci_GetObjectPos(HLOCALOBJ hObj, DVector *pPos)
 // Client 0x409850.
 void ci_SetObjectPos(HLOCALOBJ hObj, DVector *pPos)
 {
-	if (hObj && pPos && g_pClientMgr->m_pCurShell)
-		cm_MoveObject(g_pClientMgr, hObj, pPos, FALSE);
+	if (hObj && pPos)
+	{
+		if (g_pClientMgr->m_pCurShell)
+		{
+			cm_MoveObject(g_pClientMgr, hObj, pPos, FALSE);
+		}
+		else
+		{
+			// KISS: new.
+			VEC_COPY(hObj->m_Pos, *pPos);
+		}
+	}
 }
 
 
@@ -3723,11 +4238,11 @@ DRESULT ci_SetPolyGridTexture(HLOCALOBJ hObj, char *pFilename)
 
 	ref.m_FileType = FILE_CLIENTFILE;
 	ref.m_pFilename = pFilename;
-	dResult = spr_Load(g_pClientMgr, &ref, &POLYGRID_SPRITE(pGrid));
+	dResult = spr_Load(g_pClientMgr, &ref, &pGrid->m_pSprite);
 	if (dResult != DE_OK)
 		return dResult;
 
-	spr_InitTracker((SpriteTracker*)POLYGRID_TRACKER(pGrid), POLYGRID_SPRITE(pGrid));
+	spr_InitTracker(&pGrid->m_SpriteTracker, pGrid->m_pSprite);
 	return DE_OK;
 }
 
@@ -3870,6 +4385,16 @@ void ci_SetLightColor(HLOCALOBJ hObj, float r, float g, float b)
 }
 
 
+// KISS client 0x1caf260. RETAIL BUG: hObj is not tested for NULL.
+float ci_GetLightRadius(HLOCALOBJ hObj)
+{
+	if (hObj->m_ObjectType == OT_LIGHT)
+		return ((DynamicLight*)hObj)->m_LightRadius;
+
+	return 1.0f;
+}
+
+
 // Client 0x40a700.
 // RETAIL BUG: hObj is not tested for NULL.
 void ci_SetLightRadius(HLOCALOBJ hObj, float radius)
@@ -3988,10 +4513,38 @@ DRESULT ci_ClipSprite(HLOCALOBJ hObj, HPOLY hPoly)
 	if (!hObj)
 		return DE_ERROR;
 
-	if (hObj->m_ObjectType != OT_SPRITE)
+	if (hObj->m_ObjectType != OT_SPRITE && hObj->m_ObjectType != OT_CANVAS)
 		return DE_ERROR;
 
 	((SpriteInstance*)hObj)->m_ClipperPoly = hPoly;
+	return DE_OK;
+}
+
+
+// KISS client 0x1caf570 (name ours).
+DRESULT ci_SetSpriteUnknown_0x160(HLOCALOBJ hObj, float val)
+{
+	if (!hObj)
+		return DE_ERROR;
+
+	if (hObj->m_ObjectType != OT_SPRITE && hObj->m_ObjectType != OT_CANVAS)
+		return DE_ERROR;
+
+	((SpriteInstance*)hObj)->m_Unknown_0x160 = val;
+	return DE_OK;
+}
+
+
+// KISS client 0x1caf5a0 (name ours).
+DRESULT ci_GetSpriteUnknown_0x160(HLOCALOBJ hObj, float *pVal)
+{
+	if (!hObj)
+		return DE_ERROR;
+
+	if (hObj->m_ObjectType != OT_SPRITE && hObj->m_ObjectType != OT_CANVAS)
+		return DE_ERROR;
+
+	*pVal = ((SpriteInstance*)hObj)->m_Unknown_0x160;
 	return DE_OK;
 }
 
@@ -4006,6 +4559,54 @@ void ci_SetModelAnimation(HLOCALOBJ hObj, DDWORD iAnim)
 	{
 		trk_SetCurAnim(&pModel->m_AnimTracker, iAnim, (DBOOL)((pModel->m_Flags & FLAG_ANIMTRANSITION) != 0));
 		cm_OnModelAnimChange(g_pClientMgr, pModel);
+	}
+}
+
+
+// KISS client 0x1caf610 (name ours).
+void ci_SetModelFrame(HLOCALOBJ hObj, DDWORD iFrame)
+{
+	if (hObj && hObj->m_ObjectType == OT_MODEL)
+		trk_SetCurFrame(&((ModelInstance*)hObj)->m_AnimTracker, iFrame);
+}
+
+
+// KISS client 0x1caf640 (name ours).
+DDWORD ci_GetNumAnimFrames(HLOCALOBJ hObj, DDWORD iAnim)
+{
+	LTAnimTracker *pTracker;
+
+	if (hObj && hObj->m_ObjectType == OT_MODEL)
+	{
+		pTracker = &((ModelInstance*)hObj)->m_AnimTracker;
+		if (pTracker && iAnim < pTracker->m_pModel->m_Anims.GetSize())
+			return pTracker->m_pModel->m_Anims[iAnim]->m_KeyFrames.GetSize();
+	}
+
+	return (DDWORD)-1;
+}
+
+
+// KISS client 0x1caf680 (name not proven).
+void ci_SetPaused(DBOOL bPaused)
+{
+	if (g_pClientMgr)
+		g_pClientMgr->m_bPaused = bPaused;
+}
+
+
+// KISS client 0x1caf6a0 (name ours). Shows the last frame of the animation.
+void ci_SetModelLastFrame(HLOCALOBJ hObj)
+{
+	ModelInstance *pModel;
+	ModelAnim *pAnim;
+
+	if (hObj && hObj->m_ObjectType == OT_MODEL)
+	{
+		pModel = (ModelInstance*)hObj;
+		pAnim = pModel->m_AnimTracker.m_pModel->m_Anims[pModel->m_AnimTracker.m_Cur.m_iAnim];
+		if (pAnim && pAnim->m_KeyFrames.GetSize())
+			ci_SetModelFrame(hObj, pAnim->m_KeyFrames.GetSize() - 1);
 	}
 }
 
@@ -4485,6 +5086,27 @@ DRESULT ci_FillRect(HSURFACE hDest, DRect *pRect, HDECOLOR hColor);
 DRESULT ci_GetEngineHook(char *pName, void **pData);
 
 
+// KISS client 0x1cb0030 (name ours).
+DRESULT ci_SetEnvMapTexture(char *pFilename)
+{
+	FileRef ref;
+
+	ref.m_FileType = FILE_CLIENTFILE;
+	ref.m_pFilename = pFilename;
+	g_RenderStruct.m_pEnvMap = (DWORD)cm_GetSharedTexture(g_pClientMgr, &ref, TRUE);
+	return g_RenderStruct.m_pEnvMap ? DE_OK : DE_ERROR;
+}
+
+
+// KISS: defined below in this file.
+DRESULT ci_GetSurfaceAlpha(HSURFACE hSurface, float *pAlpha, DDWORD *pFlags);
+DRESULT ci_SetSurfaceAlpha(HSURFACE hSurface, float alpha, DDWORD flags);
+DRESULT ci_GetNumBackBuffers(DWORD *pNumBackBuffers);
+DRESULT ci_RenderUnknownEC(void *p1, void *p2, void *p3);
+void ci_RenderUnknownF8(DBYTE val);
+void ci_SetConsoleEnabled(DBOOL bEnabled);
+
+
 // Client 0x40b3a0.
 void ci_SetupSurfaceFunctions(ClientDE *pClientDE)
 {
@@ -4493,10 +5115,17 @@ void ci_SetupSurfaceFunctions(ClientDE *pClientDE)
 	for (i=0; i < 32; i++)
 		g_GammaTable[i] = (DDWORD)(((float)i * 255.0f) / 31.0f);
 
+	pClientDE->GetSurfaceAlpha = ci_GetSurfaceAlpha;
+	pClientDE->SetSurfaceAlpha = ci_SetSurfaceAlpha;
+	pClientDE->GetNumBackBuffers = ci_GetNumBackBuffers;
+	pClientDE->SetEnvMapTexture = ci_SetEnvMapTexture;
+	pClientDE->RenderUnknownEC = ci_RenderUnknownEC;
+	pClientDE->RenderUnknownF8 = ci_RenderUnknownF8;
+	pClientDE->SetConsoleEnabled = ci_SetConsoleEnabled;
 	pClientDE->CreateColor = ci_CreateColor;
 	pClientDE->DeleteColor = ci_DeleteColor;
-	pClientDE->SetupColor1 = ci_SetupColor1;
 	pClientDE->SetupColor2 = ci_SetupColor2;
+	pClientDE->SetupColor1 = ci_SetupColor1;
 	pClientDE->GetBorderSize = ci_GetBorderSize;
 	pClientDE->OptimizeSurface = ci_OptimizeSurface;
 	pClientDE->UnoptimizeSurface = ci_UnoptimizeSurface;
@@ -5439,6 +6068,24 @@ DRESULT ci_FillRect(HSURFACE hDest, DRect *pRect, HDECOLOR hColor)
 }
 
 
+// KISS client 0x1cb21c0 (name ours).
+DRESULT ci_GetSurfaceAlpha(HSURFACE hSurface, float *pAlpha, DDWORD *pFlags)
+{
+	*pAlpha = ((CisSurface*)hSurface)->m_Alpha;
+	*pFlags = ((CisSurface*)hSurface)->m_AlphaFlags;
+	return DE_OK;
+}
+
+
+// KISS client 0x1cb21e0 (name ours).
+DRESULT ci_SetSurfaceAlpha(HSURFACE hSurface, float alpha, DDWORD flags)
+{
+	((CisSurface*)hSurface)->m_Alpha = (alpha < 0.0f) ? 0.0f : ((alpha > 1.0f) ? 1.0f : alpha);
+	((CisSurface*)hSurface)->m_AlphaFlags = flags;
+	return DE_OK;
+}
+
+
 // Client 0x40d430.
 DRESULT ci_GetEngineHook(char *pName, void **pData)
 {
@@ -5452,6 +6099,45 @@ DRESULT ci_GetEngineHook(char *pName, void **pData)
 		return bm_GetInstanceHandle(g_pClientMgrWin->m_hClientResourceModule, pData);
 
 	return DE_ERROR;
+}
+
+
+// KISS client 0x1cb22b0 (name ours).
+DRESULT ci_GetNumBackBuffers(DWORD *pNumBackBuffers)
+{
+	if (g_pCisRender->m_bInitted)
+		g_pCisRender->UnknownE4(pNumBackBuffers);
+
+	return DE_OK;
+}
+
+
+// KISS client 0x1cb22d0 (name ours).
+DRESULT ci_RenderUnknownEC(void *p1, void *p2, void *p3)
+{
+	if (g_pCisRender->m_bInitted)
+		g_pCisRender->UnknownEC(p1, p2, p3);
+
+	return DE_OK;
+}
+
+
+// KISS client 0x1cb2300 (name ours).
+void ci_SetConsoleEnabled(DBOOL bEnabled)
+{
+	g_bInputEnabled = bEnabled;
+	if (!bEnabled)
+		g_bIsConsoleUp = FALSE;
+}
+
+
+// KISS client 0x1cb2320 (name ours).
+void ci_RenderUnknownF8(DBYTE val)
+{
+	if (g_pCisRender && g_pCisRender->m_bInitted == TRUE)
+		g_pCisRender->UnknownF8(val);
+
+	*(DBYTE*)&g_RenderStruct.m_Data130 = val;
 }
 
 
@@ -5699,6 +6385,6 @@ CSoundMgr* GetSoundMgr()
 // Client 0x40d970.
 SMusicMgr* GetMusicMgr()
 {
-	return (SMusicMgr*)((DBYTE*)g_pClientMgr + 0x8c8);
+	return (SMusicMgr*)((DBYTE*)g_pClientMgr + 0x8d0);
 }
 

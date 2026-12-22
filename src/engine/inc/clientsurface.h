@@ -46,9 +46,11 @@
 		DDWORD			m_Flags;			// +0x1c CISF_
 		HDECOLOR		m_TransparentColor;	// +0x20 (OptimizeSurface)
 		void			*m_pUserData;		// +0x24
+		float			m_Alpha;			// +0x28 KISS: new, = 1.0. Name ours.
+		DDWORD			m_AlphaFlags;		// +0x2c KISS: new, = 0, not known. Name ours.
 	};
 
-	typedef char __check_CisSurface[(sizeof(CisSurface) == 0x28) ? 1 : -1];
+	typedef char __check_CisSurface[(sizeof(CisSurface) == 0x30) ? 1 : -1];
 
 
 	// The destination point of cr_ClipRect. Note: cr_ClipRect writes a

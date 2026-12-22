@@ -193,6 +193,33 @@ DBOOL trk_SetCurAnim(LTAnimTracker *pTracker, DDWORD iAnim, DBOOL bTransition)
 }
 
 
+// KISS client 0x1ca3d40 (name ours). Goes to a key frame of the current
+// animation.
+DBOOL trk_SetCurFrame(LTAnimTracker *pTracker, DDWORD iFrame)
+{
+	AnimKeyFrame *pFrame;
+
+	pTracker->m_wFlags |= AT_NOTIFYEND;
+
+	if(!(pTracker->m_wFlags & AT_NOANIMCHECK) &&
+		iFrame >= pTracker->m_pModel->m_Anims[pTracker->m_Cur.m_iAnim]->m_KeyFrames.GetSize())
+	{
+		return FALSE;
+	}
+
+	memcpy(&pTracker->m_Prev, &pTracker->m_Cur, sizeof(TrackerFrameRef));
+
+	pFrame = &pTracker->m_pModel->m_Anims[pTracker->m_Cur.m_iAnim]->m_KeyFrames[iFrame];
+	pTracker->m_Percent = 1.0f;
+	pTracker->m_CurKey = iFrame;
+	pTracker->m_Cur.m_iFrame = iFrame;
+	pTracker->m_Cur.m_Time = pFrame->m_Time;
+	pTracker->m_InterpolationMS = NOT_INTERPOLATING;
+	memcpy(&pTracker->m_Prev, &pTracker->m_Cur, sizeof(TrackerFrameRef));
+	return TRUE;
+}
+
+
 // Client 0x4011c0, server 0x1000115f; KISS server 0x10001a35.
 void trk_Reset(LTAnimTracker *pTracker)
 {

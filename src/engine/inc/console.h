@@ -229,6 +229,13 @@
 	// CClientMgr clears 0x13 dwords for its mirror (Client 0x40f2c2).
 	// The client state: g_ClientConsoleState (Client 0x48af78). The
 	// server state: CServerMgr (server 0x1001d8b7 sets it up).
+	struct ConsoleState;
+
+	// clientmgr.cpp: the NewVar and VarChange functions of the client.
+	void	cm_NewConsoleVar(ConsoleState *pState, LTCommandVar *pVar, DDWORD setter);		// KISS client 0x1cb4e40
+	void	cm_ConsoleVarChange(ConsoleState *pState, LTCommandVar *pVar, DDWORD setter);	// KISS client 0x1cb4e80
+
+
 	struct ConsoleState
 	{
 	// Initialize all these on entry.

@@ -59,11 +59,11 @@
 
 	// InputMgr: input.h.
 
-	// Two functions that WinMain calls with the instance handle (names
-	// ours). Their code is shared with other functions by the linker:
-	// Client 0x402940 (`return 1`) and 0x446920 (`ret`).
+	// A function that WinMain calls with the instance handle (name
+	// ours). The linker shares its code with other functions: Client
+	// 0x402940 (`return 1`). 1.0 has one more (0x446920, `ret`); KISS
+	// does not call it.
 	int			cl_InitInstance(HINSTANCE hInstance);
-	void		cl_SetInstance(HINSTANCE hInstance);
 
 
 // ------------------------------------------------------------------ //
@@ -168,6 +168,7 @@ static int RunClientApp(HINSTANCE hInstance, CommandLineArgs *pArgs)
 	memset(pGlob, 0, sizeof(*pGlob));
 	nExitValue = 0;
 
+	g_pLocalDir = GetParameter("exedir", pArgs->m_Argc, pArgs->m_Argv);
 	pArg = GetParameter("DebugStructBanks", pArgs->m_Argc, pArgs->m_Argv);
 	if (pArg)
 		g_bDebugStructBanks = TRUE;
@@ -675,8 +676,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 		return 0;
 	}
-
-	cl_SetInstance(hInstance);
 
 	if (!BuildCommandLine(&args))
 	{

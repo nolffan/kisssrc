@@ -106,3 +106,24 @@ packet has an incorrect file type, the error message also gives the name
 of a different function (`OnThreadLoadPacket`).
 
 Not fixed, because there is no modern build yet.
+
+### The radius of a light needs a valid object
+
+`client.exe` 0x1caf260 (`ci_GetLightRadius`,
+`src/engine/client/clientde_impl.cpp`). The functions near it test the
+object for NULL. This function does not: it reads the type of the object at
+once. If the game code gives NULL, the game stops with an access violation.
+It is not known if the game code gives NULL. `ClientDE::GetLightRadius` must
+return 1.0, as it does for an object that is not a light.
+
+Not fixed, because there is no modern build yet.
+
+### The list of the key bindings loses memory
+
+`client.exe` 0x1cd6250 (`input_GetDeviceBindings`,
+`src/engine/client/input.cpp`). The function makes a list of the bindings of
+a device. If there is no memory for an action, it frees the list and returns
+NULL. The binding that it makes at that time is not in the list yet, so the
+function does not free that binding or its actions.
+
+Not fixed, because there is no modern build yet.

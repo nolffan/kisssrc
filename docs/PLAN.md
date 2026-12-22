@@ -205,9 +205,13 @@ measurement that led to this. Next:
   owners, the loader thread), and the client manager (`CClientMgr`, its
   loader thread, the shared textures, `RenderStruct`, and the video
   manager in `client/videomgr.cpp`, which replaces Shogo's
-  `de_smacker.cpp`). Next: `ClientDE` (the order of its functions, and
-  the video interface `LVideoMgr`), the sprite and polygrid objects, the
-  client shell, and the renderer's own views of the engine structures.
+  `de_smacker.cpp`), `ClientDE` (the order of its functions, the video
+  interface `LVideoMgr`, the canvas objects), the console, the bindings of
+  the input, the polygrid objects, and the pause of the client. Three
+  functions of `ClientDE` are not written: 0xb0 and 0xb4 (the DirectMusic
+  loader, client 0x1ca1000 to 0x1ca2830) and 0x40c (client 0x1ca8290).
+  Next: the client shell, and the renderer's own views of the engine
+  structures.
 - **`/GX`.** `client.exe` is compiled with `/GX`: retail has exception
   frames in the engine's own functions. In `server.dll` and `d3d.ren`
   only the libraries and the C runtime have them, thus those projects do

@@ -74,6 +74,10 @@
 		// KISS: new (name ours). The engine calls it when the loader thread
 		// has loaded a model. bError: 1 = the engine could not load it.
 		void	(*OnFileLoaded)(struct ServerShellDE_t *pShell, char *pFilename, DDWORD bError);
+
+		// KISS: new (name ours). The server app asks for data about a client
+		// (server.dll 0x10029b41).
+		DRESULT	(*GetClientInfo)(struct ServerShellDE_t *pShell, int index, void *pData);
 	} ServerShellDE;
 
 

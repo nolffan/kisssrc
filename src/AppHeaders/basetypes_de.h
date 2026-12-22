@@ -186,6 +186,24 @@
 		float	m_Spin;
 	} DRotation;
 
+	// KISS: the result of GetWorldModelVertex of ServerDE (server
+	// 0x100282ef) and of ClientDE (client 0x1cae220). Names ours. 0x28 bytes.
+	struct PolyVertexInfo
+	{
+		DVector		m_Pos;				// +0x00
+		float		m_U, m_V;			// +0x0c 0-1; the server gives 0
+		char		*m_pTextureName;	// +0x14 the server gives NULL
+		DVector		m_Normal;			// +0x18 the plane of the polygon
+		float		m_Dist;				// +0x24
+	};
+
+
+	// KISS: new. The function of a canvas (ClientDE::SetCanvasFn), and a
+	// sprite of a canvas. The parameters of the function are not known.
+	typedef void (*CanvasDrawFn)(void *pUser);
+	typedef struct HCANVASSPRITE_t *HCANVASSPRITE;
+
+
 	typedef struct DPlane_t
 	{
 		DPlane_t() {}
@@ -271,9 +289,12 @@
 	// Object flags.
 	#define FLAG_VISIBLE			(1<<0)
 
+	#define FLAG_LINESYSTEMSPRITE	(1<<1)	// KISS: one sprite for all the lines of the line system (client 0x1ca4abf). Name ours.
 	#define FLAG_SHADOW				(1<<1)	// Does this model cast shadows?
 	#define FLAG_UNSIGNED			(1<<1)	// Tells the polygrid to use unsigned bytes for its data.
 
+	#define FLAG_SPRITE_REMOVE		(1<<2)	// KISS: the client removes a local sprite with this flag after its
+											// update (client 0x1ca48e6). Name ours.
 	#define FLAG_MODELTINT			(1<<2)	// If this is set, it draws a model in 2 passes.  In the
 											// second pass, it scales down the color with ColorR,
 											// ColorG, and ColorB.  This is used to tint the skins
@@ -376,6 +397,8 @@
 	
 	// Internal flags.  Descriptions are there to help the DE developers remember what
 	// they're there for, NOT for general use!
+	#define FLAG2_UPDATEPAUSED		(1<<8)	// KISS, m_Flags2: update this object in the pause
+											// (client 0x1ca4b81). Name ours.
 	#define FLAG_INTERNAL1			(1<<29)	// (Did the renderer see the object).
 	#define FLAG_INTERNAL2			(1<<30)	// (Used by ClientDE::FindObjectsInSphere).
 	#define FLAG_LASTFLAG			(1<<31) 
@@ -401,7 +424,7 @@
 	#define OT_POLYGRID			7	// Poly grid.
 	#define OT_LINESYSTEM		8	// Line system.
 	#define OT_CONTAINER		9	// Container.
-	#define OT_UNKNOWN_10		10	// KISS: a new type (server 0x1001d146). Name not known.
+	#define OT_CANVAS		10	// KISS: a new type (server 0x1001d146). Name not known.
 	#define NUM_OBJECTTYPES		11	// NOTE: the high bit of the object type is reserved
 									// for the engine's networking.
 

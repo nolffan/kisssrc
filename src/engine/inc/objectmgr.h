@@ -54,7 +54,7 @@
 		StructBank	m_ObjectBankList[NUM_OBJECTTYPES];	// +0x60 one for each OT_ type
 												//       (0x1001a6f5..0x1001a7a3)
 		DList		m_ObjectLists[NUM_OBJECTTYPES];		// +0x194 LTObject::m_ListLink
-		StructBank	m_Type10Bank;				// +0x244 KISS: Type10Item, 0x1c bytes. Name ours.
+		StructBank	m_CanvasSpriteBank;				// +0x244 KISS: CanvasSprite, 0x1c bytes. Name ours.
 	};
 	typedef char __check_ObjectMgr[(sizeof(ObjectMgr) == 0x260) ? 1 : -1];
 

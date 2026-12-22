@@ -34,6 +34,10 @@
 #include "model.h"
 #include "filemgr.h"
 #include "stringmgr.h"
+#ifdef LT_CLIENT_BUILD
+	#include "render.h"
+	#include "../client/soundmgr.h"
+#endif
 
 
 // ------------------------------------------------------------------ //
@@ -348,71 +352,11 @@ DRESULT PhysicsLT::GetObjectDims(HOBJECT hObj, DVector *pMin, DVector *pMax)
 // Vector and BSP helpers.
 // ------------------------------------------------------------------ //
 
-// Client 0x4271b0, server 0x1000eec8 (the 3.x name). A vector at right
-// angles to pVec, near pRef (or near the Y axis if pRef is 0).
-void gr_GetPerpendicularVector(DVector *pVec, DVector *pRef, DVector *pPerp)
+// KISS client 0x1cd00e0, server 0x10010673 (name ours). Only calls the
+// function of geomroutines.cpp.
+void ic_BuildFrameOfReference(DVector *pVec, DVector *pUp, DVector *pRight, DVector *pNewUp, DVector *pForward)
 {
-	float dot, t;
-	DVector temp, tempRef;
-
-	if (!pRef)
-	{
-		VEC_SET(tempRef, 0.0f, 1.0f, 0.0f);
-		pRef = &tempRef;
-	}
-
-	VEC_COPY(*pPerp, *pRef);
-
-	// Are pRef and pVec the same? If not, we can exit.
-	dot = VEC_DOT(*pVec, *pPerp);
-	if (dot > 0.99f || dot < -0.99f)
-	{
-		// Try to modify it as little as possible.
-		pPerp->x += 5.0f;
-		pPerp->y += 5.0f;
-		pPerp->z += 5.0f;
-		VEC_NORM(*pPerp);
-
-		dot = VEC_DOT(*pVec, *pPerp);
-		if (dot > 0.99f || dot < -0.99f)
-		{
-			pPerp->x += 5.0f;
-			pPerp->y -= 2.0f;
-			pPerp->z -= 5.0f;
-			VEC_NORM(*pPerp);
-		}
-	}
-
-	// Make pVec and pPerp linear independent.
-	t = -VEC_DOT(*pVec, *pPerp);
-	VEC_MULSCALAR(temp, *pVec, t);
-	VEC_ADD(*pPerp, *pPerp, temp);
-	VEC_NORM(*pPerp);
-}
-
-
-// Client 0x4273b0, server 0x1000f0a7 (the 3.x name).
-void gr_BuildFrameOfReference(DVector *pVec, DVector *pUp, DVector *pRight, DVector *pNewUp, DVector *pForward)
-{
-	DVector tempRef;
-
-	VEC_COPY(*pForward, *pVec);
-	VEC_NORM(*pForward);
-
-	// Treat the vector as the forward vector and come up with 2 other vectors.
-	if (pUp)
-	{
-		VEC_COPY(tempRef, *pUp);
-		VEC_NORM(tempRef);
-		gr_GetPerpendicularVector(pForward, &tempRef, pNewUp);
-	}
-	else
-	{
-		gr_GetPerpendicularVector(pForward, DNULL, pNewUp);
-	}
-
-	// Create the right vector.
-	VEC_CROSS(*pRight, *pForward, *pNewUp);
+	gr_BuildFrameOfReference(pVec, pUp, pRight, pNewUp, pForward);
 }
 
 
@@ -1294,7 +1238,7 @@ void ci_AlignRotation(DRotation *pRotation, DVector *pVector, DVector *pUp)
 	DMatrix mat;
 	DVector right, up, forward;
 
-	gr_BuildFrameOfReference(pVector, pUp, &right, &up, &forward);
+	ic_BuildFrameOfReference(pVector, pUp, &right, &up, &forward);
 	MAT_SET(mat,
 		right.x, up.x, forward.x, 0.0f,
 		right.y, up.y, forward.y, 0.0f,
@@ -1454,6 +1398,21 @@ DDWORD ci_GetModelUnknown_0xc(HOBJECT hObj)
 {
 	return ((DDWORD*)OBJ_MODEL(hObj))[3];
 }
+
+
+#ifdef LT_CLIENT_BUILD
+// KISS client 0x1cd3340 (name ours).
+char* ci_GetModelSkinFilename(HOBJECT hObj)
+{
+	SharedTexture *pSkin;
+
+	pSkin = (SharedTexture*)((ModelInstance*)hObj)->m_Unknown_0x128;
+	if (pSkin && pSkin->m_pFile)
+		return pSkin->m_pFile->m_Filename;
+
+	return DNULL;
+}
+#endif
 
 
 // KISS server 0x10011c90 (name ours).

@@ -153,7 +153,7 @@ void CMoveAbstract::DoTouchNotify(LTObject *pMain, LTObject *pTouching, DVector 
 		if (pClientShell)
 		{
 			pClientShell->OnTouchNotify(pClientShell, pMain, CLIENT_COLLISIONINFO(m_pClientMgr), force);
-			stopVel = CLIENT_COLLISIONINFO(m_pClientMgr)->m_vStopVel;
+			VEC_COPY(stopVel, CLIENT_COLLISIONINFO(m_pClientMgr)->m_vStopVel);
 		}
 	}
 }

@@ -154,8 +154,6 @@ struct GlobalPanInfo
 // at +0x130, but the retail code proves the sprite pointer at +0x130
 // and the tracker at +0x134 (Client 0x401ca0, 0x401caa; ClientDE
 // SetPolyGridTexture 0x40a232).
-#define PG_SPRITE(pGrid)			(*(Sprite**)&(pGrid)->m_SpriteTracker)
-#define PG_SPRITETRACKER(pGrid)		((SpriteTracker*)&(pGrid)->m_SpriteTracker.m_Unknown_0x0[1])
 
 // An object with internal dims bigger than this gets a warning.
 // Copies a vector (one float at a time).
@@ -187,9 +185,14 @@ static void cm_ModelStringKeyCallback(LTAnimTracker *pTracker, AnimKeyFrame *pFr
 static void cm_UpdateSurfaceSprites(CClientMgr *pClientMgr);
 static void cm_UpdatePolyGrids(CClientMgr *pClientMgr);
 static void cm_UpdateLineSystems(CClientMgr *pClientMgr);
+static void cm_UpdateParticleSystemsPaused(CClientMgr *pClientMgr);
+static void cm_UpdateAnimationsPaused(CClientMgr *pClientMgr);
+static void cm_UpdatePolyGridsPaused(CClientMgr *pClientMgr);
+static void cm_UpdateLineSystemsPaused(CClientMgr *pClientMgr);
 static void _TagWorldBspTextures(WorldBsp *pBsp);
 
 void	cm_MoveObject(CClientMgr *pClientMgr, LTObject *pObj, DVector *pNewPos, BOOL bForce);
+DRESULT	cm_RemoveObject(CClientMgr *pClientMgr, LTObject *pObject);	// clientmgr.cpp
 void	cm_OnModelAnimChange(CClientMgr *pClientMgr, LTObject *pObj);
 
 
@@ -210,10 +213,22 @@ static ModelInstance *g_pCurKeyModel;
 void CClientMgr::UpdateObjects()
 {
 	cm_UpdateSurfaceSprites(this);
-	cm_UpdateAnimations(this);
-	cm_UpdateParticleSystems(this);
-	cm_UpdatePolyGrids(this);
-	cm_UpdateLineSystems(this);
+
+	// KISS: in the pause, only the objects with FLAG2_UPDATEPAUSED.
+	if (m_bPaused)
+	{
+		cm_UpdateAnimationsPaused(this);
+		cm_UpdateParticleSystemsPaused(this);
+		cm_UpdatePolyGridsPaused(this);
+		cm_UpdateLineSystemsPaused(this);
+	}
+	else
+	{
+		cm_UpdateAnimations(this);
+		cm_UpdateParticleSystems(this);
+		cm_UpdatePolyGrids(this);
+		cm_UpdateLineSystems(this);
+	}
 }
 
 
@@ -271,7 +286,10 @@ static void cm_UpdateParticleSystems(CClientMgr *pClientMgr)
 // part of CClientMgr::UpdateModels.
 static void cm_UpdateAnimations(CClientMgr *pClientMgr)
 {
-	DLink *pCur, *pListHead;
+	DLink *pCur, *pListHead, *pNext;
+	LTObject *pObject;
+	CanvasInstance *pCanvas;
+	CanvasSprite *pSprite;
 	LTAnimTracker *pTracker;
 	int msFrameTime;
 
@@ -280,8 +298,9 @@ static void cm_UpdateAnimations(CClientMgr *pClientMgr)
 	{
 		// The models.
 		pListHead = &CM_OBJECTMGR(pClientMgr)->m_ObjectLists[OT_MODEL].m_Head;
-		for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
+		for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pNext)
 		{
+			pNext = pCur->m_pNext;
 			g_pCurKeyModel = (ModelInstance*)pCur->m_pData;
 			pTracker = &g_pCurKeyModel->m_AnimTracker;
 			pTracker->m_StringKeyCallback = cm_ModelStringKeyCallback;
@@ -290,9 +309,28 @@ static void cm_UpdateAnimations(CClientMgr *pClientMgr)
 
 		// The sprites.
 		pListHead = &CM_OBJECTMGR(pClientMgr)->m_ObjectLists[OT_SPRITE].m_Head;
-		for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
+		for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pNext)
 		{
 			spr_UpdateTracker(&((SpriteInstance*)pCur->m_pData)->m_SpriteTracker, msFrameTime);
+
+			// KISS: new.
+			pNext = pCur->m_pNext;
+			pObject = (LTObject*)pCur->m_pData;
+			if (pObject->m_ObjectID == (D_WORD)-1 && (pObject->m_Flags & FLAG_SPRITE_REMOVE))
+				cm_RemoveObject(pClientMgr, pObject);
+		}
+
+		// KISS: the canvases.
+		pListHead = &CM_OBJECTMGR(pClientMgr)->m_ObjectLists[OT_CANVAS].m_Head;
+		for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
+		{
+			spr_UpdateTracker(&((CanvasInstance*)pCur->m_pData)->m_SpriteTracker, msFrameTime);
+
+			pCanvas = (CanvasInstance*)pCur->m_pData;
+			for (pSprite=pCanvas->m_SpriteHead.m_pNext; pSprite != &pCanvas->m_SpriteHead; pSprite=pSprite->m_pNext)
+			{
+				spr_UpdateTracker(&pSprite->m_SpriteTracker, msFrameTime);
+			}
 		}
 	}
 }
@@ -373,8 +411,8 @@ static void cm_UpdatePolyGrids(CClientMgr *pClientMgr)
 
 			pGrid->m_Flags |= FLAG_WASDRAWN;
 
-			if (PG_SPRITE(pGrid))
-				spr_UpdateTracker(PG_SPRITETRACKER(pGrid), msFrameTime);
+			if (pGrid->m_pSprite)
+				spr_UpdateTracker(&pGrid->m_SpriteTracker, msFrameTime);
 		}
 	}
 }
@@ -385,7 +423,10 @@ static void cm_UpdateLineSystems(CClientMgr *pClientMgr)
 {
 	DLink *pListHead, *pCur;
 	LineSystem *pSystem;
+	LSLine *pLine;
+	DDWORD msFrameTime;
 
+	msFrameTime = (DDWORD)(pClientMgr->m_FrameTime * 1000.0f);
 	pListHead = &CM_OBJECTMGR(pClientMgr)->m_ObjectLists[OT_LINESYSTEM].m_Head;
 	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
@@ -394,6 +435,187 @@ static void cm_UpdateLineSystems(CClientMgr *pClientMgr)
 		// Move it to get it into the correct node.
 		if (pSystem->m_bChanged)
 			cm_MoveObject(pClientMgr, pSystem, &pSystem->m_Pos, TRUE);
+
+		// KISS: the sprites of the lines.
+		if (pSystem->m_Flags & FLAG_LINESYSTEMSPRITE)
+		{
+			spr_UpdateTracker(&pSystem->m_SpriteTracker, msFrameTime);
+		}
+		else
+		{
+			for (pLine=pSystem->m_LineHead.m_pNext; pLine != &pSystem->m_LineHead; pLine=pLine->m_pNext)
+			{
+				if (pLine->m_Unknown_0x00 & 1)
+					spr_UpdateTracker(&pLine->m_SpriteTracker, msFrameTime);
+			}
+		}
+
+		pSystem->m_bChanged = FALSE;
+	}
+}
+
+
+// KISS client 0x1ca4b40 (name ours; so are the next three).
+static void cm_UpdateParticleSystemsPaused(CClientMgr *pClientMgr)
+{
+	LTParticleSystem *pSystem;
+	int nNewParticles, msFrameTime;
+	DLink *pCur, *pListHead;
+	DDWORD flags;
+	int bChanged;
+
+	msFrameTime = (int)(pClientMgr->m_FrameTime * 1000.0f);
+	if (msFrameTime > 0)
+	{
+		pListHead = &CM_OBJECTMGR(pClientMgr)->m_ObjectLists[OT_PARTICLESYSTEM].m_Head;
+		for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
+		{
+			pSystem = (LTParticleSystem*)pCur->m_pData;
+
+			if (!(pSystem->m_Flags2 & FLAG2_UPDATEPAUSED))
+				continue;
+
+			// Set its FLAG_WASDRAWN and do not update it if possible.
+			flags = pSystem->m_Flags;
+			pSystem->m_Flags &= ~(FLAG_WASDRAWN | FLAG_INTERNAL1);
+			if (!(flags & FLAG_UPDATEUNSEEN) && !(flags & FLAG_INTERNAL1) && pSystem->m_nChangedParticles == 0)
+				continue;
+
+			pSystem->m_Flags |= FLAG_WASDRAWN;
+
+			if (pSystem->m_pSprite)
+			{
+				spr_UpdateTracker(&pSystem->m_SpriteTracker, msFrameTime);
+				if (TRACKER_CURFRAME(&pSystem->m_SpriteTracker))
+					pSystem->m_pCurTexture = TRACKER_CURFRAME(&pSystem->m_SpriteTracker)->m_pTex;
+				else
+					pSystem->m_pCurTexture = DNULL;
+			}
+
+			nNewParticles = pSystem->m_nChangedParticles;
+
+			ps_StartUpdatingPositions(pSystem);
+			ps_UpdateParticles(pSystem, pClientMgr->m_FrameTime);
+			bChanged = ps_EndUpdatingPositions(pSystem);
+
+			// Move it to get it into the correct node.
+			if (nNewParticles > 0 || bChanged)
+				cm_MoveObject(pClientMgr, pSystem, &pSystem->m_Pos, TRUE);
+
+			pSystem->m_nChangedParticles = 0;
+		}
+	}
+}
+
+
+// KISS client 0x1ca4c50.
+static void cm_UpdateAnimationsPaused(CClientMgr *pClientMgr)
+{
+	DLink *pCur, *pListHead, *pNext;
+	LTAnimTracker *pTracker;
+	LTObject *pObject;
+	int msFrameTime;
+
+	msFrameTime = (int)(pClientMgr->m_FrameTime * 1000.0f);
+	if (msFrameTime > 0)
+	{
+		// The models.
+		pListHead = &CM_OBJECTMGR(pClientMgr)->m_ObjectLists[OT_MODEL].m_Head;
+		for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pNext)
+		{
+			pNext = pCur->m_pNext;
+			g_pCurKeyModel = (ModelInstance*)pCur->m_pData;
+			if (g_pCurKeyModel->m_Flags2 & FLAG2_UPDATEPAUSED)
+			{
+				pTracker = &g_pCurKeyModel->m_AnimTracker;
+				pTracker->m_StringKeyCallback = cm_ModelStringKeyCallback;
+				trk_Update(pTracker, msFrameTime);
+			}
+		}
+
+		// The sprites.
+		pListHead = &CM_OBJECTMGR(pClientMgr)->m_ObjectLists[OT_SPRITE].m_Head;
+		for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pNext)
+		{
+			if (((LTObject*)pCur->m_pData)->m_Flags2 & FLAG2_UPDATEPAUSED)
+				spr_UpdateTracker(&((SpriteInstance*)pCur->m_pData)->m_SpriteTracker, msFrameTime);
+
+			pNext = pCur->m_pNext;
+			pObject = (LTObject*)pCur->m_pData;
+			if (pObject->m_ObjectID == (D_WORD)-1 && (pObject->m_Flags & FLAG_SPRITE_REMOVE))
+				cm_RemoveObject(pClientMgr, pObject);
+		}
+	}
+}
+
+
+// KISS client 0x1ca4d20.
+static void cm_UpdatePolyGridsPaused(CClientMgr *pClientMgr)
+{
+	DLink *pListHead, *pCur;
+	LTPolyGrid *pGrid;
+	DDWORD flags, msFrameTime;
+
+	msFrameTime = (DDWORD)(pClientMgr->m_FrameTime * 1000.0f);
+	if (msFrameTime)
+	{
+		pListHead = &CM_OBJECTMGR(pClientMgr)->m_ObjectLists[OT_POLYGRID].m_Head;
+		for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
+		{
+			pGrid = (LTPolyGrid*)pCur->m_pData;
+
+			if (!(pGrid->m_Flags2 & FLAG2_UPDATEPAUSED))
+				continue;
+
+			// Set its FLAG_WASDRAWN and do not update it if possible.
+			flags = pGrid->m_Flags;
+			pGrid->m_Flags &= ~(FLAG_WASDRAWN | FLAG_INTERNAL1);
+			if (!(flags & FLAG_UPDATEUNSEEN) && !(flags & FLAG_INTERNAL1))
+				continue;
+
+			pGrid->m_Flags |= FLAG_WASDRAWN;
+
+			if (pGrid->m_pSprite)
+				spr_UpdateTracker(&pGrid->m_SpriteTracker, msFrameTime);
+		}
+	}
+}
+
+
+// KISS client 0x1ca4da0.
+static void cm_UpdateLineSystemsPaused(CClientMgr *pClientMgr)
+{
+	DLink *pListHead, *pCur;
+	LineSystem *pSystem;
+	LSLine *pLine;
+	DDWORD msFrameTime;
+
+	msFrameTime = (DDWORD)(pClientMgr->m_FrameTime * 1000.0f);
+	pListHead = &CM_OBJECTMGR(pClientMgr)->m_ObjectLists[OT_LINESYSTEM].m_Head;
+	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
+	{
+		pSystem = (LineSystem*)pCur->m_pData;
+
+		if (!(pSystem->m_Flags2 & FLAG2_UPDATEPAUSED))
+			continue;
+
+		// Move it to get it into the correct node.
+		if (pSystem->m_bChanged)
+			cm_MoveObject(pClientMgr, pSystem, &pSystem->m_Pos, TRUE);
+
+		// KISS: the sprites of the lines.
+		if (pSystem->m_Flags & FLAG_LINESYSTEMSPRITE)
+		{
+			spr_UpdateTracker(&pSystem->m_SpriteTracker, msFrameTime);
+		}
+		else
+		{
+			for (pLine=pSystem->m_LineHead.m_pNext; pLine != &pSystem->m_LineHead; pLine=pLine->m_pNext)
+			{
+				if (pLine->m_Unknown_0x00 & 1)
+					spr_UpdateTracker(&pLine->m_SpriteTracker, msFrameTime);
+			}
+		}
 
 		pSystem->m_bChanged = FALSE;
 	}
@@ -573,10 +795,10 @@ DRESULT cm_GetSharedTexture2(CClientMgr *pClientMgr, FileRef *pRef, SharedTextur
 	*ppTexture = DNULL;
 
 	pFile = (ClientFileIdent*)cfm_GetFileIdentifier(pClientMgr->m_hFileMgr, pRef, 3);
-	if (!pFile)
-		return LT_MISSINGFILE;
+	if (pFile)
+		return cm_GetSharedTextureFromFile(pClientMgr, pFile, ppTexture, bBind);
 
-	return cm_GetSharedTextureFromFile(pClientMgr, pFile, ppTexture, bBind);
+	return LT_MISSINGFILE;
 }
 
 
@@ -728,9 +950,9 @@ void cm_TagUsedTextures(CClientMgr *pClientMgr)
 	if (g_RenderStruct.m_bInitted)
 	{
 		TagTexture((SharedTexture*)g_RenderStruct.m_pEnvMap);
-		for (j=0; j < NUM_GLOBALPANS; j++)
+		for (i=0; i < NUM_GLOBALPANS; i++)
 		{
-			TagTexture(((GlobalPanInfo*)&g_RenderStruct.m_GlobalPans)[j].m_pTexture);
+			TagTexture(((GlobalPanInfo*)&g_RenderStruct.m_GlobalPans)[i].m_pTexture);
 		}
 	}
 }

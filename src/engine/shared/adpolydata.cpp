@@ -14,6 +14,7 @@
 #include "de_world.h"
 
 
+// Client 0x1cbf820.
 void w_DeletePolyData(WorldBsp *pBsp)
 {
 	DDWORD i;

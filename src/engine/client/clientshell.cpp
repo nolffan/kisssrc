@@ -38,6 +38,7 @@
 #include "huffman.h"
 #include "objectmgr.h"
 #include "de_objects.h"
+#include "engine_vars.h"
 #include "de_world.h"
 #include "model.h"
 #include "dhashtable.h"
@@ -569,8 +570,9 @@ static void cs_UpdateSurfaceEffects(CClientShell *pShell)
 // Client 0x410570.
 void CClientShell::SendCommandToServer(char *pCommand)
 {
-	CPacketRef pPacket = (CPacket*)packet_Get();
+	CPacketRef pPacket;
 
+	pPacket = packet_Get();
 	pPacket->m_Data[0] = CMSG_COMMANDSTRING;
 	pPacket->WriteString(pCommand);
 	SendToServer(pPacket);
@@ -1033,6 +1035,10 @@ void clienthack_InheritModel(Model *pModel)
 {
 	FileRef ref;
 	void **pFileData;
+
+	// KISS: new.
+	if (g_bForceRemote)
+		return;
 
 	ref.m_FileType = FILE_SERVERFILE;
 	REF_FILEID(ref) = (D_WORD)pModel->m_FileID;

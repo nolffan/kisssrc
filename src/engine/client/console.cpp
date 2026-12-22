@@ -26,6 +26,8 @@
 #include "load_pcx.h"
 #include "clientsurface.h"
 #include "clientglob.h"
+#include "filemgr.h"
+#include "lthread.h"
 
 
 // Defined in other files (to headers at integration)
@@ -41,7 +43,6 @@
 	void* dsi_GetMainWindow();									// Client 0x421290
 
 	// The file streams (names ours).
-	DStream* streamsim_Open(char *pFilename, char *pMode);		// Client 0x460500
 	DStream* streamsim_MemStream();								// Client 0x460720
 
 	// load_pcx.cpp: load_pcx.h.
@@ -119,8 +120,8 @@ public:
 
 	CConsole()
 	{
-		m_Unknown_0x24 = 0;
-		m_Unknown_0x28 = 0;
+		m_Unknown_0x3c = 0;
+		m_Unknown_0x40 = 0;
 		m_pFontBitmapData = NULL;
 		m_hWnd = 0;
 		m_CommandHandler = NULL;
@@ -140,36 +141,37 @@ public:
 	int				m_FilterLevel;			// +0x004
 	CONCOLOR		m_BackColor;			// +0x008
 	CONCOLOR		m_BorderColor;			// +0x00c
-	RenderStruct	*m_pStruct;				// +0x010
-	DDWORD			m_Unknown_0x14[4];		// +0x014
-	DDWORD			m_Unknown_0x24;			// +0x024
-	DDWORD			m_Unknown_0x28;			// +0x028
+	LCriticalSection	m_CS;				// +0x010 KISS: new. Name ours.
+	RenderStruct	*m_pStruct;				// +0x028
+	DDWORD			m_Unknown_0x2c[4];		// +0x02c
+	DDWORD			m_Unknown_0x3c;			// +0x03c
+	DDWORD			m_Unknown_0x40;			// +0x040
 
 	// The font: all the characters in one line of pixels (16 bits).
-	D_WORD			*m_pFontBitmapData;		// +0x02c
-	DDWORD			m_FontPitch;			// +0x030 bytes
-	HSURFACE		m_hBackground;			// +0x034
-	D_WORD			m_CharOffsets[CON_NUMCHARS];	// +0x038 pixels
-	D_WORD			m_CharWidths[CON_NUMCHARS];		// +0x136 pixels
-	D_WORD			m_LineHeight;			// +0x234
-	D_WORD			m_FontHeight;			// +0x236
+	D_WORD			*m_pFontBitmapData;		// +0x044
+	DDWORD			m_FontPitch;			// +0x048 bytes
+	HSURFACE		m_hBackground;			// +0x04c
+	D_WORD			m_CharOffsets[CON_NUMCHARS];	// +0x050 pixels
+	D_WORD			m_CharWidths[CON_NUMCHARS];		// +0x14e pixels
+	D_WORD			m_LineHeight;			// +0x24c
+	D_WORD			m_FontHeight;			// +0x24e
 
-	ErrorLogFn		m_ErrorLogFn;			// +0x238
-	DRect			m_ScrRect;				// +0x23c
-	HWND			m_hWnd;					// +0x24c
+	ErrorLogFn		m_ErrorLogFn;			// +0x250
+	DRect			m_ScrRect;				// +0x254
+	HWND			m_hWnd;					// +0x264
 
-	CGLinkedList<CConTextLine*>	m_TextLines;	// +0x250
-	int				m_nVisibleLines;		// +0x258
+	CGLinkedList<CConTextLine*>	m_TextLines;	// +0x268
+	int				m_nVisibleLines;		// +0x270
 
-	CConHistoryEntry	*m_pHistory;		// +0x25c
-	int				m_iHistory;				// +0x260
-	int				m_nHistory;				// +0x264
+	CConHistoryEntry	*m_pHistory;		// +0x274
+	int				m_iHistory;				// +0x278
+	int				m_nHistory;				// +0x27c
 
-	CConCommandBox	m_CommandBox;			// +0x268
-	CommandHandler	m_CommandHandler;		// +0x390
+	CConCommandBox	m_CommandBox;			// +0x280
+	CommandHandler	m_CommandHandler;		// +0x3a8
 };
 
-typedef char __check_CConsole[(sizeof(CConsole) == 0x394) ? 1 : -1];
+typedef char __check_CConsole[(sizeof(CConsole) == 0x3ac) ? 1 : -1];
 
 
 // Prototypes...
@@ -464,11 +466,14 @@ DRESULT con_LoadBackground()
 	DStream *pStream;
 	LoadedBitmap *pPcx;
 	DRESULT dResult;
+	FileRef ref;
 
 	con_FreeBackground(&g_Console);
 
 	dResult = DE_ERROR;
-	pStream = streamsim_Open("console.pcx", "rb");
+	ref.m_FileType = FILE_ANYFILE;
+	ref.m_pFilename = "interface/console.pcx";
+	pStream = cfm_OpenFile(g_pClientMgr->m_hFileMgr, &ref);
 	if(pStream)
 	{
 		pPcx = pcx_Create(pStream);
@@ -557,6 +562,9 @@ static BOOL con_InitFont(CConsole *pConsole)
 	DDWORD charWidth, charHeight, i, offset, xChar, yChar, y, x;
 	D_WORD *pDestBase, *pDest, *pOut;
 	DBYTE *pSrcBase, *pSrc;
+
+	if(!pConsole->m_CS.IsValid())
+		return FALSE;
 
 	fontID = CON_DEFAULTFONT;
 	pVar = cc_FindConsoleVar(&g_ClientConsoleState, "ConsoleFont");
@@ -894,6 +902,8 @@ void con_PrintString(CONCOLOR theColor, int filterLevel, char *pMsg)
 	if(filterLevel > g_Console.m_FilterLevel)
 		return;
 
+	g_Console.m_CS.Enter();
+
 	if(g_Console.m_ErrorLogFn)
 		g_Console.m_ErrorLogFn(pMsg);
 
@@ -914,6 +924,8 @@ void con_PrintString(CONCOLOR theColor, int filterLevel, char *pMsg)
 
 		g_Console.m_TextLines.AddTail(pLine);
 	}
+
+	g_Console.m_CS.Leave();
 }
 
 
