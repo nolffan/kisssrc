@@ -22,11 +22,14 @@
 // Includes....
 #include "bdefs.h"
 #include "clientmgr.h"
+#include "reflist.h"
 #include "clientshell.h"
 #include "de_objects.h"
 #include "de_world.h"
+#include "model.h"
 #include "filemgr.h"
 #include "sprite.h"
+#include "objectmgr.h"
 
 
 // ------------------------------------------------------------------ //
@@ -51,49 +54,8 @@ struct FileData
 	void		*m_pData;				// +0x00
 };
 
-// A model (model.cpp). Only the fields that this file uses.
-class Model
-{
-public:
-	// In CClientMgr::m_Models (Client 0x455784).
-	DLink		m_Link;					// +0x00
-	// The file name, in the string list of the model (Client 0x45579c).
-	char		*m_Filename;			// +0x0c
-	DBYTE		m_Unknown_0x10[0x34 - 0x10];	// +0x10 not known
-	// The references to the model (ModelRef; Client 0x4557e5).
-	DLink		m_Refs;					// +0x34
-};
 
-// A reference from the file data of a model to the model (names ours).
-// clientshell.cpp (Client 0x410fab) makes them for the world models too,
-// objectmgr.cpp (Client 0x43ee2d) frees them. 0x14 bytes: the bank is at
-// Client 0x48bee8.
-struct ModelRef;
-struct ModelRefType
-{
-	DRESULT		(*m_Fn)(void *pUnknown, ModelRef *pRef);	// Client 0x40fa40 (clientmgr.cpp)
-};
-
-struct ModelRef
-{
-	ModelRef(ModelRefType *pType, void *pUser)
-	{
-		m_pType = pType;
-		m_pUser = pUser;
-	}
-
-	ModelRefType	*m_pType;			// +0x00
-	void			*m_pUser;			// +0x04 the FileData
-	DLink			m_Link;				// +0x08 m_pData = this
-};
-
-inline void* operator new(size_t size, StructBank *pBank)
-{
-	return sb_Allocate(pBank);
-}
-
-extern StructBank	g_ModelRefBank;		// Client 0x48bee8
-extern ModelRefType	g_ModelRefType;		// Client 0x481000 (= {0x40fa40})
+extern ObjRefType	g_ModelRefType;		// Client 0x1d402a0 (clientmgr.cpp)
 
 // client_filemgr.cpp (names ours). Client 0x404430, 0x4044e0, 0x404700.
 // cfm_GetFileIdentifier gives the FileData of the file, or NULL.
@@ -112,6 +74,9 @@ DStream*	cfm_OpenFile(ClientFileMgr *pMgr, FileRef *pFileRef);
 // stream. Client 0x436890: adds a string to the string list of the
 // model.
 Model*		model_Load(DStream *pStream);
+void		model_Delete(Model *pModel);
+
+DRESULT		cm_RemoveObject(CClientMgr *pClientMgr, LTObject *pObject);	// clientmgr.cpp
 char*		model_AddString(Model *pModel, char *pString);
 
 // de_mainworld.cpp: w_FindWorldModel (de_world.h).
@@ -201,8 +166,6 @@ DRESULT LoadModel(CClientMgr *pClientMgr, FileRef *pFilename, Model **ppModel)
 	DStream *pStream;
 	FileData *pFileData;
 	char *pFilenameString;
-	ModelRef *pRef;
-	DLink *pRefs;
 
 	*ppModel = DNULL;
 
@@ -242,18 +205,10 @@ DRESULT LoadModel(CClientMgr *pClientMgr, FileRef *pFilename, Model **ppModel)
 			pModel->m_Link.m_pPrev = &pClientMgr->m_Models;
 			pModel->m_Link.m_pNext = pClientMgr->m_Models.m_pNext;
 			pModel->m_Link.m_pPrev->m_pNext = pModel->m_Link.m_pNext->m_pPrev = &pModel->m_Link;
-			pModel->m_Filename = model_AddString(pModel, pFilenameString);
+			pModel->m_pFilename = model_AddString(pModel, pFilenameString);
 
 			// The file data forgets the model when the model goes away.
-			pRef = (ModelRef*)sb_Allocate(&g_ModelRefBank);
-			if (pRef)
-				new(pRef) ModelRef(&g_ModelRefType, pFileData);
-			pRefs = &pModel->m_Refs;
-			if (pRef)
-			{
-				dl_Insert(pRefs, &pRef->m_Link);
-				pRef->m_Link.m_pData = pRef;
-			}
+			AddObjRef(&pModel->m_ObjectRefs, CreateObjRef(&g_ModelRefType, pFileData));
 
 			pFileData->m_pData = pModel;
 			pStream->Release();
@@ -267,6 +222,41 @@ DRESULT LoadModel(CClientMgr *pClientMgr, FileRef *pFilename, Model **ppModel)
 
 	*ppModel = pModel;
 	return DE_OK;
+}
+
+
+// Client 0x1d09010. A client file still has a reference to the model.
+static BOOL so_IsModelReferenced(CClientMgr *pClientMgr, Model *pModel)
+{
+	return pModel->m_ObjectRefs.Find(&g_ModelRefType) != DNULL;
+}
+
+
+// Client 0x1d09030. Removes the client objects that use the model of a
+// file, then the model.
+void so_RemoveModel(CClientMgr *pClientMgr, Model *pModel, void **ppFileModel)
+{
+	DLink *pCur, *pNext, *pListHead;
+	ModelInstance *pInstance;
+
+	pListHead = &((ObjectMgr*)pClientMgr->m_ObjectMgr)->m_ObjectLists[OT_MODEL].m_Head;
+	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pNext)
+	{
+		pNext = pCur->m_pNext;
+		pInstance = (ModelInstance*)pCur->m_pData;
+		if (pInstance->m_AnimTracker.m_pModel == pModel)
+		{
+			cm_RemoveObject(pClientMgr, pInstance);
+		}
+	}
+
+	*ppFileModel = DNULL;
+
+	if (!so_IsModelReferenced(pClientMgr, pModel))
+	{
+		dl_Remove(&pModel->m_Link);
+		model_Delete(pModel);
+	}
 }
 
 

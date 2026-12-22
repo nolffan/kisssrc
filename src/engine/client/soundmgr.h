@@ -545,20 +545,20 @@
 
 		CPacket			m_SoundUpdatePacket;	// +0x5bc
 
-		DDWORD			m_bConvert16to8;		// +0x618 (Client 0x45a50e)
-		DDWORD			m_bSWReverb;			// +0x61c (Client 0x45bccb)
-		DDWORD			m_b3DReverb;			// +0x620 (Client 0x45be5f)
-		DDWORD			m_dwReverbAcoustics;	// +0x624
-		float			m_fReverbReflectTime;	// +0x628
-		float			m_fReverbVolume;		// +0x62c
-		float			m_fReverbDecayTime;		// +0x630
-		float			m_fReverbDamping;		// +0x634
-		DDWORD			m_dwCurTime;			// +0x638
-		DDWORD			m_dwCommitTime;			// +0x63c
-		DBYTE			m_bCommitChanges;		// +0x640 (Client 0x45c3a5)
+		DDWORD			m_bConvert16to8;		// +0x620 (Client 0x45a50e)
+		DDWORD			m_bSWReverb;			// +0x624 (Client 0x45bccb)
+		DDWORD			m_b3DReverb;			// +0x628 (Client 0x45be5f)
+		DDWORD			m_dwReverbAcoustics;	// +0x62c
+		float			m_fReverbReflectTime;	// +0x630
+		float			m_fReverbVolume;		// +0x634
+		float			m_fReverbDecayTime;		// +0x638
+		float			m_fReverbDamping;		// +0x63c
+		DDWORD			m_dwCurTime;			// +0x640
+		DDWORD			m_dwCommitTime;			// +0x644
+		DBYTE			m_bCommitChanges;		// +0x648 (Client 0x45c3a5)
 	};
 
-	typedef char __check_CSoundMgr[(sizeof(CSoundMgr) == 0x644) ? 1 : -1];
+	typedef char __check_CSoundMgr[(sizeof(CSoundMgr) == 0x64c) ? 1 : -1];
 
 
 	// ---------------------------------------------------------------- //

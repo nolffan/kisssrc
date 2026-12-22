@@ -185,7 +185,7 @@ struct PolyGroup;
 struct GouraudGroup;
 
 // The functions of each object type (drawobjects.cpp).
-#define NUM_OBJECTTYPES		10
+#define NUM_OBJECTTYPES		11		// KISS (1.0: 10)
 
 struct ObjectHandler
 {

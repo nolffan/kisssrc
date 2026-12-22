@@ -36,41 +36,6 @@
 	void	obj_UnlinkFromWorld(LTObject *pObj);
 
 
-// ------------------------------------------------------------------ //
-// The model references.
-//
-// A ModelRef is a link in the user list of a model (Model::m_ObjectRefs).
-// Each type has a callback; the types make a list (m_pNext).
-// om_NotifyObjectRefs calls the callbacks of each link of a list.
-// clientmgr.cpp's type (Client 0x481000) points to the type of this
-// file (Client 0x484090). Names ours.
-// ------------------------------------------------------------------ //
-
-struct ModelRef;
-
-typedef DRESULT (*ModelRefFn)(DLink *pListHead, ModelRef *pRef, DDWORD a1, void *a2);
-
-struct ModelRefType
-{
-	ModelRefFn		m_Fn;			// +0x00
-	ModelRefType	*m_pNext;		// +0x04 (Client 0x481004 = 0x484090)
-};
-
-struct ModelRef
-{
-	ModelRefType	*m_pType;		// +0x00
-	void			*m_pUser;		// +0x04
-	DLink			m_Link;			// +0x08 m_pData = this
-};
-
-
-// Client 0x43ee10, server 0x1001a0f2. With a1 = 0 the reference goes
-// away: it leaves the list and goes back to the bank.
-DRESULT om_ModelRefFn(DLink *pListHead, ModelRef *pRef, DDWORD a1, void *a2);
-
-// Client 0x484090: {om_ModelRefFn, NULL}.
-ModelRefType g_ObjectMgrModelRefType = {om_ModelRefFn, DNULL};
-
 // Client 0x484098, server 0x10048070.
 unsigned short g_CurFrameCode = 1;
 
@@ -119,6 +84,10 @@ static float		ls_GetRadius(LTObject *pObject);
 
 static void			container_Init(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObject *pObject);
 
+static void			type10_Init(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObject *pObject);
+static void			type10_Term(ObjectMgr *pMgr, LTObject *pObject);
+static float		type10_GetRadius(LTObject *pObject);
+
 
 // Client 0x4840b0, server 0x10048088. OT_WORLDMODEL takes obj_NormalGetCenter
 // (retail entry 2: Client 0x43ef00); only OT_CONTAINER takes wm_GetCenter. With
@@ -136,68 +105,13 @@ ObjectTypeFns g_ObjectTypeFns[NUM_OBJECTTYPES] =
 	{pg_Init,			pg_Term,		obj_NormalGetCenter,	pg_GetRadius},			// OT_POLYGRID
 	{ls_Init,			ls_Term,		ls_GetCenter,			ls_GetRadius},			// OT_LINESYSTEM
 	{container_Init,	obj_NormalTerm,	wm_GetCenter,			wm_GetRadius},			// OT_CONTAINER
+	{type10_Init,		type10_Term,	obj_NormalGetCenter,	type10_GetRadius},		// OT_UNKNOWN_10 (KISS)
 };
-
-
-// Client 0x48bee8, server 0x1004e058. The ModelRef nodes.
-StructBank g_ModelRefBank;
 
 
 // ------------------------------------------------------------------ //
 // Functions.
 // ------------------------------------------------------------------ //
-
-// Client 0x43ee10, server 0x1001a0f2.
-DRESULT om_ModelRefFn(DLink *pListHead, ModelRef *pRef, DDWORD a1, void *a2)
-{
-	if (!a1)
-	{
-		dl_Remove(&pRef->m_Link);
-		sb_Free(&g_ModelRefBank, pRef);
-	}
-
-	return LT_OK;
-}
-
-
-// Client 0x43ee40, server 0x1001a11e.
-DRESULT om_InitModelRefBank()
-{
-	sb_Init2(&g_ModelRefBank, 0x18, 0x20, 0x20);
-	return LT_OK;
-}
-
-
-// Client 0x43ee60, server 0x1001a134.
-DRESULT om_TermModelRefBank()
-{
-	sb_Term(&g_ModelRefBank);
-	return LT_OK;
-}
-
-
-// Client 0x43ee70, server 0x1001a142. Calls the callbacks of each
-// reference of the list.
-DRESULT om_NotifyObjectRefs(DLink *pListHead, DDWORD a1, void *a2)
-{
-	DLink *pCur, *pNext;
-	ModelRef *pRef;
-	ModelRefType *pType;
-
-	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pNext)
-	{
-		pNext = pCur->m_pNext;
-		pRef = (ModelRef*)pCur->m_pData;
-
-		for (pType=pRef->m_pType; pType; pType=pType->m_pNext)
-		{
-			pType->m_Fn(pListHead, pRef, a1, a2);
-		}
-	}
-
-	return LT_OK;
-}
-
 
 // Server 0x1001a190 (Client.exe expands it in obj_NormalTerm). The
 // attachments of the object go back to the bank.
@@ -256,6 +170,10 @@ static void model_Init(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObject *p
 	pInstance->m_Unknown_0x128 = DNULL;
 	trk_Init(&pInstance->m_AnimTracker, DNULL, 0);
 	pInstance->m_pHiddenNodes = DNULL;
+	pInstance->m_Unknown_0x140 = 0;
+	pInstance->m_Unknown_0x144 = 0;
+	pInstance->m_Unknown_0x19c = 0;
+	pInstance->m_Unknown_0x198 = 0;
 }
 
 
@@ -311,6 +229,7 @@ static void sprite_Init(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObject *
 	memset(&pSprite->m_SpriteTracker, 0, sizeof(pSprite->m_SpriteTracker));
 	pSprite->m_ClipperPoly = INVALID_HPOLY;
 	pSprite->m_SpriteControl_pSprite = pSprite;
+	pSprite->m_Unknown_0x160 = 0.0f;
 }
 
 
@@ -534,6 +453,50 @@ static void container_Init(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObjec
 }
 
 
+// KISS server 0x1001d146. The type is a sprite with a list of items.
+static void type10_Init(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObject *pObject)
+{
+	Type10Instance *pInstance = (Type10Instance*)pObject;
+
+	pInstance->m_Unknown_0x164 = 0;
+	pInstance->m_Unknown_0x168 = 0;
+	pInstance->m_Radius10 = 1.0f;
+
+	sprite_Init(pMgr, pStruct, pObject);
+
+	pInstance->m_pItemBank = &pMgr->m_Type10Bank;
+	pInstance->m_ItemHead.m_pNext = pInstance->m_ItemHead.m_pPrev = &pInstance->m_ItemHead;
+}
+
+
+// KISS server 0x1001d195.
+static float type10_GetRadius(LTObject *pObject)
+{
+	return ((Type10Instance*)pObject)->m_Radius10;
+}
+
+
+// KISS server 0x1001d1a0.
+static void type10_Term(ObjectMgr *pMgr, LTObject *pObject)
+{
+	Type10Instance *pInstance = (Type10Instance*)pObject;
+	Type10Item *pCur, *pNext;
+
+	pCur = pInstance->m_ItemHead.m_pNext;
+	while (pCur != &pInstance->m_ItemHead)
+	{
+		pNext = pCur->m_pNext;
+		sb_Free(pInstance->m_pItemBank, pCur);
+		pCur = pNext;
+	}
+
+	pInstance->m_ItemHead.m_pNext = pInstance->m_ItemHead.m_pPrev = &pInstance->m_ItemHead;
+	pInstance->m_pItemBank = DNULL;
+
+	obj_NormalTerm(pMgr, pObject);
+}
+
+
 // Client 0x43f4d0, server 0x1001a6ec.
 DRESULT om_Init(ObjectMgr *pMgr, BOOL bClient)
 {
@@ -549,16 +512,19 @@ DRESULT om_Init(ObjectMgr *pMgr, BOOL bClient)
 	sb_Init2(&pMgr->m_ObjectBankList[OT_POLYGRID], sizeof(LTPolyGrid), 0x20, 0x20);
 	sb_Init2(&pMgr->m_ObjectBankList[OT_LINESYSTEM], sizeof(LineSystem), 0x20, 0x20);
 	sb_Init2(&pMgr->m_ObjectBankList[OT_CONTAINER], sizeof(ContainerInstance), 0x20, 0x20);
+	sb_Init2(&pMgr->m_ObjectBankList[OT_UNKNOWN_10], sizeof(Type10Instance), 0x20, 0x20);
 
 	if (bClient)
 	{
 		sb_Init2(&pMgr->m_ParticleBank, sizeof(PSParticle), 0x400, 0x400);
 		sb_Init2(&pMgr->m_LineBank, sizeof(LSLine), 0x40, 0x40);
+		sb_Init2(&pMgr->m_Type10Bank, sizeof(Type10Item), 0x80, 0x100);
 	}
 	else
 	{
 		sb_Init(&pMgr->m_ParticleBank, sizeof(PSParticle), 0x40);
 		sb_Init(&pMgr->m_LineBank, sizeof(LSLine), 0x40);
+		sb_Init(&pMgr->m_Type10Bank, sizeof(Type10Item), 0x40);
 	}
 
 	sb_Init2(&pMgr->m_AttachmentBank, sizeof(Attachment), 0x10, 0x20);
@@ -588,6 +554,7 @@ DRESULT om_Term(ObjectMgr *pMgr)
 	sb_Term(&pMgr->m_ParticleBank);
 	sb_Term(&pMgr->m_LineBank);
 	sb_Term(&pMgr->m_AttachmentBank);
+	sb_Term(&pMgr->m_Type10Bank);
 
 	for (pCur=g_ObjectMgrs.m_pNext; pCur != &g_ObjectMgrs; pCur=pCur->m_pNext)
 	{
@@ -625,6 +592,9 @@ DRESULT om_CreateObject(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObject *
 	dl_TieOff(&pObject->m_Link);
 
 	pObject->m_Flags = pStruct->m_Flags;
+	pObject->m_SerializeID = INVALID_SERIALIZEID;
+	pObject->m_Flags2 = pStruct->m_Flags2;
+	pObject->m_Unknown_0x30 = 0;
 	pObject->m_UserFlags = 0;
 	pObject->m_ColorR = pObject->m_ColorG = pObject->m_ColorB = 0;
 	pObject->m_ColorA = 255;
@@ -645,7 +615,26 @@ DRESULT om_CreateObject(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObject *
 	pObject->m_pNodeStandingOn = DNULL;
 	VEC_INIT(pObject->m_MinBox);
 	VEC_INIT(pObject->m_MaxBox);
-	VEC_SET(pObject->m_Dims, 1.0f, 1.0f, 1.0f);
+	VEC_SET(pObject->m_MinDims, -1.0f, -1.0f, -1.0f);
+	VEC_SET(pObject->m_MaxDims, 1.0f, 1.0f, 1.0f);
+
+	// KISS (server 0x1001d5b8).
+	if (pObject->m_ObjectType == OT_WORLDMODEL)
+	{
+		pObject->m_ClipFlags = 1;
+		pObject->m_ClipToFlags = 2;
+	}
+	else if (pObject->m_ObjectType == OT_CONTAINER)
+	{
+		pObject->m_ClipFlags = 0;
+		pObject->m_ClipToFlags = 2;
+	}
+	else
+	{
+		pObject->m_ClipFlags = 2;
+		pObject->m_ClipToFlags = 0x4003;
+	}
+
 	dl_TieOff(&pObject->m_ObjectsStandingOn);
 	pObject->m_StandingOnLink.m_pData = pObject;
 	pObject->sd = DNULL;

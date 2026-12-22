@@ -103,6 +103,10 @@ LINK32=link.exe
 # PROP Default_Filter "cpp;c;cxx;rc;def;r;odl;idl;hpj;bat"
 # Begin Source File
 
+SOURCE=..\shared\adpolydata.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\shared\animtracker.cpp
 # End Source File
 # Begin Source File
@@ -283,6 +287,10 @@ SOURCE=..\shared\lasm.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\lfileref.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\linesystem.cpp
 # End Source File
 # Begin Source File
@@ -296,6 +304,10 @@ SOURCE=.\load_pcx.cpp
 # Begin Source File
 
 SOURCE=..\shared\localdriver.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\shared\lthread.cpp
 # End Source File
 # Begin Source File
 
@@ -320,6 +332,10 @@ SOURCE=.\musicdriver.cpp
 # Begin Source File
 
 SOURCE=..\shared\netmgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\shared\nreflist.cpp
 # End Source File
 # Begin Source File
 
@@ -371,10 +387,6 @@ SOURCE=..\shared\s_object.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=..\shared\server_demo.cpp
-# End Source File
-# Begin Source File
-
 SOURCE=..\shared\server_extload.cpp
 # End Source File
 # Begin Source File
@@ -404,6 +416,10 @@ SOURCE=..\shared\shellbind.cpp
 # Begin Source File
 
 SOURCE=.\shellnet.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\shared\sloaderthread.cpp
 # End Source File
 # Begin Source File
 

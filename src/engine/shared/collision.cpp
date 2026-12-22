@@ -63,7 +63,8 @@
 		DVector		*m_pP1;							// +0x04 (server 0x10011499)
 		DVector		*m_pIntersectPt;				// +0x08
 		void		(*m_pCallback)(Node *pNode);	// +0x0c (server 0x10011477)
-		Node		*m_pNodeHit;					// +0x10 the output (server 0x1000280c)
+		D_WORD		m_ClipToFlags;					// +0x10 KISS: selects the surfaces (server 0x10003284)
+		Node		*m_pNodeHit;					// +0x14 the output (server 0x100032a1)
 	};
 
 	Node*	i_IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
@@ -77,8 +78,19 @@
 
 #define MAX_PHYSICS_ITERATIONS				40
 #define NUM_BOX_POINTS						8
-#define MAX_INTERSECT_PUSHBACK_ITERATIONS	50
+#define MAX_INTERSECT_PUSHBACK_ITERATIONS	5
 #define MAX_PUSH_PLANES						20
+
+// The gap that the collision keeps from a plane (0.1 in LithTech 1.0).
+#define PHYSICS_EPSILON						0.03125f
+
+// KISS: half the height of the box of the stair step test, and the
+// height of a step that sets CollideInfo::m_bOnStair (names ours).
+#define STAIRSTEP_HALFHEIGHT				12.2f
+#define STAIRSTEP_BIGSTEP					6.0f
+
+// KISS: does the surface of the polygon stop the object of the request?
+#define DOES_POLY_CLIP(pPoly)	((pPoly)->m_pSurface->m_Unknown_0x5c & g_pRequest->m_ClipToFlags & CLIPTO_MASK)
 
 // The side of a plane.
 #define BackSide	0
@@ -406,15 +418,15 @@ static int SetupBox()
 		pBoxPts = g_MovePts[i];
 		p = &offsetPos[i];
 
-		VEC_SET(pBoxPts[0], p->x - g_pRequest->m_Dims.x, p->y + g_pRequest->m_Dims.y, p->z - g_pRequest->m_Dims.z);
-		VEC_SET(pBoxPts[1], p->x - g_pRequest->m_Dims.x, p->y + g_pRequest->m_Dims.y, g_pRequest->m_Dims.z + p->z);
-		VEC_SET(pBoxPts[2], p->x + g_pRequest->m_Dims.x, p->y + g_pRequest->m_Dims.y, g_pRequest->m_Dims.z + p->z);
-		VEC_SET(pBoxPts[3], p->x + g_pRequest->m_Dims.x, p->y + g_pRequest->m_Dims.y, p->z - g_pRequest->m_Dims.z);
+		VEC_SET(pBoxPts[0], p->x + g_pRequest->m_MinDims.x, p->y + g_pRequest->m_MaxDims.y, p->z + g_pRequest->m_MinDims.z);
+		VEC_SET(pBoxPts[1], p->x + g_pRequest->m_MinDims.x, p->y + g_pRequest->m_MaxDims.y, p->z + g_pRequest->m_MaxDims.z);
+		VEC_SET(pBoxPts[2], p->x + g_pRequest->m_MaxDims.x, p->y + g_pRequest->m_MaxDims.y, p->z + g_pRequest->m_MaxDims.z);
+		VEC_SET(pBoxPts[3], p->x + g_pRequest->m_MaxDims.x, p->y + g_pRequest->m_MaxDims.y, p->z + g_pRequest->m_MinDims.z);
 
-		VEC_SET(pBoxPts[4], p->x - g_pRequest->m_Dims.x, p->y - g_pRequest->m_Dims.y, p->z - g_pRequest->m_Dims.z);
-		VEC_SET(pBoxPts[5], p->x - g_pRequest->m_Dims.x, p->y - g_pRequest->m_Dims.y, g_pRequest->m_Dims.z + p->z);
-		VEC_SET(pBoxPts[6], p->x + g_pRequest->m_Dims.x, p->y - g_pRequest->m_Dims.y, g_pRequest->m_Dims.z + p->z);
-		VEC_SET(pBoxPts[7], p->x + g_pRequest->m_Dims.x, p->y - g_pRequest->m_Dims.y, p->z - g_pRequest->m_Dims.z);
+		VEC_SET(pBoxPts[4], p->x + g_pRequest->m_MinDims.x, p->y + g_pRequest->m_MinDims.y, p->z + g_pRequest->m_MinDims.z);
+		VEC_SET(pBoxPts[5], p->x + g_pRequest->m_MinDims.x, p->y + g_pRequest->m_MinDims.y, p->z + g_pRequest->m_MaxDims.z);
+		VEC_SET(pBoxPts[6], p->x + g_pRequest->m_MaxDims.x, p->y + g_pRequest->m_MinDims.y, p->z + g_pRequest->m_MaxDims.z);
+		VEC_SET(pBoxPts[7], p->x + g_pRequest->m_MaxDims.x, p->y + g_pRequest->m_MinDims.y, p->z + g_pRequest->m_MinDims.z);
 	}
 
 	// Setup the spheres.
@@ -428,8 +440,8 @@ static int SetupBox()
 	VEC_MIN(boxMin, offsetPos[0], offsetPos[1]);
 	VEC_MAX(boxMax, offsetPos[0], offsetPos[1]);
 
-	VEC_SUB(boxMin, boxMin, g_pRequest->m_Dims);
-	VEC_ADD(boxMax, boxMax, g_pRequest->m_Dims);
+	VEC_ADD(boxMin, boxMin, g_pRequest->m_MinDims);
+	VEC_ADD(boxMax, boxMax, g_pRequest->m_MaxDims);
 
 	g_BoxPlanes[0].m_Dist = boxMin.x;
 	g_BoxPlanes[1].m_Dist = -boxMax.x;
@@ -479,11 +491,9 @@ static int DoesBoxIntersectBSP(Node *pNode, PhysicsSphere *pSphere);
 // Client 0x4123d0, server 0x1000236b.
 int DoesSegmentIntersectBSP(Node *pRoot, DVector *pP0, DVector *pP1)
 {
-	DDWORD status;
-
 	VEC_SUB(g_WholeSphere.m_Center, *pP1, *pP0);
 	VEC_MULSCALAR(g_WholeSphere.m_Center, g_WholeSphere.m_Center, 0.5f);
-	g_WholeSphere.m_Radius = VEC_MAG(g_WholeSphere.m_Center) + 0.1f;
+	g_WholeSphere.m_Radius = VEC_MAG(g_WholeSphere.m_Center) + PHYSICS_EPSILON;
 	VEC_ADD(g_WholeSphere.m_Center, g_WholeSphere.m_Center, *pP0);
 
 	if(!w_IsPointInsideBSP(pRoot, &g_WholeSphere.m_Center) ||
@@ -492,12 +502,6 @@ int DoesSegmentIntersectBSP(Node *pRoot, DVector *pP0, DVector *pP1)
 	{
 		return TRUE;
 	}
-
-	status = w_GetSphereStatus(pRoot, &g_WholeSphere.m_Center, g_WholeSphere.m_Radius);
-	if(status == 1)
-		return FALSE;
-	else if(status == 0)
-		return TRUE;
 
 	g_Offset.x = g_Offset.y = g_Offset.z = 0.0f;
 	SetupBoxPoints(pP0, pP1);
@@ -547,6 +551,21 @@ static int DoesBoxIntersectBSP(Node *pNode, PhysicsSphere *pSphere)
 }
 
 
+// KISS server 0x10003145 (name ours). TRUE if a polygon of the BSP is in
+// the box.
+BOOL DoesStaticBoxIntersectBSP(Node *pRoot, DVector *pMin, DVector *pMax)
+{
+	VEC_SUB(g_WholeSphere.m_Center, *pMax, *pMin);
+	VEC_MULSCALAR(g_WholeSphere.m_Center, g_WholeSphere.m_Center, 0.5f);
+	g_WholeSphere.m_Radius = VEC_MAG(g_WholeSphere.m_Center) + PHYSICS_EPSILON;
+	VEC_ADD(g_WholeSphere.m_Center, g_WholeSphere.m_Center, *pMin);
+
+	g_Offset.x = g_Offset.y = g_Offset.z = 0.0f;
+	SetupBoxPoints(pMin, pMax);
+	return DoesBoxIntersectBSP(pRoot, &g_WholeSphere);
+}
+
+
 // ------------------------------------------------------------------ //
 // The collision.
 // ------------------------------------------------------------------ //
@@ -568,61 +587,44 @@ static void StairStep(D_WORD iNode, CollideInfo *pInfo);
 static void DoPointCollision(CollideRequest *pRequest, CollideInfo *pInfo)
 {
 	LineQuery query;
-	DPlane plane;
-	DVector intersectPt, move;
+	DVector intersectPt, move, reqMove;
 	Node *pNode;
 	DPlane *pPlane;
-	float dist, t;
-	int i;
+	float t;
 
+	query.m_pCallback = DNULL;
+	VEC_SUB(reqMove, pRequest->m_NewPos, pRequest->m_OriginalPos);
+	query.m_pP1 = &pInfo->m_FinalPos;
+	query.m_pP0 = &pRequest->m_OriginalPos;
 	VEC_COPY(pInfo->m_FinalPos, pRequest->m_NewPos);
+	query.m_pIntersectPt = &intersectPt;
+	query.m_ClipToFlags = pRequest->m_ClipToFlags;
 
-	for(i=0; i < MAX_PHYSICS_ITERATIONS; i++)
+	if(!i_IntersectLineNode(pRequest->m_pWorld->m_RootNode, &query))
+		return;
+
+	pInfo->m_nHits++;
+	pNode = query.m_pNodeHit;
+	DoObjectCollisionResponse(g_pRequest->m_pCollisionInfo, pInfo, pRequest->m_pObject,
+		g_pRequest->m_pWorld->m_WorldModels[g_pRequest->m_iWorldObj], pNode);
+
+	if(pRequest->m_bSlide)
 	{
-		if(!i_IntersectLine(pRequest->m_pWorld->m_RootNode, &pRequest->m_OriginalPos,
-			&pInfo->m_FinalPos, &intersectPt, &plane, DNULL))
-		{
-			return;
-		}
-
-		dist = DIST_TO_PLANE(pInfo->m_FinalPos, plane);
-		if(dist >= 0.01f)
-			return;
-
-		query.m_pP0 = &pRequest->m_OriginalPos;
-		query.m_pP1 = &pInfo->m_FinalPos;
-		query.m_pIntersectPt = &intersectPt;
-		query.m_pCallback = DNULL;
-		if(!i_IntersectLineNode(pRequest->m_pWorld->m_RootNode, &query))
-			return;
-
-		pNode = query.m_pNodeHit;
-		DoObjectCollisionResponse(g_pRequest->m_pCollisionInfo, pInfo, pRequest->m_pObject,
-			g_pRequest->m_pWorld->m_WorldModels[g_pRequest->m_iWorldObj], pNode);
-
-		if(pRequest->m_bSlide)
-		{
-			t = 0.1f - dist;
-			pInfo->m_FinalPos.x += pNode->m_pPlane->m_Normal.x * t;
-			pInfo->m_FinalPos.y += pNode->m_pPlane->m_Normal.y * t;
-			pInfo->m_FinalPos.z += pNode->m_pPlane->m_Normal.z * t;
-		}
-		else
-		{
-			VEC_SUB(move, pInfo->m_FinalPos, pRequest->m_OriginalPos);
-			pPlane = pNode->m_pPlane;
-			t = ((pPlane->m_Dist + 0.1f) - VEC_DOT(pPlane->m_Normal, pRequest->m_OriginalPos)) /
-				VEC_DOT(move, pPlane->m_Normal);
-			VEC_ADDSCALED(pInfo->m_FinalPos, pRequest->m_OriginalPos, move, t);
-		}
-
-		pInfo->m_nHits++;
+		t = PHYSICS_EPSILON - DIST_TO_PLANE(pInfo->m_FinalPos, *pNode->m_pPlane);
+		pInfo->m_FinalPos.x += pNode->m_pPlane->m_Normal.x * t;
+		pInfo->m_FinalPos.y += pNode->m_pPlane->m_Normal.y * t;
+		pInfo->m_FinalPos.z += pNode->m_pPlane->m_Normal.z * t;
 	}
-
-	if(g_DebugLevel > 0)
+	else
 	{
-		dsi_PrintToConsole("Error: (point) physics recursed infinitely on a %s",
-			pRequest->m_pAbstract->GetObjectClassName(pRequest->m_pObject));
+		VEC_SUB(move, pInfo->m_FinalPos, pRequest->m_OriginalPos);
+		if(VEC_MAG(reqMove) < PHYSICS_EPSILON)
+			dsi_PrintToConsole("Move smaller than epsilon 2");
+
+		pPlane = pNode->m_pPlane;
+		t = ((pPlane->m_Dist + PHYSICS_EPSILON) - VEC_DOT(pPlane->m_Normal, pRequest->m_OriginalPos)) /
+			VEC_DOT(move, pPlane->m_Normal);
+		VEC_ADDSCALED(pInfo->m_FinalPos, pRequest->m_OriginalPos, move, t);
 	}
 }
 
@@ -641,7 +643,7 @@ void CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo)
 	CollideInfo *pOldInfo;
 	CollideRequest *pOldRequest;
 	Counter cnt;
-	DVector oldP0, boxMax, boxMin;
+	DVector boxMax, boxMin, maxDims;
 	CollideRequest request;
 	WorldBsp *pWorld;
 	DDWORD oldHits;
@@ -659,6 +661,8 @@ void CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo)
 
 	pInfo->m_vForce.x = pInfo->m_vForce.y = pInfo->m_vForce.z = 0.0f;
 	pInfo->m_pStandingOn = DNULL;
+	pInfo->m_bOnStair = FALSE;
+	pInfo->m_bStepped = FALSE;
 	pInfo->m_nHits = 0;
 	pInfo->m_VelOffset.x = pInfo->m_VelOffset.y = pInfo->m_VelOffset.z = 0.0f;
 
@@ -691,25 +695,44 @@ void CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo)
 			// Step up stairs.
 			if(pRequest->m_bStairStep)
 			{
-				g_Offset.y = -(pRequest->m_Dims.y * 0.75f);
-				g_pRequest->m_Dims.x = pRequest->m_Dims.x;
-				g_pRequest->m_Dims.y = pRequest->m_Dims.y;
-				g_pRequest->m_Dims.z = pRequest->m_Dims.z;
-				g_pRequest->m_Dims.y *= 0.25f;
+				g_pRequest->m_MinDims.x = pRequest->m_MinDims.x;
+				g_pRequest->m_MinDims.y = -STAIRSTEP_HALFHEIGHT;
+				g_pRequest->m_MinDims.z = pRequest->m_MinDims.z;
+				g_pRequest->m_MaxDims.x = pRequest->m_MaxDims.x;
+				g_pRequest->m_MaxDims.y = STAIRSTEP_HALFHEIGHT;
+				g_pRequest->m_MaxDims.z = pRequest->m_MaxDims.z;
+				g_Offset.y = pRequest->m_MinDims.y + STAIRSTEP_HALFHEIGHT;
 
-				VEC_COPY(oldP0, g_P0);
 				SetupStairStepBox(&boxMin, &boxMax);
 				StairStep(g_pPBlock->m_Unknown_0x6, pInfo);
-				VEC_COPY(g_P0, oldP0);
 
-				g_Offset.y = pRequest->m_Dims.y * 0.25f;
-				g_pRequest->m_Dims.x = pRequest->m_Dims.x;
-				g_pRequest->m_Dims.y = pRequest->m_Dims.y;
-				g_pRequest->m_Dims.z = pRequest->m_Dims.z;
-				g_pRequest->m_Dims.y *= 0.75f;
+				g_Offset.y = 0.0f;
+				g_pRequest->m_MinDims.x = pRequest->m_MinDims.x;
+				g_pRequest->m_MinDims.y = pRequest->m_MinDims.y;
+				g_pRequest->m_MinDims.z = pRequest->m_MinDims.z;
+				g_pRequest->m_MaxDims.x = pRequest->m_MaxDims.x;
+				g_pRequest->m_MaxDims.y = pRequest->m_MaxDims.y;
+				g_pRequest->m_MaxDims.z = pRequest->m_MaxDims.z;
+
+				// If the object does not have room there, do not step up.
+				if(pInfo->m_bStepped == TRUE)
+				{
+					VEC_ADD(boxMin, g_P0, pRequest->m_MinDims);
+					VEC_ADD(boxMax, g_P0, pRequest->m_MaxDims);
+
+					if(DoesStaticBoxIntersectBSP(&g_pRequest->m_pWorld->m_Nodes[g_pPBlock->m_pData[g_pPBlock->m_Unknown_0x6*3]],
+						&boxMin, &boxMax))
+					{
+						VEC_COPY(g_P0, pRequest->m_OriginalPos);
+						VEC_COPY(g_P1, pRequest->m_NewPos);
+						g_Offset.z = g_Offset.y = g_Offset.x = 0.0f;
+					}
+				}
 			}
 
-			g_BoxRadius = VEC_MAG(g_pRequest->m_Dims) + 0.01f;
+			VEC_NEGATE(maxDims, g_pRequest->m_MinDims);
+			VEC_MAX(maxDims, g_pRequest->m_MaxDims, maxDims);
+			g_BoxRadius = VEC_MAG(maxDims) + 0.01f;
 
 			for(i=0; i < MAX_PHYSICS_ITERATIONS; i++)
 			{
@@ -730,7 +753,9 @@ void CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo)
 						g_pRequest->m_pAbstract->GetObjectClassName(pRequest->m_pObject));
 				}
 
-				VEC_COPY(g_P1, g_P0);
+				pInfo->m_bOnStair = FALSE;
+				pInfo->m_bStepped = FALSE;
+				VEC_COPY(g_P1, pRequest->m_OriginalPos);
 			}
 
 			VEC_COPY(pInfo->m_FinalPos, g_P1);
@@ -738,9 +763,6 @@ void CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo)
 		else
 		{
 			dsi_PrintToConsole("World %s doesn't have PBlocks!", pWorld->m_WorldName);
-			g_pRequest = pOldRequest;
-			g_pInfo = pOldInfo;
-			return;
 		}
 
 		g_pRequest = pOldRequest;
@@ -760,8 +782,8 @@ static void SetupStairStepBox(DVector *pMin, DVector *pMax)
 	VEC_MIN(*pMin, g_P0, g_P1);
 	VEC_MAX(*pMax, g_P0, g_P1);
 
-	*pMax += g_Offset + g_pRequest->m_Dims;
-	*pMin += g_Offset - g_pRequest->m_Dims;
+	*pMax += g_Offset + g_pRequest->m_MaxDims;
+	*pMin += g_Offset + g_pRequest->m_MinDims;
 
 	halfDims = (*pMax - *pMin) * 0.5f;
 	g_WholeSphere.m_Center = *pMin + halfDims;
@@ -791,14 +813,14 @@ inline void PushOutOfPlanes()
 
 	VEC_ADD(center, g_Offset, g_P1);
 
-	VEC_SET(pts[0], center.x + g_pRequest->m_Dims.x, center.y + g_pRequest->m_Dims.y, center.z + g_pRequest->m_Dims.z);
-	VEC_SET(pts[1], center.x - g_pRequest->m_Dims.x, center.y + g_pRequest->m_Dims.y, center.z + g_pRequest->m_Dims.z);
-	VEC_SET(pts[2], center.x - g_pRequest->m_Dims.x, center.y + g_pRequest->m_Dims.y, center.z - g_pRequest->m_Dims.z);
-	VEC_SET(pts[3], center.x + g_pRequest->m_Dims.x, center.y + g_pRequest->m_Dims.y, center.z - g_pRequest->m_Dims.z);
-	VEC_SET(pts[4], center.x + g_pRequest->m_Dims.x, center.y - g_pRequest->m_Dims.y, center.z + g_pRequest->m_Dims.z);
-	VEC_SET(pts[5], center.x - g_pRequest->m_Dims.x, center.y - g_pRequest->m_Dims.y, center.z + g_pRequest->m_Dims.z);
-	VEC_SET(pts[6], center.x - g_pRequest->m_Dims.x, center.y - g_pRequest->m_Dims.y, center.z - g_pRequest->m_Dims.z);
-	VEC_SET(pts[7], center.x + g_pRequest->m_Dims.x, center.y - g_pRequest->m_Dims.y, center.z - g_pRequest->m_Dims.z);
+	VEC_SET(pts[0], center.x + g_pRequest->m_MaxDims.x, center.y + g_pRequest->m_MaxDims.y, center.z + g_pRequest->m_MaxDims.z);
+	VEC_SET(pts[1], center.x + g_pRequest->m_MinDims.x, center.y + g_pRequest->m_MaxDims.y, center.z + g_pRequest->m_MaxDims.z);
+	VEC_SET(pts[2], center.x + g_pRequest->m_MinDims.x, center.y + g_pRequest->m_MaxDims.y, center.z + g_pRequest->m_MinDims.z);
+	VEC_SET(pts[3], center.x + g_pRequest->m_MaxDims.x, center.y + g_pRequest->m_MaxDims.y, center.z + g_pRequest->m_MinDims.z);
+	VEC_SET(pts[4], center.x + g_pRequest->m_MaxDims.x, center.y + g_pRequest->m_MinDims.y, center.z + g_pRequest->m_MaxDims.z);
+	VEC_SET(pts[5], center.x + g_pRequest->m_MinDims.x, center.y + g_pRequest->m_MinDims.y, center.z + g_pRequest->m_MaxDims.z);
+	VEC_SET(pts[6], center.x + g_pRequest->m_MinDims.x, center.y + g_pRequest->m_MinDims.y, center.z + g_pRequest->m_MinDims.z);
+	VEC_SET(pts[7], center.x + g_pRequest->m_MaxDims.x, center.y + g_pRequest->m_MinDims.y, center.z + g_pRequest->m_MinDims.z);
 
 	nPushes = 0;
 	for(i=0; i < g_nPushPlanes && nPushes < 10; i++)
@@ -815,7 +837,7 @@ inline void PushOutOfPlanes()
 
 		if(minDist < 0.09f)
 		{
-			minDist = 0.1f - minDist;
+			minDist = PHYSICS_EPSILON - minDist;
 			VEC_MULSCALAR(move, pPlane->m_Normal, minDist);
 			VEC_ADD(g_P1, g_P1, move);
 
@@ -838,7 +860,7 @@ inline void PushBack(DPlane *pPlane, DPlane *pID, float amount)
 
 	CountAdder cntAdd(&g_PushTicks);
 
-	move = pPlane->m_Normal * (amount + 0.03125f);
+	move = pPlane->m_Normal * (amount + PHYSICS_EPSILON);
 	g_P1 += move;
 
 	if(g_nPushPlanes < MAX_PUSH_PLANES)
@@ -947,6 +969,45 @@ inline int HandleHit(Node *pNode, CollideInfo *pInfo, ClassifyPoints *pClassify)
 	}
 
 
+// KISS server 0x1000444a (name ours). TRUE if all the points of the box,
+// at the start and at the end of the move, are on the outer side of one
+// edge of the polygon.
+static BOOL IsBoxOutsidePolyEdge(WorldPoly *pPoly, DVector *pPoints0, DVector *pPoints1)
+{
+	DVector prevPt, pt, edge, normal;
+	float dist;
+	DDWORD i, j, iPrev;
+
+	iPrev = pPoly->m_nVertices - 1;
+	for(i=0; i < pPoly->m_nVertices; i++)
+	{
+		prevPt = pPoly->m_Vertices[iPrev].m_Vertex->m_Vec;
+		edge = pPoly->m_Vertices[i].m_Vertex->m_Vec - prevPt;
+		normal = pPoly->m_pSurface->m_pPlane->m_Normal.Cross(edge);
+		normal.Norm();
+
+		pt = pPoly->m_Vertices[i].m_Vertex->m_Vec;
+		dist = VEC_DOT(normal, pt);
+
+		for(j=0; j < NUM_BOX_POINTS; j++)
+		{
+			if(VEC_DOT(normal, pPoints0[j]) - dist < 0.0f)
+				break;
+
+			if(VEC_DOT(normal, pPoints1[j]) - dist < 0.0f)
+				break;
+		}
+
+		if(j == NUM_BOX_POINTS)
+			return TRUE;
+
+		iPrev = i;
+	}
+
+	return FALSE;
+}
+
+
 // Walks the PBlock tree of the world with the moving box.
 // Client 0x413270, server 0x10002eb8.
 // The classify setup is in the 3.x order (points, the chained
@@ -967,7 +1028,7 @@ static int CollideBoxWithTree(D_WORD iNode, CollideInfo *pInfo, int bPushBack)
 	D_WORD *pStack;
 	ClassifyPoints classify[2];
 	DDWORD bCalcMinMax;
-	DVector pos, move, vPush;
+	DVector pos, move, vPush, oldP0;
 	D_WORD *pEntry;
 	Node *pNode;
 	float dot;
@@ -983,12 +1044,12 @@ static int CollideBoxWithTree(D_WORD iNode, CollideInfo *pInfo, int bPushBack)
 	classify[0].m_pSphere = &g_StartSphere;
 	classify[1].m_pSphere = &g_EndSphere;
 
-	VEC_SUB(classify[0].m_MinPos, pos, g_pRequest->m_Dims);
-	VEC_ADD(classify[0].m_MaxPos, pos, g_pRequest->m_Dims);
+	VEC_ADD(classify[0].m_MinPos, pos, g_pRequest->m_MinDims);
+	VEC_ADD(classify[0].m_MaxPos, pos, g_pRequest->m_MaxDims);
 
 	VEC_ADD(pos, g_P1, g_Offset);
-	VEC_SUB(classify[1].m_MinPos, pos, g_pRequest->m_Dims);
-	VEC_ADD(classify[1].m_MaxPos, pos, g_pRequest->m_Dims);
+	VEC_ADD(classify[1].m_MinPos, pos, g_pRequest->m_MinDims);
+	VEC_ADD(classify[1].m_MaxPos, pos, g_pRequest->m_MaxDims);
 
 	pStack = nodeStack;
 	for(;;)
@@ -1027,7 +1088,8 @@ static int CollideBoxWithTree(D_WORD iNode, CollideInfo *pInfo, int bPushBack)
 		{
 			if(i == Intersect)
 			{
-				if(ClipPolyIntoBox(pNode->m_pPoly))
+				if(DOES_POLY_CLIP(pNode->m_pPoly) && ClipPolyIntoBox(pNode->m_pPoly) &&
+					!IsBoxOutsidePolyEdge(pNode->m_pPoly, classify[0].m_pPoints, classify[1].m_pPoints))
 				{
 					if(bPushBack)
 					{
@@ -1041,19 +1103,25 @@ static int CollideBoxWithTree(D_WORD iNode, CollideInfo *pInfo, int bPushBack)
 							g_pRequest->m_pWorld->m_WorldModels[g_pRequest->m_iWorldObj], pNode);
 						pInfo->m_nHits++;
 
+						oldP0 = g_P0;
 						for(i=0; i < MAX_INTERSECT_PUSHBACK_ITERATIONS; i++)
 						{
 							if(!ClipPolyIntoBox(pNode->m_pPoly))
 								break;
 
+							if(IsBoxOutsidePolyEdge(pNode->m_pPoly, classify[0].m_pPoints, classify[1].m_pPoints))
+								break;
+
+							VEC_ADD(g_P0, g_P0, vPush);
 							VEC_ADD(g_P1, g_P1, vPush);
 							if(!SetupBox())
 								return FALSE;
 						}
 
+						g_P0 = oldP0;
 						if(i == MAX_INTERSECT_PUSHBACK_ITERATIONS)
 						{
-							VEC_COPY(g_P1, g_P0);
+							VEC_COPY(g_P1, oldP0);
 							return FALSE;
 						}
 					}
@@ -1075,7 +1143,7 @@ static int CollideBoxWithTree(D_WORD iNode, CollideInfo *pInfo, int bPushBack)
 				iNode = pEntry[i + 1];
 			}
 		}
-		else if(i == FrontSide && ClipPolyIntoBox(pNode->m_pPoly))
+		else if(i == FrontSide && DOES_POLY_CLIP(pNode->m_pPoly) && ClipPolyIntoBox(pNode->m_pPoly))
 		{
 			if(!HandleHit(pNode, pInfo, classify))
 				return FALSE;
@@ -1151,7 +1219,8 @@ static void StairStep(D_WORD iNode, CollideInfo *pInfo)
 			if(pNode->m_pPoly && pNode->m_pPlane->m_Normal.y > 0.3f)
 			{
 				VEC_ADD(vel, g_pRequest->m_pObject->m_Velocity, g_pInfo->m_VelOffset);
-				bHit = VEC_DOT(vel, pNode->m_pPlane->m_Normal) <= 0.0f && ClipPolyIntoBox(pNode->m_pPoly);
+				bHit = VEC_DOT(vel, pNode->m_pPlane->m_Normal) <= 0.0f && DOES_POLY_CLIP(pNode->m_pPoly) &&
+					ClipPolyIntoBox(pNode->m_pPoly);
 			}
 			else
 			{
@@ -1182,8 +1251,15 @@ static void StairStep(D_WORD iNode, CollideInfo *pInfo)
 					VEC_MULSCALAR(move, pNode->m_pPlane->m_Normal, -minDist);
 					VEC_ADD(g_P0, g_P0, move);
 					VEC_ADD(g_P1, g_P1, move);
+					pInfo->m_bStepped = TRUE;
 					SetupStairStepBox(&boxMin, &boxMax);
 					g_pInfo->m_pStandingOn = pNode;
+
+					if(move.y > STAIRSTEP_BIGSTEP)
+					{
+						pInfo->m_bOnStair = TRUE;
+						return;
+					}
 				}
 			}
 			else

@@ -14,8 +14,8 @@
 //              (.data, before the strings of this file).
 //
 //	NOTE	  : The survey's name for this file is ?server_load.cpp.
-//              Our name keeps the link order (between server_demo.cpp
-//              and server_extradata.cpp). The function names are from
+//              Our name keeps the link order (before
+//              server_extradata.cpp). The function names are from
 //              the strings ("se_LoadModel", "se_InitModel",
 //              "se_InitSprite", "se_InitWorldModel"), from 3.x
 //              (g_ExtraDataStructs, se_InitContainer), or ours
@@ -31,6 +31,7 @@
 #include "filemgr.h"
 #include "moveobject.h"
 #include "smoveabstract.h"
+#include "model.h"
 
 #ifdef LT_CLIENT_BUILD
 	#include "clientshell.h"
@@ -39,23 +40,12 @@
 
 // Defined in other files (to headers at integration)
 
-// model.cpp (names ours). Loads a model from a stream: Client 0x434370,
-// server 0x1001371c. Adds a string to the string list of a model:
-// Client 0x436890, server 0x10014fa0.
-Model*	model_Load(DStream *pStream);
-char*	model_AddString(Model *pModel, char *pString);
-
 // animtracker.cpp. Client 0x401000, server 0x10001000.
 
 // de_mainworld.cpp: w_FindWorldModel (de_world.h).
 
 // moveobject.cpp. Client 0x43a880, server 0x1001775b.
-BOOL	ChangeObjectDimensions(MoveState *pState, DVector *pNewDims, BOOL bPushObjects, BOOL bUnknown);
-
-
-// The model fields that this file sets (model.cpp has the class).
-#define MODEL_FILENAME(pModel)	(*(char**)((DBYTE*)(pModel) + 0xc))		// (server 0x1001fd77)
-#define MODEL_FILEID(pModel)	(*(DDWORD*)((DBYTE*)(pModel) + 0x40))	// (server 0x1001fd83)
+int	ChangeObjectDimensions(MoveState *pState, DVector *pNewMin, DVector *pNewMax, BOOL bCollide, BOOL bTrivialReject);
 
 
 // The functions of one object type (the 3.x name). 8 bytes.
@@ -84,32 +74,21 @@ ExtraDataStruct g_ExtraDataStructs[NUM_OBJECTTYPES] =
 	DNULL, DNULL,					// OT_PARTICLESYSTEM
 	DNULL, DNULL,					// OT_POLYGRID
 	DNULL, DNULL,					// OT_LINESYSTEM
-	se_InitContainer, DNULL			// OT_CONTAINER
+	se_InitContainer, DNULL,		// OT_CONTAINER
+	se_InitSprite, DNULL			// OT_UNKNOWN_10 (KISS)
 };
 
 
-// Loads a model file and puts the model in the model table of the
-// server. Client 0x44a8f0, server 0x1001fc6e.
-DRESULT se_LoadModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel)
+// Loads a model file. KISS: the loader thread calls it
+// (sloaderthread.cpp). KISS server 0x100223d6.
+DRESULT se_LoadModel(CServerMgr *pServerMgr, char *pFilename, UsedFile *pFile, Model **ppModel)
 {
-	UsedFile *pFile;
 	DStream *pStream;
 	Model *pModel;
-	HHashElement *hElement;
 
 	*ppModel = DNULL;
 
-	if (!sfm_AddUsedFile(&pServerMgr->m_FileMgr, pFilename, 0, &pFile))
-	{
-		RETURN_ERROR_PARAM(1, se_LoadModel, DE_MISSINGFILE, pFilename);
-	}
-
-	if (g_DebugLevel >= 2)
-	{
-		dsi_PrintToConsole("(Server) loading model: %s", pFilename);
-	}
-
-	pStream = sfm_OpenFile(&pServerMgr->m_FileMgr, pFilename);
+	pStream = sfm_OpenUsedFile(&pServerMgr->m_FileMgr, pFile);
 	if (!pStream)
 	{
 		if (g_DebugLevel >= 1)
@@ -129,26 +108,65 @@ DRESULT se_LoadModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel)
 
 	pStream->Release();
 
-	hElement = hs_AddElement(pServerMgr->m_hUnknownTable, pFilename, strlen(pFilename));
-	hs_SetElementUserData(hElement, pModel);
-	MODEL_FILENAME(pModel) = model_AddString(pModel, pFilename);
-	MODEL_FILEID(pModel) = pFile->m_FileID;
-
-#ifdef LT_CLIENT_BUILD
-	// The client uses the models of the local server.
-	clienthack_InheritModel(pModel);
-#endif
+	pModel->m_pFilename = model_AddString(pModel, pFilename);
+	pModel->m_FileID = pFile->m_FileID;
 
 	*ppModel = pModel;
 	return DE_OK;
 }
 
 
-// The model from the model table, or loaded.
-// Client 0x44aa80, server 0x1001fd8f.
-DRESULT sm_GetModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel)
+// Puts a loaded model in the model table, and in the objects that wait
+// for it. KISS server 0x100224ab (name ours).
+DRESULT sm_ModelLoaded(CServerMgr *pServerMgr, Model *pModel, UsedFile *pFile)
 {
 	HHashElement *hElement;
+	DLink *pCur, *pListHead;
+	LTObject *pObj;
+
+	if (g_DebugLevel >= 2)
+	{
+		dsi_PrintToConsole("(Server) loaded model: %s", pModel->m_pFilename);
+	}
+
+	hElement = hs_AddElement(pServerMgr->m_hUnknownTable, pModel->m_pFilename, strlen(pModel->m_pFilename));
+	hs_SetElementUserData(hElement, pModel);
+
+#ifdef LT_CLIENT_BUILD
+	// The client uses the models of the local server.
+	clienthack_InheritModel(pModel);
+#endif
+
+	if (pFile->m_Flags & UFF_WAITINGOBJECTS)
+	{
+		pListHead = &pServerMgr->m_ObjectMgr.m_ObjectLists[OT_MODEL].m_Head;
+		for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
+		{
+			pObj = (LTObject*)pCur->m_pData;
+			if (pObj->sd->m_pModelFile == pFile)
+			{
+				((ModelInstance*)pObj)->m_AnimTracker.m_wFlags &= ~AT_NOANIMCHECK;
+				((ModelInstance*)pObj)->m_AnimTracker.m_pModel = pModel;
+			}
+		}
+	}
+
+	pFile->m_Flags &= ~UFF_WAITINGOBJECTS;
+
+	return hElement == DNULL;
+}
+
+
+// The model from the model table. If it is not there and bThread is
+// TRUE, the loader thread loads it: with bWait, waits for it; without,
+// returns LT_INPROGRESS. KISS server 0x10022541.
+DRESULT sm_GetModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel, UsedFile **ppFile, BOOL bThread, BOOL bWait)
+{
+	LThreadMessage msg;
+	HHashElement *hElement;
+
+	*ppModel = DNULL;
+	*ppFile = DNULL;
 
 	hElement = hs_FindElement(pServerMgr->m_hUnknownTable, pFilename, strlen(pFilename));
 	if (hElement)
@@ -157,21 +175,78 @@ DRESULT sm_GetModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel)
 		return DE_OK;
 	}
 
-	return se_LoadModel(pServerMgr, pFilename, ppModel);
+	if (!sfm_AddUsedFile(&pServerMgr->m_FileMgr, pFilename, 0, ppFile))
+	{
+		RETURN_ERROR_PARAM(1, se_LoadModel, DE_MISSINGFILE, pFilename);
+	}
+
+	if (bThread)
+	{
+		if (!pServerMgr->m_LoaderThread.IsFileQueued(*ppFile))
+		{
+			msg.m_ID = 0;
+			msg.m_FileType = 0;
+			msg.m_pFile = *ppFile;
+			pServerMgr->m_LoaderThread.m_InQueue.PostMessage(&msg);
+		}
+
+		if (bWait)
+			return pServerMgr->m_LoaderThread.WaitForFile(*ppFile, ppModel);
+	}
+
+	return LT_INPROGRESS;
 }
 
 
-// OT_MODEL. Client 0x44aae0, server 0x1001fdd6.
+// Frees a model. Its objects get the empty model and wait. KISS server
+// 0x10022629 (name ours).
+DRESULT sm_FreeModel(CServerMgr *pServerMgr, char *pFilename, UsedFile *pFile)
+{
+	HHashElement *hElement;
+	Model *pModel;
+	DLink *pCur, *pListHead;
+	ModelInstance *pInstance;
+	int nObjects;
+
+	hElement = hs_FindElement(pServerMgr->m_hUnknownTable, pFilename, strlen(pFilename));
+	if (!hElement)
+		return DE_NOTFOUND;
+
+	pModel = (Model*)hs_GetElementUserData(hElement);
+	model_Delete(pModel);
+	hs_RemoveElement(pServerMgr->m_hUnknownTable, hElement);
+
+	nObjects = 0;
+	pListHead = &pServerMgr->m_ObjectMgr.m_ObjectLists[OT_MODEL].m_Head;
+	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
+	{
+		pInstance = (ModelInstance*)pCur->m_pData;
+		if (pInstance->m_AnimTracker.m_pModel == pModel)
+		{
+			pInstance->m_AnimTracker.m_wFlags |= AT_NOANIMCHECK;
+			nObjects++;
+			pInstance->m_AnimTracker.m_pModel = pServerMgr->m_pDefaultModel;
+		}
+	}
+
+	if (nObjects)
+		pFile->m_Flags |= UFF_WAITINGOBJECTS;
+
+	return DE_OK;
+}
+
+
+// OT_MODEL. KISS server 0x100226ca.
 static DRESULT se_InitModel(CServerMgr *pServerMgr, LTObject *pObj, ObjectCreateStruct *pStruct)
 {
 	ModelInstance *pInstance = (ModelInstance*)pObj;
 	char *pFilename;
-	char *pSkinName;
+	UsedFile *pFile;
 	Model *pModel;
 	DRESULT dResult;
+	BOOL bThread;
 
 	pFilename = pStruct->m_Filename;
-	pSkinName = pStruct->m_SkinName;
 
 	if (!sfm_AddUsedFile(&pServerMgr->m_FileMgr, pFilename, 0, (UsedFile**)&pObj->sd->m_pModelFile))
 	{
@@ -188,20 +263,45 @@ static DRESULT se_InitModel(CServerMgr *pServerMgr, LTObject *pObj, ObjectCreate
 		pFilename = "models\\default.abc";
 	}
 
-	if (pSkinName[0] != 0)
+	if (pStruct->m_SkinName[0] != 0)
 	{
-		if (!sfm_AddUsedFile(&pServerMgr->m_FileMgr, pSkinName, 0, (UsedFile**)&pObj->sd->m_pSkinFile))
+		if (!sfm_AddUsedFile(&pServerMgr->m_FileMgr, pStruct->m_SkinName, 0, (UsedFile**)&pObj->sd->m_pSkinFile))
 		{
-			dsi_PrintToConsole("Couldn't find model skin %s.", pSkinName);
+			dsi_PrintToConsole("Couldn't find model skin %s.", pStruct->m_SkinName);
 			sfm_AddUsedFile(&pServerMgr->m_FileMgr, "skins\\default.dtx", 0, (UsedFile**)&pObj->sd->m_pSkinFile);
 		}
 	}
 
-	dResult = sm_GetModel(pServerMgr, pFilename, &pModel);
-	if (dResult != DE_OK)
-		return dResult;
+	// KISS: the environment map.
+	if (pStruct->m_EnvMapName[0] != 0)
+	{
+		if (!sfm_AddUsedFile(&pServerMgr->m_FileMgr, pStruct->m_EnvMapName, 0, (UsedFile**)&pObj->sd->m_pEnvMapFile))
+		{
+			dsi_PrintToConsole("Couldn't find model env map %s.", pStruct->m_EnvMapName);
+			sfm_AddUsedFile(&pServerMgr->m_FileMgr, "skins\\default.dtx", 0, (UsedFile**)&pObj->sd->m_pEnvMapFile);
+		}
+	}
 
-	trk_Init(&pInstance->m_AnimTracker, pModel, 0);
+	bThread = pStruct->m_Unknown_0x04 & 1;
+	VEC_INIT(pInstance->m_Unknown_0x1a0);
+
+	dResult = sm_GetModel(pServerMgr, pFilename, &pModel, &pFile, bThread, bThread);
+	if (dResult == DE_OK)
+	{
+		trk_Init(&pInstance->m_AnimTracker, pModel, 0);
+	}
+	else if (dResult == LT_INPROGRESS)
+	{
+		// An empty model until the model is loaded.
+		trk_Init(&pInstance->m_AnimTracker, pServerMgr->m_pDefaultModel, 0);
+		pInstance->m_AnimTracker.m_wFlags |= AT_NOANIMCHECK;
+		((UsedFile*)pObj->sd->m_pModelFile)->m_Flags |= UFF_WAITINGOBJECTS;
+	}
+	else
+	{
+		return dResult;
+	}
+
 	pInstance->m_AnimTracker.m_wFlags |= AT_DOCALLBACKS;
 	pInstance->m_AnimTracker.m_pUser1 = pInstance;
 	return DE_OK;
@@ -216,6 +316,7 @@ static DRESULT se_InitSprite(CServerMgr *pServerMgr, LTObject *pObj, ObjectCreat
 
 	pFilename = pStruct->m_Filename;
 	((SpriteInstance*)pObj)->m_ClipperPoly = INVALID_HPOLY;
+	((SpriteInstance*)pObj)->m_Unknown_0x160 = 0.0f;
 	pFileMgr = &pServerMgr->m_FileMgr;
 
 	if (!sfm_AddUsedFile(pFileMgr, pFilename, 0, (UsedFile**)&pObj->sd->m_pModelFile))
@@ -241,7 +342,7 @@ static DRESULT se_InitWorldModel(CServerMgr *pServerMgr, LTObject *pObj, ObjectC
 {
 	WorldData *pData;
 	WorldBsp *pBsp;
-	DVector newDims;
+	DVector newDims, minDims;
 	MoveState moveState;
 
 	pData = w_FindWorldModel(&pServerMgr->m_pWorldData->m_WorldDataList.m_Head, pStruct->m_Filename);
@@ -255,9 +356,10 @@ static DRESULT se_InitWorldModel(CServerMgr *pServerMgr, LTObject *pObj, ObjectC
 
 		VEC_SUB(newDims, pBsp->m_MaxBox, pBsp->m_MinBox);
 		VEC_MULSCALAR(newDims, newDims, 0.5f);
+		VEC_MULSCALAR(minDims, newDims, -1.0f);
 
 		moveState.Setup(pServerMgr->m_pWorldData->m_pWorldBsp, pServerMgr->m_MoveAbstract, pObj, pObj->m_BPriority);
-		ChangeObjectDimensions(&moveState, &newDims, FALSE, TRUE);
+		ChangeObjectDimensions(&moveState, &minDims, &newDims, FALSE, TRUE);
 		return DE_OK;
 	}
 

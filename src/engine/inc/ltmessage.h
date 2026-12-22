@@ -122,7 +122,8 @@
 	// (server 0x100128f8, a cdecl function with the message as its
 	// argument; Client.exe expands it into each reader, 0x431c41).
 	//
-	// Size 0x2c: CPacket::m_DataLen follows it at packet +0x34.
+	// KISS: size 0x30 (1.0: 0x2c): CPacket::m_DataLen follows it at
+	// packet +0x38.
 	// ---------------------------------------------------------------- //
 
 	class LMessageImpl : public LMessage
@@ -185,9 +186,10 @@
 		HOBJECT			m_hSendTo;		// +0x18 (server 0x10021d3f StartMessageToObject)
 		DDWORD			m_MessageID;	// +0x1c (Client 0x40632c ClientDE::StartMessage; server 0x10021d98)
 		DVector			m_vPos;			// +0x20 (server 0x10021e5c StartInstantSpecialEffectMessage)
+		DBYTE			m_Unknown_0x2c;	// +0x2c KISS: = 0 in the constructor (server 0x10013ed1), not known
 	};
 
-	typedef char __check_LMessageImpl[(sizeof(LMessageImpl) == 0x2c) ? 1 : -1];
+	typedef char __check_LMessageImpl[(sizeof(LMessageImpl) == 0x30) ? 1 : -1];
 
 
 #endif  // __LTMESSAGE_H__

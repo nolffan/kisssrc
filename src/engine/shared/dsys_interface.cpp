@@ -51,8 +51,6 @@
 	// objectmgr.cpp: the init and the term of the model reference bank
 	// (Client 0x48bee8). Names ours. Client 0x43ee40, server 0x1001a11e;
 	// Client 0x43ee60, server 0x1001a134.
-	DRESULT	om_InitModelRefBank();
-	DRESULT	om_TermModelRefBank();
 
 	// stringmgr.cpp (the 3.x names). Client 0x460b00, server 0x1002937f;
 	// Client 0x460b20, server 0x1002939e.
@@ -403,7 +401,6 @@ int dsi_InitResources()
 	}
 
 	dm_Init();					// Memory manager.
-	om_InitModelRefBank();
 	str_Init();					// String manager.
 	df_Init();					// File manager.
 	obj_InitLeafLinkBank();
@@ -436,7 +433,6 @@ void dsi_TermResources()
 	obj_TermLeafLinkBank();
 	df_Term();
 	str_Term();
-	om_TermModelRefBank();
 	dm_Term();
 
 	dsi_UnloadResourceModule();

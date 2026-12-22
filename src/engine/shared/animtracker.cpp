@@ -10,9 +10,9 @@
 //              0x10001000..0x100013ad.
 //
 //	NOTE	  : The names are from the LithTech 3.x engine
-//              (model/src/animtracker.cpp). In 1.0 the tracker keeps
-//              pointers to the animation and to the key frames, not
-//              indices. The transition time is the console variable
+//              (model/src/animtracker.cpp). KISS keeps the
+//              indices of the animation and of the key frames, as 3.x
+//              does (Shogo's 1.0 keeps pointers). The transition time is the console variable
 //              ModelTransitionMS for all the animations (3.x: a time for
 //              each animation).
 //
@@ -42,19 +42,38 @@
 
 
 
-// Client: inline in trk_ScanToKeyFrame. Server 0x1000136e.
+// KISS server 0x10001cc3.
 // The time between the two key frames, 0 to 1.
-inline void trk_UpdatePositionInterpolant(LTAnimTracker *pTracker)
+void trk_UpdatePositionInterpolant(LTAnimTracker *pTracker)
 {
-	if(pTracker->m_Prev.m_pFrame == pTracker->m_Cur.m_pFrame)
+	AnimKeyFrame *pPrev, *pCur;
+
+	if(pTracker->m_Prev.m_iFrame == pTracker->m_Cur.m_iFrame || !pTracker->IsValid())
 	{
 		pTracker->m_Percent = 0.0f;
 	}
 	else
 	{
+		pPrev = pTracker->GetPrevFrame();
+		pCur = pTracker->GetCurFrame();
 		pTracker->m_Percent =
-			(float)(pTracker->m_Cur.m_Time - pTracker->m_Prev.m_pFrame->m_Time) /
-			(float)(pTracker->m_Cur.m_pFrame->m_Time - pTracker->m_Prev.m_pFrame->m_Time);
+			(float)(pTracker->m_Cur.m_Time - pPrev->m_Time) /
+			(float)(pCur->m_Time - pPrev->m_Time);
+	}
+}
+
+
+// KISS: tells the string key callback that the animation is at its end
+// (inline: server 0x10001ae6, 0x10001ba1).
+inline void trk_NotifyEnd(LTAnimTracker *pTracker)
+{
+	if(pTracker->m_StringKeyCallback && (pTracker->m_wFlags & AT_NOTIFYEND))
+	{
+		AnimKeyFrame frame;
+
+		pTracker->m_wFlags &= ~AT_NOTIFYEND;
+		frame.m_pString = "animdone";
+		pTracker->m_StringKeyCallback(pTracker, &frame);
 	}
 }
 
@@ -63,7 +82,7 @@ inline void trk_UpdatePositionInterpolant(LTAnimTracker *pTracker)
 // Functions.
 // ------------------------------------------------------------------ //
 
-// Client 0x401000, server 0x10001000.
+// Client 0x401000, server 0x10001000; KISS server 0x100018a9.
 void trk_Init(LTAnimTracker *pTracker, Model *pModel, DDWORD iAnim)
 {
 	memset(pTracker, 0, sizeof(LTAnimTracker));
@@ -72,11 +91,11 @@ void trk_Init(LTAnimTracker *pTracker, Model *pModel, DDWORD iAnim)
 	{
 		pTracker->m_pModel = pModel;
 
-		if(iAnim >= pModel->m_nAnims)
+		if(!(pTracker->m_wFlags & AT_NOANIMCHECK) && iAnim >= pModel->m_Anims.GetSize())
 			iAnim = 0;
 
-		pTracker->m_Prev.m_pAnim = pTracker->m_Cur.m_pAnim = &pModel->m_Anims[iAnim];
-		pTracker->m_Prev.m_pFrame = pTracker->m_Cur.m_pFrame = pTracker->m_Cur.m_pAnim->m_KeyFrames;
+		pTracker->m_Prev.m_iAnim = pTracker->m_Cur.m_iAnim = iAnim;
+		pTracker->m_Prev.m_iFrame = pTracker->m_Cur.m_iFrame = 0;
 		pTracker->m_wFlags |= AT_PLAYING;
 		pTracker->m_InterpolationMS = NOT_INTERPOLATING;
 	}
@@ -85,7 +104,7 @@ void trk_Init(LTAnimTracker *pTracker, Model *pModel, DDWORD iAnim)
 }
 
 
-// Client 0x401070, server 0x10001055.
+// Client 0x401070, server 0x10001055; KISS server 0x100018ff.
 void trk_Update(LTAnimTracker *pTracker, DDWORD msDelta)
 {
 	if(pTracker->m_Flags & AT_PLAYING)
@@ -95,38 +114,46 @@ void trk_Update(LTAnimTracker *pTracker, DDWORD msDelta)
 }
 
 
-// Client 0x401090, server 0x1000106f.
+// Client 0x401090, server 0x1000106f; KISS server 0x10001919.
 DBOOL trk_IsStopped(LTAnimTracker *pTracker)
 {
 	ModelAnim *pAnim;
 
-	pAnim = pTracker->m_Cur.m_pAnim;
-	if(pAnim && !(pTracker->m_Flags & AT_LOOPING))
+	if(pTracker->IsValid())
 	{
-		if(pTracker->m_Cur.m_Time == pAnim->m_KeyFrames[pAnim->m_nKeyFrames-1].m_Time + 1)
-			return TRUE;
+		pAnim = pTracker->m_pModel->m_Anims[pTracker->m_Cur.m_iAnim];
+		if(!(pTracker->m_Flags & AT_LOOPING))
+		{
+			if(pAnim->m_KeyFrames.GetSize() == 1 ||
+				pTracker->m_Cur.m_Time == pAnim->m_KeyFrames[pAnim->m_KeyFrames.GetSize()-1].m_Time + 1)
+				return TRUE;
+		}
 	}
 
 	return FALSE;
 }
 
 
-// Client 0x4010d0, server 0x10001099.
+// KISS server 0x1000195b. TRUE if the tracker has a model and the two
+// animation indices are in the model.
+BOOL LTAnimTracker::IsValid()
+{
+	return m_pModel && m_Cur.m_iAnim < m_pModel->m_Anims.GetSize() && m_Prev.m_iAnim < m_pModel->m_Anims.GetSize();
+}
+
+
+// Client 0x4010d0, server 0x10001099; KISS server 0x10001979.
 void trk_SetCurTime(LTAnimTracker *pTracker, DDWORD msTime, DBOOL bTransition)
 {
 	// If we're not transitioning, then prev should move to the same keyframe as cur.
-	if(!bTransition)
+	if(!pTracker->IsValid() || !bTransition)
 	{
-		pTracker->m_Cur.m_Time = 0;
-		pTracker->m_Prev.m_Time = 0;
-		pTracker->m_Prev.m_pFrame = pTracker->m_Cur.m_pFrame = pTracker->m_Cur.m_pAnim->m_KeyFrames;
+		pTracker->m_Prev.m_Time = pTracker->m_Cur.m_Time = 0;
+		pTracker->m_Prev.m_iFrame = pTracker->m_Cur.m_iFrame = 0;
 		pTracker->m_CurKey = 0;
-		pTracker->m_Cur.m_iFrame = 0;
-		pTracker->m_Prev.m_iFrame = 0;
 	}
 
 	pTracker->m_Cur.m_Time = 0;
-	pTracker->m_Cur.m_pFrame = pTracker->m_Cur.m_pAnim->m_KeyFrames;
 	pTracker->m_Cur.m_iFrame = 0;
 	pTracker->m_CurKey = 0;
 
@@ -134,22 +161,23 @@ void trk_SetCurTime(LTAnimTracker *pTracker, DDWORD msTime, DBOOL bTransition)
 }
 
 
-// Client 0x401120, server 0x100010e1.
+// Client 0x401120, server 0x100010e1; KISS server 0x100019b9.
 DBOOL trk_SetCurAnim(LTAnimTracker *pTracker, DDWORD iAnim, DBOOL bTransition)
 {
-	if(iAnim >= pTracker->m_pModel->m_nAnims)
+	pTracker->m_wFlags |= AT_NOTIFYEND;
+
+	if(!(pTracker->m_wFlags & AT_NOANIMCHECK) && iAnim >= pTracker->m_pModel->m_Anims.GetSize())
 		return FALSE;
 
 	memcpy(&pTracker->m_Prev, &pTracker->m_Cur, sizeof(TrackerFrameRef));
 
+	pTracker->m_Cur.m_iAnim = iAnim;
 	pTracker->m_Percent = 0.0f;
-	pTracker->m_Cur.m_pAnim = &pTracker->m_pModel->m_Anims[iAnim];
 	pTracker->m_CurKey = 0;
-	pTracker->m_Cur.m_pFrame = pTracker->m_Cur.m_pAnim->m_KeyFrames;
 	pTracker->m_Cur.m_iFrame = 0;
 	pTracker->m_Cur.m_Time = 0;
 
-	if(bTransition)
+	if(bTransition && pTracker->IsValid())
 	{
 		// Start the interpolation.
 		pTracker->m_InterpolationMS = 0;
@@ -164,29 +192,30 @@ DBOOL trk_SetCurAnim(LTAnimTracker *pTracker, DDWORD iAnim, DBOOL bTransition)
 }
 
 
-// Client 0x4011c0, server 0x1000115f.
+// Client 0x4011c0, server 0x1000115f; KISS server 0x10001a35.
 void trk_Reset(LTAnimTracker *pTracker)
 {
-	if(pTracker->m_Cur.m_pAnim)
-	{
-		pTracker->m_Prev.m_pAnim = pTracker->m_Cur.m_pAnim;
-		pTracker->m_CurKey = 0;
-		pTracker->m_Prev.m_pFrame = pTracker->m_Cur.m_pFrame = pTracker->m_Cur.m_pAnim->m_KeyFrames;
-		pTracker->m_Cur.m_iFrame = 0;
-		pTracker->m_Prev.m_iFrame = 0;
-		pTracker->m_Cur.m_Time = 0;
-		pTracker->m_Prev.m_Time = 0;
-		pTracker->m_Percent = 0.0f;
-	}
+	pTracker->m_Prev.m_iAnim = pTracker->m_Cur.m_iAnim;
+	pTracker->m_CurKey = 0;
+	pTracker->m_Prev.m_iFrame = pTracker->m_Cur.m_iFrame = 0;
+	pTracker->m_Prev.m_Time = pTracker->m_Cur.m_Time = 0;
+	pTracker->m_Percent = 0.0f;
 }
 
 
-// Client 0x4011f0, server 0x1000118d.
+// Client 0x4011f0, server 0x1000118d; KISS server 0x10001a56.
 void trk_ScanToKeyFrame(LTAnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessKeys)
 {
 	ModelAnim *pAnim;
-	AnimKeyFrame *pFrame;
 	DDWORD iEndKey, endTime;
+
+	if(!pTracker->IsValid())
+	{
+		pTracker->m_Cur.m_Time += msDelta;
+		return;
+	}
+
+	pAnim = pTracker->m_pModel->m_Anims[pTracker->m_Cur.m_iAnim];
 
 	// Are we interpolating between two animations?
 	if(pTracker->m_InterpolationMS != NOT_INTERPOLATING)
@@ -208,16 +237,16 @@ void trk_ScanToKeyFrame(LTAnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessK
 		}
 	}
 
-	pAnim = pTracker->m_Cur.m_pAnim;
-	if(pAnim->m_nKeyFrames <= 1)
+	if(pAnim->m_KeyFrames.GetSize() <= 1)
 	{
 		pTracker->m_CurKey = 0;
 		pTracker->m_Percent = 0.0f;
 		pTracker->m_Cur.m_Time = 0;
+		trk_NotifyEnd(pTracker);
 		return;
 	}
 
-	iEndKey = pAnim->m_nKeyFrames - 1;
+	iEndKey = pAnim->m_KeyFrames.GetSize() - 1;
 	endTime = pAnim->m_KeyFrames[iEndKey].m_Time;
 
 	// Update the time.
@@ -230,47 +259,50 @@ void trk_ScanToKeyFrame(LTAnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessK
 	}
 
 	// Now scan through the key frames.
-	pFrame = &pAnim->m_KeyFrames[pTracker->m_CurKey];
 	while(pTracker->m_CurKey <= iEndKey)
 	{
-		if(pTracker->m_Cur.m_Time <= pFrame->m_Time)
+		if(pTracker->m_Cur.m_Time <= pAnim->m_KeyFrames[pTracker->m_CurKey].m_Time)
 			break;
 
 		if(bProcessKeys)
 		{
-			trk_ProcessKey(pTracker, pFrame, pTracker->m_CurKey);
+			trk_ProcessKey(pTracker, pAnim, pTracker->m_CurKey);
 		}
 
 		++pTracker->m_CurKey;
-		++pFrame;
 	}
 
-	if(pTracker->m_CurKey == (iEndKey+1) && (pTracker->m_Flags & AT_LOOPING))
+	if(pTracker->m_CurKey == (iEndKey+1))
 	{
-		pTracker->m_Cur.m_Time %= endTime;
-		pTracker->m_CurKey = 0;
+		if(pTracker->m_wFlags & AT_LOOPING)
+		{
+			pTracker->m_Cur.m_Time %= endTime;
+			pTracker->m_CurKey = 0;
+		}
+		else
+		{
+			trk_NotifyEnd(pTracker);
+		}
 	}
 
 	// Make sure the frames are updated if we didn't process keys.
 	if(!bProcessKeys)
 	{
-		pTracker->m_Prev.m_pFrame = pTracker->m_Cur.m_pFrame = pFrame;
+		pTracker->m_Prev.m_iFrame = pTracker->m_Cur.m_iFrame = pTracker->m_CurKey;
 	}
 
 	trk_UpdatePositionInterpolant(pTracker);
-
-	pTracker->m_Prev.m_iFrame = pTracker->m_Prev.m_pFrame - pTracker->m_Cur.m_pAnim->m_KeyFrames;
-	pTracker->m_Cur.m_iFrame = pTracker->m_Cur.m_pFrame - pTracker->m_Cur.m_pAnim->m_KeyFrames;
 }
 
 
-// Client 0x401390, server 0x100012b4.
+// Client 0x401390, server 0x100012b4; KISS server 0x10001bda.
 // Process key frames that have callbacks associated with them.
-void trk_ProcessKey(LTAnimTracker *pTracker, AnimKeyFrame *pFrame, DDWORD iFrame)
+void trk_ProcessKey(LTAnimTracker *pTracker, ModelAnim *pAnim, DDWORD iFrame)
 {
-	AnimKeyFrame *pNextPosition;
+	AnimKeyFrame *pFrame, *pNextPosition;
 	DDWORD iNextPosition;
 
+	pFrame = &pAnim->m_KeyFrames[iFrame];
 	if(pFrame->m_KeyType == KEYTYPE_CALLBACK)
 	{
 		if((pTracker->m_Flags & AT_DOCALLBACKS) && pFrame->m_pCallback)
@@ -287,37 +319,54 @@ void trk_ProcessKey(LTAnimTracker *pTracker, AnimKeyFrame *pFrame, DDWORD iFrame
 		{
 			if(pTracker->m_Cur.m_Time <= pNextPosition->m_Time)
 			{
-				pTracker->m_Prev.m_pFrame = pFrame;
-				pTracker->m_Cur.m_pFrame = pNextPosition;
+				pTracker->m_Prev.m_iFrame = iFrame;
+				pTracker->m_Cur.m_iFrame = pNextPosition - pAnim->m_KeyFrames.GetArray();
 			}
 			else
 			{
-				pTracker->m_Prev.m_pFrame = pTracker->m_Cur.m_pFrame = pNextPosition;
+				pTracker->m_Prev.m_iFrame = pTracker->m_Cur.m_iFrame = pNextPosition - pAnim->m_KeyFrames.GetArray();
 			}
 		}
 		else
 		{
-			pTracker->m_Prev.m_pFrame = pTracker->m_Cur.m_pFrame = pFrame;
+			pTracker->m_Prev.m_iFrame = pTracker->m_Cur.m_iFrame = iFrame;
 		}
 	}
 }
 
 
-// Client 0x401420, server 0x1000132e.
+// Client 0x401420, server 0x1000132e; KISS server 0x10001c73.
 AnimKeyFrame* trk_NextPositionFrame(LTAnimTracker *pTracker, DDWORD iStart, DDWORD &iNextFrame)
 {
 	ModelAnim *pAnim;
 	DDWORD i;
 
-	pAnim = pTracker->m_Cur.m_pAnim;
-	for(i=iStart; i < pAnim->m_nKeyFrames; i++)
+	pAnim = pTracker->m_pModel->m_Anims[pTracker->m_Cur.m_iAnim];
+	if(pAnim)
 	{
-		if(pAnim->m_KeyFrames[i].m_KeyType == KEYTYPE_POSITION)
+		for(i=iStart; i < pAnim->m_KeyFrames.GetSize(); i++)
 		{
-			iNextFrame = i;
-			return &pAnim->m_KeyFrames[i];
+			if(pAnim->m_KeyFrames[i].m_KeyType == KEYTYPE_POSITION)
+			{
+				iNextFrame = i;
+				return &pAnim->m_KeyFrames[i];
+			}
 		}
 	}
 
 	return NULL;
+}
+
+
+// KISS server 0x10001d1d.
+AnimKeyFrame* LTAnimTracker::GetCurFrame()
+{
+	return &m_pModel->m_Anims[m_Cur.m_iAnim]->m_KeyFrames[m_Cur.m_iFrame];
+}
+
+
+// KISS server 0x10001d38.
+AnimKeyFrame* LTAnimTracker::GetPrevFrame()
+{
+	return &m_pModel->m_Anims[m_Prev.m_iAnim]->m_KeyFrames[m_Prev.m_iFrame];
 }

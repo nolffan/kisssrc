@@ -95,16 +95,16 @@ struct ModelAnimView
 {
 	DDWORD			m_Unknown_0x0;
 	DDWORD			m_AnimTime;				// +0x04 the length of the animation
-	DBYTE			m_Unknown_0x8[0x74 - 8];
+	DBYTE			m_Unknown_0x8[0x78 - 8];
 };
 
 struct ModelView
 {
-	DBYTE			m_Unknown_0x0[0x44];
-	DDWORD			m_Flags;				// +0x44 bit 0: used (the preload list)
-	DBYTE			m_Unknown_0x48[0xf4 - 0x48];
-	ModelAnimView	*m_Anims;				// +0xf4
-	DDWORD			m_nAnims;				// +0xf8
+	DBYTE			m_Unknown_0x0[0x40];
+	DDWORD			m_Flags;				// +0x40 bit 0: used (the preload list)
+	DBYTE			m_Unknown_0x44[0xfc - 0x44];
+	ModelAnimView	**m_Anims;				// +0xfc
+	DDWORD			m_nAnims;				// +0x100
 };
 
 // A shared texture (the flags are the first field).
@@ -792,10 +792,10 @@ static DRESULT SwitchModelAnim(CClientShell *pShell, LTObject *pObject, DDWORD a
 		RETURN_ERROR_PARAM(1, SwitchModelAnim, DE_INVALIDSERVERPACKET, "Invalid animation index");
 	}
 
-	pAnim = &pModel->m_Anims[iAnim];
+	pAnim = pModel->m_Anims[iAnim];
 
 	// Don't reset if they don't want.
-	if (!bAllowReset && iAnim == (DDWORD)((ModelAnimView*)pTracker->m_Unknown_0x30 - pModel->m_Anims))
+	if (!bAllowReset && iAnim == pTracker->m_Cur.m_iAnim)
 		return DE_OK;
 
 	if ((DBYTE)(animIndex >> 7) & 1)
@@ -1447,7 +1447,7 @@ static DRESULT OnLightGridPacket(CClientShell *pShell, CPacket *pPacket)
 
 	if (sn_GetWorld(pShell))
 	{
-		pGrid = (LightGrid*)sn_GetWorld(pShell)->m_Unknown_0x8;
+		pGrid = (LightGrid*)sn_GetWorld(pShell)->m_Unknown_0xc;
 
 		for (x=0; x < pGrid->m_XSize; x++)
 		{

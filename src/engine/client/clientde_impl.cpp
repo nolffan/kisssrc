@@ -35,6 +35,7 @@
 #include "stringmgr.h"
 #include "geomroutines.h"
 #include "moveobject.h"
+#include "collision.h"
 #include "cmoveabstract.h"
 #include "clientglob.h"
 #include "de_smacker.h"
@@ -83,7 +84,7 @@ struct GlobalPanInfo
 // The object lists of the object manager (ObjectMgr +0x178: one DList
 // for each object type; ClientDE::FindObjectsInSphere, Client
 // 0x408a98).
-#define NUM_OBJECTTYPES			10
+#define NUM_OBJECTTYPES			11
 #define CLIENT_OBJECTLISTS(pMgr)	((DList*)&(pMgr)->m_ObjectMgr[0x178])
 
 // The flags of the animation tracker are a WORD (ClientDE::SetModelLooping
@@ -234,7 +235,7 @@ public:
 
 	virtual DRESULT	Parse(ConParse *pParse);
 	virtual DRESULT GetObjectType(HOBJECT hObj, DDWORD *type);
-	virtual DRESULT	GetModelAnimUserDims(HOBJECT hObject, DVector *pDims, HMODELANIM hAnim);
+	virtual DRESULT	GetModelAnimUserDims(HOBJECT hObject, DVector *pMin, DVector *pMax, HMODELANIM hAnim);
 	virtual DRESULT GetRotationVectors(DRotation &rot, DVector &up, DVector &right, DVector &forward);
 	virtual DRESULT SetupEuler(DRotation &rot, float pitch, float yaw, float roll);
 	virtual DRESULT	CreateMessage(LMessage* &pMsg);
@@ -252,14 +253,17 @@ public:
 // surface: indexes into WorldBsp::m_Polies, 0xFFFF at the end
 // (ClientDE::GetSurfaceBounds, Client 0x406534 and 0x406602). de_world.h
 // does not name them yet.
-#define SURFACE_FIRSTPOLY(pSurface)	(*(D_WORD*)(pSurface)->m_Unknown_0x58)
-#define POLY_NEXTPOLY(pPoly)		(*(D_WORD*)&(pPoly)->m_Unknown_0x14[0x38 - 0x14])
+#define SURFACE_FIRSTPOLY(pSurface)	((pSurface)->m_iFirstPoly)
+#define POLY_NEXTPOLY(pPoly)		(*(D_WORD*)&(pPoly)->m_Unknown_0x18[0x3c - 0x18])
 
 // The surface flag that hides a polygon (ClientDE::SetPolyHideStatus).
 #define SURF_INVISIBLE		(1<<2)
 
 // The net manager of the client manager (clientmgr.h has it as bytes).
 #define CLIENT_NETMGR(pMgr)		((CNetMgr*)(pMgr)->m_NetMgr)
+
+// The collision info of the current touch (cmoveabstract.cpp).
+#define CLIENT_COLLISIONINFO(pClientMgr)	(*(CollisionInfo**)&(pClientMgr)->m_Unknown_0x48)
 
 // The motion info has some fields that motion.h does not name yet
 // (CPhysicsLT::UpdateMovement, Client 0x404d12).
@@ -287,11 +291,17 @@ public:
 
 	virtual DRESULT	SetVelocity(HOBJECT hObj, DVector *pVel);
 	virtual DRESULT	SetAcceleration(HOBJECT hObj, DVector *pAccel);
-	virtual DRESULT	SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD flags);
+	virtual DRESULT	SetObjectDims(HOBJECT hObj, DVector *pNewMin, DVector *pNewMax, DDWORD flags);
+	virtual DRESULT	SetClipFlags(HOBJECT hObj, D_WORD flags);
+	virtual DDWORD	GetClipFlags(HOBJECT hObj);
+	virtual DRESULT	SetClipToFlags(HOBJECT hObj, D_WORD flags);
+	virtual DDWORD	GetClipToFlags(HOBJECT hObj);
 	virtual DRESULT MoveObject(HOBJECT hObj, DVector *pPos, DDWORD flags);
 	virtual DRESULT GetWorldObject(HOBJECT *hObj);
 	virtual DRESULT GetGlobalForce(DVector &vec);
 	virtual DRESULT SetGlobalForce(DVector &vec);
+	virtual DRESULT SetStoppingVelocity(DVector *pVel);
+	virtual DRESULT TestBoxInWorld(DVector *pPos, DVector *pMin, DVector *pMax);
 	virtual DRESULT UpdateMovement(MoveInfo *pInfo);
 	virtual DRESULT MovePushObjects(HOBJECT hToMove, DVector &newPos,
 		HOBJECT *hPushObjects, DDWORD nPushObjects);
@@ -479,14 +489,14 @@ DRESULT CLTPhysicsClient::UpdateMovement(MoveInfo *pInfo)
 
 
 // Client 0x404dc0.
-DRESULT CLTPhysicsClient::SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD flags)
+DRESULT CLTPhysicsClient::SetObjectDims(HOBJECT hObj, DVector *pNewMin, DVector *pNewMax, DDWORD flags)
 {
-	DVector newDims;
+	DVector newMin, newMax;
 	MoveState moveState;
 	CClientShell *pShell;
 
 	// RETAIL BUG: the error names "SPhysicsLT" (a copy of the server's code).
-	CHECK_PARAMS(hObj && pNewDims, SPhysicsLT::SetObjectDims);
+	CHECK_PARAMS(hObj && pNewMin && pNewMax, SPhysicsLT::SetObjectDims);
 
 	pShell = m_pClientMgr->m_pCurShell;
 	if (!pShell || !pShell->m_pWorld)
@@ -494,19 +504,21 @@ DRESULT CLTPhysicsClient::SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD 
 		RETURN_ERROR(1, CPhysicsLT::SetObjectDims, DE_INVALIDPARAMS);
 	}
 
-	newDims = *pNewDims;
+	VEC_COPY(newMin, *pNewMin);
+	VEC_COPY(newMax, *pNewMax);
 
 	// Not allowed to change a WorldModel's dimensions!
 	if (hObj->m_ObjectType != OT_CONTAINER && hObj->m_ObjectType != OT_WORLDMODEL)
 	{
 		moveState.Setup(m_pClientMgr->m_pCurShell->m_pWorld->m_pWorldBsp, m_pClientMgr->m_MoveAbstract, hObj, hObj->m_BPriority);
-		if (ChangeObjectDimensions(&moveState, &newDims, flags & SETDIMS_PUSHOBJECTS, TRUE))
+		if (ChangeObjectDimensions(&moveState, &newMin, &newMax, flags & SETDIMS_PUSHOBJECTS, TRUE))
 		{
 			return DE_OK;
 		}
 		else
 		{
-			*pNewDims = newDims;
+			VEC_COPY(*pNewMin, newMin);
+			VEC_COPY(*pNewMax, newMax);
 			return DE_ERROR;
 		}
 	}
@@ -514,6 +526,46 @@ DRESULT CLTPhysicsClient::SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD 
 	{
 		return DE_INVALIDPARAMS;
 	}
+}
+
+
+// KISS client 0x1ca8b20.
+DRESULT CLTPhysicsClient::SetClipFlags(HOBJECT hObj, D_WORD flags)
+{
+	CHECK_PARAMS(hObj, SPhysicsLT::SetClipFlags);
+
+	hObj->m_ClipFlags = flags;
+	return DE_OK;
+}
+
+
+// KISS client 0x1ca8b80.
+DDWORD CLTPhysicsClient::GetClipFlags(HOBJECT hObj)
+{
+	if (!hObj)
+		return 0;
+
+	return hObj->m_ClipFlags;
+}
+
+
+// KISS client 0x1ca8ba0.
+DRESULT CLTPhysicsClient::SetClipToFlags(HOBJECT hObj, D_WORD flags)
+{
+	CHECK_PARAMS(hObj, SPhysicsLT::SetClipToFlags);
+
+	hObj->m_ClipToFlags = flags;
+	return DE_OK;
+}
+
+
+// KISS client 0x1ca8c00.
+DDWORD CLTPhysicsClient::GetClipToFlags(HOBJECT hObj)
+{
+	if (!hObj)
+		return 0;
+
+	return hObj->m_ClipToFlags;
 }
 
 
@@ -538,6 +590,36 @@ DRESULT CLTPhysicsClient::SetGlobalForce(DVector &vec)
 {
 	m_pClientMgr->m_MotionInfo.SetForce(&vec);
 	return DE_OK;
+}
+
+
+// KISS client 0x1ca8f50. The game calls it in a touch notification.
+DRESULT CLTPhysicsClient::SetStoppingVelocity(DVector *pVel)
+{
+	if (!pVel)
+		return DE_ERROR;
+
+	if (!CLIENT_COLLISIONINFO(m_pClientMgr))
+		return DE_ERROR;
+
+	VEC_COPY(CLIENT_COLLISIONINFO(m_pClientMgr)->m_vStopVel, *pVel);
+	return DE_OK;
+}
+
+
+// KISS client 0x1ca8fa0. DE_INSIDE if the box touches a polygon of
+// the world, DE_OUTSIDE if not.
+DRESULT CLTPhysicsClient::TestBoxInWorld(DVector *pPos, DVector *pMin, DVector *pMax)
+{
+	DVector min, max;
+
+	if (!m_pClientMgr || !m_pClientMgr->m_pCurShell || !m_pClientMgr->m_pCurShell->m_pWorld ||
+		!m_pClientMgr->m_pCurShell->m_pWorld->m_pWorldBsp)
+		return DE_NOTINWORLD;
+
+	VEC_ADD(min, *pPos, *pMin);
+	VEC_ADD(max, *pPos, *pMax);
+	return DoesStaticBoxIntersectBSP(m_pClientMgr->m_pCurShell->m_pWorld->m_pWorldBsp->m_RootNode, &min, &max) == TRUE ? DE_INSIDE : DE_OUTSIDE;
 }
 
 
@@ -644,7 +726,7 @@ DRESULT CLTCommonClient::GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)
 	pPoly = w_GetPolyFromHPoly(m_pClientMgr->m_pCurShell->m_pWorld, hPoly);
 	if (pPoly)
 	{
-		*pFlags = pPoly->m_pSurface->m_Unknown_0x54;
+		*pFlags = pPoly->m_pSurface->m_Unknown_0x50;
 		return DE_OK;
 	}
 	else
@@ -1262,7 +1344,7 @@ DRESULT ci_GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)
 	pPoly = ci_GetPolyFromHPoly(hPoly);
 	if (pPoly)
 	{
-		*pFlags = pPoly->m_pSurface->m_Unknown_0x54;
+		*pFlags = pPoly->m_pSurface->m_Unknown_0x50;
 		return DE_OK;
 	}
 
@@ -3137,23 +3219,22 @@ DRESULT ci_SetObjectScale(HLOCALOBJ hObj, DVector *pScale)
 
 
 // Client 0x4095f0.
-// RETAIL BUG: the color bytes are multiplied by 255, not divided. The
-// results are 0 .. 65025, not 0 .. 1.
+// LithTech 1.0 multiplied the color bytes by 255. KISS corrects that.
 void ci_GetObjectColor(HLOCALOBJ hObject, float *r, float *g, float *b, float *a)
 {
 	if (hObject)
 	{
 		if (r)
-			*r = (float)hObject->m_ColorR * 255.0f;
+			*r = (float)hObject->m_ColorR * (1.0f / 255.0f);
 
 		if (g)
-			*g = (float)hObject->m_ColorG * 255.0f;
+			*g = (float)hObject->m_ColorG * (1.0f / 255.0f);
 
 		if (b)
-			*b = (float)hObject->m_ColorB * 255.0f;
+			*b = (float)hObject->m_ColorB * (1.0f / 255.0f);
 
 		if (a)
-			*a = (float)hObject->m_ColorA * 255.0f;
+			*a = (float)hObject->m_ColorA * (1.0f / 255.0f);
 	}
 }
 
@@ -3893,7 +3974,7 @@ DDWORD ci_GetModelAnimation(HLOCALOBJ hObj)
 	pModel = (ModelInstance*)hObj;
 	if (pModel && pModel->m_ObjectType == OT_MODEL)
 	{
-		return ((DBYTE*)pModel->m_AnimTracker.m_Unknown_0x30 - (DBYTE*)pModel->m_AnimTracker.m_pModel->m_Anims) / (int)sizeof(ModelAnim);
+		return pModel->m_AnimTracker.m_Cur.m_iAnim;
 	}
 
 	return (DDWORD)-1;

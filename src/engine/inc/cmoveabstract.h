@@ -70,6 +70,7 @@
 		virtual DDWORD			IsServer();
 		virtual BOOL			CanOptimizeObject(LTObject *pObject);
 		virtual char*			GetObjectClassName(LTObject *pObject);					// Client 0x411ac0
+		virtual BOOL			ShouldClip(LTObject *pObj, LTObject *pOther);			// KISS 0x1cb7350
 
 	public:
 

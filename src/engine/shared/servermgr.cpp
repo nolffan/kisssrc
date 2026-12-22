@@ -21,6 +21,7 @@
 #include "s_client.h"
 #include "de_objects.h"
 #include "de_world.h"
+#include "model.h"
 #include "objectmgr.h"
 #include "classmgr.h"
 #include "filemgr.h"
@@ -61,8 +62,9 @@
 	// s_client.cpp. Client 0x4440a0, server 0x1001bfc2.
 	void		sm_KickClient(CServerMgr *pServerMgr, Client *pClient);
 
-	// server_demo.cpp. Client 0x44a1e0, server 0x1001f6cc (name ours).
-	void		sm_StopDemoRecording(CServerMgr *pServerMgr);
+	// model.cpp. KISS server 0x10016bd4, 0x10016bee.
+	Model*		model_Create();
+	void		model_Delete(Model *pModel);
 
 	// s_object.cpp. Client 0x4494f0, server 0x1001ec1e (name ours).
 	void		sm_TermObjects(CServerMgr *pServerMgr);
@@ -92,15 +94,11 @@
 	LTObject*	sm_FindObject(CServerMgr *pServerMgr, D_WORD objectID);				// server 0x1001f4bf
 	DLink*		sm_FindInFreeList(CServerMgr *pServerMgr, D_WORD objectID);			// server 0x1001f504
 
-	// server_demo.cpp (names ours).
+	// s_object.cpp (names ours).
 	void		sm_SetObjectStateFlags(CServerMgr *pServerMgr, LTObject *pObject, DDWORD flags);	// server 0x1001f5c9
 	void		sm_ClearClientReferenceList(CServerMgr *pServerMgr);				// server 0x1001f65d
 	ClientRef*	sm_FindClientRefFromObject(CServerMgr *pServerMgr, LTObject *pObject);	// server 0x1001f69b
 	void		sm_RemoveOldClientRefObjects(CServerMgr *pServerMgr);				// server 0x1001f6eb
-	DRESULT		sm_DemoEndWorld1(CServerMgr *pServerMgr);							// server 0x1001f7b5
-	DRESULT		sm_WriteDemoFrame(CServerMgr *pServerMgr, int nSteps);				// server 0x1001f8db
-	DRESULT		sm_DemoEndWorld2(CServerMgr *pServerMgr);							// server 0x1001fa6a
-	DRESULT		sm_ReadDemoFrame(CServerMgr *pServerMgr, int *pSteps);				// server 0x1001fb55
 
 	// server_extload.cpp (names ours).
 	DRESULT		sm_InitExtraData(CServerMgr *pServerMgr, LTObject *pObject, ObjectCreateStruct *pStruct);	// server 0x100200d3
@@ -143,7 +141,8 @@
 
 	// server_extload.cpp. Server 0x1001fd8f: the model (loaded if
 	// necessary) (name ours).
-	DRESULT		sm_GetModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel);
+	DRESULT		sm_ModelLoaded(CServerMgr *pServerMgr, Model *pModel, UsedFile *pFile);	// KISS server 0x100224ab
+	DRESULT		sm_GetModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel, UsedFile **ppFile, BOOL bThread, BOOL bWait);	// KISS server 0x10022541
 
 	// debugging.cpp. Server 0x1000a804 (the 3.x name).
 	DRESULT		dsi_SetupMessage(char *pMsg, int maxMsgLen, DRESULT dResult, va_list marker);
@@ -182,7 +181,6 @@
 	// The links between objects: interlink.h.
 
 	// model.cpp. Server 0x10014475 (name ours).
-	void		model_Delete(Model *pModel);
 
 	// de_mainworld.cpp: what w_LoadWorld needs (names ours). 0x14
 	// bytes: LoadWorld clears it (server 0x10026d81).
@@ -402,13 +400,6 @@ void sm_FreeID(CServerMgr *pServerMgr, DLink *pIDLink)
 // Init and Term.
 // ----------------------------------------------------------------------- //
 
-// The packet compression tables.
-static char *g_CompressTableNames[2] =		// server 0x10048eac
-{
-	"Net_G.tbl",
-	"Net_UG.tbl"
-};
-
 // Client 0x451fd0, server 0x10025c89.
 // The integer stores of 0 come after the sky box, and the frame code and
 // the time steps among the times, in member order: the Client copy
@@ -416,28 +407,29 @@ static char *g_CompressTableNames[2] =		// server 0x10048eac
 // its fld/fstp pairs.
 BOOL CServerMgr::Init()
 {
-	DDWORD i;
-
 	SetupGlobals();
 
-	if (om_Init(&m_ObjectMgr, FALSE) != DE_OK)
+	// KISS: all of these first, then the checks.
+	m_pMessageHelper = new CMessageObjectHelper(this);
+	m_pDefaultModel = model_Create();
+	m_MoveAbstract = new SMoveAbstract(this);
+
+	if (om_Init(&m_ObjectMgr, FALSE) != DE_OK || !m_pMessageHelper || !m_pDefaultModel || !m_MoveAbstract)
 		return FALSE;
 
-	m_pMessageHelper = new CMessageObjectHelper(this);
-	if (!m_pMessageHelper)
+	// KISS: start the loader thread (priority 0: idle).
+	if (!m_LoaderThread.Init(this) || m_LoaderThread.Start(0) != DE_OK)
 		return FALSE;
 
 	m_NetMgr.Init("SERVER_PLAYER");
 	m_NetMgr.m_pHandler = this;
-
-	m_MoveAbstract = new SMoveAbstract(this);
 
 	dl_TieOff(&m_RemovedObjectHead);
 	m_pServerAppHandler = DNULL;
 	m_pCurProps = DNULL;
 	m_ErrorString[0] = 0;
 	m_ObjectMap.SetCacheSize(100);
-	m_Unknown_0x378 = 0;
+	m_pWorldObject = DNULL;
 	m_CacheList = DNULL;
 	m_CacheListSize = m_CacheListAllocedSize = 0;
 
@@ -453,13 +445,9 @@ BOOL CServerMgr::Init()
 	m_ServerFlags = 0;
 	m_InternalFlags = 0;
 
-	m_MemoryIO.SetCacheSize(5000);
 	m_pWorldData = DNULL;
 	g_ObjectMemory = 0;
-	m_Unknown_0x324 = m_Unknown_0x328 = 0;
-
-	m_pDemoStream = DNULL;
-	m_Unknown_0x80c = m_Unknown_0x810 = m_Unknown_0x814 = 0;
+	m_Unknown_0x304 = m_Unknown_0x308 = 0;
 
 	// Init lists and structure banks and stuff.
 	sb_Init2(&m_ObjectListBank, 8, 16, 4);
@@ -481,7 +469,6 @@ BOOL CServerMgr::Init()
 	dl_InitList(&m_ClientReferences);
 	dl_InitList(&m_SoundDataList);
 	dl_InitList(&m_SoundTrackList);
-	m_Unknown_0x43c = 0;
 
 	VEC_SET(m_SkyDef.m_Min, -10.0f, -10.0f, -10.0f);
 	VEC_SET(m_SkyDef.m_Max, 10.0f, 10.0f, 10.0f);
@@ -515,31 +502,6 @@ BOOL CServerMgr::Init()
 	m_ClassMgr.Init(this);
 	m_StringHolder.SetAllocSize(300);
 
-	// Load the packet compression tables.
-	for (i=0; i < 2; i++)
-	{
-		m_pCompressStreams[i] = DNULL;
-		m_pCompressTables[i] = DNULL;
-
-		m_pCompressStreams[i] = streamsim_OpenFile(g_CompressTableNames[i]);
-		if (m_pCompressStreams[i])
-		{
-			m_pCompressTables[i] = new CCompressTable;
-			if (m_pCompressTables[i])
-			{
-				if (!m_pCompressTables[i]->Load(m_pCompressStreams[i]))
-				{
-					delete m_pCompressTables[i];
-					m_pCompressTables[i] = DNULL;
-				}
-			}
-		}
-		else
-		{
-			dsi_PrintToConsole("Unable to find %s, packets won't be compressed.", g_CompressTableNames[i]);
-		}
-	}
-
 	m_pCollisionInfo = DNULL;
 
 	InitServerNetHandlers();
@@ -552,14 +514,15 @@ BOOL CServerMgr::Init()
 void CServerMgr::Term()
 {
 	DLink *pListHead, *pCur, *pNext;
-	DDWORD i;
 
 	SetupGlobals();
 
+	// KISS: stop the loader thread and process its last answers.
+	m_LoaderThread.Term(TRUE);
+	ProcessLoaderMessages();
+
 	// Shut down the world if it's running.
 	DoEndWorld(FALSE);
-
-	sm_StopDemoRecording(this);
 
 	// Free the game info.
 	dfree(m_pGameInfo);
@@ -658,21 +621,6 @@ void CServerMgr::Term()
 		m_pServerDE = DNULL;
 	}
 
-	for (i=0; i < 2; i++)
-	{
-		if (m_pCompressStreams[i])
-		{
-			m_pCompressStreams[i]->Release();
-			m_pCompressStreams[i] = DNULL;
-		}
-
-		if (m_pCompressTables[i])
-		{
-			delete m_pCompressTables[i];
-			m_pCompressTables[i] = DNULL;
-		}
-	}
-
 	if (m_pUnknownStream)
 	{
 		m_pUnknownStream->Release();
@@ -683,6 +631,12 @@ void CServerMgr::Term()
 	{
 		delete m_pMessageHelper;
 		m_pMessageHelper = DNULL;
+	}
+
+	if (m_pDefaultModel)
+	{
+		model_Delete(m_pDefaultModel);
+		m_pDefaultModel = DNULL;
 	}
 
 	m_pServerAppHandler = DNULL;
@@ -935,14 +889,14 @@ void sm_ClearChangedSoundTrackList(CServerMgr *pServerMgr)
 {
 	CSoundTrack *pCur;
 
-	pCur = (CSoundTrack*)pServerMgr->m_Unknown_0x450;
+	pCur = (CSoundTrack*)pServerMgr->m_Unknown_0x41c;
 	while (pCur)
 	{
 		pCur->m_wChangeFlags = 0;
 		pCur = pCur->m_pChangedNext;
 	}
 
-	pServerMgr->m_Unknown_0x450 = 0;
+	pServerMgr->m_Unknown_0x41c = 0;
 }
 
 
@@ -1115,7 +1069,7 @@ void sm_MergeClientChangeLists(CServerMgr *pServerMgr)
 		}
 
 		// For each sound track.
-		pSoundTrack = (CSoundTrack*)pServerMgr->m_Unknown_0x450;
+		pSoundTrack = (CSoundTrack*)pServerMgr->m_Unknown_0x41c;
 		while (pSoundTrack)
 		{
 			pClient->m_ObjInfos[(D_WORD)sm_GetLinkID(pSoundTrack->m_pIDLink)].m_ChangeFlags |= pSoundTrack->m_wChangeFlags;
@@ -1184,6 +1138,45 @@ void CServerMgr::RemoveSounds()
 }
 
 
+// KISS server 0x10029fe0 (name ours). An answer of the loader thread.
+// RETAIL BUG: when the load has an error, pModel is DNULL, and the
+// call for the server shell reads its file name.
+void CServerMgr::ProcessLoaderMessage(LThreadMessage *pMsg)
+{
+	ServerShellDE *pShell;
+	Model *pModel;
+
+	pShell = m_ClassMgr.m_pServerShell;
+
+	if (pMsg->m_FileType == 0)
+	{
+		pModel = (Model*)pMsg->m_pData;
+
+		if (pMsg->m_ID == 0)
+		{
+			sm_ModelLoaded(this, pModel, pMsg->m_pFile);
+
+			if (pShell)
+				pShell->OnFileLoaded(pShell, pModel->m_pFilename, 0);
+		}
+		else if (pShell)
+		{
+			pShell->OnFileLoaded(pShell, pModel->m_pFilename, 1);
+		}
+	}
+}
+
+
+// KISS server 0x1002a025 (name ours).
+void CServerMgr::ProcessLoaderMessages()
+{
+	LThreadMessage msg;
+
+	while (m_LoaderThread.m_OutQueue.GetMessage(&msg, FALSE) == DE_OK)
+		ProcessLoaderMessage(&msg);
+}
+
+
 // Runs one server frame: the network, the time steps, the objects.
 // FALSE if the network fails. Client 0x452ef0, server 0x100269b7.
 // The counter resets and the time base stores are in the order of the
@@ -1193,30 +1186,16 @@ BOOL CServerMgr::Update(long flags, float curTime)
 	int nSteps, nUpdates, i;
 	DDWORD nTargetSteps;
 	float stepTime;
-	ServerShellDE *pShell;
 
-	// Show how well the packets compress.
-	if (g_CV_ShowCompressionRatios)
-	{
-		if (m_pCompressTables[0])
-		{
-			dsi_PrintToConsole("Guaranteed ratio: %.3f",
-				(float)m_pCompressTables[0]->m_nCompressedBytes / m_pCompressTables[0]->m_nUncompressedBytes);
-		}
+	SetupGlobals();
 
-		if (m_pCompressTables[1])
-		{
-			dsi_PrintToConsole("Unguaranteed ratio: %.3f",
-				(float)m_pCompressTables[1]->m_nCompressedBytes / m_pCompressTables[1]->m_nUncompressedBytes);
-		}
-	}
+	// KISS: the answers of the loader thread.
+	ProcessLoaderMessages();
 
 	// The true frame time.
 	curTime += m_TimeOffset;
 	m_TrueFrameTime = curTime - m_TrueLastTime;
 	m_TrueLastTime = curTime;
-
-	SetupGlobals();
 
 	m_NetMgr.Update("Server: ", curTime, TRUE);
 
@@ -1270,19 +1249,11 @@ BOOL CServerMgr::Update(long flags, float curTime)
 			m_FrameTime = DCLAMP(m_FrameTime, 0.01f, 0.2f);
 			m_GameTime += m_FrameTime;
 
-			// Demo playback.
+			// KISS: the demo playback of LithTech 1.0 is not here. Only
+			// these tests of its flags are.
 			if ((m_InternalFlags & SIF_DEMOPLAYBACK) && (m_InternalFlags & SIF_DEMOUNKNOWN))
 			{
-				sm_ReadDemoFrame(this, &nSteps);
-				if (!(m_InternalFlags & SIF_DEMOPLAYBACK))
-				{
-					pShell = m_ClassMgr.m_pServerShell;
-					pShell->OnPlaybackFinish(pShell);
-					return TRUE;
-				}
 			}
-
-			sm_WriteDemoFrame(this, nSteps);
 
 			for (i=0; i < nSteps; i++)
 			{
@@ -1293,13 +1264,6 @@ BOOL CServerMgr::Update(long flags, float curTime)
 				{
 					while (m_Unknown_0x21c == 0)
 					{
-						sm_ReadDemoFrame(this, (int*)&m_Unknown_0x21c);
-						if (!(m_InternalFlags & SIF_DEMOPLAYBACK))
-						{
-							pShell = m_ClassMgr.m_pServerShell;
-							pShell->OnPlaybackFinish(pShell);
-							return TRUE;
-						}
 					}
 
 					m_Unknown_0x21c--;
@@ -1703,19 +1667,6 @@ DRESULT sm_RemoveObjectFromWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass)
 // The file cache.
 // ----------------------------------------------------------------------- //
 
-// A model in CServerMgr::m_hUnknownTable (model.cpp; names ours).
-struct ModelCacheView
-{
-	DBYTE		m_Unknown_0x0[0xc];		// +0x00 not known
-	char		*m_pFilename;			// +0x0c (server 0x100274b0)
-	DBYTE		m_Unknown_0x10[0x34];	// +0x10 not known
-	DDWORD		m_Flags;				// +0x44 MODELFLAG_ (server 0x10027422)
-};
-#define MODEL_FILENAME(pModel)		(((ModelCacheView*)(pModel))->m_pFilename)
-#define MODEL_FLAGS(pModel)			(((ModelCacheView*)(pModel))->m_Flags)
-#define MODELFLAG_CACHED			1
-
-
 // The start of the cache list of the server shell: all the files are
 // not needed. Client 0x453c00, server 0x100273eb.
 DRESULT sm_StartCachingFiles(CServerMgr *pServerMgr, BOOL bCacheFlag)
@@ -1736,7 +1687,7 @@ DRESULT sm_StartCachingFiles(CServerMgr *pServerMgr, BOOL bCacheFlag)
 	{
 		hElement = hs_GetNextElement(hIterator);
 		pModel = (Model*)hs_GetElementUserData(hElement);
-		MODEL_FLAGS(pModel) &= ~MODELFLAG_CACHED;
+		((Model*)pModel)->m_Flags &= ~MODELFLAG_CACHED;
 	}
 
 	if (bCacheFlag)
@@ -1772,7 +1723,7 @@ DRESULT sm_EndCachingFiles(CServerMgr *pServerMgr)
 	{
 		pModel = ((ModelInstance*)pCur->m_pData)->m_AnimTracker.m_pModel;
 		if (pModel)
-			MODEL_FLAGS(pModel) |= MODELFLAG_CACHED;
+			((Model*)pModel)->m_Flags |= MODELFLAG_CACHED;
 	}
 
 #ifndef LT_SERVER_BUILD
@@ -1786,10 +1737,10 @@ DRESULT sm_EndCachingFiles(CServerMgr *pServerMgr)
 	{
 		hElement = hs_GetNextElement(hIterator);
 		pData = hs_GetElementUserData(hElement);
-		if (!(MODEL_FLAGS(pData) & MODELFLAG_CACHED))
+		if (!(((Model*)pData)->m_Flags & MODELFLAG_CACHED))
 		{
 			if (g_DebugLevel >= 2)
-				dsi_PrintToConsole("Debug: Server caching out model %s", MODEL_FILENAME(pData));
+				dsi_PrintToConsole("Debug: Server caching out model %s", ((Model*)pData)->m_pFilename);
 
 			model_Delete((Model*)pData);
 			hs_RemoveElement(pServerMgr->m_hUnknownTable, hElement);
@@ -1840,8 +1791,8 @@ DRESULT sm_CacheEasyStuff(CServerMgr *pServerMgr)
 // ----------------------------------------------------------------------- //
 
 // MainWorld fields that de_world.h does not name (in m_Unknown_0x8c).
-#define WORLD_HASSTREAM(pWorld)		(*(DDWORD*)((char*)(pWorld) + 0x98))	// server 0x100277a6
-#define WORLD_STREAM(pWorld)		(*(DStream**)((char*)(pWorld) + 0x9c))	// server 0x1002779e
+#define WORLD_HASSTREAM(pWorld)		(*(DDWORD*)((char*)(pWorld) + 0x9c))	// server 0x100277a6
+#define WORLD_STREAM(pWorld)		(*(DStream**)((char*)(pWorld) + 0xa0))	// server 0x1002779e
 
 // Client fields that s_client.h does not name (in m_Unknown_0x9c).
 #define MAX_CLIENT_COMMANDS			0xff
@@ -1893,7 +1844,7 @@ DRESULT CServerMgr::DoStartWorld(char *pWorldName, DDWORD flags, float curTime)
 
 	m_GameTime = 0.0f;
 	m_ChangedObjectHead = DNULL;
-	m_Unknown_0x450 = 0;
+	m_Unknown_0x41c = 0;
 
 	// Tie this off in case they remove some objects.
 	dl_TieOff(&m_RemovedObjectHead);
@@ -1912,6 +1863,9 @@ DRESULT CServerMgr::DoStartWorld(char *pWorldName, DDWORD flags, float curTime)
 		sm_SetupError(this, DE_MISSINGWORLDFILE, pWorldName);
 		RETURN_ERROR_PARAM(1, CServerMgr::DoStartWorld, DE_MISSINGWORLDFILE, pWorldName);
 	}
+
+	pShell = m_ClassMgr.m_pServerShell;
+	pShell->OnLoadWorld(pShell, 0, 0);
 
 #ifdef LT_CLIENT_BUILD
 	// Tell the shell of the local client the name of the world
@@ -2069,9 +2023,6 @@ void CServerMgr::DoEndWorld(BOOL bKeepGeometryAround)
 
 	m_State = SERV_NOSTATE;
 	dsi_PrintToConsole("World ended");
-
-	sm_DemoEndWorld1(this);
-	sm_DemoEndWorld2(this);
 }
 
 
@@ -2712,9 +2663,9 @@ DRESULT sm_CacheFile(CServerMgr *pServerMgr, DDWORD fileType, char *pFilename)
 	{
 		case FT_MODEL:
 		{
-			if (sm_GetModel(pServerMgr, pFilename, &pModel) == DE_OK)
+			if (sm_GetModel(pServerMgr, pFilename, &pModel, &pFile, TRUE, TRUE) == DE_OK)
 			{
-				MODEL_FLAGS(pModel) |= MODELFLAG_CACHED;
+				((Model*)pModel)->m_Flags |= MODELFLAG_CACHED;
 #ifndef LT_SERVER_BUILD
 				// The client shows the progress of the load.
 				cm_LoadWorldHook(1);

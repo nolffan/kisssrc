@@ -26,6 +26,7 @@
 // Includes....
 #include "bdefs.h"
 #include "clientmgr.h"
+#include "reflist.h"
 #include "clientshell.h"
 #include "servermgr.h"
 #include "netmgr.h"
@@ -38,6 +39,7 @@
 #include "objectmgr.h"
 #include "de_objects.h"
 #include "de_world.h"
+#include "model.h"
 #include "dhashtable.h"
 #include "clientshell_de.h"
 #include "render.h"
@@ -116,50 +118,9 @@
 	void		cm_OnLoadWorldProgress(CClientMgr *pClientMgr);
 	void		cm_OnExitServer(CClientMgr *pClientMgr, CClientShell *pShell);	// Client 0x40f300 (clientmgr.cpp)
 
-	// The model of a model file (model.cpp). Only the fields that this
-	// file uses.
-	class Model
-	{
-	public:
-		DBYTE		m_Unknown_0x0[0x34];	// +0x00
-		DLink		m_Refs;					// +0x34 the ModelRefs (Client 0x410fee)
-		DDWORD		m_Unknown_0x40;			// +0x40 the low word is the file ID (Client 0x410f7b)
-		DDWORD		m_Flags;				// +0x44 MODELFLAG_ (Client 0x411091)
-	};
 
-	// The model is in use (servermgr.cpp uses the same bit; name ours).
-	#define MODELFLAG_CACHED	1
 
-	// A reference from the file data of a model to the model
-	// (setupobject.cpp has the same declarations). 0x14 bytes: the
-	// bank is at Client 0x48bee8.
-	struct ModelRef;
-	struct ModelRefType
-	{
-		DRESULT		(*m_Fn)(void *pUnknown, ModelRef *pRef);	// Client 0x40fa40 (clientmgr.cpp)
-	};
-
-	struct ModelRef
-	{
-		ModelRef(ModelRefType *pType, void *pUser)
-		{
-			m_pType = pType;
-			m_pUser = pUser;
-		}
-
-		ModelRefType	*m_pType;			// +0x00
-		void			*m_pUser;			// +0x04 the FileData
-		DLink			m_Link;				// +0x08 m_pData = this
-	};
-
-	extern StructBank	g_ModelRefBank;		// Client 0x48bee8
-	extern ModelRefType	g_ModelRefType;		// Client 0x481000 (= {0x40fa40})
-
-	// The allocation from a struct bank (as in setupobject.cpp).
-	inline void* operator new(size_t size, StructBank *pBank)
-	{
-		return sb_Allocate(pBank);
-	}
+	extern ObjRefType	g_ModelRefType;		// Client 0x1d402a0 (clientmgr.cpp)
 
 
 // ------------------------------------------------------------------ //
@@ -176,19 +137,19 @@
 #define SHELL_CLIENTOBJECTID(pShell)	((pShell)->m_Unknown_0x8c)			// +0x8c (Client 0x410f39)
 #define SHELL_FRAMECLIENTOBJECT(pShell)	((pShell)->m_Unknown_0xac)			// +0xac (Client 0x4104cd)
 
-// MainWorld (de_world.h m_Unknown_0x8c, m_Unknown_0xbc).
+// MainWorld (de_world.h m_Unknown_0x90, m_Unknown_0xc0).
 #define WORLD_EFFECTS(pWorld)		(*(SurfaceEffectInst**)&(pWorld)->m_Unknown_0x0)	// +0x00 (Client 0x41050f)
-#define WORLD_FLAGS(pWorld)			(*(DDWORD*)&(pWorld)->m_Unknown_0x8c[0xc])	// +0x98 (Client 0x410dca)
-#define WORLD_STREAM(pWorld)		(*(DStream**)&(pWorld)->m_Unknown_0x8c[0x10])	// +0x9c (Client 0x410976)
-#define WORLD_LINK(pWorld)			((DLink*)&(pWorld)->m_Unknown_0xbc[0])		// +0xbc (Client 0x4109a2)
-#define WORLD_RENDERCONTEXT(pWorld)	(*(void**)&(pWorld)->m_Unknown_0xbc[0xc])	// +0xc8 (Client 0x410e5a)
+#define WORLD_FLAGS(pWorld)			(*(DDWORD*)&(pWorld)->m_Unknown_0x90[0xc])	// +0x9c (Client 0x410dca)
+#define WORLD_STREAM(pWorld)		(*(DStream**)&(pWorld)->m_Unknown_0x90[0x10])	// +0xa0 (Client 0x410976)
+#define WORLD_LINK(pWorld)			((DLink*)&(pWorld)->m_Unknown_0xc0[0])		// +0xc0 (Client 0x4109a2)
+#define WORLD_RENDERCONTEXT(pWorld)	(*(void**)&(pWorld)->m_Unknown_0xc0[0xc])	// +0xcc (Client 0x410e5a)
 
 // WorldBsp, Surface, WorldPoly.
 #define BSP_WORLDMODEL(pBsp)		((pBsp)->m_WorldModels[0])				// +0xd8 (Client 0x41098f)
-#define SURF_TEXTURE(pSurf)			(*(SharedTexture**)&(pSurf)->m_Unknown_0x48)	// +0x48 (Client 0x410c0f)
-#define SURF_TEXTUREINDEX(pSurf)	((pSurf)->m_Unknown_0x56)				// +0x56 (Client 0x410b96)
-#define SURF_FIRSTPOLY(pSurf)		(*(D_WORD*)&(pSurf)->m_Unknown_0x58[0])	// +0x58 (Client 0x41052f)
-#define POLY_NEXTINSURFACE(pPoly)	(*(D_WORD*)&(pPoly)->m_Unknown_0x14[0x24])	// +0x38 (Client 0x41054c)
+#define SURF_TEXTURE(pSurf)			(*(SharedTexture**)&(pSurf)->m_Unknown_0x44)	// +0x44 (Client 0x410c0f)
+#define SURF_TEXTUREINDEX(pSurf)	((pSurf)->m_Unknown_0x52)				// +0x52 (Client 0x410b96)
+#define SURF_FIRSTPOLY(pSurf)		((pSurf)->m_iFirstPoly)	// +0x54 (Client 0x41052f)
+#define POLY_NEXTINSURFACE(pPoly)	(*(D_WORD*)&(pPoly)->m_Unknown_0x18[0x24])	// +0x3c (Client 0x41054c)
 
 // FileRef::m_FileID is a word (Client 0x4107bb: a 16-bit store).
 #define REF_FILEID(ref)				(*(D_WORD*)&(ref).m_FileID)
@@ -1072,26 +1033,16 @@ void clienthack_InheritModel(Model *pModel)
 {
 	FileRef ref;
 	void **pFileData;
-	ModelRef *pRef;
-	DLink *pRefs;
 
 	ref.m_FileType = FILE_SERVERFILE;
-	REF_FILEID(ref) = (D_WORD)pModel->m_Unknown_0x40;
+	REF_FILEID(ref) = (D_WORD)pModel->m_FileID;
 	pFileData = (void**)cfm_GetFileIdentifier(g_pClientMgr->m_hFileMgr, &ref, 1);
 	if (pFileData && !*pFileData)
 	{
 		*pFileData = pModel;
 
 		// The file data forgets the model when the model goes away.
-		pRef = (ModelRef*)sb_Allocate(&g_ModelRefBank);
-		if (pRef)
-			new(pRef) ModelRef(&g_ModelRefType, pFileData);
-		pRefs = &pModel->m_Refs;
-		if (pRef)
-		{
-			dl_Insert(pRefs, &pRef->m_Link);
-			pRef->m_Link.m_pData = pRef;
-		}
+		AddObjRef(&pModel->m_ObjectRefs, CreateObjRef(&g_ModelRefType, pFileData));
 
 		if (g_DebugLevel >= 1)
 		{

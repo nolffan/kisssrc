@@ -153,6 +153,7 @@ void CMoveAbstract::DoTouchNotify(LTObject *pMain, LTObject *pTouching, DVector 
 		if (pClientShell)
 		{
 			pClientShell->OnTouchNotify(pClientShell, pMain, CLIENT_COLLISIONINFO(m_pClientMgr), force);
+			stopVel = CLIENT_COLLISIONINFO(m_pClientMgr)->m_vStopVel;
 		}
 	}
 }
@@ -209,6 +210,13 @@ DDWORD CMoveAbstract::IsServer()
 BOOL CMoveAbstract::CanOptimizeObject(LTObject *pObject)
 {
 	return FALSE;
+}
+
+
+// KISS client 0x1cb7350 (folded).
+BOOL CMoveAbstract::ShouldClip(LTObject *pObj, LTObject *pOther)
+{
+	return TRUE;
 }
 
 

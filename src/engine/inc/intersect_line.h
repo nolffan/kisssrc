@@ -28,7 +28,8 @@
 		DVector		*m_pP1;							// +0x04 (server 0x10011499)
 		DVector		*m_pIntersectPt;				// +0x08 the output (server 0x100115ac)
 		void		(*m_pCallback)(Node *pNode);	// +0x0c (server 0x10011477)
-		Node		*m_pNodeHit;					// +0x10 the output (server 0x100115af)
+		D_WORD		m_ClipToFlags;					// KISS: +0x10 selects the surfaces
+		Node		*m_pNodeHit;					// +0x14 the output (server 0x100115af)
 	};
 
 

@@ -141,7 +141,7 @@
 		CPacket			m_Packet;			// +0x0c (Client 0x43c616; the destructor Client 0x43c890 on +0xc)
 	};
 
-	typedef char __check_LatentPacket[(sizeof(LatentPacket) == 0x68) ? 1 : -1];
+	typedef char __check_LatentPacket[(sizeof(LatentPacket) == 0x70) ? 1 : -1];
 
 
 	// ---------------------------------------------------------------- //

@@ -11,20 +11,25 @@
 	// 0 0 1 tz  (tz is in m[2][3])
 	// 0 0 0 1
 
-	typedef struct
+	// KISS: Identity is a member function (server 0x1000fddf takes ecx).
+	struct DMatrix
 	{
+		inline void Identity()
+		{
+			m[0][0] = 1.0f; m[0][1] = 0.0f; m[0][2] = 0.0f; m[0][3] = 0.0f;
+			m[1][0] = 0.0f; m[1][1] = 1.0f; m[1][2] = 0.0f; m[1][3] = 0.0f;
+			m[2][0] = 0.0f; m[2][1] = 0.0f; m[2][2] = 1.0f; m[2][3] = 0.0f;
+			m[3][0] = 0.0f; m[3][1] = 0.0f; m[3][2] = 0.0f; m[3][3] = 1.0f;
+		}
+
 		float m[4][4];
-	} DMatrix;
+	};
 
 
 	
 	INLINE_FN void Mat_Identity(DMatrix *pMat)
 	{
-		MAT_SET(*pMat, 
-			1.0f, 0.0f, 0.0f, 0.0f,
-			0.0f, 1.0f, 0.0f, 0.0f,
-			0.0f, 0.0f, 1.0f, 0.0f,
-			0.0f, 0.0f, 0.0f, 1.0f);
+		pMat->Identity();
 	}
 
 

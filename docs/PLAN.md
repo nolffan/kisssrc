@@ -160,6 +160,22 @@ The headers are those of Shogo 2.2 (LithTech 1.0). The changes of LithTech
 
 - `DStream` has one more virtual function, slot 8 of its vtable, which
   reads a line of text (`ReadTextLine`; the name is ours).
+- The object (`LTObject`, 0x140 bytes) has more flags and a minimum box
+  and a maximum box (+0xc4, +0xd0). In Shogo it has one symmetric size.
+- The world: surfaces, polygons and `MainWorld` have new layouts. The
+  world file has version 127, or 57 for the older format.
+- The server and the client each have a thread that loads models
+  (`SLoaderThread`; the client's is not written yet). A model that is not
+  ready is shown as a default model.
+- The engine does not have the server's demo recording or the packet
+  compression of Shogo.
+- The interfaces for the game (`ServerDE`, `PhysicsLT`, `CommonLT`) have
+  new functions, and the console-variable functions moved from `ServerDE`
+  to `CommonLT`. `PhysicsLT` is changed. The changes of the other two are
+  not made yet.
+- The box of an object has two corners (`m_MinDims`, `m_MaxDims`), and
+  clip flags select the objects and the polygons that stop it. The
+  collision code is changed for this.
 
 ### 3. build
 

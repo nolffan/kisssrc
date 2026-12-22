@@ -44,10 +44,6 @@
 	DRESULT			sm_SetPortalFlags(CServerMgr *pServerMgr, char *pPortalName, DDWORD flags);	// Client 0x454e10, server 0x100280f8
 	void			sm_ResetDeactivationTimers(CServerMgr *pServerMgr);				// Client 0x454c50, server 0x10027fce
 
-	// server_demo.cpp: plays a demo file (name ours). Client 0x44a4c0,
-	// server 0x1001f907.
-	DRESULT			sm_PlayDemo(CServerMgr *pServerMgr, char *pFilename, BOOL bTimeDemo);
-
 	// s_net.cpp (names ours). Client 0x447af0, server 0x1001de48.
 	void			sm_SendToAllClients(CServerMgr *pServerMgr, DBYTE packetID, CPacket *pPacket, DDWORD flags);
 
@@ -154,30 +150,6 @@ static void con_ServerWorld(int argc, char *argv[])
 			flags = 2;
 
 		g_CommandStatus = g_pServerMgr->DoStartWorld(argv[0], flags, time_GetTime());
-	}
-}
-
-// PlayDemo <name>. Client 0x446660, server 0x1001d4bb.
-static void con_PlayDemo(int argc, char *argv[])
-{
-	char fileName[256];
-
-	if (argc >= 1)
-	{
-		sprintf(fileName, "%s.rec", argv[0]);
-		sm_PlayDemo(g_pServerMgr, fileName, FALSE);
-	}
-}
-
-// timedemo <name>. Client 0x4466b0, server 0x1001d4f9.
-static void con_TimeDemo(int argc, char *argv[])
-{
-	char fileName[256];
-
-	if (argc >= 1)
-	{
-		sprintf(fileName, "%s.rec", argv[0]);
-		sm_PlayDemo(g_pServerMgr, fileName, TRUE);
 	}
 }
 
@@ -332,8 +304,6 @@ LTCommandStruct g_ServerConsoleCommands[] =
 	{ "ShowGameVars", con_ShowGameVars, 0 },
 	{ "ShowUsedFiles", con_ShowUsedFiles, 0 },
 	{ "world", con_ServerWorld, 0 },
-	{ "PlayDemo", con_PlayDemo, 0 },
-	{ "timedemo", con_TimeDemo, 0 },
 	{ "objectinfo", con_ObjectInfo, 0 },
 	{ "DisableWMPhysics", con_DisableWMPhysics, 0 },
 	{ "ExhaustMemory", con_ExhaustMemory, 0 },

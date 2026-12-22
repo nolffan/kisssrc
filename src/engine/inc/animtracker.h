@@ -17,6 +17,7 @@
 	struct LTAnimTracker;	// de_objects.h
 	class Model;			// model.h
 	struct AnimKeyFrame;	// model.h
+	struct ModelAnim;		// model.h
 
 
 	void			trk_Init(LTAnimTracker *pTracker, Model *pModel, DDWORD iAnim);				// Client 0x401000, server 0x10001000
@@ -28,7 +29,8 @@
 	DBOOL			trk_SetCurAnim(LTAnimTracker *pTracker, DDWORD iAnim, DBOOL bTransition);	// Client 0x401120, server 0x100010e1
 	void			trk_Reset(LTAnimTracker *pTracker);											// Client 0x4011c0, server 0x1000115f
 	void			trk_ScanToKeyFrame(LTAnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessKeys);	// Client 0x4011f0, server 0x1000118d
-	void			trk_ProcessKey(LTAnimTracker *pTracker, AnimKeyFrame *pFrame, DDWORD iFrame);	// Client 0x401390, server 0x100012b4
+	void			trk_UpdatePositionInterpolant(LTAnimTracker *pTracker);						// KISS server 0x10001cc3
+	void			trk_ProcessKey(LTAnimTracker *pTracker, ModelAnim *pAnim, DDWORD iFrame);	// Client 0x401390, server 0x100012b4
 	AnimKeyFrame*	trk_NextPositionFrame(LTAnimTracker *pTracker, DDWORD iStart, DDWORD &iNextFrame);	// Client 0x401420, server 0x1000132e
 
 

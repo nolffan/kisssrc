@@ -132,6 +132,12 @@
 	// (LT automatically adds the client object and the sky objects to this list to start with).
 	#define MID_GETFORCEUPDATEOBJECTS	11
 
+	// KISS: new (name ours; server.dll 0x1002c21b). The engine asks the
+	// object if it collides with another object. pData is the HOBJECT of the
+	// other object. Return TRUE to collide. The object must have the bit
+	// 0x8000 in its clip-to flags.
+	#define MID_CLIPTEST				13
+
 
 	
 

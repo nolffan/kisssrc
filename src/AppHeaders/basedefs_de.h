@@ -71,7 +71,8 @@
 		typedef struct {int __nothing;} ##name##_t, *name;
 
 
-	#define MAX_CS_FILENAME_LEN	100
+	// KISS: 127 (1.0: 100). The strings of ObjectCreateStruct are 128 bytes.
+	#define MAX_CS_FILENAME_LEN	127
 
 	// HMESSAGE defines
 
@@ -201,15 +202,21 @@
 	typedef struct ObjectCreateStruct_t
 	{
 		// Main info.
-		unsigned short	m_ObjectType;
-		DDWORD			m_Flags;
-		DVector			m_Pos;
-		DVector			m_Scale;
-		DRotation		m_Rotation;
-		D_WORD			m_ContainerCode;	// Container code if it's a container.  It's in here because
+		// KISS: the offsets are from om_CreateObject (server 0x1001d403),
+		// sm_CreateServerData (0x1002a49a) and CreateClientMgr (Client
+		// 0x1cb3c10, which sets each field: the retail struct has a
+		// constructor). Size 0x244.
+		unsigned short	m_ObjectType;		// +0x00
+		D_WORD			m_ContainerCode;	// +0x02 Container code if it's a container.  It's in here because
 											// you can only set it at creation time.
+		DDWORD			m_Unknown_0x04;		// +0x04 = 1 at the start; bit 0 goes to SObjData::m_Unknown_0x4c
+		DDWORD			m_Flags;			// +0x08
+		DDWORD			m_Flags2;			// +0x0c LTObject::m_Flags2. Name ours.
+		DVector			m_Pos;				// +0x10
+		DVector			m_Scale;			// +0x1c
+		DRotation		m_Rotation;			// +0x28
 
-		DDWORD			m_UserData;			// User data
+		DDWORD			m_UserData;			// +0x38 User data
 
 
 		char			m_Filename[MAX_CS_FILENAME_LEN+1];	// This is the model, sound, or sprite filename.
@@ -223,12 +230,15 @@
 		char			m_Name[MAX_CS_FILENAME_LEN+1];		// This object's name.
 		float			m_NextUpdate;						// This will be the object's starting NextUpdate.
 		float			m_fDeactivationTime;				// Amount of time before object deactivates self
+
+		char			m_EnvMapName[MAX_CS_FILENAME_LEN+1];	// +0x1c4 KISS: new, the environment map of a model (se_InitModel). Name ours.
 	} ObjectCreateStruct;
 
 	// Initialize an ObjectCreateStruct.
 	#define INIT_OBJECTCREATESTRUCT(theStruct) \
 	{ \
 		memset(&theStruct, 0, sizeof(theStruct));\
+		theStruct.m_Unknown_0x04 = 1;\
 		VEC_SET(theStruct.m_Scale, 1, 1, 1); \
 		theStruct.m_Rotation.m_Spin = 1.0f; \
 	}

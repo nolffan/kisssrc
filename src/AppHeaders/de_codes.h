@@ -243,6 +243,8 @@
 
 	#define LT_NO3DSOUNDPROVIDER			83	// Unable to initialize the 3d sound provider
 
+	#define LT_INPROGRESS					84	// KISS: new. The loader thread loads the file. Name ours.
+
 
 #endif  // __DE_RETURNCODES_H__
 

@@ -81,7 +81,8 @@
 	#define PACKETFLAG_WRITEOVERFLOW	4
 
 	// Init's arguments in every caller (Client 0x43fd02, 0x43d3f9).
-	#define PACKET_DEFAULTSIZE			0x400
+	// KISS: 0xc00 (server 0x1001c8ca, 0x1002508c); 1.0: 0x400.
+	#define PACKET_DEFAULTSIZE			0xc00
 
 
 	// ---------------------------------------------------------------- //
@@ -93,7 +94,7 @@
 	//   2 Release (base)
 	//   3 Free: back to the free list  Client 0x43fee0, server 0x1001ae5b
 	//
-	// Size 0x5c: packet_Get (Client 0x43fd4b) does `new` with 0x5c.
+	// KISS: size 0x64 (1.0: 0x5c, packet_Get Client 0x43fd4b).
 	//
 	// Byte 0 of the data is the message id (the low 6 bits, Client
 	// 0x43bf37 `and cl,3fh`). The message data starts at offset 1, so
@@ -152,6 +153,7 @@
 		// that uses budget) and is identical (cs-near-6).
 		void			Init(D_WORD maxDataLen, D_WORD growBy)
 		{
+			m_Unknown_0x54 = 0xFFFFFFFF;
 			m_DataLen = 1;
 			m_MaxDataLen = maxDataLen;
 			m_Pos = 1;
@@ -330,17 +332,18 @@
 		// HMESSAGEWRITE). Its m_pPacket points back here.
 		LMessageImpl	m_Msg;				// +0x08 (Client 0x43d3b5 vptr 0x47b9d4; 0x432551 ReadMessageFL `lea ecx,[esi+8]`)
 
-		D_WORD			m_DataLen;			// +0x34 (Client 0x4221ba ReadType)
-		D_WORD			m_MaxDataLen;		// +0x36 (Client 0x4222ac WriteType)
-		D_WORD			m_Pos;				// +0x38 (Client 0x4221a1 ReadType)
-		D_WORD			m_Unknown3a;		// +0x3a set to 1 by Init (Client 0x43fe2a); no reader found
-		CBaseConn		*m_pSender;			// +0x3c the connection that sent it (Client 0x433d68 CLocalDriver::GetPacket, 0x43d090 CNetMgr::GetPacket)
-		DDWORD			m_Flags;			// +0x40 PACKETFLAG_ (Client 0x4221d6 ReadType)
-		CMLLNode		m_FreeLink;			// +0x44 the node in the free list; m_pObject = this (Client 0x43fee0 Free)
-		CMoArray<DBYTE>	m_Data;				// +0x50 m_pArray +0x50, m_nElements +0x54, cache +0x58/+0x5a (Client 0x4222d4 WriteType)
+		D_WORD			m_DataLen;			// +0x38 (KISS server 0x10013f16)
+		D_WORD			m_MaxDataLen;		// +0x3a (Client 0x4222ac WriteType)
+		D_WORD			m_Pos;				// +0x3c (Client 0x4221a1 ReadType)
+		D_WORD			m_Unknown3a;		// +0x3e set to 1 by Init (Client 0x43fe2a); no reader found
+		CBaseConn		*m_pSender;			// +0x40 the connection that sent it (Client 0x433d68 CLocalDriver::GetPacket, 0x43d090 CNetMgr::GetPacket)
+		DDWORD			m_Flags;			// +0x44 PACKETFLAG_ (Client 0x4221d6 ReadType)
+		CMLLNode		m_FreeLink;			// +0x48 the node in the free list; m_pObject = this (Client 0x43fee0 Free)
+		DDWORD			m_Unknown_0x54;		// +0x54 KISS: = -1 in Init, not known
+		CMoArray<DBYTE>	m_Data;				// +0x58 m_pArray +0x58, m_nElements +0x5c, cache +0x60/+0x62 (Client 0x4222d4 WriteType)
 	};
 
-	typedef char __check_CPacket[(sizeof(CPacket) == 0x5c) ? 1 : -1];
+	typedef char __check_CPacket[(sizeof(CPacket) == 0x64) ? 1 : -1];
 
 
 	// ---------------------------------------------------------------- //

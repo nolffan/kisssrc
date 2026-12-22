@@ -400,26 +400,26 @@ void RetransformWorldModel(LTObject *pWorldModel)
 static void SetupWorldModelDims(LTObject *pObj, DMatrix *pTransform)
 {
 	WorldModelInstance *pWorldModel;
-	DVector pts[8], minPt, maxPt;
+	DVector pts[8], minPt, maxPt, dims;
 	DVector *pPos;
 	int i;
 
 	pWorldModel = (WorldModelInstance*)pObj;
-	pObj->m_Dims[0] = pWorldModel->m_pWorldData->m_pOriginalBsp->m_MaxBox.x - pWorldModel->m_pWorldData->m_pOriginalBsp->m_MinBox.x;
-	pObj->m_Dims[1] = pWorldModel->m_pWorldData->m_pOriginalBsp->m_MaxBox.y - pWorldModel->m_pWorldData->m_pOriginalBsp->m_MinBox.y;
-	pObj->m_Dims[2] = pWorldModel->m_pWorldData->m_pOriginalBsp->m_MaxBox.z - pWorldModel->m_pWorldData->m_pOriginalBsp->m_MinBox.z;
-	VEC_MULSCALAR(pObj->m_Dims, pObj->m_Dims, 0.5f);
+	dims.x = pWorldModel->m_pWorldData->m_pOriginalBsp->m_MaxBox.x - pWorldModel->m_pWorldData->m_pOriginalBsp->m_MinBox.x;
+	dims.y = pWorldModel->m_pWorldData->m_pOriginalBsp->m_MaxBox.y - pWorldModel->m_pWorldData->m_pOriginalBsp->m_MinBox.y;
+	dims.z = pWorldModel->m_pWorldData->m_pOriginalBsp->m_MaxBox.z - pWorldModel->m_pWorldData->m_pOriginalBsp->m_MinBox.z;
+	VEC_MULSCALAR(dims, dims, 0.5f);
 
 	pPos = &pObj->m_Pos;
-	pts[0].Init(pPos->x+pObj->m_Dims.x, pPos->y+pObj->m_Dims.y, pPos->z+pObj->m_Dims.z);
-	pts[1].Init(pPos->x+pObj->m_Dims.x, pPos->y-pObj->m_Dims.y, pPos->z+pObj->m_Dims.z);
-	pts[2].Init(pPos->x+pObj->m_Dims.x, pPos->y+pObj->m_Dims.y, pPos->z-pObj->m_Dims.z);
-	pts[3].Init(pPos->x+pObj->m_Dims.x, pPos->y-pObj->m_Dims.y, pPos->z-pObj->m_Dims.z);
+	pts[0].Init(pPos->x+dims.x, pPos->y+dims.y, pPos->z+dims.z);
+	pts[1].Init(pPos->x+dims.x, pPos->y-dims.y, pPos->z+dims.z);
+	pts[2].Init(pPos->x+dims.x, pPos->y+dims.y, pPos->z-dims.z);
+	pts[3].Init(pPos->x+dims.x, pPos->y-dims.y, pPos->z-dims.z);
 
-	pts[4].Init(pPos->x-pObj->m_Dims.x, pPos->y+pObj->m_Dims.y, pPos->z+pObj->m_Dims.z);
-	pts[5].Init(pPos->x-pObj->m_Dims.x, pPos->y-pObj->m_Dims.y, pPos->z+pObj->m_Dims.z);
-	pts[6].Init(pPos->x-pObj->m_Dims.x, pPos->y+pObj->m_Dims.y, pPos->z-pObj->m_Dims.z);
-	pts[7].Init(pPos->x-pObj->m_Dims.x, pPos->y-pObj->m_Dims.y, pPos->z-pObj->m_Dims.z);
+	pts[4].Init(pPos->x-dims.x, pPos->y+dims.y, pPos->z+dims.z);
+	pts[5].Init(pPos->x-dims.x, pPos->y-dims.y, pPos->z+dims.z);
+	pts[6].Init(pPos->x-dims.x, pPos->y+dims.y, pPos->z-dims.z);
+	pts[7].Init(pPos->x-dims.x, pPos->y-dims.y, pPos->z-dims.z);
 
 	minPt.Init(MAX_CREAL, MAX_CREAL, MAX_CREAL);
 	maxPt.Init(-MAX_CREAL, -MAX_CREAL, -MAX_CREAL);
@@ -431,10 +431,10 @@ static void SetupWorldModelDims(LTObject *pObj, DMatrix *pTransform)
 		VEC_MAX(maxPt, maxPt, pts[i]);
 	}
 
-	pObj->m_Dims.x = (maxPt.x - minPt.x) * 0.5f;
-	pObj->m_Dims.y = (maxPt.y - minPt.y) * 0.5f;
-	pObj->m_Dims.z = (maxPt.z - minPt.z) * 0.5f;
-	pObj->m_Radius = VEC_MAG(pObj->m_Dims) + 0.1f;
+	VEC_SUB(dims, maxPt, minPt);
+	VEC_MULSCALAR(pObj->m_MaxDims, dims, 0.5f);
+	VEC_MULSCALAR(pObj->m_MinDims, dims, -0.5f);
+	pObj->m_Radius = VEC_MAG(pObj->m_MaxDims) + 0.03125f;
 	pObj->m_RadiusSqr = pObj->m_Radius * pObj->m_Radius;
 }
 
@@ -443,8 +443,8 @@ static void SetupWorldModelDims(LTObject *pObj, DMatrix *pTransform)
 // position and dims.
 inline void SetObjectBoundingBox(LTObject *pObj, BOOL bTransformWorldModel)
 {
-	VEC_SUB(pObj->m_MinBox, pObj->m_Pos, pObj->m_Dims);
-	VEC_ADD(pObj->m_MaxBox, pObj->m_Dims, pObj->m_Pos);
+	VEC_ADD(pObj->m_MinBox, pObj->m_MinDims, pObj->m_Pos);
+	VEC_ADD(pObj->m_MaxBox, pObj->m_MaxDims, pObj->m_Pos);
 
 	if (bTransformWorldModel && HasWorldModel(pObj))
 	{
@@ -505,11 +505,22 @@ inline BOOL CollideAgainstWorld(MoveState *pState, WorldBsp *pWorldBsp, LTObject
 	request.m_pObject = pObj;
 	VEC_COPY(request.m_OriginalPos, *pP0);
 	VEC_COPY(request.m_NewPos, *pP1);
-	VEC_COPY(request.m_Dims, pObj->m_Dims);
-	request.m_bStairStep = !!(pObj->m_Flags & FLAG_STAIRSTEP);
+	VEC_COPY(request.m_MinDims, pObj->m_MinDims);
+	VEC_COPY(request.m_MaxDims, pObj->m_MaxDims);
+	request.m_bStairStep = (pState->m_bWasOnNode && (pObj->m_Flags & FLAG_STAIRSTEP)) ? TRUE : FALSE;
 	request.m_bSlide = bSlide;
+	request.m_ClipToFlags = pObj->m_ClipToFlags & CLIPTO_MASK;
 
 	CollideWithWorld(&request, &info);
+
+	// KISS: tell the game about a high step.
+	if (request.m_bStairStep)
+	{
+		if (info.m_bOnStair)
+			pObj->m_UserFlags |= 1;
+		else
+			pObj->m_UserFlags &= ~1;
+	}
 
 	// The final position.
 	VEC_COPY(*pP1, info.m_FinalPos);
@@ -725,17 +736,17 @@ inline BOOL DoSolidWMCollision(MoveState *pState, LTObject *pTestObj,
 			moveState.Inherit(pState, pTestObj);
 			MoveObject(&moveState, pos2, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
 
-			minBox.x = pTestObj->m_MinBox.x + 0.1f;
-			minBox.y = pTestObj->m_MinBox.y + 0.1f;
-			minBox.z = pTestObj->m_MinBox.z + 0.1f;
+			minBox.x = pTestObj->m_MinBox.x + 0.03125f;
+			minBox.y = pTestObj->m_MinBox.y + 0.03125f;
+			minBox.z = pTestObj->m_MinBox.z + 0.03125f;
 
-			maxBox.x = pTestObj->m_MaxBox.x - 0.1f;
-			maxBox.y = pTestObj->m_MaxBox.y - 0.1f;
-			maxBox.z = pTestObj->m_MaxBox.z - 0.1f;
+			maxBox.x = pTestObj->m_MaxBox.x - 0.03125f;
+			maxBox.y = pTestObj->m_MaxBox.y - 0.03125f;
+			maxBox.z = pTestObj->m_MaxBox.z - 0.03125f;
 
 			if (!DoObjectsIntersect(pState->m_pObj, pTestObj,
 				&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox,
-				&minBox, &maxBox, 0.1f, &bWorldModel))
+				&minBox, &maxBox, 0.03125f, &bWorldModel))
 			{
 				return FALSE;
 			}
@@ -776,17 +787,17 @@ inline BOOL DoSolidWMCollision(MoveState *pState, LTObject *pTestObj,
 		moveState.Inherit(pState, pTestObj);
 		MoveObject(&moveState, pos1, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
 
-		minBox.x = pTestObj->m_MinBox.x + 0.1f;
-		minBox.y = pTestObj->m_MinBox.y + 0.1f;
-		minBox.z = pTestObj->m_MinBox.z + 0.1f;
+		minBox.x = pTestObj->m_MinBox.x + 0.03125f;
+		minBox.y = pTestObj->m_MinBox.y + 0.03125f;
+		minBox.z = pTestObj->m_MinBox.z + 0.03125f;
 
-		maxBox.x = pTestObj->m_MaxBox.x - 0.1f;
-		maxBox.y = pTestObj->m_MaxBox.y - 0.1f;
-		maxBox.z = pTestObj->m_MaxBox.z - 0.1f;
+		maxBox.x = pTestObj->m_MaxBox.x - 0.03125f;
+		maxBox.y = pTestObj->m_MaxBox.y - 0.03125f;
+		maxBox.z = pTestObj->m_MaxBox.z - 0.03125f;
 
 		if (!DoObjectsIntersect(pState->m_pObj, pTestObj,
 			&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox,
-			&minBox, &maxBox, 0.1f, &bWorldModel))
+			&minBox, &maxBox, 0.03125f, &bWorldModel))
 		{
 			return FALSE;
 		}
@@ -908,7 +919,7 @@ static BOOL DoSolidBBoxCollision(MoveState *pState, LTObject *pTestObj,
 			pState->m_pObj, &g_PushPlanes[pushPlane], fPlaneDist);
 
 		if (DoBoxesIntersect(&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox,
-			&pTestObj->m_MinBox, &pTestObj->m_MaxBox, 0.1f))
+			&pTestObj->m_MinBox, &pTestObj->m_MaxBox, 0.03125f))
 		{
 			// They still intersect: crush pTestObj.
 			pState->m_pAbstract->DoCrush(pTestObj, pState->m_pObj);
@@ -1151,15 +1162,22 @@ static BOOL CheckIntersectOnMovement(MoveState *pState, LTObject *pTestObj)
 inline BOOL MaybeCollide(MoveState *pState, LTObject *pTestObj)
 {
 	BOOL bStopped, bWorldModel, bCollision;
+	float dx, dy, dz;
 
 	// Do not move objects that move now.
 	if (pTestObj->m_InternalFlags & IFLAG_MOVING)
 		return FALSE;
 
 	// The object moves more than its size: it can go through the blocker.
-	if (pState->m_pObj->m_Dims.x < fabs(pState->m_vDeltaPos.x) ||
-		pState->m_pObj->m_Dims.y < fabs(pState->m_vDeltaPos.y) ||
-		pState->m_pObj->m_Dims.z < fabs(pState->m_vDeltaPos.z))
+	dx = (float)fabs(pState->m_vDeltaPos.x);
+	dy = (float)fabs(pState->m_vDeltaPos.y);
+	dz = (float)fabs(pState->m_vDeltaPos.z);
+	if (-pState->m_pObj->m_MinDims.x < dx ||
+		-pState->m_pObj->m_MinDims.y < dy ||
+		-pState->m_pObj->m_MinDims.z < dz ||
+		pState->m_pObj->m_MaxDims.x < dx ||
+		pState->m_pObj->m_MaxDims.y < dy ||
+		pState->m_pObj->m_MaxDims.z < dz)
 	{
 		return CheckIntersectOnMovement(pState, pTestObj);
 	}
@@ -1201,6 +1219,14 @@ inline BOOL MaybeCollide(MoveState *pState, LTObject *pTestObj)
 }
 
 
+// KISS (server 0x10019d25 and 0x1001a8c0; name ours). TRUE if the clip
+// flags let pTestObj stop pObj.
+#define SHOULD_CLIP(pAbstract, pObj, pTestObj) \
+	(((pObj)->m_ClipToFlags & CLIPTO_ASKGAME) ? \
+		(pAbstract)->ShouldClip(pObj, pTestObj) : \
+		(((pTestObj)->m_ClipFlags & (pObj)->m_ClipToFlags) & CLIPTO_MASK))
+
+
 // Client 0x43a720, server 0x10017621. Finds the objects that can touch
 // the box of the move: a walk of the object tree with a stack. The
 // objects of the server are at the head of each list, the objects of
@@ -1237,6 +1263,7 @@ static void FindObjectsInBox(MoveState *pState, ObjectTreeNode *pNode,
 
 			if (pObj != pState->m_pObj &&
 				((pObj->m_Flags & (FLAG_SOLID|FLAG_TOUCH_NOTIFY)) || pObj->m_ObjectType == OT_CONTAINER) &&
+				(pObj->m_ObjectType == OT_CONTAINER || SHOULD_CLIP(pState->m_pAbstract, pState->m_pObj, pObj)) &&
 				(pState->m_bServer || (!(pObj->m_Flags & FLAG_CLIENTNONSOLID) && (pObj->m_Flags & FLAG_SOLID))) &&
 				DoBoxesIntersect(&pObj->m_MinBox, &pObj->m_MaxBox, &pState->m_vMoveMin, &pState->m_vMoveMax, -1.0f))
 			{
@@ -1283,12 +1310,19 @@ static void DetectAndProcessCollisions(MoveState *pState, DVector *pStartPos, DV
 	LTObject **pObjects;
 	LTObject *objectArray[MAX_INTERSECTING_OBJECTS];
 	int nObjects;
+	float fMinMag, fMaxMag;
 
 	pState->m_pStartPos = pStartPos;
 	pState->m_vDestPos = *pDestPos;
 	pState->m_vDeltaPos = *pDestPos - *pStartPos;
 	pState->m_vMoveCenter = *pStartPos + pState->m_vDeltaPos * 0.5f;
-	pState->m_fMoveRadius = (VEC_MAG(pState->m_vDeltaPos) * 0.5f) + VEC_MAG(pState->m_pObj->m_Dims);
+
+	fMinMag = VEC_MAG(pState->m_pObj->m_MinDims);
+	fMaxMag = VEC_MAG(pState->m_pObj->m_MaxDims);
+	if (fMinMag > fMaxMag)
+		pState->m_fMoveRadius = (VEC_MAG(pState->m_vDeltaPos) * 0.5f) + fMinMag;
+	else
+		pState->m_fMoveRadius = (VEC_MAG(pState->m_vDeltaPos) * 0.5f) + fMaxMag;
 
 	GetMovementBox(&pState->m_vMoveMin, &pState->m_vMoveMax, &pState->m_vDeltaPos,
 		&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox);
@@ -1368,8 +1402,16 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 	}
 
 	VEC_SUB(delta, P1, pState->m_pObj->m_Pos);
-	if (VEC_MAGSQR(delta) < 0.0001f)
+	if (!(flags & MO_FORCE) && VEC_MAGSQR(delta) < 0.0001f)
 		return;
+
+	// KISS keeps a debug stop for the objects that must move only up or
+	// down.
+	if (pState->m_pObj->m_Flags2 & FLAG2_DEBUGNOXZ)
+	{
+		if (delta.x != 0.0f || delta.z != 0.0f)
+			__asm int 3
+	}
 
 	++g_nMoveObjectCalls;
 
@@ -1388,6 +1430,8 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 	// physics flag: physics next time.
 	pState->m_pObj->m_InternalFlags |= IFLAG_MOVING | IFLAG_APPLYPHYSICS;
 
+	pState->m_bWasOnNode = pState->m_pObj->m_pNodeStandingOn != DNULL;
+
 	if (flags & MO_TELEPORT)
 	{
 		VEC_COPY(startPos, P1);
@@ -1403,7 +1447,8 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 	else
 		pWasStandingOnObj = DNULL;
 
-	if (flags & MO_MOVESTANDINGONS)
+	// KISS: only a world model carries objects.
+	if ((flags & MO_MOVESTANDINGONS) && pState->m_pObj->m_ObjectType == OT_WORLDMODEL)
 	{
 		// Keep the objects that stand on it, to move them later.
 		pCur = pState->m_pObj->m_ObjectsStandingOn.m_pNext;
@@ -1475,7 +1520,7 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 	SetObjectBoundingBox(pState->m_pObj, TRUE);
 	obj_LinkIntoWorld(pState->m_pWorldBsp, pState->m_pObj, &pState->m_pObj->m_Pos, pState->m_pObj->m_Radius);
 
-	if (flags & MO_MOVESTANDINGONS)
+	if ((flags & MO_MOVESTANDINGONS) && pState->m_pObj->m_ObjectType == OT_WORLDMODEL)
 	{
 		// Move all the objects that stood on it by the same amount.
 		while (nNumObjectsStanding >= 0)
@@ -1528,80 +1573,139 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 // Dims.
 // ------------------------------------------------------------------ //
 
-// Client 0x43ab20, server 0x10017943. Makes one dim of the object larger
-// with collisions: it moves the object to the two sides and centers it.
+// Client 0x43ab20, server 0x10017943 (KISS server 0x1001a20b). Makes
+// one maximum dim of the object larger with collisions: it moves the
+// object to that side, and then to the other side if there is no room.
 static void GrowDim(MoveState *pState, int nDim, float *pNewDim)
 {
 	MoveState moveState;
 	LTObject *pObj;
 	DVector vNewPos, vPos;
-	float fDiff, fOldPos, fLow, fHigh, fGrow;
+	float fDiff, fOldPos, fHigh, fGrow, fSave, fBack;
 
 	pObj = pState->m_pObj;
 
-	fDiff = *pNewDim - pObj->m_Dims[nDim];
+	fDiff = *pNewDim - pObj->m_MaxDims[nDim];
 
 	VEC_COPY(vNewPos, pObj->m_Pos);
 	fOldPos = vNewPos[nDim];
 
-	// Move it in the negative direction.
-	vNewPos[nDim] -= fDiff;
+	// Move it to the side that grows.
+	vNewPos[nDim] += fDiff;
 	moveState.Setup(pState->m_pWorldBsp, pState->m_pAbstract, pObj, pObj->m_BPriority);
-	MoveObject(&moveState, vNewPos, MO_DETACHSTANDING);
-
-	VEC_COPY(vPos, pObj->m_Pos);
-	fLow = vPos[nDim];
-
-	// Move it in the positive direction.
-	VEC_COPY(vNewPos, pObj->m_Pos);
-	vNewPos[nDim] += fDiff + fDiff;
 	MoveObject(&moveState, vNewPos, MO_DETACHSTANDING);
 
 	VEC_COPY(vPos, pObj->m_Pos);
 	fHigh = vPos[nDim];
 
-	if (fOldPos + fDiff > fHigh)
+	if (fOldPos + fDiff > fHigh && fHigh >= fOldPos)
 	{
-		if (fOldPos - fDiff >= fLow)
-		{
-			// It did not move in the positive direction: go back.
-			VEC_COPY(vNewPos, pObj->m_Pos);
-			vNewPos[nDim] -= fDiff + fDiff;
-			MoveObject(&moveState, vNewPos, MO_DETACHSTANDING);
+		// Something stopped it: move it to the other side.
+		fGrow = fHigh - fOldPos;
 
-			VEC_COPY(vPos, pObj->m_Pos);
+		VEC_COPY(vNewPos, pObj->m_Pos);
+		fSave = vNewPos[nDim];
+		vNewPos[nDim] -= fDiff;
+		MoveObject(&moveState, vNewPos, MO_DETACHSTANDING);
+
+		fBack = fSave - pObj->m_Pos[nDim];
+		if (fBack < 0.0001f)
+		{
+			pObj->m_MaxDims[nDim] += fGrow - 0.03125f;
 			VEC_COPY(vNewPos, pObj->m_Pos);
-			fLow = vPos[nDim];
-			fGrow = (fHigh - fLow) * 0.5f;
-			vNewPos[nDim] += fGrow;
+			vNewPos[nDim] = fOldPos;
 		}
 		else
 		{
-			VEC_COPY(vNewPos, pObj->m_Pos);
-			fGrow = (fHigh - fLow) * 0.5f;
-			vNewPos[nDim] -= fGrow;
+			if (fBack <= fDiff)
+				pObj->m_MaxDims[nDim] += fBack + fGrow - 0.03125f;
+
+			return;
 		}
 	}
 	else
 	{
 		VEC_COPY(vNewPos, pObj->m_Pos);
-		fGrow = (fHigh - fLow) * 0.5f;
-		vNewPos[nDim] -= fGrow;
+		vNewPos[nDim] = fOldPos;
+		pObj->m_MaxDims[nDim] += fDiff;
 	}
 
 	MoveObject(&moveState, vNewPos, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
-	pObj->m_Dims[nDim] += fGrow;
 }
 
 
-// Client 0x43a880, server 0x1001775b. Changes the dims of the object.
-// With bCollide, it grows the object with collisions; FALSE if the
-// object did not get the new dims.
-BOOL ChangeObjectDimensions(MoveState *pState, DVector *pNewDims, BOOL bCollide, BOOL bTrivialReject)
+// KISS server 0x1001a3cb (name ours). The same for one minimum dim.
+static void GrowMinDim(MoveState *pState, int nDim, float *pNewDim)
 {
-	DVector vOldDims, vDiff;
+	MoveState moveState;
+	LTObject *pObj;
+	DVector vNewPos, vPos;
+	float fDiff, fOldPos, fHigh, fGrow, fSave, fBack;
+
+	pObj = pState->m_pObj;
+
+	fDiff = *pNewDim - pObj->m_MinDims[nDim];
+
+	VEC_COPY(vNewPos, pObj->m_Pos);
+	fOldPos = vNewPos[nDim];
+
+	// Move it to the side that grows.
+	vNewPos[nDim] += fDiff;
+	moveState.Setup(pState->m_pWorldBsp, pState->m_pAbstract, pObj, pObj->m_BPriority);
+	MoveObject(&moveState, vNewPos, MO_DETACHSTANDING);
+
+	VEC_COPY(vPos, pObj->m_Pos);
+	fHigh = vPos[nDim];
+
+	if (fOldPos + fDiff < fHigh)
+	{
+		// Something stopped it: move it to the other side.
+		fGrow = fHigh - fOldPos;
+
+		VEC_COPY(vNewPos, pObj->m_Pos);
+		fSave = vNewPos[nDim];
+		vNewPos[nDim] -= fDiff;
+		MoveObject(&moveState, vNewPos, MO_DETACHSTANDING);
+
+		fBack = fSave - pObj->m_Pos[nDim];
+		if (fBack > -0.0001f)
+		{
+			pObj->m_MinDims[nDim] += fGrow + 0.03125f;
+			VEC_COPY(vNewPos, pObj->m_Pos);
+			vNewPos[nDim] = fOldPos;
+		}
+		else
+		{
+			if (fBack >= fDiff)
+			{
+				fBack = fBack + fGrow + 0.03125f;
+				pObj->m_MinDims[nDim] += fBack;
+			}
+
+			return;
+		}
+	}
+	else
+	{
+		VEC_COPY(vNewPos, pObj->m_Pos);
+		vNewPos[nDim] = fOldPos;
+		pObj->m_MinDims[nDim] += fDiff;
+	}
+
+	MoveObject(&moveState, vNewPos, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
+}
+
+
+// Client 0x43a880, server 0x1001775b (KISS server 0x10019e06). Changes
+// the dims of the object. With bCollide, it grows the object with
+// collisions; the result is DIMS_BLOCKED if the object did not get the
+// new dims.
+int ChangeObjectDimensions(MoveState *pState, DVector *pNewMin, DVector *pNewMax, BOOL bCollide, BOOL bTrivialReject)
+{
+	DVector vOldMin, vOldMax, vMinDiff, vMaxDiff, vNeg;
 	BOOL bRet;
 	LTObject *pObj;
+	float fMinMag, fMaxMag;
 
 	pState->SetupCall();
 	pObj = pState->m_pObj;
@@ -1609,48 +1713,80 @@ BOOL ChangeObjectDimensions(MoveState *pState, DVector *pNewDims, BOOL bCollide,
 	// The dims did not change.
 	if (bTrivialReject)
 	{
-		if (VEC_DISTSQR(pObj->m_Dims, *pNewDims) < 0.0001f)
-			return TRUE;
+		if (VEC_DISTSQR(pObj->m_MinDims, *pNewMin) < 0.0001f &&
+			VEC_DISTSQR(pObj->m_MaxDims, *pNewMax) < 0.0001f)
+			return DIMS_SAME;
 	}
 
 	if (bCollide && (pObj->m_Flags & FLAG_SOLID))
 	{
-		VEC_COPY(vOldDims, *pNewDims);
+		VEC_COPY(vOldMax, *pNewMax);
 
-		if (pObj->m_Dims.y >= pNewDims->y)
-			pObj->m_Dims.y = pNewDims->y;
+		if (pObj->m_MaxDims.y >= pNewMax->y)
+			pObj->m_MaxDims.y = pNewMax->y;
 		else
-			GrowDim(pState, 1, &pNewDims->y);
+			GrowDim(pState, 1, &pNewMax->y);
 
-		if (pObj->m_Dims.x >= pNewDims->x)
-			pObj->m_Dims.x = pNewDims->x;
+		if (pObj->m_MaxDims.x >= pNewMax->x)
+			pObj->m_MaxDims.x = pNewMax->x;
 		else
-			GrowDim(pState, 0, &pNewDims->x);
+			GrowDim(pState, 0, &pNewMax->x);
 
-		if (pObj->m_Dims.z >= pNewDims->z)
-			pObj->m_Dims.z = pNewDims->z;
+		if (pObj->m_MaxDims.z >= pNewMax->z)
+			pObj->m_MaxDims.z = pNewMax->z;
 		else
-			GrowDim(pState, 2, &pNewDims->z);
+			GrowDim(pState, 2, &pNewMax->z);
 
-		VEC_SUB(vDiff, vOldDims, pObj->m_Dims);
-		bRet = VEC_MAGSQR(vDiff) < 0.001f;
-		VEC_COPY(*pNewDims, pObj->m_Dims);
+		VEC_COPY(vOldMin, *pNewMin);
+
+		if (pObj->m_MinDims.y <= pNewMin->y)
+			pObj->m_MinDims.y = pNewMin->y;
+		else
+			GrowMinDim(pState, 1, &pNewMin->y);
+
+		if (pObj->m_MinDims.x <= pNewMin->x)
+			pObj->m_MinDims.x = pNewMin->x;
+		else
+			GrowMinDim(pState, 0, &pNewMin->x);
+
+		if (pObj->m_MinDims.z <= pNewMin->z)
+			pObj->m_MinDims.z = pNewMin->z;
+		else
+			GrowMinDim(pState, 2, &pNewMin->z);
+
+		VEC_SUB(vMaxDiff, vOldMax, pObj->m_MaxDims);
+		VEC_SUB(vMinDiff, vOldMin, pObj->m_MinDims);
+		bRet = VEC_MAGSQR(vMaxDiff) < 0.001f && VEC_MAGSQR(vMinDiff) < 0.001f;
+		VEC_COPY(*pNewMax, pObj->m_MaxDims);
+		VEC_COPY(*pNewMin, pObj->m_MinDims);
 	}
 	else
 	{
 		bRet = TRUE;
-		pObj->m_Dims = *pNewDims;
+		VEC_COPY(pObj->m_MinDims, *pNewMin);
+		VEC_COPY(pObj->m_MaxDims, *pNewMax);
 	}
 
 	// RETAIL BUG: m_RadiusSqr is the square of the dims, not of
 	// m_Radius (SetupWorldModelDims sets m_Radius * m_Radius).
-	pObj->m_Radius = pObj->m_Dims.Mag() + 0.5f;
-	pObj->m_RadiusSqr = pObj->m_Dims.Dot(pObj->m_Dims);
+	fMinMag = VEC_MAG(pObj->m_MinDims);
+	fMaxMag = VEC_MAG(pObj->m_MaxDims);
+	if (fMinMag > fMaxMag)
+	{
+		pObj->m_Radius = fMinMag + 0.5f;
+		VEC_MULSCALAR(vNeg, pObj->m_MinDims, -1.0f);
+		pObj->m_RadiusSqr = VEC_MAGSQR(vNeg);
+	}
+	else
+	{
+		pObj->m_Radius = fMaxMag + 0.5f;
+		pObj->m_RadiusSqr = VEC_MAGSQR(pObj->m_MaxDims);
+	}
 
 	DetachObjectStanding(pObj);
 	SetObjectBoundingBox(pObj, TRUE);
 	obj_LinkIntoWorld(pState->m_pWorldBsp, pObj, &pObj->m_Pos, pObj->m_Radius);
-	return bRet;
+	return bRet ? DIMS_CHANGED : DIMS_BLOCKED;
 }
 
 
@@ -1685,6 +1821,11 @@ static void MaybeCollideWorldModel(MoveState *pState, LTObject *pTestObj)
 
 	pWorldData = ((WorldModelInstance*)pState->m_pObj)->m_pWorldData;
 
+	// KISS: the clip flags.
+	if (pTestObj->m_ObjectType != OT_CONTAINER &&
+		!SHOULD_CLIP(pState->m_pAbstract, pState->m_pObj, pTestObj))
+		return;
+
 	// They do not intersect.
 	if (!DoBoxesIntersect(&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox,
 		&pTestObj->m_MinBox, &pTestObj->m_MaxBox, 0.01f))
@@ -1711,8 +1852,8 @@ static void MaybeCollideWorldModel(MoveState *pState, LTObject *pTestObj)
 
 		do
 		{
-			VEC_SUB(min, pos1, pTestObj->m_Dims);
-			VEC_ADD(max, pos1, pTestObj->m_Dims);
+			VEC_ADD(min, pos1, pTestObj->m_MinDims);
+			VEC_ADD(max, pos1, pTestObj->m_MaxDims);
 
 			bRet = DoesSegmentIntersectBSP(pWorldData->m_pOriginalBsp->m_RootNode, &min, &max);
 			if (bRet)

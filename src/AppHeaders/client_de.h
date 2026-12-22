@@ -37,12 +37,16 @@
 	typedef struct DELinePt_t
 	{
 		DVector		m_Pos;
+		DVector		m_Unknown_0x0c;	// KISS: new, not known.
 		float		r, g, b, a;	// Values 0-1.
 	} DELinePt;
 
 	typedef struct DELine_t
 	{
-		DELinePt	m_Points[2];
+		// KISS: 0xa4 bytes; 1.0 has only two points (ci_GetLineInfo,
+		// Client 0x1cdae50).
+		DDWORD		m_Unknown_0x00;	// not known
+		DELinePt	m_Points[4];
 	} DELine;
 
 	DEFINE_HANDLE_TYPE(HDELINE)

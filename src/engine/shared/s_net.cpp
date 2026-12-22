@@ -43,10 +43,6 @@
 	// s_object.cpp. Client 0x449f30, server 0x1001f4e6 (name ours).
 	LTRecord*	sm_FindRecord(CServerMgr *pServerMgr, D_WORD objectID);
 
-	// server_demo.cpp: the demo recording gets the packets of the
-	// clients (name ours). Client 0x44a3c0, server 0x1001f84c.
-	DRESULT		sm_DemoRecordPacket(CServerMgr *pServerMgr, Client *pClient, CPacket *pPacket);
-
 	// filetransfer.cpp: fts_ProcessPacket (ftserv.h).
 
 	// soundtrack.cpp: the client is done with the sound (name ours).
@@ -136,12 +132,11 @@ struct FileIDInfo
 
 
 // The parts of a model (model.cpp) that this file reads (names ours).
-#define MODELANIM_SIZE		0x74	// sizeof(ModelAnim)
 
 struct ModelView
 {
-	DBYTE		m_Unknown_0x0[0xf4];
-	DBYTE		*m_pAnims;			// +0xf4 the ModelAnims
+	DBYTE		m_Unknown_0x0[0xfc];
+	struct ModelAnimView **m_Anims;	// +0xfc the ModelAnims (KISS: pointers)
 };
 
 struct ModelAnimView
@@ -349,9 +344,9 @@ BOOL sm_WriteObjectChangeInfo(CServerMgr *pServerMgr, Client *pClient, LTObject 
 		if (pObj->m_ObjectType == OT_MODEL)
 		{
 			pInstance = (ModelInstance*)pObj;
-			pAnim = (ModelAnimView*)pInstance->m_AnimTracker.m_Cur.m_pAnim;
+			pAnim = ((ModelView*)pInstance->m_AnimTracker.m_pModel)->m_Anims[pInstance->m_AnimTracker.m_Cur.m_iAnim];
 
-			animInfo = (DBYTE)(((DBYTE*)pAnim - ((ModelView*)pInstance->m_AnimTracker.m_pModel)->m_pAnims) / MODELANIM_SIZE);
+			animInfo = (DBYTE)pInstance->m_AnimTracker.m_Cur.m_iAnim;
 			if (pInstance->m_AnimTracker.m_Flags & AT_LOOPING)
 				animInfo |= 0x80;
 
@@ -990,7 +985,6 @@ static DRESULT OnClientUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Cl
 	if (!pClient)
 		return LT_OK;
 
-	sm_DemoRecordPacket(pServerMgr, pClient, pPacket);
 
 	// The commands: two buffers, the old and the new one.
 	pOld = pClient->m_Commands[pClient->m_iCurCommands];
@@ -1081,7 +1075,6 @@ static DRESULT OnMessagePacket(CServerMgr *pServerMgr, CPacket *pPacket, Client 
 
 	if (pClient)
 	{
-		sm_DemoRecordPacket(pServerMgr, pClient, pPacket);
 
 		if (pServerMgr->m_ClassMgr.m_pServerShell)
 		{

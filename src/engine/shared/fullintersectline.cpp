@@ -43,7 +43,8 @@
 		DVector		*m_pP1;							// +0x04
 		DVector		*m_pIntersectPt;				// +0x08
 		void		(*m_pCallback)(Node *pNode);	// +0x0c
-		Node		*m_pNodeHit;					// +0x10 the output
+		D_WORD		m_ClipToFlags;					// KISS: +0x10 selects the surfaces
+		Node		*m_pNodeHit;					// +0x14 the output
 	};
 
 	Node*	i_IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,

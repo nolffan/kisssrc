@@ -231,7 +231,8 @@ int i_IntersectLineNode(Node *pRoot, LineQuery *pQuery)
 				return TRUE;
 
 			// Check for a polygon intersection.
-			if(side == 1 && pRoot->m_pPoly)
+			if(side == 1 && pRoot->m_pPoly &&
+				(pRoot->m_pPoly->m_pSurface->m_Unknown_0x5c & pQuery->m_ClipToFlags))
 			{
 				t = -dot1 / (dot2 - dot1);
 				VEC_LERP(iPoint, *pQuery->m_pP0, *pQuery->m_pP1, t);

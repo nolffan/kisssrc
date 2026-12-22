@@ -45,8 +45,8 @@ inline DRESULT SetSoundTrackChangeFlags(CServerMgr *pServerMgr, CSoundTrack *pSo
 
 	if (pSoundTrack->m_wChangeFlags == 0)
 	{
-		pSoundTrack->m_pChangedNext = (CSoundTrack*)pServerMgr->m_Unknown_0x450;
-		pServerMgr->m_Unknown_0x450 = (DDWORD)pSoundTrack;
+		pSoundTrack->m_pChangedNext = (CSoundTrack*)pServerMgr->m_Unknown_0x41c;
+		pServerMgr->m_Unknown_0x41c = (DDWORD)pSoundTrack;
 	}
 
 	pSoundTrack->m_wChangeFlags |= flags;

@@ -172,6 +172,9 @@
 
 	// A file that the server uses. 0x14 bytes (the StructBank of
 	// sfm_Init, server 0x1002023c).
+	// UsedFile::m_Flags. KISS (name ours): objects wait for the model.
+	#define UFF_WAITINGOBJECTS	1
+
 	struct UsedFile
 	{
 		// Inline in sfm_AddUsedFile (Client 0x44b3fc, server 0x10020571).
@@ -180,7 +183,7 @@
 		HHashElement	*m_hElement;	// +0x00 the hash table element of the file name (server 0x10020551 sfm_AddUsedFile)
 		DDWORD			m_FileSize;		// +0x04 (server 0x10020536 sfm_AddUsedFile)
 		DDWORD			m_FileID;		// +0x08 (server 0x1002053d sfm_AddUsedFile)
-		short			m_Flags;		// +0x0c (server 0x10020529 sfm_AddUsedFile)
+		short			m_Flags;		// +0x0c UFF_ (server 0x10020529 sfm_AddUsedFile)
 		FileTreeLink	*m_pTreeLink;	// +0x10 the link of the tree (server 0x10020530 sfm_AddUsedFile, 0x10020354 sfm_OpenFile2)
 	};
 
@@ -214,6 +217,8 @@
 	// sfm_OpenFile2(pMgr, pFilename, 0, 0). Server 0x10020310.
 	DStream* sfm_OpenFile(ServerFileMgr *pMgr, char *pFilename);
 	// Server 0x10020325.
+	// KISS: opens a used file. KISS server 0x10022d85 (name ours).
+	DStream* sfm_OpenUsedFile(ServerFileMgr *pMgr, UsedFile *pFile);
 	DStream* sfm_OpenFile2(ServerFileMgr *pMgr, char *pFilename, int bAddUsedFile, short flags);
 	// Releases the stream. Server 0x100203ac.
 	void sfm_CloseFile(ServerFileMgr *pMgr, DStream *pStream);

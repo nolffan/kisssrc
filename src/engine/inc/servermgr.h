@@ -43,7 +43,6 @@
 	class MainWorld;			// de_mainworld.cpp.
 	class SMoveAbstract;		// smoveabstract.cpp.
 	class CollisionInfo;
-	class CCompressTable;
 	class CMessageObjectHelper;
 	class HHashTable;
 	struct Client;
@@ -57,6 +56,7 @@
 	// server 0x1001d993 and Client 0x455c4a.
 	// CNetHandler (the base class) is in netmgr.h.
 	#include "netmgr.h"
+	#include "sloaderthread.h"
 
 
 	#define MAX_ERRORSTRING_LEN		300		// sm_SetupError formats 0x12c chars (server 0x10027df2).
@@ -100,8 +100,8 @@
 	// 0x10025ed5..0x10025f47).
 
 
-	// The server. 0x820 bytes: CreateServer allocates 0x820 bytes
-	// (server 0x10020c28, Client 0x410088).
+	// The server. KISS: 0x87c bytes: CreateServer allocates 0x87c bytes
+	// (KISS server 0x100236bb).
 	//
 	// The vtable (server 0x10042630, Client 0x47b690): the CNetHandler
 	// functions. Server 0x10042640 / Client 0x47b680 is the
@@ -177,6 +177,10 @@
 		void				UntouchAllSoundData();				// Server 0x10027e80, Client 0x454a90.
 		void				SetPacketObjectIO(CPacket *pPacket);	// Server 0x100285a7, Client 0x4554b0 (s_net.cpp calls it).
 
+	// KISS: the loader thread (names ours).
+		void				ProcessLoaderMessage(LThreadMessage *pMsg);	// KISS server 0x10029fe0.
+		void				ProcessLoaderMessages();			// KISS server 0x1002a025.
+
 	// CNetHandler.
 		virtual int			NewConnectionNotify(CBaseConn *id, int bIsLocal);	// Server 0x1001d973 (returns 1).
 		virtual void		DisconnectNotify(CBaseConn *id);					// Server 0x1001d993.
@@ -225,81 +229,71 @@
 		CNetMgr				m_NetMgr;				// +0x220 (server 0x10020cc8, 0x10025cdf Init; +0x2c0 is its handler: 0x10025ce5)
 		DList				m_Clients;				// +0x2f4 Client::m_Link (server 0x1002407e GetNextClient, 0x1001ba55)
 
-		CMemoryIO			m_MemoryIO;				// +0x304 cache size 5000 (server 0x10020cda, 0x10025d89 Init)
-		DDWORD				m_Unknown_0x324;		// +0x324 (server 0x10025da9 Init)
-		DDWORD				m_Unknown_0x328;		// +0x328 (server 0x10025da2 Init)
-		CMessageObjectHelper	*m_pMessageHelper;	// +0x32c 8 bytes, vtable 0x10042954 (server 0x10025cc5 Init, 0x10026323 Term)
+		DDWORD				m_Unknown_0x304;		// +0x304 (KISS server 0x10029476 Init)
+		DDWORD				m_Unknown_0x308;		// +0x308 (KISS server 0x10029470 Init)
+		CMessageObjectHelper	*m_pMessageHelper;	// +0x30c 8 bytes (KISS server 0x10029330 Init, 0x100298fd Term)
+		DStream				*m_pUnknownStream;		// +0x310 (KISS server 0x1002959f Init, 0x100298e6 Term: Release)
 
-		// The packet compression tables: Net_G.tbl and Net_UG.tbl
-		// (server 0x10048eac; Init 0x10025ffb..0x10026088).
-		DStream				*m_pCompressStreams[2];	// +0x330 (server 0x10026016 Init, 0x100262d5 Term: Release)
-		CCompressTable		*m_pCompressTables[2];	// +0x338 0x814 bytes (server 0x10026037 Init, 0x100269cc Update)
-		DStream				*m_pUnknownStream;		// +0x340 (server 0x10025f0d Init, 0x1002630c Term: Release)
+		CClassMgr			m_ClassMgr;				// +0x314 (server 0x10020ce5, 0x10025fe6 Init; 0x10020970 m_ClassMgr.m_pServerShell)
+		LTObject			*m_pWorldObject;		// +0x348 (server 0x10025d2e Init)
+		DLink				m_RemovedObjectHead;	// +0x34c (server 0x10025d08 Init)
 
-		CClassMgr			m_ClassMgr;				// +0x344 (server 0x10020ce5, 0x10025fe6 Init; 0x10020970 m_ClassMgr.m_pServerShell)
-		DDWORD				m_Unknown_0x378;		// +0x378 (server 0x10025d2e Init)
-		DLink				m_RemovedObjectHead;	// +0x37c (server 0x10025d08 Init)
-
-		StructBank			m_InterLinkBank;		// +0x388 0x14 bytes (server 0x10025df7 Init; 0x10011033 frees to it)
-		StructBank			m_MessageNodeBank;		// +0x3a4 0x18 bytes (server 0x10025e1e Init, 0x1001e08d)
-		StructBank			m_PropBank;				// +0x3c0 0xc0 bytes, GenericProp (server 0x10025e4b Init, 0x10023bb7)
-		StructBank			m_FileIDInfoBank;		// +0x3dc 0xa bytes (server 0x10025e5e Init, 0x1001c137)
+		StructBank			m_InterLinkBank;		// +0x358 0x14 bytes (server 0x10025df7 Init; 0x10011033 frees to it)
+		StructBank			m_MessageNodeBank;		// +0x374 0x18 bytes (server 0x10025e1e Init, 0x1001e08d)
+		StructBank			m_PropBank;				// +0x390 0xc0 bytes, GenericProp (server 0x10025e4b Init, 0x10023bb7)
+		StructBank			m_FileIDInfoBank;		// +0x3ac 0xa bytes (server 0x10025e5e Init, 0x1001c137)
 
 		// The objects.
-		DDWORD				m_nObjInfos;			// +0x3f8 200 after Init (server 0x10025d57; 0x1001ba5b)
-		DDWORD				m_nAllocatedIDs;		// +0x3fc (server 0x10025d61 Init, 0x1002615e Term)
-		HHashTable			*m_hNameTable;			// +0x400 500 entries (server 0x10025fa5 Init, 0x10022dff FindNamedObjects)
-		DLink				m_FreeIDs;				// +0x404 (server 0x10025e63 Init, 0x10026128 Term)
-		DLink				m_IDs;					// +0x410 (server 0x10025e7e Init)
-		DList				m_Objects;				// +0x41c SObjData::m_ListNode (server 0x10024bf4 GetNextObject, 0x10027070)
-		DList				m_ClientReferences;		// +0x42c ClientRef (server 0x100240c1 GetNextClientRef)
-		DDWORD				m_Unknown_0x43c;		// +0x43c (server 0x10025ecf Init)
-		CMoArray<LTRecord>	m_ObjectMap;			// +0x440 (server 0x10020cf0; 0x1001ee92)
-		LTObject			*m_ChangedObjectHead;	// +0x44c (server 0x1001eec4)
-		DDWORD				m_Unknown_0x450;		// +0x450 (server 0x100275ae DoStartWorld)
-		HHashTable			*m_hUnknownTable;		// +0x454 100 entries (server 0x10025fb0 Init, 0x1001bbe9)
+		DDWORD				m_nObjInfos;			// +0x3c8 200 after Init (server 0x10025d57; 0x1001ba5b)
+		DDWORD				m_nAllocatedIDs;		// +0x3cc (server 0x10025d61 Init, 0x1002615e Term)
+		HHashTable			*m_hNameTable;			// +0x3d0 500 entries (server 0x10025fa5 Init, 0x10022dff FindNamedObjects)
+		DLink				m_FreeIDs;				// +0x3d4 (server 0x10025e63 Init, 0x10026128 Term)
+		DLink				m_IDs;					// +0x3e0 (server 0x10025e7e Init)
+		DList				m_Objects;				// +0x3ec SObjData::m_ListNode (server 0x10024bf4 GetNextObject, 0x10027070)
+		DList				m_ClientReferences;		// +0x3fc ClientRef (server 0x100240c1 GetNextClientRef)
+		CMoArray<LTRecord>	m_ObjectMap;			// +0x40c (server 0x10020cf0; 0x1001ee92)
+		LTObject			*m_ChangedObjectHead;	// +0x418 (server 0x1001eec4)
+		DDWORD				m_Unknown_0x41c;		// +0x41c (server 0x100275ae DoStartWorld)
+		HHashTable			*m_hUnknownTable;		// +0x420 100 entries (server 0x10025fb0 Init, 0x1001bbe9)
 
 		// The cache list.
-		void				*m_CacheList;			// +0x458 dalloc (server 0x10026271 Term)
-		DDWORD				m_CacheListSize;		// +0x45c (server 0x10026287 Term)
-		DDWORD				m_CacheListAllocedSize;	// +0x460 (server 0x10026280 Term)
+		void				*m_CacheList;			// +0x424 dalloc (server 0x10026271 Term)
+		DDWORD				m_CacheListSize;		// +0x428 (server 0x10026287 Term)
+		DDWORD				m_CacheListAllocedSize;	// +0x42c (server 0x10026280 Term)
 
 		// The ServerDE that the game sees (0x2b0 bytes; server
 		// 0x10021382 makes it, Term calls its destructor through
 		// vtable +0x80).
-		ServerDE			*m_pServerDE;			// +0x464 (server 0x10025fc9 Init, 0x10001728 LoadServerBinaries)
+		ServerDE			*m_pServerDE;			// +0x430 (server 0x10025fc9 Init, 0x10001728 LoadServerBinaries)
 
-		SkyDef				m_SkyDef;				// +0x468 (server 0x10025ed5 Init)
-		D_WORD				m_SkyObjects[MAX_SKYOBJECTS];	// +0x498 0xFFFF if not used (server 0x10025d52 Init)
+		SkyDef				m_SkyDef;				// +0x434 (server 0x10025ed5 Init)
+		D_WORD				m_SkyObjects[MAX_SKYOBJECTS];	// +0x464 0xFFFF if not used (server 0x10025d52 Init)
 
-		StructBank			m_ObjectListBank;		// +0x4d4 8 bytes (server 0x10025dd0 Init, 0x1002221a RelinquishList)
-		StructBank			m_ObjectLinkBank;		// +0x4f0 8 bytes (server 0x10025de4 Init, 0x10022202 RelinquishList)
-		StructBank			m_MessageBank;			// +0x50c 0x158 bytes (server 0x10025e0b Init, 0x1001e039)
-		ObjectBank<SObjData>	m_SObjBank;			// +0x528 (server 0x10020cfd, 0x10026236 Term, 0x10027083)
+		StructBank			m_ObjectListBank;		// +0x4a0 8 bytes (server 0x10025dd0 Init, 0x1002221a RelinquishList)
+		StructBank			m_ObjectLinkBank;		// +0x4bc 8 bytes (server 0x10025de4 Init, 0x10022202 RelinquishList)
+		StructBank			m_MessageBank;			// +0x4d8 0x158 bytes (server 0x10025e0b Init, 0x1001e039)
+		ObjectBank<SObjData>	m_SObjBank;			// +0x4f4 (server 0x10020cfd, 0x10026236 Term, 0x10027083)
 
-		ObjectMgr			m_ObjectMgr;			// +0x548 (server 0x10025c96 Init: om_Init, 0x1002627a Term; m_ObjectLists: 0x1002880a)
+		ObjectMgr			m_ObjectMgr;			// +0x514 (server 0x10025c96 Init: om_Init, 0x1002627a Term; m_ObjectLists: 0x1002880a)
 
-		CStringHolder		m_StringHolder;			// +0x760 (server 0x10020d0e; Init 0x10025ff6 SetAllocSize(300))
-		ServerFileMgr		m_FileMgr;				// +0x770 (server 0x10025fd7 Init: sfm_Init, 0x100261cb Term)
+		CStringHolder		m_StringHolder;			// +0x774 (server 0x10020d0e; Init 0x10025ff6 SetAllocSize(300))
+		ServerFileMgr		m_FileMgr;				// +0x784 (server 0x10025fd7 Init: sfm_Init, 0x100261cb Term)
 
-		ObjectProp			*m_pCurProps;			// +0x7a8 the props of the object being made, a list (server 0x10023a9f CreateObjectProps, 0x1002364e)
-		void				*m_pGameInfo;			// +0x7ac dalloc (server 0x10022b67, 0x100260c1 Term)
-		DDWORD				m_GameInfoLen;			// +0x7b0 (server 0x10022b78)
+		ObjectProp			*m_pCurProps;			// +0x7bc the props of the object being made, a list (server 0x10023a9f CreateObjectProps, 0x1002364e)
+		void				*m_pGameInfo;			// +0x7c0 dalloc (server 0x10022b67, 0x100260c1 Term)
+		DDWORD				m_GameInfoLen;			// +0x7c4 (server 0x10022b78)
 
-		ConsoleState		m_ConsoleState;			// +0x7b4 (server 0x10025fbe Init, 0x10020683 RunConsoleString)
-		DDWORD				m_Unknown_0x800[2];		// +0x800 not known
-
-		// Demo recording (serverdemo.cpp).
-		DStream				*m_pDemoStream;			// +0x808 (server 0x1001f76d, 0x1001f7dd)
-		DDWORD				m_Unknown_0x80c;		// +0x80c (server 0x1001f966)
-		DDWORD				m_Unknown_0x810;		// +0x810 (server 0x1001f736, 0x1001f97e)
-		DDWORD				m_Unknown_0x814;		// +0x814 (server 0x1001f73c, 0x1001f978)
-		float				m_Unknown_0x818;		// +0x818 (server 0x1001f9ee)
+		ConsoleState		m_ConsoleState;			// +0x7c8 (server 0x10025fbe Init, 0x10020683 RunConsoleString)
+		DDWORD				m_Unknown_0x814[2];		// +0x814 not known
 
 		ServerAppHandler	*m_pServerAppHandler;	// +0x81c (server 0x1002092c SetAppHandler, 0x1000ad2f dsi_PrintToConsole)
+
+		// KISS: new.
+		SLoaderThread		m_LoaderThread;			// +0x820 (KISS server 0x100237b4 the constructor)
+		class Model			*m_pDefaultModel;		// +0x878 an empty model: the model of the objects that wait for the loader thread (KISS server 0x1002933c Init, 0x10022870 se_InitModel; name ours)
 	};
 
-	typedef char __check_CServerMgr[(sizeof(CServerMgr) == 0x820) ? 1 : -1];
+	typedef char __check_CServerMgr[(sizeof(CServerMgr) == 0x87c) ? 1 : -1];
 
 
 	// An outgoing message (name ours). 0x158 bytes: the bank at

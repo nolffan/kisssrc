@@ -20,17 +20,7 @@
 // Includes....
 #include "bdefs.h"
 #include "model.h"
-
-
-// Defined in other files (to headers at integration)
-
-
-	// objectmgr.cpp (name ours). Calls the callbacks of each link of the
-	// list. Client 0x43ee70, server 0x1001a142.
-	DRESULT	om_NotifyObjectRefs(DLink *pListHead, DDWORD a1, void *a2);
-
-	// concommand.cpp. Client 0x415010, server 0x1000469d.
-	int		cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);
+#include "geomroutines.h"
 
 
 // Internal functions (names ours).
@@ -39,7 +29,7 @@ BOOL	model_LoadFile(Model *pModel, DStream *pStream);
 void		model_CalcTriUVs(Model *pModel, DDWORD iAnim, DDWORD iKey);
 void		model_LoadGeometry(Model *pModel, DStream *pStream);
 void		model_LoadNode(Model *pModel, ModelNode *pNode, DStream *pStream);
-void		model_LoadAnim(Model *pModel, ModelAnim *pAnim, DStream *pStream);
+BOOL	model_LoadAnim(Model *pModel, ModelAnim *pAnim, DStream *pStream);
 void		model_LoadAnimNode(Model *pModel, ModelAnim *pAnim, AnimNode *pNode,
 					AnimNode *pParent, ModelNode *pModelNode, DStream *pStream);
 BOOL	model_FindChunk(DStream *pStream, char *pName);
@@ -56,8 +46,8 @@ void		model_SetupAnimDefNodeList(Model *pModel, ModelAnim *pAnim);
 void		model_FillAnimDefNodeList(ModelAnim *pAnim, AnimNode *pNode, DDWORD *pCurIndex);
 void		model_SetupTransforms(Model *pModel);
 DMatrix*	model_SetupNodeTransform(AnimNode *pNode1, AnimNode *pNode2, DMatrix *pParent, DMatrix *pMat);
-void		model_TermAnim(ModelAnim *pAnim);
-void		model_ParseCommandString(Model *pModel);
+void		model_ConvertRotations(ModelAnim *pAnim, AnimNode *pNode);
+void		model_SetupNormalRef(Model *pModel);
 
 
 // Globals....
@@ -69,6 +59,9 @@ DDWORD g_ModelAnimationMemory;	// Client 0x48bde4
 static DDWORD	g_iTransformKey1;		// Client 0x48be10
 static DDWORD	g_iTransformKey2;		// Client 0x48be14
 static float	g_TransformPercent;		// Client 0x48be20
+
+// The start value of Model::m_DrawIndexedDist (server 0x10045d60).
+float g_DefaultDrawIndexedDist = 500.0f;
 
 
 // The SDK's quat_Slerp (impl_common.cpp has the same inline function:
@@ -159,6 +152,381 @@ inline void model_QuatToMatrix(float *pQuat, DMatrix *pMat)
 }
 
 
+// The inverse of a transform that has only a rotation and a translation
+// (name ours). Server 0x10015b4c.
+inline void model_InvertTransform(DMatrix *pSrc, DMatrix *pDest)
+{
+	DVector vTrans, vOut;
+
+	vTrans.x = pSrc->m[0][3];
+	vTrans.y = pSrc->m[1][3];
+	vTrans.z = pSrc->m[2][3];
+
+	pDest->m[0][0] = pSrc->m[0][0];
+	pDest->m[0][1] = pSrc->m[1][0];
+	pDest->m[0][2] = pSrc->m[2][0];
+	pDest->m[1][0] = pSrc->m[0][1];
+	pDest->m[1][1] = pSrc->m[1][1];
+	pDest->m[1][2] = pSrc->m[2][1];
+	pDest->m[2][0] = pSrc->m[0][2];
+	pDest->m[2][1] = pSrc->m[1][2];
+	pDest->m[2][2] = pSrc->m[2][2];
+
+	MatVMul_3x3(&vOut, pDest, &vTrans);
+	pDest->m[0][3] = -vOut.x;
+	pDest->m[1][3] = -vOut.y;
+	pDest->m[2][3] = -vOut.z;
+
+	pDest->m[3][0] = pDest->m[3][1] = pDest->m[3][2] = 0.0f;
+	pDest->m[3][3] = 1.0f;
+}
+
+
+// Deletes all the objects of an array of pointers, then the array
+// (name ours). Server 0x10015cfa.
+template<class T>
+inline void DeleteArrayElements(T &theArray)
+{
+	DWORD i;
+
+	for(i=0; i < theArray.GetSize(); i++)
+	{
+		delete theArray[i];
+	}
+
+	theArray.SetSize(0);
+}
+
+
+// ------------------------------------------------------------------ //
+// KISS: the constructors, the destructors and the member functions.
+// ------------------------------------------------------------------ //
+
+AnimKeyFrame::AnimKeyFrame()
+{
+	m_Time = 0;
+	m_vMin.Init();
+	m_vMax.Init();
+	m_pString = g_EmptyString;
+	m_KeyType = 0;
+	m_pCallback = NULL;
+	m_Unknown_0x28 = 0;
+}
+
+
+ModelAnim::ModelAnim()
+{
+	m_pName = g_EmptyString;
+	m_AnimTime = 0;
+	m_vDims.Init();
+	m_DefAnimNodes = NULL;
+	m_vMin.Init();
+	m_vMax.Init();
+	m_Radius = 0.0f;
+	m_AnimNodes = NULL;
+}
+
+
+AnimNode::AnimNode()
+{
+	m_pNode = NULL;
+	m_pAnim = NULL;
+	m_pDefVertexData = NULL;
+	m_Unknown_0x0c = 0;
+	m_DefScale.Init();
+	m_DefTranslation.Init();
+	m_KeyFrames = NULL;
+	m_pParent = NULL;
+	m_Children = NULL;
+}
+
+
+ModelAnim::~ModelAnim()
+{
+	Term();
+}
+
+
+void ModelAnim::Term()
+{
+	m_KeyFrames.SetSize(0);
+
+	if(m_DefAnimNodes)
+	{
+		dfree(m_DefAnimNodes);
+		m_DefAnimNodes = NULL;
+	}
+
+	if(m_AnimNodes)
+	{
+		dfree(m_AnimNodes);
+		m_AnimNodes = NULL;
+	}
+
+	model_TermAnimNode(&m_RootNode);
+}
+
+
+Model::Model()
+{
+	m_Link.m_pData = this;
+	m_pFilename = g_EmptyString;
+	m_GeometryMemory = 0;
+	m_AnimationMemory = 0;
+	m_vMin.Init(2000.0f, 2000.0f, 2000.0f);
+	m_vMax = -m_vMin;
+	m_Radius = 0.0f;
+	m_MipmapDistAdd = 0.0f;
+	m_Flags = 0;
+	m_FlatNodeList = NULL;
+	m_nNodes = 0;
+	m_DefNodes = NULL;
+	m_nDefNodes = 0;
+	m_nDWordNodes = 0;
+	m_Verts = NULL;
+	m_nVerts = 0;
+	m_nNormalVerts = 0;
+	m_Tris = NULL;
+	m_nTris = 0;
+	m_GenTriUVs = NULL;
+	m_TriUVs = NULL;
+	m_nLODs = 0;
+	m_LODStartDist = 200.0f;
+	m_LODIncrement = 7.0f;
+	m_LODMaxDist = 200000.0f;
+	m_DrawIndexedDist = g_DefaultDrawIndexedDist;
+	m_VertexStartNum = NULL;
+	m_Transforms = NULL;
+	m_nTransforms = 0;
+	m_CommandString = g_EmptyString;
+	m_StringList = NULL;
+	m_Unknown_0xdc = 1;
+	m_TriStripDWords = NULL;
+	m_nTriStripDWords = 0;
+	m_TriStripWords = NULL;
+	m_nTriStripWords = 0;
+	m_TriStripTris = NULL;
+	m_nTriStripTris = 0;
+	m_iNormalRefNode = (DDWORD)-1;
+	m_iNormalRefAnim = (DDWORD)-1;
+	m_bNormalRefValid = FALSE;
+}
+
+
+ModelNode::ModelNode()
+{
+	m_pName = g_EmptyString;
+	m_vMin.Init();
+	m_vMax.Init();
+	m_DefVertices = NULL;
+	m_nDefVertices = 0;
+	m_NodeIndex = 0;
+	m_FlatIndex = 0;
+	m_iParent = (DDWORD)-1;
+	m_Flags = 0;
+	m_Children = NULL;
+	m_nChildren = 0;
+}
+
+
+Model::~Model()
+{
+	ModelString *pString, *pNext;
+
+	m_ObjectRefs.Term();
+
+	DeleteArrayElements(m_Anims);
+	model_TermNode(&m_RootNode);
+
+	pString = m_StringList;
+	while(pString)
+	{
+		pNext = pString->m_pNext;
+		dfree(pString);
+		pString = pNext;
+	}
+
+	if(m_TriUVs)
+		dfree(m_TriUVs);
+
+	if(m_GenTriUVs)
+		dfree(m_GenTriUVs);
+
+	if(m_Verts)
+		dfree(m_Verts);
+
+	if(m_FlatNodeList)
+		dfree(m_FlatNodeList);
+
+	if(m_DefNodes)
+		dfree(m_DefNodes);
+
+	if(m_Tris)
+		dfree(m_Tris);
+
+	if(m_Transforms)
+		dfree(m_Transforms);
+
+	if(m_VertexStartNum)
+		dfree(m_VertexStartNum);
+
+	if(m_TriStripWords)
+		dfree(m_TriStripWords);
+
+	if(m_TriStripDWords)
+		dfree(m_TriStripDWords);
+
+	if(m_TriStripTris)
+		dfree(m_TriStripTris);
+}
+
+
+ModelNode* Model::FindNode(char *pName, DDWORD *pIndex)
+{
+	DDWORD i;
+
+	for(i=0; i < m_nTransforms; i++)
+	{
+		if(stricmp(m_FlatNodeList[i]->m_pName, pName) == 0)
+		{
+			if(pIndex)
+				*pIndex = i;
+
+			return m_FlatNodeList[i];
+		}
+	}
+
+	return NULL;
+}
+
+
+void Model::ConvertRotations()
+{
+	DDWORD i;
+
+	for(i=0; i < m_Anims.GetSize(); i++)
+	{
+		model_ConvertRotations(m_Anims[i], &m_Anims[i]->m_RootNode);
+	}
+}
+
+
+// Server 0x10015758. For ConvertRotations: a node and the nodes below
+// it.
+void model_ConvertRotations(ModelAnim *pAnim, AnimNode *pNode)
+{
+	DDWORD i;
+	float *pQuat;
+	DMatrix mat;
+
+	for(i=0; i < pAnim->m_KeyFrames.GetSize(); i++)
+	{
+		pQuat = pNode->m_KeyFrames[i].m_Quaternion;
+		model_QuatToMatrix(pQuat, &mat);
+		quat_ConvertFromMatrix(pQuat, mat.m);
+	}
+
+	for(i=0; i < pNode->m_pNode->m_nChildren; i++)
+	{
+		model_ConvertRotations(pAnim, &pNode->m_Children[i]);
+	}
+}
+
+
+ModelAnim* Model::FindAnim(char *pName, DDWORD *pIndex)
+{
+	ModelAnim *pAnim;
+	DDWORD i;
+
+	for(i=0; i < m_Anims.GetSize(); i++)
+	{
+		pAnim = m_Anims[i];
+		if(stricmp(pAnim->m_pName, pName) == 0)
+		{
+			if(pIndex)
+				*pIndex = i;
+
+			return pAnim;
+		}
+	}
+
+	return NULL;
+}
+
+
+// Server 0x1001592c. Calculates the transform of the NormalRef command.
+void model_SetupNormalRef(Model *pModel)
+{
+	ModelAnim *pAnim;
+	DMatrix mIdentity, mNode;
+
+	pAnim = pModel->m_Anims[pModel->m_iNormalRefAnim];
+	mIdentity.Identity();
+	model_GetNodeTransform(pModel, pAnim, pAnim, 0, 0, 0.0f,
+		pModel->m_iNormalRefNode, &mIdentity, &mNode);
+	model_InvertTransform(&mNode, &pModel->m_NormalRefTransform);
+	pModel->m_bNormalRefValid = TRUE;
+}
+
+
+// Reads the settings of the command string of the model.
+void Model::ParseCommandString()
+{
+	ConParse parse;
+
+	m_bNormalRefValid = FALSE;
+	m_iNormalRefNode = (DDWORD)-1;
+	m_iNormalRefAnim = (DDWORD)-1;
+
+	if(!m_CommandString)
+		return;
+
+	parse.Init(m_CommandString);
+	while(parse.Parse())
+	{
+		if(parse.m_nArgs == 2)
+		{
+			if(stricmp("LODSTARTDIST", parse.m_Args[0]) == 0)
+				m_LODStartDist = (float)atof(parse.m_Args[1]);
+			else if(stricmp("LODINCREMENT", parse.m_Args[0]) == 0)
+				m_LODIncrement = (float)atof(parse.m_Args[1]);
+			else if(stricmp("LODMAXDIST", parse.m_Args[0]) == 0)
+				m_LODMaxDist = (float)atof(parse.m_Args[1]);
+			else if(stricmp("MIPMAPDISTADD", parse.m_Args[0]) == 0)
+				m_MipmapDistAdd = (float)atof(parse.m_Args[1]);
+			else if(stricmp("DrawIndexedDist", parse.m_Args[0]) == 0)
+				m_DrawIndexedDist = (float)atof(parse.m_Args[1]);
+		}
+		else if(parse.m_nArgs >= 3)
+		{
+			if(stricmp("NormalRef", parse.m_Args[0]) == 0)
+			{
+				m_bNormalRefValid = FALSE;
+				m_iNormalRefNode = (DDWORD)-1;
+				if(FindNode(parse.m_Args[1], &m_iNormalRefNode))
+				{
+					m_iNormalRefAnim = (DDWORD)-1;
+					if(FindAnim(parse.m_Args[2], &m_iNormalRefAnim))
+						model_SetupNormalRef(this);
+				}
+			}
+		}
+	}
+}
+
+
+void ModelNode::SetParents(DDWORD iParent)
+{
+	DDWORD i;
+
+	m_iParent = iParent;
+	for(i=0; i < m_nChildren; i++)
+	{
+		m_Children[i].SetParents(m_FlatIndex);
+	}
+}
+
+
 // ------------------------------------------------------------------ //
 // Functions.
 // ------------------------------------------------------------------ //
@@ -224,9 +592,9 @@ Model* model_Load(DStream *pStream)
 // (p + i)->, i[p], an int index.
 BOOL model_LoadFile(Model *pModel, DStream *pStream)
 {
-	char fileType[100];
-	char commandString[500];
-	DDWORD i;
+	char fileType[128];
+	char commandString[512];
+	DDWORD i, nAnims, bConvert;
 	ModelAnim *pAnim;
 	D_WORD triIndex;
 
@@ -239,7 +607,7 @@ BOOL model_LoadFile(Model *pModel, DStream *pStream)
 
 	pStream->ReadString(commandString, sizeof(commandString));
 	pModel->m_CommandString = model_AddString(pModel, commandString);
-	model_ParseCommandString(pModel);
+	pModel->ParseCommandString();
 
 	// The geometry.
 	if(!model_FindChunk(pStream, "Geometry"))
@@ -262,16 +630,24 @@ BOOL model_LoadFile(Model *pModel, DStream *pStream)
 	if(!model_FindChunk(pStream, "Animation"))
 		return FALSE;
 
-	pStream->Read(&pModel->m_nAnims, 4);
-	pModel->m_Anims = (ModelAnim*)dalloc(pModel->m_nAnims * sizeof(ModelAnim));
-	memset(pModel->m_Anims, 0, pModel->m_nAnims * sizeof(ModelAnim));
-	pModel->m_AnimationMemory += pModel->m_nAnims * sizeof(ModelAnim);
+	pStream->Read(&nAnims, 4);
+	if(!pModel->m_Anims.SetSizeInit2(nAnims, NULL))
+		return FALSE;
 
-	for(i=0; i < pModel->m_nAnims; i++)
+	pModel->m_AnimationMemory += nAnims * sizeof(ModelAnim);
+
+	for(i=0; i < pModel->m_Anims.GetSize(); i++)
 	{
-		model_LoadAnim(pModel, &pModel->m_Anims[i], pStream);
-		model_SetupAnimNodeList(pModel, &pModel->m_Anims[i]);
-		model_SetupAnimDefNodeList(pModel, &pModel->m_Anims[i]);
+		pAnim = new ModelAnim;
+		pModel->m_Anims[i] = pAnim;
+		if(!pAnim)
+			return FALSE;
+
+		if(!model_LoadAnim(pModel, pAnim, pStream))
+			return FALSE;
+
+		model_SetupAnimNodeList(pModel, pAnim);
+		model_SetupAnimDefNodeList(pModel, pAnim);
 	}
 
 	pModel->m_GenTriUVs = (ModelTriUVs*)dalloc(pModel->m_nTris * sizeof(ModelTriUVs));
@@ -281,9 +657,9 @@ BOOL model_LoadFile(Model *pModel, DStream *pStream)
 	// The box and the radius of all the animations.
 	VEC_SET(pModel->m_vMin, 200.0f, 200.0f, 200.0f);
 	VEC_SET(pModel->m_vMax, -200.0f, -200.0f, -200.0f);
-	for(i=0; i < pModel->m_nAnims; i++)
+	for(i=0; i < pModel->m_Anims.GetSize(); i++)
 	{
-		pAnim = &pModel->m_Anims[i];
+		pAnim = pModel->m_Anims[i];
 		VEC_MIN(pModel->m_vMin, pModel->m_vMin, pAnim->m_vMin);
 		VEC_MAX(pModel->m_vMax, pModel->m_vMax, pAnim->m_vMax);
 	}
@@ -296,9 +672,9 @@ BOOL model_LoadFile(Model *pModel, DStream *pStream)
 	// The dimensions of the animations.
 	if(model_FindChunk(pStream, "AnimDims"))
 	{
-		for(i=0; i < pModel->m_nAnims; i++)
+		for(i=0; i < pModel->m_Anims.GetSize(); i++)
 		{
-			pStream->Read(&pModel->m_Anims[i].m_vDims, sizeof(DVector));
+			pStream->Read(&pModel->m_Anims[i]->m_vDims, sizeof(DVector));
 		}
 	}
 
@@ -325,6 +701,33 @@ BOOL model_LoadFile(Model *pModel, DStream *pStream)
 		{
 			pStream->Read(&pModel->m_Verts[i].m_u, 4);
 			pStream->Read(&pModel->m_Verts[i].m_v, 4);
+		}
+	}
+
+	// KISS: new. The rotations of an older file need a conversion.
+	if(model_FindChunk(pStream, "TransformInfo"))
+	{
+		pStream->Read(&pModel->m_Unknown_0xdc, 4);
+		pStream->Read(&bConvert, 4);
+		if(bConvert)
+			pModel->ConvertRotations();
+	}
+	else
+	{
+		pModel->m_Unknown_0xdc = 1;
+		pModel->ConvertRotations();
+	}
+
+	// Again: the NormalRef command needs the nodes and the animations.
+	pModel->ParseCommandString();
+
+	pModel->m_Flags &= ~MODELFLAG_NODEFLAGS;
+	for(i=0; i < pModel->m_nNodes; i++)
+	{
+		if(pModel->m_FlatNodeList[i]->m_Flags & 0x78)
+		{
+			pModel->m_Flags |= MODELFLAG_NODEFLAGS;
+			break;
 		}
 	}
 
@@ -357,7 +760,7 @@ void model_CalcTriUVs(Model *pModel, DDWORD iAnim, DDWORD iKey)
 	float u, v;
 	DDWORD i;
 
-	pAnim = &pModel->m_Anims[iAnim];
+	pAnim = pModel->m_Anims[iAnim];
 	pFrame = &pAnim->m_KeyFrames[iKey];
 	model_SetupNodeTransforms(pModel, pAnim, pAnim, iKey, iKey, 0.0f, pModel->m_Transforms);
 
@@ -521,10 +924,10 @@ void model_LoadNode(Model *pModel, ModelNode *pNode, DStream *pStream)
 // Client 0x434ef0, server 0x100140a0. An animation (the Animation
 // chunk).
 // VEC_MAG gives the late radius store, as in model_LoadFile.
-void model_LoadAnim(Model *pModel, ModelAnim *pAnim, DStream *pStream)
+BOOL model_LoadAnim(Model *pModel, ModelAnim *pAnim, DStream *pStream)
 {
-	char str[501];
-	DDWORD i, size;
+	char str[512];
+	DDWORD i, nKeyFrames;
 	AnimKeyFrame *pFrame;
 
 	pStream->ReadString(str, sizeof(str));
@@ -539,12 +942,12 @@ void model_LoadAnim(Model *pModel, ModelAnim *pAnim, DStream *pStream)
 		pAnim->m_Radius = VEC_MAG(pAnim->m_vMax);
 
 	// The key frames.
-	pStream->Read(&pAnim->m_nKeyFrames, 4);
-	size = pAnim->m_nKeyFrames * sizeof(AnimKeyFrame);
-	pAnim->m_KeyFrames = (AnimKeyFrame*)dalloc(size);
-	pModel->m_AnimationMemory += size;
+	pStream->Read(&nKeyFrames, 4);
+	pModel->m_AnimationMemory += nKeyFrames * sizeof(AnimKeyFrame);
+	if(!pAnim->m_KeyFrames.SetSize(nKeyFrames))
+		return FALSE;
 
-	for(i=0; i < pAnim->m_nKeyFrames; i++)
+	for(i=0; i < nKeyFrames; i++)
 	{
 		pFrame = &pAnim->m_KeyFrames[i];
 
@@ -558,15 +961,16 @@ void model_LoadAnim(Model *pModel, ModelAnim *pAnim, DStream *pStream)
 
 	// The dimensions of the first key frame (the AnimDims chunk can
 	// change them).
-	if(pAnim->m_nKeyFrames != 0)
+	if(pAnim->m_KeyFrames.GetSize() != 0)
 	{
-		pFrame = pAnim->m_KeyFrames;
+		pFrame = &pAnim->m_KeyFrames[0];
 		pAnim->m_vDims.x = DMAX(-pFrame->m_vMin.x, pFrame->m_vMax.x);
 		pAnim->m_vDims.y = DMAX(-pFrame->m_vMin.y, pFrame->m_vMax.y);
 		pAnim->m_vDims.z = DMAX(-pFrame->m_vMin.z, pFrame->m_vMax.z);
 	}
 
 	model_LoadAnimNode(pModel, pAnim, &pAnim->m_RootNode, NULL, &pModel->m_RootNode, pStream);
+	return TRUE;
 }
 
 
@@ -581,20 +985,20 @@ void model_LoadAnimNode(Model *pModel, ModelAnim *pAnim, AnimNode *pNode,
 	pNode->m_pNode = pModelNode;
 	pNode->m_pParent = pParent;
 
-	pNode->m_KeyFrames = (NodeKeyFrame*)dalloc(pAnim->m_nKeyFrames * sizeof(NodeKeyFrame));
-	for(i=0; i < pAnim->m_nKeyFrames; i++)
+	pNode->m_KeyFrames = (NodeKeyFrame*)dalloc(pAnim->m_KeyFrames.GetSize() * sizeof(NodeKeyFrame));
+	for(i=0; i < pAnim->m_KeyFrames.GetSize(); i++)
 	{
 		pStream->Read(&pNode->m_KeyFrames[i], sizeof(NodeKeyFrame));
 	}
 
-	size = pNode->m_pNode->m_nDefVertices * pNode->m_pAnim->m_nKeyFrames * 3;
+	size = pNode->m_pNode->m_nDefVertices * pNode->m_pAnim->m_KeyFrames.GetSize() * 3;
 	pNode->m_pDefVertexData = (DBYTE*)dalloc(size);
 	pStream->Read(pNode->m_pDefVertexData, size);
 	pStream->Read(&pNode->m_DefScale, sizeof(DVector));
 	pStream->Read(&pNode->m_DefTranslation, sizeof(DVector));
 
 	pModel->m_AnimationMemory += sizeof(AnimNode);
-	pModel->m_AnimationMemory += pAnim->m_nKeyFrames * sizeof(NodeKeyFrame) + size;
+	pModel->m_AnimationMemory += pAnim->m_KeyFrames.GetSize() * sizeof(NodeKeyFrame) + size;
 
 	if(pModelNode->m_nChildren)
 	{
@@ -637,93 +1041,22 @@ BOOL model_FindChunk(DStream *pStream, char *pName)
 }
 
 
-// Client 0x435320, server 0x100143ec.
+// Server 0x10016bd4.
 Model* model_Create()
 {
-	Model *pModel;
-	DLink *pLink;
-
-	pModel = (Model*)dalloc(sizeof(Model));
-	memset(pModel, 0, sizeof(Model));
-
-	pModel->m_GeometryMemory += sizeof(Model);
-	pModel->m_pFilename = g_EmptyString;
-	pModel->m_CommandString = g_EmptyString;
-	pModel->m_Link.m_pData = pModel;
-	VEC_SET(pModel->m_vMin, 200.0f, 200.0f, 200.0f);
-	VEC_SET(pModel->m_vMax, -200.0f, -200.0f, -200.0f);
-	pModel->m_LODStartDist = 200.0f;
-	pModel->m_LODIncrement = 7.0f;
-	pModel->m_LODMaxDist = 200000.0f;
-	pModel->m_MipmapDistAdd = 0.0f;
-	pModel->m_DrawIndexedDist = 500.0f;
-	pLink = &pModel->m_ObjectRefs;
-	dl_TieOff(pLink);
-	pLink->m_pData = pModel;
-	return pModel;
+	return new Model;
 }
 
 
-// Client 0x4353b0, server 0x10014475.
+// Server 0x10016bee.
 void model_Delete(Model *pModel)
 {
-	DDWORD i;
-	ModelString *pString, *pNext;
-
-	om_NotifyObjectRefs(&pModel->m_ObjectRefs, 0, 0);
-
-	for(i=0; i < pModel->m_nAnims; i++)
-		model_TermAnim(&pModel->m_Anims[i]);
-
-	model_TermNode(&pModel->m_RootNode);
-
-	pString = pModel->m_StringList;
-	while(pString)
+	if(pModel)
 	{
-		pNext = pString->m_pNext;
-		dfree(pString);
-		pString = pNext;
+		g_ModelGeometryMemory -= pModel->m_GeometryMemory;
+		g_ModelAnimationMemory -= pModel->m_AnimationMemory;
+		delete pModel;
 	}
-
-	if(pModel->m_Anims)
-		dfree(pModel->m_Anims);
-
-	if(pModel->m_TriUVs)
-		dfree(pModel->m_TriUVs);
-
-	if(pModel->m_GenTriUVs)
-		dfree(pModel->m_GenTriUVs);
-
-	if(pModel->m_Verts)
-		dfree(pModel->m_Verts);
-
-	if(pModel->m_FlatNodeList)
-		dfree(pModel->m_FlatNodeList);
-
-	if(pModel->m_DefNodes)
-		dfree(pModel->m_DefNodes);
-
-	if(pModel->m_Tris)
-		dfree(pModel->m_Tris);
-
-	if(pModel->m_Transforms)
-		dfree(pModel->m_Transforms);
-
-	if(pModel->m_VertexStartNum)
-		dfree(pModel->m_VertexStartNum);
-
-	if(pModel->m_TriStripWords)
-		dfree(pModel->m_TriStripWords);
-
-	if(pModel->m_TriStripDWords)
-		dfree(pModel->m_TriStripDWords);
-
-	if(pModel->m_TriStripTris)
-		dfree(pModel->m_TriStripTris);
-
-	g_ModelGeometryMemory -= pModel->m_GeometryMemory;
-	g_ModelAnimationMemory -= pModel->m_AnimationMemory;
-	dfree(pModel);
 }
 
 
@@ -800,6 +1133,8 @@ void model_SetupFlatNodeList(Model *pModel)
 	pModel->m_nDWordNodes = pModel->m_nNodes / 4;
 	if(pModel->m_nNodes % 4)
 		pModel->m_nDWordNodes++;
+
+	pModel->m_RootNode.SetParents((DDWORD)-1);
 }
 
 
@@ -825,6 +1160,7 @@ void model_FillFlatNodeList(Model *pModel, ModelNode *pNode, DDWORD *pCurIndex)
 	DDWORD i;
 
 	pNode->m_NodeIndex = (D_WORD)*pCurIndex;
+	pNode->m_FlatIndex = (D_WORD)*pCurIndex;
 	pModel->m_FlatNodeList[*pCurIndex] = pNode;
 	++(*pCurIndex);
 
@@ -1129,78 +1465,4 @@ char* model_AddString(Model *pModel, char *pString)
 
 	strcpy(pCur->m_String, pString);
 	return pCur->m_String;
-}
-
-
-// Client 0x436940, server 0x10015002.
-ModelAnim* model_FindAnim(Model *pModel, char *pName)
-{
-	DDWORD i;
-
-	for(i=0; i < pModel->m_nAnims; i++)
-	{
-		if(stricmp(pModel->m_Anims[i].m_pName, pName) == 0)
-			return &pModel->m_Anims[i];
-	}
-
-	return NULL;
-}
-
-
-// Client 0x4369a0, server 0x1001504c.
-void model_TermAnim(ModelAnim *pAnim)
-{
-	if(pAnim->m_KeyFrames)
-	{
-		dfree(pAnim->m_KeyFrames);
-		pAnim->m_KeyFrames = NULL;
-	}
-
-	if(pAnim->m_DefAnimNodes)
-	{
-		dfree(pAnim->m_DefAnimNodes);
-		pAnim->m_DefAnimNodes = NULL;
-	}
-
-	if(pAnim->m_AnimNodes)
-	{
-		dfree(pAnim->m_AnimNodes);
-		pAnim->m_AnimNodes = NULL;
-	}
-
-	model_TermAnimNode(&pAnim->m_RootNode);
-}
-
-
-// Client 0x436a00, server 0x10015093. Reads the settings of the
-// command string of the model.
-void model_ParseCommandString(Model *pModel)
-{
-	char *pCommandPos;
-	int nArgs, bMore;
-	char *argPointers[30];
-	char argBuffer[30*PARSE_MAXTOKENSIZE];
-
-	if(!pModel || !pModel->m_CommandString)
-		return;
-
-	pCommandPos = pModel->m_CommandString;
-	do
-	{
-		bMore = cp_Parse(pCommandPos, &pCommandPos, argBuffer, argPointers, &nArgs);
-		if(nArgs == 2)
-		{
-			if(stricmp("LODSTARTDIST", argPointers[0]) == 0)
-				pModel->m_LODStartDist = (float)atof(argPointers[1]);
-			else if(stricmp("LODINCREMENT", argPointers[0]) == 0)
-				pModel->m_LODIncrement = (float)atof(argPointers[1]);
-			else if(stricmp("LODMAXDIST", argPointers[0]) == 0)
-				pModel->m_LODMaxDist = (float)atof(argPointers[1]);
-			else if(stricmp("MIPMAPDISTADD", argPointers[0]) == 0)
-				pModel->m_MipmapDistAdd = (float)atof(argPointers[1]);
-			else if(stricmp("DrawIndexedDist", argPointers[0]) == 0)
-				pModel->m_DrawIndexedDist = (float)atof(argPointers[1]);
-		}
-	}
-	while(bMore);
 }

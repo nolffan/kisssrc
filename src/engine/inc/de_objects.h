@@ -60,9 +60,9 @@
 	// ---------------------------------------------------------------- //
 
 	// The number of object types (OT_NORMAL .. OT_CONTAINER).
-	// om_CreateObject refuses a type >= 10 (server 0x1001a8c6), om_Init
-	// makes 10 banks and 10 lists (server 0x1001a6ec, 0x1001a81f).
-	#define NUM_OBJECTTYPES		10
+	// KISS: om_CreateObject refuses a type >= 11 (server 0x1001d416),
+	// om_Init makes 11 banks and 11 lists (1.0: 10).
+	#define NUM_OBJECTTYPES		11
 
 	// m_ObjectID of an object that has no ID (om_CreateObject, server
 	// 0x1001a98a: or word [esi+0x68],0xffff).
@@ -130,7 +130,7 @@
 	typedef char __check_ClientData[(sizeof(ClientData) == 0x44) ? 1 : -1];
 
 
-	// The server data of an object (LTObject::sd). 0x4C bytes: the bank
+	// The server data of an object (LTObject::sd). KISS: 0x54 bytes (1.0: 0x4c, the bank
 	// at CServerMgr+0x528 (server 0x10020cfb: sb_Init(.., 0x4c, 0x20)).
 	// sm_AllocateSObjData (name ours, server 0x10026ec1) sets it.
 	class SObjData
@@ -154,16 +154,20 @@
 										//       server 0x100286b1 releases it)
 		void		*m_pModelFile;		// +0x30 the file identifiers of a model
 		void		*m_pSkinFile;		// +0x34 (GetModelFilenames 0x1002555d, 0x10025596)
-		DLink		m_ListLink;			// +0x38 in the object list at CServerMgr+0x41c;
+		void		*m_pEnvMapFile;		// +0x38 KISS: the UsedFile of the environment map. Name ours. (sm_CreateServerData 0x1002a4fd), beside
+										//       the files: probably a second skin
+		DLink		m_ListLink;			// +0x3c in the object list at CServerMgr+0x41c;
 										//       m_pData = obj (0x10026fb4; GetNextObject
 										//       0x10024bdd uses m_pNext, GetNextInactiveObject
 										//       m_pPrev). Name ours.
-		LTObject	*m_pChangedNext;	// +0x44 the list of changed objects at
+		LTObject	*m_pChangedNext;	// +0x48 the list of changed objects at
 										//       CServerMgr+0x44c (0x1001eec4). Name ours.
-		D_WORD		m_ChangeFlags;		// +0x48 (0x1001eed0) name ours
-		D_WORD		m_NetFlags;			// +0x4a (0x10026f5a = 0; server 0x10021928, 0x10021984)
+		DDWORD		m_Unknown_0x4c;		// +0x4c KISS: ObjectCreateStruct::m_Unknown_0x04 & 1
+										//       (0x1002a54c)
+		D_WORD		m_ChangeFlags;		// +0x50 (0x1001eed0) name ours
+		D_WORD		m_NetFlags;			// +0x52 (0x10026f5a = 0; server 0x10021928, 0x10021984)
 	};
-	typedef char __check_SObjData[(sizeof(SObjData) == 0x4c) ? 1 : -1];
+	typedef char __check_SObjData[(sizeof(SObjData) == 0x54) ? 1 : -1];
 
 
 	// ---------------------------------------------------------------- //
@@ -171,7 +175,7 @@
 	// ---------------------------------------------------------------- //
 
 	// All objects are LTObjects. The struct bank of OT_NORMAL allocates
-	// 0x128 bytes (om_Init server 0x1001a6fa).
+	// 0x140 bytes (om_Init KISS server 0x1001d201; 1.0: 0x128).
 	class LTObject
 	{
 	public:
@@ -190,49 +194,61 @@
 		DLink		m_ListLink;			// +0x1c name ours
 
 		DDWORD		m_Flags;			// +0x28 FLAG_ (ServerDE::GetObjectFlags 0x10024d85)
-		DDWORD		m_UserFlags;		// +0x2c (ServerDE::GetObjectUserFlags 0x10024b77)
-		DBYTE		m_ColorR;			// +0x30 (ServerDE::GetObjectColor 0x10024a85)
-		DBYTE		m_ColorG;			// +0x31
-		DBYTE		m_ColorB;			// +0x32
-		DBYTE		m_ColorA;			// +0x33
-		Attachment	*m_Attachments;		// +0x34 (om_CreateAttachment 0x1001abfb)
-		DVector		m_Pos;				// +0x38 (ServerDE::GetObjectPos 0x10024d47)
-		DRotation	m_Rotation;			// +0x44 (ServerDE::GetObjectRotation 0x10024ea8)
-		DVector		m_Scale;			// +0x54 (ServerDE::GetObjectScale 0x10025018)
-		float		m_Radius;			// +0x60 m_Dims.Mag() + a constant (server 0x100178f5,
+		// KISS: new. From the create struct. obj_LinkIntoWorld tests bit
+		// 0x10: the object goes into the root node (name ours).
+		// A bit of m_Flags2: MoveObject stops in the debugger if the object
+		// moves in x or z (KISS server 0x10018334). Name ours.
+		#define FLAG2_DEBUGNOXZ		(1<<30)
+		DDWORD		m_Flags2;			// +0x2c (om_CreateObject KISS server 0x1001d492)
+		DDWORD		m_Unknown_0x30;		// +0x30 KISS: = 0 (0x1001d495) not known
+		DDWORD		m_UserFlags;		// +0x34 (ServerDE::GetObjectUserFlags 0x10024b77)
+		DBYTE		m_ColorR;			// +0x38 (ServerDE::GetObjectColor 0x10024a85)
+		DBYTE		m_ColorG;			// +0x39
+		DBYTE		m_ColorB;			// +0x3a
+		DBYTE		m_ColorA;			// +0x3b
+		Attachment	*m_Attachments;		// +0x3c (om_CreateAttachment 0x1001abfb)
+		DVector		m_Pos;				// +0x40 (ServerDE::GetObjectPos 0x10024d47)
+		DRotation	m_Rotation;			// +0x4c (ServerDE::GetObjectRotation 0x10024ea8)
+		DVector		m_Scale;			// +0x5c (ServerDE::GetObjectScale 0x10025018)
+		float		m_Radius;			// +0x68 m_Dims.Mag() + a constant (server 0x100178f5,
 										//       0x10015ca6)
-		float		m_RadiusSqr;		// +0x64 (server 0x10015cad: m_Radius squared;
+		float		m_RadiusSqr;		// +0x6c (server 0x10015cad: m_Radius squared;
 										//       0x10017910: m_Dims.MagSqr()) name ours
-		D_WORD		m_ObjectID;			// +0x68 (om_CreateAttachment 0x1001ac01; ServerMgr add
+		D_WORD		m_ObjectID;			// +0x70 (om_CreateAttachment 0x1001ac01; ServerMgr add
 										//       object 0x100271d8)
-		D_WORD		m_SerializeID;		// +0x6a (om_ClearSerializeIDs server 0x1001ad4b)
-		D_WORD		m_FrameCode;		// +0x6c (om_GetNextFrameCode server 0x1001ad12;
+		D_WORD		m_SerializeID;		// +0x72 (om_ClearSerializeIDs server 0x1001ad4b)
+		D_WORD		m_FrameCode;		// +0x74 (om_GetNextFrameCode server 0x1001ad12;
 										//       om_CreateObject: the code - 1) name ours
-		char		m_ObjectType;		// +0x6e OT_ (CommonLT::GetObjectType 0x1000e987: movsx)
-		DBYTE		m_BPriority;		// +0x6f blocking priority (ServerDE::GetBlockingPriority
+		char		m_ObjectType;		// +0x76 OT_ (CommonLT::GetObjectType 0x1000e987: movsx)
+		DBYTE		m_BPriority;		// +0x77 blocking priority (ServerDE::GetBlockingPriority
 										//       0x100250b1)
-		void		*m_pUserData;		// +0x70 (ClientDE::GetObjectUserData Client 0x409808)
-		DVector		m_Velocity;			// +0x74 (CPhysicsLT::SetVelocity Client 0x404b00;
+		void		*m_pUserData;		// +0x78 (ClientDE::GetObjectUserData Client 0x409808)
+		DVector		m_Velocity;			// +0x7c (CPhysicsLT::SetVelocity Client 0x404b00;
 										//       CommonLT::GetVelocity server 0x1000ec23)
-		DVector		m_Acceleration;		// +0x80 (CPhysicsLT::SetAcceleration Client 0x404b70)
-		float		m_FrictionCoefficient;	// +0x8c (PhysicsLT::GetFrictionCoefficient
+		DVector		m_Acceleration;		// +0x88 (CPhysicsLT::SetAcceleration Client 0x404b70)
+		float		m_FrictionCoefficient;	// +0x94 (PhysicsLT::GetFrictionCoefficient
 										//       0x1000eb12); default 5.0
-		float		m_Mass;				// +0x90 (CommonLT::GetObjectMass 0x1000ed09); default 30.0
-		float		m_ForceIgnoreLimitSqr;	// +0x94 (PhysicsLT::SetForceIgnoreLimit
+		float		m_Mass;				// +0x98 (CommonLT::GetObjectMass 0x1000ed09); default 30.0
+		float		m_ForceIgnoreLimitSqr;	// +0x9c (PhysicsLT::SetForceIgnoreLimit
 										//       0x1000ec08 stores x*x); default 1000000.0
-		LTObject	*m_pStandingOn;		// +0x98 (PhysicsLT::GetStandingOn 0x1000ed8d)
-		Node		*m_pNodeStandingOn;	// +0x9c (PhysicsLT::GetStandingOn 0x1000ed9b)
-		DVector		m_MinBox;			// +0xa0 m_Pos - m_Dims (server 0x10015cf3) name ours
-		DVector		m_MaxBox;			// +0xac m_Pos + m_Dims (server 0x10015d1c) name ours
-		DVector		m_Dims;				// +0xb8 (PhysicsLT::GetObjectDims 0x1000ee85)
-		DLink		m_ObjectsStandingOn;// +0xc4 the head; om_CreateObject ties it off
-		DLink		m_StandingOnLink;	// +0xd0 m_pData = this (om_CreateObject 0x1001aa6c)
-		DDWORD		m_InternalFlags;	// +0xdc IFLAG_ (CPhysicsLT::SetVelocity Client 0x404b00)
-		ClientData	cd;					// +0xe0 (see ClientData)
-		SObjData	*sd;				// +0x124 0 on the client (HandleToObject server
+		LTObject	*m_pStandingOn;		// +0xa0 (PhysicsLT::GetStandingOn 0x1000ed8d)
+		Node		*m_pNodeStandingOn;	// +0xa4 (PhysicsLT::GetStandingOn 0x1000ed9b)
+		D_WORD		m_ClipFlags;		// +0xa8 KISS (SPhysicsLT::SetClipFlags 0x100241ea): by the type: 2, or 1 (world model), or 0
+										//       (container) (0x1001d5ba) not known
+		D_WORD		m_ClipToFlags;		// +0xaa KISS (SPhysicsLT::SetClipToFlags 0x1002425c): the clip
+										//       flags that stop it; 0x8000 = ask the game (MID_CLIPTEST). 0x4003, or 2 (world model, container)
+		DVector		m_MinBox;			// +0xac m_Pos + m_MinDims (KISS 0x10018220) name ours
+		DVector		m_MaxBox;			// +0xb8 m_Pos + m_MaxDims (KISS 0x10018256) name ours
+		DVector		m_MinDims;			// +0xc4 KISS: relative to m_Pos; -1.0 each (0x1001d58e)
+		DVector		m_MaxDims;			// +0xd0 KISS: relative to m_Pos; 1.0 each
+		DLink		m_ObjectsStandingOn;// +0xdc the head; om_CreateObject ties it off
+		DLink		m_StandingOnLink;	// +0xe8 m_pData = this (om_CreateObject 0x1001aa6c)
+		DDWORD		m_InternalFlags;	// +0xf4 IFLAG_ (CPhysicsLT::SetVelocity Client 0x404b00)
+		ClientData	cd;					// +0xf8 (see ClientData)
+		SObjData	*sd;				// +0x13c 0 on the client (HandleToObject server
 										//       0x100239c8)
 	};
-	typedef char __check_LTObject[(sizeof(LTObject) == 0x128) ? 1 : -1];
+	typedef char __check_LTObject[(sizeof(LTObject) == 0x140) ? 1 : -1];
 
 
 	// ---------------------------------------------------------------- //
@@ -241,9 +257,8 @@
 	// proven.
 	// ---------------------------------------------------------------- //
 
-	// The animation tracker of a model (animtracker.cpp). 0x44 bytes:
-	// trk_Init (server 0x10001000) does memset(p, 0, 0x44); the save
-	// code copies 0x11 dwords (server 0x10020147).
+	// The animation tracker of a model (animtracker.cpp). KISS: 0x3c
+	// bytes: trk_Init (server 0x100018a9) does memset(p, 0, 0x3c).
 	struct LTAnimTracker;
 	struct AnimKeyFrame;		// model.cpp (0x2c bytes)
 	struct ModelAnim;			// model.cpp (0x74 bytes)
@@ -252,15 +267,14 @@
 	// a callback key (AnimKeyFrame +0x24). The 3.x name.
 	typedef void (*StringKeyCallback)(LTAnimTracker *pTracker, AnimKeyFrame *pFrame);
 
-	// One position of a tracker (animtracker.cpp; name ours). 3.x has
-	// indices (FrameLocator); 1.0 has the pointers. 0x10 bytes: the
-	// copy of m_Cur to m_Prev is memcpy(.., 0x10) (server 0x10001109).
+	// One position of a tracker (animtracker.cpp; name ours). KISS has
+	// indices, as 3.x (FrameLocator); 1.0 has pointers. 0xc bytes: the
+	// copy of m_Cur to m_Prev is memcpy(.., 0xc) (KISS server 0x100019e3).
 	struct TrackerFrameRef
 	{
-		ModelAnim		*m_pAnim;		// +0x00 (trk_Init server 0x10001036)
-		AnimKeyFrame	*m_pFrame;		// +0x04 (trk_Init server 0x10001049)
-		DDWORD			m_Time;			// +0x08 in ms (trk_ScanToKeyFrame server 0x10001210)
-		DDWORD			m_iFrame;		// +0x0c the index of m_pFrame (server 0x1000129f)
+		DDWORD			m_iAnim;		// +0x00 into Model::m_Anims (trk_Init 0x100018e8)
+		DDWORD			m_iFrame;		// +0x04 into ModelAnim::m_KeyFrames (trk_Init 0x100018ee)
+		DDWORD			m_Time;			// +0x08 in ms (trk_ScanToKeyFrame 0x10001b29)
 	};
 
 	// The tracker flags (the 3.x values; trk_Update server 0x10001059,
@@ -268,6 +282,9 @@
 	#define AT_PLAYING			(1<<0)
 	#define AT_LOOPING			(1<<1)
 	#define AT_DOCALLBACKS		(1<<2)
+	// KISS: new (names ours).
+	#define AT_NOANIMCHECK		(1<<3)	// The animation index is not tested (trk_Init 0x100018cd).
+	#define AT_NOTIFYEND		(1<<4)	// Tell the string key callback of the end (0x10001adc).
 
 	#define NOT_INTERPOLATING	0xFFFF
 
@@ -300,22 +317,18 @@
 		D_WORD		m_Unknown_0x1e;		// +0x1e = 0xFFFF (trk_Init 0x1000103d)
 		D_WORD		m_InterpolationMS;	// +0x1e NOT_INTERPOLATING, or the time of the transition (server 0x10001195)
 		};
-		union {
-		struct {
-		void		*m_pCurAnim;		// +0x20 (old name: it is m_Prev.m_pAnim)
-		DDWORD		m_Unknown_0x24;		// +0x24 (old name: m_Prev.m_pFrame)
-		DBYTE		m_Unknown_0x28[8];	// +0x28
-		void		*m_Unknown_0x30;	// +0x30 (old name: m_Cur.m_pAnim)
-		DDWORD		m_Unknown_0x34;		// +0x34 (old name: m_Cur.m_pFrame)
-		};
-		struct {
-		TrackerFrameRef	m_Prev;			// +0x20 (trk_SetCurAnim server 0x100010ff)
-		TrackerFrameRef	m_Cur;			// +0x30 (trk_SetCurAnim server 0x100010fc)
-		};
-		};
-		float		m_Percent;			// +0x40 (trk_SetCurAnim server 0x10001113)
+		TrackerFrameRef	m_Prev;			// +0x20 (trk_SetCurAnim KISS server 0x100019e0)
+		TrackerFrameRef	m_Cur;			// +0x2c (trk_SetCurAnim 0x100019dd)
+		float		m_Percent;			// +0x38 (trk_SetCurAnim 0x10001a06)
+
+		// KISS: the out-of-line functions of server.dll are in
+		// animtracker.cpp (names ours). They must be members: they get
+		// the tracker in ecx.
+		BOOL			IsValid();			// server 0x1000195b
+		AnimKeyFrame*	GetCurFrame();		// server 0x10001d1d
+		AnimKeyFrame*	GetPrevFrame();		// server 0x10001d38
 	};
-	typedef char __check_LTAnimTracker[(sizeof(LTAnimTracker) == 0x44) ? 1 : -1];
+	typedef char __check_LTAnimTracker[(sizeof(LTAnimTracker) == 0x3c) ? 1 : -1];
 
 
 	// The frame tracker of a sprite (sprite.cpp). 0x14 bytes: the sprite
@@ -336,83 +349,89 @@
 	class ModelInstance : public LTObject
 	{
 	public:
-		void		*m_Unknown_0x128;	// +0x128 = 0 (model init server 0x1001a1cf) not known
-		LTAnimTracker m_AnimTracker;	// +0x12c (trk_Init(&m_AnimTracker, 0, 0) 0x1001a1fb;
+		DDWORD		m_Unknown_0x140;	// +0x140 KISS: = 0 (model init 0x1001cc0d) not known
+		DDWORD		m_Unknown_0x144;	// +0x144 KISS: = 0 not known
+		void		*m_Unknown_0x128;	// +0x148 = 0 the skin (SharedTexture, Client setupobject.cpp)
+		LTAnimTracker m_AnimTracker;	// +0x14c (trk_Init(&m_AnimTracker, 0, 0) 0x1001a1fb;
 										//       the GetRadius uses m_AnimTracker.m_pModel
 										//       +0x30, 0x1001a26f)
-		float		m_Unknown_0x170;	// +0x170 = 0 (0x1001a1d8) not known
-		float		m_Unknown_0x174;	// +0x174 = -0.7071 (0x1001a1e7) not known
-		float		m_Unknown_0x178;	// +0x178 = 0.7071 (0x1001a1f1) not known
+		float		m_Unknown_0x170;	// +0x188 = 0 (0x1001a1d8) not known
+		float		m_Unknown_0x174;	// +0x18c = -0.7071 (0x1001a1e7) not known
+		float		m_Unknown_0x178;	// +0x190 = 0.7071 (0x1001a1f1) not known
 		// A list of node indices that ends with 0xFF (server 0x1001ab95,
 		// 0x1001abb3). The model term frees it (0x1001a211). Name ours.
-		DBYTE		*m_pHiddenNodes;	// +0x17c
+		DBYTE		*m_pHiddenNodes;	// +0x194
+		DDWORD		m_Unknown_0x198;	// +0x198 KISS: = 0 not known
+		DDWORD		m_Unknown_0x19c;	// +0x19c KISS: = 0 not known
+		DVector		m_Unknown_0x1a0;	// +0x1a0 KISS: not known
 	};
-	typedef char __check_ModelInstance[(sizeof(ModelInstance) == 0x180) ? 1 : -1];
+	typedef char __check_ModelInstance[(sizeof(ModelInstance) == 0x1ac) ? 1 : -1];
 
 
 	// OT_WORLDMODEL: 0x1AC bytes (om_Init server 0x1001a721).
 	class WorldModelInstance : public LTObject
 	{
 	public:
-		WorldData	*m_pWorldData;		// +0x128 (server 0x1001a27d, 0x10008352)
-		DMatrix		m_Transform;		// +0x12c (wm_UpdateTransform server 0x10008463)
-		DMatrix		m_BackTransform;	// +0x16c the inverse (server 0x100084c9)
+		WorldData	*m_pWorldData;		// +0x140 (server 0x1001a27d, 0x10008352)
+		DMatrix		m_Transform;		// +0x144 (wm_UpdateTransform server 0x10008463)
+		DMatrix		m_BackTransform;	// +0x184 the inverse (server 0x100084c9)
 	};
-	typedef char __check_WorldModelInstance[(sizeof(WorldModelInstance) == 0x1ac) ? 1 : -1];
+	typedef char __check_WorldModelInstance[(sizeof(WorldModelInstance) == 0x1c4) ? 1 : -1];
 
 
 	// OT_CONTAINER: 0x1B0 bytes (om_Init server 0x1001a7b0).
 	class ContainerInstance : public WorldModelInstance
 	{
 	public:
-		D_WORD		m_ContainerCode;	// +0x1ac (container init 0x1001a6e4;
+		D_WORD		m_ContainerCode;	// +0x1c4 (container init KISS 0x1001d13e;
 										//       ServerDE::GetContainerCode 0x10025856)
-		D_WORD		m_Unknown_0x1ae;	// +0x1ae not known
+		D_WORD		m_Unknown_0x1ae;	// +0x1c6 not known
 	};
-	typedef char __check_ContainerInstance[(sizeof(ContainerInstance) == 0x1b0) ? 1 : -1];
+	typedef char __check_ContainerInstance[(sizeof(ContainerInstance) == 0x1c8) ? 1 : -1];
 
 
 	// OT_SPRITE: 0x148 bytes (om_Init server 0x1001a738).
 	class SpriteInstance : public LTObject
 	{
 	public:
-		SpriteTracker m_SpriteTracker;	// +0x128 (sprite init 0x1001a2c7)
-		HPOLY		m_ClipperPoly;		// +0x13c = INVALID (-1) (0x1001a2cc;
+		SpriteTracker m_SpriteTracker;	// +0x140 (sprite init 0x1001a2c7)
+		HPOLY		m_ClipperPoly;		// +0x154 = INVALID (-1) (0x1001a2cc;
 										//       ServerDE::ClipSprite 0x100250cc)
 		// The SpriteControl that ClientDE::GetSpriteControl returns
 		// (&obj->m_SpriteControl, Client 0x40618f): a vtable pointer and
 		// the sprite object. The init sets only the second (0x1001a2d6).
 		// Where the vtable pointer is set is not known.
-		void		*m_SpriteControl_vfptr;	// +0x140
-		SpriteInstance *m_SpriteControl_pSprite;	// +0x144 = this
+		void		*m_SpriteControl_vfptr;	// +0x158
+		SpriteInstance *m_SpriteControl_pSprite;	// +0x15c = this
+		float		m_Unknown_0x160;	// +0x160 KISS: = 0 (0x1001cd3b) not known
 	};
-	typedef char __check_SpriteInstance[(sizeof(SpriteInstance) == 0x148) ? 1 : -1];
+	typedef char __check_SpriteInstance[(sizeof(SpriteInstance) == 0x164) ? 1 : -1];
 
 
 	// OT_LIGHT: 0x12C bytes (om_Init server 0x1001a74e).
 	class DynamicLight : public LTObject
 	{
 	public:
-		float		m_LightRadius;		// +0x128 (light init 0x1001a316;
+		float		m_LightRadius;		// +0x140 (light init 0x1001a316;
 										//       ServerDE::GetLightRadius 0x100252da)
 	};
-	typedef char __check_DynamicLight[(sizeof(DynamicLight) == 0x12c) ? 1 : -1];
+	typedef char __check_DynamicLight[(sizeof(DynamicLight) == 0x144) ? 1 : -1];
 
 
 	// OT_CAMERA: 0x150 bytes (om_Init server 0x1001a761).
 	class CameraInstance : public LTObject
 	{
 	public:
-		int			m_Left;				// +0x128 (ClientDE::GetCameraRect Client 0x409d2c)
-		int			m_Top;				// +0x12c
-		int			m_Right;			// +0x130
-		int			m_Bottom;			// +0x134
-		float		m_xFov;				// +0x138 (ClientDE::GetCameraFOV Client 0x409c2c)
-		float		m_yFov;				// +0x13c
-		int			m_bFullScreen;		// +0x140 = 1 (camera init 0x1001a332)
-		DVector		m_LightAdd;			// +0x144 (ClientDE::GetCameraLightAdd Client 0x409dc4)
+		int			m_Left;				// +0x140 (ClientDE::GetCameraRect Client 0x409d2c)
+		int			m_Top;				// +0x144
+		int			m_Right;			// +0x148
+		int			m_Bottom;			// +0x14c
+		float		m_xFov;				// +0x150 (ClientDE::GetCameraFOV Client 0x409c2c)
+		float		m_yFov;				// +0x154
+		int			m_bFullScreen;		// +0x158 = 1 (camera init 0x1001a332)
+		DVector		m_LightAdd;			// +0x15c (ClientDE::GetCameraLightAdd Client 0x409dc4)
 	};
-	typedef char __check_CameraInstance[(sizeof(CameraInstance) == 0x150) ? 1 : -1];
+	typedef char __check_CameraInstance[(sizeof(CameraInstance) == 0x168) ? 1 : -1];
 
 
 	// One particle. 0x30 bytes: the bank at ObjectMgr+0x0c (om_Init
@@ -435,28 +454,28 @@
 	class LTParticleSystem : public LTObject
 	{
 	public:
-		PSParticle	m_ParticleHead;		// +0x128 (next +0x140, prev +0x154: 0x1001a3ff)
-		StructBank	*m_pParticleBank;	// +0x158 = &pMgr->m_ParticleBank (0x1001a378)
-		SharedTexture *m_pCurTexture;	// +0x15c = 0 (0x1001a3c1)
-		DBYTE		m_SoftwareR;		// +0x160 = 0xFF (0x1001a3ad)
-		DBYTE		m_SoftwareG;		// +0x161
-		DBYTE		m_SoftwareB;		// +0x162
-		DBYTE		m_Padding;			// +0x163
-		Sprite		*m_pSprite;			// +0x164 = 0 (0x1001a3f1)
-		SpriteTracker m_SpriteTracker;	// +0x168
-		DVector		m_SystemCenter;		// +0x17c (GetCenter 0x1001a4cb)
-		float		m_SystemRadius;		// +0x188 = 1.0 (GetRadius 0x1001a4d5)
-		DVector		m_OldCenter;		// +0x18c
-		float		m_OldRadius;		// +0x198 = 1.0 (0x1001a43f)
-		int			m_nParticles;		// +0x19c (ClientDE::RemoveParticle Client 0x40a138)
-		int			m_nChangedParticles;// +0x1a0 (ClientDE::SetParticlePos Client 0x40a0f9)
-		DVector		m_MinPos;			// +0x1a4 (ClientDE::SetParticlePos Client 0x40a06b)
-		DVector		m_MaxPos;			// +0x1b0
-		float		m_GravityAccel;		// +0x1bc = -500.0 (0x1001a3d9)
-		float		m_ParticleRadius;	// +0x1c0 = 300.0 (0x1001a3cf)
-		DDWORD		m_psFlags;			// +0x1c4 = 0 (0x1001a3eb)
+		PSParticle	m_ParticleHead;		// +0x140 (next +0x140, prev +0x154: 0x1001a3ff)
+		StructBank	*m_pParticleBank;	// +0x170 = &pMgr->m_ParticleBank (0x1001a378)
+		SharedTexture *m_pCurTexture;	// +0x174 = 0 (0x1001a3c1)
+		DBYTE		m_SoftwareR;		// +0x178 = 0xFF (0x1001a3ad)
+		DBYTE		m_SoftwareG;		// +0x179
+		DBYTE		m_SoftwareB;		// +0x17a
+		DBYTE		m_Padding;			// +0x17b
+		Sprite		*m_pSprite;			// +0x17c = 0 (0x1001a3f1)
+		SpriteTracker m_SpriteTracker;	// +0x180
+		DVector		m_SystemCenter;		// +0x194 (GetCenter 0x1001a4cb)
+		float		m_SystemRadius;		// +0x1a0 = 1.0 (GetRadius 0x1001a4d5)
+		DVector		m_OldCenter;		// +0x1a4
+		float		m_OldRadius;		// +0x1b0 = 1.0 (0x1001a43f)
+		int			m_nParticles;		// +0x1b4 (ClientDE::RemoveParticle Client 0x40a138)
+		int			m_nChangedParticles;// +0x1b8 (ClientDE::SetParticlePos Client 0x40a0f9)
+		DVector		m_MinPos;			// +0x1bc (ClientDE::SetParticlePos Client 0x40a06b)
+		DVector		m_MaxPos;			// +0x1c8
+		float		m_GravityAccel;		// +0x1d4 = -500.0 (0x1001a3d9)
+		float		m_ParticleRadius;	// +0x1d8 = 300.0 (0x1001a3cf)
+		DDWORD		m_psFlags;			// +0x1dc = 0 (0x1001a3eb)
 	};
-	typedef char __check_LTParticleSystem[(sizeof(LTParticleSystem) == 0x1c8) ? 1 : -1];
+	typedef char __check_LTParticleSystem[(sizeof(LTParticleSystem) == 0x1e0) ? 1 : -1];
 
 
 	// OT_POLYGRID: 0x1178 bytes (om_Init server 0x1001a787). Poly grid
@@ -464,58 +483,85 @@
 	class LTPolyGrid : public LTObject
 	{
 	public:
-		char		*m_Data;			// +0x128 width*height bytes (pg_Setup Client 0x441125)
-		D_WORD		*m_Indices;			// +0x12c (pg_Setup Client 0x441144)
-		SpriteTracker m_SpriteTracker;	// +0x130 (SetPolyGridTexture Client 0x40a1f0)
-		DDWORD		m_Unknown_0x144;	// +0x144 not known
-		SharedTexture *m_pEnvMap;		// +0x148 (ClientDE::SetPolyGridEnvMap Client 0x40a2d3)
-		float		m_xPan;				// +0x14c (ClientDE::SetPolyGridTextureInfo Client 0x40a466)
-		float		m_yPan;				// +0x150
-		float		m_xScale;			// +0x154 = 1.0
-		float		m_yScale;			// +0x158 = 1.0
-		DDWORD		m_nTris;			// +0x15c (pg_Setup Client 0x441134) name ours
-		DDWORD		m_nIndices;			// +0x160 = m_nTris*3 (Client 0x44113c) name ours
-		DLink		m_LeafLinks;		// +0x164 the head; the records that link the grid
+		char		*m_Data;			// +0x140 width*height bytes (pg_Setup Client 0x441125)
+		D_WORD		*m_Indices;			// +0x144 (pg_Setup Client 0x441144)
+		SpriteTracker m_SpriteTracker;	// +0x148 (SetPolyGridTexture Client 0x40a1f0)
+		DDWORD		m_Unknown_0x144;	// +0x15c not known
+		SharedTexture *m_pEnvMap;		// +0x160 (ClientDE::SetPolyGridEnvMap Client 0x40a2d3)
+		float		m_xPan;				// +0x164 (ClientDE::SetPolyGridTextureInfo Client 0x40a466)
+		float		m_yPan;				// +0x168
+		float		m_xScale;			// +0x16c = 1.0
+		float		m_yScale;			// +0x170 = 1.0
+		DDWORD		m_nTris;			// +0x174 (pg_Setup Client 0x441134) name ours
+		DDWORD		m_nIndices;			// +0x178 = m_nTris*3 (Client 0x44113c) name ours
+		DLink		m_LeafLinks;		// +0x17c the head; the records that link the grid
 										//       into the world (server 0x100081ed) name ours
-		DDWORD		m_Width;			// +0x170 (Client 0x40a4ea)
-		DDWORD		m_Height;			// +0x174 (Client 0x40a4f0)
-		PGColor		m_ColorTable[256];	// +0x178 (GetPolyGridInfo returns &m_ColorTable)
+		DDWORD		m_Width;			// +0x188 (Client 0x40a4ea)
+		DDWORD		m_Height;			// +0x18c (Client 0x40a4f0)
+		PGColor		m_ColorTable[256];	// +0x190 (GetPolyGridInfo returns &m_ColorTable)
 	};
-	typedef char __check_LTPolyGrid[(sizeof(LTPolyGrid) == 0x1178) ? 1 : -1];
+	typedef char __check_LTPolyGrid[(sizeof(LTPolyGrid) == 0x1190) ? 1 : -1];
 
 
-	// One line of a line system. 0x44 bytes: the bank at ObjectMgr+0x28
-	// (om_Init server 0x1001a7de). The points are the same as DELinePt
-	// of the SDK (client_de.h).
+	// One line of a line system. KISS: 0xc4 bytes (1.0: 0x44, two
+	// points of 0x1c bytes). The first part is the same as DELine of the
+	// SDK (client_de.h).
 	struct LSLinePoint
 	{
 		DVector		m_Pos;				// +0x00
-		float		r, g, b, a;			// +0x0c 0-1
+		DVector		m_Unknown_0x0c;		// +0x0c KISS: new, not known (ci_GetLineInfo Client 0x1cdaea1)
+		float		r, g, b, a;			// +0x18 0-1
 	};
 
 	struct LSLine
 	{
-		LSLinePoint	m_Points[2];		// +0x00
-		class LineSystem *m_pSystem;	// +0x38 (LithTech 3.x name; ci_SetLineInfo Client 0x431600)
-		LSLine		*m_pPrev;			// +0x3c (line system init server 0x1001a60b)
-		LSLine		*m_pNext;			// +0x40 (line system term server 0x1001a688)
+		DDWORD		m_Unknown_0x00;		// +0x00 KISS: from DELine, not known (Client 0x1cdaeec)
+		LSLinePoint	m_Points[4];		// +0x04 (ci_GetLineInfo Client 0x1cdae50)
+		class LineSystem *m_pSystem;	// +0xa4 (LithTech 3.x name; ci_SetLineInfo Client 0x1cdaf56)
+		LSLine		*m_pPrev;			// +0xa8 (line system init server 0x1001d062)
+		LSLine		*m_pNext;			// +0xac (line system term server 0x1001d0df)
+		SpriteTracker m_SpriteTracker;	// +0xb0 KISS: the sprite of the line (Client 0x1cdb690)
 	};
-	typedef char __check_LSLine[(sizeof(LSLine) == 0x44) ? 1 : -1];
+	typedef char __check_LSLine[(sizeof(LSLine) == 0xc4) ? 1 : -1];
 
 	// OT_LINESYSTEM: 0x19C bytes (om_Init server 0x1001a79d). Line
 	// system init: server 0x1001a5f0.
 	class LineSystem : public LTObject
 	{
 	public:
-		StructBank	*m_pLineBank;		// +0x128 = &pMgr->m_LineBank (0x1001a636)
-		int			m_bChanged;			// +0x12c = 0 (0x1001a5f6)
-		LSLine		m_LineHead;			// +0x130 (0x1001a5fd)
-		DVector		m_MinPos;			// +0x174
-		DVector		m_MaxPos;			// +0x180
-		DVector		m_SystemCenter;		// +0x18c (GetCenter 0x1001a6bc)
-		float		m_SystemRadius;		// +0x198 (GetRadius 0x1001a6c6)
+		StructBank	*m_pLineBank;		// +0x140 = &pMgr->m_LineBank (0x1001a636)
+		int			m_bChanged;			// +0x144 = 0 (0x1001a5f6)
+		LSLine		m_LineHead;			// +0x148 (0x1001a5fd)
+		DVector		m_MinPos;			// +0x20c
+		DVector		m_MaxPos;			// +0x218
+		DVector		m_SystemCenter;		// +0x224 (GetCenter 0x1001a6bc)
+		float		m_SystemRadius;		// +0x230 (GetRadius KISS 0x1001d120)
+		SpriteTracker m_SpriteTracker;	// +0x234 KISS: not proven; the size is (0x248)
 	};
-	typedef char __check_LineSystem[(sizeof(LineSystem) == 0x19c) ? 1 : -1];
+	typedef char __check_LineSystem[(sizeof(LineSystem) == 0x248) ? 1 : -1];
+
+
+	// OT_UNKNOWN_10: KISS, 0x190 bytes. A sprite with a list of items
+	// (init server 0x1001d146, which calls the init of the sprite; term
+	// 0x1001d1a0; GetRadius 0x1001d195). Names ours.
+	struct Type10Item
+	{
+		DDWORD		m_Unknown_0x0[5];	// +0x00 not known
+		Type10Item	*m_pPrev;			// +0x14 (server 0x1001d186)
+		Type10Item	*m_pNext;			// +0x18 (server 0x1001d18c)
+	};
+	typedef char __check_Type10Item[(sizeof(Type10Item) == 0x1c) ? 1 : -1];
+
+	class Type10Instance : public SpriteInstance
+	{
+	public:
+		DDWORD		m_Unknown_0x164;	// +0x164 = 0
+		DDWORD		m_Unknown_0x168;	// +0x168 = 0
+		float		m_Radius10;			// +0x16c = 1.0 (GetRadius)
+		StructBank	*m_pItemBank;		// +0x170 = &pMgr->m_Type10Bank
+		Type10Item	m_ItemHead;			// +0x174
+	};
+	typedef char __check_Type10Instance[(sizeof(Type10Instance) == 0x190) ? 1 : -1];
 
 
 	// ---------------------------------------------------------------- //

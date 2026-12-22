@@ -41,6 +41,7 @@
 #include "stringmgr.h"
 #include "geomroutines.h"
 #include "moveobject.h"
+#include "collision.h"
 #include "interlink.h"
 #include "engine_vars.h"
 #include "dhashtable.h"
@@ -125,7 +126,7 @@ struct FrameBox
 	DVector		m_Min;				// +0x04
 	DVector		m_Max;				// +0x10
 };
-#define TRACKER_FRAMEBOX(pTracker)	(*(FrameBox**)&(pTracker)->m_Unknown_0x24)
+#define TRACKER_FRAMEBOX(pTracker)	((FrameBox*)((pTracker)->IsValid() ? (pTracker)->GetPrevFrame() : DNULL))
 
 
 // (ServerDE functions, server 0x10022b5e..0x100239d2)
@@ -289,7 +290,7 @@ void sm_SetObjectStateFlags(CServerMgr *pServerMgr, LTObject *pObj, DDWORD state
 // The index of the current animation (the 3.x name; an inline).
 inline DDWORD trk_GetCurAnimIndex(LTAnimTracker *pTracker)
 {
-	return (DDWORD)(((DBYTE*)pTracker->m_Unknown_0x30 - (DBYTE*)pTracker->m_pModel->m_Anims) / (int)sizeof(ModelAnim));
+	return pTracker->m_Cur.m_iAnim;
 }
 
 // animtracker.cpp: animtracker.h.
@@ -322,9 +323,9 @@ void	sm_SendToClient(CServerMgr *pServerMgr, Client *pClient, DBYTE packetID, CP
 // 0x100200d3..0x1002018c.
 struct ExtraDataBackup
 {
-	DBYTE		m_Tracker[0x44];	// +0x00 the LTAnimTracker of a model
-	void		*m_pModelFile;		// +0x44 (server 0x10020138)
-	void		*m_pSkinFile;		// +0x48 (server 0x10020140)
+	DBYTE		m_Tracker[0x3c];	// +0x00 the LTAnimTracker of a model
+	void		*m_pModelFile;		// +0x3c (server 0x10020138)
+	void		*m_pSkinFile;		// +0x40 (server 0x10020140)
 };
 DRESULT	sm_InitExtraData(CServerMgr *pServerMgr, LTObject *pObj, ObjectCreateStruct *pStruct);	// Client 0x44ae30, server 0x100200d3
 DRESULT	sm_TermExtraData(CServerMgr *pServerMgr, LTObject *pObj);								// Client 0x44ae60, server 0x100200f8
@@ -352,7 +353,7 @@ class CLTCommonShared : public CommonLT
 public:
 	virtual DRESULT	Parse(ConParse *pParse);
 	virtual DRESULT GetObjectType(HOBJECT hObj, DDWORD *type);
-	virtual DRESULT	GetModelAnimUserDims(HOBJECT hObject, DVector *pDims, HMODELANIM hAnim);
+	virtual DRESULT	GetModelAnimUserDims(HOBJECT hObject, DVector *pMin, DVector *pMax, HMODELANIM hAnim);
 	virtual DRESULT GetRotationVectors(DRotation &rot, DVector &up, DVector &right, DVector &forward);
 	virtual DRESULT SetupEuler(DRotation &rot, float pitch, float yaw, float roll);
 	virtual DRESULT	CreateMessage(LMessage* &pMsg);
@@ -378,6 +379,9 @@ public:
 // The PhysicsLT of the server.
 // ------------------------------------------------------------------ //
 
+// The change flag of the clip flags (KISS server 0x1002422a). Name ours.
+#define CF_CLIPFLAGS		0x4000
+
 // 12 bytes. Vtable server 0x10042650, Client 0x47ba8c. PhysicsLT
 // (impl_common.cpp) implements the functions that are not here.
 class CLTPhysicsServer : public PhysicsLT
@@ -391,11 +395,17 @@ public:
 
 	virtual DRESULT	SetVelocity(HOBJECT hObj, DVector *pVel);
 	virtual DRESULT	SetAcceleration(HOBJECT hObj, DVector *pAccel);
-	virtual DRESULT	SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD flags);
+	virtual DRESULT	SetObjectDims(HOBJECT hObj, DVector *pNewMin, DVector *pNewMax, DDWORD flags);
+	virtual DRESULT	SetClipFlags(HOBJECT hObj, D_WORD flags);
+	virtual DDWORD	GetClipFlags(HOBJECT hObj);
+	virtual DRESULT	SetClipToFlags(HOBJECT hObj, D_WORD flags);
+	virtual DDWORD	GetClipToFlags(HOBJECT hObj);
 	virtual DRESULT MoveObject(HOBJECT hObj, DVector *pPos, DDWORD flags);
 	virtual DRESULT GetWorldObject(HOBJECT *hObj);
 	virtual DRESULT GetGlobalForce(DVector &vec);
 	virtual DRESULT SetGlobalForce(DVector &vec);
+	virtual DRESULT SetStoppingVelocity(DVector *pVel);
+	virtual DRESULT TestBoxInWorld(DVector *pPos, DVector *pMin, DVector *pMax);
 
 public:
 	CServerMgr		*m_pServerMgr;		// +0x08
@@ -446,14 +456,14 @@ public:
 	virtual DRESULT	GetStandingOn(HOBJECT hObj, CollisionInfo *pInfo);
 	virtual DRESULT GetNetFlags(HOBJECT hObj, DDWORD &flags);
 	virtual DRESULT SetNetFlags(HOBJECT hObj, DDWORD flags);
-	virtual void	GetObjectDims(HOBJECT hObj, DVector *pNewDims);
-	virtual DRESULT	SetObjectDims(HOBJECT hObj, DVector *pNewDims);
-	virtual DRESULT	SetObjectDims2(HOBJECT hObj, DVector *pNewDims);
+	virtual void	GetObjectDims(HOBJECT hObj, DVector *pMin, DVector *pMax);
+	virtual DRESULT	SetObjectDims(HOBJECT hObj, DVector *pNewMin, DVector *pNewMax);
+	virtual DRESULT	SetObjectDims2(HOBJECT hObj, DVector *pNewMin, DVector *pNewMax);
 	virtual DRESULT	GetVelocity(HOBJECT hObj, DVector *pVel);
 	virtual DRESULT	SetVelocity(HOBJECT hObj, DVector *pVel);
 	virtual DRESULT	GetAcceleration(HOBJECT hObj, DVector *pAccel);
 	virtual DRESULT	SetAcceleration(HOBJECT hObj, DVector *pAccel);
-	virtual DRESULT	GetModelAnimUserDims(HOBJECT hObj, DVector *pDims, HMODELANIM hAnim);
+	virtual DRESULT	GetModelAnimUserDims(HOBJECT hObj, DVector *pMin, DVector *pMax, HMODELANIM hAnim);
 	virtual DRESULT GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags);
 
 public:
@@ -718,39 +728,43 @@ DRESULT CLTPhysicsServer::MoveObject(HOBJECT hObj, DVector *pPos, DDWORD flags)
 	if (!hObj)
 		RETURN_ERROR(1, ServerDE::MoveObject, DE_INVALIDPARAMS);
 
-	FullMoveObject(m_pServerMgr, hObj, pPos, 7);
+	FullMoveObject(m_pServerMgr, hObj, pPos, (flags & MOVEOBJECT_TELEPORT) ? 15 : 7);
 	return DE_OK;
 }
 
 
 // Server 0x1002158f, Client 0x44b7e0.
-DRESULT CLTPhysicsServer::SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD flags)
+DRESULT CLTPhysicsServer::SetObjectDims(HOBJECT hObj, DVector *pNewMin, DVector *pNewMax, DDWORD flags)
 {
-	DVector newDims;
+	DVector newMin, newMax;
 	MoveState moveState;
 
-	newDims = *pNewDims;
+	VEC_COPY(newMin, *pNewMin);
+	VEC_COPY(newMax, *pNewMax);
 
-	CHECK_PARAMS(hObj && pNewDims, SPhysicsLT::SetObjectDims);
+	CHECK_PARAMS(hObj && pNewMin && pNewMax, SPhysicsLT::SetObjectDims);
 
-	if (pNewDims->x > g_DebugMaxDims || pNewDims->y > g_DebugMaxDims || pNewDims->z > g_DebugMaxDims)
+	if (pNewMax->x > g_DebugMaxDims || pNewMax->y > g_DebugMaxDims || pNewMax->z > g_DebugMaxDims ||
+		-pNewMin->x > g_DebugMaxDims || -pNewMin->y > g_DebugMaxDims || -pNewMin->z > g_DebugMaxDims)
 	{
 		dsi_PrintToConsole("ServerDE::SetObjectDims: dims larger than 'DebugMaxDims'");
-		dsi_PrintToConsole("Object class: %s, dims (%.2f, %.2f, %.2f)",
-			hObj->sd->m_pClass->m_ClassName, pNewDims->x, pNewDims->y, pNewDims->z);
+		dsi_PrintToConsole("Object class: %s, MinDims (%.2f, %.2f, %.2f), MaxDims (%.2f %.2f %.2f)",
+			hObj->sd->m_pClass->m_ClassName, pNewMin->x, pNewMin->y, pNewMin->z,
+			pNewMax->x, pNewMax->y, pNewMax->z);
 	}
 
 	// Not allowed to change a WorldModel's dimensions!
 	if (hObj->m_ObjectType != OT_CONTAINER && hObj->m_ObjectType != OT_WORLDMODEL)
 	{
 		moveState.Setup(g_pServerMgr->m_pWorldData->m_pWorldBsp, (MoveAbstract*)g_pServerMgr->m_MoveAbstract, hObj, hObj->m_BPriority);
-		if (ChangeObjectDimensions(&moveState, &newDims, flags & SETDIMS_PUSHOBJECTS, TRUE))
+		if (ChangeObjectDimensions(&moveState, &newMin, &newMax, flags & SETDIMS_PUSHOBJECTS, TRUE))
 		{
 			return DE_OK;
 		}
 		else
 		{
-			*pNewDims = newDims;
+			VEC_COPY(*pNewMin, newMin);
+			VEC_COPY(*pNewMax, newMax);
 			return DE_ERROR;
 		}
 	}
@@ -761,10 +775,52 @@ DRESULT CLTPhysicsServer::SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD 
 }
 
 
+// KISS server 0x100241ea.
+DRESULT CLTPhysicsServer::SetClipFlags(HOBJECT hObj, D_WORD flags)
+{
+	CHECK_PARAMS(hObj, SPhysicsLT::SetClipFlags);
+
+	hObj->m_ClipFlags = flags;
+	SetObjectChangeFlags(g_pServerMgr, hObj, CF_CLIPFLAGS);
+	return DE_OK;
+}
+
+
+// KISS server 0x1002424a.
+DDWORD CLTPhysicsServer::GetClipFlags(HOBJECT hObj)
+{
+	if (!hObj)
+		return 0;
+
+	return hObj->m_ClipFlags;
+}
+
+
+// KISS server 0x1002425c.
+DRESULT CLTPhysicsServer::SetClipToFlags(HOBJECT hObj, D_WORD flags)
+{
+	CHECK_PARAMS(hObj, SPhysicsLT::SetClipToFlags);
+
+	hObj->m_ClipToFlags = flags;
+	SetObjectChangeFlags(g_pServerMgr, hObj, CF_CLIPFLAGS);
+	return DE_OK;
+}
+
+
+// KISS server 0x100242bc.
+DDWORD CLTPhysicsServer::GetClipToFlags(HOBJECT hObj)
+{
+	if (!hObj)
+		return 0;
+
+	return hObj->m_ClipToFlags;
+}
+
+
 // Server 0x100216bb, Client 0x44b960.
 DRESULT CLTPhysicsServer::GetWorldObject(HOBJECT *hObj)
 {
-	*hObj = (HOBJECT)m_pServerMgr->m_Unknown_0x378;
+	*hObj = (HOBJECT)m_pServerMgr->m_pWorldObject;
 	return DE_OK;
 }
 
@@ -782,6 +838,34 @@ DRESULT CLTPhysicsServer::SetGlobalForce(DVector &vec)
 {
 	m_pServerMgr->m_MotionInfo.SetForce(&vec);
 	return DE_OK;
+}
+
+
+// KISS server 0x10024312. The game calls it in a touch notification.
+DRESULT CLTPhysicsServer::SetStoppingVelocity(DVector *pVel)
+{
+	CHECK_PARAMS(pVel, SPhysicsLT::SetStoppingVelocity);
+
+	if (!m_pServerMgr->m_pCollisionInfo)
+		return DE_ERROR;
+
+	VEC_COPY(m_pServerMgr->m_pCollisionInfo->m_vStopVel, *pVel);
+	return DE_OK;
+}
+
+
+// KISS server 0x10024388. DE_INSIDE if the box touches a polygon of
+// the world, DE_OUTSIDE if not.
+DRESULT CLTPhysicsServer::TestBoxInWorld(DVector *pPos, DVector *pMin, DVector *pMax)
+{
+	DVector min, max;
+
+	if (!g_pServerMgr->m_pWorldData->m_pWorldBsp)
+		return DE_NOTINWORLD;
+
+	VEC_ADD(min, *pPos, *pMin);
+	VEC_ADD(max, *pPos, *pMax);
+	return DoesStaticBoxIntersectBSP(g_pServerMgr->m_pWorldData->m_pWorldBsp->m_RootNode, &min, &max) == TRUE ? DE_INSIDE : DE_OUTSIDE;
 }
 
 
@@ -845,7 +929,7 @@ DRESULT CLTCommonServer::GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)
 	pPoly = (WorldPoly*)w_GetNodeFromHPoly(m_pServerMgr->m_pWorldData, hPoly);
 	if (pPoly)
 	{
-		*pFlags = pPoly->m_pSurface->m_Unknown_0x54;
+		*pFlags = pPoly->m_pSurface->m_Unknown_0x50;
 		return DE_OK;
 	}
 
@@ -999,23 +1083,23 @@ DRESULT CLTServer::GetStandingOn(HOBJECT hObj, CollisionInfo *pInfo)
 
 
 // Server 0x10021b01, Client 0x44bf10.
-void CLTServer::GetObjectDims(HOBJECT hObj, DVector *pNewDims)
+void CLTServer::GetObjectDims(HOBJECT hObj, DVector *pMin, DVector *pMax)
 {
-	m_pPhysicsLT->GetObjectDims(hObj, pNewDims);
+	m_pPhysicsLT->GetObjectDims(hObj, pMin, pMax);
 }
 
 
 // Server 0x10021b17, Client 0x44bf30.
-DRESULT CLTServer::SetObjectDims(HOBJECT hObj, DVector *pNewDims)
+DRESULT CLTServer::SetObjectDims(HOBJECT hObj, DVector *pNewMin, DVector *pNewMax)
 {
-	return m_pPhysicsLT->SetObjectDims(hObj, pNewDims, 0);
+	return m_pPhysicsLT->SetObjectDims(hObj, pNewMin, pNewMax, 0);
 }
 
 
 // Server 0x10021b2f, Client 0x44bf50.
-DRESULT CLTServer::SetObjectDims2(HOBJECT hObj, DVector *pNewDims)
+DRESULT CLTServer::SetObjectDims2(HOBJECT hObj, DVector *pNewMin, DVector *pNewMax)
 {
-	return m_pPhysicsLT->SetObjectDims(hObj, pNewDims, SETDIMS_PUSHOBJECTS);
+	return m_pPhysicsLT->SetObjectDims(hObj, pNewMin, pNewMax, SETDIMS_PUSHOBJECTS);
 }
 
 
@@ -1066,9 +1150,9 @@ DRESULT CLTServer::GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)
 
 
 // Server 0x10021c2d, Client 0x44c070.
-DRESULT CLTServer::GetModelAnimUserDims(HOBJECT hObj, DVector *pDims, HMODELANIM hAnim)
+DRESULT CLTServer::GetModelAnimUserDims(HOBJECT hObj, DVector *pMin, DVector *pMax, HMODELANIM hAnim)
 {
-	return m_pCommonLT->GetModelAnimUserDims(hObj, pDims, hAnim);
+	return m_pCommonLT->GetModelAnimUserDims(hObj, pMin, pMax, hAnim);
 }
 
 
@@ -3361,7 +3445,7 @@ DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *pChildNo
 		return DE_ERROR;
 
 	pModel = ((ModelInstance*)pChild)->m_AnimTracker.m_pModel;
-	if (!((ModelInstance*)pChild)->m_AnimTracker.m_Unknown_0x30)
+	if (!((ModelInstance*)pChild)->m_AnimTracker.IsValid())
 		return DE_ERROR;
 
 	if (!model_FindNode(pModel, pChildNodeName, &iNode))
@@ -3370,7 +3454,7 @@ DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *pChildNo
 	// The transform of the parent's node, or of the parent's origin.
 	if (pParent->m_ObjectType == OT_MODEL)
 	{
-		if (!((ModelInstance*)pParent)->m_AnimTracker.m_Unknown_0x30)
+		if (!((ModelInstance*)pParent)->m_AnimTracker.IsValid())
 			return DE_ERROR;
 
 		ic_GetModelNodeTransform(pParent, pAttach->m_iSocket, pPos, pRot);

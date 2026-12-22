@@ -31,7 +31,7 @@
 		virtual DRESULT GetObjectType(HOBJECT hObj, DDWORD *type)=0;
 
 		// Gets a model animation's user dimensions (what they set for dimensions in ModelEdit).
-		virtual DRESULT	GetModelAnimUserDims(HOBJECT hObject, DVector *pDims, HMODELANIM hAnim)=0;
+		virtual DRESULT	GetModelAnimUserDims(HOBJECT hObject, DVector *pMin, DVector *pMax, HMODELANIM hAnim)=0;
 
 		// Get the vectors from a rotation.
 		virtual DRESULT GetRotationVectors(DRotation &rot, DVector &up, DVector &right, DVector &forward)=0;

@@ -47,11 +47,18 @@
 		virtual DRESULT SetObjectMass(HOBJECT hObj, float mass);
 
 		// Get the object's current dimensions.
-		virtual DRESULT GetObjectDims(HOBJECT hObj, DVector *pNewDims);
+		virtual DRESULT GetObjectDims(HOBJECT hObj, DVector *pMin, DVector *pMax);
 		
 		// Changes the object's dimensions without pushing against objects and world.
 		// Flags is a combination of SETDIMS_ flags above.
-		virtual DRESULT	SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD flags)=0;
+		virtual DRESULT	SetObjectDims(HOBJECT hObj, DVector *pNewMin, DVector *pNewMax, DDWORD flags)=0;
+
+		// KISS: an object stops another object if its clip flags have a bit of
+		// the clip-to flags of the other object.
+		virtual DRESULT	SetClipFlags(HOBJECT hObj, D_WORD flags)=0;
+		virtual DDWORD	GetClipFlags(HOBJECT hObj)=0;
+		virtual DRESULT	SetClipToFlags(HOBJECT hObj, D_WORD flags)=0;
+		virtual DDWORD	GetClipToFlags(HOBJECT hObj)=0;
 
 		// This function moves an object, colliding/pushing/crushing objects
 		// in its way (if it's solid..)  Flags is a combination of MOVEOBJECT_ flags.
@@ -67,6 +74,12 @@
 		// when they move.  Default is (0,-2000,0) which simulates gravity.
 		virtual DRESULT GetGlobalForce(DVector &vec)=0;
 		virtual DRESULT SetGlobalForce(DVector &vec)=0;
+
+		// KISS: the stopping velocity of the current touch notification.
+		virtual DRESULT SetStoppingVelocity(DVector *pVel)=0;
+
+		// KISS: tells if a box at a position touches the world. Name ours.
+		virtual DRESULT TestBoxInWorld(DVector *pPos, DVector *pMin, DVector *pMax)=0;
 
 	protected:
 		ClientServerType	m_ClientServerType; // Tells if this is on the client or server.

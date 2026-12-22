@@ -27,6 +27,8 @@
 
 	// Includes....
 	#include "bdefs.h"
+	#include "Dynarray.h"
+	#include "reflist.h"
 
 
 	class Model;
@@ -49,6 +51,11 @@
 	#define MNODE_REMOVABLE		(1<<0)
 	#define MNODE_TRIS			(1<<1)
 	#define MNODE_DEFORMATION	(1<<2)	// Its vertices are animated (model_CountNodes Client 0x4356b4).
+
+
+	// Model::m_Flags.
+	#define MODELFLAG_CACHED		(1<<0)	// The file cache needs it (servermgr.cpp).
+	#define MODELFLAG_NODEFLAGS		(1<<1)	// KISS: a node has a flag of 0x78 (server 0x10016369). Name ours.
 
 
 	// One string of a model (model_AddString Client 0x436890): strlen
@@ -108,6 +115,8 @@
 	// Client 0x434fc1).
 	struct AnimKeyFrame
 	{
+						AnimKeyFrame();		// server 0x10015323
+
 		DDWORD			m_Time;				// +0x00 in ms
 		DVector			m_vMin;				// +0x04 the bounding box
 		DVector			m_vMax;				// +0x10
@@ -121,31 +130,40 @@
 	typedef char __check_AnimKeyFrame2[(sizeof(AnimKeyFrame) == 0x2c) ? 1 : -1];
 
 
-	// A node of the model: 0x38 bytes (the stride of
-	// model_LoadNode Client 0x434ed5).
+	// A node of the model. KISS: 0x40 bytes (1.0: 0x38; the stride of
+	// model_LoadNode, server 0x10016869).
 	struct ModelNode
 	{
+						ModelNode();		// server 0x10015588
+
+		// Sets m_iParent of this node and of all the nodes below it.
+		void			SetParents(DDWORD iParent);	// server 0x10015bdf
+
 		char			*m_pName;			// +0x00 (model_AddString)
 		DVector			m_vMin;				// +0x04
 		DVector			m_vMax;				// +0x10
-		DDWORD			m_Unknown_0x1c;		// +0x1c
-		D_WORD			*m_DefVertices;		// +0x20 the vertices that it animates
-		DDWORD			m_nDefVertices;		// +0x24
-		DDWORD			m_Unknown_0x28;		// +0x28
-		D_WORD			m_NodeIndex;		// +0x2c (model_FillFlatNodeList Client 0x435714)
-		DBYTE			m_Flags;			// +0x2e MNODE_
-		DBYTE			m_Unknown_0x2f;		// +0x2f
+		D_WORD			*m_DefVertices;		// +0x1c the vertices that it animates
+		DDWORD			m_nDefVertices;		// +0x20
+		DDWORD			m_Unknown_0x24;		// +0x24
+		D_WORD			m_NodeIndex;		// +0x28 (model_FillFlatNodeList server 0x10016dd6)
+		DBYTE			m_Flags;			// +0x2a MNODE_
+		DBYTE			m_Unknown_0x2b;		// +0x2b
+		DDWORD			m_Unknown_0x2c;		// +0x2c
 		ModelNode		*m_Children;		// +0x30
 		DDWORD			m_nChildren;		// +0x34
+		D_WORD			m_FlatIndex;		// +0x38 KISS: the same value as m_NodeIndex (0x10016ddd). Name ours.
+		DDWORD			m_iParent;			// +0x3c KISS: m_FlatIndex of the parent, -1 for the root (0x10015bdf). Name ours.
 	};
 
-	typedef char __check_ModelNode[(sizeof(ModelNode) == 0x38) ? 1 : -1];
+	typedef char __check_ModelNode[(sizeof(ModelNode) == 0x40) ? 1 : -1];
 
 
 	// The track of one node in one animation: 0x34 bytes (the stride
 	// of model_LoadAnimNode Client 0x435256).
 	struct AnimNode
 	{
+						AnimNode();			// server 0x100153b2
+
 		ModelNode		*m_pNode;			// +0x00
 		ModelAnim		*m_pAnim;			// +0x04
 		DBYTE			*m_pDefVertexData;	// +0x08 3 bytes for each animated vertex at each key frame
@@ -160,10 +178,14 @@
 	typedef char __check_AnimNode[(sizeof(AnimNode) == 0x34) ? 1 : -1];
 
 
-	// An animation: 0x74 bytes (the stride of Model::m_Anims, Client
-	// 0x4345da).
+	// An animation. KISS: 0x78 bytes (1.0: 0x74; the constructor is
+	// server 0x10015358).
 	struct ModelAnim
 	{
+						ModelAnim();		// server 0x10015358
+						~ModelAnim();		// server 0x100153e9
+		void			Term();				// server 0x100153fd
+
 		char			*m_pName;			// +0x00 (model_AddString)
 		DDWORD			m_AnimTime;			// +0x04
 		DVector			m_vDims;			// +0x08 half of the box (the AnimDims chunk)
@@ -171,19 +193,32 @@
 		DVector			m_vMin;				// +0x18
 		DVector			m_vMax;				// +0x24
 		float			m_Radius;			// +0x30 (model_LoadAnim Client 0x434faf)
-		AnimKeyFrame	*m_KeyFrames;		// +0x34
-		DDWORD			m_nKeyFrames;		// +0x38
-		AnimNode		**m_AnimNodes;		// +0x3c one for each node, by index
-		AnimNode		m_RootNode;			// +0x40
+		CMoArray<AnimKeyFrame, NoCache>	m_KeyFrames;	// +0x34 KISS: an array object (1.0: a pointer and a count)
+		AnimNode		**m_AnimNodes;		// +0x40 one for each node, by index
+		AnimNode		m_RootNode;			// +0x44
 	};
 
-	typedef char __check_ModelAnim2[(sizeof(ModelAnim) == 0x74) ? 1 : -1];
+	typedef char __check_ModelAnim2[(sizeof(ModelAnim) == 0x78) ? 1 : -1];
 
 
-	// The model: 0xfc bytes (model_Create Client 0x435321).
+	// The model. KISS: 0x154 bytes (1.0: 0xfc; model_Create server
+	// 0x10016bd4, the constructor 0x1001543a).
 	class Model
 	{
 	public:
+						Model();			// server 0x1001543a
+						~Model();			// server 0x100155cc
+
+		// Each gives NULL if there is no such name. pIndex can be NULL.
+		ModelNode*		FindNode(char *pName, DDWORD *pIndex);	// server 0x100156dc
+		ModelAnim*		FindAnim(char *pName, DDWORD *pIndex);	// server 0x100158e4
+
+		// Makes all the rotations of the key frames again from their
+		// matrices.
+		void			ConvertRotations();	// server 0x10015729
+
+		void			ParseCommandString();	// server 0x1001598f
+
 		DLink			m_Link;				// +0x00 m_pData is the model
 		char			*m_pFilename;		// +0x0c = g_EmptyString
 		DDWORD			m_GeometryMemory;	// +0x10 (g_ModelGeometryMemory)
@@ -191,44 +226,51 @@
 		DVector			m_vMin;				// +0x18 the box of all the animations
 		DVector			m_vMax;				// +0x24
 		float			m_Radius;			// +0x30
-		DLink			m_ObjectRefs;		// +0x34 the users: model_Delete calls them (Client 0x4353be)
-		DDWORD			m_Unknown_0x40;		// +0x40
-		DDWORD			m_Unknown_0x44;		// +0x44
-		ModelNode		m_RootNode;			// +0x48
-		ModelNode		**m_FlatNodeList;	// +0x80
-		DDWORD			m_nNodes;			// +0x84
-		ModelNode		**m_DefNodes;		// +0x88 the nodes with MNODE_DEFORMATION
-		DDWORD			m_nDefNodes;		// +0x8c
-		DDWORD			m_nDWordNodes;		// +0x90 (m_nNodes + 3) / 4
-		DDWORD			m_nVerts;			// +0x94
-		ModelVert		*m_Verts;			// +0x98
-		DDWORD			m_nNormalVerts;		// +0x9c the vertices at full detail
-		DDWORD			m_nTris;			// +0xa0
-		ModelTri		*m_Tris;			// +0xa4
-		ModelTriUVs		*m_TriUVs;			// +0xa8 one for each triangle (the file)
-		ModelTriUVs		*m_GenTriUVs;		// +0xac one for each triangle (model_CalcTriUVs)
-		DDWORD			m_nLODs;			// +0xb0
-		float			m_LODStartDist;		// +0xb4 = 200 ("LODSTARTDIST")
-		float			m_LODIncrement;		// +0xb8 = 7 ("LODINCREMENT")
-		float			m_LODMaxDist;		// +0xbc = 200000 ("LODMAXDIST")
-		float			m_MipmapDistAdd;	// +0xc0 = 0 ("MIPMAPDISTADD")
-		D_WORD			*m_VertexStartNum;	// +0xc4 m_nLODs + 1 of them
-		DMatrix			*m_Transforms;		// +0xc8 one for each node
-		DDWORD			m_nTransforms;		// +0xcc
-		char			*m_CommandString;	// +0xd0 (the Header chunk)
-		ModelString		*m_StringList;		// +0xd4
-		float			m_DrawIndexedDist;	// +0xd8 = 500 ("DrawIndexedDist")
-		DDWORD			*m_TriStripDWords;	// +0xdc (the TriStrips chunk)
-		DDWORD			m_nTriStripDWords;	// +0xe0
-		D_WORD			*m_TriStripWords;	// +0xe4
-		DDWORD			m_nTriStripWords;	// +0xe8
-		ModelTri		**m_TriStripTris;	// +0xec
-		DDWORD			m_nTriStripTris;	// +0xf0
-		ModelAnim		*m_Anims;			// +0xf4
-		DDWORD			m_nAnims;			// +0xf8
+		ObjRefList		m_ObjectRefs;		// +0x34 the users: the destructor calls them
+		DDWORD			m_FileID;			// +0x3c the ID of its file (se_LoadModel)
+		DDWORD			m_Flags;			// +0x40 MODELFLAG_
+		ModelNode		m_RootNode;			// +0x44
+		ModelNode		**m_FlatNodeList;	// +0x84
+		DDWORD			m_nNodes;			// +0x88
+		ModelNode		**m_DefNodes;		// +0x8c the nodes with MNODE_DEFORMATION
+		DDWORD			m_nDefNodes;		// +0x90
+		DDWORD			m_nDWordNodes;		// +0x94 (m_nNodes + 3) / 4
+		DDWORD			m_nVerts;			// +0x98
+		ModelVert		*m_Verts;			// +0x9c
+		DDWORD			m_nNormalVerts;		// +0xa0 the vertices at full detail
+		DDWORD			m_nTris;			// +0xa4
+		ModelTri		*m_Tris;			// +0xa8
+		ModelTriUVs		*m_TriUVs;			// +0xac one for each triangle (the file)
+		ModelTriUVs		*m_GenTriUVs;		// +0xb0 one for each triangle (model_CalcTriUVs)
+		DDWORD			m_nLODs;			// +0xb4
+		float			m_LODStartDist;		// +0xb8 = 200 ("LODSTARTDIST")
+		float			m_LODIncrement;		// +0xbc = 7 ("LODINCREMENT")
+		float			m_LODMaxDist;		// +0xc0 = 200000 ("LODMAXDIST")
+		float			m_MipmapDistAdd;	// +0xc4 = 0 ("MIPMAPDISTADD")
+		D_WORD			*m_VertexStartNum;	// +0xc8 m_nLODs + 1 of them
+		DMatrix			*m_Transforms;		// +0xcc one for each node
+		DDWORD			m_nTransforms;		// +0xd0
+		char			*m_CommandString;	// +0xd4 (the Header chunk)
+		ModelString		*m_StringList;		// +0xd8
+		DDWORD			m_Unknown_0xdc;		// +0xdc KISS: from the TransformInfo chunk, = 1 without it
+		float			m_DrawIndexedDist;	// +0xe0 = 500 ("DrawIndexedDist")
+		DDWORD			*m_TriStripDWords;	// +0xe4 (the TriStrips chunk)
+		DDWORD			m_nTriStripDWords;	// +0xe8
+		D_WORD			*m_TriStripWords;	// +0xec
+		DDWORD			m_nTriStripWords;	// +0xf0
+		ModelTri		**m_TriStripTris;	// +0xf4
+		DDWORD			m_nTriStripTris;	// +0xf8
+		CMoArray<ModelAnim*, NoCache>	m_Anims;	// +0xfc KISS: an array object of pointers (1.0: ModelAnims and a count)
+		// KISS: the "NormalRef" command of the command string: a node and an
+		// animation, and the inverse transform of the node at the start of
+		// the animation (server 0x1001592c, 0x10015adc). Names ours.
+		DMatrix			m_NormalRefTransform;	// +0x108
+		DDWORD			m_iNormalRefNode;		// +0x148 = -1
+		DDWORD			m_iNormalRefAnim;		// +0x14c = -1
+		DBYTE			m_bNormalRefValid;		// +0x150
 	};
 
-	typedef char __check_Model[(sizeof(Model) == 0xfc) ? 1 : -1];
+	typedef char __check_Model[(sizeof(Model) == 0x154) ? 1 : -1];
 
 
 	// What all the models use (memorywatch.cpp prints them).
@@ -241,7 +283,6 @@
 	Model*		model_Create();
 	void		model_Delete(Model *pModel);
 	char*		model_AddString(Model *pModel, char *pString);
-	ModelAnim*	model_FindAnim(Model *pModel, char *pName);
 	void		model_SetupNodeTransforms(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
 					DDWORD iKey1, DDWORD iKey2, float t, DMatrix *pMats);
 	void		model_GetNodeTransform(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,

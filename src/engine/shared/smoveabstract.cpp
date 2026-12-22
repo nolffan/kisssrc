@@ -205,7 +205,17 @@ void SMoveAbstract::DoTouchNotify(LTObject *pMain, LTObject *pTouching, DVector 
 		m_pServerMgr->m_pCollisionInfo->m_hObject = pTouching;
 
 		pMain->sd->m_pClass->m_EngineMessageFn(pMain->sd->m_pObject, MID_TOUCHNOTIFY, pTouching, force);
+
+		// KISS: the object can change it (PhysicsLT::SetStoppingVelocity).
+		stopVel = m_pServerMgr->m_pCollisionInfo->m_vStopVel;
 	}
+}
+
+
+// KISS server 0x1002c204.
+BOOL SMoveAbstract::ShouldClip(LTObject *pObj, LTObject *pOther)
+{
+	return pObj->sd->m_pClass->m_EngineMessageFn(pObj->sd->m_pObject, MID_CLIPTEST, pOther, 0.0f);
 }
 
 

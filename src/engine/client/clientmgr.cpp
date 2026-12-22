@@ -23,6 +23,7 @@
 // Includes....
 #include "bdefs.h"
 #include "clientmgr.h"
+#include "reflist.h"
 #include "clientshell.h"
 #include "servermgr.h"
 #include "netmgr.h"
@@ -185,6 +186,7 @@
 		virtual DDWORD			IsServer();
 		virtual BOOL			CanOptimizeObject(LTObject *pObject);
 		virtual char*			GetObjectClassName(LTObject *pObject);
+		virtual BOOL			ShouldClip(LTObject *pObj, LTObject *pOther);
 
 	public:
 
@@ -289,20 +291,6 @@ struct ModelFileData
 	void		*m_pModel;			// +0x00
 };
 
-// A reference from a file to a model (setupobject.cpp has it).
-struct ModelRef;
-struct ModelRefType
-{
-	DRESULT			(*m_Fn)(void *pUnknown, ModelRef *pRef);	// +0x00
-	ModelRefType	*m_pNext;									// +0x04 (Client 0x481004 = 0x484090)
-};
-
-struct ModelRef
-{
-	ModelRefType	*m_pType;		// +0x00
-	void			*m_pUser;		// +0x04 the ModelFileData
-};
-
 #define CM_SOUNDMGR(pMgr)		((CSoundMgr*)(pMgr)->m_SoundMgr)
 #define CM_NETMGR(pMgr)			((CNetMgr*)(pMgr)->m_NetMgr)
 #define CM_MUSICMGR(pMgr)		((MusicMgr*)(pMgr)->m_MusicDriver)
@@ -314,7 +302,7 @@ struct ModelRef
 #define CM_LIGHTDIRADD(pMgr)	(*(DVector*)&(pMgr)->m_Unknown_0x260[3])	// +0x26c
 #define CM_SKYOBJECTS(pMgr)		((D_WORD*)(pMgr)->m_Unknown_0xcb4)			// +0xcb4 the server IDs of the sky objects
 #define CM_SURFACESPRITES(pMgr)	(*(SurfaceSprite**)&(pMgr)->m_Unknown_0xd50)	// +0xd50
-#define WORLD_RENDERCONTEXT(pWorld)	(*(void**)&(pWorld)->m_Unknown_0xbc[0xc])	// +0xc8
+#define WORLD_RENDERCONTEXT(pWorld)	(*(void**)&(pWorld)->m_Unknown_0xc0[0xc])	// +0xcc
 #define SHELL_LASTWORLD(pShell)			((pShell)->m_Unknown_0x90)		// +0x90 (clientshell.cpp has the same names)
 #define SHELL_CLIENTOBJECTID(pShell)	((pShell)->m_Unknown_0x8c)		// +0x8c
 #define SHELL_WORLDOPENED(pShell)		((pShell)->m_Unknown_0xa0)		// +0xa0
@@ -338,7 +326,8 @@ struct SurfaceSprite
 CClientMgr *g_pClientMgr;
 
 
-DRESULT cm_ModelRefFn(void *pUnknown, ModelRef *pRef);
+DRESULT cm_ModelRefFn(ObjRefList *pList, ObjRef *pRef, DDWORD a1, void *a2);
+void so_RemoveModel(CClientMgr *pClientMgr, Model *pModel, void **ppFileModel);	// setupobject.cpp
 void ClientStringWhine(char *pString, void *pUser);
 void cm_FreeModelList(DLink *pListHead);
 void cm_FreeSpriteList(DList *pList);
@@ -352,14 +341,8 @@ void cm_FreeSurfaceSprites(CClientMgr *pClientMgr);
 void cm_OnLoadWorldProgress(CClientMgr *pClientMgr);
 void cm_EmptyMemoryHandler(void *pUser);
 
-// Client 0x484090 (objectmgr.cpp): {om_ModelRefFn, NULL}. It takes the
-// reference out of its list and gives it back to the bank.
-extern ModelRefType g_ObjectMgrModelRefType;
-
-// Client 0x481000: m_pNext is 0x484090, as retail. (With NULL, each client
-// model that went away kept its ModelRef: om_NotifyObjectRefs did not call
-// om_ModelRefFn. Found by the data audit.)
-ModelRefType g_ModelRefType = {cm_ModelRefFn, &g_ObjectMgrModelRefType};
+// Client 0x1d402a0: m_pNext is 0x1d430a0, as retail.
+ObjRefType g_ModelRefType = {cm_ModelRefFn, &g_FileObjRefType};
 
 
 // ------------------------------------------------------------------ //
@@ -1698,36 +1681,18 @@ void cm_FreeSurfaceSprites(CClientMgr *pClientMgr)
 
 
 // The model of a file goes away: remove the client objects that use it
-// (name ours; g_ModelRefType). Client 0x40fa40.
-DRESULT cm_ModelRefFn(void *pUnknown, ModelRef *pRef)
+// (name ours; g_ModelRefType). Client 0x1cb4d00.
+DRESULT cm_ModelRefFn(ObjRefList *pList, ObjRef *pRef, DDWORD a1, void *a2)
 {
-	CClientMgr *pClientMgr;
 	ModelFileData *pData;
-	void *pModel;
-	DLink *pCur, *pNext, *pListHead;
-	ModelInstance *pInstance;
 
-	pClientMgr = g_pClientMgr;
-
-	pData = (ModelFileData*)pRef->m_pUser;
-	if (pData && (pModel = pData->m_pModel))
+	if (!a1)
 	{
-		pListHead = &CM_OBJECTMGR(pClientMgr)->m_ObjectLists[OT_MODEL].m_Head;
-		pCur = pListHead->m_pNext;
-		while (pCur != pListHead)
+		pData = (ModelFileData*)pRef->m_pUser;
+		if (pData && pData->m_pModel)
 		{
-			pNext = pCur->m_pNext;
-
-			pInstance = (ModelInstance*)pCur->m_pData;
-			if (pInstance->m_AnimTracker.m_pModel == pModel)
-			{
-				cm_RemoveObject(pClientMgr, pInstance);
-			}
-
-			pCur = pNext;
+			so_RemoveModel(g_pClientMgr, (Model*)pData->m_pModel, (void**)pData);
 		}
-
-		pData->m_pModel = DNULL;
 	}
 
 	return DE_OK;

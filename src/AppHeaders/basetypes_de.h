@@ -234,6 +234,9 @@
 	{
 		DVector O, P, Q; // Texture vectors.
 		unsigned char m_EffectParam; // Effect parameter.
+		// KISS: new (server 0x10007a35). Names ours.
+		void	*m_pWorld;			// +0x28 the MainWorld
+		void	*m_pSurface;		// +0x2c the Surface
 	} SurfaceData;
 
 	// Sky definition.
@@ -398,7 +401,8 @@
 	#define OT_POLYGRID			7	// Poly grid.
 	#define OT_LINESYSTEM		8	// Line system.
 	#define OT_CONTAINER		9	// Container.
-	#define NUM_OBJECTTYPES		10	// NOTE: the high bit of the object type is reserved
+	#define OT_UNKNOWN_10		10	// KISS: a new type (server 0x1001d146). Name not known.
+	#define NUM_OBJECTTYPES		11	// NOTE: the high bit of the object type is reserved
 									// for the engine's networking.
 
 	// Size defines used for Parse functions

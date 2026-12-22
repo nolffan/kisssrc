@@ -726,9 +726,9 @@
 			int		(*GetObjectState)(HOBJECT hObj);
 
 			// OBSOLETE.  Use PhysicsLT.
-			virtual void GetObjectDims(HOBJECT hObj, DVector *pNewDims)=0;
-			virtual DRESULT	SetObjectDims(HOBJECT hObj, DVector *pNewDims)=0;
-			virtual DRESULT	SetObjectDims2(HOBJECT hObj, DVector *pNewDims)=0;
+			virtual void GetObjectDims(HOBJECT hObj, DVector *pMin, DVector *pMax)=0;
+			virtual DRESULT	SetObjectDims(HOBJECT hObj, DVector *pNewMin, DVector *pNewMax)=0;
+			virtual DRESULT	SetObjectDims2(HOBJECT hObj, DVector *pNewMin, DVector *pNewMax)=0;
 
 			// OBSOLETE: use CommonLT functions.
 			virtual DRESULT	GetVelocity(HOBJECT hObj, DVector *pVel)=0;
@@ -843,7 +843,7 @@
 			DRESULT	(*GetModelFrameBox)(HOBJECT hObj, DVector *pMin, DVector *pMax);
 
 			// OBSOLETE: use CommonLT.
-			virtual DRESULT	GetModelAnimUserDims(HOBJECT hObj, DVector *pDims, HMODELANIM hAnim)=0;
+			virtual DRESULT	GetModelAnimUserDims(HOBJECT hObj, DVector *pMin, DVector *pMax, HMODELANIM hAnim)=0;
 
 
 		// Container manipulation.

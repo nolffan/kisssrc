@@ -73,7 +73,6 @@
 extern long	g_CV_STracePackets;		// Client 0x48b1c8, server 0x1004ddcc "STracePackets"
 extern long	g_CV_DelimitPackets;	// Client 0x48271c, server 0x10046c1c "DelimitPackets"
 extern long	g_CV_MeasurePackets;	// Client 0x48b1cc, server 0x1004ddd0 "MeasurePackets"
-extern long	g_CV_SCompressPackets;	// Client 0x482724, server 0x10046c24 "SCompressPackets"
 extern long	g_CV_SendBandwidth;		// Client 0x48b1dc, server 0x1004dde0 "SendBandwidth"
 extern long	g_CV_ConnTroubleCount;	// Client 0x482730, server 0x10046c30 "ConnTroubleCount"
 extern long	g_bForceRemote;			// Client 0x48b218, server 0x1004de1c "ForceRemote"
@@ -97,10 +96,6 @@ void	sm_WriteSoundMessage(CServerMgr *pServerMgr, SMessage *pMsg, Client *pClien
 DDWORD		sm_GetNewObjectChangeFlags(CServerMgr *pServerMgr, LTObject *pObject);	// Client 0x449410, server 0x1001eb53
 LTObject*	sm_FindObject(CServerMgr *pServerMgr, D_WORD objectID);					// Client 0x449f00, server 0x1001f4bf
 LTRecord*	sm_FindRecord(CServerMgr *pServerMgr, D_WORD objectID);					// Client 0x449f30, server 0x1001f4e6 (name ours)
-
-// server_demo.cpp (names ours).
-DRESULT	sm_DemoAddClient(CServerMgr *pServerMgr, Client *pClient);			// Client 0x44a340, server 0x1001f7e8
-DRESULT	sm_DemoRemoveClient(CServerMgr *pServerMgr, Client *pClient);		// Client 0x44a380, server 0x1001f81a
 
 // server_filemgr.cpp (the 3.x names).
 DStream*	sfm_OpenFile(ServerFileMgr *pMgr, char *pFilename);				// Client 0x44b0f0, server 0x10020310
@@ -136,7 +131,6 @@ public:
 	void			*m_pTable;		// +0x00
 	char			*m_pFilename;	// +0x04
 };
-BOOL	ct_CompressPacket(CCompressTable *pTable, CPacket *pPacket);	// Client 0x440300, server 0x1001b0a8
 
 // servermgr.cpp: the leaf of a point and the visit of the PVS (P10's
 // declarations).
@@ -199,7 +193,6 @@ void sm_TellClientAboutGlobalLights(CServerMgr *pServerMgr, Client *pClient);
 // Server 0x1001b5b4, Client 0x4430b0.
 DRESULT sm_TellClientToPreloadStuff(CServerMgr *pServerMgr, Client *pClient);
 // Server 0x1001bc75, Client 0x443a90.
-void sm_SendCompressionTables(CServerMgr *pServerMgr, Client *pClient);
 // Server 0x1001d17e, Client 0x446000.
 Client* sm_FindClient(CServerMgr *pServerMgr, CBaseConn *connID);
 // Server 0x1001d1fe, Client 0x4460a0.
@@ -578,7 +571,6 @@ Client* sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *connID, int bIsLoc
 
 	pClient->m_ConnectionID = connID;
 	pClient->m_pObject = DNULL;
-	pClient->m_Unknown_0x2ae = 0xFFFF;
 	pClient->m_Unknown_0x24 = 35.0f;
 
 	// Find a free ID. The client is in the list already with the ID 0,
@@ -633,8 +625,6 @@ Client* sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *connID, int bIsLoc
 	}
 	fts_FlushAddedFiles((FTServ*)pClient->m_hFTServ);
 
-	sm_SendCompressionTables(pServerMgr, pClient);
-
 	// A local client uses the models of the server. In server.dll the
 	// walk does nothing.
 	if (pClient->m_ClientFlags & CFLAG_LOCAL)
@@ -654,7 +644,6 @@ Client* sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *connID, int bIsLoc
 	// Now set them up to try to get into the world.
 	sm_SetClientState(pServerMgr, pClient, CLIENT_WAITINGTOENTERWORLD);
 
-	sm_DemoAddClient(pServerMgr, pClient);
 	return pClient;
 }
 
@@ -685,61 +674,6 @@ void sm_FTCloseFn(FTServ *hServ, DStream *pStream)
 static int sm_FTCantOpenFileFn(FTServ *hServ, char *pFilename)
 {
 	return 1;
-}
-
-
-// Sends the packet compression tables to the client in pieces of 0x300
-// bytes (name ours). Server 0x1001bc75, Client 0x443a90.
-void sm_SendCompressionTables(CServerMgr *pServerMgr, Client *pClient)
-{
-	CPacketRef packet;
-	DDWORD i, j, len, pos, size, nPackets;
-	DStream *pStream;
-	char buf[0x300];
-
-	packet = packet_Get();
-
-	for (i=0; i < 2; i++)
-	{
-		if (!pServerMgr->m_pCompressTables[i])
-			continue;
-
-		pStream = pServerMgr->m_pCompressStreams[i];
-		if (!pStream)
-			continue;
-
-		packet->Reset();
-		packet->WriteType((DBYTE)0);
-		packet->WriteType((DBYTE)i);
-		sm_SendToClient(pServerMgr, pClient, SMSG_CTABLE, packet, FALSE, MESSAGE_GUARANTEED);
-
-		pStream->GetLen(&len);
-		pos = 0;
-		nPackets = (len / 0x300) + 1;
-		pStream->SeekTo(0);
-
-		for (j=0; j < nPackets; j++)
-		{
-			size = len - pos;
-			if (size > 0x300)
-				size = 0x300;
-
-			pStream->Read(buf, size);
-
-			packet->Reset();
-			packet->WriteType((DBYTE)1);
-			packet->WriteType((DBYTE)i);
-			packet->WriteRaw(buf, (D_WORD)size);
-			sm_SendToClient(pServerMgr, pClient, SMSG_CTABLE, packet, FALSE, MESSAGE_GUARANTEED);
-
-			pos += size;
-		}
-
-		packet->Reset();
-		packet->WriteType((DBYTE)2);
-		packet->WriteType((DBYTE)i);
-		sm_SendToClient(pServerMgr, pClient, SMSG_CTABLE, packet, FALSE, MESSAGE_GUARANTEED);
-	}
 }
 
 
@@ -868,7 +802,6 @@ void sm_KickClient(CServerMgr *pServerMgr, Client *pClient)
 			pSoundTrack->Release(&pObjInfo->m_nSoundFlags);
 	}
 
-	sm_DemoRemoveClient(pServerMgr, pClient);
 
 	// If they had a local connection, clear the server's local flag.
 	if (pClient->m_ClientFlags & CFLAG_LOCAL)
@@ -968,9 +901,6 @@ BOOL sm_CanClientEnterWorld(CServerMgr *pServerMgr, Client *pClient)
 {
 	if (pServerMgr->m_State != SERV_RUNNINGWORLD)
 		return FALSE;
-
-	if (pClient->m_Unknown_0x2ae != 0xFFFF)
-		return TRUE;
 
 	if (!(pClient->m_ClientFlags & CFLAG_GOT_HELLO))
 		return FALSE;
@@ -1170,36 +1100,14 @@ inline void sm_MeasurePacket(CPacketMeasure *pMeasure, CPacket *pPacket);
 // body cannot be in this function in both builds.
 BOOL sm_FlushUpdate(UpdateInfo *pInfo, CPacket *pPacket, DBYTE packetID, int roomNeeded)
 {
-	BOOL bCompressed;
-	DWORD iMeasure;
-	DBYTE compressedID;
-
 	if (roomNeeded != -1 && pPacket->GetSpaceLeft() >= roomNeeded)
 		return FALSE;
 
-	iMeasure = 0;
-	bCompressed = FALSE;
-	if (packetID == SMSG_UPDATE)
-	{
-		compressedID = SMSG_UPDATE_C;
-		if (pInfo->m_pServerMgr->m_pCompressTables[0] &&
-			!(pInfo->m_pClient->m_ClientFlags & CFLAG_LOCAL) &&
-			g_CV_SCompressPackets)
-		{
-			if (ct_CompressPacket(pInfo->m_pServerMgr->m_pCompressTables[0], pPacket))
-				bCompressed = TRUE;
-		}
-	}
-	else
-	{
-		compressedID = SMSG_UNGUARANTEEDUPDATE_C;
-		iMeasure = 1;
-	}
-
-	sm_MeasurePacket(pInfo->m_pMeasures[iMeasure], pPacket);
+	// KISS: no compression.
+	sm_MeasurePacket(pInfo->m_pMeasures[packetID != SMSG_UPDATE], pPacket);
 	sm_TracePacket(pInfo->m_pServerMgr, pPacket);
 
-	sm_SendToClient(pInfo->m_pServerMgr, pInfo->m_pClient, bCompressed ? compressedID : packetID,
+	sm_SendToClient(pInfo->m_pServerMgr, pInfo->m_pClient, packetID,
 		pPacket, FALSE, MESSAGE_GUARANTEED);
 
 	pPacket->Reset();
@@ -1352,7 +1260,7 @@ void sm_WriteUnguaranteedInfo(UpdateInfo *pInfo, LTObject *pObject, ObjInfo *pOb
 	if (flags & UUF_ANIMINFO)
 	{
 		pTracker = &((ModelInstance*)pObject)->m_AnimTracker;
-		animInfo = (DBYTE)(((DBYTE*)pTracker->m_Unknown_0x30 - (DBYTE*)pTracker->m_pModel->m_Anims) / (int)sizeof(ModelAnim));
+		animInfo = (DBYTE)pTracker->m_Cur.m_iAnim;
 		if (pTracker->m_Flags & AT_LOOPING)
 			animInfo |= 0x80;
 
@@ -1773,27 +1681,6 @@ Client* sm_FindClient(CServerMgr *pServerMgr, CBaseConn *connID)
 	{
 		pClient = (Client*)pCur->m_pData;
 		if (pClient->m_ConnectionID == connID)
-			return pClient;
-
-		pCur = pCur->m_pNext;
-	}
-
-	return DNULL;
-}
-
-
-// The client with this demo ID (Client::m_Unknown_0x2ae), or 0 (name
-// ours, server_demo.cpp's). Server 0x1001d1ab, Client 0x446030.
-Client* sm_FindDemoClient(CServerMgr *pServerMgr, D_WORD demoID)
-{
-	DLink *pCur;
-	Client *pClient;
-
-	pCur = pServerMgr->m_Clients.m_Head.m_pNext;
-	while (pCur != &pServerMgr->m_Clients.m_Head)
-	{
-		pClient = (Client*)pCur->m_pData;
-		if (pClient->m_Unknown_0x2ae == demoID)
 			return pClient;
 
 		pCur = pCur->m_pNext;

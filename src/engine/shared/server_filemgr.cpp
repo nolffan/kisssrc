@@ -157,6 +157,13 @@ DStream* sfm_OpenFile2(ServerFileMgr *pMgr, char *pFilename, int bAddUsedFile, s
 }
 
 
+// KISS server 0x10022d85 (name ours).
+DStream* sfm_OpenUsedFile(ServerFileMgr *pMgr, UsedFile *pFile)
+{
+	return df_Open(pFile->m_pTreeLink->m_hTree, sfm_GetUsedFilename(pMgr, pFile), 0);
+}
+
+
 // Client 0x44b1b0, server 0x100203ac.
 void sfm_CloseFile(ServerFileMgr *pMgr, DStream *pStream)
 {

@@ -34,6 +34,7 @@
 	#define MO_MOVESTANDINGONS	(1<<2)
 	#define MO_TELEPORT			(1<<3)
 	#define MO_GOTHRUWORLD		(1<<4)	// No world collision.
+	#define MO_FORCE			(1<<5)	// KISS: also a move that is too small (name ours).
 
 
 	// The state of one move. 0x64 bytes: FullMoveObject has it as its
@@ -84,9 +85,11 @@
 		DVector			m_vMoveMin;			// +0x48 (server 0x10016569)
 		DVector			m_vMoveMax;			// +0x54 (server 0x10016569)
 		DMatrix			*m_pWMObjectTransform;	// +0x60 (RotateWorldModel server 0x10017d4b)
+		BOOL			m_bWasOnNode;		// +0x64 KISS: the object stood on a polygon before the
+											//       move (server 0x100183dd) name ours
 	};
 
-	typedef char __check_MoveState[(sizeof(MoveState) == 0x64) ? 1 : -1];
+	typedef char __check_MoveState[(sizeof(MoveState) == 0x68) ? 1 : -1];
 
 
 	// The physics of one frame (Client 0x436b50, server 0x100151a5).
@@ -113,10 +116,16 @@
 	// callers copy 12 bytes to the stack).
 	void MoveObject(MoveState *pState, DVector pos, DDWORD flags);
 
-	// Client 0x43a880, server 0x1001775b. bCollide: grow the object
-	// with collisions. bTrivialReject: TRUE without a change if the
-	// dims are the same.
-	BOOL ChangeObjectDimensions(MoveState *pState, DVector *pNewDims, BOOL bCollide, BOOL bTrivialReject);
+	// Client 0x43a880, server 0x1001775b (KISS server 0x10019e06).
+	// bCollide: grow the object with collisions. bTrivialReject: no
+	// change if the dims are the same. KISS has two corners, and
+	// returns a DIMS_ code.
+	int ChangeObjectDimensions(MoveState *pState, DVector *pNewMin, DVector *pNewMax, BOOL bCollide, BOOL bTrivialReject);
+
+	// KISS: the results of ChangeObjectDimensions (names ours).
+	#define DIMS_SAME		0	// The dims were the same.
+	#define DIMS_CHANGED	1	// The object has the new dims.
+	#define DIMS_BLOCKED	2	// The object could not get all of the new dims.
 
 	// Client 0x43ad80, server 0x10017b47.
 	void RotateWorldModel(MoveState *pState, DRotation *pNewRot);

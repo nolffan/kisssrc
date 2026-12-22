@@ -72,7 +72,7 @@ public:
 
 	virtual DRESULT	Parse(ConParse *pParse);
 	virtual DRESULT GetObjectType(HOBJECT hObj, DDWORD *type);
-	virtual DRESULT	GetModelAnimUserDims(HOBJECT hObject, DVector *pDims, HMODELANIM hAnim);
+	virtual DRESULT	GetModelAnimUserDims(HOBJECT hObject, DVector *pMin, DVector *pMax, HMODELANIM hAnim);
 	virtual DRESULT GetRotationVectors(DRotation &rot, DVector &up, DVector &right, DVector &forward);
 	virtual DRESULT SetupEuler(DRotation &rot, float pitch, float yaw, float roll);
 	virtual DRESULT	CreateMessage(LMessage* &pMsg);
@@ -142,21 +142,24 @@ DRESULT CLTCommonShared::GetObjectType(HOBJECT hObj, DDWORD *type)
 
 
 // Client 0x426a70, server 0x1000e996.
-DRESULT CLTCommonShared::GetModelAnimUserDims(HOBJECT hObject, DVector *pDims, HMODELANIM hAnim)
+DRESULT CLTCommonShared::GetModelAnimUserDims(HOBJECT hObject, DVector *pMin, DVector *pMax, HMODELANIM hAnim)
 {
 	if (!hObject || hObject->m_ObjectType != OT_MODEL)
 	{
 		RETURN_ERROR(1, CommonLT::GetModelAnimUserDims, DE_INVALIDPARAMS);
 	}
 
-	if (hAnim >= OBJ_MODEL(hObject)->m_nAnims)
+	if (hAnim >= OBJ_MODEL(hObject)->m_Anims.GetSize())
 	{
 		RETURN_ERROR_PARAM(1, CommonLT::GetModelAnimUserDims, DE_INVALIDPARAMS, "invalid hAnim");
 	}
 
-	pDims->x = OBJ_MODEL(hObject)->m_Anims[hAnim].m_vDims.x;
-	pDims->y = OBJ_MODEL(hObject)->m_Anims[hAnim].m_vDims.y;
-	pDims->z = OBJ_MODEL(hObject)->m_Anims[hAnim].m_vDims.z;
+	pMin->x = OBJ_MODEL(hObject)->m_Anims[hAnim]->m_vDims.x * -1.0f;
+	pMin->y = OBJ_MODEL(hObject)->m_Anims[hAnim]->m_vDims.y * -1.0f;
+	pMin->z = OBJ_MODEL(hObject)->m_Anims[hAnim]->m_vDims.z * -1.0f;
+	pMax->x = OBJ_MODEL(hObject)->m_Anims[hAnim]->m_vDims.x;
+	pMax->y = OBJ_MODEL(hObject)->m_Anims[hAnim]->m_vDims.y;
+	pMax->z = OBJ_MODEL(hObject)->m_Anims[hAnim]->m_vDims.z;
 	return DE_OK;
 }
 
@@ -310,7 +313,7 @@ DRESULT PhysicsLT::GetStandingOn(HOBJECT hObj, CollisionInfo *pInfo)
 				pInfo->m_Plane.m_Normal.x = 0.0f;
 				pInfo->m_Plane.m_Normal.y = 1.0f;
 				pInfo->m_Plane.m_Normal.z = 0.0f;
-				pInfo->m_Plane.m_Dist = pStandingOn->m_Dims.y + pStandingOn->m_Pos.y;
+				pInfo->m_Plane.m_Dist = pStandingOn->m_MaxDims.y + pStandingOn->m_Pos.y;
 				pInfo->m_hObject = pStandingOn;
 				pInfo->m_hPoly = 0;
 			}
@@ -328,11 +331,12 @@ DRESULT PhysicsLT::GetStandingOn(HOBJECT hObj, CollisionInfo *pInfo)
 
 
 // Client 0x427140, server 0x1000ee73.
-DRESULT PhysicsLT::GetObjectDims(HOBJECT hObj, DVector *pNewDims)
+DRESULT PhysicsLT::GetObjectDims(HOBJECT hObj, DVector *pMin, DVector *pMax)
 {
-	if (hObj && pNewDims)
+	if (hObj && pMin && pMax)
 	{
-		*pNewDims = hObj->m_Dims;
+		*pMin = hObj->m_MinDims;
+		*pMax = hObj->m_MaxDims;
 		return DE_OK;
 	}
 
@@ -522,7 +526,7 @@ void ic_GetModelNodeTransform(LTObject *pObj, DDWORD iNode, DVector *pPos, DRota
 	MAT_FLIPZ(mat);
 
 	model_GetNodeTransform(pModel,
-		(ModelAnim*)pInstance->m_AnimTracker.m_Prev.m_pAnim, (ModelAnim*)pInstance->m_AnimTracker.m_Cur.m_pAnim,
+		pModel->m_Anims[pInstance->m_AnimTracker.m_Prev.m_iAnim], pModel->m_Anims[pInstance->m_AnimTracker.m_Cur.m_iAnim],
 		pInstance->m_AnimTracker.m_Prev.m_iFrame, pInstance->m_AnimTracker.m_Cur.m_iFrame,
 		pInstance->m_AnimTracker.m_Percent, iNode, &mat, &nodeMat);
 	MAT_FLIPZ(nodeMat);
@@ -560,7 +564,7 @@ DBOOL ci_GetModelNodeTransform(HOBJECT hObj, char *pNodeName, DVector *pPos, DRo
 	if (hObj && hObj->m_ObjectType == OT_MODEL)
 	{
 		pModel = OBJ_MODEL(hObj);
-		if (((ModelInstance*)hObj)->m_AnimTracker.m_Cur.m_pAnim)
+		if (((ModelInstance*)hObj)->m_AnimTracker.IsValid())
 		{
 			if (model_FindNode(pModel, pNodeName, &iNode))
 			{
@@ -589,7 +593,7 @@ void ic_GetModelNodeMatrix(LTObject *pObj, DVector *pPos, DRotation *pRot, DVect
 	MAT_FLIPZ(mat);
 
 	model_GetNodeTransform(pModel,
-		(ModelAnim*)pInstance->m_AnimTracker.m_Prev.m_pAnim, (ModelAnim*)pInstance->m_AnimTracker.m_Cur.m_pAnim,
+		pModel->m_Anims[pInstance->m_AnimTracker.m_Prev.m_iAnim], pModel->m_Anims[pInstance->m_AnimTracker.m_Cur.m_iAnim],
 		pInstance->m_AnimTracker.m_Prev.m_iFrame, pInstance->m_AnimTracker.m_Cur.m_iFrame,
 		pInstance->m_AnimTracker.m_Percent, iNode, &mat, pMat);
 	MAT_FLIPZ(*pMat);
@@ -894,7 +898,7 @@ struct CompRot
 
 // MainWorld +0x8c (in de_world.h m_Unknown_0x8c): 1 / (m_MaxBox -
 // m_MinBox) on each axis (server 0x1000fcb9).
-#define WORLD_INVEXTENTS(pWorld)	(*(DVector*)(pWorld)->m_Unknown_0x8c)
+#define WORLD_INVEXTENTS(pWorld)	(*(DVector*)(pWorld)->m_Unknown_0x90)
 
 
 // Client 0x428600, server 0x1000fa52. The largest axis goes as a float,
@@ -1419,14 +1423,13 @@ DRESULT ic_SetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL bHidden)
 HMODELANIM ci_GetAnimIndex(HOBJECT hObj, char *pAnimName)
 {
 	Model *pModel;
-	ModelAnim *pAnim;
+	DDWORD iAnim;
 
 	if (hObj && hObj->m_ObjectType == OT_MODEL)
 	{
 		pModel = OBJ_MODEL(hObj);
-		pAnim = model_FindAnim(pModel, pAnimName);
-		if (pAnim)
-			return pAnim - pModel->m_Anims;
+		if (pModel->FindAnim(pAnimName, &iAnim))
+			return iAnim;
 	}
 
 	return (HMODELANIM)-1;

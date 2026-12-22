@@ -23,6 +23,7 @@
 
 
 	#include "bdefs.h"
+	#include "reflist.h"
 
 
 	class LTObject;			// de_objects.h
@@ -74,42 +75,72 @@
 	typedef char __check_SPolyVertex[(sizeof(SPolyVertex) == 0x18) ? 1 : -1];
 
 
-	// A surface (0x5C bytes: wb_Load alloc count*0x5c, server 0x1000624c).
+	// A surface. KISS: 0x60 bytes (1.0: 0x5c), an array with a
+	// constructor and a destructor (KISS server 0x10007571, 0x10006dba).
 	class Surface
 	{
 	public:
-		// wb_Load reads six vectors here (server 0x10006589..0x100065d3).
-		// They are probably the texture and light map vectors. The
-		// names are not known.
-		DVector		m_Vectors[6];		// +0x00
-		DDWORD		m_Unknown_0x48;		// +0x48 not known
-		DPlane		*m_pPlane;			// +0x4c (wb_Load 0x10006609: m_Planes + index*16)
-		DDWORD		m_Flags;			// +0x50 read as 4 bytes (wb_Load 0x1000660c) name ours
-		D_WORD		m_Unknown_0x54;		// +0x54 read as 2 bytes (wb_Load 0x10006706)
-		D_WORD		m_Unknown_0x56;		// +0x56 read as 2 bytes (wb_Load 0x100065dd)
-		DBYTE		m_Unknown_0x58[2];	// +0x58 not known
-		DBYTE		m_Unknown_0x5a;		// +0x5a read as 1 byte (wb_Load 0x1000661a). A node
+		// KISS server 0x10008080.
+		Surface()
+		{
+			m_Refs.Init(this);
+			m_Unknown_0x44 = 0;
+			m_pPlane = 0;
+			m_Flags = 0;
+			m_Unknown_0x50 = 0;
+			m_Unknown_0x52 = 0;
+			m_iFirstPoly = 0;
+			m_Unknown_0x56 = 0;
+			m_Unknown_0x58 = 0x7FFF;
+		}
+
+		// The texture and light map vectors. The file has a sixth vector
+		// that KISS does not keep (KISS server 0x1000791f).
+		DVector		m_Vectors[5];		// +0x00
+		ObjRefList	m_Refs;				// +0x3c KISS: new. Name ours.
+		DDWORD		m_Unknown_0x44;		// +0x44 the client's texture
+		DPlane		*m_pPlane;			// +0x48 (KISS server 0x1000795f)
+		DDWORD		m_Flags;			// +0x4c read as 4 bytes. Name ours.
+		D_WORD		m_Unknown_0x50;		// +0x50 read as 2 bytes: the texture flags (KISS server 0x10007a94)
+		D_WORD		m_Unknown_0x52;		// +0x52 read as 2 bytes (KISS server 0x1000792f)
+		D_WORD		m_iFirstPoly;		// +0x54 the list of its polygons (KISS server 0x10008378). Name ours.
+		DBYTE		m_Unknown_0x56;		// +0x56 read as 1 byte (KISS server 0x1000796b). A node
 										//       with a polygon on a surface where this is not 0
-										//       does not get an object tree node (server 0x1000793e).
-		DBYTE		m_Unknown_0x5b;		// +0x5b not known
+										//       does not get an object tree node (0x10008d30).
+		DBYTE		m_Unknown_0x57;		// +0x57 not known
+		D_WORD		m_Unknown_0x58;		// +0x58 KISS: = 0x7FFF
+		D_WORD		m_Unknown_0x5a;		// +0x5a not known
+		D_WORD		m_Unknown_0x5c;		// +0x5c KISS: read as 2 bytes in version 127 (KISS server 0x10007aaa)
+		D_WORD		m_Unknown_0x5e;		// +0x5e not known
 	};
-	typedef char __check_Surface[(sizeof(Surface) == 0x5c) ? 1 : -1];
+	typedef char __check_Surface[(sizeof(Surface) == 0x60) ? 1 : -1];
 
 
-	// A polygon. The size is not fixed: 0x44 bytes, then
+	// KISS: new. An object that a polygon owns (KISS server 0x10001000
+	// deletes them). Only the first field is known. Names ours.
+	struct PolyData
+	{
+		~PolyData()		{m_Unknown_0x0 = 0;}
+
+		DDWORD		m_Unknown_0x0;		// +0x00
+	};
+
+
+	// A polygon. The size is not fixed: 0x48 bytes (1.0: 0x44), then
 	// (m_nVertices + m_nExtraVertices) SPolyVertex, aligned to 4 bytes
-	// (wb_Load server 0x100061c5, 0x10006370: (a+b)*0x18 + 0x44). The
-	// polygons are in one block (WorldBsp::m_PolyData).
+	// (KISS server 0x100074d4: (a+b+3)*0x18). The polygons are in one
+	// block (WorldBsp::m_PolyData).
 	class WorldPoly
 	{
 	public:
-		DVector		m_Center;			// +0x00 (ClipPolyIntoBox server 0x10001a6d) name ours
-		float		m_Radius;			// +0x0c (ClipPolyIntoBox server 0x10001a73) name ours
-		Surface		*m_pSurface;		// +0x10 (wb_Load 0x10006787: m_Surfaces + index*0x5c)
-		DBYTE		m_Unknown_0x14[0x2c];// +0x14 not known
-		D_WORD		m_nVertices;		// +0x40 (wb_Load 0x10006349)
-		D_WORD		m_nExtraVertices;	// +0x42 (wb_Load 0x10006354) name ours
-		SPolyVertex	m_Vertices[1];		// +0x44 (wb_Load 0x100067c5)
+		PolyData	*m_pData;			// +0x00 KISS: new. Name ours.
+		DVector		m_Center;			// +0x04 (KISS server 0x10008256) name ours
+		float		m_Radius;			// +0x10 (KISS server 0x100082c1) name ours
+		Surface		*m_pSurface;		// +0x14 (KISS server 0x10007b49)
+		DBYTE		m_Unknown_0x18[0x2c];// +0x18 not known
+		D_WORD		m_nVertices;		// +0x44 (KISS server 0x100076a6)
+		D_WORD		m_nExtraVertices;	// +0x46 (KISS server 0x100076b2) name ours
+		SPolyVertex	m_Vertices[1];		// +0x48 (KISS server 0x10007b82)
 	};
 
 
@@ -349,27 +380,28 @@
 	typedef char __check_LightTable[(sizeof(LightTable) == 0x48) ? 1 : -1];
 
 
-	// The main world (de_mainworld.cpp). 0xCC bytes: alloc and memset
-	// (server 0x10005bd7..0x10005bed).
+	// The main world (de_mainworld.cpp). KISS: 0xd0 bytes: alloc and memset
+	// (KISS server 0x10006e7d).
 	class MainWorld
 	{
 	public:
-		DDWORD		m_Unknown_0x0;		// +0x00 not known
+		DDWORD		m_Unknown_0x0;		// +0x00 the surface effects
+		DDWORD		m_Unknown_0x4;		// +0x04 KISS: new, read from the file (KISS server 0x10006eef)
 		// The BSP of the world (HPOLY world index 0xFFFF: ClientDE
 		// GetPolyTextureFlags Client 0x40528f; GetPointStatus 0x405367).
-		WorldBsp	*m_pWorldBsp;		// +0x04
-		DBYTE		m_Unknown_0x8[0x24];// +0x08 not known
-		LightTable	m_LightTable;		// +0x2c (ClientDE GetPointShade Client 0x4053c3)
-		DVector		m_MinBox;			// +0x74 (server 0x10005e1a)
-		DVector		m_MaxBox;			// +0x80 (server 0x10005e28)
-		DBYTE		m_Unknown_0x8c[0x14];// +0x8c not known
-		WorldData	**m_WorldModels;	// +0xa0 (alloc count*4, server 0x10005d42)
-		DDWORD		m_nWorldModels;		// +0xa4 (server 0x10005d4b)
-		DList		m_WorldDataList;	// +0xa8 (count +0xa8, head +0xac, tie-off 0x10005bf3)
-		char		*m_pInfoString;		// +0xb8 the world info string (server 0x10005c1d)
-		DBYTE		m_Unknown_0xbc[0x10];// +0xbc not known
+		WorldBsp	*m_pWorldBsp;		// +0x08
+		DBYTE		m_Unknown_0xc[0x24];// +0x0c not known
+		LightTable	m_LightTable;		// +0x30 (ClientDE GetPointShade Client 0x4053c3)
+		DVector		m_MinBox;			// +0x78 (server 0x10005e1a)
+		DVector		m_MaxBox;			// +0x84 (server 0x10005e28)
+		DBYTE		m_Unknown_0x90[0x14];// +0x90 not known
+		WorldData	**m_WorldModels;	// +0xa4 (alloc count*4, server 0x10005d42)
+		DDWORD		m_nWorldModels;		// +0xa8 (server 0x10005d4b)
+		DList		m_WorldDataList;	// +0xac (count +0xac, head +0xb0, tie-off 0x10005bf3)
+		char		*m_pInfoString;		// +0xbc the world info string (server 0x10005c1d)
+		DBYTE		m_Unknown_0xc0[0x10];// +0xc0 not known
 	};
-	typedef char __check_MainWorld[(sizeof(MainWorld) == 0xcc) ? 1 : -1];
+	typedef char __check_MainWorld[(sizeof(MainWorld) == 0xd0) ? 1 : -1];
 
 
 	// impl_common.cpp: TRUE if the point is inside the BSP (the 3.x
@@ -397,6 +429,11 @@
 
 	// Client 0x41af70, server 0x10007a18.
 	void		w_DeleteWorld(MainWorld *pWorld);
+
+	// adpolydata.cpp (KISS: new; names ours). Deletes the PolyData of all
+	// the polygons. KISS server 0x10001000, 0x10001031.
+	void		w_DeletePolyData(WorldBsp *pBsp);
+	void		w_DeleteWorldPolyData(MainWorld *pWorld);
 
 	// Reads the info string of a world file. Client 0x41b020.
 	DRESULT		w_GetWorldInfoString(DStream *pStream, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen);

@@ -104,7 +104,7 @@ float time_GetTime();
 // 0x4010d0, server 0x10001099.
 
 // moveobject.cpp. Client 0x43a880, server 0x1001775b.
-BOOL ChangeObjectDimensions(MoveState *pState, DVector *pNewDims, BOOL bPushObjects, BOOL bUnknown);
+int ChangeObjectDimensions(MoveState *pState, DVector *pNewMin, DVector *pNewMax, BOOL bCollide, BOOL bTrivialReject);
 
 // classmgr.cpp: inline (server.dll keeps an out of line copy at
 // 0x100019d6, its first user is classmgr.cpp; Client.exe expands it).
@@ -376,7 +376,8 @@ static void sm_SaveObjectData(CServerMgr *pServerMgr, LTObject *pObj, DStream *p
 	pStream->Write(&pObj->m_FrictionCoefficient, 4);
 	pStream->Write(&pObj->m_Mass, 4);
 	pStream->Write(&pObj->m_ForceIgnoreLimitSqr, 4);
-	pStream->Write(&pObj->m_Dims, sizeof(DVector));
+	pStream->Write(&pObj->m_MinDims, sizeof(DVector));
+	pStream->Write(&pObj->m_MaxDims, sizeof(DVector));
 	pStream->Write(&pObj->m_InternalFlags, 4);
 
 	// The sky index. The loop does not stop at the first match.
@@ -397,7 +398,7 @@ static void sm_SaveObjectData(CServerMgr *pServerMgr, LTObject *pObj, DStream *p
 	{
 		pModel = (ModelInstance*)pObj;
 
-		animIndex = (ModelAnim*)pModel->m_AnimTracker.m_Cur.m_pAnim - pModel->m_AnimTracker.m_pModel->m_Anims;
+		animIndex = pModel->m_AnimTracker.m_Cur.m_iAnim;
 		pStream->Write(&animIndex, 4);
 		pStream->Write(&pModel->m_AnimTracker.m_Cur.m_Time, 4);
 		pStream->Write(&pModel->m_AnimTracker.m_Flags, 2);
@@ -833,7 +834,8 @@ static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTO
 	pStream->Read(&pObj->m_FrictionCoefficient, 4);
 	pStream->Read(&pObj->m_Mass, 4);
 	pStream->Read(&pObj->m_ForceIgnoreLimitSqr, 4);
-	pStream->Read(&pObj->m_Dims, sizeof(DVector));
+	pStream->Read(&pObj->m_MinDims, sizeof(DVector));
+	pStream->Read(&pObj->m_MaxDims, sizeof(DVector));
 
 	pStream->Read(&internalFlags, 4);
 	if (internalFlags & IFLAG_INSKY)
@@ -865,7 +867,7 @@ static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTO
 
 	moveState.Setup(pServerMgr->m_pWorldData->m_pWorldBsp, (MoveAbstract*)pServerMgr->m_MoveAbstract,
 		pObj, pObj->m_BPriority);
-	ChangeObjectDimensions(&moveState, &pObj->m_Dims, FALSE, FALSE);
+	ChangeObjectDimensions(&moveState, &pObj->m_MinDims, &pObj->m_MaxDims, FALSE, FALSE);
 
 	sm_SetObjectStateFlags(pServerMgr, pObj, internalFlags & IFLAG_INACTIVE_MASK);
 	pObj->m_InternalFlags = internalFlags;

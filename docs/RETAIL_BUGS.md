@@ -47,4 +47,14 @@ Fixed in the modern build: <file>, MODERN.md <id>. (Or: not fixed, because ...)
 
 ## The bugs
 
-(none listed yet)
+### The server stops with an access violation when a model cannot be loaded
+
+`server.dll` 0x10029fe0 (`CServerMgr::ProcessLoaderMessage`,
+`src/engine/shared/servermgr.cpp`). The loader thread loads a model and
+sends an answer to the server. If the load fails, the answer has no model.
+The function then tells the server shell the name of the file, but it reads
+the name from the model, which is a null pointer. It must read the name from
+the file record in the same message. The game shows it when a model file is
+missing or damaged and the server loads it in the thread.
+
+Not fixed, because there is no modern build yet.

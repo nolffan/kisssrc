@@ -33,6 +33,7 @@
 #include "moveobject.h"
 #include "render.h"
 #include "sprite.h"
+#include "model.h"
 
 
 // Defined in other files (to headers at integration)
@@ -143,8 +144,8 @@ struct GlobalPanInfo
 #define CM_SHAREDTEXTUREBANK(pMgr)	((pMgr)->m_Bank_0xc94)
 #define CM_FRAMERATETRACKER(pMgr)	((CRateTracker*)(pMgr)->m_Render_0xd34)
 
-// The texture of a surface (Surface +0x48).
-#define SURF_TEXTURE(pSurface)		(*(SharedTexture**)&(pSurface)->m_Unknown_0x48)
+// The texture of a surface (Surface +0x44).
+#define SURF_TEXTURE(pSurface)		(*(SharedTexture**)&(pSurface)->m_Unknown_0x44)
 
 // The texture of the current frame of a sprite tracker (+0x08).
 #define TRACKER_CURFRAME(pTracker)	(*(SpriteEntry**)&(pTracker)->m_Unknown_0x0[2])
@@ -864,7 +865,7 @@ void cm_OnModelAnimChange(CClientMgr *pClientMgr, LTObject *pObj)
 	ModelInstance *pInstance;
 	MainWorld *pWorld;
 	MoveState moveState;
-	DVector theDims;
+	DVector theDims, minDims;
 	void *pAnim;
 
 	pInstance = (ModelInstance*)pObj;
@@ -872,7 +873,7 @@ void cm_OnModelAnimChange(CClientMgr *pClientMgr, LTObject *pObj)
 	if (pInstance->cd.m_ClientFlags & CF_DONTSETDIMS)
 		return;
 
-	pAnim = pInstance->m_AnimTracker.m_Cur.m_pAnim;
+	pAnim = pInstance->m_AnimTracker.IsValid() ? pInstance->m_AnimTracker.m_pModel->m_Anims[pInstance->m_AnimTracker.m_Cur.m_iAnim] : DNULL;
 	if (pAnim && pClientMgr->m_pCurShell && (pWorld = pClientMgr->m_pCurShell->m_pWorld))
 	{
 		moveState.Setup(pWorld->m_pWorldBsp, (MoveAbstract*)pClientMgr->m_MoveAbstract, pObj, pObj->m_BPriority);
@@ -882,7 +883,8 @@ void cm_OnModelAnimChange(CClientMgr *pClientMgr, LTObject *pObj)
 		theDims.y *= pObj->m_Scale.y;
 		theDims.z *= pObj->m_Scale.z;
 
-		ChangeObjectDimensions(&moveState, &theDims, FALSE, TRUE);
+		minDims = -theDims;
+		ChangeObjectDimensions(&moveState, &minDims, &theDims, FALSE, TRUE);
 	}
 }
 
@@ -904,8 +906,8 @@ void cm_MoveObject(CClientMgr *pClientMgr, LTObject *pObj, DVector *pNewPos, BOO
 	}
 
 	VEC_COPY(pObj->m_Pos, *pNewPos);
-	pObj->m_MinBox = pObj->m_Pos - pObj->m_Dims;
-	pObj->m_MaxBox = pObj->m_Pos + pObj->m_Dims;
+	pObj->m_MinBox = pObj->m_Pos + pObj->m_MinDims;
+	pObj->m_MaxBox = pObj->m_Pos + pObj->m_MaxDims;
 
 	if (pClientMgr->m_pCurShell && (pWorld = pClientMgr->m_pCurShell->m_pWorld))
 	{

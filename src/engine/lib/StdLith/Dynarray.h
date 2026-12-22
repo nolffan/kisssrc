@@ -20,7 +20,7 @@
 
 	// Defines....
 	#define CHECK_ARRAY_BOUNDS
-	#define CACHE_DEFAULT_SIZE	5
+	#define CACHE_DEFAULT_SIZE	15		// KISS (1.0: 5)
 
 
 	// Predefined types of arrays.

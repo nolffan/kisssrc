@@ -133,7 +133,7 @@ void	d3d_UnsetTranslucentStates(int bZWrite);	// 0x10010830 (d3d_common.cpp) (?)
 
 // Defines...
 
-#define NUM_OBJECTTYPES		10
+#define NUM_OBJECTTYPES		11		// KISS (1.0: 10)
 
 
 // Structures...
@@ -180,7 +180,9 @@ ObjectHandler g_ObjectHandlers[NUM_OBJECTTYPES] =
 	// OT_LINESYSTEM
 	NULL, NULL, 0, d3d_LineSystemPreFrame, d3d_ProcessLineSystem,
 	// OT_CONTAINER
-	NULL, NULL, 0, NULL, d3d_ProcessWorldModel
+	NULL, NULL, 0, NULL, d3d_ProcessWorldModel,
+	// OT_UNKNOWN_10 (KISS; the functions are not known yet)
+	NULL, NULL, 0, NULL, NULL
 };
 
 

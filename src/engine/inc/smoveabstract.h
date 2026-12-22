@@ -50,6 +50,7 @@
 		virtual DDWORD			IsServer();												// Client 0x402940 (a shared `return 1`), server 0x10028b14
 		virtual BOOL			CanOptimizeObject(LTObject *pObject);					// Client 0x45a2f0, server 0x10028b18
 		virtual char*			GetObjectClassName(LTObject *pObject);					// Client 0x45a320, server 0x10028b25
+		virtual BOOL			ShouldClip(LTObject *pObj, LTObject *pOther);			// KISS server 0x1002c204
 
 	public:
 

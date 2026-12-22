@@ -58,8 +58,9 @@
 // Definitions.
 // ------------------------------------------------------------------ //
 
-// The version of the world file.
-#define WORLD_VERSION			56
+// The versions of the world file (KISS: two; 1.0: 56).
+#define WORLD_VERSION			127
+#define WORLD_VERSION_OLD		57
 
 // The light table and the light grid go this far out of the world box.
 #define LIGHTTABLE_BORDER		300.0f
@@ -90,17 +91,17 @@
 #define LEAF_CENTER(pLeaf)		(*(DVector*)&(pLeaf)->m_Unknown_0x0[0])		// server 0x10006d1a
 #define LEAF_RADIUS(pLeaf)		(*(float*)&(pLeaf)->m_Unknown_0x0[0xc])		// server 0x10006e40
 #define POLY_CENTER(pPoly)		((pPoly)->m_Center)
-#define POLY_NEXTINSURFACE(pPoly)	(*(D_WORD*)&(pPoly)->m_Unknown_0x14[0x24])		// +0x38 (server 0x10006f82)
-#define POLY_LMPLANEPOINT(pPoly)	(*(DVector*)&(pPoly)->m_Unknown_0x14[0xc])		// +0x20 (Client 0x41b16d)
-#define POLY_LMDATA(pPoly)		(*(DBYTE**)&(pPoly)->m_Unknown_0x14[0x20])		// +0x34 (Client 0x41b21b)
-#define SURF_FIRSTPOLY(pSurf)	(*(D_WORD*)&(pSurf)->m_Unknown_0x58[0])		// +0x58 (server 0x10006f5c)
+#define POLY_NEXTINSURFACE(pPoly)	(*(D_WORD*)&(pPoly)->m_Unknown_0x18[0x24])		// +0x3c
+#define POLY_LMPLANEPOINT(pPoly)	(*(DVector*)&(pPoly)->m_Unknown_0x18[0xc])		// +0x24 (Client 0x41b16d)
+#define POLY_LMDATA(pPoly)		(*(DBYTE**)&(pPoly)->m_Unknown_0x18[0x20])		// +0x38 (Client 0x41b21b)
+#define SURF_FIRSTPOLY(pSurf)	((pSurf)->m_iFirstPoly)
 #define VERT_TEXCOORDS(pVert)	((float*)&(pVert)->m_Unknown_0x4[0])		// +0x04, +0x08 (server 0x10007d61)
 #define BSP_DATAPOS(pBsp)		((pBsp)->m_Unknown_0x4)						// the file position of the light map data
 #define BSP_LMDATA(pBsp)		(*(DBYTE**)&(pBsp)->m_Unknown_0x128[0])		// +0x128 (Client 0x41b1a0)
 #define BSP_LMUNKNOWN(pBsp)		(*(DDWORD*)&(pBsp)->m_Unknown_0x114[0])		// +0x114 (Client 0x41b157)
 #define BSP_HASLIGHTMAPS(pBsp)	(*(DDWORD*)&(pBsp)->m_Unknown_0x114[4])		// +0x118 (Client 0x41b1b4)
-#define WORLD_LIGHTGRID(pWorld)	((LightGrid*)&(pWorld)->m_Unknown_0x8[0])	// +0x08
-#define WORLD_INVSIZE(pWorld)	(*(DVector*)&(pWorld)->m_Unknown_0x8c[0])	// +0x8c (server 0x10005e48)
+#define WORLD_LIGHTGRID(pWorld)	((LightGrid*)&(pWorld)->m_Unknown_0xc[0])	// +0x0c
+#define WORLD_INVSIZE(pWorld)	(*(DVector*)&(pWorld)->m_Unknown_0x90[0])	// +0x90 (server 0x10005e48)
 #define WORLD_EFFECTS(pWorld)	(*(SurfaceEffectInst**)&(pWorld)->m_Unknown_0x0)	// +0x00 (server 0x100066f2)
 
 
@@ -182,6 +183,9 @@ static ObjectTreeNode g_ObjTreeOut = {{DNULL, DNULL, DNULL}, NODE_OUT, DNULL, DN
 ObjectTreeNode *g_pObjTreeIn = &g_ObjTreeIn;		// Client 0x481f5c, server 0x10046754
 ObjectTreeNode *g_pObjTreeOut = &g_ObjTreeOut;		// Client 0x481f60, server 0x10046758
 
+// KISS: the version of the world file that is loading (server 0x10049840).
+static DDWORD g_WorldVersion;
+
 // The memory that all the world BSPs use (name ours).
 DDWORD g_WorldMemory;								// Client 0x48b018, server 0x1004dc60
 
@@ -225,7 +229,7 @@ DRESULT w_LoadWorld(WorldLoadInfo *pInfo)
 	DRESULT dResult;
 	DDWORD precalcTicks, i, nWorldModels, loadTicks, infoStringLen;
 	WorldData *pData;
-	DDWORD nextPos, version, blindDataPos, curPos, objectDataPos;
+	DDWORD nextPos, blindDataPos, curPos, objectDataPos, dummy;
 	Counter cCounter;
 	DVector ambient;
 
@@ -234,8 +238,8 @@ DRESULT w_LoadWorld(WorldLoadInfo *pInfo)
 	if (!pInfo->m_LoadCallback)
 		pInfo->m_LoadCallback = w_DefaultLoadCallback;
 
-	pStream->Read(&version, 4);
-	if (version != WORLD_VERSION)
+	pStream->Read(&g_WorldVersion, 4);
+	if (g_WorldVersion != WORLD_VERSION && g_WorldVersion != WORLD_VERSION_OLD)
 		return 1;
 
 	loadTicks = 0;
@@ -252,6 +256,16 @@ DRESULT w_LoadWorld(WorldLoadInfo *pInfo)
 	pWorld->m_pInfoString = (char*)dalloc(infoStringLen + 1);
 	pStream->Read(pWorld->m_pInfoString, infoStringLen);
 	pWorld->m_pInfoString[infoStringLen] = 0;
+
+	// KISS: new. The other DWORDs are not used.
+	pStream->Read(&pWorld->m_Unknown_0x4, 4);
+	pStream->Read(&dummy, 4);
+	pStream->Read(&dummy, 4);
+	pStream->Read(&dummy, 4);
+	pStream->Read(&dummy, 4);
+	pStream->Read(&dummy, 4);
+	pStream->Read(&dummy, 4);
+	pStream->Read(&dummy, 4);
 
 	pStream->SeekTo(blindDataPos);
 	pStream->Read(&nextPos, 4);
@@ -376,13 +390,12 @@ DRESULT w_LoadWorldBsp(WorldLoadInfo *pInfo, MainWorld *pWorld, BOOL bUpdateCall
 	SurfaceEffectInst *pInst;
 	void *pEffectData;
 	Node **ppSide;
-	char *pCommandPos;
-	int nArgs;
-	char effectName[100];
+	char effectName[128];
 	char effectParams[256];
-	char portalName[100];
-	char *argPointers[PARSE_MAXARGS];
-	char argBuffer[PARSE_MAXTOKENS*PARSE_MAXTOKENSIZE];
+	char portalName[128];
+	ConParse parse;
+	SurfaceData surfaceData;
+	DVector dummyVec;
 	Counter cLoadCounter, cPrecalcCounter;
 
 	pStream = pInfo->m_pStream;
@@ -470,7 +483,7 @@ DRESULT w_LoadWorldBsp(WorldLoadInfo *pInfo, MainWorld *pWorld, BOOL bUpdateCall
 	pBsp->m_Polies = (WorldPoly**)dalloc_z(nPolies * sizeof(WorldPoly*));
 	pBsp->m_Leafs = (Leaf*)dalloc_z(nLeafs * sizeof(Leaf));
 	pBsp->m_Planes = (DPlane*)dalloc_z(nPlanes * sizeof(DPlane));
-	pBsp->m_Surfaces = (Surface*)dalloc_z(nSurfaces * sizeof(Surface));
+	pBsp->m_Surfaces = new Surface[nSurfaces];
 	pBsp->m_LeafListData = (DBYTE*)dalloc_z(leafListDataSize);
 	pBsp->m_LeafPolyRefs = (WorldPoly**)dalloc_z(pBsp->m_nLeafPolyRefs * sizeof(WorldPoly*));
 	pBsp->m_LeafLists = (LeafList*)dalloc_z(pBsp->m_nLeafLists * sizeof(LeafList));
@@ -596,8 +609,8 @@ DRESULT w_LoadWorldBsp(WorldLoadInfo *pInfo, MainWorld *pWorld, BOOL bUpdateCall
 		pStream->Read(&pSurface->m_Vectors[2], sizeof(DVector));
 		pStream->Read(&pSurface->m_Vectors[3], sizeof(DVector));
 		pStream->Read(&pSurface->m_Vectors[4], sizeof(DVector));
-		pStream->Read(&pSurface->m_Vectors[5], sizeof(DVector));
-		pStream->Read(&pSurface->m_Unknown_0x56, 2);
+		pStream->Read(&dummyVec, sizeof(DVector));
+		pStream->Read(&pSurface->m_Unknown_0x52, 2);
 
 		pStream->Read(&planeIndex, 4);
 		if (planeIndex >= pBsp->m_nPlanes)
@@ -605,7 +618,7 @@ DRESULT w_LoadWorldBsp(WorldLoadInfo *pInfo, MainWorld *pWorld, BOOL bUpdateCall
 		pSurface->m_pPlane = &pBsp->m_Planes[planeIndex];
 
 		pStream->Read(&pSurface->m_Flags, 4);
-		pStream->Read(&pSurface->m_Unknown_0x5a, 1);
+		pStream->Read(&pSurface->m_Unknown_0x56, 1);
 		pStream->Read(&unknownByte, 1);
 		pStream->Read(&unknownByte2, 1);
 		pStream->Read(&unknownByte3, 1);
@@ -619,10 +632,16 @@ DRESULT w_LoadWorldBsp(WorldLoadInfo *pInfo, MainWorld *pWorld, BOOL bUpdateCall
 			pEffect = w_FindSurfaceEffect(pInfo->m_pSurfaceEffects, effectName);
 			if (pEffect)
 			{
-				pCommandPos = effectParams;
-				cp_Parse(effectParams, &pCommandPos, argBuffer, argPointers, &nArgs);
+				parse.Init(effectParams);
+				parse.Parse();
 
-				pEffectData = pEffect->InitEffect((SurfaceData*)pSurface, nArgs, argPointers);
+				surfaceData.O = pSurface->m_Vectors[0];
+				surfaceData.P = pSurface->m_Vectors[1];
+				surfaceData.Q = pSurface->m_Vectors[2];
+				surfaceData.m_pWorld = pWorld;
+				surfaceData.m_pSurface = pSurface;
+
+				pEffectData = pEffect->InitEffect(&surfaceData, parse.m_nArgs, parse.m_Args);
 				if (pEffectData)
 				{
 					pInst = (SurfaceEffectInst*)dalloc_z(sizeof(SurfaceEffectInst));
@@ -636,7 +655,10 @@ DRESULT w_LoadWorldBsp(WorldLoadInfo *pInfo, MainWorld *pWorld, BOOL bUpdateCall
 			}
 		}
 
-		pStream->Read(&pSurface->m_Unknown_0x54, 2);
+		pStream->Read(&pSurface->m_Unknown_0x50, 2);
+
+		if (g_WorldVersion == WORLD_VERSION)
+			pStream->Read(&pSurface->m_Unknown_0x5c, 2);
 	}
 
 	if (bUpdateCallback)
@@ -1005,7 +1027,7 @@ void w_DeleteWorldBsp(WorldBsp *pBsp)
 		dfree(pBsp->m_Planes);
 
 	if (pBsp->m_Surfaces)
-		dfree(pBsp->m_Surfaces);
+		delete [] pBsp->m_Surfaces;
 
 	if (pBsp->m_TextureNames)
 		dfree(pBsp->m_TextureNames);
@@ -1316,7 +1338,7 @@ ObjectTreeNode* w_MakeObjectTreeR(Node *pNode, ObjectTreeNode **ppCur, ObjectTre
 	if (pNode == NODE_OUT)
 		return g_pObjTreeOut;
 
-	if (pNode->m_pPoly->m_pSurface->m_Unknown_0x5a > 0)
+	if (pNode->m_pPoly->m_pSurface->m_Unknown_0x56 > 0)
 		return pDefault;
 
 	if (!pNode->m_pLeaf && pNode->m_Sides[1] != NODE_IN && pNode->m_Sides[0] == NODE_OUT)
@@ -1345,7 +1367,7 @@ DDWORD w_CountObjectTreeNodes(Node *pNode)
 		if (pNode == NODE_IN || pNode == NODE_OUT)
 			return 0;
 
-		if (pNode->m_pPoly->m_pSurface->m_Unknown_0x5a > 0)
+		if (pNode->m_pPoly->m_pSurface->m_Unknown_0x56 > 0)
 			return 0;
 
 		if (pNode->m_pLeaf || pNode->m_Sides[1] == NODE_IN || pNode->m_Sides[0] != NODE_OUT)
@@ -1377,6 +1399,7 @@ void w_DeleteWorld(MainWorld *pWorld)
 	if (!pWorld)
 		return;
 
+	w_DeleteWorldPolyData(pWorld);
 	dfree(pWorld->m_pInfoString);
 	w_TermSurfaceEffects(pWorld);
 

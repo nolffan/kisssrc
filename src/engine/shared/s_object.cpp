@@ -18,8 +18,8 @@
 //              The ranges of SPLIT.md are not correct at the two ends:
 //              Client 0x4490e0..0x4492b4 and server 0x1001e91a..
 //              0x1001ea07 are CMSG_ handlers and CPacket::ReadType
-//              (s_net.cpp). server_demo.cpp starts at Client 0x44a250,
-//              server 0x1001f72c (not at sm_SetObjectStateFlags).
+//              (s_net.cpp). KISS does not have the demo recording of
+//              the server that came after this file in Shogo.
 //
 //------------------------------------------------------------------
 
@@ -127,9 +127,9 @@ DRESULT sm_PostLoadWorld(CServerMgr *pServerMgr)
 	pClass = pServerMgr->m_ClassMgr.m_pWorldClass;
 	pObject = sm_AllocateObjectOfClass(pServerMgr, pClass);
 	dResult = sm_AddObjectToWorld(pServerMgr, pObject, pClass, &theStruct, INVALID_OBJECTID,
-		PRECREATE_NORMAL, (LTObject**)&pServerMgr->m_Unknown_0x378);
+		PRECREATE_NORMAL, &pServerMgr->m_pWorldObject);
 
-	pServerMgr->m_pWorldData->m_pWorldBsp->m_WorldModels[1] = (LTObject*)pServerMgr->m_Unknown_0x378;
+	pServerMgr->m_pWorldData->m_pWorldBsp->m_WorldModels[1] = pServerMgr->m_pWorldObject;
 	return dResult;
 }
 
@@ -137,7 +137,7 @@ DRESULT sm_PostLoadWorld(CServerMgr *pServerMgr)
 // Server 0x1001ead1, Client 0x4493a0. Name ours.
 void sm_ClearWorldUnknown(CServerMgr *pServerMgr)
 {
-	pServerMgr->m_Unknown_0x378 = 0;
+	pServerMgr->m_pWorldObject = DNULL;
 }
 
 
@@ -702,19 +702,6 @@ ClientRef* sm_FindClientRefFromObject(CServerMgr *pServerMgr, LTObject *pObj)
 	}
 
 	return DNULL;
-}
-
-
-// Releases the stream at CServerMgr+0x43c. Server 0x1001f6cc, Client
-// 0x44a1e0. Name ours (servermgr.cpp's name; the stream is not the demo
-// stream).
-void sm_StopDemoRecording(CServerMgr *pServerMgr)
-{
-	if (pServerMgr->m_Unknown_0x43c)
-	{
-		((DStream*)pServerMgr->m_Unknown_0x43c)->Release();
-		pServerMgr->m_Unknown_0x43c = 0;
-	}
 }
 
 

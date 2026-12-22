@@ -30,7 +30,9 @@ inline void linesystem_CopyDELineToLSLine(DELine *pIn, LSLine *pFillIn)
 {
 	int i;
 
-	for(i=0; i < 2; i++)
+	pFillIn->m_Unknown_0x00 = pIn->m_Unknown_0x00;
+
+	for(i=0; i < 4; i++)
 	{
 		VEC_COPY(pFillIn->m_Points[i].m_Pos, pIn->m_Points[i].m_Pos);
 
@@ -38,6 +40,7 @@ inline void linesystem_CopyDELineToLSLine(DELine *pIn, LSLine *pFillIn)
 		pFillIn->m_Points[i].g = pIn->m_Points[i].g;
 		pFillIn->m_Points[i].b = pIn->m_Points[i].b;
 		pFillIn->m_Points[i].a = pIn->m_Points[i].a;
+		VEC_COPY(pFillIn->m_Points[i].m_Unknown_0x0c, pIn->m_Points[i].m_Unknown_0x0c);
 	}
 }
 
@@ -46,7 +49,9 @@ inline void linesystem_CopyLSLineToDELine(LSLine *pIn, DELine *pFillIn)
 {
 	int i;
 
-	for(i=0; i < 2; i++)
+	pFillIn->m_Unknown_0x00 = pIn->m_Unknown_0x00;
+
+	for(i=0; i < 4; i++)
 	{
 		VEC_COPY(pFillIn->m_Points[i].m_Pos, pIn->m_Points[i].m_Pos);
 
@@ -54,6 +59,7 @@ inline void linesystem_CopyLSLineToDELine(LSLine *pIn, DELine *pFillIn)
 		pFillIn->m_Points[i].g = pIn->m_Points[i].g;
 		pFillIn->m_Points[i].b = pIn->m_Points[i].b;
 		pFillIn->m_Points[i].a = pIn->m_Points[i].a;
+		VEC_COPY(pFillIn->m_Points[i].m_Unknown_0x0c, pIn->m_Points[i].m_Unknown_0x0c);
 	}
 }
 

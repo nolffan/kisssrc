@@ -40,8 +40,8 @@
 	extern ObjectTypeFns g_ObjectTypeFns[NUM_OBJECTTYPES];	// name ours
 
 
-	// The object manager. 0x218 bytes (the end of m_ObjectLists).
-	// CServerMgr has one at +0x548 (server 0x1002711a).
+	// The object manager. KISS: 0x260 bytes (1.0: 0x218). CServerMgr has
+	// one at +0x514.
 	class ObjectMgr
 	{
 	public:
@@ -49,14 +49,14 @@
 		// this (om_Init server 0x1001a831..0x1001a847).
 		DLink		m_Link;						// +0x00
 		StructBank	m_ParticleBank;				// +0x0c PSParticle, 0x30 bytes (0x1001a7cf)
-		StructBank	m_LineBank;					// +0x28 LSLine, 0x44 bytes (0x1001a7db)
+		StructBank	m_LineBank;					// +0x28 LSLine, 0xc4 bytes
 		StructBank	m_AttachmentBank;			// +0x44 Attachment, 0x28 bytes (0x1001a80b)
 		StructBank	m_ObjectBankList[NUM_OBJECTTYPES];	// +0x60 one for each OT_ type
 												//       (0x1001a6f5..0x1001a7a3)
-		DList		m_ObjectLists[NUM_OBJECTTYPES];		// +0x178 LTObject::m_ListLink
-												//       (0x1001a819..0x1001a82f)
+		DList		m_ObjectLists[NUM_OBJECTTYPES];		// +0x194 LTObject::m_ListLink
+		StructBank	m_Type10Bank;				// +0x244 KISS: Type10Item, 0x1c bytes. Name ours.
 	};
-	typedef char __check_ObjectMgr[(sizeof(ObjectMgr) == 0x218) ? 1 : -1];
+	typedef char __check_ObjectMgr[(sizeof(ObjectMgr) == 0x260) ? 1 : -1];
 
 
 	// The list of all object managers. Server: the head is at 0x10048078
