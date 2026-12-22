@@ -6,8 +6,8 @@ builds. To build the game yourself, see [`BUILDING.md`](BUILDING.md).
 ## What to download
 
 Nothing yet. There is no release, no archive and no install script
-(`docs/PLAN.md`, package 10). There is no build of the game yet either
-(`docs/PLAN.md`, packages 2 to 6).
+(`docs/PLAN.md`, package 10). The build makes the engine's binaries, but
+they do not run the game yet (`docs/PLAN.md`, package 5).
 
 **This repository contains no game data.** The build is to take the
 game's data, and the third-party runtime (Miles, Smacker), from your own

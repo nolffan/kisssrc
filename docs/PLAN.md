@@ -77,10 +77,14 @@ the Aphex installer that the 1.12 patch adds.
 
 * `build/` -- the build scripts (`build/discs.py`, `build/rtpatch.py`:
   the retail install; `build/retail.sh`: the retail layout;
-  `build/reference.sh`, `build/progress.sh`: the scoreboard).
+  `build/reference.sh`, `build/progress.sh`: the scoreboard;
+  `build/Kiss.dsw`, `build/build.mk`, `build/compile.sh`: the build;
+  `build/one.sh`: compile one source and compare a function).
 * `progress/` -- the scoreboard's baseline and evidence
   (`progress/README.md`; `progress/targets.py`: what is scored;
   `progress/COMPILERS.md`: what built each binary).
+* `src/` -- the source: `engine/` (`src/engine/README.md`), `AppHeaders/`
+  (the engine's SDK headers), `lithshared/`.
 * `docs/` -- `BUILDING.md`, `INSTALL.md`, `PLAN.md`, `MODERN.md`,
   `RETAIL_BUGS.md`, `CONSOLE.md`, `VARIABLES.md`, `LICENSE_NOTES.md`.
 * `ext/tools/`, `ext/toolchains/` -- the reconstruction tools and the
@@ -116,10 +120,10 @@ the Aphex installer that the 1.12 patch adds.
 | # | Package | Depends on | Status |
 |---|---|---|---|
 | 1 | `scaffold`: submodules (`ext/toolchains`, `ext/tools`), the install from the disc image and the patches (`build/discs.py`, `build/rtpatch.py`), the build image, `make retail`/`reference`/`progress`, `targets.py` | -- | done (below) |
-| 2 | `import`: the SDK headers of LithTech 1.5, reconstructed from the binaries (exports, the interface tables of `ClientDE`/`ServerDE`, the message IDs), from the Shogo release's `AppHeaders` and the 1998 SDK as a start; `docs/LICENSE_NOTES.md` for what comes from those releases | 1 | |
-| 3 | `build`: `build/env.sh`, `build/build.mk` and `build/compile.sh` (nolfsrc's, with each binary's revision), `build/all.sh` to assemble a game directory, `build/variant.sh` (debug, modern) | 2 | |
+| 2 | `import`: the SDK headers of LithTech 1.5, reconstructed from the binaries (exports, the interface tables of `ClientDE`/`ServerDE`, the message IDs), from the Shogo release's `AppHeaders` and the 1998 SDK as a start; `docs/LICENSE_NOTES.md` for what comes from those releases | 1 | started: Shogo's `AppHeaders` are in `src/AppHeaders/` (below) |
+| 3 | `build`: `build/env.sh`, `build/build.mk` and `build/compile.sh` (nolfsrc's, with each binary's revision), `build/all.sh` to assemble a game directory, `build/variant.sh` (debug, modern) | 2 | `make compile` done; no game directory and no variants yet (below) |
 | 4 | `game`: `cshell.dll` and `object.lto` (8799), `cres.dll` and `sres.dll` (resource scripts from the retail resources; `ext/tools/rsrcdiff.py`), from the disassembly, with the Shogo game code as a pattern | 3 | |
-| 5 | `engine`: `client.exe` (8799), `server.dll` and `d3d.ren` (8447), `cdaudio.dll`, `ima.dll` and `DE_Msg.dll`, with shogosrc's and blood2src's LithTech 1.0 engine | 3 | |
+| 5 | `engine`: `client.exe` (8799), `server.dll` and `d3d.ren` (8447), `cdaudio.dll`, `ima.dll` and `DE_Msg.dll`, with shogosrc's and blood2src's LithTech 1.0 engine | 3 | started: shogosrc's engine is imported (below) |
 | 6 | `launcher`: `psycho.exe` (MFC) and the dedicated server `dedicated.exe` | 3 | |
 | 7 | `boot`: the built binaries in the game under Wine, to the menu, a level, saving and loading (`make test`, `ext/tools/playtest.sh`) | 4-6 | |
 | 8 | `match`: byte-matching, module by module, held by `make progress` | 4-6 | |
@@ -149,9 +153,19 @@ Done.
   of the C runtime, or of MFC, that `libscan.py` finds). Pin each one from
   our own `.map` when the binary links, as nolfsrc did.
 
+### 2. import
+
+The headers are those of Shogo 2.2 (LithTech 1.0). The changes of LithTech
+1.5 are still to be found, one at a time, from the binaries. Found:
+
+- `DStream` has one more virtual function, slot 8 of its vtable, which
+  reads a line of text (`ReadTextLine`; the name is ours).
+
 ### 3. build
 
-Not started. Notes from the other LithTech projects:
+`make compile` builds the five engine binaries (`docs/BUILDING.md`).
+Still to do: `build/all.sh` (the game directory), `build/variant.sh`
+(debug, modern), and the projects of packages 4 and 6.
 
 - **Run `link.exe` and `lib.exe` with Microsoft's `msvcrt.dll`, not
   Wine's.** With `/OPT:ICF`, `link.exe` uses the `qsort` of `MSVCRT.dll`
@@ -162,6 +176,22 @@ Not started. Notes from the other LithTech projects:
   `lib.exe` from a directory that holds Microsoft's `msvcrt.dll`, with
   `WINEDLLOVERRIDES='msvcrt=n'`. shogosrc (`build/build.mk`,
   `out/linkbin/`) and avp2src (`build/build.mk`, `nlink`) do this.
+
+### 5. engine
+
+The source is shogosrc's reconstruction of Shogo's engine, imported one
+time (`src/engine/README.md`). `docs/surveys/engine-pilot.md` gives the
+measurement that led to this. Next:
+
+- **The structures.** Many of the near functions have the length of the
+  retail function, and only offsets are different. One correct structure
+  fixes many functions.
+- **`cdaudio.dll` and `ima.dll`** are the nearest to complete. In
+  `ima.dll`, retail gives `CIMAMgr::Init` an empty function (0x100015f0)
+  as its last callback. Our source, like Shogo's, gives it
+  `ima_DestroySong`.
+- **`d3d.ren`** is the furthest from Shogo's.
+- `DE_Msg.dll` has no project yet.
 
 ### 9. modern
 
@@ -193,8 +223,6 @@ What the modern build is to have, in addition to the fixes in
   `dxguid.lib` and `dplayx.lib` (`ext/toolchains/dxsdk-8.0`,
   `progress/COMPILERS.md`). The objects without a `@comp.id` in most
   binaries are not identified yet.
-- **The linker of `client.exe`.** Its objects are 8799's, but its link is
-  6.00.8168's. The other binaries use the link of their compiler.
 - **Third-party code inside `app`.** None is placed yet. Candidates:
   GameSpy's SDK in `dedicated.exe` (and possibly in `cshell.dll`), the
   DirectX 8.0 SDK's `dinput.lib` and `dxguid.lib` data in `client.exe`,

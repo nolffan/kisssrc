@@ -1,5 +1,6 @@
 # KISS Psycho Circus: The Nightmare Child, built from source.
 #
+#   make          the retail game (once), then the build (make compile)
 #   make retail   install the retail game from your disc image and the two
 #                 patches (once), and check it
 #   make help     everything else
@@ -28,12 +29,23 @@ DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
 	$(if $(KISSSRC_SKIP_RETAIL_CHECK),-e KISSSRC_SKIP_RETAIL_CHECK=$(KISSSRC_SKIP_RETAIL_CHECK)) \
 	-v $(CURDIR):/repo -w /repo $(ISO_MOUNT) $(IMAGE)
 
-.PHONY: all image retail retail-list reference progress progress-update progress-ci \
-	check-tools shell clean distclean help
+.PHONY: all compile image retail retail-list reference progress progress-update progress-ci \
+	check-tools check-toolchain shell clean distclean help
 
-all: retail
+all: retail compile
+
+# The compilers the build uses (progress/COMPILERS.md, build/build.mk):
+# Visual C++ 6.0 RTM, SP3 and SP4, the msvcrt.dll of VC5 SP3 (for the
+# linkers), and the DirectX 6.0 and 8.0 SDKs.
+TOOLCHAIN_FILES = $(foreach t,8168 8447 8799,ext/toolchains/msvc-6.00-$(t)/BIN/cl.exe \
+	ext/toolchains/msvc-6.00-$(t)/BIN/link.exe ext/toolchains/msvc-6.00-$(t)/LIB/libcmt.lib) \
+	ext/toolchains/msvc-6.00-8168/MFC/LIB/nafxcw.lib ext/toolchains/msvc-5.00-7303/BIN/msvcrt.dll \
+	ext/toolchains/dxsdk-6.0/include/ddraw.h ext/toolchains/dxsdk-8.0/lib/dinput.lib
 
 help:
+	@echo "make            make retail, then make compile"
+	@echo "make compile    compile and link what has source, in src/ (TARGETS=<build/build.mk's"
+	@echo "                targets>, e.g. TARGETS=server; all by default)"
 	@echo "make retail     install the retail game, KISS Psycho Circus (Europe) with the"
 	@echo "                1.12 and 1.13 patches, from your disc image and the patches in"
 	@echo "                isos/ into out/retail/kiss-eu-1.13/game/ (once), and check it"
@@ -69,6 +81,12 @@ else
 endif
 	@echo "== docker image $(IMAGE) ready"
 
+# The build (build/compile.sh, build/build.mk). TARGETS: build/build.mk's
+# targets (a project by its workspace name, or an output); all by default.
+TARGETS ?=
+compile: check-tools check-toolchain image
+	$(DOCKER_RUN) bash build/compile.sh $(TARGETS)
+
 # The retail game the build takes its data from (build/retail.sh): installed
 # from your disc image and patches (isos/, or KISSSRC_ISOS) by
 # build/discs.py the first time, checked against build/retail-files.txt
@@ -103,6 +121,11 @@ progress-ci: check-tools image
 
 check-tools:
 	@[ -f ext/tools/progress.py ] || { echo "error: ext/tools/ is empty -- run git submodule update --init" >&2; exit 1; }
+
+check-toolchain:
+	@for f in $(TOOLCHAIN_FILES); do \
+	  [ -f "$$f" ] || { echo "error: $$f is missing -- the compilers are the ext/toolchains/ submodule: run git submodule update --init (see ext/toolchains/README.md)" >&2; exit 1; }; \
+	done
 
 shell: image
 	docker run --rm -it --init -u $(shell id -u):$(shell id -g) -e HOME=/tmp/home \

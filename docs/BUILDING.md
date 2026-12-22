@@ -51,8 +51,7 @@ what it builds.
 
 ## What `make` does
 
-`make` runs `make retail`. There is no build of the game yet
-(`docs/PLAN.md`, packages 2 and 3).
+`make` runs `make retail`, then `make compile`.
 
 ### The retail game: `make retail`
 
@@ -105,7 +104,32 @@ the disc has names in mixed case. The install keeps the name from the
 disc when a patch changes a file, and the name from the patch for a file
 that the patch adds.
 
-### The game: `build/all.sh`
+### The binaries: `make compile`
+
+`make compile` compiles and links each binary that has source: now the
+engine's `client.exe`, `server.dll`, `d3d.ren`, `cdaudio.dll` and
+`ima.dll`. Each output goes into the `Release/` directory of its project
+(`src/engine/client/Release/client.exe`), where `make progress` finds it.
+Most of the source is still that of Shogo's engine
+(`src/engine/README.md`), so these binaries do not run the game yet.
+
+- `make compile TARGETS=server` builds one project of the workspace
+  `build/Kiss.dsw`.
+- A second run builds only what changed.
+- `KISSSRC_JOBS` sets the number of parallel jobs, inside the container.
+
+`build/compile.sh` runs `build/build.mk` in the container, under Wine.
+`build/build.mk` reads the workspace and its project files
+(`ext/tools/dsp2mk.py`), and gives each project its compiler and SDK. It
+builds in `out/release-tree/`, a copy of `src/` without the
+`KISSSRC_MODERN` and `KISSSRC_DEBUG` code.
+
+The compilers are Visual C++ 6.0 in the revision that each binary's Rich
+header names (`progress/COMPILERS.md`). The linkers run from
+`out/linkbin/` of that tree, with Microsoft's `msvcrt.dll` and not Wine's
+(`docs/PLAN.md`, "3. build").
+
+### The game directory: `build/all.sh`
 
 This does not exist yet (`docs/PLAN.md`, package 3). As in the other
 projects, `build/all.sh` is to make the game directory
@@ -114,14 +138,10 @@ third-party runtime from the retail game, each binary that has source
 compiled by `build/build.mk` (`build/compile.sh`), and an audit of each
 PE file (`MANIFEST.txt`).
 
-The compilers are to run under Wine in the container: Visual C++ 6.0 in
-the revision that each binary's Rich header names, and the DirectX 8.0
-SDK (`progress/COMPILERS.md`). The linker is to run with Microsoft's
-`msvcrt.dll`, not Wine's (`docs/PLAN.md`, "3. build").
-
 ## Other targets
 
 ```sh
+make compile      # compile and link what has source (TARGETS=<project> for one)
 make retail       # install the retail game from your disc image and the patches (once), and check it
 make retail-list  # build/retail-files.txt again, from the disc image and the patches
 make reference    # the retail binaries and their function tables, in out/reference/
@@ -158,7 +178,7 @@ is to fix.
 
 ## Playing your build
 
-There is no build to play yet. `out/retail/kiss-eu-1.13/game/` is the
+There is no build that you can play yet. `out/retail/kiss-eu-1.13/game/` is the
 retail game, and [`INSTALL.md`](INSTALL.md) tells what is known of how
 the launcher starts the engine. There are no archives and no install
 scripts yet (`docs/PLAN.md`, package 10).
@@ -174,4 +194,4 @@ CI that builds the variants and runs `make progress-ci`.
 What exists now: `make progress-ci` checks a build against the hashes
 that `make progress-update` records in `progress/hashes/`, without the
 retail binaries (`progress/README.md`, "The check without the retail
-game"). With no build, it has nothing to check.
+game").

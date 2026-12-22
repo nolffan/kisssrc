@@ -51,18 +51,20 @@ Nightmare Child (Europe)*, and the two English patches,
 ```sh
 git submodule update --init
 ln <your disc image> <the two patches> isos/   # isos/SHA256SUMS
-make            # now: the retail game, installed into out/retail/kiss-eu-1.13/game/
+make            # the retail game, installed into out/retail/kiss-eu-1.13/game/, then the engine
 make progress   # how much of the build matches the retail binaries
 ```
 
-There is no build of the game yet: `make` installs the retail game, and
-the scoreboard scores each retail binary as unwritten. `make help` lists
-the other targets. [`docs/BUILDING.md`](docs/BUILDING.md) explains the
+The build makes five engine binaries: `client.exe`, `server.dll`,
+`d3d.ren`, `cdaudio.dll` and `ima.dll`. Their source is still mostly that
+of Shogo's older engine, so they do not run the game yet. The game code
+and the launchers have no source yet. `make help` lists the other
+targets. [`docs/BUILDING.md`](docs/BUILDING.md) explains the
 build in detail.
 
 ## Play
 
-There is no release to download and no build to play yet. See
+There is no release to download, and no build that you can play yet. See
 [`docs/INSTALL.md`](docs/INSTALL.md) for what there is now. What the
 modern build is to change is listed in [`CHANGELOG.md`](CHANGELOG.md),
 and in detail in [`docs/MODERN.md`](docs/MODERN.md). The retail bugs that
@@ -72,7 +74,7 @@ and the console variables in [`docs/VARIABLES.md`](docs/VARIABLES.md).
 
 ## Contributing
 
-All the work is still to do: no function is written yet.
+Most of the work is still to do: the engine is started, the game is not.
 [`docs/PLAN.md`](docs/PLAN.md) gives the plan, package by package, the
 sources, and the open questions. `ext/tools/guides/` explains the
 method, from reading the retail machine code to the compiler quirks that

@@ -15,17 +15,18 @@ generation:
   runtime (C objects of build 8797).
 
 `ext/toolchains/` has the three of them: `msvc-6.00-8168`,
-`msvc-6.00-8447` and `msvc-6.00-8799`. Nothing is proven by
-byte-matching yet. Until it is, the attribution below is only what the
-headers say.
+`msvc-6.00-8447` and `msvc-6.00-8799`. The engine's binaries are built
+with them (`build/build.mk`), and the identical functions prove the
+attribution. For the binaries that have no build here yet, it is only
+what the headers say.
 
 | Binary | From | Link date | Own objects (C++ unless said) | Also | Built here with |
 |---|---|---|---|---|---|
-| `client.exe` | 1.13 | 2001-02-08 | **8799** x129, 8168 x10 | `libcmt.lib` (C 8797 x154, C++ 8797 x8, masm 6.13 x38); one C and one C++ object of cl 13.00.8830 and 8 objects of tool 0x25 build 8755 (the DirectX 8.0 SDK's `dinput.lib`, `dxguid.lib` and import libraries); 4 without a `@comp.id`; import libraries of 5.12.8034; link 6.00.8168; cvtres 5.00.1735 | -- (no build yet) |
-| `server.dll` | 1.12 | 2000-08-30 | **8447** x79, 8168 x20 | `libcmt.lib` (C 8168 x146, masm x43); 2 without a `@comp.id`; import libraries of 5.12.9049 and 8034; link 6.00.8447 | -- |
-| `d3d.ren` | 1.12 | 2000-08-23 | **8447** x52, 8168 x4 | `libcmt.lib` (C 8168 x120); one without a `@comp.id`; import libraries of 5.12.9049 and 8034; link 6.00.8447 | -- |
-| `cdaudio.dll` | disc | 2000-04-22 | **8168** x50 | MFC (`nafxcw.lib`) and `libcmt.lib`, 8168's (C 8168 x74); 6 without a `@comp.id`; link 6.00.8168 | -- |
-| `ima.dll` | 1.12 | 2000-08-16 | **8168** x11, 8447 x1 | `libcmt.lib` (C 8168 x78); 9 without a `@comp.id` (not identified; possibly the import libraries of `IMUSIC25.DLL` and `MSYNTH25.DLL`); link 6.00.8447 | -- |
+| `client.exe` | 1.13 | 2001-02-08 | **8799** x129, 8168 x10 | `libcmt.lib` (C 8797 x154, C++ 8797 x8, masm 6.13 x38); one C and one C++ object of cl 13.00.8830 and 8 objects of tool 0x25 build 8755 (the DirectX 8.0 SDK's `dinput.lib`, `dxguid.lib` and import libraries); 4 without a `@comp.id`; import libraries of 5.12.8034; three objects of link 6.00.8168 (the Miles import library); cvtres 5.00.1735 | 8799, SP4's C runtime and link (8447); the libraries StdLith, RezMgr and Lith with 8168; DirectX 8.0 |
+| `server.dll` | 1.12 | 2000-08-30 | **8447** x79, 8168 x20 | `libcmt.lib` (C 8168 x146, masm x43); 2 without a `@comp.id`; import libraries of 5.12.9049 and 8034; link 6.00.8447 | 8447 `/O1`; the same libraries with 8168; DirectX 6.0 |
+| `d3d.ren` | 1.12 | 2000-08-23 | **8447** x52, 8168 x4 | `libcmt.lib` (C 8168 x120); one without a `@comp.id`; import libraries of 5.12.9049 and 8034; link 6.00.8447 | 8447 `/O2`; StdLith with 8168; DirectX 6.0 |
+| `cdaudio.dll` | disc | 2000-04-22 | **8168** x50 | MFC (`nafxcw.lib`) and `libcmt.lib`, 8168's (C 8168 x74); 6 without a `@comp.id`; link 6.00.8168 | 8168, with RedMgr |
+| `ima.dll` | 1.12 | 2000-08-16 | **8168** x11, 8447 x1 | `libcmt.lib` (C 8168 x78); 9 without a `@comp.id` (not identified; possibly the import libraries of `IMUSIC25.DLL` and `MSYNTH25.DLL`); link 6.00.8447 | `ima.cpp` with 8447, IMAMgr with 8168; link 8447 `/incremental:yes` |
 | `DE_Msg.dll` | disc | 2000-06-09 | 8168 x1, 8447 x1 | resources; `libcmt.lib` (C 8168 x23) | -- |
 | `psycho.exe` | 1.12 | 2000-09-27 | **8447** x65, 8168 x10 | MFC (`nafxcw.lib`) and `libcmt.lib` (C 8168 x135); 7 without a `@comp.id` | -- |
 | `dedicated.exe` | 1.12 | 2000-09-08 | **8447** x12 (and C x2), 8168 x8 | `libcmt.lib` (C 8168 x86) | -- |
@@ -69,6 +70,26 @@ providers, `smackw32.dll` (2000-04-06).
   `ima.dll` 9, `cdaudio.dll` 6, `psycho.exe` 7, ...) are from older tools
   or other compilers (an SDK's import library, or hand-written assembly).
   Find them when the links are made.
-* **`client.exe` is linked by link 6.00.8168** while its objects are
-  8799's. The other binaries use the link of their compiler revision. Prove
-  which `link.exe` makes the same image.
+* **The static libraries are 8168's.** The 8168 C++ objects in
+  `client.exe`, `server.dll`, `d3d.ren` and `ima.dll` are those of the
+  engine's libraries and of the C runtime. With the libraries compiled by
+  8168, the Rich header of our `ima.dll` has the retail counts of C++
+  objects (8168 x11, 8447 x1), and our `cdaudio.dll` has them too (8168
+  x50).
+* **`ima.dll` is linked with `/incremental:yes`.** The retail image starts
+  with a table of jumps, and calls to external functions go through it.
+  Calls to `static` functions do not: thus the image shows which functions
+  of `ima.cpp` are `static`.
+* **`d3d.ren` is `/O2`.** With `/O1`, our source does not link: the
+  compiler does not inline `d3d_ClipPoly`, and three objects define it.
+* **The three `0x04` rows of build 8168 in `client.exe` are not its
+  linker.** They are the three descriptor objects of an import library:
+  `lib.exe` starts the `link.exe` beside it, which writes its own build
+  there. When we make `mss32.lib` with RTM's tools, our `client.exe` has
+  the same row as retail (8168 x3). With SP4's tools, the row is 8447 x3.
+  Thus the Miles library was made with RTM's tools. The `link.exe` of
+  `msvc-6.00-8799` is the same file as that of `msvc-6.00-8447`, and
+  `client.exe` is linked with it.
+* **The DirectX headers do not decide anything yet.** `client.exe` gets the
+  same score with the headers of the DirectX 6.0 and the 8.0 SDK. The
+  build uses 8.0, whose libraries it links.

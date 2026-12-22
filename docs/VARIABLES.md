@@ -4,7 +4,7 @@ This file lists the console variables of *KISS Psycho Circus: The
 Nightmare Child* (Europe, 1.13). Commands and the cheat codes are in
 [`CONSOLE.md`](CONSOLE.md).
 
-There is no build yet. The source of this file is the retail game: the
+There is no build that runs the game yet. The source of this file is the retail game: the
 `default.cfg` of the game directory (11 variables, with their retail
 values), the `server.cfg` and `server_bighead.cfg` of the dedicated
 server (26 variables), the strings of the launcher, and the strings of

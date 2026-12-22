@@ -9,13 +9,14 @@ grants nothing.
 | Path | Origin | Terms |
 |---|---|---|
 | `build/`, `docker/`, `progress/`, `isos/SHA256SUMS`, `Makefile`, the documentation | written for this project | no licence is declared |
+| `src/AppHeaders/`, `src/engine/inc/server_interface.h` | the engine's SDK headers, from Monolith Productions' source release of *Shogo* 2.2, changed where KISS's engine is different | Monolith's licence for that release: `src/MONOLITH-EULA.txt` (and `src/MONOLITH-README.txt`) |
+| `src/engine/`, `src/lithshared/` (the rest) | a reconstruction of LithTech 1.0 from the binaries of *Shogo* 2.2, imported from shogosrc (`src/engine/README.md`), changed to match KISS's binaries. Some files follow published LithTech source; the comments at their start say which | no licence is declared; the original engine is Monolith Productions' |
+| `src/engine/client/libs/mss32.def`, `src/engine/ima/libs/*.def` | lists of the exported names of the retail `mss32.dll` and of IMA's DLLs, to make import libraries | facts of an interface; no code |
 | `build/rtpatch.py` | a port of `rtptool` (github.com/bwrsandman/rtptool), with more of the RTPatch format | MIT, as `rtptool` |
 
-There is no source code of the game here yet. Package 2 (`docs/PLAN.md`)
-is to start the SDK headers of LithTech 1.5, from the headers of the
-*Shogo* source release (`AppHeaders`) and of the 1998 LithTech SDK, and
-the game code is to follow the *Shogo* game code as a pattern. This file
-is to give each one, with its terms, when it comes in.
+The game code is not here yet. It is to follow the *Shogo* game code as a
+pattern (`docs/PLAN.md`). This file is to give it, with its terms, when it
+comes in.
 
 ## Not in this repository, taken from the retail game at build time
 
@@ -38,5 +39,5 @@ game directory.
 
 - Your image of the disc and the two patches, in `isos/` (not committed).
 - The compilers and SDKs in `ext/toolchains/` (Microsoft Visual C++ 6.0 in
-  the revisions of `progress/COMPILERS.md`, the DirectX 8.0 SDK;
+  the revisions of `progress/COMPILERS.md`, the DirectX 6.0 and 8.0 SDKs;
   `ext/toolchains/README.md`), under their own licences.

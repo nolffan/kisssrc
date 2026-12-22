@@ -1,0 +1,167 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+# The workspace of the engine (src/engine/) and the libraries it links.
+# Monolith's is not public: this one is ours. build/build.mk reads it with
+# ext/tools/dsp2mk.py.
+
+###############################################################################
+
+Project: "StdLith"=..\src\engine\lib\StdLith\StdLith.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "RezMgr"=..\src\engine\lib\RezMgr\RezMgr.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "Lith"=..\src\engine\lib\Lith\Lith.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "RedMgr"=..\src\lithshared\RedMgr\RedMgr.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "IMAMgr"=..\src\engine\lib\IMAMgr\IMAMgr.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "client"=..\src\engine\client\client.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name StdLith
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name RezMgr
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Lith
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "server"=..\src\engine\server\server.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name StdLith
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name RezMgr
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Lith
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "d3d"=..\src\engine\d3d\d3d.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name StdLith
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "cdaudio"=..\src\engine\cdaudio\cdaudio.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name RedMgr
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "ima"=..\src\engine\ima\ima.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name IMAMgr
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################

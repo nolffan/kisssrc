@@ -10,7 +10,7 @@ describes the retail bugs.
 
 ## Unreleased
 
-There is no release, no build and no modern build yet. No code is
+There is no release and no modern build yet. No code is
 behind `KISSSRC_MODERN`. The work is on the legacy build
 (`docs/PLAN.md`, packages 2 to 8). The modern build is package 9.
 
