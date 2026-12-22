@@ -91,4 +91,5 @@ The controls:
 4. **`d3d.ren`**: from the disassembly, with Shogo's renderer as a
    pattern.
 
-The pilot clones are in `out/pilot/` (not committed; about 2.5 GB).
+The pilot clones were deleted after the survey, to save disk space. To do
+the survey again, follow "The method" with the revisions that it gives.
