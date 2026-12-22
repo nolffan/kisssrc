@@ -31,7 +31,7 @@
 #include "filemgr.h"
 #include "matrix_ops.h"
 #include "geomroutines.h"
-#include "de_smacker.h"
+#include "videomgr.h"
 #include "render.h"
 #include "dtxmgr.h"
 #include "clientsurface.h"
@@ -56,7 +56,6 @@ DStream*	cfm_OpenFileIdent(ClientFileMgr *pMgr, ClientFileIdent *pIdent);
 // dsys_interface.cpp. Client 0x421290.
 void*		dsi_GetMainWindow();
 
-// de_smacker.cpp: de_smacker.h.
 
 // consolecommands.cpp. Client 0x417090.
 void		c_CommandHandler(char *pCommand, DDWORD owner, DDWORD setter, DDWORD create);
@@ -124,7 +123,7 @@ inline void r_AddToSysCache(DLink *pLink, void *pObj)
 
 // The fields of the RenderStruct that this file uses with names of
 // their own.
-#define RS_INITTED			(g_RenderStruct.m_Data3C)		// +0x3c
+#define RS_INITTED			(g_RenderStruct.m_bInitted)		// +0x3c
 #define RS_UNKNOWN58		((void (*)(void*))g_RenderStruct.Unknown58)		// +0x58 (Client 0x44280e)
 #define RS_PALETTEUNUSED	((DBOOL (*)(void*))g_RenderStruct.ReleaseTexture)	// +0x64 (Client 0x442aaf)
 #define RS_SETMASTERPALETTE	((void (*)(void*))g_RenderStruct.SetMasterTexture)	// +0x68 (Client 0x4426f3)
@@ -135,7 +134,6 @@ inline void r_AddToSysCache(DLink *pLink, void *pObj)
 // ------------------------------------------------------------------ //
 
 TextureData*	r_GetTexture(SharedTexture *pTexture, DDWORD *pnUnloaded);
-TextureData*	r_LoadSystemTexture(SharedTexture *pTexture, DDWORD *pnUnloaded);
 void			r_UnloadSystemTexture(TextureData *pData);
 void			r_FreeTexture(SharedTexture *pTexture);
 void*			r_GetTextureData08(void *pTexture);
@@ -245,8 +243,38 @@ DDWORD GetInternalTextureMemory()
 // Client 0x442160. For MemoryWatch.
 DDWORD GetRendererTextureMemory()
 {
-	return g_RenderStruct.m_Data48;
+	return g_RenderStruct.m_Data54;
 }
+
+
+// KISS client 0x1cf3180.
+static DWORD* r_AllocDword()
+{
+	DWORD *pRet;
+
+	pRet = (DWORD*)new DWORD;
+	if (pRet)
+		*pRet = 0;
+
+	return pRet;
+}
+
+
+// KISS client 0x1cf31a0.
+static void r_FreeDword(DWORD *pDword)
+{
+	if (pDword)
+	{
+		*pDword = 0;
+		delete pDword;
+	}
+}
+
+
+D_WORD om_GetNextFrameCode(ObjectMgr *pMgr);		// objectmgr.cpp
+
+static void r_EmptyFn();
+static WORD r_GetNextFrameCode();
 
 
 // Client 0x442170. Clears the RenderStruct (all of it, or the part
@@ -255,9 +283,9 @@ DDWORD GetRendererTextureMemory()
 void r_InitRenderStruct(BOOL bFullClear)
 {
 	if (bFullClear)
-		memset(&g_RenderStruct, 0, 0x108);
+		memset(&g_RenderStruct, 0, sizeof(g_RenderStruct));
 	else
-		memset(&g_RenderStruct, 0, 0xd8);
+		memset(&g_RenderStruct, 0, 0xfc);
 
 	g_RenderStruct.GetSharedTexture = (void* (*)(void*))r_ProcessAttachment;
 	g_RenderStruct.GetTexture = (void* (*)(void*, DBOOL))r_GetTexture;
@@ -271,72 +299,92 @@ void r_InitRenderStruct(BOOL bFullClear)
 	g_RenderStruct.GetParameter = (HRENDERVAR (*)(char*))ci_GetConsoleVar;
 	g_RenderStruct.GetParameterValueFloat = (float (*)(HRENDERVAR))ci_GetVarValueFloat;
 	g_RenderStruct.GetParameterValueString = (char* (*)(HRENDERVAR))ci_GetVarValueString;
-	g_RenderStruct.Unused30 = (void (*)())cm_EmptyMemoryHandler;
+	g_RenderStruct.Unused30 = r_EmptyFn;
+	g_RenderStruct.AllocDword = r_AllocDword;
+	g_RenderStruct.FreeDword = r_FreeDword;
+	g_RenderStruct.m_Data12C = 0;
+	g_RenderStruct.GetNextFrameCode = r_GetNextFrameCode;
 }
 
 
-// Client 0x442210. Gets the system memory copy of a texture: it loads
-// the texture if it is not in memory. *pnUnloaded is the number of
-// textures that the cache unloaded for it.
+// Client 0x442210, KISS client 0x1cf32b0. Gets the system memory copy
+// of a texture: it loads the texture if it is not in memory.
 TextureData* r_GetTexture(SharedTexture *pTexture, DDWORD *pnUnloaded)
 {
 	TextureData *pData;
 
+	if (!pTexture->m_pEngineData)
+	{
+		r_LoadSystemTexture(pTexture, &pData, FALSE, TRUE);
+		return pData;
+	}
+
 	pData = pTexture->m_pEngineData;
-	if (pData)
+	if (!(pData->m_Header.m_IFlags & DTX_NOSYSCACHE))
 	{
 		// Move it to the start of the most recently used list.
 		dl_RemoveAt(&g_SysCache.m_List, &pData->m_Link);
 		r_AddToSysCache(&pData->m_Link, pData);
-		return pData;
 	}
 
-	if (!pnUnloaded)
-		pnUnloaded = (DDWORD*)&pTexture;
-
-	return r_LoadSystemTexture(pTexture, pnUnloaded);
+	return pData;
 }
 
 
-// Client 0x442290. Loads the DTX file of a texture into the cache.
-TextureData* r_LoadSystemTexture(SharedTexture *pTexture, DDWORD *pnUnloaded)
+// Client 0x442290, KISS client 0x1cf2910. Loads the DTX file of a
+// texture into the cache. If bBind is TRUE, it also gives the texture to
+// the renderer. bUnknown is not used.
+DRESULT r_LoadSystemTexture(SharedTexture *pTexture, TextureData **ppData, BOOL bBind, BOOL bUnknown)
 {
+	LThreadMessage msg;		// Not used.
+	ConParse parse;
+	FileRef ref;
 	CClientMgr *pClientMgr;
-	TextureData *pData;
+	ClientFileIdent *pFile;
 	DStream *pStream;
 	DRESULT dResult;
 
+	*ppData = DNULL;
+
+	pFile = pTexture->m_pFile;
+	if (!pFile)
+		return LT_NOTINITIALIZED;
+
 	pClientMgr = g_ClientGlob.m_pClientMgr;
-	pData = DNULL;
-
-	if (!pTexture->m_pFile)
-		return DNULL;
-
-	pStream = cfm_OpenFileIdent(pClientMgr->m_hFileMgr, (ClientFileIdent*)pTexture->m_pFile);
+	pStream = cfm_OpenFileIdent(pClientMgr->m_hFileMgr, pFile);
 	if (!pStream)
-		return DNULL;
-
-	dResult = dtx_Create(pStream, g_pPaletteTable, &pData, FALSE);
-	pStream->Release();
-	if (dResult != DE_OK)
-		return DNULL;
-
-	*pnUnloaded = r_MakeSysCacheSpace(pClientMgr, &g_SysCache, pData->m_AllocSize);
-	if (*pnUnloaded == (DDWORD)-1)
 	{
-		dtx_Destroy(pData);
-		return DNULL;
+		RETURN_ERROR_PARAM(1, r_LoadSystemTexture, LT_MISSINGFILE, pFile->m_Filename);
 	}
 
-	pData->m_Unknown44 = 2;
+	dResult = dtx_Create(pStream, g_pPaletteTable, ppData, FALSE);
+	pStream->Release();
+	if (dResult != DE_OK)
+		return dResult;
+
+	(*ppData)->m_Unknown_0xc4 = 2;
 
 	// Add the new texture to the MRU list.
-	r_AddToSysCache(&pData->m_Link, pData);
-	g_SysCache.m_CurMem += pData->m_AllocSize;
+	r_AddToSysCache(&(*ppData)->m_Link, *ppData);
+	g_SysCache.m_CurMem += (*ppData)->m_AllocSize;
 
-	pTexture->m_pEngineData = pData;
-	pData->m_pSharedTexture = pTexture;
-	return pData;
+	pTexture->m_pEngineData = *ppData;
+	(*ppData)->m_pSharedTexture = pTexture;
+
+	if (bBind)
+	{
+		r_BindTexture(pTexture, FALSE);
+	}
+
+	parse.Init((*ppData)->m_Header.m_CommandString);
+	if (parse.ParseFind("DetailTex", FALSE, 1))
+	{
+		ref.m_FileType = FILE_CLIENTFILE;
+		ref.m_pFilename = parse.m_Args[1];
+		pTexture->m_pDetailTexture = cm_GetSharedTexture(pClientMgr, &ref, TRUE);
+	}
+
+	return DE_OK;
 }
 
 
@@ -377,7 +425,7 @@ void r_UnloadSystemTexture(TextureData *pData)
 // Client 0x442440.
 void r_FreeTexture(SharedTexture *pTexture)
 {
-	if (pTexture->m_pEngineData)
+	if (pTexture->m_pEngineData && !(pTexture->m_pEngineData->m_Header.m_IFlags & DTX_NOSYSCACHE))
 		r_UnloadSystemTexture(pTexture->m_pEngineData);
 }
 
@@ -448,6 +496,19 @@ float ci_GetVarValueFloat(HCONSOLEVAR hVar)
 }
 
 
+// KISS client 0x1cf34c0.
+static void r_EmptyFn()
+{
+}
+
+
+// KISS client 0x1cf34d0.
+static WORD r_GetNextFrameCode()
+{
+	return om_GetNextFrameCode(&g_ClientGlob.m_pClientMgr->m_ObjectMgr);
+}
+
+
 // Client 0x442510. Loads the render DLL and starts the renderer in a
 // mode.
 DRESULT r_InitRender(CClientMgr *pClientMgr, RMode *pMode)
@@ -493,8 +554,8 @@ DRESULT r_InitRender(CClientMgr *pClientMgr, RMode *pMode)
 
 	pSetup(&g_RenderStruct);
 
-	g_RenderStruct.m_Data34 = pMode->m_Width;
-	g_RenderStruct.m_Data38 = pMode->m_Height;
+	g_RenderStruct.m_Width = pMode->m_Width;
+	g_RenderStruct.m_Height = pMode->m_Height;
 
 	if (g_RenderStruct.Init(&init) != 0)
 	{
@@ -509,8 +570,8 @@ DRESULT r_InitRender(CClientMgr *pClientMgr, RMode *pMode)
 
 	g_pPaletteTable = r_CreatePaletteTable();
 
-	if (pClientMgr->m_Unknown_0x1018 && RS_SETMASTERPALETTE)
-		RS_SETMASTERPALETTE((void*)pClientMgr->m_Unknown_0x1018);
+	if (pClientMgr->m_Unknown_0x101c && RS_SETMASTERPALETTE)
+		RS_SETMASTERPALETTE((void*)pClientMgr->m_Unknown_0x101c);
 
 	// Restore interface surfaces that were backed up.
 	if (!cis_Init(&g_RenderStruct))
@@ -541,7 +602,7 @@ DRESULT r_InitRender(CClientMgr *pClientMgr, RMode *pMode)
 	// Bind any open textures.
 	pClientMgr->BindSharedTextures();
 
-	RS_UNKNOWN58(pClientMgr->m_Unknown_0x101c);
+	RS_UNKNOWN58(pClientMgr->m_Unknown_0x1020);
 
 	// Store this config..
 	memcpy(&g_RMode, &init.m_Mode, sizeof(RMode));
@@ -561,6 +622,9 @@ DRESULT r_InitRender(CClientMgr *pClientMgr, RMode *pMode)
 
 	// The console can load its background now that we're initialized.
 	con_LoadBackground();
+
+	if (pClientMgr->m_pVideoMgr)
+		pClientMgr->m_pVideoMgr->OnRenderInit();
 
 	// Tell the game the renderer has initialized.
 	if (pClientMgr->m_pClientShell)
@@ -592,7 +656,8 @@ DRESULT r_TermRender(CClientMgr *pClientMgr, int surfaceHandling)
 		if (pClientMgr->m_pClientShell)
 			pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell, LTEVENT_RENDERTERM, 0);
 
-		smk_StopVideo();
+		if (pClientMgr->m_pVideoMgr)
+			pClientMgr->m_pVideoMgr->OnRenderTerm();
 
 		// Notify the client interface system-dependent module..
 		if (!cis_RendererGoingAway())
@@ -645,13 +710,10 @@ DRESULT r_TermRender(CClientMgr *pClientMgr, int surfaceHandling)
 
 
 // Client 0x442a40.
-void r_BindTexture(SharedTexture *pTexture)
+void r_BindTexture(SharedTexture *pTexture, BOOL bChanged)
 {
-	pTexture->m_pRenderData = DNULL;
-	pTexture->m_pEngineData = DNULL;
-
 	if (RS_INITTED)
-		g_RenderStruct.BindTexture(pTexture);
+		g_RenderStruct.BindTexture(pTexture, bChanged);
 }
 
 
@@ -661,7 +723,8 @@ void r_UnbindTexture(SharedTexture *pTexture)
 	if (RS_INITTED)
 		g_RenderStruct.UnbindTexture(pTexture);
 
-	if (pTexture->m_pEngineData)
+	// The renderer does not own the data of a video.
+	if (pTexture->m_pEngineData && !(pTexture->m_pEngineData->m_Header.m_IFlags & DTX_NOSYSCACHE))
 	{
 		r_UnloadSystemTexture(pTexture->m_pEngineData);
 		pTexture->m_pEngineData = DNULL;

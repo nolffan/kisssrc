@@ -45,7 +45,7 @@
 
 int			d3d_EnumDevices();										// 0x1002a000 (gdenum.cpp)
 void		Unknown58();											// 0x10032fa0 (worldtree.cpp)
-void		d3d_BindTexture(void *pTexture);						// 0x10019ac0 (d3d_texture.cpp)
+void		d3d_BindTexture(void *pTexture, DBOOL bChanged);		// 0x10019ac0 (d3d_texture.cpp)
 void		d3d_UnbindTexture(void *pTexture);						// 0x10019ae0 (d3d_texture.cpp)
 int			d3d_ReleaseTexture(void *pTexture);						// 0x10019bd0 (d3d_texture.cpp)
 int			d3d_SetMasterTexture(void *pTexture);					// 0x10019c10 (d3d_texture.cpp)
@@ -54,6 +54,10 @@ void		d3d_DeleteContext(void *pContext);						// 0x10014420 (d3d_init.cpp)
 void		d3d_Clear(RECT *pRect, DWORD flags);					// 0x10011930 (d3d_draw.cpp)
 int			d3d_Start3D();											// 0x10014660 (d3d_init.cpp)
 int			d3d_End3D();											// 0x100146a0 (d3d_init.cpp)
+void		d3d_SetShadowTexture(void *pTexture);					// KISS 0x100209f0 (d3d_init.cpp)
+void		d3d_SetSkyBoxTextures(DWORD *pTextures);				// KISS 0x10020a00 (d3d_init.cpp)
+void		d3d_UnknownF8(DBYTE val);								// KISS 0x10020a20 (d3d_init.cpp)
+void		d3d_GetNumBackBuffers(DWORD *pNumBackBuffers);			// KISS 0x1002278e (d3d_surface.cpp)
 int			d3d_IsIn3D();											// 0x100146e0 (d3d_init.cpp)
 int			d3d_StartOptimized2D();									// 0x10015e10 (d3d_optimizedsurface.cpp)
 void		d3d_EndOptimized2D();									// 0x10015ef0 (d3d_optimizedsurface.cpp)
@@ -434,6 +438,12 @@ extern "C" void RenderDLLSetup(RenderStruct *pStruct)
 	pStruct->Unknown58 = Unknown58;
 	pStruct->ReadConsoleVariables = ReadConsoleVariables;
 	pStruct->BlitToScreen = d3d_BlitToScreen;
+	pStruct->UnknownE4 = d3d_GetNumBackBuffers;
+	// NEAR: retail also sets UnknownE8 (0x1001a6b0) and UnknownEC
+	// (0x10021c36). These functions are not written.
+	pStruct->SetShadowTexture = d3d_SetShadowTexture;
+	pStruct->SetSkyBoxTextures = d3d_SetSkyBoxTextures;
+	pStruct->UnknownF8 = d3d_UnknownF8;
 }
 
 
@@ -591,8 +601,8 @@ int d3d_Init(RenderStructInit *pInit)
 	sb_Init2(&g_ObjectLinkBank, 0x10, 0x20, 0x80);
 	d3d_InitSubsystems();
 
-	g_pStruct->m_Data34 = g_pStruct->m_Data34 / g_ScreenScaleX;
-	g_pStruct->m_Data38 = g_pStruct->m_Data38 / g_ScreenScaleY;
+	g_pStruct->m_Width = g_pStruct->m_Width / g_ScreenScaleX;
+	g_pStruct->m_Height = g_pStruct->m_Height / g_ScreenScaleY;
 
 	return(RENDER_OK);
 }

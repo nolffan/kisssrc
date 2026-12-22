@@ -247,7 +247,7 @@ void cfm_OnConnect(ClientFileMgr *pMgr, void *pConnID)
 	df_OpenTree("c:\\de_cache", pMgr->m_hCacheTree);
 
 	// Start the file transfer client.
-	initStruct.m_pNetMgr = (CNetMgr*)pMgr->m_pClientMgr->m_NetMgr;
+	initStruct.m_pNetMgr = &pMgr->m_pClientMgr->m_NetMgr;
 	initStruct.m_ConnID = (CBaseConn*)pConnID;
 	initStruct.m_OnNewFileFn = cfm_OnNewFile;
 	initStruct.m_Unknown_0x4 = (void*)cfm_ReturnZero;

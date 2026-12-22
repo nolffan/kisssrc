@@ -254,7 +254,7 @@ LMPage* d3d_AddLMPage(LMContext *pContext)
 	pContext->m_pPages = pPage;
 
 	g_LMPageMemory += LMPAGE_SIZE * LMPAGE_SIZE * 2;
-	g_pStruct->m_Data48 += pPage->m_TextureSize;
+	g_pStruct->m_Data54 += pPage->m_TextureSize;
 	return(pPage);
 }
 
@@ -653,7 +653,7 @@ void d3d_FreeContextLightmaps(void *pContextIn)
 		if (pPage->m_pSurface)
 		{
 			pPage->m_pSurface->Release();
-			g_pStruct->m_Data48 -= pPage->m_TextureSize;
+			g_pStruct->m_Data54 -= pPage->m_TextureSize;
 		}
 
 		dfree(pPage);

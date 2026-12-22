@@ -302,7 +302,7 @@ void du_FreeSurfaceEffects(CClientMgr *pClientMgr)
 {
 	SurfaceEffect *pCur, *pNext;
 
-	pCur = (SurfaceEffect*)pClientMgr->m_Unknown_0xd28;
+	pCur = (SurfaceEffect*)pClientMgr->m_Unknown_0xd78;
 	while(pCur)
 	{
 		pNext = pCur->m_pNext;

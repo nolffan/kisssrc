@@ -43,7 +43,8 @@ struct InternalObjectSetup
 {
 	FileRef				m_Filename;			// +0x00
 	FileRef				m_SkinName;			// +0x0c
-	ObjectCreateStruct	*m_pSetup;			// +0x18
+	FileRef				m_EnvMapName;		// +0x18 KISS: new
+	ObjectCreateStruct	*m_pSetup;			// +0x24
 };
 
 // The record that the client file manager keeps for each file
@@ -74,6 +75,7 @@ DStream*	cfm_OpenFile(ClientFileMgr *pMgr, FileRef *pFileRef);
 // stream. Client 0x436890: adds a string to the string list of the
 // model.
 Model*		model_Load(DStream *pStream);
+DStream*	cfm_OpenFileIdent(ClientFileMgr *pMgr, ClientFileIdent *pIdent);
 void		model_Delete(Model *pModel);
 
 DRESULT		cm_RemoveObject(CClientMgr *pClientMgr, LTObject *pObject);	// clientmgr.cpp
@@ -153,74 +155,109 @@ DRESULT spr_Load(CClientMgr *pClientMgr, FileRef *pFilename, Sprite **ppSprite)
 }
 
 
-// Client 0x455660 (LoadModel).
-// The sb_Allocate result in pRef, a placement new, and the list pointer
-// in a local between the two pRef tests give retail's two tests (as
-// clienthack_InheritModel, Client 0x410f60, which is identical).
-// The first insert is written out: with dl_Insert the compiler reads
-// the head's m_pNext through the head address, not through pClientMgr
-// (502 bytes).
-DRESULT LoadModel(CClientMgr *pClientMgr, FileRef *pFilename, Model **ppModel)
+// KISS client 0x1d08d70 (name ours). Gives the file to the loader
+// thread. If bWait is TRUE, waits for the model.
+static DRESULT so_QueueModel(CClientMgr *pClientMgr, ClientFileIdent *pFile, Model **ppModel, BOOL bWait)
 {
-	Model *pModel;
+	LThreadMessage msg;
+
+	if (!pClientMgr->m_LoaderThread.IsFileQueued(pFile))
+	{
+		if (g_DebugLevel >= 2)
+		{
+			dsi_ConsolePrint("(Client) loading model: %s", pFile->m_Filename);
+		}
+
+		msg.m_ID = 0;
+		msg.m_FileType = 0;
+		msg.m_pFile = (UsedFile*)pFile;
+		pClientMgr->m_LoaderThread.m_InQueue.PostMessage(&msg);
+	}
+
+	if (bWait)
+		return pClientMgr->m_LoaderThread.WaitForFile(pFile, ppModel);
+
+	return LT_INPROGRESS;
+}
+
+
+// KISS client 0x1d08e00. Gets the model of a file. LT_INPROGRESS: the
+// model is not in memory.
+DRESULT LoadModel2(CClientMgr *pClientMgr, FileRef *pFilename, Model **ppModel, ClientFileIdent **ppFile, BOOL bLoad, BOOL bWait)
+{
+	ClientFileIdent *pFile;
+
+	pFile = (ClientFileIdent*)cfm_GetFileIdentifier(pClientMgr->m_hFileMgr, pFilename, 1);
+	*ppFile = pFile;
+	if (pFile)
+	{
+		if (pFile->m_pData)
+		{
+			*ppModel = (Model*)pFile->m_pData;
+			return DE_OK;
+		}
+
+		if (bLoad)
+			return so_QueueModel(pClientMgr, pFile, ppModel, bWait);
+
+		return LT_INPROGRESS;
+	}
+
+	RETURN_ERROR(1, LoadModel2, DE_MISSINGFILE);
+}
+
+
+// KISS client 0x1d08ea0. Loads a model file. The loader thread calls it.
+DRESULT cm_LoadModelData(CClientMgr *pClientMgr, char *pFilename, ClientFileIdent *pFile, Model **ppModel)
+{
 	DStream *pStream;
-	FileData *pFileData;
-	char *pFilenameString;
 
-	*ppModel = DNULL;
-
-	pFilenameString = cfm_GetFilename(pClientMgr->m_hFileMgr, pFilename);
-
-	// Get the model.
-	pFileData = (FileData*)cfm_GetFileIdentifier(pClientMgr->m_hFileMgr, pFilename, 1);
-	if (pFileData)
+	pStream = cfm_OpenFileIdent(pClientMgr->m_hFileMgr, pFile);
+	if (!pStream)
 	{
-		if (pFileData->m_pData)
-		{
-			pModel = (Model*)pFileData->m_pData;
-		}
-		else
-		{
-			pStream = cfm_OpenFile(pClientMgr->m_hFileMgr, pFilename);
-			if (!pStream)
-			{
-				cm_SetupError(pClientMgr, DE_MISSINGMODELFILE, pFilenameString);
-				RETURN_ERROR_PARAM(1, LoadModel, DE_MISSINGMODELFILE, pFilenameString);
-			}
-
-			if (g_DebugLevel >= 2)
-			{
-				dsi_ConsolePrint("(Client) loading model: %s", pFilenameString);
-			}
-
-			pModel = model_Load(pStream);
-			if (!pModel)
-			{
-				cm_SetupError(pClientMgr, DE_INVALIDMODELFILE, pFilenameString);
-				RETURN_ERROR_PARAM(1, LoadModel, DE_INVALIDMODELFILE, pFilenameString);
-			}
-
-			// The insert written out (not dl_Insert): retail reads the
-			// head's m_pNext through pClientMgr.
-			pModel->m_Link.m_pPrev = &pClientMgr->m_Models;
-			pModel->m_Link.m_pNext = pClientMgr->m_Models.m_pNext;
-			pModel->m_Link.m_pPrev->m_pNext = pModel->m_Link.m_pNext->m_pPrev = &pModel->m_Link;
-			pModel->m_pFilename = model_AddString(pModel, pFilenameString);
-
-			// The file data forgets the model when the model goes away.
-			AddObjRef(&pModel->m_ObjectRefs, CreateObjRef(&g_ModelRefType, pFileData));
-
-			pFileData->m_pData = pModel;
-			pStream->Release();
-		}
-	}
-	else
-	{
-		cm_SetupError(pClientMgr, DE_MISSINGMODELFILE, pFilenameString);
-		RETURN_ERROR_PARAM(1, LoadModel, DE_MISSINGMODELFILE, pFilenameString);
+		cm_SetupError(pClientMgr, DE_MISSINGMODELFILE, pFilename);
+		RETURN_ERROR_PARAM(1, cm_LoadModelData, DE_MISSINGMODELFILE, pFilename);
 	}
 
-	*ppModel = pModel;
+	*ppModel = model_Load(pStream);
+	if (!*ppModel)
+	{
+		cm_SetupError(pClientMgr, DE_INVALIDMODELFILE, pFilename);
+		RETURN_ERROR_PARAM(1, cm_LoadModelData, DE_INVALIDMODELFILE, pFilename);
+	}
+
+	pStream->Release();
+	(*ppModel)->m_pFilename = model_AddString(*ppModel, pFilename);
+
+	// The file data forgets the model when the model goes away.
+	AddObjRef(&(*ppModel)->m_ObjectRefs, CreateObjRef(&g_ModelRefType, pFile));
+	return DE_OK;
+}
+
+
+// KISS client 0x1d08fa0 (name ours). The loader thread loaded a model.
+// The objects that wait for it get it.
+DRESULT so_OnModelLoaded(CClientMgr *pClientMgr, Model *pModel, ClientFileIdent *pFile)
+{
+	DLink *pCur, *pListHead;
+	ModelInstance *pInstance;
+
+	dl_Insert(&pClientMgr->m_Models, &pModel->m_Link);
+	pFile->m_pData = pModel;
+
+	if (pFile->m_Flags & CFI_OBJECTSWAIT)
+	{
+		pListHead = &pClientMgr->m_ObjectMgr.m_ObjectLists[OT_MODEL].m_Head;
+		for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
+		{
+			pInstance = (ModelInstance*)pCur->m_pData;
+			if (pInstance->m_Unknown_0x140 == (DDWORD)pFile)
+				pInstance->m_AnimTracker.m_pModel = pModel;
+		}
+
+		pFile->m_Flags &= ~CFI_OBJECTSWAIT;
+	}
+
 	return DE_OK;
 }
 
@@ -239,7 +276,7 @@ void so_RemoveModel(CClientMgr *pClientMgr, Model *pModel, void **ppFileModel)
 	DLink *pCur, *pNext, *pListHead;
 	ModelInstance *pInstance;
 
-	pListHead = &((ObjectMgr*)pClientMgr->m_ObjectMgr)->m_ObjectLists[OT_MODEL].m_Head;
+	pListHead = &(&pClientMgr->m_ObjectMgr)->m_ObjectLists[OT_MODEL].m_Head;
 	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pNext)
 	{
 		pNext = pCur->m_pNext;
@@ -264,25 +301,60 @@ void so_RemoveModel(CClientMgr *pClientMgr, Model *pModel, void **ppFileModel)
 // Static functions to implement the table functions.
 // ------------------------------------------------------------------ //
 
-// Client 0x455860.
+// Client 0x455860, KISS client 0x1d090a0.
 static DRESULT ModelExtraInit(CClientMgr *pClientMgr, LTObject *pObject,
 	InternalObjectSetup *pSetup, BOOL bLocalFromServer)
 {
 	ModelInstance *pInstance;
 	Model *pModel;
+	ClientFileIdent *pFile;
 	DRESULT dResult;
+	BOOL bWait;
 
 	pInstance = (ModelInstance*)pObject;
+	bWait = pSetup->m_pSetup->m_Unknown_0x04 & 1;
+	pInstance->m_Unknown_0x1a0.x = pInstance->m_Unknown_0x1a0.y = pInstance->m_Unknown_0x1a0.z = 0.0f;
+
 	if (!bLocalFromServer)
 	{
-		dResult = LoadModel(pClientMgr, &pSetup->m_Filename, &pModel);
-		if (dResult != DE_OK)
+		dResult = LoadModel2(pClientMgr, &pSetup->m_Filename, &pModel, &pFile, bWait, bWait);
+		if (dResult == DE_OK)
+		{
+			trk_Init(&pInstance->m_AnimTracker, pModel, 0);
+		}
+		else if (dResult == LT_INPROGRESS)
+		{
+			// Use the default model until the thread has loaded it.
+			pModel = pClientMgr->m_pDefaultModel;
+			trk_Init(&pInstance->m_AnimTracker, pModel, 0);
+			pInstance->m_AnimTracker.m_Flags |= 8;
+			pInstance->m_Unknown_0x140 = (DDWORD)pFile;
+			pFile->m_Flags |= CFI_OBJECTSWAIT;
+		}
+		else
+		{
 			return dResult;
-
-		trk_Init(&pInstance->m_AnimTracker, pModel, 0);
+		}
 	}
 
-	pInstance->m_Unknown_0x128 = cm_GetSharedTexture(pClientMgr, &pSetup->m_SkinName);
+	// The skin.
+	dResult = cm_GetSharedTexture2(pClientMgr, &pSetup->m_SkinName, (SharedTexture**)&pInstance->m_Unknown_0x128, bWait);
+	if (dResult != DE_OK && dResult == LT_INPROGRESS && pInstance->m_Unknown_0x128)
+	{
+		((SharedTexture*)pInstance->m_Unknown_0x128)->m_pFile->m_Flags |= CFI_OBJECTSWAIT;
+		pInstance->m_Unknown_0x144 = (DDWORD)pInstance->m_Unknown_0x128;
+		pInstance->m_Unknown_0x128 = DNULL;
+	}
+
+	// The environment map.
+	dResult = cm_GetSharedTexture2(pClientMgr, &pSetup->m_EnvMapName, (SharedTexture**)&pInstance->m_Unknown_0x19c, bWait);
+	if (dResult != DE_OK && dResult == LT_INPROGRESS && pInstance->m_Unknown_0x19c)
+	{
+		((SharedTexture*)pInstance->m_Unknown_0x19c)->m_pFile->m_Flags |= CFI_OBJECTSWAIT;
+		pInstance->m_Unknown_0x198 = pInstance->m_Unknown_0x19c;
+		pInstance->m_Unknown_0x19c = 0;
+	}
+
 	return DE_OK;
 }
 

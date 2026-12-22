@@ -15,6 +15,7 @@
 
 // Includes....
 #include "bdefs.h"
+#include "clientmgr.h"
 #include "soundmgr.h"
 #include "clientshell.h"
 #include "de_objects.h"
@@ -241,9 +242,9 @@ DRESULT CSoundInstance::Init(CSoundBuffer *pSoundBuffer, PlaySoundInfo *pPlaySou
 	{
 		m_hSound = (DDWORD)pPlaySoundInfo->m_hSound;
 		cm_AddToObjectMap(g_pClientMgr, (D_WORD)pPlaySoundInfo->m_hSound);
-		pEntry = (ObjectIDEntry*)g_pClientMgr->m_Unknown_0xd2c;
+		pEntry = (ObjectIDEntry*)g_pClientMgr->m_Unknown_0xd7c;
 		pEntry[(D_WORD)pPlaySoundInfo->m_hSound].m_Type = 2;
-		pEntry = (ObjectIDEntry*)g_pClientMgr->m_Unknown_0xd2c;
+		pEntry = (ObjectIDEntry*)g_pClientMgr->m_Unknown_0xd7c;
 		pEntry[(D_WORD)pPlaySoundInfo->m_hSound].m_pData = this;
 	}
 

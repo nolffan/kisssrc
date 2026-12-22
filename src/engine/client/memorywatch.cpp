@@ -74,7 +74,7 @@ void mw_ShowMemoryWatches()
 		con_WhitePrintf("- Interface surfaces: %luk", mw_BytesToK(cis_GetMemoryUsage()));
 		con_WhitePrintf("-  Internal Textures: %luk", mw_BytesToK(GetInternalTextureMemory()));
 		con_WhitePrintf("-  Renderer Textures: %luk", mw_BytesToK(GetRendererTextureMemory()));
-		con_WhitePrintf("-    MP Memory Saved: %luk", mw_BytesToK(g_RenderStruct.m_Data4C));
+		con_WhitePrintf("-    MP Memory Saved: %luk", mw_BytesToK(g_RenderStruct.m_Data58));
 	}
 
 	if(g_bShowMemStats > 1)

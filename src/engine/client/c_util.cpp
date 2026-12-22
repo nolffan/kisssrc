@@ -133,16 +133,16 @@ struct GlobalPanInfo
 // ------------------------------------------------------------------ //
 
 // The parts of CClientMgr that clientmgr.h does not name yet.
-#define CM_OBJECTMGR(pMgr)			((ObjectMgr*)(pMgr)->m_ObjectMgr)
+#define CM_OBJECTMGR(pMgr)			(&(pMgr)->m_ObjectMgr)
 #define CM_ERRORSTRING(pMgr)		((char*)&(pMgr)->m_Unknown_0x130)
 #define CM_ERRORSTRINGLEN			0x12d
-#define CM_SURFACEEFFECTS(pMgr)		(*(SurfaceEffect**)&(pMgr)->m_Unknown_0xd28)
-#define CM_SURFACESPRITES(pMgr)		(*(SurfaceSprite**)&(pMgr)->m_Unknown_0xd50)
-#define CM_OBJECTMAP(pMgr)			(*(ClientRecord**)&(pMgr)->m_Unknown_0xd2c)
-#define CM_OBJECTMAPSIZE(pMgr)		((pMgr)->m_Unknown_0xd30)
-#define CM_SHAREDTEXTURES(pMgr)		((pMgr)->m_List_0xa50)
-#define CM_SHAREDTEXTUREBANK(pMgr)	((pMgr)->m_Bank_0xc94)
-#define CM_FRAMERATETRACKER(pMgr)	((CRateTracker*)(pMgr)->m_Render_0xd34)
+#define CM_SURFACEEFFECTS(pMgr)		(*(SurfaceEffect**)&(pMgr)->m_Unknown_0xd78)
+#define CM_SURFACESPRITES(pMgr)		(*(SurfaceSprite**)&(pMgr)->m_Unknown_0xda0)
+#define CM_OBJECTMAP(pMgr)			(*(ClientRecord**)&(pMgr)->m_Unknown_0xd7c)
+#define CM_OBJECTMAPSIZE(pMgr)		((pMgr)->m_Unknown_0xd80)
+#define CM_SHAREDTEXTURES(pMgr)		((pMgr)->m_SharedTextures)
+#define CM_SHAREDTEXTUREBANK(pMgr)	((pMgr)->m_SharedTextureBank)
+#define CM_FRAMERATETRACKER(pMgr)	(&(pMgr)->m_FrameRateTracker)
 
 // The texture of a surface (Surface +0x44).
 #define SURF_TEXTURE(pSurface)		(*(SharedTexture**)&(pSurface)->m_Unknown_0x44)
@@ -526,41 +526,70 @@ void CClientMgr::UpdateFrameRate()
 // The shared textures.
 // ------------------------------------------------------------------ //
 
-// Client 0x401fa0. The 3.x CClientMgr::AddSharedTexture: the shared
-// texture of a file, bound to the renderer.
-SharedTexture* cm_GetSharedTexture(CClientMgr *pClientMgr, FileRef *pRef)
+// KISS client 0x1ca50f0.
+DRESULT cm_GetSharedTextureFromFile(CClientMgr *pClientMgr, ClientFileIdent *pFile, SharedTexture **ppTexture, BOOL bBind)
 {
-	FileData *pData;
-	SharedTexture *pTexture;
+	*ppTexture = DNULL;
 
-	pData = (FileData*)cfm_GetFileIdentifier(pClientMgr->m_hFileMgr, pRef, 3);
-	if (pData)
+	if (pFile->m_pData)
 	{
-		pTexture = (SharedTexture*)pData->m_pData;
-		if (pTexture)
-		{
-			if (!pTexture->m_pRenderData)
-			{
-				r_BindTexture(pTexture);
-				cm_OnTextureBound(pClientMgr);
-			}
-
-			return pTexture;
-		}
-
+		*ppTexture = (SharedTexture*)pFile->m_pData;
+	}
+	else
+	{
 		// RETAIL BUG: no test for a failed allocation (memset on NULL).
-		pTexture = (SharedTexture*)sb_Allocate(&CM_SHAREDTEXTUREBANK(pClientMgr));
-		memset(pTexture, 0, sizeof(*pTexture));
-		dl_AddHead(&CM_SHAREDTEXTURES(pClientMgr), &pTexture->m_Link, pTexture);
-		pTexture->m_pFile = pData;
-		pData->m_pData = pTexture;
-
-		r_BindTexture(pTexture);
-		cm_OnTextureBound(pClientMgr);
-		return pTexture;
+		// The memset also clears what the constructor did.
+		*ppTexture = CM_SHAREDTEXTUREBANK(pClientMgr).Allocate();
+		memset(*ppTexture, 0, sizeof(**ppTexture));
+		dl_AddHead(&CM_SHAREDTEXTURES(pClientMgr), &(*ppTexture)->m_Link, *ppTexture);
+		(*ppTexture)->m_pFile = pFile;
+		pFile->m_pData = *ppTexture;
 	}
 
-	return DNULL;
+	if (!(*ppTexture)->m_pRenderData)
+	{
+		if (bBind)
+		{
+			r_BindTexture(*ppTexture, FALSE);
+			cm_OnTextureBound(pClientMgr);
+		}
+		else
+		{
+			TextureData *pData;
+
+			return r_LoadSystemTexture(*ppTexture, &pData, TRUE, FALSE);
+		}
+	}
+
+	return DE_OK;
+}
+
+
+// KISS client 0x1ca51a0.
+DRESULT cm_GetSharedTexture2(CClientMgr *pClientMgr, FileRef *pRef, SharedTexture **ppTexture, BOOL bBind)
+{
+	ClientFileIdent *pFile;
+
+	*ppTexture = DNULL;
+
+	pFile = (ClientFileIdent*)cfm_GetFileIdentifier(pClientMgr->m_hFileMgr, pRef, 3);
+	if (!pFile)
+		return LT_MISSINGFILE;
+
+	return cm_GetSharedTextureFromFile(pClientMgr, pFile, ppTexture, bBind);
+}
+
+
+// Client 0x401fa0, KISS client 0x1ca51f0. The 3.x
+// CClientMgr::AddSharedTexture: the shared texture of a file, or NULL.
+SharedTexture* cm_GetSharedTexture(CClientMgr *pClientMgr, FileRef *pRef, BOOL bBind)
+{
+	SharedTexture *pTexture;
+
+	if (cm_GetSharedTexture2(pClientMgr, pRef, &pTexture, bBind) != DE_OK)
+		return DNULL;
+
+	return pTexture;
 }
 
 
@@ -573,7 +602,7 @@ void cm_FreeSharedTexture(CClientMgr *pClientMgr, SharedTexture *pTexture)
 		pTexture->m_pFile->m_pData = DNULL;
 
 	r_UnbindTexture(pTexture);
-	sb_Free(&CM_SHAREDTEXTUREBANK(pClientMgr), pTexture);
+	CM_SHAREDTEXTUREBANK(pClientMgr).Free(pTexture);
 }
 
 
@@ -639,6 +668,7 @@ void cm_TagUsedTextures(CClientMgr *pClientMgr)
 {
 	DLink *pCur, *pListHead;
 	MainWorld *pWorld;
+	ModelInstance *pInstance;
 	DDWORD i;
 	int j;
 
@@ -656,7 +686,16 @@ void cm_TagUsedTextures(CClientMgr *pClientMgr)
 	pListHead = &CM_OBJECTMGR(pClientMgr)->m_ObjectLists[OT_MODEL].m_Head;
 	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
-		TagTexture((SharedTexture*)((ModelInstance*)pCur->m_pData)->m_Unknown_0x128);
+		pInstance = (ModelInstance*)pCur->m_pData;
+		TagTexture((SharedTexture*)pInstance->m_Unknown_0x128);
+		TagTexture((SharedTexture*)pInstance->m_Unknown_0x19c);
+	}
+
+	// The detail textures (KISS: new).
+	pListHead = &CM_SHAREDTEXTURES(pClientMgr).m_Head;
+	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
+	{
+		TagTexture(((SharedTexture*)pCur->m_pData)->m_pDetailTexture);
 	}
 
 	// The sprites.
@@ -674,19 +713,24 @@ void cm_TagUsedTextures(CClientMgr *pClientMgr)
 	}
 
 	// The textures of the client manager.
-	TagTexture((SharedTexture*)pClientMgr->m_Unknown_0x1018);
+	TagTexture((SharedTexture*)pClientMgr->m_Unknown_0x101c);
 	for (i=0; i < CM_NUMEXTRATEXTURES; i++)
 	{
-		TagTexture((SharedTexture*)pClientMgr->m_Unknown_0x101c[i]);
+		TagTexture((SharedTexture*)pClientMgr->m_Unknown_0x1020[i]);
+	}
+	TagTexture(pClientMgr->m_Unknown_0x1138);
+	for (i=0; i < CM_NUMEXTRATEXTURES; i++)
+	{
+		TagTexture((SharedTexture*)pClientMgr->m_Unknown_0x1038[i]);
 	}
 
 	// The textures of the renderer.
-	if (g_RenderStruct.m_Data3C)
+	if (g_RenderStruct.m_bInitted)
 	{
-		TagTexture((SharedTexture*)g_RenderStruct.m_DataDC);
+		TagTexture((SharedTexture*)g_RenderStruct.m_pEnvMap);
 		for (j=0; j < NUM_GLOBALPANS; j++)
 		{
-			TagTexture(((GlobalPanInfo*)&g_RenderStruct.m_pWorld)[j].m_pTexture);
+			TagTexture(((GlobalPanInfo*)&g_RenderStruct.m_GlobalPans)[j].m_pTexture);
 		}
 	}
 }
@@ -718,9 +762,31 @@ void cm_BindUnboundTextures(CClientMgr *pClientMgr)
 
 		if (!pTexture->m_pRenderData)
 		{
-			r_BindTexture(pTexture);
+			r_BindTexture(pTexture, FALSE);
 			cm_OnTextureBound(pClientMgr);
 		}
+	}
+}
+
+
+// KISS client 0x1ca5560 (name ours). Takes the textures that are not
+// tagged from the renderer.
+void cm_UnbindUnusedTextures(CClientMgr *pClientMgr)
+{
+	DLink *pCur, *pNext, *pListHead;
+	SharedTexture *pTexture;
+
+	pListHead = &CM_SHAREDTEXTURES(pClientMgr).m_Head;
+	pCur = pListHead->m_pNext;
+	while (pCur != pListHead)
+	{
+		pNext = pCur->m_pNext;
+		pTexture = (SharedTexture*)pCur->m_pData;
+
+		if (!(pTexture->m_Flags & ST_TAGGED))
+			r_UnbindTexture(pTexture);
+
+		pCur = pNext;
 	}
 }
 
@@ -901,7 +967,8 @@ void cm_MoveObject(CClientMgr *pClientMgr, LTObject *pObj, DVector *pNewPos, BOO
 		vDiff.x = pObj->m_Pos.x - pNewPos->x;
 		vDiff.y = pObj->m_Pos.y - pNewPos->y;
 		vDiff.z = pObj->m_Pos.z - pNewPos->z;
-		if (vDiff.MagSqr() < 0.001f)
+		// KISS: 0.00001 (Shogo: 0.001).
+		if (vDiff.MagSqr() < 0.00001f)
 			return;
 	}
 

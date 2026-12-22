@@ -58,7 +58,7 @@
 
 // The input axes of the client manager (CClientMgr has no name for
 // them yet).
-#define MGR_AXIS(pMgr)		((float*)&(pMgr)->m_Unknown_0xff0)		// +0xff0, 3 floats
+#define MGR_AXIS(pMgr)		((float*)&(pMgr)->m_Unknown_0xff4)		// +0xff0, 3 floats
 
 
 // ------------------------------------------------------------------ //
@@ -131,7 +131,7 @@ DRESULT CDemoMgr::StartRecording(char *pWorldName, char *pFilename)
 		m_pStream->Write(&m_pClientMgr->m_CurTime, sizeof(float));
 		m_pStream->Write(&m_pClientMgr->m_LastTime, sizeof(float));
 		m_pClientMgr->m_FrameTime = 0.0f;
-		m_pClientMgr->m_Unknown_0xfe8 = 0;
+		m_pClientMgr->m_Unknown_0xfec = 0;
 
 		m_State = DEMO_RECORDING;
 		DemoSerialize(m_pStream, FALSE);
@@ -181,7 +181,7 @@ DRESULT CDemoMgr::StartPlayback(char *pFilename, char *pWorldName, DDWORD maxWor
 	m_State = DEMO_PLAYING;
 	m_StartTime = -1.0f;
 	m_nFrames = 0;
-	m_pClientMgr->m_Unknown_0xfe8 = 0;
+	m_pClientMgr->m_Unknown_0xfec = 0;
 
 	// Keep the state of the client shell. Term puts it back.
 	m_pInputState = streamsim_MemStream();
@@ -297,10 +297,10 @@ DRESULT CDemoMgr::ProcessInput(DDWORD *pChanged, DDWORD *pnChanged, DDWORD *pOn,
 	pNew = m_pClientMgr->m_Commands[!m_pClientMgr->m_iCurInputSlot];
 	memset(pNew, 0, MAX_CLIENT_COMMANDS);
 
-	if (!m_pClientMgr->m_Unknown_0x1014)
+	if (!m_pClientMgr->m_Unknown_0x1018)
 		m_pClientMgr->m_InputMgr->ReadInput(m_pClientMgr->m_InputMgr, pNew, MGR_AXIS(m_pClientMgr));
 
-	if (!m_pClientMgr->m_Unknown_0x1010 || bClear)
+	if (!m_pClientMgr->m_Unknown_0x1014 || bClear)
 	{
 		memset(pNew, 0, MAX_CLIENT_COMMANDS);
 		memset(MGR_AXIS(m_pClientMgr), 0, sizeof(float)*3);

@@ -45,7 +45,8 @@ struct InternalObjectSetup
 {
 	FileRef				m_Filename;			// +0x00
 	FileRef				m_SkinName;			// +0x0c
-	ObjectCreateStruct	*m_pSetup;			// +0x18
+	FileRef				m_EnvMapName;		// +0x18 KISS: new
+	ObjectCreateStruct	*m_pSetup;			// +0x24
 };
 
 // ClientRecord: clientmgr.h.
@@ -107,12 +108,6 @@ struct ModelView
 	DDWORD			m_nAnims;				// +0x100
 };
 
-// A shared texture (the flags are the first field).
-struct SharedTextureView
-{
-	DDWORD			m_Flags;				// +0x00 bit 0: used (the preload list)
-};
-
 // The sound manager and its sound instances (soundmgr.cpp): soundmgr.h.
 
 // clientmgr.cpp, c_unknown.cpp (cdecl; names ours).
@@ -126,7 +121,8 @@ void		cs_UnloadWorld(CClientShell *pShell);
 void*		cfm_GetFileIdentifier(ClientFileMgr *pMgr, FileRef *pRef, int typeCode);
 
 // setupobject.cpp. Client 0x455660, 0x455a40 (spr_Load 0x4554c0: sprite.h).
-DRESULT		LoadModel(CClientMgr *pClientMgr, FileRef *pFilename, Model **ppModel);
+DRESULT		LoadModel2(CClientMgr *pClientMgr, FileRef *pFilename, Model **ppModel, ClientFileIdent **ppFile, BOOL bLoad, BOOL bWait);
+void		so_RemoveModel(CClientMgr *pClientMgr, Model *pModel, void **ppFileModel);
 DRESULT		so_ExtraInit(CClientMgr *pClientMgr, LTObject *pObject, InternalObjectSetup *pSetup, BOOL bLocalFromServer);
 
 // animtracker.cpp: animtracker.h.
@@ -156,8 +152,8 @@ DStream*	streamsim_MemStream();
 extern int	g_CV_DebugPackets;			// Client 0x48b24c "DebugPackets"
 extern int	g_CV_UpdateRate;			// Client 0x48274c "UpdateRate"
 
-#define CLIENT_NETMGR(pMgr)		((CNetMgr*)(pMgr)->m_NetMgr)
-#define CLIENT_OBJMGR(pMgr)		((ObjectMgr*)(pMgr)->m_ObjectMgr)
+#define CLIENT_NETMGR(pMgr)		(&(pMgr)->m_NetMgr)
+#define CLIENT_OBJMGR(pMgr)		(&(pMgr)->m_ObjectMgr)
 
 // The client shell of the game (the C view).
 #define CLIENT_SHELLDE(pMgr)	((ClientShellDE*)(pMgr)->m_pClientShell)
@@ -213,6 +209,10 @@ extern int	g_CV_UpdateRate;			// Client 0x48274c "UpdateRate"
 
 #define FILE_SERVERFILE			2
 
+// The file types of SMSG_THREADLOAD and SMSG_UNLOAD (s_client.cpp).
+#define FT_MODEL				0
+#define FT_TEXTURE				2
+
 // Retail writes only the low word of FileRef::m_FileID (16-bit stores,
 // Client 0x458367). The original field was probably a D_WORD.
 #define FILEREF_ID(ref)			(*(D_WORD*)&(ref).m_FileID)
@@ -242,6 +242,8 @@ static DRESULT OnPortalFlagsPacket(CClientShell *pShell, CPacket *pPacket);
 static DRESULT OnLightGridPacket(CClientShell *pShell, CPacket *pPacket);
 static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket);
 static DRESULT OnNetProtocolVersionPacket(CClientShell *pShell, CPacket *pPacket);
+static DRESULT OnThreadLoadPacket(CClientShell *pShell, CPacket *pPacket);
+static DRESULT OnUnloadPacket(CClientShell *pShell, CPacket *pPacket);
 static DRESULT OnCTablePacket(CClientShell *pShell, CPacket *pPacket);
 
 static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTObject *pObject, CPacket *pPacket);
@@ -319,6 +321,8 @@ void InitShellNetHandlers()
 	g_ShellHandlers[SMSG_UNKNOWN20] = OnLightGridPacket;
 	g_ShellHandlers[SMSG_PRELOADLIST] = OnPreloadListPacket;
 	g_ShellHandlers[SMSG_NETPROTOCOLVERSION] = OnNetProtocolVersionPacket;
+	g_ShellHandlers[SMSG_THREADLOAD] = OnThreadLoadPacket;
+	g_ShellHandlers[SMSG_UNLOAD] = OnUnloadPacket;
 	g_ShellHandlers[SMSG_CTABLE] = OnCTablePacket;
 }
 
@@ -1326,10 +1330,13 @@ static DRESULT OnChangeObjectFilenamesPacket(CClientShell *pShell, CPacket *pPac
 static DRESULT OnConsoleVar(CClientShell *pShell, CPacket *pPacket)
 {
 	char *pName, *pValue;
+	DBYTE owner, varFlags;
 
 	pName = pPacket->ReadStringPtr();
 	pValue = pPacket->ReadStringPtr();
-	cc_SetConsoleVariable(&pShell->m_pClientMgr->m_ServerConsoleMirror, pName, pValue, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ALL, 0);
+	owner = pPacket->ReadType((DBYTE)0);
+	varFlags = pPacket->ReadType((DBYTE)0);
+	cc_SetConsoleVariable(&g_ClientConsoleState, pName, pValue, owner, VARSETTER_FROMSERVER, VARCREATE_ALL, varFlags);
 	return DE_OK;
 }
 
@@ -1339,7 +1346,7 @@ static DRESULT OnSkyDef(CClientShell *pShell, CPacket *pPacket)
 {
 	D_WORD nSkyObjects, i;
 
-	pPacket->ReadRaw(pShell->m_pClientMgr->m_ShellNet_0xcf4, sizeof(SkyDef));
+	pPacket->ReadRaw(&pShell->m_pClientMgr->m_SkyDef, sizeof(SkyDef));
 
 	nSkyObjects = pPacket->ReadType((D_WORD)0);
 	if (nSkyObjects > MAX_SKYOBJECTS)
@@ -1348,10 +1355,10 @@ static DRESULT OnSkyDef(CClientShell *pShell, CPacket *pPacket)
 		RETURN_ERROR_PARAM(1, OnSkyDef, DE_ERROR, "invalid packet");
 	}
 
-	memset(pShell->m_pClientMgr->m_Unknown_0xcb4, 0xFF, sizeof(D_WORD) * MAX_SKYOBJECTS);
+	memset(pShell->m_pClientMgr->m_Unknown_0xd04, 0xFF, sizeof(D_WORD) * MAX_SKYOBJECTS);
 	for (i=0; i < nSkyObjects; i++)
 	{
-		((D_WORD*)pShell->m_pClientMgr->m_Unknown_0xcb4)[i] = pPacket->ReadType((D_WORD)0);
+		((D_WORD*)pShell->m_pClientMgr->m_Unknown_0xd04)[i] = pPacket->ReadType((D_WORD)0);
 	}
 
 	return DE_OK;
@@ -1568,7 +1575,8 @@ static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket)
 	ModelView *pModel;
 	LTObject *pObject;
 	Sprite *pSprite;
-	SharedTextureView *pTexture;
+	SharedTexture *pTexture;
+	ClientFileIdent *pFile;
 	void *pIdent;
 
 	fileRef.m_FileType = FILE_SERVERFILE;
@@ -1629,7 +1637,7 @@ static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket)
 			while (pPacket->BytesLeft() > 0)
 			{
 				FILEREF_ID(fileRef) = pPacket->ReadType((D_WORD)0);
-				if (LoadModel(pShell->m_pClientMgr, &fileRef, (Model**)&pModel) == DE_OK)
+				if (LoadModel2(pShell->m_pClientMgr, &fileRef, (Model**)&pModel, &pFile, TRUE, TRUE) == DE_OK)
 					pModel->m_Flags |= 1;
 			}
 		}
@@ -1640,7 +1648,7 @@ static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket)
 			while (pPacket->BytesLeft() > 0)
 			{
 				FILEREF_ID(fileRef) = pPacket->ReadType((D_WORD)0);
-				pTexture = (SharedTextureView*)cm_GetSharedTexture(pShell->m_pClientMgr, &fileRef);
+				pTexture = cm_GetSharedTexture(pShell->m_pClientMgr, &fileRef, TRUE);
 				if (pTexture)
 					pTexture->m_Flags |= 1;
 			}
@@ -1685,6 +1693,68 @@ static DRESULT OnNetProtocolVersionPacket(CClientShell *pShell, CPacket *pPacket
 
 	cm_SetupError(pShell->m_pClientMgr, LT_INVALIDNETVERSION, LT_NETVERSION, version);
 	RETURN_ERROR(1, OnNetProtocolVersionPacket, LT_INVALIDNETVERSION);
+}
+
+
+// KISS client 0x1d0dc30. The server wants the client to load a file: the
+// loader thread loads a model; a texture goes into the system memory.
+static DRESULT OnThreadLoadPacket(CClientShell *pShell, CPacket *pPacket)
+{
+	DBYTE fileType;
+	FileRef fileRef;
+	Model *pModel;
+	ClientFileIdent *pFile;
+
+	fileType = pPacket->ReadType((DBYTE)0);
+	fileRef.m_FileType = FILE_SERVERFILE;
+	FILEREF_ID(fileRef) = pPacket->ReadType((D_WORD)0);
+
+	if (fileType == FT_MODEL)
+	{
+		LoadModel2(pShell->m_pClientMgr, &fileRef, &pModel, &pFile, TRUE, FALSE);
+		return DE_OK;
+	}
+	else if (fileType == FT_TEXTURE)
+	{
+		cm_GetSharedTexture(pShell->m_pClientMgr, &fileRef, FALSE);
+		return DE_OK;
+	}
+
+	RETURN_ERROR(1, OnThreadLoadPacket, DE_INVALIDSERVERPACKET);
+}
+
+
+// KISS client 0x1d0ddd0 (name ours). The server does not need a file any
+// more. RETAIL BUG: the function gets a texture file with the type code
+// of a model (1), and the error has the name of the function before it.
+static DRESULT OnUnloadPacket(CClientShell *pShell, CPacket *pPacket)
+{
+	DBYTE fileType;
+	FileRef fileRef;
+	ClientFileIdent *pFile;
+
+	fileType = pPacket->ReadType((DBYTE)0);
+	fileRef.m_FileType = FILE_SERVERFILE;
+	FILEREF_ID(fileRef) = pPacket->ReadType((D_WORD)0);
+
+	if (fileType == FT_MODEL)
+	{
+		pFile = (ClientFileIdent*)cfm_GetFileIdentifier(pShell->m_pClientMgr->m_hFileMgr, &fileRef, 1);
+		if (pFile && pFile->m_pData)
+			so_RemoveModel(pShell->m_pClientMgr, (Model*)pFile->m_pData, &pFile->m_pData);
+
+		return DE_OK;
+	}
+	else if (fileType == FT_TEXTURE)
+	{
+		pFile = (ClientFileIdent*)cfm_GetFileIdentifier(pShell->m_pClientMgr->m_hFileMgr, &fileRef, 1);
+		if (pFile && pFile->m_pData)
+			r_UnbindTexture((SharedTexture*)pFile->m_pData);
+
+		return DE_OK;
+	}
+
+	RETURN_ERROR(1, OnThreadLoadPacket, DE_INVALIDSERVERPACKET);
 }
 
 

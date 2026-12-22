@@ -155,11 +155,11 @@
 #define REF_FILEID(ref)				(*(D_WORD*)&(ref).m_FileID)
 
 // The client manager's members that the header has as bytes.
-#define CLIENT_NETMGR(pClientMgr)	((CNetMgr*)(pClientMgr)->m_NetMgr)
-#define CLIENT_OBJECTMGR(pClientMgr)	((ObjectMgr*)(pClientMgr)->m_ObjectMgr)
-#define CLIENT_SURFACESPRITES(pClientMgr)	(*(SurfaceSprite**)&(pClientMgr)->m_Unknown_0xd50)	// +0xd50 (Client 0x410bcb)
-#define CLIENT_WORLDMODELID(pClientMgr)	((pClientMgr)->m_Unknown_0xd24)		// +0xd24 (Client 0x410989)
-#define CLIENT_SURFACEEFFECTS(pClientMgr)	((SurfaceEffect*)(pClientMgr)->m_Unknown_0xd28)	// +0xd28 (Client 0x41093f)
+#define CLIENT_NETMGR(pClientMgr)	(&(pClientMgr)->m_NetMgr)
+#define CLIENT_OBJECTMGR(pClientMgr)	(&(pClientMgr)->m_ObjectMgr)
+#define CLIENT_SURFACESPRITES(pClientMgr)	(*(SurfaceSprite**)&(pClientMgr)->m_Unknown_0xda0)	// +0xd50 (Client 0x410bcb)
+#define CLIENT_WORLDMODELID(pClientMgr)	((pClientMgr)->m_Unknown_0xd74)		// +0xd24 (Client 0x410989)
+#define CLIENT_SURFACEEFFECTS(pClientMgr)	((SurfaceEffect*)(pClientMgr)->m_Unknown_0xd78)	// +0xd28 (Client 0x41093f)
 
 // The surface flag of a surface with an animated sprite as its
 // texture (Client 0x410ba4).
@@ -337,7 +337,7 @@ void CClientShell::Term()
 		hElement = hs_GetNextElement(pIterator);
 		if (hElement)
 		{
-			sb_Free(&m_pClientMgr->m_Bank_0xc78, hs_GetElementUserData(hElement));
+			sb_Free(&m_pClientMgr->m_FileIDInfoBank, hs_GetElementUserData(hElement));
 		}
 	}
 	hs_DestroyHashTable(m_hTable_0xb0);
@@ -795,7 +795,7 @@ static void cs_SetBspTexturePointers(CClientMgr *pClientMgr, WorldBsp *pBsp)
 		}
 		else
 		{
-			SURF_TEXTURE(pSurface) = cm_GetSharedTexture(pClientMgr, &ref);
+			SURF_TEXTURE(pSurface) = cm_GetSharedTexture(pClientMgr, &ref, TRUE);
 
 			if (!SURF_TEXTURE(pSurface) && (g_DebugLevel >= 1))
 			{
@@ -807,7 +807,7 @@ static void cs_SetBspTexturePointers(CClientMgr *pClientMgr, WorldBsp *pBsp)
 			{
 				ref.m_FileType = FILE_CLIENTFILE;
 				ref.m_pFilename = "textures\\default_texture.dtx";
-				SURF_TEXTURE(pSurface) = cm_GetSharedTexture(pClientMgr, &ref);
+				SURF_TEXTURE(pSurface) = cm_GetSharedTexture(pClientMgr, &ref, TRUE);
 			}
 		}
 	}
@@ -940,7 +940,7 @@ BOOL CClientShell::BindWorlds()
 	MainWorld *pWorld;
 	RenderContextInit contextInit;
 
-	if (g_RenderStruct.m_Data3C)
+	if (g_RenderStruct.m_bInitted)
 	{
 		pListHead = &SHELL_WORLDS(this)->m_Head;
 		for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
@@ -1020,7 +1020,7 @@ void clienthack_UnloadWorld()
 // Client 0x410f50.
 DDWORD cm_GetUnknown_0xd28()
 {
-	return g_pClientMgr->m_Unknown_0xd28;
+	return g_pClientMgr->m_Unknown_0xd78;
 }
 
 
@@ -1099,7 +1099,7 @@ FileIDInfo* CClientShell::GetClientFileIDInfo(D_WORD wFileID)
 	}
 
 	// Make a new one.
-	pFileIDInfo = (FileIDInfo*)sb_Allocate_z(&g_pClientMgr->m_Bank_0xc78);
+	pFileIDInfo = (FileIDInfo*)sb_Allocate_z(&g_pClientMgr->m_FileIDInfoBank);
 	if (!pFileIDInfo)
 		return DNULL;
 

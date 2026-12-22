@@ -54,7 +54,7 @@ RSC=rc.exe
 # PROP Ignore_Export_Lib 0
 # PROP Target_Dir ""
 # ADD BASE CPP /nologo /W3 /GX /O2 /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /YX /FD /c
-# ADD CPP /nologo /MT /W3 /O2 /I "..\inc" /I "..\shared" /I "..\..\AppHeaders" /I "..\lib\StdLith" /I "..\lib\RezMgr" /I "..\lib\Lith" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "LT_CLIENT_BUILD" /c
+# ADD CPP /nologo /MT /W3 /GX /O2 /I "..\inc" /I "..\shared" /I "..\..\AppHeaders" /I "..\lib\StdLith" /I "..\lib\RezMgr" /I "..\lib\Lith" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "LT_CLIENT_BUILD" /c
 # ADD BASE MTL /nologo /D "NDEBUG" /mktyplib203 /o NUL /win32
 # ADD MTL /nologo /D "NDEBUG" /mktyplib203 /o NUL /win32
 # ADD BASE RSC /l 0x409 /d "NDEBUG"
@@ -155,6 +155,10 @@ SOURCE=.\clientshell.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\cloaderthread.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\cmoveabstract.cpp
 # End Source File
 # Begin Source File
@@ -196,10 +200,6 @@ SOURCE=..\shared\de_memory.cpp
 # Begin Source File
 
 SOURCE=..\shared\de_objects.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\de_smacker.cpp
 # End Source File
 # Begin Source File
 
@@ -468,6 +468,10 @@ SOURCE=.\text_mgr.cpp
 # Begin Source File
 
 SOURCE=..\shared\timemgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\videomgr.cpp
 # End Source File
 # Begin Source File
 

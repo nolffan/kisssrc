@@ -43,7 +43,7 @@
 #include "render.h"
 #include "stringmgr.h"
 #include "engine_vars.h"
-#include "de_smacker.h"
+#include "videomgr.h"
 #include "bindmgr.h"
 #include "demomgr.h"
 #include "soundmgr.h"
@@ -94,8 +94,6 @@
 	DDWORD		dm_GetBytesAllocated();							// Client 0x41b7b0
 	DDWORD		dm_GetNumAllocations();							// Client 0x41b7c0
 
-	// de_smacker.cpp: de_smacker.h.
-
 	// consolecommands.cpp.
 	void		c_InitConsoleCommands();						// Client 0x417000
 	void		c_TermConsoleCommands();						// Client 0x417080
@@ -127,8 +125,8 @@
 	void		mw_ShowMemoryWatches();							// Client 0x434120
 
 	// model.cpp (the 3.x name). Client 0x4353b0.
-	class Model;
 	void		model_Delete(Model *pModel);
+	Model*		model_Create();
 
 	// moveobject.cpp (names from 3.x).
 	void		DetachObjectStanding(LTObject *pObj);			// Client 0x437590
@@ -160,7 +158,8 @@
 	{
 		FileRef				m_Filename;			// +0x00
 		FileRef				m_SkinName;			// +0x0c
-		ObjectCreateStruct	*m_pSetup;			// +0x18
+		FileRef				m_EnvMapName;		// +0x18 KISS: new
+		ObjectCreateStruct	*m_pSetup;			// +0x24
 	};
 	DRESULT		so_ExtraInit(CClientMgr *pClientMgr, LTObject *pObject, InternalObjectSetup *pSetup, BOOL bLocalFromServer);
 
@@ -291,17 +290,17 @@ struct ModelFileData
 	void		*m_pModel;			// +0x00
 };
 
-#define CM_SOUNDMGR(pMgr)		((CSoundMgr*)(pMgr)->m_SoundMgr)
-#define CM_NETMGR(pMgr)			((CNetMgr*)(pMgr)->m_NetMgr)
+#define CM_SOUNDMGR(pMgr)		(&(pMgr)->m_SoundMgr)
+#define CM_NETMGR(pMgr)			(&(pMgr)->m_NetMgr)
 #define CM_MUSICMGR(pMgr)		((MusicMgr*)(pMgr)->m_MusicDriver)
-#define CM_DEMOMGR(pMgr)		((CDemoMgr*)(pMgr)->m_DemoMgr)
-#define CM_OBJECTMGR(pMgr)		((ObjectMgr*)(pMgr)->m_ObjectMgr)
-#define CM_FPSTRACKER(pMgr)		((CRateTracker*)(pMgr)->m_Render_0xd34)
-#define CM_OBJECTMAP(pMgr)		((ClientRecord*)(pMgr)->m_Unknown_0xd2c)
+#define CM_DEMOMGR(pMgr)		(&(pMgr)->m_DemoMgr)
+#define CM_OBJECTMGR(pMgr)		(&(pMgr)->m_ObjectMgr)
+#define CM_FPSTRACKER(pMgr)		(&(pMgr)->m_FrameRateTracker)
+#define CM_OBJECTMAP(pMgr)		((ClientRecord*)(pMgr)->m_Unknown_0xd7c)
 #define CM_LIGHTADD(pMgr)		(*(DVector*)&(pMgr)->m_Unknown_0x260[0])	// +0x260
 #define CM_LIGHTDIRADD(pMgr)	(*(DVector*)&(pMgr)->m_Unknown_0x260[3])	// +0x26c
-#define CM_SKYOBJECTS(pMgr)		((D_WORD*)(pMgr)->m_Unknown_0xcb4)			// +0xcb4 the server IDs of the sky objects
-#define CM_SURFACESPRITES(pMgr)	(*(SurfaceSprite**)&(pMgr)->m_Unknown_0xd50)	// +0xd50
+#define CM_SKYOBJECTS(pMgr)		((D_WORD*)(pMgr)->m_Unknown_0xd04)			// +0xcb4 the server IDs of the sky objects
+#define CM_SURFACESPRITES(pMgr)	(*(SurfaceSprite**)&(pMgr)->m_Unknown_0xda0)	// +0xd50
 #define WORLD_RENDERCONTEXT(pWorld)	(*(void**)&(pWorld)->m_Unknown_0xc0[0xc])	// +0xcc
 #define SHELL_LASTWORLD(pShell)			((pShell)->m_Unknown_0x90)		// +0x90 (clientshell.cpp has the same names)
 #define SHELL_CLIENTOBJECTID(pShell)	((pShell)->m_Unknown_0x8c)		// +0x8c
@@ -334,7 +333,9 @@ void cm_FreeSpriteList(DList *pList);
 void cm_OnEnterServer(CClientMgr *pClientMgr);
 void cm_OnExitServer(CClientMgr *pClientMgr, CClientShell *pShell);
 void cm_RunCommandLine(CClientMgr *pClientMgr, DDWORD flags);
+void cm_RunDefaultConfig(CClientMgr *pClientMgr, char *pFilename, DDWORD flags);
 void cm_RunAutoConfig(CClientMgr *pClientMgr, char *pFilename, DDWORD flags);
+DRESULT so_OnModelLoaded(CClientMgr *pClientMgr, Model *pModel, ClientFileIdent *pFile);	// setupobject.cpp
 void cm_SaveAutoConfig(CClientMgr *pClientMgr, char *pFilename);
 void cm_RemoveObjectsInList(CClientMgr *pClientMgr, DList *pList, BOOL bServerOnly);
 void cm_FreeSurfaceSprites(CClientMgr *pClientMgr);
@@ -377,7 +378,7 @@ void _GetRModeFromConsoleVariables(RMode *pMode)
 // ours). Client 0x40da40.
 void cm_DrawForcedConsole(CClientMgr *pClientMgr)
 {
-	if (g_CV_ForceConsole && g_RenderStruct.m_Data3C)
+	if (g_CV_ForceConsole && g_RenderStruct.m_bInitted)
 	{
 		con_Draw();
 		g_RenderStruct.SwapBuffers();
@@ -398,15 +399,15 @@ DRESULT CClientMgr::Init(char **pResTrees, DDWORD nResTrees, char *pConfigFile)
 	mw_ResetWatches();
 	SetGlobals();
 
-	m_Unknown_0xfec = 10;
-	m_Unknown_0x1010 = 1;
-	m_Unknown_0x1014 = 0;
+	m_Unknown_0xff0 = 10;
+	m_Unknown_0x1014 = 1;
+	m_Unknown_0x1018 = 0;
 
 	// Init our ClientDE interface..
 	m_pClientDE = ci_CreateClientDE(this);
 
 	// Setup some default data.
-	m_Unknown_0xff0 = m_Unknown_0xff4 = m_Unknown_0xff8 = 0;
+	m_Unknown_0xff4 = m_Unknown_0xff8 = m_Unknown_0xffc = 0;
 	memset(m_Commands, 0, sizeof(m_Commands));
 	m_iCurInputSlot = 0;
 
@@ -459,6 +460,8 @@ DRESULT CClientMgr::Init(char **pResTrees, DDWORD nResTrees, char *pConfigFile)
 
 	// Run the config file with variables only.
 	g_pConClientMgr = this;
+	m_pClientShell->OnEvent(m_pClientShell, 7, 0);
+	cm_RunDefaultConfig(this, "default.cfg", CC_NOCOMMANDS);
 	cm_RunAutoConfig(this, pConfigFile, CC_NOCOMMANDS);
 	cm_RunCommandLine(this, CC_NOCOMMANDS);
 
@@ -466,10 +469,8 @@ DRESULT CClientMgr::Init(char **pResTrees, DDWORD nResTrees, char *pConfigFile)
 	InitErrorLog();
 
 	// Init some music stuff..
-	m_Unknown_0x928 = (DDWORD)dsi_GetMainWindow();
-	m_Unknown_0x92c = (DDWORD)dsi_GetInstanceHandle();
-
-	smk_Init();
+	m_Unknown_0x930 = (DDWORD)dsi_GetMainWindow();
+	m_Unknown_0x934 = (DDWORD)dsi_GetInstanceHandle();
 
 	if (g_CV_NullRender)
 	{
@@ -477,6 +478,7 @@ DRESULT CClientMgr::Init(char **pResTrees, DDWORD nResTrees, char *pConfigFile)
 	}
 
 	// Rerun the config stuff with commands only.
+	cm_RunDefaultConfig(this, "default.cfg", CC_NOVARS);
 	cm_RunAutoConfig(this, pConfigFile, CC_NOVARS);
 	cm_RunCommandLine(this, CC_NOVARS);
 	m_bCanSaveConfigFile = TRUE;
@@ -500,7 +502,7 @@ void CClientMgr::TermClientShellDE()
 	DeleteClientShellFn pDeleteFn;
 
 	// Clear rendering hooks.
-	m_Unknown_0x1034 = 0;
+	m_Unknown_0x1050 = 0;
 
 	// Remove their console programs.
 	pCur = g_ClientConsoleState.m_ExtraCommands.m_pNext;
@@ -819,13 +821,13 @@ void CClientMgr::BindSharedTextures()
 	DLink *pCur, *pListHead;
 
 	// Read in the latest console variables..
-	if (g_RenderStruct.m_Data3C && g_RenderStruct.ReadConsoleVariables)
+	if (g_RenderStruct.m_bInitted && g_RenderStruct.ReadConsoleVariables)
 		g_RenderStruct.ReadConsoleVariables();
 
-	pListHead = &m_List_0xa50.m_Head;
+	pListHead = &m_SharedTextures.m_Head;
 	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
-		r_BindTexture((SharedTexture*)pCur->m_pData);
+		r_BindTexture((SharedTexture*)pCur->m_pData, FALSE);
 		cm_OnLoadWorldProgress(this);
 	}
 }
@@ -836,7 +838,7 @@ void CClientMgr::UnbindSharedTextures()
 {
 	DLink *pCur, *pListHead;
 
-	pListHead = &m_List_0xa50.m_Head;
+	pListHead = &m_SharedTextures.m_Head;
 	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
 		r_UnbindTexture((SharedTexture*)pCur->m_pData);
@@ -851,8 +853,8 @@ void CClientMgr::InitConsole()
 
 	rect.left = 0;
 	rect.top = 0;
-	rect.right = g_RenderStruct.m_Data34;
-	rect.bottom = g_RenderStruct.m_Data38 / 2;
+	rect.right = g_RenderStruct.m_Width;
+	rect.bottom = g_RenderStruct.m_Height / 2;
 
 	// Init the console.
 	con_Term(FALSE);
@@ -906,6 +908,28 @@ void cm_HandleMaxFPS(DDWORD frameTicks)
 }
 
 
+// KISS client 0x1cb3660.
+void CClientMgr::ProcessLoaderMessage(LThreadMessage *pMsg)
+{
+	if (pMsg->m_ID == 0 && pMsg->m_FileType == 0)
+	{
+		so_OnModelLoaded(this, (Model*)pMsg->m_pData, (ClientFileIdent*)pMsg->m_pFile);
+	}
+}
+
+
+// KISS client 0x1cb3690.
+void CClientMgr::ProcessLoaderMessages()
+{
+	LThreadMessage msg;
+
+	while (m_LoaderThread.m_OutQueue.GetMessage(&msg, FALSE) == DE_OK)
+	{
+		ProcessLoaderMessage(&msg);
+	}
+}
+
+
 // Client 0x40e790.
 DRESULT CClientMgr::Update()
 {
@@ -919,6 +943,11 @@ DRESULT CClientMgr::Update()
 
 	ctik_ResetCounters();
 	cnt_StartCounter(totalCounter);
+
+	ProcessLoaderMessages();
+
+	if (m_pVideoMgr)
+		m_pVideoMgr->Update();
 
 	// Hack while there's a bug in Shogo..
 	if (g_CV_FullLightScale)
@@ -1078,7 +1107,7 @@ void CClientMgr::ShowDrawSurface(DDWORD flags)
 			con_DrawTextOnly(g_CV_NumConsoleLines);
 	}
 
-	if (g_RenderStruct.m_Data3C)
+	if (g_RenderStruct.m_bInitted)
 		g_RenderStruct.SwapBuffers();
 }
 
@@ -1127,12 +1156,6 @@ void CClientMgr::UpdateAllSounds(float frameTime)
 // The constructor (inline in CreateClientMgr, Client 0x40ec5e).
 inline CClientMgr::CClientMgr()
 {
-	((CNetMgr*)m_NetMgr)->CNetMgr::CNetMgr();
-	((CSoundMgr*)m_SoundMgr)->CSoundMgr::CSoundMgr();
-	sb_Init(&m_Bank_0xc94, 0x24, 0x20);
-	((CSkyDef*)m_ShellNet_0xcf4)->CSkyDef::CSkyDef();
-	((CRateTracker*)m_Render_0xd34)->CRateTracker::CRateTracker();
-	((CDemoMgr*)m_DemoMgr)->CDemoMgr::CDemoMgr();
 }
 
 
@@ -1143,26 +1166,27 @@ CClientMgr* CreateClientMgr()
 	ObjectCreateStruct theStruct;
 
 	pMgr = new CClientMgr;
+	pMgr->m_pVideoMgr = CreateVideoMgr(pMgr, "SMACKER");
 
 	CM_DEMOMGR(pMgr)->m_pClientMgr = pMgr;
-	pMgr->m_Unknown_0xd2c = DNULL;
-	pMgr->m_Unknown_0xd30 = 0;
+	pMgr->m_Unknown_0xd7c = DNULL;
+	pMgr->m_Unknown_0xd80 = 0;
 	pMgr->m_Unknown_0x130 = 0;
 	dm_AddMemoryHandler(cm_EmptyMemoryHandler, pMgr);
 
-	pMgr->m_Unknown_0x1040 = 1;
+	pMgr->m_Unknown_0x105c = 1;
 	pMgr->m_pCurShell = DNULL;
 	pMgr->m_pClientShell = DNULL;
 	pMgr->m_hShellModule = DNULL;
 	pMgr->m_hClientResourceModule = DNULL;
 	strcpy(pMgr->m_MusicDLLName, "cdaudio.dll");
 	CM_MUSICMGR(pMgr)->m_bValid = FALSE;
-	pMgr->m_Unknown_0xfe8 = 0;
+	pMgr->m_Unknown_0xfec = 0;
 	pMgr->m_bCanSaveConfigFile = FALSE;
 	dl_TieOff(&pMgr->m_Sprites.m_Head);
 	pMgr->m_Sprites.m_nElements = 0;
 	dl_TieOff(&pMgr->m_Models);
-	pMgr->m_Unknown_0xd50 = 0;
+	pMgr->m_Unknown_0xda0 = 0;
 	VEC_SET(pMgr->m_GlobalLightScale, 1, 1, 1);
 	VEC_SET(CM_LIGHTADD(pMgr), 0, 0, 0);
 	VEC_SET(CM_LIGHTDIRADD(pMgr), 0, 0, 0);
@@ -1170,46 +1194,48 @@ CClientMgr* CreateClientMgr()
 	pMgr->m_hFileMgr = cfm_Init(pMgr);
 	om_Init(CM_OBJECTMGR(pMgr), TRUE);
 
-	memset(&theStruct, 0, sizeof(theStruct));
-	VEC_SET(theStruct.m_Scale, 1, 1, 1);
-	theStruct.m_Rotation.m_Spin = 1.0f;
-	theStruct.m_ObjectType = OT_NORMAL;
-	om_CreateObject(CM_OBJECTMGR(pMgr), &theStruct, (LTObject**)&pMgr->m_Unknown_0xd24);
+	theStruct.Clear();
+	om_CreateObject(CM_OBJECTMGR(pMgr), &theStruct, (LTObject**)&pMgr->m_Unknown_0xd74);
 
-	sb_Init2(&pMgr->m_Bank_0xc78, 10, 0x20, 0x20);
-	sb_Term2(&pMgr->m_Bank_0xc94, 1);
-	sb_Init2(&pMgr->m_Bank_0xc94, 0x24, 0x40, 0x40);
+	sb_Init2(&pMgr->m_FileIDInfoBank, 10, 0x20, 0x20);
+	pMgr->m_SharedTextureBank.Init(0x40, 0x40);
 
-	dl_TieOff(&pMgr->m_List_0xa50.m_Head);
-	pMgr->m_List_0xa50.m_nElements = 0;
+	dl_TieOff(&pMgr->m_SharedTextures.m_Head);
+	pMgr->m_SharedTextures.m_nElements = 0;
 	in_CreateInputMgr(&pMgr->m_InputMgr);
 	CM_NETMGR(pMgr)->Init("Player");
 
-	pMgr->m_Unknown_0x103c = 0;
-	pMgr->m_Unknown_0xcf0 = 0;
-	pMgr->m_Unknown_0xd28 = 0;
-	pMgr->m_Unknown_0xd4c = 0;
+	pMgr->m_Unknown_0x1058 = 0;
+	pMgr->m_Unknown_0xd40 = 0;
+	pMgr->m_Unknown_0xd78 = 0;
+	pMgr->m_Unknown_0xd9c = 0;
 	pMgr->m_LastTime = 0;
 	pMgr->m_CurTime = 0;
 	pMgr->m_iCurInputSlot = 0;
-	pMgr->m_Unknown_0xfe4 = 0;
-	pMgr->m_Unknown_0x1008 = 0;
-	pMgr->m_Unknown_0x1010 = 0;
+	pMgr->m_Unknown_0xfe8 = 0;
+	pMgr->m_Unknown_0x100c = 0;
 	pMgr->m_Unknown_0x1014 = 0;
-	pMgr->m_Unknown_0x1034 = 0;
-	pMgr->m_Unknown_0x1038 = 0;
-	pMgr->m_nResTrees = 0;
 	pMgr->m_Unknown_0x1018 = 0;
-	memset(pMgr->m_Unknown_0x101c, 0, sizeof(pMgr->m_Unknown_0x101c));
+	pMgr->m_Unknown_0x1050 = 0;
+	pMgr->m_Unknown_0x1054 = 0;
+	pMgr->m_nResTrees = 0;
+	pMgr->m_Unknown_0x101c = 0;
+	memset(pMgr->m_Unknown_0x1020, 0, sizeof(pMgr->m_Unknown_0x1020));
+	pMgr->m_Unknown_0x1134 = 0;
+	pMgr->m_Unknown_0x1138 = DNULL;
+	memset(pMgr->m_Unknown_0x1038, 0, sizeof(pMgr->m_Unknown_0x1038));
 
+	pMgr->m_pDefaultModel = model_Create();
+	pMgr->m_MoveAbstract = new CMoveAbstract(pMgr);
 	pMgr->m_pObjectIO = new CClientObjectIO(pMgr);
-	if (!pMgr->m_pObjectIO)
+
+	if (!pMgr->m_pObjectIO || !pMgr->m_pDefaultModel || !pMgr->m_MoveAbstract ||
+		!pMgr->m_LoaderThread.Init(pMgr) || pMgr->m_LoaderThread.Start(0) != DE_OK)
 	{
 		delete pMgr;
 		return DNULL;
 	}
 
-	pMgr->m_MoveAbstract = new CMoveAbstract(pMgr);
 	return pMgr;
 }
 
@@ -1219,7 +1245,10 @@ CClientMgr::~CClientMgr()
 {
 	int i;
 
-	m_Unknown_0x1040 = 0;
+	m_LoaderThread.Term(TRUE);
+	ProcessLoaderMessages();
+
+	m_Unknown_0x105c = 0;
 
 	cm_FreeSurfaceSprites(this);
 
@@ -1236,7 +1265,7 @@ CClientMgr::~CClientMgr()
 	m_InputMgr->Term(m_InputMgr);
 	du_FreeSurfaceEffects(this);
 
-	memset(m_Unknown_0xcb4, 0xff, sizeof(m_Unknown_0xcb4));
+	memset(m_Unknown_0xd04, 0xff, sizeof(m_Unknown_0xd04));
 
 	CM_SOUNDMGR(this)->Term(TRUE);
 	AppTermMusic();
@@ -1245,7 +1274,6 @@ CClientMgr::~CClientMgr()
 	cm_FreeSpriteList(&m_Sprites);
 
 	con_Term(TRUE);
-	smk_Term();
 	CM_NETMGR(this)->Term();
 	r_TermRender(this, 2);
 	cm_FreeSharedTextures(this);
@@ -1257,17 +1285,17 @@ CClientMgr::~CClientMgr()
 		cm_RemoveObjectsInList(this, &CM_OBJECTMGR(this)->m_ObjectLists[i], FALSE);
 	}
 
-	m_Unknown_0xd24 = 0;
+	m_Unknown_0xd74 = 0;
 	om_Term(CM_OBJECTMGR(this));
 
-	if (m_Unknown_0xd2c)
+	if (m_Unknown_0xd7c)
 	{
-		dfree(m_Unknown_0xd2c);
-		m_Unknown_0xd2c = DNULL;
+		dfree(m_Unknown_0xd7c);
+		m_Unknown_0xd7c = DNULL;
 	}
-	m_Unknown_0xd30 = 0;
+	m_Unknown_0xd80 = 0;
 
-	sb_Term(&m_Bank_0xc78);
+	sb_Term(&m_FileIDInfoBank);
 	ci_TermSurfaces();
 
 	str_ShowAllStringsAllocated(ClientStringWhine, DNULL);
@@ -1297,12 +1325,11 @@ CClientMgr::~CClientMgr()
 		m_pObjectIO = DNULL;
 	}
 
-	// The member destructors (the members are byte arrays in
-	// clientmgr.h).
-	((CDemoMgr*)m_DemoMgr)->CDemoMgr::~CDemoMgr();
-	sb_Term2(&m_Bank_0xc94, 1);
-	((CSoundMgr*)m_SoundMgr)->CSoundMgr::~CSoundMgr();
-	((CNetMgr*)m_NetMgr)->CNetMgr::~CNetMgr();
+	if (m_pDefaultModel)
+	{
+		model_Delete(m_pDefaultModel);
+		m_pDefaultModel = DNULL;
+	}
 }
 
 
@@ -1373,13 +1400,7 @@ void cm_OnEnterServer(CClientMgr *pClientMgr)
 {
 	cfm_OnConnect(pClientMgr->m_hFileMgr, pClientMgr->m_pCurShell->m_pServerConn);
 
-	// Setup the console state that mirrors the server's.
-	memset(&pClientMgr->m_ServerConsoleMirror, 0, sizeof(pClientMgr->m_ServerConsoleMirror));
-	pClientMgr->m_ServerConsoleMirror.Alloc = dalloc;
-	pClientMgr->m_ServerConsoleMirror.Free = dfree;
-	cc_InitState(&pClientMgr->m_ServerConsoleMirror, VAROWNER_CLIENT, TRUE);
-
-	pClientMgr->m_Unknown_0xfe4 = 0;
+	pClientMgr->m_Unknown_0xfe8 = 0;
 }
 
 
@@ -1388,9 +1409,8 @@ void cm_OnExitServer(CClientMgr *pClientMgr, CClientShell *pShell)
 {
 	if (pShell == pClientMgr->m_pCurShell)
 	{
-		memset(pClientMgr->m_Unknown_0xcb4, 0xff, sizeof(pClientMgr->m_Unknown_0xcb4));
+		memset(pClientMgr->m_Unknown_0xd04, 0xff, sizeof(pClientMgr->m_Unknown_0xd04));
 		cfm_OnDisconnect(pClientMgr->m_hFileMgr);
-		cc_TermState(&pClientMgr->m_ServerConsoleMirror);
 	}
 }
 
@@ -1410,6 +1430,15 @@ void cm_RunCommandLine(CClientMgr *pClientMgr, DDWORD flags)
 			cc_HandleCommand2(&g_ClientConsoleState, tempStr, flags, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ALL);
 		}
 	}
+}
+
+
+// KISS client 0x1cb4600 (name ours). Runs a config file. It is not the
+// file that the client saves.
+void cm_RunDefaultConfig(CClientMgr *pClientMgr, char *pFilename, DDWORD flags)
+{
+	g_pConClientMgr = pClientMgr;
+	cc_RunConfigFile(&g_ClientConsoleState, pFilename, flags, 0);
 }
 
 
@@ -1459,12 +1488,12 @@ BOOL cm_Render(CClientMgr *pClientMgr, LTObject *pCameraObj, int drawMode, LTObj
 	LTObject *pObject;
 	DDWORD screenWidth, screenHeight;
 
-	if (!g_RenderStruct.m_Data3C || pClientMgr->m_Unknown_0x103c)
+	if (!g_RenderStruct.m_bInitted || pClientMgr->m_Unknown_0x1058)
 		return FALSE;
 
 	sceneDesc.m_DrawMode = drawMode;
-	screenWidth = g_RenderStruct.m_Data34;
-	screenHeight = g_RenderStruct.m_Data38;
+	screenWidth = g_RenderStruct.m_Width;
+	screenHeight = g_RenderStruct.m_Height;
 
 	if (pClientMgr->m_pCurShell && pClientMgr->m_pCurShell->m_pWorld)
 		sceneDesc.m_pRenderContext = WORLD_RENDERCONTEXT(pClientMgr->m_pCurShell->m_pWorld);
@@ -1512,7 +1541,7 @@ BOOL cm_Render(CClientMgr *pClientMgr, LTObject *pCameraObj, int drawMode, LTObj
 	sceneDesc.m_ObjectListSize = nObjects;
 
 	sceneDesc.m_FrameCode = om_GetNextFrameCode(CM_OBJECTMGR(pClientMgr));
-	sceneDesc.m_SkyDef = *(SkyDef*)pClientMgr->m_ShellNet_0xcf4;
+	sceneDesc.m_SkyDef = pClientMgr->m_SkyDef;
 
 	// Setup the sky objects.
 	sceneDesc.m_nSkyObjects = 0;
@@ -1525,16 +1554,16 @@ BOOL cm_Render(CClientMgr *pClientMgr, LTObject *pCameraObj, int drawMode, LTObj
 			sceneDesc.m_nSkyObjects++;
 	}
 
-	sceneDesc.m_ModelHookFn = (void*)pClientMgr->m_Unknown_0x1034;
-	sceneDesc.m_ModelHookUser = (void*)pClientMgr->m_Unknown_0x1038;
+	sceneDesc.m_ModelHookFn = (void*)pClientMgr->m_Unknown_0x1050;
+	sceneDesc.m_ModelHookUser = (void*)pClientMgr->m_Unknown_0x1054;
 
-	pClientMgr->m_Unknown_0x103c = TRUE;
+	pClientMgr->m_Unknown_0x1058 = TRUE;
 
 	cnt_StartCounter(cTicks);
 	g_RenderStruct.RenderScene(&sceneDesc);
 	g_Ticks_Render += cnt_EndCounter(cTicks);
 
-	pClientMgr->m_Unknown_0x103c = FALSE;
+	pClientMgr->m_Unknown_0x1058 = FALSE;
 	CM_DEMOMGR(pClientMgr)->m_nFrames++;
 
 	return TRUE;
@@ -1709,16 +1738,16 @@ void cm_SetMasterPalette(CClientMgr *pClientMgr, char *pFilename)
 	{
 		ref.m_FileType = FILE_ANYFILE;
 		ref.m_pFilename = pFilename;
-		pTexture = cm_GetSharedTexture(pClientMgr, &ref);
+		pTexture = cm_GetSharedTexture(pClientMgr, &ref, TRUE);
 		if (pTexture)
 		{
-			if (pClientMgr->m_Unknown_0x1018 != (DDWORD)pTexture && g_RenderStruct.m_Data3C && g_RenderStruct.SetMasterTexture)
+			if (pClientMgr->m_Unknown_0x101c != (DDWORD)pTexture && g_RenderStruct.m_bInitted && g_RenderStruct.SetMasterTexture)
 			{
 				pClientMgr->UnbindSharedTextures();
 
 				if ((DBOOL)g_RenderStruct.SetMasterTexture(pTexture))
 				{
-					pClientMgr->m_Unknown_0x1018 = (DDWORD)pTexture;
+					pClientMgr->m_Unknown_0x101c = (DDWORD)pTexture;
 					pClientMgr->BindSharedTextures();
 				}
 				else
@@ -1741,7 +1770,7 @@ void cm_SetMasterPalette(CClientMgr *pClientMgr, char *pFilename)
 			g_RenderStruct.SetMasterTexture(DNULL);
 
 		pClientMgr->BindSharedTextures();
-		pClientMgr->m_Unknown_0x1018 = 0;
+		pClientMgr->m_Unknown_0x101c = 0;
 		dsi_ConsolePrint("Master palette cleared");
 	}
 }

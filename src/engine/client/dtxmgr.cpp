@@ -68,6 +68,7 @@ TextureData* dtx_Alloc(DDWORD baseWidth, DDWORD baseHeight, DDWORD bAlphaMasks, 
 	pRet->m_AllocSize = allocSize;
 	pRet->m_Link.m_pData = pRet;
 	pRet->m_Unknown00 = 0;
+	pRet->m_Header.m_ResType = 0;
 	pRet->m_Header.m_IFlags = DTX_SECTIONSFIXED;
 	pRet->m_Header.m_UserFlags = 0;
 	pRet->m_Header.m_nMipmaps = (D_WORD)nMipmaps;
@@ -77,6 +78,10 @@ TextureData* dtx_Alloc(DDWORD baseWidth, DDWORD baseHeight, DDWORD bAlphaMasks, 
 	pRet->m_pSections = NULL;
 	pRet->m_Header.m_nSections = 0;
 	pRet->m_Header.m_Extra[0] = pRet->m_Header.m_Extra[1] = pRet->m_Header.m_Extra[2] = 0;
+
+	pRet->m_pPalette = NULL;
+	pRet->m_pSharedTexture = NULL;
+	pRet->m_Unknown_0xc4 = 0;
 
 	// Set up the mipmaps.
 	pOutData = (DBYTE*)&pRet->m_Mips[nMipmaps];
@@ -141,6 +146,7 @@ DRESULT dtx_Create(DStream *pStream, void *pPaletteTable, TextureData **ppOut, B
 	DBYTE *pData;
 	TextureData *pRet;
 
+	hdr.m_CommandString[0] = 0;
 	pStream->Read(&hdr, sizeof(hdr));
 	if(hdr.m_ResType != 0)
 		RETURN_ERROR(1, dtx_Create, DE_INVALIDDATA);
@@ -244,4 +250,27 @@ void dtx_Destroy(TextureData *pData)
 	}
 
 	dfree(pData);
+}
+
+
+// KISS client 0x1cc9160. Makes the key of a palette. A color is 4 bytes;
+// byte 0 is not used.
+void dtx_MakePaletteKey(DDWORD *pColors, DDWORD *pKey)
+{
+	DBYTE *pBytes;
+	DDWORD i;
+
+	pBytes = (DBYTE*)pColors;
+	pKey[0] = 0;
+	pKey[1] = 0x4d0;
+
+	for(i=0; i < 128; i++)
+	{
+		pKey[0] += pBytes[i*8+1]*i + pBytes[i*8+2]*(i+42) + pBytes[i*8+3]*i*3;
+	}
+
+	for(i=0; i < 128; i++)
+	{
+		pKey[1] += pBytes[i*8+5]*(i+22) + pBytes[i*8+6]*(i+2) + pBytes[i*8+7]*i*33;
+	}
 }

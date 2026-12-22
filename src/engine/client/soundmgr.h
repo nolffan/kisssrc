@@ -22,7 +22,6 @@
 	#include "bdefs.h"
 	#include "packet.h"
 	#include "filemgr.h"
-	#include "clientmgr.h"
 
 
 	class CSoundBuffer;
@@ -145,9 +144,13 @@
 		D_WORD			m_FileID;		// +0x14
 		D_WORD			m_NameLen;		// +0x16 (Client 0x4045c4)
 		DBYTE			m_TypeCode;		// +0x18 4 for a sound (Client 0x40eb6c)
-		DBYTE			m_Flags;		// +0x19
+		DBYTE			m_Flags;		// +0x19 CFI_ flags
 		char			*m_Filename;	// +0x1c (Client 0x45a45b)
 	};
+
+	// ClientFileIdent::m_Flags. KISS: client objects wait for the file
+	// (client 0x1d08fc5; name ours).
+	#define CFI_OBJECTSWAIT		(1<<0)
 
 	typedef char __check_ClientFileIdent[(sizeof(ClientFileIdent) == 0x20) ? 1 : -1];
 

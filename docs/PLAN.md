@@ -202,9 +202,16 @@ measurement that led to this. Next:
 - **The structures.** One correct structure fixes many functions.
   Done: the server (`CServerMgr`, `LTObject`, `Model`, `WorldBsp`,
   `CPacket`, `ServerDE`, `CommonLT`, the console variables and their
-  owners, the loader thread). Next: the client manager (`CClientMgr`,
-  which has a loader thread too), `RenderStruct`, and the renderer's own
-  views of the engine structures.
+  owners, the loader thread), and the client manager (`CClientMgr`, its
+  loader thread, the shared textures, `RenderStruct`, and the video
+  manager in `client/videomgr.cpp`, which replaces Shogo's
+  `de_smacker.cpp`). Next: `ClientDE` (the order of its functions, and
+  the video interface `LVideoMgr`), the sprite and polygrid objects, the
+  client shell, and the renderer's own views of the engine structures.
+- **`/GX`.** `client.exe` is compiled with `/GX`: retail has exception
+  frames in the engine's own functions. In `server.dll` and `d3d.ren`
+  only the libraries and the C runtime have them, thus those projects do
+  not use it.
 - **`IntersectBox`** (server 0x100202ed) and the class that it uses
   (0x10001100 to 0x10002300) are not written.
 - **`cdaudio.dll` and `ima.dll`** are the nearest to complete. In

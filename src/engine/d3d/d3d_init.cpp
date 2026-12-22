@@ -648,6 +648,35 @@ int d3d_IsIn3D()
 
 
 // ----------------------------------------------------------------------- //
+//	KISS: the functions of the new RenderStruct slots (names ours).
+// ----------------------------------------------------------------------- //
+
+void	*g_pShadowTexture;			// KISS 0x101671fc
+DWORD	g_SkyBoxTextures[6];		// KISS 0x1016724c
+DBYTE	g_Unknown10166fac;			// KISS 0x10166fac not known
+
+// KISS 0x100209f0 (RenderStruct 0xf0)
+void d3d_SetShadowTexture(void *pTexture)
+{
+	g_pShadowTexture = pTexture;
+}
+
+
+// KISS 0x10020a00 (RenderStruct 0xf4)
+void d3d_SetSkyBoxTextures(DWORD *pTextures)
+{
+	memcpy(g_SkyBoxTextures, pTextures, sizeof(g_SkyBoxTextures));
+}
+
+
+// KISS 0x10020a20 (RenderStruct 0xf8)
+void d3d_UnknownF8(DBYTE val)
+{
+	g_Unknown10166fac = val;
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_InitSubsystems   [0x100146f0]
 // ----------------------------------------------------------------------- //
 

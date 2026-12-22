@@ -146,7 +146,7 @@ DRESULT ps_SetTexture(LTParticleSystem *pSystem, CClientMgr *pClientMgr, char *p
 
 		if (str_UpperCompare(endChars, "DTX"))
 		{
-			pSystem->m_pCurTexture = cm_GetSharedTexture(pClientMgr, &ref);
+			pSystem->m_pCurTexture = cm_GetSharedTexture(pClientMgr, &ref, TRUE);
 		}
 		else if (str_UpperCompare(endChars, "SPR"))
 		{

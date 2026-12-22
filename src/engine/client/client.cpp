@@ -405,8 +405,8 @@ static LRESULT WINAPI MainWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM
 								}
 							}
 
-							if (((CSoundMgr*)g_ClientGlob.m_pClientMgr->m_SoundMgr)->m_bValid)
-								((CSoundMgr*)g_ClientGlob.m_pClientMgr->m_SoundMgr)->ReacquireDigitalHandle();
+							if ((&g_ClientGlob.m_pClientMgr->m_SoundMgr)->m_bValid)
+								(&g_ClientGlob.m_pClientMgr->m_SoundMgr)->ReacquireDigitalHandle();
 						}
 
 						g_ClientGlob.m_pClientMgr->ClearInput();
@@ -422,8 +422,8 @@ static LRESULT WINAPI MainWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM
 						g_ClientGlob.m_bLostFocus = TRUE;
 						g_ClientGlob.m_bClientActive = FALSE;
 
-						if (!g_ClientGlob.m_bAppClosing && ((CSoundMgr*)g_ClientGlob.m_pClientMgr->m_SoundMgr)->m_bValid)
-							((CSoundMgr*)g_ClientGlob.m_pClientMgr->m_SoundMgr)->ReleaseDigitalHandle();
+						if (!g_ClientGlob.m_bAppClosing && (&g_ClientGlob.m_pClientMgr->m_SoundMgr)->m_bValid)
+							(&g_ClientGlob.m_pClientMgr->m_SoundMgr)->ReleaseDigitalHandle();
 					}
 				}
 

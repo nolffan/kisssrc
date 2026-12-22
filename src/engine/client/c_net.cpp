@@ -48,9 +48,8 @@
 #define MIN_UPDATERATE			2
 #define MAX_UPDATERATE			60
 
-// The sound update packet of the sound manager (CSoundMgr +0x5bc,
-// client/soundmgr.h m_SoundUpdatePacket).
-#define CM_SOUNDUPDATEPACKET(pMgr)	(*(CPacket*)&(pMgr)->m_SoundMgr[0x5bc])
+// The sound update packet of the sound manager (client/soundmgr.h).
+#define CM_SOUNDUPDATEPACKET(pMgr)	((pMgr)->m_SoundMgr.m_SoundUpdatePacket)
 
 
 // ------------------------------------------------------------------ //

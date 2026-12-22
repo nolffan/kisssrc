@@ -38,7 +38,6 @@
 #include "collision.h"
 #include "cmoveabstract.h"
 #include "clientglob.h"
-#include "de_smacker.h"
 #include "bindmgr.h"
 #include "soundmgr.h"
 #include "render.h"
@@ -63,8 +62,8 @@ DStream* cfm_OpenFile(ClientFileMgr *pMgr, FileRef *pFileRef);
 
 // render.cpp: r_ProcessAttachment (render.h).
 
-// The render struct (render.h). Client 0x48c0d8. m_Data3C is
-// the "initialized" flag and m_Data34, m_Data38 are the screen width
+// The render struct (render.h). Client 0x48c0d8. m_bInitted is
+// the "initialized" flag and m_Width, m_Height are the screen width
 // and height (ClientDE::ClearScreen, Client 0x407520).
 extern RenderStruct g_RenderStruct;
 
@@ -79,13 +78,13 @@ struct GlobalPanInfo
 	float			m_zScale;			// +0x10
 };
 #define NUM_GLOBALPANS			2
-#define RENDER_GLOBALPANS()		((GlobalPanInfo*)&g_RenderStruct.m_pWorld)
+#define RENDER_GLOBALPANS()		((GlobalPanInfo*)&g_RenderStruct.m_GlobalPans)
 
 // The object lists of the object manager (ObjectMgr +0x178: one DList
 // for each object type; ClientDE::FindObjectsInSphere, Client
 // 0x408a98).
 #define NUM_OBJECTTYPES			11
-#define CLIENT_OBJECTLISTS(pMgr)	((DList*)&(pMgr)->m_ObjectMgr[0x178])
+#define CLIENT_OBJECTLISTS(pMgr)	((pMgr)->m_ObjectMgr.m_ObjectLists)
 
 // The flags of the animation tracker are a WORD (ClientDE::SetModelLooping
 // clears bit 1 with a 16-bit and, Client 0x40ab3e): m_wFlags.
@@ -148,7 +147,6 @@ CSoundMgr* GetSoundMgr();
 // the engine: d3d/common_draw.cpp has the same).
 
 
-// de_smacker.cpp: de_smacker.h.
 
 
 // stringmgr.cpp: stringmgr.h. Client 0x460bb0 formats a string of the
@@ -174,7 +172,8 @@ struct InternalObjectSetup
 {
 	FileRef				m_Filename;			// +0x00
 	FileRef				m_SkinName;			// +0x0c
-	ObjectCreateStruct	*m_pSetup;			// +0x18
+	FileRef				m_EnvMapName;		// +0x18 KISS: new
+	ObjectCreateStruct	*m_pSetup;			// +0x24
 };
 
 // clientmgr.cpp (cdecl; names ours). Client 0x40f7a0, 0x40f930.
@@ -262,7 +261,7 @@ public:
 #define SURF_INVISIBLE		(1<<2)
 
 // The net manager of the client manager (clientmgr.h has it as bytes).
-#define CLIENT_NETMGR(pMgr)		((CNetMgr*)(pMgr)->m_NetMgr)
+#define CLIENT_NETMGR(pMgr)		(&(pMgr)->m_NetMgr)
 
 // The collision info of the current touch (cmoveabstract.cpp).
 #define CLIENT_COLLISIONINFO(pClientMgr)	(*(CollisionInfo**)&(pClientMgr)->m_Unknown_0x48)
@@ -582,7 +581,7 @@ DDWORD CLTPhysicsClient::GetClipToFlags(HOBJECT hObj)
 // Client 0x404f20.
 DRESULT CLTPhysicsClient::GetWorldObject(HOBJECT *hObj)
 {
-	*hObj = (HOBJECT)m_pClientMgr->m_Unknown_0xd24;
+	*hObj = (HOBJECT)m_pClientMgr->m_Unknown_0xd74;
 	return DE_OK;
 }
 
@@ -1102,7 +1101,7 @@ DRESULT CLTClient::GetSConValueFloat(char *pName, float &val)
 
 	val = 0.0f;
 
-	pVar = cc_FindConsoleVar(&m_pClientMgr->m_ServerConsoleMirror, pName);
+	pVar = cc_FindConsoleVar(&g_ClientConsoleState, pName);
 	if (pVar)
 	{
 		val = pVar->floatVal;
@@ -1124,7 +1123,7 @@ DRESULT CLTClient::GetSConValueString(char *pName, char *valBuf, DDWORD bufLen)
 
 	valBuf[0] = 0;
 
-	pVar = cc_FindConsoleVar(&m_pClientMgr->m_ServerConsoleMirror, pName);
+	pVar = cc_FindConsoleVar(&g_ClientConsoleState, pName);
 	if (pVar)
 	{
 		strncpy(valBuf, pVar->pStringVal, bufLen-1);
@@ -1145,7 +1144,7 @@ float CLTClient::GetServerConVarValueFloat(char *pName)
 
 	if (pName)
 	{
-		pVar = cc_FindConsoleVar(&m_pClientMgr->m_ServerConsoleMirror, pName);
+		pVar = cc_FindConsoleVar(&g_ClientConsoleState, pName);
 		if (pVar)
 			return pVar->floatVal;
 	}
@@ -1161,7 +1160,7 @@ char* CLTClient::GetServerConVarValueString(char *pName)
 
 	if (pName)
 	{
-		pVar = cc_FindConsoleVar(&m_pClientMgr->m_ServerConsoleMirror, pName);
+		pVar = cc_FindConsoleVar(&g_ClientConsoleState, pName);
 		if (pVar)
 			return pVar->pStringVal;
 	}
@@ -1438,8 +1437,8 @@ DRESULT ci_GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)
 // Client 0x406930.
 DRESULT ci_SetModelHook(ModelHookFn fn, void *pUser)
 {
-	g_pClientMgr->m_Unknown_0x1034 = (DDWORD)fn;
-	g_pClientMgr->m_Unknown_0x1038 = (DDWORD)pUser;
+	g_pClientMgr->m_Unknown_0x1050 = (DDWORD)fn;
+	g_pClientMgr->m_Unknown_0x1054 = (DDWORD)pUser;
 	return DE_OK;
 }
 
@@ -1609,10 +1608,6 @@ DRESULT ci_GetSoundDuration(HSOUNDDE hSound, DFLOAT *fDuration);
 DBOOL ci_IsDone(HSOUNDDE pSoundHandle);
 void ci_KillSound(HSOUNDDE pSoundHandle);
 void ci_SetListener(DBOOL bListenerInClient, DVector *pPos, DRotation *pRot);
-DRESULT ci_StartVideo(char *pFilename, DDWORD flags);
-DRESULT ci_StopVideo();
-DRESULT ci_UpdateVideo();
-DRESULT ci_IsVideoPlaying();
 HSTRING ci_FormatString(int messageCode, ...);
 HSTRING ci_CopyString(HSTRING hString);
 HSTRING ci_CreateString(char *pString);
@@ -1772,10 +1767,6 @@ void ci_SetupClientDE(ClientDE *pClientDE)
 	pClientDE->IsDone = ci_IsDone;
 	pClientDE->KillSound = ci_KillSound;
 	pClientDE->SetListener = ci_SetListener;
-	pClientDE->StartVideo = ci_StartVideo;
-	pClientDE->StopVideo = ci_StopVideo;
-	pClientDE->UpdateVideo = ci_UpdateVideo;
-	pClientDE->IsVideoPlaying = ci_IsVideoPlaying;
 	pClientDE->FormatString = ci_FormatString;
 	pClientDE->CopyString = ci_CopyString;
 	pClientDE->CreateString = ci_CreateString;
@@ -1990,7 +1981,7 @@ void ci_Shutdown()
 // Client 0x4074c0.
 DRESULT ci_FlipScreen(DDWORD flags)
 {
-	if (!g_RenderStruct.m_Data3C)
+	if (!g_RenderStruct.m_bInitted)
 		RETURN_ERROR(1, FlipScreen, LT_NOTINITIALIZED);
 
 	g_pClientMgr->ShowDrawSurface(flags & FLIPSCREEN_CANDRAWCONSOLE);
@@ -2003,23 +1994,23 @@ DRESULT ci_ClearScreen(DRect *pClearRect, DDWORD flags)
 {
 	DRect clearRect;
 
-	if (!g_RenderStruct.m_Data3C)
+	if (!g_RenderStruct.m_bInitted)
 		RETURN_ERROR(1, ClearScreen, LT_NOTINITIALIZED);
 
 	if (pClearRect)
 	{
 		clearRect = *pClearRect;
 
-		clearRect.left = DCLAMP(clearRect.left, 0, (int)g_RenderStruct.m_Data34);
-		clearRect.right = DCLAMP(clearRect.right, 0, (int)g_RenderStruct.m_Data34);
-		clearRect.top = DCLAMP(clearRect.top, 0, (int)g_RenderStruct.m_Data38);
-		clearRect.bottom = DCLAMP(clearRect.bottom, 0, (int)g_RenderStruct.m_Data38);
+		clearRect.left = DCLAMP(clearRect.left, 0, (int)g_RenderStruct.m_Width);
+		clearRect.right = DCLAMP(clearRect.right, 0, (int)g_RenderStruct.m_Width);
+		clearRect.top = DCLAMP(clearRect.top, 0, (int)g_RenderStruct.m_Height);
+		clearRect.bottom = DCLAMP(clearRect.bottom, 0, (int)g_RenderStruct.m_Height);
 	}
 	else
 	{
 		clearRect.left = clearRect.top = 0;
-		clearRect.right = g_RenderStruct.m_Data34;
-		clearRect.bottom = g_RenderStruct.m_Data38;
+		clearRect.right = g_RenderStruct.m_Width;
+		clearRect.bottom = g_RenderStruct.m_Height;
 	}
 
 	if (g_CV_ForceClear)
@@ -2033,7 +2024,7 @@ DRESULT ci_ClearScreen(DRect *pClearRect, DDWORD flags)
 // Client 0x407630.
 DRESULT ci_Start3D()
 {
-	if (!g_RenderStruct.m_Data3C)
+	if (!g_RenderStruct.m_bInitted)
 		RETURN_ERROR(1, Start3D, LT_NOTINITIALIZED);
 
 	if (RENDER_ISIN3D())
@@ -2047,7 +2038,7 @@ DRESULT ci_Start3D()
 // Client 0x4076c0.
 DRESULT ci_RenderCamera(HLOCALOBJ hCamera)
 {
-	if (!g_RenderStruct.m_Data3C)
+	if (!g_RenderStruct.m_bInitted)
 		RETURN_ERROR(15, RenderCamera, LT_NOTINITIALIZED);
 
 	if (!RENDER_ISIN3D())
@@ -2065,7 +2056,7 @@ DRESULT ci_RenderCamera(HLOCALOBJ hCamera)
 DRESULT ci_RenderObjects(HLOCALOBJ hCamera, HLOCALOBJ *pObjects, int nObjects)
 {
 	// RETAIL BUG: the checks name RenderCamera.
-	if (!g_RenderStruct.m_Data3C)
+	if (!g_RenderStruct.m_bInitted)
 		RETURN_ERROR(1, RenderCamera, LT_NOTINITIALIZED);
 
 	if (!RENDER_ISIN3D())
@@ -2087,7 +2078,7 @@ DRESULT ci_RenderObjects(HLOCALOBJ hCamera, HLOCALOBJ *pObjects, int nObjects)
 // Client 0x4078d0.
 DRESULT ci_StartOptimized2D()
 {
-	if (!g_RenderStruct.m_Data3C)
+	if (!g_RenderStruct.m_bInitted)
 		RETURN_ERROR(1, StartOptimized2D, LT_NOTINITIALIZED);
 
 	if (!RENDER_ISIN3D())
@@ -2101,7 +2092,7 @@ DRESULT ci_StartOptimized2D()
 // Client 0x407960.
 DRESULT ci_EndOptimized2D()
 {
-	if (!g_RenderStruct.m_Data3C)
+	if (!g_RenderStruct.m_bInitted)
 		RETURN_ERROR(1, EndOptimized2D, LT_NOTINITIALIZED);
 
 	if (!RENDER_ISIN3D())
@@ -2115,7 +2106,7 @@ DRESULT ci_EndOptimized2D()
 // Client 0x4079f0.
 DRESULT ci_End3D()
 {
-	if (!g_RenderStruct.m_Data3C)
+	if (!g_RenderStruct.m_bInitted)
 		RETURN_ERROR(1, End3D, LT_NOTINITIALIZED);
 
 	if (!RENDER_ISIN3D())
@@ -2173,9 +2164,9 @@ DRESULT ci_WriteConfigFile(char *pFilename)
 // Client 0x407bc0.
 void ci_GetAxisOffsets(DFLOAT *offsets)
 {
-	offsets[0] = *(float*)&g_pClientMgr->m_Unknown_0xff0;
-	offsets[1] = *(float*)&g_pClientMgr->m_Unknown_0xff4;
-	offsets[2] = *(float*)&g_pClientMgr->m_Unknown_0xff8;
+	offsets[0] = *(float*)&g_pClientMgr->m_Unknown_0xff4;
+	offsets[1] = *(float*)&g_pClientMgr->m_Unknown_0xff8;
+	offsets[2] = *(float*)&g_pClientMgr->m_Unknown_0xffc;
 }
 
 
@@ -2655,36 +2646,6 @@ void ci_SetListener(DBOOL bListenerInClient, DVector *pPos, DRotation *pRot)
 }
 
 
-// Client 0x408720.
-DRESULT ci_StartVideo(char *pFilename, DDWORD flags)
-{
-	return smk_StartVideo(pFilename, flags) ? DE_OK : VIDEO_ERROR;
-}
-
-
-// Client 0x408740.
-DRESULT ci_StopVideo()
-{
-	smk_StopVideo();
-	return DE_OK;
-}
-
-
-// Client 0x408750.
-DRESULT ci_UpdateVideo()
-{
-	smk_UpdateVideo();
-	return DE_OK;
-}
-
-
-// Client 0x408760.
-DRESULT ci_IsVideoPlaying()
-{
-	return smk_IsVideoPlaying() ? VIDEO_PLAYING : VIDEO_NOTPLAYING;
-}
-
-
 // Client 0x408770.
 HSTRING ci_FormatString(int messageCode, ...)
 {
@@ -2946,7 +2907,7 @@ DRESULT ci_SetGlobalPanTexture(DDWORD index, char *pFilename)
 	{
 		ref.m_FileType = FILE_CLIENTFILE;
 		ref.m_pFilename = pFilename;
-		pInfo->m_pTexture = cm_GetSharedTexture(g_pClientMgr, &ref);
+		pInfo->m_pTexture = cm_GetSharedTexture(g_pClientMgr, &ref, TRUE);
 		if (!pInfo->m_pTexture)
 			RETURN_ERROR_PARAM(1, SetGlobalPanTexture, DE_NOTFOUND, pFilename);
 	}
@@ -2986,7 +2947,7 @@ DRESULT ci_AddSurfaceEffect(SurfaceEffectDesc *pDesc)
 // Client 0x408db0.
 void ci_SetInputState(DBOOL bOn)
 {
-	g_pClientMgr->m_Unknown_0x1010 = bOn;
+	g_pClientMgr->m_Unknown_0x1014 = bOn;
 }
 
 
@@ -3021,7 +2982,7 @@ DRESULT ci_StartDeviceTrack(DDWORD nDevices, DDWORD nBufferSize)
 	if (!g_pClientMgr->m_InputMgr)
 		return DE_ERROR;
 
-	g_pClientMgr->m_Unknown_0x1014 = TRUE;
+	g_pClientMgr->m_Unknown_0x1018 = TRUE;
 	return g_pClientMgr->m_InputMgr->StartDeviceTrack(g_pClientMgr->m_InputMgr, nDevices, nBufferSize) ? DE_OK : DE_ERROR;
 }
 
@@ -3032,7 +2993,7 @@ DRESULT ci_TrackDevice(DeviceInput *pInputArray, DDWORD *pnInOut)
 	if (!g_pClientMgr->m_InputMgr)
 		return DE_ERROR;
 
-	if (!g_pClientMgr->m_Unknown_0x1014)
+	if (!g_pClientMgr->m_Unknown_0x1018)
 		return DE_ERROR;
 
 	return g_pClientMgr->m_InputMgr->TrackDevice(pInputArray, pnInOut) ? DE_OK : DE_ERROR;
@@ -3045,7 +3006,7 @@ DRESULT ci_EndDeviceTrack()
 	if (!g_pClientMgr->m_InputMgr)
 		return DE_ERROR;
 
-	g_pClientMgr->m_Unknown_0x1014 = FALSE;
+	g_pClientMgr->m_Unknown_0x1018 = FALSE;
 	return g_pClientMgr->m_InputMgr->EndDeviceTrack() ? DE_OK : DE_ERROR;
 }
 
@@ -3468,8 +3429,8 @@ DRESULT ci_Get3DCameraPt(HLOCALOBJ hCamera, int sx, int sy, DVector *pOut)
 	if (pCamera->m_bFullScreen)
 	{
 		left = top = 0;
-		right = g_RenderStruct.m_Data34;
-		bottom = g_RenderStruct.m_Data38;
+		right = g_RenderStruct.m_Width;
+		bottom = g_RenderStruct.m_Height;
 	}
 	else
 	{
@@ -3785,7 +3746,7 @@ DRESULT ci_SetPolyGridEnvMap(HLOCALOBJ hObj, char *pFilename)
 	{
 		ref.m_FileType = FILE_CLIENTFILE;
 		ref.m_pFilename = pFilename;
-		pGrid->m_pEnvMap = cm_GetSharedTexture(g_pClientMgr, &ref);
+		pGrid->m_pEnvMap = cm_GetSharedTexture(g_pClientMgr, &ref, TRUE);
 		if (pGrid->m_pEnvMap)
 			return DE_OK;
 		else
@@ -4713,7 +4674,7 @@ DRESULT ci_OptimizeSurface(HSURFACE hSurface, HDECOLOR hTransparentColor)
 	pSurface->m_TransparentColor = hTransparentColor;
 	pSurface->m_Flags |= CISF_OPTIMIZED;
 
-	if (!g_pCisRender || !g_pCisRender->m_Data3C)
+	if (!g_pCisRender || !g_pCisRender->m_bInitted)
 		return DE_OK;
 
 	color = CIS_TO16(hTransparentColor);
@@ -4736,7 +4697,7 @@ DRESULT ci_UnoptimizeSurface(HSURFACE hSurface)
 	if (pSurface->m_Flags & CISF_OPTIMIZED)
 	{
 		pSurface->m_Flags &= ~CISF_OPTIMIZED;
-		if (g_pCisRender->m_Data3C)
+		if (g_pCisRender->m_bInitted)
 			g_pCisRender->UnoptimizeSurface(pSurface->m_hBuffer);
 	}
 
@@ -5528,8 +5489,8 @@ void cis_FreeAll()
 BOOL cis_Init(RenderStruct *pStruct)
 {
 	g_pCisRender = pStruct;
-	g_ScreenSurface.m_Width = pStruct->m_Data34;
-	g_ScreenSurface.m_Height = pStruct->m_Data38;
+	g_ScreenSurface.m_Width = pStruct->m_Width;
+	g_ScreenSurface.m_Height = pStruct->m_Height;
 
 	if (pStruct->GetScreenFormat() == 0)
 	{

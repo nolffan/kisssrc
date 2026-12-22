@@ -1291,9 +1291,9 @@ static RTexture* d3d_CreateRTexture(void *pSharedTexture, TextureData *pData,
 	pTexture->m_Link.m_pData = pTexture;
 	dl_Insert(&g_TextureList, &pTexture->m_Link);
 
-	g_pStruct->m_Data48 += pTexture->m_MemoryUse;
+	g_pStruct->m_Data54 += pTexture->m_MemoryUse;
 	if(pTexture->m_bMasterPalette)
-		g_pStruct->m_Data4C += pTexture->m_MemoryUse;
+		g_pStruct->m_Data58 += pTexture->m_MemoryUse;
 
 	return(pTexture);
 }
@@ -1514,9 +1514,9 @@ static void d3d_FreeTexture(RTexture *pTexture, BOOL bForce)
 	}
 
 	memUse = pTexture->m_MemoryUse;
-	g_pStruct->m_Data48 -= memUse;
+	g_pStruct->m_Data54 -= memUse;
 	if(pTexture->m_bMasterPalette)
-		g_pStruct->m_Data4C -= memUse;
+		g_pStruct->m_Data58 -= memUse;
 
 	for(i=0; i < 2; i++)
 	{
@@ -1766,7 +1766,7 @@ DWORD d3d_GetTextureFullbrite(void *pTexture, DWORD stage)
 //	ROUTINE:	d3d_BindTexture   [0x10019ac0]
 // ----------------------------------------------------------------------- //
 
-void d3d_BindTexture(void *pTexture)
+void d3d_BindTexture(void *pTexture, DBOOL bChanged)
 {
 	if(!((SharedTexture*)pTexture)->m_pRTexture)
 		d3d_SetTexture(pTexture, g_CurTextureStage, 0);

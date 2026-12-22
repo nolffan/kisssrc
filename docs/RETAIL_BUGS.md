@@ -93,3 +93,16 @@ server transforms the world model again if the same bit of the second flags
 was set and the object has no box physics.
 
 Not fixed, because there is no modern build yet.
+
+### The client does not free a texture that the server unloads
+
+`client.exe` 0x1d0ddd0 (`OnUnloadPacket`, `src/engine/client/shellnet.cpp`;
+the name is ours). The server sends this packet when it does not need a
+model or a texture any more. The client looks for the file with a type
+code. The code of a model is 1 and the code of a texture is 3, but the
+function uses 1 for the two types. Thus it does not find the record of the
+texture, and the texture stays in the memory of the video card. If the
+packet has an incorrect file type, the error message also gives the name
+of a different function (`OnThreadLoadPacket`).
+
+Not fixed, because there is no modern build yet.

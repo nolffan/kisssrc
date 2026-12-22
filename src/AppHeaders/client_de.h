@@ -409,18 +409,9 @@
 				void	(*SetListener)( DBOOL bListenerInClient, DVector *pPos, DRotation *pRot );
 
 
-		// Video functions.  These functions use Smacker movies.
-
-			// DE_OK, VIDEO_ERROR.
-			// flags is a combination of the PLAYBACK_ flags in de_codes.h.
-			DRESULT		(*StartVideo)(char *pFilename, DDWORD flags);
-			DRESULT		(*StopVideo)();
-
-			// Draws the current video playback to the screen.
-			DRESULT		(*UpdateVideo)();
-			
-			// VIDEO_PLAYING, VIDEO_NOTPLAYING.
-			DRESULT		(*IsVideoPlaying)();
+		// KISS: the video functions of LithTech 1.0 (StartVideo, StopVideo,
+		// UpdateVideo, IsVideoPlaying) are not here: the video manager
+		// interface has them.
 
 
 		// String functions.  Strings are reference counted objects that cannot

@@ -80,7 +80,7 @@
 	// 0x48bf30.
 	extern RMode g_RMode;
 
-	// The render struct (render.h). Client 0x48c0d8. m_Data3C is
+	// The render struct (render.h). Client 0x48c0d8. m_bInitted is
 	// the "initialized" flag (the 3.x g_Render.m_bInitted).
 	extern RenderStruct g_RenderStruct;
 
@@ -1034,7 +1034,7 @@ DRESULT dsi_DoErrorMessage(char *pMessage)
 {
 	con_PrintString(0xFFFFFF, 0, pMessage);
 
-	if(!g_RenderStruct.m_Data3C)
+	if(!g_RenderStruct.m_bInitted)
 	{
 		MessageBox(g_hMainWnd, pMessage, g_pWndCaption, MB_OK);
 	}

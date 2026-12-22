@@ -40,8 +40,8 @@
 	void* operator new(size_t size);							// Client 0x446510
 	void operator delete(void *ptr);							// Client 0x446520
 
-	// The render struct (renderstruct.h). m_Data3C is the "initialized"
-	// flag, m_DataDC is the environment map.
+	// The render struct (renderstruct.h). m_bInitted is the "initialized"
+	// flag, m_pEnvMap is the environment map.
 	extern RenderStruct g_RenderStruct;							// Client 0x48c0d8
 
 	// The screen size (names from 3.x).
@@ -118,6 +118,9 @@ static void con_RebindTextures(int argc, char *argv[]);
 static void con_MasterPalette(int argc, char *argv[]);
 static void con_SoftSky(int argc, char *argv[]);
 static void con_SetSkyTexture(CClientMgr *pClientMgr, int iTexture, char *pBaseName, char *pPostfix);
+static void con_ShadowTexture(int argc, char *argv[]);
+static void con_SkyBox(int argc, char *argv[]);
+static void con_SetSkyBoxTexture(CClientMgr *pClientMgr, int iTexture, char *pBaseName, char *pPostfix);
 static void con_HeapCompact(int argc, char *argv[]);
 static void SaveModelAdd(FILE *fp);
 static void con_ListCommands(int argc, char *argv[]);
@@ -174,6 +177,8 @@ LTCommandStruct g_ClientConsoleCommands[] =
 	"MasterPalette", con_MasterPalette, 0,
 	"SoftSky", con_SoftSky, 0,
 	"HeapCompact", con_HeapCompact, 0,
+	"SkyBox", con_SkyBox, 0,
+	"ShadowTexture", con_ShadowTexture, 0,
 	"ShowDeviceObjects", con_ShowDeviceObjects, 0,
 	"ShowInputDevices", con_ShowInputDevices, 0
 };
@@ -588,8 +593,8 @@ static void con_EnvMap(int argc, char *argv[])
 	{
 		ref.m_FileType = FILE_CLIENTFILE;
 		ref.m_pFilename = argv[0];
-		g_RenderStruct.m_DataDC = (DWORD)cm_GetSharedTexture(g_pConClientMgr, &ref);
-		if(g_RenderStruct.m_DataDC)
+		g_RenderStruct.m_pEnvMap = (DWORD)cm_GetSharedTexture(g_pConClientMgr, &ref, TRUE);
+		if(g_RenderStruct.m_pEnvMap)
 		{
 			dsi_ConsolePrint("Environment map set to %s.", argv[0]);
 		}
@@ -632,7 +637,7 @@ static void con_SoftSky(int argc, char *argv[])
 	pClientMgr = g_pConClientMgr;
 	if(pClientMgr)
 	{
-		memset(pClientMgr->m_Unknown_0x101c, 0, sizeof(pClientMgr->m_Unknown_0x101c));
+		memset(pClientMgr->m_Unknown_0x1020, 0, sizeof(pClientMgr->m_Unknown_0x1020));
 
 		if(argc > 0)
 		{
@@ -644,9 +649,9 @@ static void con_SoftSky(int argc, char *argv[])
 			con_SetSkyTexture(pClientMgr, 5, argv[0], "_fr.dtx");
 		}
 
-		if(g_RenderStruct.m_Data3C)
+		if(g_RenderStruct.m_bInitted)
 		{
-			((void (*)(DDWORD*))g_RenderStruct.Unknown58)(pClientMgr->m_Unknown_0x101c);
+			((void (*)(DDWORD*))g_RenderStruct.Unknown58)(pClientMgr->m_Unknown_0x1020);
 		}
 	}
 }
@@ -661,8 +666,8 @@ static void con_SetSkyTexture(CClientMgr *pClientMgr, int iTexture, char *pBaseN
 	sprintf(fullName, "%s%s", pBaseName, pPostfix);
 	ref.m_FileType = FILE_ANYFILE;
 	ref.m_pFilename = fullName;
-	pClientMgr->m_Unknown_0x101c[iTexture] = (DDWORD)cm_GetSharedTexture(pClientMgr, &ref);
-	if(!pClientMgr->m_Unknown_0x101c[iTexture])
+	pClientMgr->m_Unknown_0x1020[iTexture] = (DDWORD)cm_GetSharedTexture(pClientMgr, &ref, TRUE);
+	if(!pClientMgr->m_Unknown_0x1020[iTexture])
 	{
 		dsi_ConsolePrint("Unable to find sky texture '%s'", fullName);
 	}
@@ -673,6 +678,78 @@ static void con_SetSkyTexture(CClientMgr *pClientMgr, int iTexture, char *pBaseN
 static void con_HeapCompact(int argc, char *argv[])
 {
 	dm_HeapCompact();
+}
+
+
+// KISS client 0x1cbd6c0.
+static void con_ShadowTexture(int argc, char *argv[])
+{
+	CClientMgr *pClientMgr;
+	char fullName[256];
+	FileRef ref;
+
+	pClientMgr = g_pConClientMgr;
+	if(pClientMgr && argc > 0)
+	{
+		ref.m_FileType = FILE_ANYFILE;
+		ref.m_pFilename = argv[0];
+		pClientMgr->m_Unknown_0x1138 = cm_GetSharedTexture(pClientMgr, &ref, TRUE);
+		if(!pClientMgr->m_Unknown_0x1138)
+		{
+			// RETAIL BUG: fullName is not set.
+			dsi_ConsolePrint("Unable to find shadow texture '%s'", fullName);
+		}
+
+		if(g_RenderStruct.m_bInitted)
+		{
+			g_RenderStruct.SetShadowTexture(pClientMgr->m_Unknown_0x1138);
+		}
+	}
+}
+
+
+// KISS client 0x1cbd740.
+static void con_SkyBox(int argc, char *argv[])
+{
+	CClientMgr *pClientMgr;
+
+	pClientMgr = g_pConClientMgr;
+	if(pClientMgr)
+	{
+		memset(pClientMgr->m_Unknown_0x1038, 0, sizeof(pClientMgr->m_Unknown_0x1038));
+
+		if(argc > 0)
+		{
+			con_SetSkyBoxTexture(pClientMgr, 0, argv[0], "_dn.dtx");
+			con_SetSkyBoxTexture(pClientMgr, 1, argv[0], "_lf.dtx");
+			con_SetSkyBoxTexture(pClientMgr, 2, argv[0], "_fr.dtx");
+			con_SetSkyBoxTexture(pClientMgr, 3, argv[0], "_rt.dtx");
+			con_SetSkyBoxTexture(pClientMgr, 4, argv[0], "_bk.dtx");
+			con_SetSkyBoxTexture(pClientMgr, 5, argv[0], "_up.dtx");
+		}
+
+		if(g_RenderStruct.m_bInitted)
+		{
+			g_RenderStruct.SetSkyBoxTextures(pClientMgr->m_Unknown_0x1038);
+		}
+	}
+}
+
+
+// KISS client 0x1cbd7f0 (name ours).
+static void con_SetSkyBoxTexture(CClientMgr *pClientMgr, int iTexture, char *pBaseName, char *pPostfix)
+{
+	char fullName[256];
+	FileRef ref;
+
+	sprintf(fullName, "%s%s", pBaseName, pPostfix);
+	ref.m_FileType = FILE_ANYFILE;
+	ref.m_pFilename = fullName;
+	pClientMgr->m_Unknown_0x1038[iTexture] = (DDWORD)cm_GetSharedTexture(pClientMgr, &ref, TRUE);
+	if(!pClientMgr->m_Unknown_0x1038[iTexture])
+	{
+		dsi_ConsolePrint("Unable to find sky texture '%s'", fullName);
+	}
 }
 
 

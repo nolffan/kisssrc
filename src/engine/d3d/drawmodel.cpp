@@ -294,7 +294,7 @@ struct ViewParams
 struct RenderStruct
 {
 	char			m_Pad000[0xdc];
-	DWORD			m_DataDC;				// 0xdc (the env map texture)
+	DWORD			m_pEnvMap;				// 0xdc (the env map texture)
 };
 
 typedef void (__fastcall *TransformFn)(ModelVert *pSrc, TLVertex *pDest, ModelNodeXForm *pNode);
@@ -1069,7 +1069,7 @@ static void d3d_DrawModelInstance(ModelInstance *pInstance)
 	g_100453dc = pInstance->m_Tracker.m_pModel;
 	g_100453d8 = pInstance;
 
-	if ((g_CV_EnvMapAll || (pInstance->m_Flags & 0x20)) && g_CV_EnvMapEnable && g_pStruct->m_DataDC)
+	if ((g_CV_EnvMapAll || (pInstance->m_Flags & 0x20)) && g_CV_EnvMapEnable && g_pStruct->m_pEnvMap)
 		g_bModelEnvMap = 1;
 	else
 		g_bModelEnvMap = 0;

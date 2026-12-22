@@ -89,7 +89,7 @@ Sprite* spr_Create(CClientMgr *pClientMgr, DStream *pStream)
 
 			ref.m_FileType = FILE_CLIENTFILE;
 			ref.m_pFilename = s;
-			pAnim->m_Frames[i].m_pTex = cm_GetSharedTexture(pClientMgr, &ref);
+			pAnim->m_Frames[i].m_pTex = cm_GetSharedTexture(pClientMgr, &ref, TRUE);
 		}
 	}
 

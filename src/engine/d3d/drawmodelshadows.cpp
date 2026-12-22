@@ -833,14 +833,14 @@ void d3d_DrawModelPart(DMatrix *pMat)
 	BOOL bFullbrite;
 	BOOL bShadow;
 
-	if(g_CV_EnvMapAll && (pEnvMap = (SharedTexture*)g_pStruct->m_DataDC))
+	if(g_CV_EnvMapAll && (pEnvMap = (SharedTexture*)g_pStruct->m_pEnvMap))
 	{
 		d3d_SetStageTexture(pEnvMap, g_CurTextureStage);
 		((DrawModelTrisFn)d3d_DrawModelTris)(FALSE, TRUE, 0);
 	}
 	else if(g_bModelEnvMap)
 	{
-		pEnvMap = (SharedTexture*)g_pStruct->m_DataDC;
+		pEnvMap = (SharedTexture*)g_pStruct->m_pEnvMap;
 		d3d_SetStageTexture(pEnvMap, g_CurTextureStage);
 		((DrawModelTrisFn)d3d_DrawModelTris)(FALSE, TRUE, 0);
 

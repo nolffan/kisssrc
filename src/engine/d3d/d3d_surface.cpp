@@ -480,3 +480,15 @@ void d3d_SwapBuffers()
 		g_pFrontBuffer->Flip(NULL, DDFLIP_WAIT);
 	}
 }
+
+
+// KISS 0x1002278e (RenderStruct 0xe4; name ours).
+void d3d_GetNumBackBuffers(DWORD *pNumBackBuffers)
+{
+	DDSURFACEDESC2 ddsd;
+
+	memset(&ddsd, 0, sizeof(ddsd));
+	ddsd.dwSize = sizeof(ddsd);
+	IDirectDrawSurface4_GetSurfaceDesc(g_pBackBuffer, &ddsd);
+	*pNumBackBuffers = ddsd.dwBackBufferCount;
+}

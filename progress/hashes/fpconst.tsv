@@ -2,11 +2,16 @@
 ## the retail images, for the check without them (`fpconst.py --targets --ci`;
 ## written by `--targets --hashes`). No retail bytes: SHA-256 hashes.
 ## <target> <module> <function> <offset> <width> <SHA-256 of the shipped constant>
+client.exe	c_util.obj	?UpdateFrameRate@CClientMgr@@QAEXXZ	8	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
+client.exe	c_util.obj	?cm_MoveObject@@YAXPAVCClientMgr@@PAVLTObject@@PAV?$_CVector@M@@H@Z	56	4	e6540c5b3269d9a6e3646dd482c2a7fe6b58e101e80007556892bb770099a68c
+client.exe	c_util.obj	?cm_MoveObject@@YAXPAVCClientMgr@@PAVLTObject@@PAV?$_CVector@M@@H@Z	341	4	b4e9f1ce0fcefb3d5e92e015582a2b865684a4885391db3df336de10f8f3a6d2
 client.exe	clientde_impl.obj	?SetGlobalForce@CLTPhysicsClient@@UAEKAAV?$_CVector@M@@@Z	70	4	e6540c5b3269d9a6e3646dd482c2a7fe6b58e101e80007556892bb770099a68c
 client.exe	clientde_impl.obj	?w_DoLightLookup@@YAXPAULightTable@@PAV?$_CVector@M@@PAE@Z	253	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 client.exe	clientde_impl.obj	?w_DoLightLookup@@YAXPAULightTable@@PAV?$_CVector@M@@PAE@Z	263	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 client.exe	clientde_impl.obj	?w_DoLightLookup@@YAXPAULightTable@@PAV?$_CVector@M@@PAE@Z	273	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 client.exe	clientde_impl.obj	?ci_GetSoundDuration@@YAKPAUHSOUNDDE_t@@PAM@Z	111	4	0835a5c87ba00a93f8d84fb3bdf20866024a13fc710fc1225e3d67073543bba0
+client.exe	clientde_impl.obj	?ci_GetGameTime@@YAMXZ	21	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
+client.exe	clientde_impl.obj	?ci_GetGameFrameTime@@YAMXZ	21	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
 client.exe	clientde_impl.obj	?ci_SetGlobalLightScale@@YAXPAV?$_CVector@M@@@Z	62	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
 client.exe	clientde_impl.obj	?ci_SetGlobalLightScale@@YAXPAV?$_CVector@M@@@Z	75	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
 client.exe	clientde_impl.obj	?ci_SetGlobalLightScale@@YAXPAV?$_CVector@M@@@Z	89	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
@@ -61,6 +66,8 @@ client.exe	clientmgr.obj	?cm_HandleMaxFPS@@YAXK@Z	8	4	df3f619804a92fdb4057192dc4
 client.exe	clientmgr.obj	?cm_HandleMaxFPS@@YAXK@Z	35	4	80c8a717ccd70c8809eb78e6a9591c003e11c721fe0ccaf62fd592abda1a5593
 client.exe	clientmgr.obj	?cm_HandleMaxFPS@@YAXK@Z	66	4	531ad685bf4dd31ed89c6b99e76c2b9451d6a6d04d82de7d4b1a73217f55e551
 client.exe	clientmgr.obj	?cm_HandleMaxFPS@@YAXK@Z	89	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
+client.exe	clientmgr.obj	?PlaySoundA@CClientMgr@@QAEKPAUPlaySoundInfo_t@@PAVFileRef@@M@Z	121	4	07883481b5c147464597d44401db095d88c2a6b049fbbcd7b278de98a5ceeb71
+client.exe	clientmgr.obj	?PlaySoundA@CClientMgr@@QAEKPAUPlaySoundInfo_t@@PAVFileRef@@M@Z	127	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
 client.exe	clientmgr.obj	?SetForce@MotionInfo@@QAEXPBV?$_CVector@M@@@Z	64	4	e6540c5b3269d9a6e3646dd482c2a7fe6b58e101e80007556892bb770099a68c
 client.exe	clientshell.obj	??0CClientShell@@QAE@XZ	129	4	270696d298cc689d8e5bd75897918aa617a25a5030ccae98017053dddd974995
 client.exe	clientshell.obj	??0CClientShell@@QAE@XZ	135	4	caaaa24cfd5af89f2d9429b2d59d05464d14c47dc57d14f22ca9b44254f765ff
@@ -254,6 +261,7 @@ client.exe	moveobject.obj	?ChangeObjectDimensions@@YAHPAUMoveState@@PAV?$_CVecto
 client.exe	moveobject.obj	?ChangeObjectDimensions@@YAHPAUMoveState@@PAV?$_CVector@M@@1HH@Z	959	4	c68830a25204a09f8e77aada6bc5807f607cccaaa0ebb2a7122d317584478a8b
 client.exe	moveobject.obj	?ChangeObjectDimensions@@YAHPAUMoveState@@PAV?$_CVector@M@@1HH@Z	992	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
 client.exe	moveobject.obj	?Norm@?$_CVector@M@@QAEXM@Z	34	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
+client.exe	netmgr.obj	?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z	8	4	0835a5c87ba00a93f8d84fb3bdf20866024a13fc710fc1225e3d67073543bba0
 client.exe	netmgr.obj	?IncRecvCounter@CNetMgr@@QAEXPAVCBaseConn@@K@Z	16	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 client.exe	netmgr.obj	?IncSendCounter@CNetMgr@@QAEXPAVCBaseConn@@K@Z	16	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 client.exe	objectmgr.obj	?om_DestroyObject@@YAKPAVObjectMgr@@PAVLTObject@@@Z	14	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
@@ -345,8 +353,19 @@ client.exe	servermgr.obj	?PlaySoundA@CServerMgr@@QAEDPAUPlaySoundInfo_t@@@Z	262	
 client.exe	servermgr.obj	?sm_PingObjects@@YAXPAVCServerMgr@@PAVLTObject@@@Z	143	4	1330a207b99bef8f4815a1004721b5b368462159f7ce1bb41f4743aef3358118
 client.exe	servermgr.obj	?sm_ActivateObject@@YAXPAVLTObject@@@Z	15	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
 client.exe	smoveabstract.obj	?CheckMaxPos@SMoveAbstract@@UAEXPAUMoveState@@PAV?$_CVector@M@@@Z	8	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
+client.exe	soundbuffer.obj	?Init@CSoundBuffer@@UAEKPAUClientFileIdent@@K@Z	501	4	07883481b5c147464597d44401db095d88c2a6b049fbbcd7b278de98a5ceeb71
+client.exe	soundbuffer.obj	?Init@CSoundBuffer@@UAEKPAUClientFileIdent@@K@Z	530	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+client.exe	soundbuffer.obj	?Reload@CSoundBuffer@@UAEKXZ	509	4	07883481b5c147464597d44401db095d88c2a6b049fbbcd7b278de98a5ceeb71
+client.exe	soundbuffer.obj	?Reload@CSoundBuffer@@UAEKXZ	519	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+client.exe	soundbuffer.obj	?Init@CStreamingSoundBuffer@@UAEKPAUClientFileIdent@@K@Z	295	4	07883481b5c147464597d44401db095d88c2a6b049fbbcd7b278de98a5ceeb71
+client.exe	soundbuffer.obj	?Init@CStreamingSoundBuffer@@UAEKPAUClientFileIdent@@K@Z	305	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+client.exe	soundbuffer.obj	?Init@CStreamingSoundBuffer@@UAEKPAUClientFileIdent@@K@Z	407	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+client.exe	soundbuffer.obj	?Reload@CStreamingSoundBuffer@@UAEKXZ	288	4	07883481b5c147464597d44401db095d88c2a6b049fbbcd7b278de98a5ceeb71
+client.exe	soundbuffer.obj	?Reload@CStreamingSoundBuffer@@UAEKXZ	298	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+client.exe	soundbuffer.obj	?Reload@CStreamingSoundBuffer@@UAEKXZ	400	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
 client.exe	sounddata.obj	?Init@CSoundData@@QAEHPAUUsedFile@@PAVDStream@@K@Z	121	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
 client.exe	soundinstance.obj	?Init@CSoundStream@@QAEKPAVCStreamingSoundBuffer@@PAVCSoundInstance@@@Z	115	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+client.exe	soundinstance.obj	?Init@CSoundInstance@@UAEKPAVCSoundBuffer@@PAUPlaySoundInfo_t@@K@Z	103	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 client.exe	soundinstance.obj	?StartRendering@CSoundInstance@@UAEKXZ	305	8	cb529eddce2ef8826d77d57b8acb0f1b648ed6a4b1b5358696939aab6ee2b17c
 client.exe	soundinstance.obj	?StartRendering@CSoundInstance@@UAEKXZ	501	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 client.exe	soundinstance.obj	?UpdateOutput@CLocalSoundInstance@@UAEKK@Z	215	4	fca31f1667a6aa1bba12fca4e4ea1becd503379d80da3213af07f6cc5702828d

@@ -277,7 +277,7 @@ static int con_GetTextWidth(char *pStr, D_WORD *pWidths)
 // The pitch is unsigned: retail halves it with shr.
 // NEAR: 435 bytes, retail 446. The color conversion agrees (a D_WORD
 // result in a D_WORD local). Retail keeps fontHeight in ebx and reloads
-// pStruct from the stack after the m_Data38 test; ours keeps pStruct in
+// pStruct from the stack after the m_Height test; ours keeps pStruct in
 // ebx and spills i to the fontHeight slot. Tried: fontHeight + top in
 // both orders, a DDWORD copy of fontHeight, a count-down y loop, no
 // newX, one test for the three bounds, (int) casts on fontHeight.
@@ -294,10 +294,10 @@ static void con_DrawText(RenderStruct *pStruct, char *pStr, DRect *pRect, CONCOL
 	wColor = CON_CONVERTCOLOR(pStruct, color);
 	len = strlen(pStr);
 
-	if(pRect->top < 0 || pRect->bottom >= (int)pStruct->m_Data38)
+	if(pRect->top < 0 || pRect->bottom >= (int)pStruct->m_Height)
 		return;
 
-	if((fontHeight + pRect->top) >= (int)pStruct->m_Data38)
+	if((fontHeight + pRect->top) >= (int)pStruct->m_Height)
 		return;
 
 	if(!pStruct->LockScreen(pRect->left, pRect->top, pRect->right, pRect->bottom, (void**)&pScreen, (long*)&pitch))
@@ -316,7 +316,7 @@ static void con_DrawText(RenderStruct *pStruct, char *pStr, DRect *pRect, CONCOL
 			continue;
 
 		newX = x + charWidth;
-		if(newX >= (int)pStruct->m_Data34)
+		if(newX >= (int)pStruct->m_Width)
 			continue;
 
 		pLine = &pScreen[x];

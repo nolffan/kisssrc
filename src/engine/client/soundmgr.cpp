@@ -14,6 +14,7 @@
 
 // Includes....
 #include "bdefs.h"
+#include "clientmgr.h"
 #include "soundmgr.h"
 #include "clientshell.h"
 #include "de_objects.h"

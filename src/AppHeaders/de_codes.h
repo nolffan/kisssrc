@@ -150,6 +150,7 @@
 	#define DE_OK		0	
 	
 	#define LT_ERROR	1	// Uh oh..
+	#define LT_FINISHED	2	// KISS: new. The video is at its end.
 	#define DE_ERROR	1	
 	
 	#define DE_FINISHED	2	// Done with operation.
