@@ -231,6 +231,10 @@
 	FileEntry* sfm_GetFileList(ServerFileMgr *pMgr, char *pDirName);
 	// Returns 0 (no file), 1 (in the table) or 2 (added). Client
 	// 0x44b300, server 0x100204aa.
+	// KISS server 0x10022da7 (name ours). 1 if there is no such file (pOutName
+	// is then all zeros), else 0.
+	int sfm_GetFullFilename(ServerFileMgr *pMgr, char *pFilename, char *pOutName, DDWORD outNameLen);
+
 	int sfm_AddUsedFile(ServerFileMgr *pMgr, char *pFilename, short flags, UsedFile **ppFile);
 	// Server 0x100205a0.
 	void sfm_ClearUsedFiles(ServerFileMgr *pMgr);

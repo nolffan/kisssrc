@@ -160,7 +160,10 @@ DStream* sfm_OpenFile2(ServerFileMgr *pMgr, char *pFilename, int bAddUsedFile, s
 // KISS server 0x10022d85 (name ours).
 DStream* sfm_OpenUsedFile(ServerFileMgr *pMgr, UsedFile *pFile)
 {
-	return df_Open(pFile->m_pTreeLink->m_hTree, sfm_GetUsedFilename(pMgr, pFile), 0);
+	char *pFilename;
+
+	pFilename = sfm_GetUsedFilename(pMgr, pFile);
+	return df_Open(pFile->m_pTreeLink->m_hTree, pFilename, 0);
 }
 
 
@@ -244,6 +247,32 @@ FileEntry* sfm_GetFileList(ServerFileMgr *pMgr, char *pDirName)
 	}
 
 	return ic_GetFileList(trees, nTrees, pDirName);
+}
+
+
+// KISS server 0x10022da7.
+int sfm_GetFullFilename(ServerFileMgr *pMgr, char *pFilename, char *pOutName, DDWORD outNameLen)
+{
+	LTFindInfo info;
+	DLink *pCur;
+	FileTreeLink *pLink;
+
+	pCur = pMgr->m_FileTrees.m_pNext;
+	while (pCur != &pMgr->m_FileTrees)
+	{
+		pLink = (FileTreeLink*)pCur->m_pData;
+
+		if (df_GetFileInfo(pLink->m_hTree, pFilename, &info))
+		{
+			df_GetFullFilename(pLink->m_hTree, pFilename, pOutName, outNameLen);
+			return 0;
+		}
+
+		pCur = pCur->m_pNext;
+	}
+
+	memset(pOutName, 0, outNameLen);
+	return 1;
 }
 
 

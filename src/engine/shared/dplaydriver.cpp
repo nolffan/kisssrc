@@ -994,8 +994,8 @@ BOOL CDPlayDriver2::HostGetPacket(CPacket *pPacket)
 	// RETAIL BUG: the size is set one time only. Receive changes it to the
 	// size of each message, thus a larger message after a small one gives
 	// DPERR_BUFFERTOOSMALL. Then the size is the size that DirectPlay
-	// asks for, which can be more than the 1024 bytes of the packet.
-	dataSize = 1024;
+	// asks for, which can be more than the PACKET_DEFAULTSIZE bytes of the packet.
+	dataSize = PACKET_DEFAULTSIZE;
 	while(1)
 	{
 		toID = m_PlayerID;
@@ -1068,8 +1068,8 @@ BOOL CDPlayDriver2::ClientGetPacket(CPacket *pPacket)
 	// RETAIL BUG: the size is set one time only. Receive changes it to the
 	// size of each message, thus a larger message after a small one gives
 	// DPERR_BUFFERTOOSMALL. Then the size is the size that DirectPlay
-	// asks for, which can be more than the 1024 bytes of the packet.
-	dataSize = 1024;
+	// asks for, which can be more than the PACKET_DEFAULTSIZE bytes of the packet.
+	dataSize = PACKET_DEFAULTSIZE;
 	while(1)
 	{
 		toID = m_PlayerID;

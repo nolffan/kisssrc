@@ -135,11 +135,15 @@ DRESULT LThreadQueue::GetMessage(LThreadMessage *pMsg, BOOL bWait)
 
 	if (GetCount() == 0)
 	{
-		if (!bWait)
+		if (bWait)
+		{
+			while (GetCount() == 0)
+				Sleep(2);
+		}
+		else
+		{
 			return DE_NOTFOUND;
-
-		while (GetCount() == 0)
-			Sleep(2);
+		}
 	}
 
 	if (!g_ThreadCS.IsValid())

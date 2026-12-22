@@ -959,7 +959,7 @@ void con_OnKeyPress(char key)
 			con_AddHistory(&g_Console, g_Console.m_CommandBox.m_CurCommand);
 
 			if(g_Console.m_CommandHandler)
-				g_Console.m_CommandHandler(g_Console.m_CommandBox.m_CurCommand);
+				g_Console.m_CommandHandler(g_Console.m_CommandBox.m_CurCommand, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_NONE);
 
 			g_Console.m_CommandBox.m_CurCommand[0] = 0;
 		}

@@ -86,6 +86,21 @@ char* LMessageImpl::ReadString()
 }
 
 
+
+// KISS server 0x10013eb5.
+LMessageImpl::LMessageImpl()
+{
+	m_pObjectIO = DNULL;
+	m_pPacket = DNULL;
+	m_Type = 0;
+	m_hClient = DNULL;
+	m_hSender = DNULL;
+	m_hSendTo = DNULL;
+	m_MessageID = 0;
+	m_Unknown_0x2c = 0;
+}
+
+
 // Client 0x431bb0, server 0x100128cd.
 DRESULT LMessageImpl::Release()
 {

@@ -42,6 +42,7 @@
 	#define CIF_PLAYBACK			(1<<1)	// Virtual client from a demo playback.
 	#define CIF_FULLRES				(1<<2)	// Client object is sent with full position resolution.
 	#define CIF_SENDCOBJROTATION	(1<<3)	// Client object rotations are sent to client.
+	#define CIF_ACTIVATEOBJECTS		(1<<5)	// KISS: the objects that the client can see are activated (name ours).
 	#define CIF_FORCENEXTUPDATE		(1<<4)	// Force the server to update the client on the state
 											// of the world as soon as it can.  In multiplayer 
 											// games, it doesn't update the clients every frame
@@ -134,6 +135,31 @@
 	// CServerDE interface. This is your interface to most DirectEngine
 	// functionality. 
 	// ---------------------------------------------------------------------- //
+
+	// KISS: the result of ServerDE::IntersectBox (server 0x100202ed; names
+	// ours). 0x34 bytes.
+	struct BoxIntersectInfo
+	{
+		DBYTE		m_bHit;				// +0x00
+		DBYTE		m_Unknown_0x1;		// +0x01 not known
+		DDWORD		m_Unknown_0x4[8];	// +0x04 not known
+		HPOLY		m_hPoly;			// +0x24
+		DDWORD		m_Unknown_0x28;		// +0x28 not known
+		DDWORD		m_Unknown_0x2c;		// +0x2c not known
+		D_WORD		m_Unknown_0x30;		// +0x30 not known
+	};
+
+	// KISS: the result of ServerDE::GetWorldModelVertex (server 0x100282ef;
+	// names ours). 0x28 bytes.
+	struct PolyVertexInfo
+	{
+		DVector		m_Pos;				// +0x00
+		float		m_Unknown_0xc[2];	// +0x0c = 0
+		DDWORD		m_Unknown_0x14;		// +0x14 = 0
+		DVector		m_Normal;			// +0x18 the plane of the polygon
+		float		m_Dist;				// +0x24
+	};
+
 
 	class ServerDE : public CSBase
 	{	
@@ -302,6 +328,11 @@
 			// Same as IntersectSegment, except for it casts a ray from pQuery->m_From
 			// in the direction of pQuery->m_Dir.
 			DBOOL		(*CastRay)(IntersectQuery *pQuery, IntersectInfo *pInfo);
+
+			// KISS: new (server 0x100202ed; name ours). Moves a box from pFrom to
+			// pTo through the world.
+			DBOOL		(*IntersectBox)(DVector *pFrom, DVector *pTo, DVector *pMin, DVector *pMax,
+				D_WORD clipFlags, BoxIntersectInfo *pInfo);
 			
 			///////////////// NOT IMPLEMENTED YET /////////////////
 			// Find out what's at a given point (is it inside the world, outside, what
@@ -335,6 +366,13 @@
 			// Any time the engine gives you a list, you must 'give it back' with this,
 			// or else you'll have tons of memory leaks.
 			void		(*RelinquishList)(ObjectList *pList);
+
+			// KISS: new. Loads a model (FT_MODEL) in the loader thread, or tells the
+			// clients about a file, and frees it.
+			#define FT_MODEL	0
+			#define FT_TEXTURE	2
+			virtual DRESULT	ThreadLoadFile(char *pFilename, DDWORD type)=0;
+			virtual DRESULT	UnloadFile(char *pFilename, DDWORD type)=0;
 
 			// Get the bounding box for the current world.
 			virtual DRESULT	GetWorldBox(DVector &min, DVector &max)=0;
@@ -439,31 +477,6 @@
 			// Set where the client is seeing/hearing from.  This controls what the 
 			// server sends the client.  You should set this every frame.
 			DRESULT	(*SetClientViewPos)(HCLIENT hClient, DVector *pPos);
-
-
-		// The 'game console state'.  This is a set of console variables and functions
-		// that is used internally by the application DLLs.  The user can't access this
-		// at all.  It's very useful for tracking global game variables and triggering
-		// them through game objects.
-
-			// Run a string through the game console.  The syntax is the same as any
-			// other console string (semicolons separate commands, and new variable names
-			// create new HCONVARs).
-			void	(*RunGameConString)(char *pString);
-
-			// Sets a console variable.  Creates a new one if it doesn't exist.
-			void	(*SetGameConVar)(char *pName, char *pVal);
-			
-			// Get a handle to a console variable.
-			HCONVAR	(*GetGameConVar)(char *pName);
-			
-			// Get the floating point value of a console variable.  If the hVar is
-			// NULL, then it returns 0.
-			float	(*GetVarValueFloat)(HCONVAR hVar);
-
-			// Get the string value of a console variable.  If the hVar is
-			// NULL, then it returns NULL.
-			char*	(*GetVarValueString)(HCONVAR hVar);
 
 
 		// Helpers.
@@ -645,6 +658,15 @@
 			DDWORD	(*GetObjectUserFlags)(HOBJECT hObj);
 			DRESULT	(*SetObjectUserFlags)(HOBJECT hObj, DDWORD flags);
 
+			// KISS: new.
+			DDWORD	(*GetObjectUserFlags2)(HOBJECT hObj);
+			DRESULT	(*SetObjectUserFlags2)(HOBJECT hObj, DDWORD flags);
+
+			// KISS: new (server 0x10011c82, 0x1003cf84; names ours). The first
+			// gives a field of the model (+0x0c). The second returns 0.
+			DDWORD	(*GetModelUnknown_0xc)(HOBJECT hObj);
+			DDWORD	(*Unknown_0x1b4)(HOBJECT hObj);
+
 			// OBSOLETE: use the CommonLT ones.
 			virtual float	GetObjectMass(HOBJECT hObj)=0;
 			virtual void	SetObjectMass(HOBJECT hObj, float mass)=0;
@@ -700,6 +722,12 @@
 			// OBSOLETE.  Use PhysicsLT::GetStandingOn.
 			virtual DRESULT	GetStandingOn(HOBJECT hObj, CollisionInfo *pInfo)=0;
 
+			// KISS: new (names ours). The real name of a file (only a file that
+			// is not in a .rez file has one), and the directory for the files
+			// that the game writes. They return 1 if there is none.
+			virtual DRESULT	GetFullFilename(char *pFilename, char *pBuf, DDWORD bufLen)=0;
+			virtual DRESULT	GetLocalDir(char *pBuf, DDWORD bufLen)=0;
+
 			// Get information about the last collision.  Only valid during MID_TOUCHNOTIFY or MID_CRUSH messages.
 			DRESULT	(*GetLastCollision)(CollisionInfo *pInfo);
 
@@ -716,6 +744,15 @@
 			// Get/Set the object's flags.
 			DDWORD	(*GetObjectFlags)(HOBJECT hObj);
 			void	(*SetObjectFlags)(HOBJECT hObj, DDWORD flags);
+
+			// KISS: new.
+			DDWORD	(*GetObjectFlags2)(HOBJECT hObj);
+			void	(*SetObjectFlags2)(HOBJECT hObj, DDWORD flags);
+
+			// KISS: new (names ours). The polygons of a world model.
+			DBOOL	(*GetWorldModelNumPolies)(HOBJECT hObj, DDWORD *pCount);
+			DBOOL	(*GetWorldModelNumVerts)(HOBJECT hObj, int iPoly, DDWORD *pCount);
+			DBOOL	(*GetWorldModelVertex)(HOBJECT hObj, int iPoly, int iVert, PolyVertexInfo *pInfo);
 
 			// Get/set an object's net flags.  Net flags are a combination of NETFLAG_ defines.
 			virtual DRESULT GetNetFlags(HOBJECT hObj, DDWORD &flags)=0;
@@ -748,6 +785,11 @@
 			// Returns DE_OK or DE_ERROR if not a sprite.
 			// Pass in INVALID_HPOLY to un-clip the sprite.
 			DRESULT	(*ClipSprite)(HOBJECT hObj, HPOLY hPoly);
+
+			// KISS: new (server 0x10028685, 0x100286cb; names ours). A value of
+			// a sprite. Its use is not known.
+			DRESULT	(*SetSpriteUnknown_0x160)(HOBJECT hObj, float val);
+			DRESULT	(*GetSpriteUnknown_0x160)(HOBJECT hObj, float *pVal);
 
 		
 		// Light manipulation.
@@ -807,6 +849,13 @@
 			// Get an animation index from a model.
 			// Returns -1 if the animation doesn't exist (or if the object isn't a model).
 			HMODELANIM	(*GetAnimIndex)(HOBJECT hObj, char *pAnimName);
+
+			// KISS: new (names ours). The name and the length of an animation,
+			// and a vector of the model instance (+0x1a0).
+			char*	(*GetAnimName)(HOBJECT hObj, HMODELANIM hAnim);
+			DRESULT	(*GetAnimTime)(HOBJECT hObj, HMODELANIM hAnim, DDWORD *pTime);
+			void	(*SetModelUnknown_0x1a0)(HOBJECT hObj, DVector *pVec);
+			void	(*GetModelUnknown_0x1a0)(HOBJECT hObj, DVector *pVec);
 
 			// If the object is a model, this sets its current animation.
 			void	(*SetModelAnimation)(HOBJECT hObj, HMODELANIM hAnim);
@@ -871,6 +920,10 @@
 			// OBSOLETE: use CommonLT.
 			virtual DRESULT GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)=0;
 
+			// KISS. Opens a file of the resource trees. Release the stream
+			// after use.
+			virtual DRESULT	OpenFile(char *pFilename, DStream **pStream)=0;
+
 
 		// Save game
 
@@ -888,6 +941,9 @@
 			// Flags is a combination of the LOADWORLD_ flags.
 			DRESULT (*LoadWorld)(char *pszWorldFileName, DDWORD flags);
 			DRESULT (*RunWorld)();
+
+			// KISS: new (server 0x1002575c; name ours).
+			DRESULT (*EndWorld)();
 
 
 		// Network session manipulation
@@ -913,6 +969,10 @@
 			
 			// Use FreeFileList when you're done with each list you get.
 			void		(*FreeFileList)(FileEntry *pHead);
+
+			// KISS: new. The same as in ClientDE.
+			DRESULT		(*GetWorldInfoString)(char *pFilename, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen);
+
 
 	
 	protected:

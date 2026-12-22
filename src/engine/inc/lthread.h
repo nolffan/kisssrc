@@ -127,8 +127,8 @@
 
 		LThreadQueue	m_InQueue;			// +0x04
 		LThreadQueue	m_OutQueue;			// +0x24
-		volatile BOOL	m_bRunning;			// +0x44
-		volatile BOOL	m_bStop;			// +0x48
+		BOOL	m_bRunning;				// +0x44
+		BOOL	m_bStop;				// +0x48
 		HANDLE			m_hThread;			// +0x4c
 		DWORD			m_ThreadID;			// +0x50
 	};

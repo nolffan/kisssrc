@@ -1219,14 +1219,6 @@ inline BOOL MaybeCollide(MoveState *pState, LTObject *pTestObj)
 }
 
 
-// KISS (server 0x10019d25 and 0x1001a8c0; name ours). TRUE if the clip
-// flags let pTestObj stop pObj.
-#define SHOULD_CLIP(pAbstract, pObj, pTestObj) \
-	(((pObj)->m_ClipToFlags & CLIPTO_ASKGAME) ? \
-		(pAbstract)->ShouldClip(pObj, pTestObj) : \
-		(((pTestObj)->m_ClipFlags & (pObj)->m_ClipToFlags) & CLIPTO_MASK))
-
-
 // Client 0x43a720, server 0x10017621. Finds the objects that can touch
 // the box of the move: a walk of the object tree with a stack. The
 // objects of the server are at the head of each list, the objects of
@@ -1262,17 +1254,32 @@ static void FindObjectsInBox(MoveState *pState, ObjectTreeNode *pNode,
 				break;
 
 			if (pObj != pState->m_pObj &&
-				((pObj->m_Flags & (FLAG_SOLID|FLAG_TOUCH_NOTIFY)) || pObj->m_ObjectType == OT_CONTAINER) &&
-				(pObj->m_ObjectType == OT_CONTAINER || SHOULD_CLIP(pState->m_pAbstract, pState->m_pObj, pObj)) &&
-				(pState->m_bServer || (!(pObj->m_Flags & FLAG_CLIENTNONSOLID) && (pObj->m_Flags & FLAG_SOLID))) &&
-				DoBoxesIntersect(&pObj->m_MinBox, &pObj->m_MaxBox, &pState->m_vMoveMin, &pState->m_vMoveMax, -1.0f))
+				((pObj->m_Flags & (FLAG_SOLID|FLAG_TOUCH_NOTIFY)) || pObj->m_ObjectType == OT_CONTAINER))
 			{
-				pObjects[*pnObjects] = pObj;
-				(*pnObjects)++;
-				if (*pnObjects >= MAX_INTERSECTING_OBJECTS)
-					return;
+				if (pObj->m_ObjectType != OT_CONTAINER)
+				{
+					if (pState->m_pObj->m_ClipToFlags & CLIPTO_ASKGAME)
+					{
+						if (!pState->m_pAbstract->ShouldClip(pState->m_pObj, pObj))
+							goto NextObject;
+					}
+					else if (!((pObj->m_ClipFlags & pState->m_pObj->m_ClipToFlags) & CLIPTO_MASK))
+					{
+						goto NextObject;
+					}
+				}
+
+				if ((pState->m_bServer || (!(pObj->m_Flags & FLAG_CLIENTNONSOLID) && (pObj->m_Flags & FLAG_SOLID))) &&
+					DoBoxesIntersect(&pObj->m_MinBox, &pObj->m_MaxBox, &pState->m_vMoveMin, &pState->m_vMoveMax, -1.0f))
+				{
+					pObjects[*pnObjects] = pObj;
+					(*pnObjects)++;
+					if (*pnObjects >= MAX_INTERSECTING_OBJECTS)
+						return;
+				}
 			}
 
+NextObject:
 			pCur = (*pCur)[pState->m_bServer];
 		}
 
@@ -1822,9 +1829,18 @@ static void MaybeCollideWorldModel(MoveState *pState, LTObject *pTestObj)
 	pWorldData = ((WorldModelInstance*)pState->m_pObj)->m_pWorldData;
 
 	// KISS: the clip flags.
-	if (pTestObj->m_ObjectType != OT_CONTAINER &&
-		!SHOULD_CLIP(pState->m_pAbstract, pState->m_pObj, pTestObj))
-		return;
+	if (pTestObj->m_ObjectType != OT_CONTAINER)
+	{
+		if (pState->m_pObj->m_ClipToFlags & CLIPTO_ASKGAME)
+		{
+			if (!pState->m_pAbstract->ShouldClip(pState->m_pObj, pTestObj))
+				return;
+		}
+		else if (!((pTestObj->m_ClipFlags & pState->m_pObj->m_ClipToFlags) & CLIPTO_MASK))
+		{
+			return;
+		}
+	}
 
 	// They do not intersect.
 	if (!DoBoxesIntersect(&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox,

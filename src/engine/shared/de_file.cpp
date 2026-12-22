@@ -19,6 +19,7 @@
 #include "bdefs.h"
 #include <io.h>
 #include "filemgr.h"
+#include "lthread.h"
 
 
 // Defined in other files (to headers at integration)
@@ -223,8 +224,8 @@ inline DRESULT RezFileStream::Read(void *pData, unsigned long size)
 }
 
 
-static ObjectBank<DosFileStream> g_DosFileStreamBank(8, 8);	// Client 0x48afd0, server 0x1004dc18
-static ObjectBank<RezFileStream> g_RezFileStreamBank(8, 8);	// Client 0x48aff0, server 0x1004dc38
+static ObjectBank<DosFileStream, LCriticalSection> g_DosFileStreamBank(8, 8);	// Client 0x48afd0, server 0x1004dc18
+static ObjectBank<RezFileStream, LCriticalSection> g_RezFileStreamBank(8, 8);	// Client 0x48aff0, server 0x1004dc38
 
 
 // LTFindInfo::m_pInternal.

@@ -72,7 +72,7 @@ CMessageObjectHelper::CMessageObjectHelper(CServerMgr *pServerMgr)
 DRESULT CMessageObjectHelper::ReadObject(LMessageImpl *pMsg, HOBJECT &hObj)
 {
 	D_WORD id;
-	int i;
+	DDWORD i;
 	DLink *pListHead, *pCur;
 	LTObject *pObj;
 	LTRecord *pRecord;
@@ -84,8 +84,6 @@ DRESULT CMessageObjectHelper::ReadObject(LMessageImpl *pMsg, HOBJECT &hObj)
 	{
 		if (id != 0xFFFF)
 		{
-			// The inner loop stops at the object, but the outer loop
-			// searches the other object types too.
 			for (i=0; i < NUM_OBJECTTYPES; i++)
 			{
 				pListHead = &g_pServerMgr->m_ObjectMgr.m_ObjectLists[i].m_Head;
@@ -95,7 +93,7 @@ DRESULT CMessageObjectHelper::ReadObject(LMessageImpl *pMsg, HOBJECT &hObj)
 					if (pObj->m_SerializeID == id)
 					{
 						hObj = pObj;
-						break;
+						return LT_OK;
 					}
 				}
 			}

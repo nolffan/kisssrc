@@ -304,7 +304,7 @@ static void sm_SaveObjectData(CServerMgr *pServerMgr, LTObject *pObj, DStream *p
 	dummy = 0;
 
 	pPacket = pServerMgr->CreatePacket();
-	pPacket->Init(0x2000, 0x400);
+	pPacket->Init(0x2000, 0xc00);
 	pPacket->m_Flags |= PACKETFLAG_NOREWIND;
 	pPacket->m_Unknown3a = 0;
 
@@ -645,7 +645,7 @@ DRESULT sav_RestoreObjects(CServerMgr *pServerMgr, DStream *pStream, DDWORD dwPa
 		}
 
 		sprintf(command, "%s %s", varName, varValue);
-		cc_HandleCommand2(&pServerMgr->m_ConsoleState, command, 2);
+		cc_HandleCommand2(&pServerMgr->m_ConsoleState, command, CC_NOCOMMANDS, VAROWNER_SERVER, VARSETTER_SERVER, VARCREATE_ALL);
 	}
 
 	// Make the objects.
@@ -817,7 +817,7 @@ static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTO
 		pStream->Read(&specialEffectLen, 2);
 
 		pObj->sd->m_cSpecialEffectMsg = packet_Get();
-		pObj->sd->m_cSpecialEffectMsg->Init(specialEffectLen, 0x400);
+		pObj->sd->m_cSpecialEffectMsg->Init(specialEffectLen, 0xc00);
 		pObj->sd->m_cSpecialEffectMsg->m_DataLen = specialEffectLen;
 
 		pStream->Read(pObj->sd->m_cSpecialEffectMsg->m_Data.GetArray(),
@@ -930,7 +930,7 @@ static DRESULT sm_RestoreNextObject(CServerMgr *pServerMgr, DStream *pStream, LT
 
 	cPacket = pServerMgr->CreatePacket();
 	cPacket->Release();
-	cPacket->Init(0x2000, 0x400);
+	cPacket->Init(0x2000, 0xc00);
 	gs_SetNoRewind(cPacket);
 	cPacket->m_Unknown3a = 0;
 

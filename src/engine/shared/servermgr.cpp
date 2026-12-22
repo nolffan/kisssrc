@@ -270,7 +270,7 @@ DRESULT		sm_CacheFile(CServerMgr *pServerMgr, DDWORD fileType, char *pFilename);
 void		s_DisassociateClientsFromObjects(CServerMgr *pServerMgr);
 void		sm_RemoveAllSoundTracks(CServerMgr *pServerMgr);
 DRESULT		sm_IterateVisList(CServerMgr *pServerMgr, VisitPVSRequest *pRequest);
-static void	sm_ActivateObjectCB(LTObject *pObject, void *pUser);
+void		sm_ActivateObject(LTObject *pObject);
 static void	sm_AddClientObjects(DLink *pListHead, LTObject ***pppList, DDWORD *pCount);
 static void	sm_SendToClientCB(LTObject *pObject, void *pUser);
 
@@ -1651,6 +1651,7 @@ DRESULT sm_RemoveObjectFromWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass)
 		DetachObjectsStandingOn(pObject);
 		obj_UnlinkFromWorld(pObject);
 
+		pObject->m_SerializeID = 0xFFFE;	// KISS
 		sm_DestroyServerData(pServerMgr, pObject);
 		pObject->sd = DNULL;
 	}
@@ -2111,9 +2112,7 @@ DBOOL CServerMgr::PlaySound(PlaySoundInfo *pPlaySoundInfo)
 
 	if (!sfm_AddUsedFile(&m_FileMgr, pPlaySoundInfo->m_szSoundName, 0, &pFile))
 	{
-		if (g_DebugLevel >= 2)
-			dsi_PrintToConsole("Missing sound file %s", pPlaySoundInfo->m_szSoundName);
-
+		dsi_PrintToConsole("Missing sound file %s", pPlaySoundInfo->m_szSoundName);
 		return FALSE;
 	}
 
@@ -2241,8 +2240,8 @@ void sm_BroadcastPrint(char *pMsg, ...)
 	va_end(marker);
 
 	cPacket = packet_Get();
-	cPacket->WriteType((DBYTE)STC_BPRINT);
 	cPacket->WriteString(str);
+	cPacket->WriteType((DBYTE)STC_BPRINT);
 	sm_SendToAllClients(g_pServerMgr, SMSG_MESSAGE, cPacket, MESSAGE_GUARANTEED);
 }
 
@@ -2454,6 +2453,8 @@ void sm_ResetDeactivationTimers(CServerMgr *pServerMgr)
 }
 
 
+static void sm_ActivateObjectCB(LTObject *pObject, void *pUser);
+
 // Activates the objects that the object can see. Client 0x454cd0,
 // server 0x1002804c.
 // NEAR: (Client) the same size; retail keeps the VisitPVSRequest
@@ -2478,8 +2479,15 @@ void sm_PingObjects(CServerMgr *pServerMgr, LTObject *pObject)
 }
 
 
-// Client 0x454db0, server 0x100280a9.
+// KISS server 0x1002b712.
 static void sm_ActivateObjectCB(LTObject *pObject, void *pUser)
+{
+	sm_ActivateObject(pObject);
+}
+
+
+// Client 0x454db0, server 0x100280a9.
+void sm_ActivateObject(LTObject *pObject)
 {
 	SObjData *sd;
 
@@ -2630,8 +2638,16 @@ static void sm_SendToClientCB(LTObject *pObject, void *pUser)
 {
 	SendToVisibleInfo *pInfo;
 
+	Client *pClient;
+
 	pInfo = (SendToVisibleInfo*)pUser;
-	sm_SendPacketToClient(pInfo->m_pServerMgr, pObject->sd->m_pClient, pInfo->m_PacketID, pInfo->m_pPacket, pInfo->m_Flags);
+	pClient = pObject->sd->m_pClient;
+
+	// KISS: not back to the client that the packet is from.
+	if (pClient->m_ClientID == pInfo->m_pPacket->m_SenderID)
+		return;
+
+	sm_SendPacketToClient(pInfo->m_pServerMgr, pClient, pInfo->m_PacketID, pInfo->m_pPacket, pInfo->m_Flags);
 }
 
 

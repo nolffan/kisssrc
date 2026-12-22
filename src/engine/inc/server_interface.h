@@ -8,7 +8,7 @@
 	#include "basedefs_de.h"
 
 
-	#define SI_VERSION	2
+	#define SI_VERSION	3	// KISS (server 0x1002369d). 1.0: 2
 
 
 	// Update flags for the server.

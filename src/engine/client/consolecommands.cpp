@@ -88,7 +88,7 @@
 
 // Prototypes...
 
-void c_CommandHandler(char *pCommand);
+void c_CommandHandler(char *pCommand, DDWORD owner, DDWORD setter, DDWORD create);
 
 static void con_BlastServer(int argc, char *argv[]);
 static void con_ModelAdd(int argc, char *argv[]);
@@ -500,7 +500,7 @@ static void con_RestartRender(int argc, char *argv[])
 	if(argc > 0)
 	{
 		sprintf(str, "renderDLL %s", argv[0]);
-		c_CommandHandler(str);
+		c_CommandHandler(str, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ENGINE);
 	}
 
 	r_TermRender(g_pConClientMgr, 1);
@@ -750,7 +750,7 @@ void c_InitConsoleCommands()
 	g_ClientConsoleState.Alloc = (void* (*)(unsigned long))(void* (*)(size_t))operator new;
 	g_ClientConsoleState.Free = (void (*)(void*))operator delete;
 
-	cc_InitState(&g_ClientConsoleState);
+	cc_InitState(&g_ClientConsoleState, VAROWNER_CLIENT, FALSE);
 }
 
 
@@ -762,7 +762,7 @@ void c_TermConsoleCommands()
 
 
 // Client 0x417090.
-void c_CommandHandler(char *pCommand)
+void c_CommandHandler(char *pCommand, DDWORD owner, DDWORD setter, DDWORD create)
 {
-	cc_HandleCommand(&g_ClientConsoleState, pCommand);
+	cc_HandleCommand(&g_ClientConsoleState, pCommand, owner, setter, create);
 }

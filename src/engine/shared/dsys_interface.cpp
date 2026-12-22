@@ -31,6 +31,7 @@
 #include "shellbind.h"
 #include "filemgr.h"
 #include "stringmgr.h"
+#include "console.h"
 
 #ifdef LT_CLIENT_BUILD
 	#define CLIENTGLOB_COMPAT_NAMES
@@ -210,10 +211,7 @@ DRESULT DStream::ReadTextLine(char *pStr, int maxBytes)
 	}
 
 	pStr[i] = 0;
-	if(i > 0)
-		return LT_OK;
-
-	return result;
+	return (i > 0) ? LT_OK : result;
 }
 
 
@@ -241,6 +239,7 @@ void dsi_OnReturnError(int err)
 
 int g_bComInitialized = FALSE;			// Client 0x48b19c, server 0x1004dda4
 HINSTANCE g_hResourceModule = DNULL;	// Client 0x48b1a0, server 0x1004dda8
+long g_CV_SaveLog = 0;					// KISS: client 0x1d4b5f0, server 0x10049990 ("SaveLog")
 
 // The string ids of de_msg.dll (the 3.x IDS_ names; the values are
 // from the table).
@@ -421,7 +420,19 @@ int dsi_InitResources()
 // Client 0x420440, server 0x1000a912.
 static BOOL dsi_LoadResourceModule()
 {
-	g_hResourceModule = LoadLibrary("de_msg.dll");
+	char fileName[MAX_PATH];
+
+	// KISS: the DLL can be in the local directory.
+	if(g_pLocalDir)
+	{
+		sprintf(fileName, "%s\\de_msg.dll", g_pLocalDir);
+		g_hResourceModule = LoadLibrary(fileName);
+	}
+	else
+	{
+		g_hResourceModule = LoadLibrary("de_msg.dll");
+	}
+
 	return !!g_hResourceModule;
 }
 
@@ -467,6 +478,13 @@ static DRESULT GetOrCopyFile(CServerMgr *pServerMgr, char *pTempPath, char *pFil
 	FileTreeLink *pTreeLink;
 	DRESULT dResult;
 	char tempName[MAX_PATH];
+
+	// KISS: the DLLs can be in the local directory.
+	if(g_pLocalDir)
+	{
+		sprintf(pOutName, "%s\\%s", g_pLocalDir, pFilename);
+		return LT_OK;
+	}
 
 	if(sfm_DoesFileExist(&pServerMgr->m_FileMgr, pFilename, &pTreeLink, DNULL) &&
 		df_GetTreeType(pTreeLink->m_hTree) == DosTree)

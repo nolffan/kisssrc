@@ -91,7 +91,7 @@ DRESULT MyServerInterface::GetConsoleVar(char *pName, HCONSOLEVAR *hVar, char *p
 	else if (pDefaultVal)
 	{
 		sprintf(tempStr, "%s \"%s\"", pName, pDefaultVal);
-		cc_HandleCommand2(&m_pServerMgr->m_ConsoleState, tempStr, CC_NOCOMMANDS);
+		cc_HandleCommand2(&m_pServerMgr->m_ConsoleState, tempStr, CC_NOCOMMANDS, VAROWNER_SERVER, VARSETTER_SERVER, VARCREATE_ENGINE);
 
 		pVar = cc_FindConsoleVar(&m_pServerMgr->m_ConsoleState, pName);
 		if (pVar)
@@ -144,7 +144,7 @@ DRESULT MyServerInterface::LoadConfigFile(char *pFilename)
 	if (!m_pServerMgr)
 		RETURN_ERROR(1, ServerInterface::LoadConfigFile, LT_NOTINITIALIZED);
 
-	return cc_RunConfigFile(&m_pServerMgr->m_ConsoleState, pFilename, 0, VARFLAG_SAVE) ? DE_OK : DE_ERROR;
+	return cc_RunConfigFile2(&m_pServerMgr->m_ConsoleState, pFilename, 0, VARFLAG_SAVE, VAROWNER_SERVERONLY, VARSETTER_SERVER, VARCREATE_ALL) ? DE_OK : DE_ERROR;
 }
 
 

@@ -99,7 +99,7 @@
 	// consolecommands.cpp.
 	void		c_InitConsoleCommands();						// Client 0x417000
 	void		c_TermConsoleCommands();						// Client 0x417080
-	void		c_CommandHandler(char *pCommand);				// Client 0x417090
+	void		c_CommandHandler(char *pCommand, DDWORD owner, DDWORD setter, DDWORD create);				// Client 0x417090
 
 	// dsys_interface.cpp (the 3.x names where it has them).
 	DRESULT		dsi_InitClientShellDE(CClientMgr *pClientMgr);	// Client 0x420db0
@@ -445,7 +445,7 @@ DRESULT CClientMgr::Init(char **pResTrees, DDWORD nResTrees, char *pConfigFile)
 
 	// Add the version console variable..
 	sprintf(cmd, "Version %s", "27.1");
-	cc_HandleCommand(&g_ClientConsoleState, cmd);
+	cc_HandleCommand(&g_ClientConsoleState, cmd, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ALL);
 
 	// Initialize input.
 	if (dsi_IsInputEnabled())
@@ -1377,7 +1377,7 @@ void cm_OnEnterServer(CClientMgr *pClientMgr)
 	memset(&pClientMgr->m_ServerConsoleMirror, 0, sizeof(pClientMgr->m_ServerConsoleMirror));
 	pClientMgr->m_ServerConsoleMirror.Alloc = dalloc;
 	pClientMgr->m_ServerConsoleMirror.Free = dfree;
-	cc_InitState(&pClientMgr->m_ServerConsoleMirror);
+	cc_InitState(&pClientMgr->m_ServerConsoleMirror, VAROWNER_CLIENT, TRUE);
 
 	pClientMgr->m_Unknown_0xfe4 = 0;
 }
@@ -1407,7 +1407,7 @@ void cm_RunCommandLine(CClientMgr *pClientMgr, DDWORD flags)
 		if (__argv[i][0] == '+')
 		{
 			sprintf(tempStr, "\"%s\" \"%s\"", &__argv[i][1], __argv[i+1]);
-			cc_HandleCommand2(&g_ClientConsoleState, tempStr, flags);
+			cc_HandleCommand2(&g_ClientConsoleState, tempStr, flags, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ALL);
 		}
 	}
 }

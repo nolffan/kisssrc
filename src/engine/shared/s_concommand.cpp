@@ -319,32 +319,38 @@ LTCommandStruct g_ServerConsoleCommands[] =
 
 // Sends the variable to all the clients. Client 0x446a70, server
 // 0x1001d805.
-static void sm_NewVar(ConsoleState *pState, LTCommandVar *pVar)
+static void sm_NewVar(ConsoleState *pState, LTCommandVar *pVar, DDWORD setter)
 {
 	CPacketRef cPacket;
 	CPacket *pPacket;
 
 	if (pState->m_pUser)
 	{
-		cPacket = packet_Get();
-
 		if (stricmp(pVar->pVarName, "AutoDeactivate") == 0)
 		{
 			sm_ResetDeactivationTimers(g_pServerMgr);
 		}
 
-		pPacket = cPacket;
-		pPacket->m_DataLen = pPacket->m_Pos = 1;
-		cPacket->WriteString(pVar->pVarName);
-		cPacket->WriteString(pVar->pStringVal);
-		sm_SendToAllClients((CServerMgr*)pState->m_pUser, SMSG_CONSOLEVAR, cPacket, 0x80);
+		if (setter == VARSETTER_SERVER && pVar->m_Owner != VAROWNER_SERVERONLY)
+		{
+			cPacket = packet_Get();
+
+			pPacket = cPacket;
+			pPacket->m_DataLen = pPacket->m_Pos = 1;
+			cPacket->WriteString(pVar->pVarName);
+			cPacket->WriteString(pVar->pStringVal);
+			cPacket->WriteType((DBYTE)pVar->m_Owner);
+			cPacket->WriteType((DBYTE)pVar->m_VarFlags);
+			sm_SendToAllClients((CServerMgr*)pState->m_pUser, SMSG_CONSOLEVAR, cPacket, 0x80);
+		}
 	}
 }
 
 // Client 0x446b20, server 0x1001d8a7.
-static void sm_VarChange(ConsoleState *pState, LTCommandVar *pVar)
+static void sm_VarChange(ConsoleState *pState, LTCommandVar *pVar, DDWORD setter)
 {
-	sm_NewVar(pState, pVar);
+	if (setter == VARSETTER_SERVER && pVar->m_Owner != VAROWNER_SERVERONLY)
+		sm_NewVar(pState, pVar, VARSETTER_SERVER);
 }
 
 
@@ -376,7 +382,7 @@ void sm_InitConsoleCommands(CServerMgr *pServerMgr, ConsoleState *pState)
 
 	pState->m_pUser = pServerMgr;
 
-	cc_InitState(pState);
+	cc_InitState(pState, VAROWNER_SERVERONLY, 2);
 }
 
 // Client 0x446bb0, server 0x1001d920.
@@ -389,7 +395,7 @@ void sm_TermConsoleCommands(ConsoleState *pState)
 DRESULT sm_HandleCommand(ConsoleState *pState, char *pCommand)
 {
 	g_CommandStatus = DE_OK;
-	cc_HandleCommand(pState, pCommand);
+	cc_HandleCommand(pState, pCommand, VAROWNER_SERVERONLY, VARSETTER_SERVER, VARCREATE_NONE);
 	return g_CommandStatus;
 }
 

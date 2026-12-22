@@ -59,6 +59,29 @@
 		// Get the texture flags from a poly.  Returns DE_OK
 		// or DE_ERROR if no world is loaded or hPoly is invalid.
 		virtual DRESULT	GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)=0;
+
+
+	// KISS: the console (1.0: in ServerDE and ClientDE). The names of the
+	// last two parameters and of SetConVar2 are ours.
+	public:
+		// Run a string through the console.
+		virtual void	RunConsoleString(char *pString)=0;
+
+		// Set a console variable.  Creates a new one if it doesn't exist.
+		// owner is a VAROWNER_ value (console.h).
+		virtual HCONSOLEVAR	SetConVar2(char *pName, char *pVal, DDWORD owner)=0;
+		virtual HCONSOLEVAR	SetConVar(char *pName, char *pVal)=0;
+
+		// Get a handle to a console variable.
+		virtual HCONSOLEVAR	GetConVar(char *pName)=0;
+
+		// These return 0 if hVar is NULL.
+		virtual float	GetVarValueFloat(HCONSOLEVAR hVar)=0;
+		virtual char*	GetVarValueString(HCONSOLEVAR hVar)=0;
+
+		// Only the client has console programs.
+		virtual DRESULT	RegisterConsoleProgram(char *pName, ConsoleProgramFn fn)=0;
+		virtual DRESULT	UnregisterConsoleProgram(char *pName)=0;
 	};
 
 

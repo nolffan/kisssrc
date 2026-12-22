@@ -20,7 +20,8 @@
 
 // Defines....
 
-#define INTERSECT_EPSILON		0.1f
+// KISS server 0x10041460 and 0x10041218 (1.0: 0.1f).
+#define INTERSECT_EPSILON		0.01f
 #define INTERSECT_STACK_SIZE	400
 
 // Surface::m_Flags: the surface is solid (name ours). InsideConvex
@@ -95,7 +96,7 @@ inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPt)
 // ----------------------------------------------------------------------- //
 
 Node* i_IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
-	DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode))
+	DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode), DDWORD clipToFlags)
 {
 	IntersectStackEntry stack[INTERSECT_STACK_SIZE];
 	IntersectStackEntry *pStackPos;
@@ -237,7 +238,7 @@ int i_IntersectLineNode(Node *pRoot, LineQuery *pQuery)
 				t = -dot1 / (dot2 - dot1);
 				VEC_LERP(iPoint, *pQuery->m_pP0, *pQuery->m_pP1, t);
 
-				if(InsideConvex(pRoot->m_pPoly, &iPoint))
+				if(InsideConvex(pRoot->m_pPoly, &iPoint) == side)
 				{
 					pQuery->m_pNodeHit = pRoot;
 					VEC_COPY(*pQuery->m_pIntersectPt, iPoint);

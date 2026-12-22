@@ -199,9 +199,14 @@ The source is shogosrc's reconstruction of Shogo's engine, imported one
 time (`src/engine/README.md`). `docs/surveys/engine-pilot.md` gives the
 measurement that led to this. Next:
 
-- **The structures.** Many of the near functions have the length of the
-  retail function, and only offsets are different. One correct structure
-  fixes many functions.
+- **The structures.** One correct structure fixes many functions.
+  Done: the server (`CServerMgr`, `LTObject`, `Model`, `WorldBsp`,
+  `CPacket`, `ServerDE`, `CommonLT`, the console variables and their
+  owners, the loader thread). Next: the client manager (`CClientMgr`,
+  which has a loader thread too), `RenderStruct`, and the renderer's own
+  views of the engine structures.
+- **`IntersectBox`** (server 0x100202ed) and the class that it uses
+  (0x10001100 to 0x10002300) are not written.
 - **`cdaudio.dll` and `ima.dll`** are the nearest to complete. In
   `ima.dll`, retail gives `CIMAMgr::Init` an empty function (0x100015f0)
   as its last callback. Our source, like Shogo's, gives it

@@ -236,10 +236,7 @@ static void sprite_Init(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObject *
 // Client 0x43f090, server 0x1001a2de.
 static float sprite_GetRadius(LTObject *pObject)
 {
-	float dist;
-
-	dist = (float)sqrt(131072.0);
-	return dist * DMAX(pObject->m_Scale.x, pObject->m_Scale.y);
+	return DMAX(pObject->m_Scale.x, pObject->m_Scale.y) * 362.03867f;	// sqrt(256*256 + 256*256)
 }
 
 
@@ -594,7 +591,7 @@ DRESULT om_CreateObject(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObject *
 	pObject->m_Flags = pStruct->m_Flags;
 	pObject->m_SerializeID = INVALID_SERIALIZEID;
 	pObject->m_Flags2 = pStruct->m_Flags2;
-	pObject->m_Unknown_0x30 = 0;
+	pObject->m_UserFlags2 = 0;
 	pObject->m_UserFlags = 0;
 	pObject->m_ColorR = pObject->m_ColorG = pObject->m_ColorB = 0;
 	pObject->m_ColorA = 255;

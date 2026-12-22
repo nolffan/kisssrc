@@ -59,7 +59,7 @@ void*		dsi_GetMainWindow();
 // de_smacker.cpp: de_smacker.h.
 
 // consolecommands.cpp. Client 0x417090.
-void		c_CommandHandler(char *pCommand);
+void		c_CommandHandler(char *pCommand, DDWORD owner, DDWORD setter, DDWORD create);
 
 // clientde_impl.cpp. Client 0x408c20, 0x408c40.
 HCONSOLEVAR	ci_GetConsoleVar(char *pName);
@@ -420,7 +420,7 @@ void r_SetTextureData0C(void *pTexture, void *pData)
 // Client 0x4424a0.
 void r_RunConsoleString(char *pString)
 {
-	cc_HandleCommand(&g_ClientConsoleState, pString);
+	cc_HandleCommand(&g_ClientConsoleState, pString, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ALL);
 }
 
 
@@ -548,16 +548,16 @@ DRESULT r_InitRender(CClientMgr *pClientMgr, RMode *pMode)
 
 	// Set the console variables.
 	sprintf(cmd, "carddesc %s", init.m_Mode.m_InternalName);
-	c_CommandHandler(cmd);
+	c_CommandHandler(cmd, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ENGINE);
 
 	sprintf(cmd, "renderdll %s", init.m_Mode.m_RenderDLL);
-	c_CommandHandler(cmd);
+	c_CommandHandler(cmd, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ENGINE);
 
 	sprintf(cmd, "screenwidth %d", init.m_Mode.m_Width);
-	c_CommandHandler(cmd);
+	c_CommandHandler(cmd, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ENGINE);
 
 	sprintf(cmd, "screenheight %d", init.m_Mode.m_Height);
-	c_CommandHandler(cmd);
+	c_CommandHandler(cmd, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ENGINE);
 
 	// The console can load its background now that we're initialized.
 	con_LoadBackground();

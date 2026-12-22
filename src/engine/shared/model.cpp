@@ -45,7 +45,7 @@ void		model_FillAnimNodeList(ModelAnim *pAnim, AnimNode *pNode, DDWORD *pCurInde
 void		model_SetupAnimDefNodeList(Model *pModel, ModelAnim *pAnim);
 void		model_FillAnimDefNodeList(ModelAnim *pAnim, AnimNode *pNode, DDWORD *pCurIndex);
 void		model_SetupTransforms(Model *pModel);
-DMatrix*	model_SetupNodeTransform(AnimNode *pNode1, AnimNode *pNode2, DMatrix *pParent, DMatrix *pMat);
+DMatrix*	model_SetupNodeTransform(AnimNode *pNode1, AnimNode *pNode2, DMatrix *pParent, DMatrix *pMat, NodeDefInfo *pDefInfo);
 void		model_ConvertRotations(ModelAnim *pAnim, AnimNode *pNode);
 void		model_SetupNormalRef(Model *pModel);
 
@@ -59,6 +59,8 @@ DDWORD g_ModelAnimationMemory;	// Client 0x48bde4
 static DDWORD	g_iTransformKey1;		// Client 0x48be10
 static DDWORD	g_iTransformKey2;		// Client 0x48be14
 static float	g_TransformPercent;		// Client 0x48be20
+static Model	*g_pTransformModel;		// KISS: server 0x10049be4
+static DDWORD	g_bFlipRoot;			// KISS: server 0x10049c68, 0 after the root node
 
 // The start value of Model::m_DrawIndexedDist (server 0x10045d60).
 float g_DefaultDrawIndexedDist = 500.0f;
@@ -300,7 +302,7 @@ Model::Model()
 	m_nTransforms = 0;
 	m_CommandString = g_EmptyString;
 	m_StringList = NULL;
-	m_Unknown_0xdc = 1;
+	m_bFlipRoot = 1;
 	m_TriStripDWords = NULL;
 	m_nTriStripDWords = 0;
 	m_TriStripWords = NULL;
@@ -707,14 +709,14 @@ BOOL model_LoadFile(Model *pModel, DStream *pStream)
 	// KISS: new. The rotations of an older file need a conversion.
 	if(model_FindChunk(pStream, "TransformInfo"))
 	{
-		pStream->Read(&pModel->m_Unknown_0xdc, 4);
+		pStream->Read(&pModel->m_bFlipRoot, 4);
 		pStream->Read(&bConvert, 4);
 		if(bConvert)
 			pModel->ConvertRotations();
 	}
 	else
 	{
-		pModel->m_Unknown_0xdc = 1;
+		pModel->m_bFlipRoot = 1;
 		pModel->ConvertRotations();
 	}
 
@@ -762,7 +764,7 @@ void model_CalcTriUVs(Model *pModel, DDWORD iAnim, DDWORD iKey)
 
 	pAnim = pModel->m_Anims[iAnim];
 	pFrame = &pAnim->m_KeyFrames[iKey];
-	model_SetupNodeTransforms(pModel, pAnim, pAnim, iKey, iKey, 0.0f, pModel->m_Transforms);
+	model_SetupNodeTransforms(pModel, pAnim, pAnim, iKey, iKey, 0.0f, pModel->m_Transforms, NULL);
 
 	pUV = (UVPair*)pModel->m_GenTriUVs;
 	pEnd = &pModel->m_Tris[pModel->m_nTris];
@@ -1298,7 +1300,7 @@ void model_SetupTransforms(Model *pModel)
 // Client 0x435a00, server 0x100149a6. Sets pMats (one for each node)
 // to the transforms of the nodes at a time between two key frames.
 void model_SetupNodeTransforms(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
-	DDWORD iKey1, DDWORD iKey2, float t, DMatrix *pMats)
+	DDWORD iKey1, DDWORD iKey2, float t, DMatrix *pMats, NodeDefInfo *pDefInfo)
 {
 	DMatrix identity;
 
@@ -1307,8 +1309,10 @@ void model_SetupNodeTransforms(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAni
 	g_iTransformKey1 = iKey1;
 	g_iTransformKey2 = iKey2;
 	g_TransformPercent = t;
+	g_bFlipRoot = pModel->m_bFlipRoot;
+	g_pTransformModel = pModel;
 
-	model_SetupNodeTransform(&pAnim1->m_RootNode, &pAnim2->m_RootNode, &identity, pMats);
+	model_SetupNodeTransform(&pAnim1->m_RootNode, &pAnim2->m_RootNode, &identity, pMats, pDefInfo);
 }
 
 
@@ -1326,14 +1330,13 @@ void model_SetupNodeTransforms(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAni
 // operand order of one fmul in quat_Slerp, and the sums of the
 // expanded MatMul (retail adds the products of columns 1 and 2 first,
 // then column 0; ours adds column 2 and 0 first).
-DMatrix* model_SetupNodeTransform(AnimNode *pNode1, AnimNode *pNode2, DMatrix *pParent, DMatrix *pNext)
+DMatrix* model_SetupNodeTransform(AnimNode *pNode1, AnimNode *pNode2, DMatrix *pParent, DMatrix *pNext, NodeDefInfo *pDefInfo)
 {
-	static DVector vScale;					// Client 0x48be00
-	static DVector vTranslation;			// Client 0x48be28
 	static NodeKeyFrame *pKey1, *pKey2;		// Client 0x48be18, 0x48bdfc
 	static float quat[4];					// Client 0x48be34
 	static DMatrix tempMat;					// Client 0x48be48
 	DMatrix mat;
+	NodeDefInfo tempInfo, *pInfo;
 	DMatrix *pMat;
 	DDWORD i;
 
@@ -1347,33 +1350,73 @@ DMatrix* model_SetupNodeTransform(AnimNode *pNode1, AnimNode *pNode2, DMatrix *p
 	mat.m[1][3] = pKey1->m_Translation.y + (pKey2->m_Translation.y - pKey1->m_Translation.y) * g_TransformPercent;
 	mat.m[2][3] = pKey1->m_Translation.z + (pKey2->m_Translation.z - pKey1->m_Translation.z) * g_TransformPercent;
 
+	if(g_bFlipRoot)
+	{
+		g_bFlipRoot = FALSE;
+		g_pTransformModel->FlipRoot(&mat);
+	}
+
 	pMat = pNext;
 	MatMul(pMat, pParent, &mat);
 
 	pNext++;
-	for(i=0; i < pNode1->m_pNode->m_nChildren; i++)
-	{
-		pNext = model_SetupNodeTransform(&pNode1->m_Children[i], &pNode2->m_Children[i], pMat, pNext);
-	}
 
 	// The vertices of a deformation node are bytes: scale and
 	// translate them first.
+	pInfo = pDefInfo ? pDefInfo : &tempInfo;
 	if(pNode1->m_pNode->m_Flags & MNODE_DEFORMATION)
 	{
-		VEC_LERP(vScale, pNode1->m_DefScale, pNode2->m_DefScale, g_TransformPercent);
-		VEC_LERP(vTranslation, pNode1->m_DefTranslation, pNode2->m_DefTranslation, g_TransformPercent);
+		VEC_LERP(pInfo->m_Scale, pNode1->m_DefScale, pNode2->m_DefScale, g_TransformPercent);
+		VEC_LERP(pInfo->m_Translation, pNode1->m_DefTranslation, pNode2->m_DefTranslation, g_TransformPercent);
+		pInfo->m_bDeformation = TRUE;
+	}
+	else
+	{
+		pInfo->m_bDeformation = FALSE;
+	}
 
-		MAT_SET(mat,
-			vScale.x, 0.0f, 0.0f, vTranslation.x,
-			0.0f, vScale.y, 0.0f, vTranslation.y,
-			0.0f, 0.0f, vScale.z, vTranslation.z,
-			0.0f, 0.0f, 0.0f, 1.0f);
+	if(pDefInfo)
+		pDefInfo++;
+
+	for(i=0; i < pNode1->m_pNode->m_nChildren; i++)
+	{
+		pNext = model_SetupNodeTransform(&pNode1->m_Children[i], &pNode2->m_Children[i], pMat, pNext, pDefInfo);
+		if(pDefInfo)
+			pDefInfo++;
+	}
+
+	if(pNode1->m_pNode->m_Flags & MNODE_DEFORMATION)
+	{
+		// KISS: the vertices have the scale only if the animations are
+		// the same.
+		if(pNode1 == pNode2)
+		{
+			MAT_SET(mat,
+				pInfo->m_Scale.x, 0.0f, 0.0f, pInfo->m_Translation.x,
+				0.0f, pInfo->m_Scale.y, 0.0f, pInfo->m_Translation.y,
+				0.0f, 0.0f, pInfo->m_Scale.z, pInfo->m_Translation.z,
+				0.0f, 0.0f, 0.0f, 1.0f);
+		}
+		else
+		{
+			Mat_Identity(&mat);
+		}
 
 		MAT_COPY(tempMat, *pMat);
 		MatMul(pMat, &tempMat, &mat);
 	}
 
 	return pNext;
+}
+
+
+// KISS server 0x100173b2. Changes the sign of the Z row.
+void Model::FlipRoot(DMatrix *pMat)
+{
+	pMat->m[2][0] = -pMat->m[2][0];
+	pMat->m[2][1] = -pMat->m[2][1];
+	pMat->m[2][2] = -pMat->m[2][2];
+	pMat->m[2][3] = -pMat->m[2][3];
 }
 
 
@@ -1388,7 +1431,13 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
 	DDWORD iKey1, DDWORD iKey2, float t, DDWORD iNode, DMatrix *pMat, DMatrix *pOut)
 {
 	static NodeKeyFrame *pKey1, *pKey2;		// Client 0x48bdf8, 0x48be0c
-	static float quat[4];					// Client 0x48bde8
+	// KISS: the static has a destructor (server 0x100173e5). Name ours.
+	struct SlerpQuat
+	{
+					~SlerpQuat()	{}
+		float		q[4];
+	};
+	static SlerpQuat quat;					// Client 0x48bde8, KISS server 0x10049c00
 	AnimNode *pNode1, *pNode2;
 	DMatrix mat, nodeMat, temp;
 
@@ -1425,12 +1474,15 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
 			pKey2 = &pNode2->m_KeyFrames[g_iTransformKey2];
 		}
 
-		quat_Slerp((DRotation*)quat, (DRotation*)pKey1->m_Quaternion, (DRotation*)pKey2->m_Quaternion, g_TransformPercent);
-		model_QuatToMatrix(quat, &nodeMat);
+		quat_Slerp((DRotation*)quat.q, (DRotation*)pKey1->m_Quaternion, (DRotation*)pKey2->m_Quaternion, g_TransformPercent);
+		model_QuatToMatrix(quat.q, &nodeMat);
 
 		nodeMat.m[0][3] = pKey1->m_Translation.x + (pKey2->m_Translation.x - pKey1->m_Translation.x) * g_TransformPercent;
 		nodeMat.m[1][3] = pKey1->m_Translation.y + (pKey2->m_Translation.y - pKey1->m_Translation.y) * g_TransformPercent;
 		nodeMat.m[2][3] = pKey1->m_Translation.z + (pKey2->m_Translation.z - pKey1->m_Translation.z) * g_TransformPercent;
+
+		if(pModel->m_bFlipRoot && pNode1->m_pNode == &pModel->m_RootNode)
+			pModel->FlipRoot(&nodeMat);
 
 		MatMul(&temp, &nodeMat, &mat);
 		MAT_COPY(mat, temp);
@@ -1440,6 +1492,36 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
 	}
 
 	MatMul(pOut, pMat, &mat);
+}
+
+
+// KISS server 0x1001768b.
+ModelAnim* model_FindAnim(Model *pModel, char *pName, DDWORD *pIndex)
+{
+	DDWORD i;
+
+	for(i=0; i < pModel->m_Anims.GetSize(); i++)
+	{
+		if(stricmp(pModel->m_Anims[i]->m_pName, pName) == 0)
+		{
+			if(pIndex)
+				*pIndex = i;
+
+			return pModel->m_Anims[i];
+		}
+	}
+
+	return NULL;
+}
+
+
+// KISS server 0x100176d8 (name ours).
+char* model_GetAnimName(Model *pModel, DDWORD iAnim)
+{
+	if (pModel->m_Anims.GetSize() <= iAnim)
+		return DNULL;
+
+	return pModel->m_Anims[iAnim]->m_pName;
 }
 
 

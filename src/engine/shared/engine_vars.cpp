@@ -24,10 +24,12 @@
 // Initialized variables.
 // ------------------------------------------------------------------ //
 
+float	g_CV_ClientVisDist = 20000.0f;				// KISS: client 0x1d41ac0, server 0x10044cb8
+float	g_CV_Gamma = 1.0f;							// KISS: client 0x1d41ac4, server 0x10044cbc
+long	g_CV_CursorCenter = 1;						// KISS: client 0x1d41ac8, server 0x10044cc0
 int		g_CV_CacheFiles = 1;						// Client 0x482738, server 0x10046c18
 long	g_CV_DelimitPackets = 1;					// Client 0x48273c, server 0x10046c1c
 float	g_CV_AckTimeout = 1.5f;						// Client 0x482740, server 0x10046c20
-long	g_CV_SCompressPackets = 1;					// Client 0x482744, server 0x10046c24
 float	g_CV_IPQueryTimeout = 30.0f;				// Client 0x482748, server 0x10046c28 (not in the table; tcpdriver.cpp uses it)
 int		g_CV_UpdateRate = 10;						// Client 0x48274c, server 0x10046c2c
 long	g_CV_ConnTroubleCount = 50;					// Client 0x482750, server 0x10046c30
@@ -59,9 +61,11 @@ float	g_DebugMaxDims = 3000.0f;					// Client 0x4827fc, server 0x10046cdc
 DVector	g_ConsoleModelAdd(0.0f, 0.0f, 0.0f);		// Client 0x48b1b8, server 0x1004ddc0 (not in the table)
 DVector	g_ConsoleModelDirAdd(0.0f, 0.0f, 0.0f);		// Client 0x48b1a8, server 0x1004ddb0 (not in the table)
 
+long	g_CV_UseClientVisDist;						// KISS: client 0x1d4b614, server 0x100499b4
+long	g_CV_VideoDebug;							// KISS: client 0x1d4b618, server 0x100499b8
+long	g_CV_DebugLoaders;							// KISS: client 0x1d4b61c, server 0x100499bc
 long	g_CV_STracePackets;							// Client 0x48b1c4, server 0x1004ddcc
 long	g_CV_MeasurePackets;						// Client 0x48b1c8, server 0x1004ddd0
-int		g_CV_ShowCompressionRatios;					// Client 0x48b1cc, server 0x1004ddd4 ("ShowCompression")
 char	*g_CV_BindIP;								// Client 0x48b1d0, server 0x1004ddd8
 char	*g_CV_IP;									// Client 0x48b1d4, server 0x1004dddc
 long	g_CV_SendBandwidth;							// Client 0x48b1d8, server 0x1004dde0
@@ -111,16 +115,19 @@ int		g_CV_ShowSphereFindTicks;					// Client 0x48b280, server 0x1004de88
 
 // ------------------------------------------------------------------ //
 // The table. Client 0x482800, server 0x10046ce0 (70 entries).
+// KISS: client 0x1d41b90, server 0x10044d88 (76 entries).
 // ------------------------------------------------------------------ //
 
 LTEngineVar g_EngineVars[] =
 {
 	EV_STRING("BindIP", &g_CV_BindIP),
 	EV_STRING("IP", &g_CV_IP),
+	EV_LONG("UseClientVisDist", &g_CV_UseClientVisDist),
+	EV_LONG("CursorCenter", &g_CV_CursorCenter),
 	EV_LONG("CacheFiles", &g_CV_CacheFiles),
+	EV_LONG("VideoDebug", &g_CV_VideoDebug),
+	EV_LONG("DebugLoaders", &g_CV_DebugLoaders),
 	EV_LONG("MeasurePackets", &g_CV_MeasurePackets),
-	EV_LONG("ShowCompression", &g_CV_ShowCompressionRatios),
-	EV_LONG("SCompressPackets", &g_CV_SCompressPackets),
 	EV_LONG("STracePackets", &g_CV_STracePackets),
 	EV_LONG("DelimitPackets", &g_CV_DelimitPackets),
 	EV_LONG("SendBandwidth", &g_CV_SendBandwidth),
@@ -175,6 +182,10 @@ LTEngineVar g_EngineVars[] =
 	EV_LONG("ShowThruput", &g_CV_ShowThruput),
 	EV_LONG("MasterPaletteMode", &g_CV_MasterPaletteMode),
 	EV_CVAR("Name", &g_pNameVar),
+	EV_FLOAT("ClientVisDist", &g_CV_ClientVisDist),
+	EV_FLOAT("Gamma", &g_CV_Gamma),
+	EV_LONG("SaveLog", &g_CV_SaveLog),
+	EV_FLOAT("DefaultDrawIndexedDist", &g_DefaultDrawIndexedDist),
 	EV_FLOAT("MaxFPS", &g_CV_MaxFPS),
 	EV_FLOAT("LightTableRes", &g_LightTableRes),
 	EV_FLOAT("LatencySim", &g_CV_LatencySim),

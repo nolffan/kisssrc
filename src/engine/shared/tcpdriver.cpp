@@ -51,7 +51,7 @@
 // ------------------------------------------------------------------ //
 
 // The port of a session when the caller gives no port.
-#define TCP_DEFAULTPORT			27888
+#define TCP_DEFAULTPORT			42972	// KISS
 
 // The first byte of a datagram is 0 for a driver message (a
 // "connectionless" packet). The second byte is the TCPSUB_ type.
@@ -89,11 +89,11 @@ public:
 					TCPQueryResponse()
 					{
 						m_pData = DNULL;
-						m_Unknown9c = 0;
+						*(DDWORD*)&m_Unknown9c = 0;
 						m_Counter = 0;
 						memset(m_SendTimes, 0, sizeof(m_SendTimes));
-						m_Ping = 0;
-						m_Time = 0;
+						*(DDWORD*)&m_Ping = 0;
+						*(DDWORD*)&m_Time = 0;
 					}
 
 					~TCPQueryResponse()

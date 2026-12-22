@@ -658,7 +658,7 @@ void CNetMgr::Disconnect(CBaseConn *pConn, DDWORD reason)
 {
 	if (pConn)
 	{
-		NetDebugOut2(pConn, 1, "CNetMgr::Disconnect called.");
+		NetDebugOut2(pConn, 1, "CNetMgr::Disconnect called, (reason %d).", reason);
 		pConn->m_pDriver->Disconnect(pConn, reason);
 	}
 }

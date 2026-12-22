@@ -48,7 +48,7 @@
 	};
 
 	Node*	i_IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
-		DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode));	// Client 0x42f840, server 0x10011206
+		DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode), DDWORD clipToFlags);	// Client 0x42f840, server 0x10011206
 	int		i_IntersectLineNode(Node *pRoot, LineQuery *pQuery);		// Client 0x42fb10, server 0x10011447
 
 	// servermgr.cpp (the ShowTicks counters).
@@ -132,6 +132,7 @@ static void (*g_ObjectNodeFn)(Node *pNode);			// Client 0x48b2a4
 // The current query.
 static IntersectQuery	*g_pCurQuery;				// Client 0x48b2cc
 static int				g_bProcessNonSolid;			// Client 0x48b2c8
+static D_WORD			g_ClipToFlags;				// KISS: server 0x10049ad8
 
 // The world models that the segment can hit (DLinks, m_pData is the
 // object). They are tested after the world.
@@ -203,6 +204,7 @@ BOOL i_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo, WorldBsp *
 	g_pWorldIntersection = 0;
 	g_hWorldPoly = INVALID_HPOLY;
 	g_bProcessNonSolid = !(pQuery->m_Flags & IGNORE_NONSOLID);
+	g_ClipToFlags = g_pCurQuery->m_ClipToFlags & 0x7FFF;
 
 	// Precalculate stuff to totally accelerate i_QuickSphereTest.
 	g_V.x = pQuery->m_To.x - pQuery->m_From.x;
@@ -291,7 +293,11 @@ static void i_ServerNodeFn(Node *pNode)
 			if (!IsServerObject(pObject))
 				break;
 
-			if ((pObject->m_Flags & (FLAG_SOLID|FLAG_RAYHIT)) || g_bProcessNonSolid)
+			D_WORD clipFlags = pObject->m_ClipFlags & ~0x8000;
+			if (!(g_ClipToFlags & clipFlags))
+				continue;
+
+			if ((pObject->m_Flags & FLAG_SOLID) || g_bProcessNonSolid == 1)
 				i_HandlePossibleIntersection(&g_pCurQuery->m_From, &g_pCurQuery->m_To, pObject);
 		}
 	}
@@ -449,7 +455,11 @@ static void i_ClientNodeFn(Node *pNode)
 			if (IsServerObject(pObject))
 				break;
 
-			if ((pObject->m_Flags & (FLAG_SOLID|FLAG_RAYHIT)) || g_bProcessNonSolid)
+			D_WORD clipFlags = pObject->m_ClipFlags & ~0x8000;
+			if (!(g_ClipToFlags & clipFlags))
+				continue;
+
+			if ((pObject->m_Flags & FLAG_SOLID) || g_bProcessNonSolid == 1)
 				i_HandlePossibleIntersection(&g_pCurQuery->m_From, &g_pCurQuery->m_To, pObject);
 		}
 	}
@@ -468,6 +478,7 @@ static void i_FindIntersectionsHPoly(WorldBsp *pWorldBsp, Node **pNodeIntersecti
 	query.m_pP1 = pPoint2;
 	query.m_pIntersectPt = pIntersectionPosPtr;
 	query.m_pCallback = ((g_pCurQuery->m_Flags & INTERSECT_OBJECTS) && !bWorldModel) ? g_ObjectNodeFn : 0;
+	query.m_ClipToFlags = g_ClipToFlags;
 
 	if (i_IntersectLineNode(pWorldBsp->m_RootNode, &query))
 	{
@@ -494,7 +505,7 @@ static void i_FindIntersections(WorldBsp *pWorldBsp, Node **pNodeIntersectionPtr
 	fn = ((g_pCurQuery->m_Flags & INTERSECT_OBJECTS) && !bWorldModel) ? g_ObjectNodeFn : 0;
 
 	*hWorldPoly = INVALID_HPOLY;
-	*pNodeIntersectionPtr = i_IntersectLine(pWorldBsp->m_RootNode, pPoint1, pPoint2, pIntersectionPosPtr, &iPlane, fn);
+	*pNodeIntersectionPtr = i_IntersectLine(pWorldBsp->m_RootNode, pPoint1, pPoint2, pIntersectionPosPtr, &iPlane, fn, g_ClipToFlags);
 	if (*pNodeIntersectionPtr)
 	{
 		*pDistSqrPtr = FIL_DISTSQR(*pPoint1, *pIntersectionPosPtr);

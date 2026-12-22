@@ -118,14 +118,15 @@ void trk_Update(LTAnimTracker *pTracker, DDWORD msDelta)
 DBOOL trk_IsStopped(LTAnimTracker *pTracker)
 {
 	ModelAnim *pAnim;
+	DDWORD iLast;
 
 	if(pTracker->IsValid())
 	{
 		pAnim = pTracker->m_pModel->m_Anims[pTracker->m_Cur.m_iAnim];
 		if(!(pTracker->m_Flags & AT_LOOPING))
 		{
-			if(pAnim->m_KeyFrames.GetSize() == 1 ||
-				pTracker->m_Cur.m_Time == pAnim->m_KeyFrames[pAnim->m_KeyFrames.GetSize()-1].m_Time + 1)
+			iLast = pAnim->m_KeyFrames.GetSize() - 1;
+			if(iLast == 0 || pTracker->m_Cur.m_Time == pAnim->m_KeyFrames[iLast].m_Time + 1)
 				return TRUE;
 		}
 	}

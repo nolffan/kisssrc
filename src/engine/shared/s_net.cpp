@@ -608,10 +608,11 @@ SMessage* sm_AllocateMessage(CServerMgr *pServerMgr, void *pType)
 		pNode = (SMessageNode*)sb_Allocate(&pServerMgr->m_MessageNodeBank);
 		dl_AddHead(&pRet->m_Clients, &pNode->m_MessageLink, pNode);
 		dl_AddHead(&pClient->m_Messages, &pNode->m_ClientLink, pRet);
-		pRet->m_RefCount++;
 	}
 
 	pRet->m_pUnknown_0x0 = pType;
+	// KISS (1.0: one for each client that got it).
+	pRet->m_RefCount = pServerMgr->m_Clients.m_nElements;
 	return pRet;
 }
 
@@ -924,6 +925,8 @@ DRESULT ProcessIncomingPackets(CServerMgr *pServerMgr)
 }
 
 
+static DRESULT OnConsoleVarPacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient);
+
 // Client 0x448c70, server 0x1001e6cd.
 void InitServerNetHandlers()
 {
@@ -936,6 +939,7 @@ void InitServerNetHandlers()
 	g_ServerHandlers[CMSG_MESSAGE] = OnMessagePacket;
 	g_ServerHandlers[CMSG_CONNECTSTAGE] = OnConnectStagePacket;
 	g_ServerHandlers[CMSG_HELLO] = OnHelloPacket;
+	g_ServerHandlers[CMSG_CONSOLEVAR] = OnConsoleVarPacket;
 }
 
 
@@ -1117,5 +1121,23 @@ static DRESULT OnHelloPacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *p
 	}
 
 	pClient->m_ClientFlags |= CFLAG_GOTHELLO;
+	return LT_OK;
+}
+
+
+// The client set a shared console variable. KISS server 0x100215ac
+// (name ours).
+static DRESULT OnConsoleVarPacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient)
+{
+	char *pName, *pValue;
+	DBYTE owner, varFlags;
+
+	pName = pPacket->ReadStringPtr();
+	pValue = pPacket->ReadStringPtr();
+	pPacket->ReadType(owner);
+	pPacket->ReadType(varFlags);
+
+	cc_SetConsoleVariable(&pServerMgr->m_ConsoleState, pName, pValue, owner,
+		VARSETTER_FROMCLIENT, VARCREATE_ALL, varFlags);
 	return LT_OK;
 }

@@ -212,6 +212,7 @@
 		// Each gives NULL if there is no such name. pIndex can be NULL.
 		ModelNode*		FindNode(char *pName, DDWORD *pIndex);	// server 0x100156dc
 		ModelAnim*		FindAnim(char *pName, DDWORD *pIndex);	// server 0x100158e4
+		void			FlipRoot(DMatrix *pMat);				// server 0x100173b2 (name ours)
 
 		// Makes all the rotations of the key frames again from their
 		// matrices.
@@ -252,7 +253,7 @@
 		DDWORD			m_nTransforms;		// +0xd0
 		char			*m_CommandString;	// +0xd4 (the Header chunk)
 		ModelString		*m_StringList;		// +0xd8
-		DDWORD			m_Unknown_0xdc;		// +0xdc KISS: from the TransformInfo chunk, = 1 without it
+		DDWORD			m_bFlipRoot;		// +0xdc KISS: from the TransformInfo chunk, = 1 without it: the transform of the root node is mirrored (server 0x1001718e; name ours)
 		float			m_DrawIndexedDist;	// +0xe0 = 500 ("DrawIndexedDist")
 		DDWORD			*m_TriStripDWords;	// +0xe4 (the TriStrips chunk)
 		DDWORD			m_nTriStripDWords;	// +0xe8
@@ -283,8 +284,22 @@
 	Model*		model_Create();
 	void		model_Delete(Model *pModel);
 	char*		model_AddString(Model *pModel, char *pString);
+	// KISS: the deformation of one node (0x1c bytes; server 0x100171c9;
+	// name ours).
+	struct NodeDefInfo
+	{
+		DVector			m_Scale;			// +0x00
+		DVector			m_Translation;		// +0x0c
+		DBYTE			m_bDeformation;		// +0x18 0 = the node has no deformation
+	};
+
+	// The animation of a name or NULL; pIndex (can be NULL) gets the
+	// index. KISS: server 0x1001768b (name ours).
+	ModelAnim*	model_FindAnim(Model *pModel, char *pName, DDWORD *pIndex);
+	char*		model_GetAnimName(Model *pModel, DDWORD iAnim);	// KISS server 0x100176d8 (name ours)
+
 	void		model_SetupNodeTransforms(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
-					DDWORD iKey1, DDWORD iKey2, float t, DMatrix *pMats);
+					DDWORD iKey1, DDWORD iKey2, float t, DMatrix *pMats, NodeDefInfo *pDefInfo);
 	void		model_GetNodeTransform(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
 					DDWORD iKey1, DDWORD iKey2, float t, DDWORD iNode, DMatrix *pMat, DMatrix *pOut);
 

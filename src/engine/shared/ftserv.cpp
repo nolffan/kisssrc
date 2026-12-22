@@ -38,7 +38,7 @@
 #define FTSTATE_TRANSFERRING	1
 
 // The bytes in one data block (MAX_PACKET_LEN - 40).
-#define FTS_BLOCKSIZE			(0x400 - 40)
+#define FTS_BLOCKSIZE			(0xc00 - 40)		// KISS
 
 
 // ----------------------------------------------------------------------- //
@@ -502,7 +502,7 @@ static FTFile* fts_FindFileToSend(FTServ *pServ)
 static void fts_MaybeSendDataBlock(FTServ *pServ)
 {
 	CPacketRef cPacket;
-	DBYTE tempData[0x400];
+	DBYTE tempData[0xc00];
 	DDWORD sendSize;
 	BOOL bDone;
 

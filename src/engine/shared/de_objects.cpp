@@ -202,7 +202,12 @@ ObjectTreeNode* obj_LinkIntoWorld(WorldBsp *pWorldBsp, LTObject *pObj, DVector *
 
 	obj_UnlinkFromWorld(pObj);
 
-	pNode = FindObjectTreeNode(pWorldBsp->m_ObjRootNode, pPos, radius);
+	// KISS: these objects are always in the root node.
+	if (pObj->m_Flags2 & 0x10)
+		pNode = pWorldBsp->m_ObjRootNode;
+	else
+		pNode = FindObjectTreeNode(pWorldBsp->m_ObjRootNode, pPos, radius);
+
 	if (pNode)
 	{
 		if (pObj->sd)

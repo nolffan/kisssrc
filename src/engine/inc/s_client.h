@@ -45,6 +45,7 @@
 	#define CFLAG_SENDSKYDEF		(1<<4)	// (server 0x100241a8)
 	#define CFLAG_SKYCHANGED		(1<<5)	// Send the sky again (server 0x1001d1f1 sm_MarkSkyChanged, 0x1001ce46; 3.x name)
 	#define CFLAG_TAGGED			(1<<6)	// (server 0x100241cb GetClientInfoFlags)
+	#define CFLAG_ACTIVATEOBJECTS	(1<<9)	// KISS (server 0x1001f59a sm_UpdateClientInWorld; name ours)
 	#define CFLAG_GOT_HELLO			(1<<8)	// (server 0x1001c1ff sm_CanClientEnterWorld; 3.x name)
 
 

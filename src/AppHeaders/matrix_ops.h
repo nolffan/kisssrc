@@ -22,6 +22,30 @@
 			m[3][0] = 0.0f; m[3][1] = 0.0f; m[3][2] = 0.0f; m[3][3] = 1.0f;
 		}
 
+		// KISS: the two are member functions (server 0x10010a7b, 0x10010abc).
+		inline void GetBasisVectors(DVector *pRight, DVector *pUp, DVector *pForward)
+		{
+			pRight->x = m[0][0];
+			pRight->y = m[1][0];
+			pRight->z = m[2][0];
+
+			pUp->x = m[0][1];
+			pUp->y = m[1][1];
+			pUp->z = m[2][1];
+
+			pForward->x = m[0][2];
+			pForward->y = m[1][2];
+			pForward->z = m[2][2];
+		}
+
+		inline void SetBasisVectors(DVector *pRight, DVector *pUp, DVector *pForward)
+		{
+			m[0][0] = pRight->x; m[0][1] = pUp->x; m[0][2] = pForward->x; m[0][3] = 0.0f;
+			m[1][0] = pRight->y; m[1][1] = pUp->y; m[1][2] = pForward->y; m[1][3] = 0.0f;
+			m[2][0] = pRight->z; m[2][1] = pUp->z; m[2][2] = pForward->z; m[2][3] = 0.0f;
+			m[3][0] = 0.0f; m[3][1] = 0.0f; m[3][2] = 0.0f; m[3][3] = 1.0f;
+		}
+
 		float m[4][4];
 	};
 

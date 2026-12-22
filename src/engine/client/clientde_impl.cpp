@@ -161,7 +161,9 @@ DBOOL ci_IntersectSegment(ClientIntersectQuery *pQuery, ClientIntersectInfo *pIn
 
 // consolecommands.cpp: runs a console command (the 3.x name). Client
 // 0x417090.
-void c_CommandHandler(char *pCommand);
+void c_CommandHandler(char *pCommand, DDWORD owner, DDWORD setter, DDWORD create);
+DRESULT ci_RegisterConsoleProgram(char *pName, ConsoleProgramFn fn);
+DRESULT ci_UnregisterConsoleProgram(char *pName);
 
 // The 0x401000 .. 0x403000 client files (c_util.cpp, cdecl; names
 // ours): clientmgr.h.
@@ -327,6 +329,14 @@ public:
 	virtual DRESULT GetPointStatus(DVector *pPoint);
 	virtual DRESULT GetPointShade(DVector *pPoint, DVector *pColor);
 	virtual DRESULT	GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags);
+	virtual void	RunConsoleString(char *pString);
+	virtual HCONSOLEVAR	SetConVar2(char *pName, char *pVal, DDWORD owner);
+	virtual HCONSOLEVAR	SetConVar(char *pName, char *pVal);
+	virtual HCONSOLEVAR	GetConVar(char *pName);
+	virtual float	GetVarValueFloat(HCONSOLEVAR hVar);
+	virtual char*	GetVarValueString(HCONSOLEVAR hVar);
+	virtual DRESULT	RegisterConsoleProgram(char *pName, ConsoleProgramFn fn);
+	virtual DRESULT	UnregisterConsoleProgram(char *pName);
 
 public:
 
@@ -733,6 +743,79 @@ DRESULT CLTCommonClient::GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)
 	{
 		RETURN_ERROR(2, CommonLT::GetPolyTextureFlags, DE_ERROR);
 	}
+}
+
+
+// KISS client 0x1ca97c0.
+DRESULT CLTCommonClient::RegisterConsoleProgram(char *pName, ConsoleProgramFn fn)
+{
+	return ci_RegisterConsoleProgram(pName, fn);
+}
+
+
+// KISS client 0x1ca97e0.
+DRESULT CLTCommonClient::UnregisterConsoleProgram(char *pName)
+{
+	return ci_UnregisterConsoleProgram(pName);
+}
+
+
+// KISS client 0x1ca97f0.
+void CLTCommonClient::RunConsoleString(char *pString)
+{
+	c_CommandHandler(pString, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ALL);
+}
+
+
+// KISS client 0x1ca9810.
+HCONSOLEVAR CLTCommonClient::SetConVar2(char *pName, char *pVal, DDWORD owner)
+{
+	if (!pName || !pVal || owner == VAROWNER_SERVERONLY || owner == VAROWNER_SERVER)
+		return DNULL;
+
+	return (HCONSOLEVAR)cc_SetConsoleVariable(&g_ClientConsoleState, pName, pVal,
+		owner, VARSETTER_CLIENT, VARCREATE_ALL, 0);
+}
+
+
+// KISS client 0x1ca9850.
+HCONSOLEVAR CLTCommonClient::SetConVar(char *pName, char *pVal)
+{
+	if (!pName || !pVal)
+		return DNULL;
+
+	return (HCONSOLEVAR)cc_SetConsoleVariable(&g_ClientConsoleState, pName, pVal,
+		VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ALL, 0);
+}
+
+
+// KISS client 0x1ca9880.
+HCONSOLEVAR CLTCommonClient::GetConVar(char *pName)
+{
+	if (!pName)
+		return DNULL;
+
+	return (HCONSOLEVAR)cc_FindConsoleVar(&g_ClientConsoleState, pName);
+}
+
+
+// KISS client 0x1ca98a0.
+float CLTCommonClient::GetVarValueFloat(HCONSOLEVAR hVar)
+{
+	if (!hVar)
+		return 0.0f;
+
+	return ((LTCommandVar*)hVar)->floatVal;
+}
+
+
+// KISS client 0x1ca98c0.
+char* CLTCommonClient::GetVarValueString(HCONSOLEVAR hVar)
+{
+	if (!hVar)
+		return DNULL;
+
+	return ((LTCommandVar*)hVar)->pStringVal;
 }
 
 
@@ -3077,7 +3160,7 @@ DBOOL ci_IsCommandOn(int commandNum)
 // Client 0x4090b0.
 void ci_RunConsoleString(char *pString)
 {
-	c_CommandHandler(pString);
+	c_CommandHandler(pString, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ALL);
 }
 
 

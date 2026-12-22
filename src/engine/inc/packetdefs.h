@@ -71,6 +71,10 @@
 	#define SMSG_PORTALFLAGS			(PACKETID_SERVERBASE+14)	// 19 Client 0x4587e0 "OnPortalFlagsPacket" (name ours)
 	#define SMSG_UNKNOWN20				(PACKETID_SERVERBASE+15)	// 20 Client 0x458960 (a position, then a walk of the grid at shell +0x94; name not known)
 	#define SMSG_PRELOADLIST			(PACKETID_SERVERBASE+16)	// 21 Client 0x458e50 (a PRELOADTYPE switch)
+	// KISS: new (server 0x10024955, 0x10024afd): a file type and a file ID.
+	// Names ours.
+	#define SMSG_THREADLOAD				(PACKETID_SERVERBASE+18)	// 23
+	#define SMSG_UNLOAD					(PACKETID_SERVERBASE+19)	// 24
 	#define SMSG_CTABLE					(PACKETID_SERVERBASE+17)	// 22 Client 0x4593e0 "OnCTablePacket" (compression tables; name ours)
 
 
@@ -89,6 +93,7 @@
 	#define CMSG_SOUNDUPDATE			(PACKETID_CLIENTBASE+3)		// 38 server 0x1001e728 (name probable)
 	#define CMSG_CONNECTSTAGE			(PACKETID_CLIENTBASE+4)		// 39 server 0x1001e972 (one byte; SMSG_LOADWORLD answers with stage 0, Client 0x455eaa and 0x455ef5)
 	#define CMSG_COMMANDSTRING			(PACKETID_CLIENTBASE+5)		// 40 server 0x1001e8ee (a console string)
+	#define CMSG_CONSOLEVAR				(PACKETID_CLIENTBASE+8)		// 43 KISS: new (server 0x100215ac). Name ours.
 	#define CMSG_MESSAGE				(PACKETID_CLIENTBASE+6)		// 41 server 0x1001e91a (server shell slot 0x20)
 
 

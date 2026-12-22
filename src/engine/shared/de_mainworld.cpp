@@ -1430,9 +1430,7 @@ void w_DeleteWorld(MainWorld *pWorld)
 }
 
 
-#ifdef LT_CLIENT_BUILD
-
-// Reads the info string of a world file. Client 0x41b020.
+// Reads the info string of a world file. Client 0x41b020. KISS server 0x10008eaf.
 DRESULT w_GetWorldInfoString(DStream *pStream, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen)
 {
 	DDWORD version, objectDataPos, blindDataPos, len;
@@ -1464,6 +1462,8 @@ DRESULT w_GetWorldInfoString(DStream *pStream, char *pInfoString, DDWORD maxLen,
 	return DE_OK;
 }
 
+
+#ifdef LT_CLIENT_BUILD
 
 // Reads the light map data of one BSP. Client 0x41b130.
 // NEAR: pBsp and pData are in other registers (retail: ebp and ebx).

@@ -58,3 +58,38 @@ the file record in the same message. The game shows it when a model file is
 missing or damaged and the server loads it in the thread.
 
 Not fixed, because there is no modern build yet.
+
+### A model animation index that is one too large is accepted
+
+`server.dll` 0x10011c90 (`ci_GetAnimTime`,
+`src/engine/shared/impl_common.cpp`). The function gets the length of an
+animation. It refuses an index that is larger than the number of
+animations, but it accepts an index that is equal to it. Then it reads the
+pointer after the end of the array. The test must be "larger than or equal
+to". It is not known if the game code gives such an index.
+
+Not fixed, because there is no modern build yet.
+
+### The console prints a file name that has no value
+
+`server.dll` 0x100054cf (`cc_RunConfigFile2`,
+`src/engine/shared/concommand.cpp`). After the function runs `default.cfg`
+or `autoexec.cfg`, it prints "Executed" and the full path. It makes the
+path in a local buffer, but only if there is a local directory and the name
+has no drive letter. In the other two cases, the buffer has no value, and
+the console shows the bytes that are on the stack. It must print the name
+that it opened.
+
+Not fixed, because there is no modern build yet.
+
+### A change of the second object flags tests the wrong flags
+
+`server.dll` 0x1002820e (`si_SetObjectFlags2`,
+`src/engine/shared/serverde_impl.cpp`). If a world model loses its box
+physics, the server must transform it again. This function compares the old
+value of the second flags with the new value of the first flags. The box
+physics bit is in the first flags only. Thus the test has no meaning: the
+server transforms the world model again if the same bit of the second flags
+was set and the object has no box physics.
+
+Not fixed, because there is no modern build yet.

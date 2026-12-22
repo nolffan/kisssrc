@@ -424,7 +424,8 @@
 				for( i=index; i < m_nElements-1; i++ )
 					pNewArray[i] = m_pArray[i+1];
 
-				_DeleteAndDestroyArray();
+				delete [] m_pArray;
+				m_Cache.SetCacheSize(0);
 				m_pArray = pNewArray;
 
 				m_Cache.SetCacheSize(m_Cache.GetWantedCache());

@@ -292,7 +292,8 @@ class CTriggerActionConsoleVar
 						{
 							_snprintf(sConValue, sizeof(sConValue), "%f", nVal);
 							sConValue[sizeof(sConValue)-1] = 0;
-							cc_SetConsoleVariable(g_pInputConsoleState, GetCommandName(), sConValue);
+							cc_SetConsoleVariable(g_pInputConsoleState, GetCommandName(), sConValue,
+								VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ALL, 0);
 						}
 					}
 
@@ -1488,7 +1489,7 @@ static void input_ReadInput( InputMgr *pMgr, DBYTE *pActionsOn, float axisOffset
 				{
 					if(pAction->m_pConsoleString && pTrigger->m_bJustWentDown && g_pInputConsoleState)
 					{
-						cc_HandleCommand(g_pInputConsoleState, pAction->m_pConsoleString);
+						cc_HandleCommand(g_pInputConsoleState, pAction->m_pConsoleString, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ALL);
 					}
 					else if(pAction->m_pAction)
 					{

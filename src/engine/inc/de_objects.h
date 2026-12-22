@@ -200,7 +200,7 @@
 		// moves in x or z (KISS server 0x10018334). Name ours.
 		#define FLAG2_DEBUGNOXZ		(1<<30)
 		DDWORD		m_Flags2;			// +0x2c (om_CreateObject KISS server 0x1001d492)
-		DDWORD		m_Unknown_0x30;		// +0x30 KISS: = 0 (0x1001d495) not known
+		DDWORD		m_UserFlags2;		// +0x30 KISS: new (ServerDE::GetObjectUserFlags2 0x10027ece)
 		DDWORD		m_UserFlags;		// +0x34 (ServerDE::GetObjectUserFlags 0x10024b77)
 		DBYTE		m_ColorR;			// +0x38 (ServerDE::GetObjectColor 0x10024a85)
 		DBYTE		m_ColorG;			// +0x39

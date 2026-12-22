@@ -38,6 +38,9 @@
 #include "counter.h"
 #include "visit_pvs.h"
 #include "ftserv.h"
+#include "engine_vars.h"
+#include "model.h"
+#include <math.h>
 #include "model.h"
 #ifdef LT_CLIENT_BUILD
 	#include "clientshell.h"	// g_pServerMainWorld.
@@ -173,13 +176,20 @@ struct UpdateInfo
 	CPacketRef		m_pUPacket;			// +0x0c the unguaranteed update (SMSG_UNGUARANTEEDUPDATE)
 	CPacketRef		m_pPackets[2];		// +0x10 [0] = m_pUPacket, [1] = m_pGPacket
 	DDWORD			m_nPacketsSent;		// +0x18 (server 0x1001c613)
-	CPacketMeasure	*m_pMeasures[2];	// +0x1c [0] guaranteed, [1] unguaranteed
+	DBYTE			m_bActivate;		// +0x1c KISS: sm_VisObjectFn also activates the objects (server 0x1001f002)
+	CPacketMeasure	*m_pMeasures[2];	// +0x20 [0] guaranteed, [1] unguaranteed
 };
 
 
 // The list of object IDs that the current update sends (server
 // 0x1004e094, Client 0x48c1fc).
 SentList *g_pCurSentList;
+
+// KISS: the view position of the client of the current update (server
+// 0x10049d10; name ours).
+static DVector g_ClientViewPos;
+
+void sm_ActivateObject(LTObject *pObject);	// servermgr.cpp
 
 
 // ------------------------------------------------------------------ //
@@ -362,8 +372,8 @@ struct CachedFile
 // ID is at +0x40).
 struct ServerModel
 {
-	DBYTE		m_Unknown_0x0[0x40];
-	D_WORD		m_FileID;			// +0x40 (server 0x1001b64a)
+	DBYTE		m_Unknown_0x0[0x3c];
+	D_WORD		m_FileID;			// +0x3c KISS server 0x1001e176
 };
 
 // A sound data (CServerMgr::m_SoundDataList; name ours).
@@ -576,7 +586,7 @@ Client* sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *connID, int bIsLoc
 	// Find a free ID. The client is in the list already with the ID 0,
 	// so the first ID is 1.
 	pClient->m_ClientID = 0;
-	for (testID=0; testID < 30000; testID++)
+	for (testID=0; testID < 0xFF; testID++)
 	{
 		bUnique = TRUE;
 
@@ -1040,7 +1050,7 @@ void sm_UpdateClientFileTransfer(CServerMgr *pServerMgr, Client *pClient)
 // ------------------------------------------------------------------ //
 
 // ObjInfo::m_ChangeFlags: the object is in this update (3.x name).
-#define CF_SENTINFO			0x1000
+#define CF_SENTINFO			0x8000	// KISS (1.0: 0x1000)
 
 // The flags in the object ID of an unguaranteed update (3.x names).
 #define UUF_ANIMINFO		0x1000
@@ -1159,7 +1169,7 @@ inline void sm_MeasurePacket(CPacketMeasure *pMeasure, CPacket *pPacket)
 
 
 inline void sm_AddObjectChangeInfo(UpdateInfo *pInfo, LTObject *pObject, ObjInfo *pObjInfo);
-inline BOOL ShouldSendToClient(LTObject *pObject);
+BOOL ShouldSendToClient(CServerMgr *pServerMgr, LTObject *pObject);
 
 // The object callback of the PVS visit: the object and its attachments
 // (name ours). Server 0x1001c670, Client 0x444a90.
@@ -1175,9 +1185,12 @@ void sm_VisObjectFn(LTObject *pObject, void *pUser)
 	for (pAttachment=pObject->m_Attachments; pAttachment; pAttachment=pAttachment->m_pNext)
 	{
 		pChild = sm_FindObject(pInfo->m_pServerMgr, pAttachment->m_nChildID);
-		if (pChild && ShouldSendToClient(pChild))
+		if (pChild && ShouldSendToClient(pInfo->m_pServerMgr, pChild))
 		{
 			sm_AddObjectChangeInfo(pInfo, pChild, &pInfo->m_pClient->m_ObjInfos[pChild->m_ObjectID]);
+
+			if (pInfo->m_bActivate)
+				sm_ActivateObject(pObject);
 		}
 	}
 }
@@ -1271,14 +1284,31 @@ void sm_WriteUnguaranteedInfo(UpdateInfo *pInfo, LTObject *pObject, ObjInfo *pOb
 
 // TRUE if the client must know about the object (3.x name). Server
 // 0x1001c8b7, Client: inline.
-inline BOOL ShouldSendToClient(LTObject *pObject)
+BOOL ShouldSendToClient(CServerMgr *pServerMgr, LTObject *pObject)
 {
+	DVector vDist;
+
 	if (!((pObject->m_Flags & FLAG_FORCECLIENTUPDATE) ||
 		((pObject->m_Flags & FLAG_VISIBLE) &&
 			(pObject->m_ObjectType != OT_NORMAL || pObject->sd->m_cSpecialEffectMsg.m_pPacket))) ||
 		!(pObject->m_InternalFlags & IFLAG_INWORLD))
 	{
 		return FALSE;
+	}
+
+	// KISS: not a model that the loader thread did not load yet.
+	if (pObject->m_ObjectType == OT_MODEL && ((ModelInstance*)pObject)->m_AnimTracker.m_pModel == pServerMgr->m_pDefaultModel)
+		return FALSE;
+
+	// KISS: not an object that is too far from the client.
+	if (g_CV_UseClientVisDist)
+	{
+		vDist.x = (float)fabs(pObject->m_Pos.x - g_ClientViewPos.x) - pObject->m_MaxDims.x;
+		vDist.y = (float)fabs(pObject->m_Pos.y - g_ClientViewPos.y) - pObject->m_MaxDims.y;
+		vDist.z = (float)fabs(pObject->m_Pos.z - g_ClientViewPos.z) - pObject->m_MaxDims.z;
+
+		if (vDist.x > g_CV_ClientVisDist || vDist.y > g_CV_ClientVisDist || vDist.z > g_CV_ClientVisDist)
+			return FALSE;
 	}
 
 	return pObject->m_FrameCode != g_pVisitRequest->m_FrameCode;
@@ -1434,6 +1464,7 @@ void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
 	updateInfo.m_pPackets[1] = updateInfo.m_pGPacket = packet_Get();
 	updateInfo.m_pPackets[0] = updateInfo.m_pUPacket = packet_Get();
 	updateInfo.m_nPacketsSent = 0;
+	updateInfo.m_bActivate = (DBYTE)((pClient->m_ClientFlags >> 9) & 1);
 	updateInfo.m_pMeasures[0] = &gMeasure;
 	updateInfo.m_pMeasures[1] = &ugMeasure;
 
@@ -1449,6 +1480,7 @@ void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
 	pPrevList = &pClient->m_SentLists[pClient->m_iPrevSentList];
 	pCurList = &pClient->m_SentLists[pClient->m_iPrevSentList == 0];
 	g_pCurSentList = pCurList;
+	g_ClientViewPos = pClient->m_ViewPos;
 	for (iSent=0; iSent < pPrevList->m_nObjectIDs; iSent++)
 	{
 		pClient->m_ObjInfos[pPrevList->m_ObjectIDs[iSent]].m_ChangeFlags &= ~CF_SENTINFO;
@@ -1582,14 +1614,16 @@ inline void sm_VisListFn(DLink *pListHead, LTObject ***pppList, DDWORD *pCount)
 {
 	DLink *pCur;
 	LTObject *pObject;
+	UpdateInfo *pInfo;
 
+	pInfo = (UpdateInfo*)g_pVisitRequest->m_pUser;
 	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 	{
 		pObject = (LTObject*)pCur->m_pData;
 		if (!pObject->sd)
 			return;
 
-		if (ShouldSendToClient(pObject))
+		if (ShouldSendToClient(pInfo->m_pServerMgr, pObject))
 		{
 			(*pppList)[*pCount] = pObject;
 			(*pCount)++;

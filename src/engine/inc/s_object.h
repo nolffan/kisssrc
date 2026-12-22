@@ -50,12 +50,13 @@
 
 	// Server 0x1001eb2b. TRUE if the server need not send the object
 	// in each update: it has no special effect message, and it has
-	// none of the flags 0x1612001 or it has 0x10000000. (The FLAG_
+	// none of the flags 0x1612001 or (not 0x400000 in KISS) it has 0x10000000. (The FLAG_
 	// names of these bits are not known yet.)
 	inline BOOL CanOptimizeObject(LTObject *pObj)
 	{
 		return !pObj->sd->m_cSpecialEffectMsg.m_pPacket &&
-			(!(pObj->m_Flags & 0x1612001) || (pObj->m_Flags & 0x10000000));
+			!(pObj->m_Flags & 0x400000) &&
+			(!(pObj->m_Flags & 0x1212001) || (pObj->m_Flags & 0x10000000));
 	}
 
 

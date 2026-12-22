@@ -38,10 +38,12 @@
 // .bss (Client 0x48d2b4.., server 0x1004ed3c..).
 VisitPVSRequest		*g_pVisitRequest = DNULL;	// Client 0x48cb28, server 0x1004e5a8
 static DDWORD		g_VisBitPos;			// Client 0x48cb2c, server 0x1004e5ac
+static DBYTE		g_bVisUnknown;			// KISS server 0x1004a29c: = 0, not read
 static DBYTE		*g_pVisBits;			// Client 0x48cb30, server 0x1004e5b0
 static LTObject		**g_pVisitEnd;			// Client 0x48cb34, server 0x1004e5b4 (the end of the list)
 
 LTObject			**g_pVisCurObject;		// Client 0x48d2b4, server 0x1004ed3c
+DDWORD				g_nVisNodes;			// KISS: server 0x1004a298, a counter of the visited nodes (name ours)
 DDWORD				g_nVisFrontObjects;		// Client 0x48d2b8, server 0x1004ed40
 LTObject			**g_pVisFrontObjects;	// Client 0x48d2bc, server 0x1004ed44
 
@@ -204,6 +206,8 @@ inline void vis_VisitNode(ObjectTreeNode *pNode, LTObject **pList, DDWORD count)
 	Leaf *pLeaf;
 	DDWORD bBack;
 
+	g_nVisNodes++;
+
 	for (;;)
 	{
 		g_pVisitRequest->m_ListCB(&pNode->m_Objects, &pList, &count);
@@ -267,6 +271,8 @@ void vis_VisitPVS(VisitPVSRequest *pRequest)
 	DDWORD i;
 	int count, j;
 
+	g_nVisNodes = 0;
+	g_bVisUnknown = 0;
 	g_pVisitEnd = &objectList[MAX_VISIT_OBJECTS];
 	g_pVisitRequest = pRequest;
 

@@ -310,11 +310,14 @@ void	sm_SendToClient(CServerMgr *pServerMgr, Client *pClient, DBYTE packetID, CP
 #define OCF_POSITION		(1<<0)
 #define OCF_ROTATION		(1<<2)
 #define OCF_FLAGS			(1<<3)
-#define OCF_SCALE			(1<<4)
+#define OCF_SCALE			(1<<11)	// KISS (1.0: 1<<4)
 #define OCF_MODELINFO		(1<<5)	// also the sprite clipper poly
 #define OCF_COLORINFO		(1<<6)
 #define OCF_ATTACHMENTS		(1<<8)	// also the hidden nodes (the NOLF name CF_ATTACHMENTS)
 #define OCF_ROTGUARANTEED	(1<<10)
+#define OCF_USERFLAGS		(1<<4)	// KISS (server 0x10027f36). Names ours.
+#define OCF_USERFLAGSHIGH	(1<<10)	// KISS (server 0x10027f61)
+#define OCF_FLAGS2			(1<<12)	// KISS: m_Flags2 and m_UserFlags2 (server 0x10028230)
 
 
 
@@ -338,6 +341,10 @@ char*	sfm_GetUsedFilename(ServerFileMgr *pMgr, UsedFile *pFile);
 
 // concommand.cpp. Client 0x415010, server 0x1000469d.
 int		cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);
+
+// server_extload.cpp.
+DRESULT		sm_GetModel(CServerMgr *pServerMgr, char *pFilename, Model **ppModel, UsedFile **ppFile, BOOL bThread, BOOL bWait);
+DRESULT		sm_FreeModel(CServerMgr *pServerMgr, char *pFilename, UsedFile *pFile);
 
 // A message for the clients: SMessage and SMessageNode (servermgr.h).
 
@@ -369,6 +376,14 @@ public:
 	virtual DRESULT GetPointStatus(DVector *pPoint);
 	virtual DRESULT GetPointShade(DVector *pPoint, DVector *pColor);
 	virtual DRESULT	GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags);
+	virtual void	RunConsoleString(char *pString);
+	virtual HCONSOLEVAR	SetConVar2(char *pName, char *pVal, DDWORD owner);
+	virtual HCONSOLEVAR	SetConVar(char *pName, char *pVal);
+	virtual HCONSOLEVAR	GetConVar(char *pName);
+	virtual float	GetVarValueFloat(HCONSOLEVAR hVar);
+	virtual char*	GetVarValueString(HCONSOLEVAR hVar);
+	virtual DRESULT	RegisterConsoleProgram(char *pName, ConsoleProgramFn fn);
+	virtual DRESULT	UnregisterConsoleProgram(char *pName);
 
 public:
 	CServerMgr		*m_pServerMgr;		// +0x04
@@ -431,6 +446,8 @@ public:
 	virtual HOBJECT GetWorldObject();
 	virtual DRESULT GetGlobalForce(DVector *pVec);
 	virtual DRESULT SetGlobalForce(DVector *pVec);
+	virtual DRESULT	ThreadLoadFile(char *pFilename, DDWORD type);
+	virtual DRESULT	UnloadFile(char *pFilename, DDWORD type);
 	virtual DRESULT	GetWorldBox(DVector &min, DVector &max);
 	virtual HMESSAGEWRITE	StartSpecialEffectMessage(LPBASECLASS pObject);
 	virtual HMESSAGEWRITE	StartInstantSpecialEffectMessage(DVector *pPos);
@@ -454,6 +471,8 @@ public:
 	virtual DRESULT	SetFrictionCoefficient(HOBJECT hObj, float coeff);
 	virtual DRESULT MoveObject(HOBJECT hObj, DVector *pNewPos);
 	virtual DRESULT	GetStandingOn(HOBJECT hObj, CollisionInfo *pInfo);
+	virtual DRESULT	GetFullFilename(char *pFilename, char *pBuf, DDWORD bufLen);
+	virtual DRESULT	GetLocalDir(char *pBuf, DDWORD bufLen);
 	virtual DRESULT GetNetFlags(HOBJECT hObj, DDWORD &flags);
 	virtual DRESULT SetNetFlags(HOBJECT hObj, DDWORD flags);
 	virtual void	GetObjectDims(HOBJECT hObj, DVector *pMin, DVector *pMax);
@@ -465,9 +484,18 @@ public:
 	virtual DRESULT	SetAcceleration(HOBJECT hObj, DVector *pAccel);
 	virtual DRESULT	GetModelAnimUserDims(HOBJECT hObj, DVector *pMin, DVector *pMax, HMODELANIM hAnim);
 	virtual DRESULT GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags);
+	virtual DRESULT	OpenFile(char *pFilename, DStream **pStream);
 
 public:
-	CServerMgr		*m_pServerMgr;		// +0x2ac
+	// KISS: the work of ThreadLoadFile and UnloadFile (names ours).
+	DRESULT			ThreadLoadModel(char *pFilename);
+	void			SendFileMessage(DBYTE type, DBYTE msgID, D_WORD fileID, BOOL bLocalClients);
+	DRESULT			ThreadLoadTexture(char *pFilename);
+	DRESULT			UnloadModel(char *pFilename);
+	DRESULT			UnloadTexture(char *pFilename);
+
+public:
+	CServerMgr		*m_pServerMgr;		// KISS +0x2e0 (1.0: +0x2ac)
 };
 
 
@@ -728,7 +756,11 @@ DRESULT CLTPhysicsServer::MoveObject(HOBJECT hObj, DVector *pPos, DDWORD flags)
 	if (!hObj)
 		RETURN_ERROR(1, ServerDE::MoveObject, DE_INVALIDPARAMS);
 
-	FullMoveObject(m_pServerMgr, hObj, pPos, (flags & MOVEOBJECT_TELEPORT) ? 15 : 7);
+	if (flags & MOVEOBJECT_TELEPORT)
+		FullMoveObject(m_pServerMgr, hObj, pPos, 15);
+	else
+		FullMoveObject(m_pServerMgr, hObj, pPos, 7);
+
 	return DE_OK;
 }
 
@@ -945,6 +977,76 @@ DRESULT CLTCommonServer::CreateMessage(LMessage* &pMsg)
 }
 
 
+// KISS server 0x10024544: there are no console programs on the server.
+DRESULT CLTCommonServer::UnregisterConsoleProgram(char *pName)
+{
+	return DE_OK;
+}
+
+
+// KISS server 0x10024549.
+DRESULT CLTCommonServer::RegisterConsoleProgram(char *pName, ConsoleProgramFn fn)
+{
+	return DE_OK;
+}
+
+
+// KISS server 0x1002454e.
+void CLTCommonServer::RunConsoleString(char *pString)
+{
+	cc_HandleCommand(&g_pServerMgr->m_ConsoleState, pString, VAROWNER_SERVER, VARSETTER_SERVER, VARCREATE_ALL);
+}
+
+
+// KISS server 0x1002456e.
+HCONSOLEVAR CLTCommonServer::SetConVar2(char *pName, char *pVal, DDWORD owner)
+{
+	if (!pName || !pVal || !owner)
+		return DNULL;
+
+	return (HCONSOLEVAR)cc_SetConsoleVariable(&g_pServerMgr->m_ConsoleState, pName, pVal,
+		owner, VARSETTER_SERVER, VARCREATE_ALL, 0);
+}
+
+
+// KISS server 0x100245aa.
+HCONSOLEVAR CLTCommonServer::SetConVar(char *pName, char *pVal)
+{
+	if (!pName || !pVal)
+		return DNULL;
+
+	return (HCONSOLEVAR)cc_SetConsoleVariable(&g_pServerMgr->m_ConsoleState, pName, pVal,
+		VAROWNER_SERVER, VARSETTER_SERVER, VARCREATE_ALL, 0);
+}
+
+
+// KISS server 0x100245e0.
+HCONSOLEVAR CLTCommonServer::GetConVar(char *pName)
+{
+	if (!pName)
+		return DNULL;
+
+	return (HCONSOLEVAR)cc_FindConsoleVar(&g_pServerMgr->m_ConsoleState, pName);
+}
+
+
+// KISS server 0x10024604.
+float CLTCommonServer::GetVarValueFloat(HCONSOLEVAR hVar)
+{
+	if (hVar)
+		return ((LTCommandVar*)hVar)->floatVal;
+	else
+		return 0.0f;
+}
+
+
+// KISS server 0x1002461a.
+char* CLTCommonServer::GetVarValueString(HCONSOLEVAR hVar)
+{
+	return hVar ? ((LTCommandVar*)hVar)->pStringVal : DNULL;
+}
+
+
 // Server 0x1002185b, Client 0x44bbc0.
 DRESULT CLTServer::GetClientPing(HCLIENT hClient, float &ping)
 {
@@ -986,6 +1088,122 @@ DRESULT CLTServer::SetNetFlags(HOBJECT hObj, DDWORD flags)
 		flags &= ~1;
 
 	hObj->sd->m_NetFlags = (D_WORD)flags;
+	return DE_OK;
+}
+
+
+// KISS server 0x100247f7.
+DRESULT CLTServer::ThreadLoadFile(char *pFilename, DDWORD type)
+{
+	if (!pFilename)
+		RETURN_ERROR(2, ServerDE::ThreadLoadFile, DE_INVALIDPARAMS);
+
+	if (type == FT_MODEL)
+		return ThreadLoadModel(pFilename);
+
+	if (type == FT_TEXTURE)
+		return ThreadLoadTexture(pFilename);
+
+	RETURN_ERROR(1, ServerDE::ThreadLoadFile, LT_UNSUPPORTED);
+}
+
+
+// KISS server 0x10024887.
+DRESULT CLTServer::UnloadFile(char *pFilename, DDWORD type)
+{
+	if (!pFilename)
+		RETURN_ERROR(2, ServerDE::UnloadFile, DE_INVALIDPARAMS);
+
+	if (type == FT_MODEL)
+		return UnloadModel(pFilename);
+
+	if (type == FT_TEXTURE)
+		return UnloadTexture(pFilename);
+
+	RETURN_ERROR(1, ServerDE::UnloadFile, LT_UNSUPPORTED);
+}
+
+
+// KISS server 0x10024917.
+DRESULT CLTServer::ThreadLoadModel(char *pFilename)
+{
+	Model *pModel;
+	UsedFile *pFile;
+	DRESULT dResult;
+
+	dResult = sm_GetModel(m_pServerMgr, pFilename, &pModel, &pFile, TRUE, FALSE);
+	if (pFile && (dResult == DE_OK || dResult == LT_INPROGRESS))
+		SendFileMessage(FT_MODEL, SMSG_THREADLOAD, (D_WORD)pFile->m_FileID, FALSE);
+
+	return dResult;
+}
+
+
+// Sends the message to each client. A local client uses the files of the
+// server: it gets the message only if bLocalClients is set.
+// KISS server 0x10024968.
+void CLTServer::SendFileMessage(DBYTE type, DBYTE msgID, D_WORD fileID, BOOL bLocalClients)
+{
+	CPacketRef cPacket;
+	DLink *pCur, *pListHead;
+	Client *pClient;
+
+	pListHead = &m_pServerMgr->m_Clients.m_Head;
+	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
+	{
+		pClient = (Client*)pCur->m_pData;
+
+		if (bLocalClients || !(pClient->m_ClientFlags & CFLAG_LOCAL))
+		{
+			cPacket = packet_Get();
+			cPacket->WriteType(type);
+			cPacket->WriteType(fileID);
+			sm_SendToClient(m_pServerMgr, pClient, msgID, cPacket, FALSE, MESSAGE_GUARANTEED);
+		}
+	}
+}
+
+
+// KISS server 0x10024a0c.
+DRESULT CLTServer::ThreadLoadTexture(char *pFilename)
+{
+	UsedFile *pFile;
+
+	if (!sfm_AddUsedFile(&m_pServerMgr->m_FileMgr, pFilename, 0, &pFile))
+		RETURN_ERROR_PARAM(1, ThreadLoadTexture, DE_MISSINGFILE, pFilename);
+
+	SendFileMessage(FT_TEXTURE, SMSG_THREADLOAD, (D_WORD)pFile->m_FileID, TRUE);
+	return DE_OK;
+}
+
+
+// KISS server 0x10024a81. The error has the name of ThreadLoadTexture.
+DRESULT CLTServer::UnloadModel(char *pFilename)
+{
+	UsedFile *pFile;
+	DRESULT dResult;
+
+	if (!sfm_AddUsedFile(&m_pServerMgr->m_FileMgr, pFilename, 0, &pFile))
+		RETURN_ERROR_PARAM(1, ThreadLoadTexture, DE_MISSINGFILE, pFilename);
+
+	dResult = sm_FreeModel(m_pServerMgr, pFilename, pFile);
+	if (dResult != DE_OK)
+		return dResult;
+
+	SendFileMessage(FT_MODEL, SMSG_UNLOAD, (D_WORD)pFile->m_FileID, FALSE);
+	return DE_OK;
+}
+
+
+// KISS server 0x10024b0d.
+DRESULT CLTServer::UnloadTexture(char *pFilename)
+{
+	UsedFile *pFile;
+
+	if (!sfm_AddUsedFile(&m_pServerMgr->m_FileMgr, pFilename, 0, &pFile))
+		RETURN_ERROR_PARAM(1, ThreadLoadTexture, DE_MISSINGFILE, pFilename);
+
+	SendFileMessage(FT_TEXTURE, SMSG_UNLOAD, (D_WORD)pFile->m_FileID, TRUE);
 	return DE_OK;
 }
 
@@ -1082,6 +1300,30 @@ DRESULT CLTServer::GetStandingOn(HOBJECT hObj, CollisionInfo *pInfo)
 }
 
 
+// KISS server 0x100253d6.
+DRESULT CLTServer::GetFullFilename(char *pFilename, char *pBuf, DDWORD bufLen)
+{
+	if (!pFilename)
+		return DE_ERROR;
+
+	return sfm_GetFullFilename(&m_pServerMgr->m_FileMgr, pFilename, pBuf, bufLen);
+}
+
+
+// KISS server 0x10025405.
+DRESULT CLTServer::GetLocalDir(char *pBuf, DDWORD bufLen)
+{
+	if (!g_pLocalDir)
+	{
+		pBuf[0] = 0;
+		return DE_ERROR;
+	}
+
+	_snprintf(pBuf, bufLen-1, "%s", g_pLocalDir);
+	return DE_OK;
+}
+
+
 // Server 0x10021b01, Client 0x44bf10.
 void CLTServer::GetObjectDims(HOBJECT hObj, DVector *pMin, DVector *pMax)
 {
@@ -1099,7 +1341,25 @@ DRESULT CLTServer::SetObjectDims(HOBJECT hObj, DVector *pNewMin, DVector *pNewMa
 // Server 0x10021b2f, Client 0x44bf50.
 DRESULT CLTServer::SetObjectDims2(HOBJECT hObj, DVector *pNewMin, DVector *pNewMax)
 {
-	return m_pPhysicsLT->SetObjectDims(hObj, pNewMin, pNewMax, SETDIMS_PUSHOBJECTS);
+	return m_pPhysicsLT->SetObjectDims(hObj, pNewMin, pNewMax, 1);
+}
+
+
+// KISS server 0x1002533e.
+DRESULT CLTServer::OpenFile(char *pFilename, DStream **pStream)
+{
+	if (!pFilename || !pStream)
+	{
+		RETURN_ERROR(2, ServerDE::OpenFile, DE_INVALIDPARAMS);
+	}
+
+	*pStream = sfm_OpenFile(&m_pServerMgr->m_FileMgr, pFilename);
+	if (!*pStream)
+	{
+		RETURN_ERROR(2, ServerDE::OpenFile, LT_MISSINGFILE);
+	}
+
+	return DE_OK;
 }
 
 
@@ -1553,6 +1813,19 @@ DRESULT si_RunWorld()
 }
 
 
+// KISS server 0x1002575c.
+DRESULT si_EndWorld()
+{
+	if (g_pServerMgr && g_pServerMgr->m_State == 0)
+	{
+		g_pServerMgr->DoEndWorld(FALSE);
+		return DE_OK;
+	}
+
+	return DE_ERROR;
+}
+
+
 // Server 0x10022467, Client 0x44cc60.
 DRESULT si_UpdateSessionName(const char *sName)
 {
@@ -1657,11 +1930,6 @@ void        si_SetClientUserData(HCLIENT hClient, void *pData);
 void*       si_GetClientUserData(HCLIENT hClient);
 void        si_KickClient(HCLIENT hClient);
 DRESULT     si_SetClientViewPos(HCLIENT hClient, DVector *pPos);
-void        si_RunGameConString(char *pString);
-void        si_SetGameConVar(char *pName, char *pVal);
-HCONVAR     si_GetGameConVar(char *pName);
-float       si_GetVarValueFloat(HCONVAR hVar);
-char*       si_GetVarValueString(HCONVAR hVar);
 DBOOL       si_IsCommandOn(HCLIENT hClient, int command);
 DRESULT     si_GetLastCollision(CollisionInfo *pInfo);
 void        si_SetupRotationAroundPoint(DMatrix *pMat, DRotation *pRot, DVector *pPoint);
@@ -1732,6 +2000,33 @@ DRESULT     si_GetTcpIpAddress(char* sAddress, DDWORD dwBufferSize, D_WORD &host
 FileEntry*  si_GetFileList(char *pDirName);
 
 
+// KISS: new functions (impl_common.cpp: ci_).
+DDWORD		si_GetObjectUserFlags2(HOBJECT hObj);
+DRESULT		si_SetObjectUserFlags2(HOBJECT hObj, DDWORD flags);
+DDWORD		si_GetObjectFlags2(HOBJECT hObj);
+void		si_SetObjectFlags2(HOBJECT hObj, DDWORD flags);
+DBOOL		si_GetWorldModelNumPolies(HOBJECT hObj, DDWORD *pCount);
+DBOOL		si_GetWorldModelNumVerts(HOBJECT hObj, int iPoly, DDWORD *pCount);
+DBOOL		si_GetWorldModelVertex(HOBJECT hObj, int iPoly, int iVert, PolyVertexInfo *pInfo);
+WorldBsp*	GetWorldModelBsp(LTObject *pObj);
+DRESULT		si_SetSpriteUnknown_0x160(HOBJECT hObj, float val);
+DRESULT		si_GetSpriteUnknown_0x160(HOBJECT hObj, float *pVal);
+DRESULT		si_EndWorld();
+DRESULT		si_GetWorldInfoString(char *pFilename, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen);
+DDWORD		ci_GetModelUnknown_0xc(HOBJECT hObj);
+char*		ci_GetAnimName(HOBJECT hObj, HMODELANIM hAnim);
+DRESULT		ci_GetAnimTime(HOBJECT hObj, HMODELANIM hAnim, DDWORD *pTime);
+void		ci_SetModelUnknown_0x1a0(HOBJECT hObj, DVector *pVec);
+void		ci_GetModelUnknown_0x1a0(HOBJECT hObj, DVector *pVec);
+
+// KISS server 0x1003cf84: the linker has one copy with other functions.
+static DDWORD si_Unknown_0x1b4(HOBJECT hObj)
+{
+	return 0;
+}
+
+
+
 // Fills the function table of ServerDE. The order is the order of
 // the retail stores. GetPropVector and GetPropColor use one function;
 // SetModelFilenames and SetObjectFilenames use one function. Server
@@ -1775,6 +2070,7 @@ void si_SetupServerDE(ServerDE *pServerDE)
 	pServerDE->SetPortalFlags              = si_SetPortalFlags;
 	pServerDE->IntersectSegment            = si_IntersectSegment;
 	pServerDE->CastRay                     = si_CastRay;
+	pServerDE->IntersectBox                = DNULL;	// NOT WRITTEN YET: KISS server 0x100202ed (the box query class at 0x10001212)
 	pServerDE->GetPointShade               = si_GetPointShade;
 	pServerDE->FindNamedObjects            = si_FindNamedObjects;
 	pServerDE->FindObjectsTouchingSphere   = si_FindObjectsTouchingSphere;
@@ -1811,11 +2107,6 @@ void si_SetupServerDE(ServerDE *pServerDE)
 	pServerDE->GetClientUserData           = si_GetClientUserData;
 	pServerDE->KickClient                  = si_KickClient;
 	pServerDE->SetClientViewPos            = si_SetClientViewPos;
-	pServerDE->RunGameConString            = si_RunGameConString;
-	pServerDE->SetGameConVar               = si_SetGameConVar;
-	pServerDE->GetGameConVar               = si_GetGameConVar;
-	pServerDE->GetVarValueFloat            = si_GetVarValueFloat;
-	pServerDE->GetVarValueString           = si_GetVarValueString;
 	pServerDE->IsCommandOn                 = si_IsCommandOn;
 	pServerDE->GetRotationVectorsFromMatrix= ci_GetRotationVectorsFromMatrix;
 	pServerDE->UpperStrcmp                 = ci_UpperStrcmp;
@@ -1845,6 +2136,10 @@ void si_SetupServerDE(ServerDE *pServerDE)
 	pServerDE->SetObjectColor              = si_SetObjectColor;
 	pServerDE->GetObjectUserFlags          = si_GetObjectUserFlags;
 	pServerDE->SetObjectUserFlags          = si_SetObjectUserFlags;
+	pServerDE->GetObjectUserFlags2         = si_GetObjectUserFlags2;
+	pServerDE->SetObjectUserFlags2         = si_SetObjectUserFlags2;
+	pServerDE->GetModelUnknown_0xc         = ci_GetModelUnknown_0xc;
+	pServerDE->Unknown_0x1b4               = si_Unknown_0x1b4;
 	pServerDE->GetNextObject               = si_GetNextObject;
 	pServerDE->GetNextInactiveObject       = si_GetNextInactiveObject;
 	pServerDE->GetObjectName               = si_GetObjectName;
@@ -1862,9 +2157,16 @@ void si_SetupServerDE(ServerDE *pServerDE)
 	pServerDE->GetBlockingPriority         = si_GetBlockingPriority;
 	pServerDE->SetBlockingPriority         = si_SetBlockingPriority;
 	pServerDE->ClipSprite                  = si_ClipSprite;
+	pServerDE->SetSpriteUnknown_0x160      = si_SetSpriteUnknown_0x160;
+	pServerDE->GetSpriteUnknown_0x160      = si_GetSpriteUnknown_0x160;
 	pServerDE->TiltToPlane                 = si_TiltToPlane;
 	pServerDE->GetObjectFlags              = si_GetObjectFlags;
 	pServerDE->SetObjectFlags              = si_SetObjectFlags;
+	pServerDE->GetObjectFlags2             = si_GetObjectFlags2;
+	pServerDE->SetObjectFlags2             = si_SetObjectFlags2;
+	pServerDE->GetWorldModelNumPolies      = si_GetWorldModelNumPolies;
+	pServerDE->GetWorldModelNumVerts       = si_GetWorldModelNumVerts;
+	pServerDE->GetWorldModelVertex         = si_GetWorldModelVertex;
 	pServerDE->GetObjectState              = si_GetObjectState;
 	pServerDE->SetObjectState              = si_SetObjectState;
 	pServerDE->GetLightColor               = si_GetLightColor;
@@ -1879,6 +2181,10 @@ void si_SetupServerDE(ServerDE *pServerDE)
 	pServerDE->GetModelNodeTransform       = ci_GetModelNodeTransform;
 	pServerDE->GetAttachedModelNodeTransform= si_GetAttachedModelNodeTransform;
 	pServerDE->GetAnimIndex                = ci_GetAnimIndex;
+	pServerDE->GetAnimName                 = ci_GetAnimName;
+	pServerDE->GetAnimTime                 = ci_GetAnimTime;
+	pServerDE->SetModelUnknown_0x1a0       = ci_SetModelUnknown_0x1a0;
+	pServerDE->GetModelUnknown_0x1a0       = ci_GetModelUnknown_0x1a0;
 	pServerDE->SetModelAnimation           = si_SetModelAnimation;
 	pServerDE->GetModelAnimation           = si_GetModelAnimation;
 	pServerDE->ResetModelAnimation         = si_ResetModelAnimation;
@@ -1898,12 +2204,14 @@ void si_SetupServerDE(ServerDE *pServerDE)
 	pServerDE->RestoreObjects              = si_RestoreObjects;
 	pServerDE->LoadWorld                   = si_LoadWorld;
 	pServerDE->RunWorld                    = si_RunWorld;
+	pServerDE->EndWorld                    = si_EndWorld;
 	pServerDE->UpdateSessionName           = si_UpdateSessionName;
 	pServerDE->GetSessionName              = si_GetSessionName;
 	pServerDE->SendToServerApp             = si_SendToServerApp;
 	pServerDE->GetTcpIpAddress             = si_GetTcpIpAddress;
 	pServerDE->GetFileList                 = si_GetFileList;
 	pServerDE->FreeFileList                = ci_FreeFileList;
+	pServerDE->GetWorldInfoString          = si_GetWorldInfoString;
 }
 
 
@@ -2597,11 +2905,16 @@ LPBASECLASS si_CreateObject(HCLASS hClass, struct ObjectCreateStruct_t *pStruct)
 	LPBASECLASS pObject;
 	LTObject *pNewObj;
 
+	if (!hClass)
+		return DNULL;
+
 	pObject = sm_AllocateObjectOfClass(g_pServerMgr, ((CClassData*)hClass)->m_pClass);
 
 	((CClassData*)hClass)->m_pClass->m_EngineMessageFn(pObject, MID_PRECREATE, pStruct, PRECREATE_NORMAL);
 
-	if (sm_AddObjectToWorld(g_pServerMgr, pObject, ((CClassData*)hClass)->m_pClass, pStruct,
+	// KISS: the object can stop it in MID_PRECREATE.
+	if (!(pStruct->m_Unknown_0x04 & 2) &&
+		sm_AddObjectToWorld(g_pServerMgr, pObject, ((CClassData*)hClass)->m_pClass, pStruct,
 		0xFFFF, PRECREATE_NORMAL, &pNewObj) == DE_OK)
 	{
 		return pObject;
@@ -2620,6 +2933,9 @@ LPBASECLASS si_CreateObjectProps(HCLASS hClass, struct ObjectCreateStruct_t *pSt
 	ObjectProp *pProp, *pNext;
 	LTObject *pNewObj;
 	int i, len;
+
+	if (!hClass)
+		return DNULL;
 
 	pObject = sm_AllocateObjectOfClass(g_pServerMgr, ((CClassData*)hClass)->m_pClass);
 	g_pServerMgr->m_pCurProps = DNULL;
@@ -2671,7 +2987,9 @@ LPBASECLASS si_CreateObjectProps(HCLASS hClass, struct ObjectCreateStruct_t *pSt
 	}
 	g_pServerMgr->m_pCurProps = DNULL;
 
-	if (sm_AddObjectToWorld(g_pServerMgr, pObject, ((CClassData*)hClass)->m_pClass, pStruct,
+	// KISS: the object can stop it in MID_PRECREATE.
+	if (!(pStruct->m_Unknown_0x04 & 2) &&
+		sm_AddObjectToWorld(g_pServerMgr, pObject, ((CClassData*)hClass)->m_pClass, pStruct,
 		0xFFFF, PRECREATE_STRINGPROP, &pNewObj) == DE_OK)
 	{
 		return pObject;
@@ -3076,7 +3394,7 @@ void si_SetClientInfoFlags(HCLIENT hClient, DDWORD dwClientFlags)
 	if (!pClient)
 		return;
 
-	pClient->m_ClientFlags &= ~(CFLAG_FULLRES|CFLAG_SENDCOBJROTATION|CFLAG_SENDSKYDEF);
+	pClient->m_ClientFlags &= ~(CFLAG_FULLRES|CFLAG_SENDCOBJROTATION|CFLAG_SENDSKYDEF|CFLAG_ACTIVATEOBJECTS);
 
 	if (dwClientFlags & CIF_FULLRES)
 		pClient->m_ClientFlags |= CFLAG_FULLRES;
@@ -3086,6 +3404,9 @@ void si_SetClientInfoFlags(HCLIENT hClient, DDWORD dwClientFlags)
 
 	if (dwClientFlags & CIF_FORCENEXTUPDATE)
 		pClient->m_ClientFlags |= CFLAG_SENDSKYDEF;
+
+	if (dwClientFlags & CIF_ACTIVATEOBJECTS)
+		pClient->m_ClientFlags |= CFLAG_ACTIVATEOBJECTS;
 }
 
 
@@ -3154,47 +3475,6 @@ DRESULT si_SetClientViewPos(HCLIENT hClient, DVector *pPos)
 
 	VEC_COPY(HCLIENT_TO_CLIENT(hClient)->m_ViewPos, *pPos);
 	return DE_OK;
-}
-
-
-// Server 0x10024276, Client 0x44f060.
-void si_RunGameConString(char *pString)
-{
-	cc_HandleCommand(&g_pServerMgr->m_ConsoleState, pString);
-}
-
-
-// Server 0x1002428d, Client 0x44f080.
-void si_SetGameConVar(char *pName, char *pVal)
-{
-	cc_SetConsoleVariable(&g_pServerMgr->m_ConsoleState, pName, pVal);
-}
-
-
-// Server 0x100242a9, Client 0x44f0a0.
-HCONVAR si_GetGameConVar(char *pName)
-{
-	return (HCONVAR)cc_FindConsoleVar(&g_pServerMgr->m_ConsoleState, pName);
-}
-
-
-// Server 0x100242c0, Client 0x44f0c0.
-float si_GetVarValueFloat(HCONVAR hVar)
-{
-	if (!hVar)
-		return 0.0f;
-
-	return ((LTCommandVar*)hVar)->floatVal;
-}
-
-
-// Server 0x100242d3, Client 0x44f0e0.
-char* si_GetVarValueString(HCONVAR hVar)
-{
-	if (!hVar)
-		return DNULL;
-
-	return ((LTCommandVar*)hVar)->pStringVal;
 }
 
 
@@ -3564,15 +3844,54 @@ DDWORD si_GetObjectUserFlags(HOBJECT hObj)
 
 
 // Server 0x10024b7b, Client 0x450360.
+// KISS: each half has its own change flag.
 DRESULT si_SetObjectUserFlags(HOBJECT hObj, DDWORD flags)
 {
+	DDWORD oldPart, newPart;
+
 	if (!hObj)
 		RETURN_ERROR(1, ServerDE::SetObjectUserFlags, DE_ERROR);
 
-	if (hObj->m_UserFlags != flags)
+	oldPart = hObj->m_UserFlags & 0xFFFF;
+	newPart = flags & 0xFFFF;
+	if (newPart != oldPart)
 	{
-		hObj->m_UserFlags = flags;
-		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_FLAGS);
+		hObj->m_UserFlags = (hObj->m_UserFlags & 0xFFFF0000) | newPart;
+		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_USERFLAGS);
+	}
+
+	oldPart = hObj->m_UserFlags & 0xFFFF0000;
+	newPart = flags & 0xFFFF0000;
+	if (newPart != oldPart)
+	{
+		hObj->m_UserFlags = (hObj->m_UserFlags & 0xFFFF) | newPart;
+		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_USERFLAGSHIGH);
+	}
+
+	return DE_OK;
+}
+
+
+// KISS server 0x10027ece.
+DDWORD si_GetObjectUserFlags2(HOBJECT hObj)
+{
+	if (!hObj)
+		return 0;
+
+	return hObj->m_UserFlags2;
+}
+
+
+// KISS server 0x10027f80.
+DRESULT si_SetObjectUserFlags2(HOBJECT hObj, DDWORD flags)
+{
+	if (!hObj)
+		RETURN_ERROR(1, ServerDE::SetObjectUserFlags2, DE_ERROR);
+
+	if (hObj->m_UserFlags2 != flags)
+	{
+		hObj->m_UserFlags2 = flags;
+		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_FLAGS2);
 	}
 
 	return DE_OK;
@@ -3730,6 +4049,144 @@ void si_SetObjectFlags(HOBJECT hObj, DDWORD flags)
 }
 
 
+// KISS server 0x100281ff.
+DDWORD si_GetObjectFlags2(HOBJECT hObj)
+{
+	if (hObj)
+		return hObj->m_Flags2;
+
+	return 0;
+}
+
+
+// KISS server 0x1002820e.
+// RETAIL BUG: the test for a world model that loses box physics compares
+// the old m_Flags2 with m_Flags (FLAG_BOXPHYSICS is a bit of m_Flags).
+void si_SetObjectFlags2(HOBJECT hObj, DDWORD flags)
+{
+	DDWORD oldFlags;
+	char type;
+
+	if (!hObj || hObj->m_Flags2 == flags)
+		return;
+
+	hObj->m_InternalFlags |= IFLAG_APPLYPHYSICS;
+
+	if ((hObj->m_Flags2 ^ flags) & 0xFE)
+		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_FLAGS2);
+
+	type = hObj->m_ObjectType;
+	oldFlags = hObj->m_Flags2;
+	hObj->m_Flags2 = flags;
+
+	if ((type == OT_WORLDMODEL || type == OT_CONTAINER) &&
+		(oldFlags & FLAG_BOXPHYSICS) && !(hObj->m_Flags & FLAG_BOXPHYSICS))
+	{
+		RetransformWorldModel(hObj);
+	}
+
+	sm_UpdateObjectBBox(g_pServerMgr, hObj);
+}
+
+
+// KISS server 0x1002827b.
+DBOOL si_GetWorldModelNumPolies(HOBJECT hObj, DDWORD *pCount)
+{
+	WorldBsp *pBsp;
+
+	pBsp = GetWorldModelBsp(hObj);
+	if (!pBsp)
+		return FALSE;
+
+	*pCount = pBsp->m_nPolies;
+	return TRUE;
+}
+
+
+// The BSP of a world model, or NULL. KISS server 0x10028298 (name ours).
+WorldBsp* GetWorldModelBsp(LTObject *pObj)
+{
+	WorldData *pData;
+
+	if (pObj->m_ObjectType != OT_WORLDMODEL && pObj->m_ObjectType != OT_CONTAINER)
+		return DNULL;
+
+	pData = ((WorldModelInstance*)pObj)->m_pWorldData;
+	if (!pData)
+		return DNULL;
+
+	return pData->m_pWorldBsp;
+}
+
+
+// KISS server 0x100282ba.
+DBOOL si_GetWorldModelNumVerts(HOBJECT hObj, int iPoly, DDWORD *pCount)
+{
+	WorldBsp *pBsp;
+	WorldPoly *pPoly;
+
+	pBsp = GetWorldModelBsp(hObj);
+	if (!pBsp)
+		return FALSE;
+
+	if (iPoly < 0 || iPoly >= (int)pBsp->m_nPolies)
+		return FALSE;
+
+	pPoly = pBsp->m_Polies[iPoly];
+	if (!pPoly)
+		return FALSE;
+
+	*pCount = pPoly->m_nVertices;
+	return TRUE;
+}
+
+
+// KISS server 0x100282ef.
+DBOOL si_GetWorldModelVertex(HOBJECT hObj, int iPoly, int iVert, PolyVertexInfo *pInfo)
+{
+	WorldBsp *pBsp;
+	WorldPoly *pPoly;
+	Surface *pSurface;
+	SPolyVertex *pVert;
+	DPlane *pPlane;
+
+	pBsp = GetWorldModelBsp(hObj);
+	if (!pBsp)
+		return FALSE;
+
+	if (iPoly < 0 || iPoly >= (int)pBsp->m_nPolies)
+		return FALSE;
+
+	pPoly = pBsp->m_Polies[iPoly];
+	if (!pPoly)
+		return FALSE;
+
+	if (iVert < 0 || iVert >= pPoly->m_nVertices)
+		return FALSE;
+
+	pSurface = pPoly->m_pSurface;
+	if (!pSurface)
+		return FALSE;
+
+	pVert = &pPoly->m_Vertices[iVert];
+	if (!pVert->m_Vertex)
+		return FALSE;
+
+	VEC_COPY(pInfo->m_Pos, pVert->m_Vertex->m_Vec);
+	pInfo->m_Unknown_0xc[0] = 0.0f;
+	pInfo->m_Unknown_0xc[1] = 0.0f;
+	pInfo->m_Unknown_0x14 = 0;
+
+	pPlane = pSurface->m_pPlane;
+	if (!pPlane)
+		return FALSE;
+
+	VEC_COPY(pInfo->m_Normal, pPlane->m_Normal);
+	pInfo->m_Dist = pPlane->m_Dist;
+	return TRUE;
+}
+
+
 // Server 0x10024df7, Client 0x4507d0.
 void si_SetObjectState(HOBJECT hObj, int state)
 {
@@ -3836,7 +4293,7 @@ DRESULT sm_SetObjectRotation(HOBJECT hObj, DRotation *pRotation, int bGuaranteed
 		ROT_COPY(hObj->m_Rotation, *pRotation);
 	}
 
-	sm_SetObjectChangeFlags(g_pServerMgr, hObj, (bGuaranteed ? OCF_ROTGUARANTEED : 0) | OCF_ROTATION);
+	sm_SetObjectChangeFlags(g_pServerMgr, hObj, (bGuaranteed ? OCF_ROTATION : 0) | OCF_ROTATION);
 	return DE_OK;
 }
 
@@ -3903,7 +4360,7 @@ DRESULT si_ClipSprite(HOBJECT hObj, HPOLY hPoly)
 	if (!pSprite)
 		return DE_ERROR;
 
-	if (pSprite->m_ObjectType != OT_SPRITE)
+	if (pSprite->m_ObjectType != OT_SPRITE && pSprite->m_ObjectType != OT_UNKNOWN_10)
 		return DE_ERROR;
 
 	if (pSprite->m_ClipperPoly != hPoly)
@@ -3912,6 +4369,39 @@ DRESULT si_ClipSprite(HOBJECT hObj, HPOLY hPoly)
 		sm_SetObjectChangeFlags(g_pServerMgr, pSprite, OCF_MODELINFO);
 	}
 
+	return DE_OK;
+}
+
+
+// KISS server 0x10028685.
+DRESULT si_SetSpriteUnknown_0x160(HOBJECT hObj, float val)
+{
+	if (!hObj)
+		return DE_ERROR;
+
+	if (hObj->m_ObjectType != OT_SPRITE && hObj->m_ObjectType != OT_UNKNOWN_10)
+		return DE_ERROR;
+
+	if (((SpriteInstance*)hObj)->m_Unknown_0x160 != val)
+	{
+		((SpriteInstance*)hObj)->m_Unknown_0x160 = val;
+		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_MODELINFO);
+	}
+
+	return DE_OK;
+}
+
+
+// KISS server 0x100286cb.
+DRESULT si_GetSpriteUnknown_0x160(HOBJECT hObj, float *pVal)
+{
+	if (!hObj)
+		return DE_ERROR;
+
+	if (hObj->m_ObjectType != OT_SPRITE && hObj->m_ObjectType != OT_UNKNOWN_10)
+		return DE_ERROR;
+
+	*pVal = ((SpriteInstance*)hObj)->m_Unknown_0x160;
 	return DE_OK;
 }
 
@@ -4412,4 +4902,24 @@ void SMessage::Release()
 
 		sb_Free(&g_pServerMgr->m_MessageBank, this);
 	}
+}
+
+
+// KISS server 0x10029073.
+DRESULT si_GetWorldInfoString(char *pFilename, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen)
+{
+	DStream *pStream;
+	DRESULT dResult;
+
+	pStream = streamsim_Open(pFilename, "rb");
+	if (!pStream)
+		RETURN_ERROR(1, GetWorldInfoString, DE_NOTFOUND);
+
+	dResult = w_GetWorldInfoString(pStream, pInfoString, maxLen, pActualLen);
+	pStream->Release();
+
+	if (dResult == DE_OK)
+		return DE_OK;
+
+	RETURN_ERROR(1, GetWorldInfoString, DE_INVALIDWORLDFILE);
 }

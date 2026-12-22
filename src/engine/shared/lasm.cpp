@@ -279,7 +279,7 @@ static void fn_Assign(LasmMachine *pMachine)
 		else
 			sprintf(cmd, "#%s %f", pDest->m_pVar->pVarName, lasm_GetFloat(pValue));
 
-		cc_HandleCommand(pMachine->m_pConsoleState, cmd);
+		cc_HandleCommand(pMachine->m_pConsoleState, cmd, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_NONE);
 	}
 	else
 	{
@@ -816,7 +816,7 @@ static int lasm_Execute(LasmMachine *pMachine, char *pLine)
 				{
 					// Make the variable.
 					sprintf(cmd, "#%s 0", token);
-					cc_HandleCommand(pMachine->m_pConsoleState, cmd);
+					cc_HandleCommand(pMachine->m_pConsoleState, cmd, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_NONE);
 
 					pVar = cc_FindConsoleVar(pMachine->m_pConsoleState, token);
 					if(!pVar)

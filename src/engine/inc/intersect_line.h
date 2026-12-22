@@ -35,7 +35,7 @@
 
 	// Client 0x42f840, server 0x10011206.
 	Node*	i_IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
-		DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode));
+		DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode), DDWORD clipToFlags);
 
 	// Client 0x42fb10, server 0x10011447 (name ours).
 	int		i_IntersectLineNode(Node *pRoot, LineQuery *pQuery);

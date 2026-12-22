@@ -140,7 +140,25 @@
 	typedef void (*LTSaveFn)(FILE *fp);
 
 
-	// A variable that the console made ("name value"). 0x24 bytes:
+	// KISS (names ours). Who has a variable, and who sets it. The side
+	// that sets a variable can set only some variables
+	// (cc_SetConsoleVariable, server 0x100051ad).
+	#define VAROWNER_CLIENT		0	// Only the client sets it.
+	#define VAROWNER_SERVERONLY	1	// Only the server sets it; the clients do not get it.
+	#define VAROWNER_SERVER		2	// Only the server sets it; the clients get it (sm_NewVar).
+	#define VAROWNER_SHARED		3	// Each side sets it.
+
+	#define VARSETTER_CLIENT	0
+	#define VARSETTER_FROMSERVER	1	// a packet of the server, on the client
+	#define VARSETTER_SERVER	2
+	#define VARSETTER_FROMCLIENT	3	// a packet of a client, on the server
+
+	// The variables that cc_SetConsoleVariable makes.
+	#define VARCREATE_ALL		0
+	#define VARCREATE_NONE		1
+	#define VARCREATE_ENGINE	2	// only the engine variables
+
+	// A variable that the console made ("name value"). KISS: 0x28 bytes. 1.0: 0x24 bytes:
 	// cc_AddConsoleVar allocates 0x24 and clears 0x24 (server 0x100041e5).
 	struct LTCommandVar
 	{
@@ -150,9 +168,10 @@
 		float			floatVal;				// +0x18 (server 0x1000426f cc_SetEngineVar)
 		HHashElement	*hElement;				// +0x1c (server 0x10004227 cc_AddConsoleVar)
 		DDWORD			m_VarFlags;				// +0x20 VARFLAG_ (server 0x10003ff6 cc_HandleCommand3)
+		DDWORD			m_Owner;				// +0x24 KISS: VAROWNER_ (server 0x100050bd cc_AddConsoleVar; name ours)
 	};
 
-	typedef char __check_LTCommandVar[(sizeof(LTCommandVar) == 0x24) ? 1 : -1];
+	typedef char __check_LTCommandVar[(sizeof(LTCommandVar) == 0x28) ? 1 : -1];
 
 
 	// An engine variable: the console variable with this name also sets
@@ -238,10 +257,10 @@
 		void			(*Free)(void *ptr);					// +0x2c (server 0x100044c6 cc_RemoveCommand)
 
 		// Called when a variable is added.
-		void			(*NewVar)(ConsoleState *pState, LTCommandVar *pVar);	// +0x30 (server 0x10004330 cc_SetConsoleVariable)
+		void			(*NewVar)(ConsoleState *pState, LTCommandVar *pVar, DDWORD setter);	// +0x30 (server 0x10004330 cc_SetConsoleVariable)
 
 		// Called when a variable is changed.
-		void			(*VarChange)(ConsoleState *pState, LTCommandVar *pVar);	// +0x34 (server 0x10004335 cc_SetConsoleVariable)
+		void			(*VarChange)(ConsoleState *pState, LTCommandVar *pVar, DDWORD setter);	// +0x34 (server 0x10004335 cc_SetConsoleVariable)
 
 		// The owner's data. The server puts its CServerMgr here
 		// (server 0x1001d913).
@@ -262,7 +281,9 @@
 
 
 	// Client 0x414b30, server 0x10004347.
-	void cc_InitState(ConsoleState *pState);
+	// KISS (server 0x1000522a): also makes the variables of the engine
+	// (not if bNoEngineVars is set).
+	void cc_InitState(ConsoleState *pState, DDWORD owner, BOOL bNoEngineVars);
 	// Client 0x414ba0, server 0x100043a0.
 	void cc_TermState(ConsoleState *pState);
 
@@ -272,15 +293,19 @@
 	void cc_RemoveCommand(ConsoleState *pState, LTExtraCommandStruct *pCommand);
 
 	// Client 0x4144a0, server 0x10003e59.
-	void cc_HandleCommand(ConsoleState *pState, char *pCommand);
+	void cc_HandleCommand(ConsoleState *pState, char *pCommand, DDWORD owner, DDWORD setter, DDWORD create);
 	// Client 0x4144c0, server 0x10003e6c.
-	void cc_HandleCommand2(ConsoleState *pState, char *pCommand, DDWORD flags);
+	void cc_HandleCommand2(ConsoleState *pState, char *pCommand, DDWORD flags, DDWORD owner, DDWORD setter, DDWORD create);
 	// The same, but ORs varFlags into the flags of each variable that
 	// it sets. Client 0x4144e0, server 0x10003e83.
-	void cc_HandleCommand3(ConsoleState *pState, char *pCommand, DDWORD flags, DDWORD varFlags);
+	void cc_HandleCommand3(ConsoleState *pState, char *pCommand, DDWORD flags, DDWORD varFlags,
+		DDWORD owner, DDWORD setter, DDWORD create);
 
 	// Client 0x414a90, server 0x100042c8.
-	void cc_SetConsoleVariable(ConsoleState *pState, char *pName, char *pValue);
+	// KISS (server 0x10005157): NULL if the setter cannot set or make the
+	// variable.
+	LTCommandVar* cc_SetConsoleVariable(ConsoleState *pState, char *pName, char *pValue,
+		DDWORD owner, DDWORD setter, DDWORD create, DDWORD varFlags);
 
 	// Client 0x414d00 (not in server.dll).
 	LTExtraCommandStruct* cc_FindCommand(ConsoleState *pState, char *pName);
@@ -296,6 +321,8 @@
 	// Runs each line of the file as a console command. Client 0x414db0,
 	// server 0x100044f8.
 	int cc_RunConfigFile(ConsoleState *pState, char *pFilename, DDWORD flags, DDWORD varFlags);
+	int cc_RunConfigFile2(ConsoleState *pState, char *pFilename, DDWORD flags, DDWORD varFlags,
+		DDWORD owner, DDWORD setter, DDWORD create);
 
 	// Writes the VARFLAG_SAVE variables, then calls the save functions.
 	// Client 0x414e50, server 0x1000456c.
@@ -310,6 +337,14 @@
 	// The engine variables (70 entries). Client 0x482800, server
 	// 0x10046ce0.
 	extern LTEngineVar g_EngineVars[];
+
+	// KISS (concommand.cpp; names ours). The directory of the local
+	// files (server 0x100497c4; 0 = none) and the resource directories
+	// (server 0x10049770, the count 0x100497c0).
+	#define MAX_RESOURCEDIRS	20
+	extern char		*g_ResourceDirs[MAX_RESOURCEDIRS];
+	extern DDWORD	g_nResourceDirs;
+	extern char		*g_pLocalDir;
 
 	// The server console commands (s_concommand.cpp, 10 entries).
 	// Client 0x484330, server 0x10048258.
@@ -338,7 +373,7 @@
 	class CClientMgr;
 	extern CClientMgr *g_pConClientMgr;
 
-	typedef void (*CommandHandler)(char *pCommand);
+	typedef void (*CommandHandler)(char *pCommand, DDWORD owner, DDWORD setter, DDWORD create);	// KISS: more parameters
 	typedef void (*ErrorLogFn)(char *pMsg);
 
 	struct RenderStruct;

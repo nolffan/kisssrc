@@ -637,7 +637,7 @@ void sm_SetObjectSpecialEffectMessage(CServerMgr *pServerMgr, LTObject *pObj, CP
 		pObj->sd->m_cSpecialEffectMsg = packet_Get();
 
 	pMsg = pObj->sd->m_cSpecialEffectMsg;
-	pMsg->Init(pPacket->m_DataLen, 0x400);
+	pMsg->Init(pPacket->m_DataLen, 0xc00);
 	memcpy(pObj->sd->m_cSpecialEffectMsg->m_Data.GetArray(),
 		pPacket->m_Data.GetArray() + 1, pPacket->m_DataLen - 1);
 	pObj->sd->m_cSpecialEffectMsg->m_DataLen = pPacket->m_DataLen - 1;

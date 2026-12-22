@@ -538,7 +538,7 @@ void ic_GetModelNodeTransform(LTObject *pObj, DDWORD iNode, DVector *pPos, DRota
 	// Take the scale out of the matrix.
 	if (pObj->m_Scale.x != 1.0f || pObj->m_Scale.y != 1.0f || pObj->m_Scale.z != 1.0f)
 	{
-		Mat_GetBasisVectors(&nodeMat, &right, &up, &forward);
+		nodeMat.GetBasisVectors(&right, &up, &forward);
 
 		mag = VEC_MAG(right);
 		VEC_DIVSCALAR(right, right, mag);
@@ -548,7 +548,7 @@ void ic_GetModelNodeTransform(LTObject *pObj, DDWORD iNode, DVector *pPos, DRota
 
 		VEC_CROSS(forward, up, right);
 
-		Mat_SetBasisVectors(&nodeMat, &right, &up, &forward);
+		nodeMat.SetBasisVectors(&right, &up, &forward);
 	}
 
 	quat_ConvertFromMatrix((float*)pRot, nodeMat.m);
@@ -564,7 +564,7 @@ DBOOL ci_GetModelNodeTransform(HOBJECT hObj, char *pNodeName, DVector *pPos, DRo
 	if (hObj && hObj->m_ObjectType == OT_MODEL)
 	{
 		pModel = OBJ_MODEL(hObj);
-		if (((ModelInstance*)hObj)->m_AnimTracker.IsValid())
+		if (pModel->m_Anims[((ModelInstance*)hObj)->m_AnimTracker.m_Cur.m_iAnim])
 		{
 			if (model_FindNode(pModel, pNodeName, &iNode))
 			{
@@ -720,7 +720,7 @@ DRESULT ic_SetupEuler(DRotation *pRotation, float pitch, float yaw, float roll)
 // Client 0x427f90, server 0x1000f927.
 void ci_GetRotationVectorsFromMatrix(DMatrix *pMat, DVector *pUp, DVector *pRight, DVector *pForward)
 {
-	Mat_GetBasisVectors(pMat, pRight, pUp, pForward);
+	pMat->GetBasisVectors(pRight, pUp, pForward);
 }
 
 
@@ -1221,7 +1221,7 @@ void ic_UncompressRotation(char *bytes, DRotation *pRot)
 	VEC_NORM(forward);
 	VEC_CROSS(up, right, forward);
 
-	Mat_SetBasisVectors(&mat, &right, &up, &forward);
+	mat.SetBasisVectors(&right, &up, &forward);
 	quat_ConvertFromMatrix((float*)pRot, mat.m);
 }
 
@@ -1271,7 +1271,7 @@ void ic_WriteYRotation(CPacket *pPacket, DRotation *pRot)
 	char angle;
 
 	quat_ConvertToMatrix((float*)pRot, mat.m);
-	Mat_GetBasisVectors(&mat, &right, &up, &forward);
+	mat.GetBasisVectors(&right, &up, &forward);
 
 	angle = (char)((float)atan2(forward.x, forward.z) * (127.0f / MATH_PI));
 	pPacket->WriteType((DBYTE)angle);
@@ -1428,11 +1428,77 @@ HMODELANIM ci_GetAnimIndex(HOBJECT hObj, char *pAnimName)
 	if (hObj && hObj->m_ObjectType == OT_MODEL)
 	{
 		pModel = OBJ_MODEL(hObj);
-		if (pModel->FindAnim(pAnimName, &iAnim))
+		if (model_FindAnim(pModel, pAnimName, &iAnim))
 			return iAnim;
 	}
 
 	return (HMODELANIM)-1;
+}
+
+
+// KISS server 0x10011c5e (name ours).
+char* ci_GetAnimName(HOBJECT hObj, HMODELANIM hAnim)
+{
+	Model *pModel;
+
+	if (!hObj || hObj->m_ObjectType != OT_MODEL)
+		return DNULL;
+
+	pModel = OBJ_MODEL(hObj);
+	return model_GetAnimName(pModel, hAnim);
+}
+
+
+// KISS server 0x10011c82 (name ours).
+DDWORD ci_GetModelUnknown_0xc(HOBJECT hObj)
+{
+	return ((DDWORD*)OBJ_MODEL(hObj))[3];
+}
+
+
+// KISS server 0x10011c90 (name ours).
+// RETAIL BUG: the test must be >=. An index that is equal to the number of
+// animations reads past the end of the array.
+DRESULT ci_GetAnimTime(HOBJECT hObj, HMODELANIM hAnim, DDWORD *pTime)
+{
+	Model *pModel;
+	ModelAnim *pAnim;
+
+	*pTime = 0;
+
+	if (!hObj || hObj->m_ObjectType != OT_MODEL)
+		return DE_ERROR;
+
+	pModel = OBJ_MODEL(hObj);
+	if (!pModel || hAnim > pModel->m_Anims.GetSize())
+		return DE_ERROR;
+
+	pAnim = pModel->m_Anims[hAnim];
+	if (!pAnim)
+		return DE_ERROR;
+
+	*pTime = pAnim->m_AnimTime;
+	return DE_OK;
+}
+
+
+// KISS server 0x10011cd4 (name ours).
+void ci_SetModelUnknown_0x1a0(HOBJECT hObj, DVector *pVec)
+{
+	if (hObj && hObj->m_ObjectType == OT_MODEL)
+	{
+		VEC_COPY(((ModelInstance*)hObj)->m_Unknown_0x1a0, *pVec);
+	}
+}
+
+
+// KISS server 0x10011d01 (name ours).
+void ci_GetModelUnknown_0x1a0(HOBJECT hObj, DVector *pVec)
+{
+	if (hObj && hObj->m_ObjectType == OT_MODEL)
+	{
+		VEC_COPY(*pVec, ((ModelInstance*)hObj)->m_Unknown_0x1a0);
+	}
 }
 
 

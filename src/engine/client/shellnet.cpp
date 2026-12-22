@@ -1329,7 +1329,7 @@ static DRESULT OnConsoleVar(CClientShell *pShell, CPacket *pPacket)
 
 	pName = pPacket->ReadStringPtr();
 	pValue = pPacket->ReadStringPtr();
-	cc_SetConsoleVariable(&pShell->m_pClientMgr->m_ServerConsoleMirror, pName, pValue);
+	cc_SetConsoleVariable(&pShell->m_pClientMgr->m_ServerConsoleMirror, pName, pValue, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ALL, 0);
 	return DE_OK;
 }
 

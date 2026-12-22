@@ -201,6 +201,29 @@
 	// where it can override whatever it wants to.
 	typedef struct ObjectCreateStruct_t
 	{
+		// KISS: the constructor and Clear are new (server 0x10002354).
+		ObjectCreateStruct_t()		{Clear();}
+
+		void Clear()
+		{
+			m_ObjectType = 0;
+			m_ContainerCode = 0;
+			m_Unknown_0x04 = 1;
+			m_Flags = 0;
+			m_Pos.x = m_Pos.y = m_Pos.z = 0.0f;
+			m_Scale.x = m_Scale.y = m_Scale.z = 1.0f;
+			m_UserData = 0;
+			m_Filename[0] = 0;
+			m_SkinName[0] = 0;
+			m_Name[0] = 0;
+			m_Flags2 = 0;
+			m_EnvMapName[0] = 0;
+			m_Rotation.m_Vec.x = m_Rotation.m_Vec.y = m_Rotation.m_Vec.z = 0.0f;
+			m_Rotation.m_Spin = 1.0f;
+			m_NextUpdate = 0.0f;
+			m_fDeactivationTime = 0.0f;
+		}
+
 		// Main info.
 		// KISS: the offsets are from om_CreateObject (server 0x1001d403),
 		// sm_CreateServerData (0x1002a49a) and CreateClientMgr (Client
@@ -237,10 +260,7 @@
 	// Initialize an ObjectCreateStruct.
 	#define INIT_OBJECTCREATESTRUCT(theStruct) \
 	{ \
-		memset(&theStruct, 0, sizeof(theStruct));\
-		theStruct.m_Unknown_0x04 = 1;\
-		VEC_SET(theStruct.m_Scale, 1, 1, 1); \
-		theStruct.m_Rotation.m_Spin = 1.0f; \
+		(theStruct).Clear(); \
 	}
 
 
@@ -806,6 +826,7 @@
 					{
 						m_Flags = 0;
 						m_FilterFn = 0;
+						m_ClipToFlags = 0x7FFF;
 					}
 
 		// Start and end points.
@@ -827,6 +848,10 @@
 		
 		// Passed into pUserData of the filter function.
 		void			*m_pUserData;		
+
+		// KISS: +0x30 the clip flags of the ray. It hits only the objects
+		// and the surfaces that have one of them.
+		unsigned short	m_ClipToFlags;
 	};
 
 	

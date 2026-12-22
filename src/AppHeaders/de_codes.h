@@ -163,6 +163,7 @@
 	#define DE_TRIEDTOREMOVECLIENTOBJECT	20	// Tried to remove a client's object.
 	#define DE_NOTINWORLD					21	// Tried to do an operation but a world wasn't running.
 	#define DE_MISSINGFILE					22	// Missing the requested file.
+	#define LT_MISSINGFILE					DE_MISSINGFILE	// KISS: the name in the string (server 0x10046e10).
 	#define DE_MISSINGWORLDMODEL			23	// Missing the requested WorldModel.
 	#define DE_INVALIDMODELFILE				24	// Invalid model file.
 	#define DE_OBJECTNOTINWORLD				25	// Tried to modify an object but it was removed from the world.
@@ -242,6 +243,8 @@
 												// with a different app DGUID.
 
 	#define LT_NO3DSOUNDPROVIDER			83	// Unable to initialize the 3d sound provider
+
+	#define LT_UNSUPPORTED					83	// KISS: the name in the string (server 0x10046c48). 1.0 has LT_NO3DSOUNDPROVIDER here.
 
 	#define LT_INPROGRESS					84	// KISS: new. The loader thread loads the file. Name ours.
 

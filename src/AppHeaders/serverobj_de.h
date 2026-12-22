@@ -31,7 +31,9 @@
 	#define PT_BOOL		5
 	#define PT_LONGINT	6
 	#define PT_ROTATION	7
-	#define NUM_PROPERTYTYPES 8
+	#define PT_UNKNOWN8	8	// KISS: not known
+	#define PT_UNKNOWN9	9	// KISS: not known (GetPropGeneric gives it as a rotation)
+	#define NUM_PROPERTYTYPES 10
 
 	// Property flags.
 	#define PF_HIDDEN		(1<<0)	// Property doesn't show up in DEdit.

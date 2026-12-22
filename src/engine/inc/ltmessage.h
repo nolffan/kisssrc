@@ -130,6 +130,9 @@
 	{
 	public:
 
+		// KISS server 0x10013eb5.
+							LMessageImpl();
+
 		// Client 0x431bb0: m_pPacket->Release(), return 0.
 		virtual DRESULT		Release();
 

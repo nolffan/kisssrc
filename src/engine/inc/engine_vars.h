@@ -18,10 +18,12 @@
 	struct LTCommandVar;
 
 	// Initialized variables.
+	extern float	g_CV_ClientVisDist;	// KISS: client 0x1d41ac0, server 0x10044cb8
+	extern float	g_CV_Gamma;	// KISS: client 0x1d41ac4, server 0x10044cbc
+	extern long	g_CV_CursorCenter;	// KISS: client 0x1d41ac8, server 0x10044cc0
 	extern int		g_CV_CacheFiles;	// Client 0x482738, server 0x10046c18
 	extern long	g_CV_DelimitPackets;	// Client 0x48273c, server 0x10046c1c
 	extern float	g_CV_AckTimeout;	// Client 0x482740, server 0x10046c20
-	extern long	g_CV_SCompressPackets;	// Client 0x482744, server 0x10046c24
 	extern float	g_CV_IPQueryTimeout;	// Client 0x482748, server 0x10046c28 (not in the table; tcpdriver.cpp uses it)
 	extern int		g_CV_UpdateRate;	// Client 0x48274c, server 0x10046c2c
 	extern long	g_CV_ConnTroubleCount;	// Client 0x482750, server 0x10046c30
@@ -48,9 +50,13 @@
 	// Zero variables.
 	extern DVector	g_ConsoleModelAdd;	// Client 0x48b1b8, server 0x1004ddc0 (not in the table)
 	extern DVector	g_ConsoleModelDirAdd;	// Client 0x48b1a8, server 0x1004ddb0 (not in the table)
+	extern long	g_CV_UseClientVisDist;	// KISS: client 0x1d4b614, server 0x100499b4
+	extern long	g_CV_VideoDebug;	// KISS: client 0x1d4b618, server 0x100499b8
+	extern long	g_CV_DebugLoaders;	// KISS: client 0x1d4b61c, server 0x100499bc
+	extern long	g_CV_SaveLog;	// KISS: client 0x1d4b5f0, server 0x10049990 (dsys_interface.cpp)
+	extern float	g_DefaultDrawIndexedDist;	// KISS: client 0x1d432f0, server 0x10045d60 (model.cpp)
 	extern long	g_CV_STracePackets;	// Client 0x48b1c4, server 0x1004ddcc
 	extern long	g_CV_MeasurePackets;	// Client 0x48b1c8, server 0x1004ddd0
-	extern int		g_CV_ShowCompressionRatios;	// Client 0x48b1cc, server 0x1004ddd4 ("ShowCompression")
 	extern char	*g_CV_BindIP;	// Client 0x48b1d0, server 0x1004ddd8
 	extern char	*g_CV_IP;	// Client 0x48b1d4, server 0x1004dddc
 	extern long	g_CV_SendBandwidth;	// Client 0x48b1d8, server 0x1004dde0
