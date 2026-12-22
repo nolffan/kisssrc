@@ -129,6 +129,10 @@ LIBEXE   := $(LIBEXE_server)
 # start the server themselves, and a build from a new prefix hung three
 # times (all processes waiting, no CPU); with it, it did not hang again.
 # A server that runs already makes it exit 2, which is no error.
+# The first Wine program also starts Wine's services, and they keep its
+# output open until the server stops. A tool's recipe reads the tool's
+# output to its end, so a build waited 60 seconds for them. Thus a program
+# without an output starts them here.
 $(PFX)/.ready:
 	@echo "   WINE prefix $(@D)"
 	@mkdir -p $(@D) && export WINEPREFIX=$(@D) && { $(WINE) wineboot -i >/dev/null 2>&1; \
@@ -139,6 +143,7 @@ wine-drives: $(PFX)/.ready $(LINKBINS)
 	@ln -sfn $(ROOT)/src $(PFX)/dosdevices/s:
 	@ln -sfn $(TC) $(PFX)/dosdevices/t:
 	@WINEPREFIX=$(PFX) wineserver -p60 || [ $$? = 2 ]
+	@WINEPREFIX=$(PFX) $(WINE) cmd /c exit </dev/null >/dev/null 2>&1
 
 # ---------------------------------------------------------------------------
 # The machinery
