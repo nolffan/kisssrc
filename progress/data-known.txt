@@ -1,0 +1,17 @@
+## progress/data-known.txt: text differences from the retail images that are known
+## (ext/tools/datacheck.py). <image><TAB><retail|ours><TAB><string>
+
+# The engine's source is still mostly that of Shogo's engine
+# (src/engine/README.md; docs/PLAN.md, package 5), so its text is too.
+# Remove each pair when the last function of the binary is KISS's.
+client.exe	retail	*
+client.exe	ours	*
+server.dll	retail	*
+server.dll	ours	*
+d3d.ren	retail	*
+d3d.ren	ours	*
+
+# The project file writes cdaudio.dll in lower case, as the disc has it; the
+# linker of retail had CDAudio.dll.
+cdaudio.dll	retail	export name CDAudio.dll
+cdaudio.dll	ours	export name cdaudio.dll

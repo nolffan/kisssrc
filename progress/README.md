@@ -17,8 +17,8 @@ make progress-update       # record the score here, and write the table below ag
 make progress-ci           # the check without the retail game (CI)
 ```
 
-There is no build yet (`docs/PLAN.md`, packages 2 and 3): `make` only
-installs the retail game, and each binary scores as all unwritten.
+The build makes the five engine binaries (`docs/BUILDING.md`). Each other
+binary has no build yet, and scores as all unwritten.
 
 The tools are in `ext/tools/` (`progress.py`, `ratchet.py`, ...). The
 walk-through is `ext/tools/guides/14_progress.md`.
@@ -36,11 +36,11 @@ size, that these functions make.
 
 | Binary | | Byte-identical functions | Byte-identical code | | Unwritten | Unplaced |
 |---|---|--:|--:|---|--:|--:|
-| `client.exe` | the engine | 0 / 2,991 | 0 / 499,497 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 2,991 | 0 |
-| `server.dll` | the engine's server | 0 / 1,612 | 0 / 200,099 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 1,612 | 0 |
-| `d3d.ren` | the Direct3D renderer | 0 / 491 | 0 / 221,663 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 491 | 0 |
-| `cdaudio.dll` | the engine's CD-audio music driver | 0 / 64 | 0 / 4,427 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 64 | 0 |
-| `ima.dll` | the engine's DirectMusic (IMA) music driver | 0 / 110 | 0 / 7,021 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 110 | 0 |
+| `client.exe` | the engine | 1,171 / 2,983 | 110,536 / 499,265 bytes | `████░░░░░░░░░░░░░░░░` 22.1% | 643 | 30 |
+| `server.dll` | the engine's server | 818 / 1,611 | 64,397 / 200,099 bytes | `██████░░░░░░░░░░░░░░` 32.1% | 146 | 40 |
+| `d3d.ren` | the Direct3D renderer | 74 / 493 | 5,773 / 221,638 bytes | `░░░░░░░░░░░░░░░░░░░░` 2.6% | 178 | 41 |
+| `cdaudio.dll` | the engine's CD-audio music driver | 47 / 61 | 3,767 / 4,427 bytes | `█████████████████░░░` 85.0% | 7 | 0 |
+| `ima.dll` | the engine's DirectMusic (IMA) music driver | 75 / 99 | 5,782 / 6,922 bytes | `████████████████░░░░` 83.5% | 13 | 0 |
 | `psycho.exe` | the launcher | 0 / 208 | 0 / 24,223 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 208 | 0 |
 | `dedicated.exe` | the dedicated server | 0 / 160 | 0 / 16,647 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 160 | 0 |
 | `cshell.dll` | the game: client | 0 / 5,666 | 0 / 892,498 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 5,666 | 0 |
@@ -48,7 +48,7 @@ size, that these functions make.
 | `DE_Msg.dll` | the engine's messages, not in the total | 0 / 8 resources | 0 / 3,322 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 8 | -- |
 | `cres.dll` | the game's client resources, not in the total | 0 / 42 resources | 0 / 31,706 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 42 | -- |
 | `sres.dll` | the game's server resources, not in the total | 0 / 3 resources | 0 / 2,448 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 3 | -- |
-| **All** | | **0 / 18,213** | **0 / 2,881,641 bytes** | `░░░░░░░░░░░░░░░░░░░░` **0.0%** | **18,213** | **0** |
+| **All** | | **2,185 / 18,192** | **190,255 / 2,881,285 bytes** | `█░░░░░░░░░░░░░░░░░░░` **6.6%** | **13,932** | **111** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `identical.txt`. `make
@@ -243,8 +243,7 @@ needs no retail data. It compiles nothing: run `make` first.
 The files hold no retail bytes: addresses, lengths, offsets, symbols of
 ours, and hashes.
 
-A build without the retail game does not exist yet, and there is no
-build at all. The CI build is planned (`docs/BUILDING.md`, "Without the
+A build without the retail game does not exist yet. The CI build is planned (`docs/BUILDING.md`, "Without the
 retail game: the CI build").
 
 Know these limits:
