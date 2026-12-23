@@ -178,6 +178,8 @@ inline float d3d_GetSkyV(ClipVert *pVert)
 //	PURPOSE:	Draws one polygon of a sky world model as a gouraud
 //				polygon: the transform of the object, the dynamic lights,
 //				the sky view, the clip and the projection.
+//
+// NEAR: 16 lines. The order of some FPU loads in the transform.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawSkyPoly(WorldPoly *pPoly, DMatrix *pTransform)
@@ -264,6 +266,9 @@ inline BOOL d3d_IsTranslucentBsp(WorldBsp *pBsp)
 //
 //	PURPOSE:	Draws the polygons of a sky world model from back to front
 //				(name ours).
+//
+// NEAR: 8 lines. The order of two blocks: retail puts the code of the back
+// side last.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawSkyWorldModel(WorldModelInstance *pInstance)

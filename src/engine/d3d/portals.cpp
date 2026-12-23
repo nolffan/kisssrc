@@ -107,6 +107,12 @@ PortalMgr::~PortalMgr()
 // calls DMatrix::SetTranslation and DMatrix::operator* as retail does.
 // ----------------------------------------------------------------------- //
 
+// A random number from 0 to 1.
+inline float d3d_Random()
+{
+	return(rand() * (1.0f / 32767.0f));
+}
+
 inline float d3d_VecDot(DVector *pA, DVector *pB)
 {
 	return(VEC_DOT(*pA, *pB));
@@ -129,6 +135,9 @@ inline void d3d_SetupReflection(DMatrix *pMat, DVector *pNormal)
 //	PURPOSE:	Draws the view of each visible portal, from the nearest to
 //				the farthest. A view is the scene in a mirror, or the scene
 //				turned about the normal of the polygon.
+//
+// NEAR: the flow is the same. Retail calls more of the small matrix and
+// vector functions, and its registers and stack slots differ.
 // ----------------------------------------------------------------------- //
 
 void PortalMgr::Draw(SceneDesc *pDesc)
@@ -208,7 +217,7 @@ void PortalMgr::Draw(SceneDesc *pDesc)
 	{
 		float fSign;
 
-		m_fSwingTime = rand() * (1.0f / 32767.0f) * 2.5f + 0.5f;
+		m_fSwingTime = d3d_Random() * 2.5f + 0.5f;
 
 		if (m_fSwingSpeed > PORTAL_PI)
 			fSign = -1.0f;
@@ -217,7 +226,7 @@ void PortalMgr::Draw(SceneDesc *pDesc)
 		else
 			fSign = (rand() < 16383.5f) ? -1.0f : 1.0f;
 
-		m_fSwingAccel = rand() * (1.0f / 32767.0f) * fSign * PORTAL_PI;
+		m_fSwingAccel = d3d_Random() * fSign * PORTAL_PI;
 	}
 
 	m_fSwingSpeed += g_pSceneDesc->m_FrameTime * m_fSwingAccel;
@@ -479,6 +488,9 @@ void PortalMgr::Draw(SceneDesc *pDesc)
 //
 //	PURPOSE:	Transforms and clips the polygon to the screen, and draws it
 //				in the depth buffer with a depth of 1.
+//
+// NEAR: our copy expands d3d_XFormVert and d3d_ProjectVert, and retail
+// calls them.
 // ----------------------------------------------------------------------- //
 
 void Portal::Project()
@@ -594,6 +606,9 @@ void Portal::DrawZ()
 //	ROUTINE:	Portal::DrawTexture   [0x100135f0]
 //
 //	PURPOSE:	Draws the texture of the polygon over the view.
+//
+// NEAR: the flow is the same. The inline expansion of the texture bind and
+// the registers differ.
 // ----------------------------------------------------------------------- //
 
 void Portal::DrawTexture()
@@ -655,6 +670,9 @@ void Portal::DrawTexture()
 //
 //	PURPOSE:	Draws the texture of the polygon over the view, as an
 //				environment map.
+//
+// NEAR: the flow is the same. The order of the FPU operations and the
+// registers differ.
 // ----------------------------------------------------------------------- //
 
 void Portal::DrawEnvMap()

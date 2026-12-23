@@ -1,28 +1,15 @@
 // drawobjects.cpp -- the object queues and the object module table.
 //
-// d3d.ren 0x10020a00 .. 0x10020d10: 7 functions, 784 bytes.
+// d3d.ren (KISS) 0x1002b6a0 .. 0x1002be70.
 //
-// The object queues and the object module table (.data 0x100419a0, 11 x 5
-// functions by object type): the model queue 0x10020a00, 0x10020bd0,
-// 0x10020c10, 0x10020cb0, 0x10020cd0.
-//
-// Evidence: The functions that index the module table. d3d-vtables.csv
-// calls 0x10041a24 a vtable: it is this table.
+// The object module table has 5 functions for each object type. This file
+// has the model queue, the surface sprites, the objects that are really
+// close to the view, and the functions that call the table.
 //
 // Related source: PH drawobjects.cpp
 //
-// Functions (retail address, size, name):
-//   0x10020a00   160  d3d_ProcessModel (module table type 1)
-//   0x10020aa0   192  d3d_DrawOpaqueModels
-//   0x10020b60   112  d3d_DrawTranslucentModels
-//   0x10020bd0    64  d3d_TermObjectModules
-//   0x10020c10   160  d3d_DrawObjects
-//   0x10020cb0    32  d3d_ObjectsPreFrame
-//   0x10020cd0    64  d3d_InitObjectModules
+// Compiler flags: /Ot (per-file flags in d3d.dsp).
 
-//
-// Compiler flags: /Ot (per-file flags in d3d.dsp). The status of
-// each function is in its ROUTINE comment (NEAR), or it is identical.
 
 // Includes...
 
