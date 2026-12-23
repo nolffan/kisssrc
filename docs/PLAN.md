@@ -218,10 +218,13 @@ measurement that led to this. Next:
   not use it.
 - **`IntersectBox`** (server 0x100202ed) and the class that it uses
   (0x10001100 to 0x10002300) are not written.
-- **`cdaudio.dll` and `ima.dll`** are the nearest to complete. In
-  `ima.dll`, retail gives `CIMAMgr::Init` an empty function (0x100015f0)
-  as its last callback. Our source, like Shogo's, gives it
-  `ima_DestroySong`.
+- **`cdaudio.dll` and `ima.dll`** are written. All of the functions of
+  `cdaudio.dll` are byte-identical. In `ima.dll`, two functions are near:
+  `ima_OnSongEnd` (0x100013c0) and `ima_GetPlayList` (0x10001ba0). The
+  first has three instructions less than retail, and the second uses a
+  different register for one value.
+  The link of our images does not put the functions at the retail
+  addresses yet.
 - **`d3d.ren`** is the furthest from Shogo's.
 - `DE_Msg.dll` has no project yet.
 
@@ -259,10 +262,11 @@ What the modern build is to have, in addition to the fixes in
   GameSpy's SDK in `dedicated.exe` (and possibly in `cshell.dll`), the
   DirectX 8.0 SDK's `dinput.lib` and `dxguid.lib` data in `client.exe`,
   the Smacker and Miles import thunks.
-- **The ranges of `psycho.exe` and `cdaudio.dll`.** Between the C
-  runtime and the second run of MFC there is code that `libscan.py` does
-  not place (`psycho.exe` 0x411672..0x414e32). It is outside `app` for
-  now.
+- **The ranges of `psycho.exe`.** Between the C runtime and the second
+  run of MFC there is code that `libscan.py` does not place
+  (0x411672..0x414e32). It is outside `app` for now. In `cdaudio.dll`,
+  the code between the driver and the C runtime is MFC's exception classes
+  (`progress/targets.py`).
 - **The Aphex installer.** The 1.12 patch adds `AphexInstallFull10b5.EXE`
   and runs it. `make retail` does not run it. What it installs (probably
   the Aphex Aural Exciter, an audio enhancer for Miles) and whether the

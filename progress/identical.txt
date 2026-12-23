@@ -21,6 +21,7 @@ cdaudio.dll	sub_10001520
 cdaudio.dll	sub_10001540
 cdaudio.dll	sub_10001550
 cdaudio.dll	sub_10001560
+cdaudio.dll	sub_10001590
 cdaudio.dll	sub_100016c0
 cdaudio.dll	sub_10001740
 cdaudio.dll	sub_10001830
@@ -32,6 +33,7 @@ cdaudio.dll	sub_10001970
 cdaudio.dll	sub_10001a60
 cdaudio.dll	sub_10001ad0
 cdaudio.dll	sub_10001af0
+cdaudio.dll	sub_10001b10
 cdaudio.dll	sub_10001bc0
 cdaudio.dll	sub_10001bf0
 cdaudio.dll	sub_10001c60
@@ -2404,6 +2406,7 @@ d3d.ren	sub_10037e90
 d3d.ren	sub_10037ec0
 d3d.ren	sub_10037f00
 d3d.ren	sub_10037f10
+ima.dll	sub_10001080
 ima.dll	sub_10001100
 ima.dll	sub_10001190
 ima.dll	sub_10001220
@@ -2420,6 +2423,7 @@ ima.dll	sub_100018a0
 ima.dll	sub_10001910
 ima.dll	sub_10001970
 ima.dll	sub_100019e0
+ima.dll	sub_10001a20
 ima.dll	sub_10001c40
 ima.dll	sub_10001dc0
 ima.dll	sub_10001de0
@@ -2453,8 +2457,10 @@ ima.dll	sub_10002bf0
 ima.dll	sub_10002c00
 ima.dll	sub_10002c70
 ima.dll	sub_10002c80
+ima.dll	sub_10002ca0
 ima.dll	sub_10002de0
 ima.dll	sub_10002e50
+ima.dll	sub_10002e90
 ima.dll	sub_10002ed0
 ima.dll	sub_10002f20
 ima.dll	sub_10002f30

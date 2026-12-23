@@ -98,17 +98,24 @@ TARGETS = [
          shipped=REFERENCE + "/cdaudio.dll", stem="cdaudio",
          built="src/engine/cdaudio/Release/cdaudio.dll", optional=True,
          # the disc's (2000-04-22; no patch replaces it), MFC linked
-         # statically. provisional: nafxcw.lib (8168's) from fixalloc.obj
-         # (0x100022cb), then libcmt.lib from trnsctrl.obj (0x10002903)
-         # and nafxcw.lib again from except.obj (0x1000712e)
-         app=[(0x10001000, 0x100022cb)]),
+         # statically: nafxcw.lib (8168's) from except.obj's inline
+         # functions (0x10002230), then libcmt.lib from trnsctrl.obj
+         # (0x10002903) and nafxcw.lib again from except.obj (0x1000712e).
+         # 0x10002230..0x100022cb is the constructors and destructors of
+         # CMemoryException and CNotSupportedException and the destructor
+         # of CNoTrackObject: our .map names them, and the 155 bytes are
+         # the same in our image but for the targets of four calls
+         app=[(0x10001000, 0x10002230)]),
     dict(label="ima.dll", what="the engine's DirectMusic (IMA) music driver",
          kind="image",
          shipped=REFERENCE + "/ima.dll", stem="ima",
          built="src/engine/ima/Release/ima.dll", optional=True,
          # 1.12 (2000-08-16; imports IMUSIC25.DLL and MSYNTH25.DLL).
-         # provisional: libcmt.lib (8168's) from onexit.obj (0x10003274)
-         app=[(0x10001000, 0x10003274)]),
+         # provisional: libcmt.lib (8168's) from onexit.obj (0x10003274).
+         # Outside `app` too: the incremental link's table of jumps
+         # (0x10001005..0x10001041, 12 jmp rel32 thunks that the linker
+         # writes, not code of an object)
+         app=[(0x10001080, 0x10003274)]),
     dict(label="DE_Msg.dll", what="the engine's messages", kind="resources",
          shipped=REFERENCE + "/DE_Msg.dll", stem="DE_Msg",
          built="src/engine/DE_Msg/Release/DE_Msg.dll", optional=True),

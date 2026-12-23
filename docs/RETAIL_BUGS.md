@@ -127,3 +127,61 @@ NULL. The binding that it makes at that time is not in the list yet, so the
 function does not free that binding or its actions.
 
 Not fixed, because there is no modern build yet.
+
+### The CD music can skip a track
+
+`cdaudio.dll` 0x100014b0 (`cdaudio_WndProc`,
+`src/engine/cdaudio/cdaudio.cpp`). Windows sends a message when a CD track
+is done, but also when a new play replaces it or when it stops. The message
+tells which of these occurred, but the function does not read that. It
+always starts the next track. Thus a new play list can start with its
+second track.
+
+Not fixed, because there is no modern build yet.
+
+### The music drivers use a play list that was deleted
+
+`cdaudio.dll` 0x10001840 (`cdaudio_RemoveList`) and `ima.dll` 0x10001de0
+(`ima_RemoveList`). If the list that plays is deleted, the driver keeps its
+address as the current list. The driver reads the freed memory when the
+track or the song ends. It must clear the current list.
+
+Not fixed, because there is no modern build yet.
+
+### The music drivers never give a song of a play list
+
+`cdaudio.dll` 0x10001830 (`cdaudio_GetSongFromList`) and `ima.dll`
+0x10001dc0 (`ima_GetSongFromList`). The functions return NULL for each list
+and each index.
+
+Not fixed, because there is no modern build yet.
+
+### An unknown motif gives a different motif
+
+`ima.dll` 0x10002ca0 (`CIMAMgr::GetMotif`,
+`src/engine/lib/IMAMgr/imamgr.cpp`). If the music style has no motif with
+the given name, the function must return NULL. It returns the last motif of
+its list, so a different motif plays. If the list is empty, it returns a
+value that is not defined.
+
+Not fixed, because there is no modern build yet.
+
+### A motif never repeats
+
+`ima.dll` 0x10002de0 (`CIMAMgr::PlayMotif`,
+`src/engine/lib/IMAMgr/imamgr.cpp`). The game can ask for a motif that
+repeats, but the function does not use that parameter.
+
+Not fixed, because there is no modern build yet.
+
+### A music style with eight personalities damages the music manager
+
+`ima.dll` 0x100029f0 (`CIMAMgr::InitInstruments`,
+`src/engine/lib/IMAMgr/imamgr.cpp`). The manager has space for eight
+personalities. After it loads the eighth, it writes the result for the
+ninth after the end of the array. That location is the function to call
+when a song ends. With eight personalities, the function is cleared. With
+more, it becomes the address of an object, and the game can stop when a
+song ends. It is not known if the game has such a style.
+
+Not fixed, because there is no modern build yet.

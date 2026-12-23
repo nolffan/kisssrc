@@ -120,11 +120,7 @@ public:
 		m_pCurPlayList = NULL;
 	}
 
-	// 0x10001a70
-	// NEAR: same size. In the second inline SetSize(0) of the m_Songs
-	// constructor (from Init), retail pushes the argument before the four
-	// stores of _InitArray; VC5 here pushes it after them. Tried: Init in
-	// the class, DWORD cache sizes.
+	// 0x10001a70, KISS 0x10001590
 	CPlayList* CreatePlayList(char *pName)
 	{
 		if (!pName) return(NULL);

@@ -20,7 +20,7 @@
 
 
 	// Defines....
-	#define CACHE_DEFAULT_SIZE	5
+	#define CACHE_DEFAULT_SIZE	15	// KISS: 15 (cdaudio.dll 0x10001613, ima.dll 0x10001a8a); Shogo: 5
 	#define DYNA_TEMPLATE template<class T, class C>
 
 

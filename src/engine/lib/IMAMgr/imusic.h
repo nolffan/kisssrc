@@ -103,7 +103,7 @@ class IAAMotif : public IUnknown
 public:
 	AA_SLOT(03) AA_SLOT(04) AA_SLOT(05) AA_SLOT(06) AA_SLOT(07)
 	virtual char* STDMETHODCALLTYPE GetName() = 0;									// 8
-	AA_SLOT(09)
+	virtual SHORT STDMETHODCALLTYPE IsPlaying() = 0;									// 9
 	virtual HRESULT STDMETHODCALLTYPE Play(DWORD dwFlags, DWORD dwTime) = 0;			// 10
 	AA_SLOT(11) AA_SLOT(12) AA_SLOT(13)
 	virtual HRESULT STDMETHODCALLTYPE Stop(DWORD dwFlags) = 0;						// 14

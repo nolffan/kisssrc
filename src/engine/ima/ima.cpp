@@ -56,6 +56,122 @@ static DBOOL			ima_Resume();
 static unsigned short	ima_GetVolume();
 static void			ima_SetVolume(unsigned short vol);
 void			ima_OnSongEnd(void *pSong);
+void			ima_OnMotifEnd(void *pMotif);
+
+
+// ----------------------------------------------------------------------- //
+// 0x100019c0, KISS 0x100013c0. CIMAMgr calls it when a song ends: queue
+// the next song of the current list, or the list again when it loops.
+// When there is no next song, forget the list.
+// NEAR: retail keeps &pList->m_iCurSong in edx (lea before the compare)
+// and the size in esi (push esi), 8 bytes more. All other instructions are
+// the same. Tried: approximately 40 forms (references, pointers, inline
+// functions of CPlayList, separate variables), the compilers 8168 and
+// 8447, and the optimization flags.
+
+void ima_OnSongEnd(void *pSong)
+{
+	if (!g_pMusicMgr) return;
+
+	CPlayList *pList = g_PlayLists.m_pCurPlayList;
+	if (!pList) return;
+	if (g_bPaused) return;
+
+	void *pNext = NULL;
+	DWORD *pCurSong = &pList->m_iCurSong;
+	DWORD iSong = *pCurSong;
+	if (iSong + 1 < pList->m_Songs.GetSize())
+	{
+		*pCurSong = iSong + 1;
+		pNext = pList->m_Songs[pList->m_iCurSong];
+	}
+	else if (pList->m_bLoop)
+	{
+		ima_PlayList(pList, NULL, DTRUE, MUSIC_QUEUE);
+		return;
+	}
+
+	if (!pNext)
+	{
+		g_PlayLists.m_pCurPlayList = NULL;
+		return;
+	}
+
+	g_IMAMgr.m_pCurSong = (CSong*)pNext;
+
+	if (g_pMusicMgr->m_bEnabled) g_IMAMgr.PlaySong(NULL, FALSE, IMA_QUEUE);
+}
+
+
+// ----------------------------------------------------------------------- //
+// 0x10001640. With a transition song, the transition plays first, and the
+// list starts with its first song after it.
+
+static DBOOL ima_PlayList(void *pPlayList, void *pTransition, DBOOL bLoop, DDWORD dwPlayBoundaryFlags)
+{
+	if (!g_pEngine) return(DFALSE);
+	if (!pPlayList) return(DFALSE);
+	if (!g_pMusicMgr) return(DFALSE);
+
+	CPlayList *pList = (CPlayList*)pPlayList;
+	if (pList->m_Songs.GetSize() == 0) return(DFALSE);
+
+	pList->SetCurSong(0);
+	pList->m_bLoop = bLoop;
+
+	void *pSong = pList->m_Songs[pList->m_iCurSong];
+	if (!pSong) return(DFALSE);
+
+	DBOOL bRet = DFALSE;
+	g_PlayLists.m_pCurPlayList = pList;
+
+	if (pTransition)
+	{
+		pList->SetCurSong(pList->m_Songs.GetSize() - 1);
+		g_IMAMgr.m_pCurSong = (CSong*)pTransition;
+
+		if (g_pMusicMgr->m_bEnabled && !g_bPaused)
+		{
+			bRet = g_IMAMgr.PlaySong(NULL, FALSE, ima_ConvertBoundary(dwPlayBoundaryFlags));
+		}
+	}
+	else
+	{
+		g_IMAMgr.m_pCurSong = (CSong*)pSong;
+
+		if (g_pMusicMgr->m_bEnabled && !g_bPaused)
+		{
+			bRet = g_IMAMgr.PlaySong(NULL, FALSE, ima_ConvertBoundary(dwPlayBoundaryFlags));
+		}
+	}
+
+	return(bRet);
+}
+
+
+// ----------------------------------------------------------------------- //
+// 0x100013d0. The MUSIC_ boundaries of the engine to those of CIMAMgr.
+
+static DWORD ima_ConvertBoundary(DDWORD dwPlayBoundaryFlags)
+{
+	switch (dwPlayBoundaryFlags)
+	{
+		case MUSIC_IMMEDIATE:	return(IMA_IMMEDIATE);
+		case MUSIC_NEXTMEASURE:	return(IMA_NEXTMEASURE);
+		case MUSIC_NEXTSONG:	return(IMA_NEXTSONG);
+		case MUSIC_QUEUE:		return(IMA_QUEUE);
+		default:				return(IMA_IMMEDIATE);
+	}
+}
+
+
+// ----------------------------------------------------------------------- //
+// KISS 0x100015f0 (name ours). CIMAMgr calls it when a motif ends. Shogo
+// gives ima_DestroySong there.
+
+void ima_OnMotifEnd(void *pMotif)
+{
+}
 
 
 // ----------------------------------------------------------------------- //
@@ -112,7 +228,7 @@ static DBOOL ima_Init(SMusicMgr *pMusicMgr)
 
 		pMusicMgr->m_bValid = DFALSE;
 
-		if (!g_IMAMgr.Init((HWND)pMusicMgr->m_hWnd, TRUE, ima_OnSongEnd, ima_DestroySong))
+		if (!g_IMAMgr.Init((HWND)pMusicMgr->m_hWnd, TRUE, ima_OnSongEnd, ima_OnMotifEnd))
 		{
 			pMusicMgr->ConsolePrint("IMA:  Unable to initialize.");
 			return(DFALSE);
@@ -218,22 +334,6 @@ static DBOOL ima_PlayBreak(void *pSong, DDWORD dwPlayBoundaryFlags)
 
 
 // ----------------------------------------------------------------------- //
-// 0x100013d0. The MUSIC_ boundaries of the engine to those of CIMAMgr.
-
-static DWORD ima_ConvertBoundary(DDWORD dwPlayBoundaryFlags)
-{
-	switch (dwPlayBoundaryFlags)
-	{
-		case MUSIC_IMMEDIATE:	return(IMA_IMMEDIATE);
-		case MUSIC_NEXTMEASURE:	return(IMA_NEXTMEASURE);
-		case MUSIC_NEXTSONG:	return(IMA_NEXTSONG);
-		case MUSIC_QUEUE:		return(IMA_QUEUE);
-		default:				return(IMA_IMMEDIATE);
-	}
-}
-
-
-// ----------------------------------------------------------------------- //
 // 0x10001410
 
 static void* ima_CreatePlayList(char *szPlayListName)
@@ -298,52 +398,6 @@ static void ima_RemoveList(void *pPlayList)
 	CPlayList *pList = (CPlayList*)pPlayList;
 	dl_Remove(&pList->m_Link);
 	delete pList;
-}
-
-
-// ----------------------------------------------------------------------- //
-// 0x10001640. With a transition song, the transition plays first, and the
-// list starts with its first song after it.
-
-static DBOOL ima_PlayList(void *pPlayList, void *pTransition, DBOOL bLoop, DDWORD dwPlayBoundaryFlags)
-{
-	if (!g_pEngine) return(DFALSE);
-	if (!pPlayList) return(DFALSE);
-	if (!g_pMusicMgr) return(DFALSE);
-
-	CPlayList *pList = (CPlayList*)pPlayList;
-	if (pList->m_Songs.GetSize() == 0) return(DFALSE);
-
-	pList->SetCurSong(0);
-	pList->m_bLoop = bLoop;
-
-	void *pSong = pList->m_Songs[pList->m_iCurSong];
-	if (!pSong) return(DFALSE);
-
-	DBOOL bRet = DFALSE;
-	g_PlayLists.m_pCurPlayList = pList;
-
-	if (pTransition)
-	{
-		pList->SetCurSong(pList->m_Songs.GetSize() - 1);
-		g_IMAMgr.m_pCurSong = (CSong*)pTransition;
-
-		if (g_pMusicMgr->m_bEnabled && !g_bPaused)
-		{
-			bRet = g_IMAMgr.PlaySong(NULL, FALSE, ima_ConvertBoundary(dwPlayBoundaryFlags));
-		}
-	}
-	else
-	{
-		g_IMAMgr.m_pCurSong = (CSong*)pSong;
-
-		if (g_pMusicMgr->m_bEnabled && !g_bPaused)
-		{
-			bRet = g_IMAMgr.PlaySong(NULL, FALSE, ima_ConvertBoundary(dwPlayBoundaryFlags));
-		}
-	}
-
-	return(bRet);
 }
 
 
@@ -471,47 +525,3 @@ static void ima_SetVolume(unsigned short vol)
 }
 
 
-// ----------------------------------------------------------------------- //
-// 0x100019c0. CIMAMgr calls it when a song ends: queue the next song of
-// the current list, or the list again when it loops. When there is no
-// next song, forget the list.
-// NEAR: retail keeps &pList->m_iCurSong in edx (lea before the compare)
-// and the size in esi (push esi), 4 bytes more. Tried: an inline
-// SetCurSong or NextSong of CPlayList, a reference, a pointer, an index
-// variable, if and else in other orders (11 forms). Also tried: a goto
-// to one clear block (from either branch); a DWORD pointer. The AVP2
-// form (pNext = NULL, one "if (!pNext)" after the if and else) gives
-// the retail block order (the clear block after the song test, the loop
-// branch at the end), but it keeps zero in edx and the loop branch
-// jumps to the test, not to the clear block.
-
-void ima_OnSongEnd(void *pSong)
-{
-	if (!g_pMusicMgr) return;
-
-	CPlayList *pList = g_PlayLists.m_pCurPlayList;
-	if (!pList) return;
-	if (g_bPaused) return;
-
-	DWORD iNext = pList->m_iCurSong + 1;
-	if (iNext < pList->m_Songs.GetSize())
-	{
-		pList->m_iCurSong = iNext;
-
-		void *pNext = pList->m_Songs[iNext];
-		if (pNext)
-		{
-			g_IMAMgr.m_pCurSong = (CSong*)pNext;
-
-			if (g_pMusicMgr->m_bEnabled) g_IMAMgr.PlaySong(NULL, FALSE, IMA_QUEUE);
-			return;
-		}
-	}
-	else if (pList->m_bLoop)
-	{
-		ima_PlayList(pList, NULL, DTRUE, MUSIC_QUEUE);
-		return;
-	}
-
-	g_PlayLists.m_pCurPlayList = NULL;
-}

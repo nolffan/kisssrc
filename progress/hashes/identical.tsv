@@ -25,6 +25,7 @@ C	cdaudio.dll	10001520	26	cdaudio.obj:?cdaudio_GetSong@@YAPAXPAD@Z	1+4,18+4	76c5
 C	cdaudio.dll	10001540	1	cdaudio.obj:?cdaudio_DestroySong@@YAXPAX@Z	-	ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 C	cdaudio.dll	10001550	3	cdaudio.obj:?cdaudio_PlayBreak@@YADPAXK@Z	-	01cb47d078b4841b8408ec4fe278efa83115c6f6e101972987507d2b2b57dcf0
 C	cdaudio.dll	10001560	34	cdaudio.obj:?cdaudio_CreatePlayList@@YAPAXPAD@Z	11+4,24+4,29+4	4fa3350ebd0595f94336483fc9f22363f7217cf6b583d06e944285cd811aa675
+C	cdaudio.dll	10001590	292	cdaudio.obj:?CreatePlayList@CPlayListMgr@@QAEPAVCPlayList@@PAD@Z	3+4,9+4,17+4,55+4,68+4,90+4,122+4,145+4,197+4,216+4,232+4,282+4	94f7e43bb677e27a56ff40d363116181f70bb33c9ad519083d4ac41d7f906e70
 C	cdaudio.dll	100016c0	119	cdaudio.obj:?cdaudio_GetPlayList@@YAPAXPAD@Z	12+4,29+4,35+4,99+4	de0869a8026c2b868c268d3e8bf368b2ca6ee7f1bbd30f4ddb88759e3d15140a
 C	cdaudio.dll	10001740	239	cdaudio.obj:?cdaudio_AddSongToList@@YADPAX0@Z	26+4,70+4,152+4	1100afd8958058c154f7553d0a899478e78729fc33f24ead99c8773a9614f2b6
 C	cdaudio.dll	10001830	16	cdaudio.obj:?cdaudio_GetSongFromList@@YAPAXPAXK@Z	9+4	b871aef4abc53551d8687ccfe206bd60c05f3bcc8034df61299f6dc2bb74a763
@@ -36,6 +37,7 @@ C	cdaudio.dll	10001970	227	cdaudio.obj:?cdaudio_Resume@@YADXZ	1+4,13+4,29+4,52+4
 C	cdaudio.dll	10001a60	103	cdaudio.obj:?cdaudio_DestroyAllSongs@@YAXXZ	1+4,6+4,39+4,45+4,54+4,68+8,78+8,88+4,97+4	90aee4780a941b370b91e2478fb6d7cd6a82561e1e1b3b31349a1eaeaa161e54
 C	cdaudio.dll	10001ad0	23	cdaudio.obj:?cdaudio_GetVolume@@YAGXZ	1+4,14+4,19+4	512752af42006d5d3d1cba6c6793d1c4e81f9e942860d2ade589ff08d1601b5b
 C	cdaudio.dll	10001af0	30	cdaudio.obj:?cdaudio_SetVolume@@YAXG@Z	1+4,14+4,25+4	c512af9fe9651964e19d21ad5d09b5de49bddb5b6358a353b9a71daf106ed774
+C	cdaudio.dll	10001b10	168	cdaudio.obj:?cdaudio_OnMCINotify@@YAXXZ	1+4,25+4,35+4,43+4,48+4,54+4,64+4,72+4,106+4,122+4,131+4,138+4,144+4,158+4,163+4	419b6b3b1367bb7b9c940a0cb4368fd2379dd550a680205e58d82295381ba67c
 C	cdaudio.dll	10001bc0	39	cdaudio.obj:??1?$CMoArray@KVDefaultCache@@@@QAE@XZ	11+4	f85768724a2b06152611f17066bd7e71b43707763b846c78f78b8e51bb380e73
 C	cdaudio.dll	10001bf0	98	cdaudio.obj:?SetSize@?$CMoArray@KVDefaultCache@@@@QAEHK@Z	11+4,57+4	74b4bf2c2239b075c760531b7c72542785e8371852bffecd36add7d333cd1787
 C	cdaudio.dll	10001c60	3	redmgr(redmgr.obj):?OutMCIErr@CRedMgr@@AAEXKPAD@Z	-	1d10894625976bca9d8906f3ecf1e766b94e9219ec3bf1c30e02feea5e18e45a
@@ -2408,6 +2410,7 @@ C	d3d.ren	10037e90	37	stdlith(struct_bank.obj):?sb_Init2@@YAHPAUStructBank_t@@KK
 C	d3d.ren	10037ec0	49	stdlith(struct_bank.obj):?sb_Term2@@YAXPAUStructBank_t@@H@Z	20+4	601af86eb6c2c745a73f87da69d5049d1090853014a93c938c22957ec8914ef6
 C	d3d.ren	10037f00	16	stdlith(struct_bank.obj):?sb_Term@@YAXPAUStructBank_t@@@Z	8+4	187fc759736ebbe60b90a65c6cb46e7fdf262e67cbe5ab0aa1afc39eba4c61a8
 C	d3d.ren	10037f10	94	stdlith(struct_bank.obj):?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z	25+4	6ca2be98b3488a7619f0fca6b02f5692d293960e4175b1ca58eec016004916a0
+C	ima.dll	10001080	42	ima.obj:??_H@YGXPAXIHP6EX0@Z@Z	-	432cef6e6e896601d640d904aceea20a89b8f6cae3c7d02815479cbf21d9bd63
 C	ima.dll	10001100	57	ima.obj:??0CIMAMgr@@QAE@XZ	-	5201b6a0f8ed7d28a64d29e0e4eaa1b984100cce4dce6428552bf3a93089bdf3
 C	ima.dll	10001190	71	ima.obj:??1CIMAMgr@@QAE@XZ	3+4,9+4,17+4,38+4,63+4	f75a18df8826a1b59deea6eebc5d25514eca92e641284c3e708912142a54179b
 C	ima.dll	10001220	26	obj:ima.obj:_$E6	1+4,7+4,16+4,21+4	f1daa757f1822f4f200009fb276abcc2a6366e1429098c3021156dfe4111707e
@@ -2421,9 +2424,10 @@ C	ima.dll	10001780	114	obj:ima.obj:?ima_Init@@YADPAUSMusicMgr_t@@@Z	17+4,25+4,30
 C	ima.dll	10001820	28	obj:ima.obj:?ima_SetDataDirectory@@YADPAD@Z	1+4,17+4,23+4	9fae9313131a9ceeef3170f71830d7385656427d624a2b2d195d3a9dbe7e1e30
 C	ima.dll	10001850	64	obj:ima.obj:?ima_InitInstruments@@YADPAD0@Z	18+4,29+4,34+4,43+4,48+4	3bd2016d8a2c5943c49acc78d8d0f9b65ada7807aa7606337bfe200c4c5602f6
 C	ima.dll	100018a0	66	obj:ima.obj:?ima_CreateSong@@YAPAXPAD@Z	14+4,29+4,34+4,45+4,51+4	919721b68e8634b811fa848e5658fcf4c3dabb97ea93e87ef07dfca6219f5147
-C	ima.dll	10001910	34	obj:ima.obj:?ima_CreatePlayList@@YAPAXPAD@Z	11+4,24+4,29+4	4fa3350ebd0595f94336483fc9f22363f7217cf6b583d06e944285cd811aa675
+C	ima.dll	10001910	34	obj:ima.obj:?ima_GetSong@@YAPAXPAD@Z	11+4,24+4,29+4	4fa3350ebd0595f94336483fc9f22363f7217cf6b583d06e944285cd811aa675
 C	ima.dll	10001970	74	obj:ima.obj:?ima_PlayBreak@@YADPAXK@Z	1+4,18+4,42+4,48+4,56+4,66+4	47fde8ee4b33d5c1d80586b1fe8bc0b718b4cfcf890ca9e96f257015300bb84f
-C	ima.dll	100019e0	34	obj:ima.obj:?ima_GetSong@@YAPAXPAD@Z	11+4,24+4,29+4	4fa3350ebd0595f94336483fc9f22363f7217cf6b583d06e944285cd811aa675
+C	ima.dll	100019e0	34	obj:ima.obj:?ima_CreatePlayList@@YAPAXPAD@Z	11+4,24+4,29+4	4fa3350ebd0595f94336483fc9f22363f7217cf6b583d06e944285cd811aa675
+C	ima.dll	10001a20	295	ima.obj:?CreatePlayList@CPlayListMgr@@QAEPAVCPlayList@@PAD@Z	3+4,9+4,17+4,53+4,97+4,120+4,215+4,285+4	93de86fd9fe894f96c1b6c8e79da1253d5c07ec572ef34a836496984fba818a9
 C	ima.dll	10001c40	297	obj:ima.obj:?ima_AddSongToList@@YADPAX0@Z	26+4,83+4,180+4	814e3f5ad7ee8718e126ac1f4e3ae449bd3488b44a8d4258ae78566987184cff
 C	ima.dll	10001dc0	16	obj:ima.obj:?ima_GetSongFromList@@YAPAXPAXK@Z	9+4	b871aef4abc53551d8687ccfe206bd60c05f3bcc8034df61299f6dc2bb74a763
 C	ima.dll	10001de0	51	obj:ima.obj:?ima_RemoveList@@YAXPAX@Z	10+4,36+4,42+4	9e92b4d12a7b02fab98d86144fa6f4dd9df222123a7ee38d987a1699ceed248a
@@ -2457,8 +2461,10 @@ C	ima.dll	10002bf0	8	imamgr(imamgr.obj):?OnSectionStart@CIMAMgr@@QAEHPAVIAASecti
 C	ima.dll	10002c00	107	imamgr(imamgr.obj):?OnMotifEnd@CIMAMgr@@QAEHPAVIAAMotif@@@Z	-	cf8fcb6bd97185daf8a9c3a7de3f0b47986c32bece8353f9f592db9d4af46680
 C	ima.dll	10002c70	15	imamgr(imamgr.obj):?GetVolume@CIMAMgr@@QAEGXZ	1+4	ef047b3e338581be0b2e8651726cc625bf173a65872ba22bd581ab0520618556
 C	ima.dll	10002c80	31	imamgr(imamgr.obj):?SetVolume@CIMAMgr@@QAEHG@Z	1+4	93832e69550ab83582d7ecd13988e315302999bcf271a50c4212fe7cc9c5a36c
+C	ima.dll	10002ca0	311	imamgr(imamgr.obj):?GetMotif@CIMAMgr@@QAEPAVCMotif@@PAD@Z	1+4,69+4,157+4,282+4	fecd6b79ae083cd4151ceb204ea6c8dc9e68df9695167d1df4bc39484e558670
 C	ima.dll	10002de0	111	imamgr(imamgr.obj):?PlayMotif@CIMAMgr@@QAEHPADH@Z	1+4,67+4	eea23842ee09e5433d2f46dae15ae4ebe2cfe4a90f2e7dac82334fe105354515
 C	ima.dll	10002e50	59	imamgr(imamgr.obj):?StopMotif@CIMAMgr@@QAEHPAD@Z	1+4,24+4	f18ff11d7bf66d021ca6f72320109d0a8587f5a9e1dc667b5c422fa70f422fa6
+C	ima.dll	10002e90	55	imamgr(imamgr.obj):?IsMotifPlaying@CIMAMgr@@QAEHPAD@Z	1+4,24+4	896befa179337a72d7687e7201fdd3da5dd29f3e4b337a96f963c701e789aa00
 C	ima.dll	10002ed0	75	imamgr(imasink.obj):?QueryInterface@CNotifySink@@UAGJABU_GUID@@PAPAX@Z	12+4,32+4	3a74bb8a509c2a7a9cf8e1014316518d0b0dea2a4a50fbb11e4da4d8122d88c5
 C	ima.dll	10002f20	16	imamgr(imasink.obj):?AddRef@CNotifySink@@UAGKXZ	-	5217c68be49c4b20bd9092aeebf5ac43b6e0b36a324f3ad4183d1db8c8e29da6
 C	ima.dll	10002f30	46	imamgr(imasink.obj):?Release@CNotifySink@@UAGKXZ	26+4,32+4	39a658c9262b24f80bdfe2aa20a639f9b1fe68d248a713d08ec9f560d5943bca

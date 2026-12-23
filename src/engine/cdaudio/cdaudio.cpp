@@ -496,18 +496,9 @@ void cdaudio_SetVolume(unsigned short vol)
 
 
 // ----------------------------------------------------------------------- //
-// 0x100018f0. MM_MCINOTIFY: a track is done. Start the next track of the
-// current list, or the list again when it loops. When there is no next
-// track, forget the list.
-// NEAR: 8 bytes more. Retail has one copy of the block that clears
-// m_pCurPlayList: the path with no next track (no loop) jumps into the
-// copy after the track test. VC5 gives two copies here. The zero register
-// and all other code are the same. Tried: the AVP2 shape (one nTrack for
-// the two paths, at each place of its declaration), goto, if/else and
-// early-return forms. The AVP2 shape gives the retail block order, but
-// it keeps g_pMusicMgr in esi and loses the zero register in edx. With
-// "if (!bLoop) { clear; return; }" in the else branch, VC5 keeps two
-// copies of the clear block (175 bytes).
+// 0x100018f0, KISS 0x10001b10. MM_MCINOTIFY: a track is done. Start the
+// next track of the current list, or the list again when it loops. When
+// there is no next track, forget the list.
 
 void cdaudio_OnMCINotify()
 {
@@ -525,30 +516,27 @@ void cdaudio_OnMCINotify()
 	if (g_bPaused) return;
 	if (g_dwPausePos) return;
 
+	DWORD nTrack = 0;
 	DWORD iNext = pList->m_iCurSong + 1;
 	if (iNext < pList->m_Songs.GetSize())
 	{
 		pList->m_iCurSong = iNext;
-		DWORD nTrack = pList->m_Songs[iNext];
-		if (!nTrack)
-		{
-			g_PlayLists.m_pCurPlayList = NULL;
-			return;
-		}
-
-		g_nCurTrack = nTrack;
-		g_bRepeatTrack = DFALSE;
-
-		if (g_pMusicMgr->m_bEnabled) g_RedMgr.PlayTrack(nTrack);
+		nTrack = pList->m_Songs[iNext];
 	}
-	else
+	else if (pList->m_bLoop)
 	{
-		if (pList->m_bLoop)
-		{
-			cdaudio_PlayList(pList, NULL, DTRUE, 0);
-			return;
-		}
-
-		g_PlayLists.m_pCurPlayList = NULL;
+		cdaudio_PlayList(pList, NULL, DTRUE, 0);
+		return;
 	}
+
+	if (!nTrack)
+	{
+		g_PlayLists.m_pCurPlayList = NULL;
+		return;
+	}
+
+	g_nCurTrack = nTrack;
+	g_bRepeatTrack = DFALSE;
+
+	if (g_pMusicMgr->m_bEnabled) g_RedMgr.PlayTrack(nTrack);
 }

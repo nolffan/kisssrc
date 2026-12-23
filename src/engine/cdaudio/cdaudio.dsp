@@ -71,7 +71,7 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 LINK32=link.exe
 # ADD BASE LINK32 /nologo /subsystem:windows /machine:I386
-# ADD LINK32 nafxcw.lib libcmt.lib comctl32.lib RedMgr.lib winmm.lib /nologo /subsystem:windows /dll /machine:I386 /out:"Release/cdaudio.dll" /libpath:"..\..\lithshared\RedMgr\Release"
+# ADD LINK32 RedMgr.lib nafxcw.lib libcmt.lib comctl32.lib winmm.lib /nologo /subsystem:windows /dll /machine:I386 /out:"Release/cdaudio.dll" /libpath:"..\..\lithshared\RedMgr\Release"
 
 !ELSEIF  "$(CFG)" == "cdaudio - Win32 Debug"
 

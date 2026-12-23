@@ -39,8 +39,8 @@ size, that these functions make.
 | `client.exe` | the engine | 2,281 / 2,954 | 285,268 / 498,328 bytes | `███████████░░░░░░░░░` 57.2% | 270 | 15 |
 | `server.dll` | the engine's server | 1,448 / 1,603 | 142,780 / 200,088 bytes | `██████████████░░░░░░` 71.3% | 19 | 5 |
 | `d3d.ren` | the Direct3D renderer | 75 / 493 | 5,794 / 221,638 bytes | `░░░░░░░░░░░░░░░░░░░░` 2.6% | 174 | 41 |
-| `cdaudio.dll` | the engine's CD-audio music driver | 47 / 61 | 3,767 / 4,427 bytes | `█████████████████░░░` 85.0% | 7 | 0 |
-| `ima.dll` | the engine's DirectMusic (IMA) music driver | 75 / 99 | 5,782 / 6,922 bytes | `████████████████░░░░` 83.5% | 13 | 0 |
+| `cdaudio.dll` | the engine's CD-audio music driver | 49 / 54 | 4,227 / 4,272 bytes | `███████████████████░` 98.9% | 0 | 0 |
+| `ima.dll` | the engine's DirectMusic (IMA) music driver | 79 / 89 | 6,485 / 6,813 bytes | `███████████████████░` 95.1% | 0 | 0 |
 | `psycho.exe` | the launcher | 0 / 208 | 0 / 24,223 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 208 | 0 |
 | `dedicated.exe` | the dedicated server | 0 / 160 | 0 / 16,647 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 160 | 0 |
 | `cshell.dll` | the game: client | 0 / 5,666 | 0 / 892,498 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 5,666 | 0 |
@@ -48,7 +48,7 @@ size, that these functions make.
 | `DE_Msg.dll` | the engine's messages, not in the total | 0 / 8 resources | 0 / 3,322 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 8 | -- |
 | `cres.dll` | the game's client resources, not in the total | 0 / 42 resources | 0 / 31,706 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 42 | -- |
 | `sres.dll` | the game's server resources, not in the total | 0 / 3 resources | 0 / 2,448 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 3 | -- |
-| **All** | | **3,926 / 18,155** | **443,391 / 2,880,337 bytes** | `███░░░░░░░░░░░░░░░░░` **15.3%** | **13,428** | **61** |
+| **All** | | **3,932 / 18,138** | **444,554 / 2,880,073 bytes** | `███░░░░░░░░░░░░░░░░░` **15.4%** | **13,408** | **61** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `identical.txt`. `make

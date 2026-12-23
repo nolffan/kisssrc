@@ -1,11 +1,11 @@
 {
  "build": {
   "cdaudio.dll": {
-   "cmd": "469e9b22af174b2aa371b89d044c8c4c1d264211be4cab39c59c9f665badbecb",
-   "image": "7950a5196512f3c933912d41f2e31d5f3e44c1c573ae3cb1e4c961c60bcbb6e9",
-   "link_command": "cd src/engine/cdaudio && { printf '%s\\n' 'nafxcw.lib' 'libcmt.lib' 'comctl32.lib' 'RedMgr.lib' 'winmm.lib' '/nologo' '/subsystem:windows' '/dll' '/machine:I386' '/libpath:..\\..\\lithshared\\RedMgr\\Release' '/out:Release/cdaudio.dll' '/map:s:\\engine\\cdaudio\\Release\\cdaudio.map' 'Release\\cdaudio.obj' > /repo/out/release-tree/src/engine/cdaudio/Release/cdaudio.dll.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8168\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8168\\INCLUDE;t:\\msvc-6.00-8168\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8168\\LIB;t:\\msvc-6.00-8168\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8168/link.exe '@s:\\engine\\cdaudio\\Release\\cdaudio.dll.rsp'",
-   "map": "68b3e8765d4ef627b5e048f1313b9f003b0aef0e4324ebeb37eb33551271b0e2",
-   "rsp": "b7223b958ac292e7c0e466cc73773ae5ac6afec6765e44297326fc74fd462c80"
+   "cmd": "27b22bbb2ba0c1aedb587ce381545b20d43224b4ca85dc50a3c696e2958705ff",
+   "image": "376552ad40c91648a900cad4955e9de547479b16ac6f7c71aaf12ab51552611e",
+   "link_command": "cd src/engine/cdaudio && { printf '%s\\n' 'RedMgr.lib' 'nafxcw.lib' 'libcmt.lib' 'comctl32.lib' 'winmm.lib' '/nologo' '/subsystem:windows' '/dll' '/machine:I386' '/libpath:..\\..\\lithshared\\RedMgr\\Release' '/out:Release/cdaudio.dll' '/map:s:\\engine\\cdaudio\\Release\\cdaudio.map' 'Release\\cdaudio.obj' > /repo/out/release-tree/src/engine/cdaudio/Release/cdaudio.dll.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8168\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8168\\INCLUDE;t:\\msvc-6.00-8168\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8168\\LIB;t:\\msvc-6.00-8168\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8168/link.exe '@s:\\engine\\cdaudio\\Release\\cdaudio.dll.rsp'",
+   "map": "17d7d5b70682ca6b72bbabba0bf21756083e35a5c7b0e5bc3db2cb365f4ce238",
+   "rsp": "895c91619123a9effa598dafc6b8d9e646e7099b2f1ca0383ae8de891f6754c7"
   },
   "client.exe": {
    "cmd": "c451c43d3fad73659efa76be8d4ed09cce42edeae3e6636f3ad6a76b98fbc5cd",
@@ -23,9 +23,9 @@
   },
   "ima.dll": {
    "cmd": "aaaf252c521339c0750daa185b2fe0e5f40ed6a54952152f51616946fcd84f47",
-   "image": "c11e045dc3fe5d579a0fdd4dff8469808a9dbe1cf74a7649f70fff637dc84c95",
+   "image": "e418f3541d2611f0c34230a2cda501045002f30ce8ecf6e1606c2539b52e7623",
    "link_command": "cd src/engine/ima && { printf '%s\\n' 'IMAMgr.lib' 'libs\\imusic25.lib' 'libs\\msynth25.lib' 'uuid.lib' '/nologo' '/subsystem:windows' '/dll' '/incremental:yes' '/machine:I386' '/libpath:..\\lib\\IMAMgr\\Release' '/out:Release/ima.dll' '/map:s:\\engine\\ima\\Release\\ima.map' 'Release\\ima.obj' > /repo/out/release-tree/src/engine/ima/Release/ima.dll.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8447\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8447\\INCLUDE;t:\\msvc-6.00-8447\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8447\\LIB;t:\\msvc-6.00-8447\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8447/link.exe '@s:\\engine\\ima\\Release\\ima.dll.rsp'",
-   "map": "54d3342192f784ccdbd67e47149d4d27cf87c1e7ae5936b3955edb680972dae5",
+   "map": "ba2e7fee817fc8fe73acfbac525f4ff13692fd2e49e17df13a53c72f68ea8531",
    "rsp": "1d3cd7d414dfba8d718eb9ada96e33cb93e3b08e1121185a44b6db70651a0f56"
   },
   "server.dll": {
@@ -40,7 +40,7 @@
   "progress/COMPILERS.md": "b68abe7f306871eaf22b4e4c030482ed9b7b44991365b2e79901f4d2eff5343e",
   "progress/data-known.txt": "dc7cf6d2673f4eec786080aa2235557fddcb90d14fdbd375ffc0e23604f3e7ff",
   "progress/reference.sha256": "feed15a091754e8bf0dd645acee62160495b5cd553cee5fb3c1683088193a564",
-  "progress/targets.py": "6fb2ef4b1f1fcb5acc668ddbe2d52e174b4fde32555c4a97b5b98cfc5c2f8584"
+  "progress/targets.py": "6b06ba605b63cff4af8c469d844ddb265dc3722e52135301967c12fc59925cf7"
  },
  "reference": {
   "out/reference/DE_Msg.dll": "2df25ca1f894060bb3b2d32af08d5193432877ab9c014fe8f88c5fcb1ca2fa4b",
@@ -57,12 +57,12 @@
   "out/reference/sres.dll": "fc0e1f80dfd9fe2ad69d5f8473271f0427a1c75abe88e816e4ed2ff5a178d590"
  },
  "result": {
-  "out/progress/functions.csv": "b358d4e27d14c3697e141317b1b109f914886f1da59ad4c1f182ae3930a8b4b9",
-  "out/progress/summary.json": "fedd52e2a99b421e81283c2a7df4dd87feb23a97f20f6e7c1a6956bfe8853ca3"
+  "out/progress/functions.csv": "b3fe5e15f6dbeef3cf725b68ba2188f30fd03c5b5583de0cd404abdb787c8581",
+  "out/progress/summary.json": "1ae3ed9c5f97aeb73dff543e61cca1b3fae302e499fcda40426be7f546112d82"
  },
  "source": {
-  "modified_files": 53,
-  "revision": "54b43fa77ebb576e5cb13b162fd37d7dca45f757",
+  "modified_files": 13,
+  "revision": "a117c7cb568297381d0f50e4d83da64e84619791",
   "submodule ext/toolchains": "b095032bbfb010b91a4e714fb8465311411c3d07",
   "submodule ext/tools": "1adf30a828f11ab4ebd1a5c0984fa3098fd10365"
  },

@@ -148,6 +148,27 @@ public:
 };
 
 
+// ----------------------------------------------------------------------- //
+//  A personality that the manager holds (name ours). The class is known
+//  only from its empty constructor: ima.dll has the compiler's constructor
+//  loop for arrays (0x10001080), which nothing calls, and the constructor
+//  of CIMAMgr has no code for it.
+// ----------------------------------------------------------------------- //
+
+class CPersonalityRef
+{
+public:
+
+	CPersonalityRef() {}
+
+	void operator=(IAAPersonality *p)	{ m_p = p; }
+	operator IAAPersonality*()			{ return(m_p); }
+	IAAPersonality* operator->()		{ return(m_p); }
+
+	IAAPersonality	*m_p;
+};
+
+
 typedef void (*IMACallbackFn)(void *pObj);
 
 class CNotifySink;
@@ -196,6 +217,7 @@ public:
 	CMotif*	GetMotif(char *szName);
 	BOOL	PlayMotif(char *szName, BOOL bLoop);
 	BOOL	StopMotif(char *szName);
+	BOOL	IsMotifPlaying(char *szName);
 
 	BOOL	IsPlaying()
 	{
@@ -211,7 +233,7 @@ public:
 	DWORD					m_hInstruments;				// 0x1c: the DLS collection of g_pSynth
 	CNotifySink				*m_pNotifySink;				// 0x20
 	char					m_szDataDir[256];			// 0x24: ends with a backslash
-	IAAPersonality			*m_pPersonalities[8];		// 0x124
+	CPersonalityRef			m_pPersonalities[8];		// 0x124
 	IMACallbackFn			m_pfnSongEnd;				// 0x144
 	IMACallbackFn			m_pfnMotifEnd;				// 0x148
 };

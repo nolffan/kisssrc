@@ -133,11 +133,7 @@ public:
 		m_pCurPlayList = NULL;
 	}
 
-	// 0x10001af0
-	// NEAR: same size. In the second inline SetSize(0) of the m_Songs
-	// constructor, retail pushes the argument before the four stores of
-	// _InitArray; VC5 here pushes it after them. The same NEAR is in
-	// cdaudio.dll. Tried: the full Blood II Dynarray.h.
+	// 0x10001af0, KISS 0x10001a20
 	CPlayList* CreatePlayList(char *pName)
 	{
 		if (!pName) return(NULL);
@@ -155,11 +151,11 @@ public:
 		return(pPlayList);
 	}
 
-	// 0x10001440 (in ima_GetPlayList)
+	// 0x10001440, KISS 0x10001ba0 (in ima_GetPlayList)
 	// NEAR: retail loads m_Head.m_pNext into eax, compares, and then
 	// copies it to edi; VC5 here loads it into edi. Tried: for, while,
 	// do-while, a second pointer, a head pointer, inline helpers, a
-	// result variable.
+	// result variable, and approximately 20 more forms for KISS.
 	CPlayList* GetPlayList(char *pName)
 	{
 		for (DLink *pCur = m_Head.m_pNext; pCur != &m_Head; pCur = pCur->m_pNext)

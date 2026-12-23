@@ -363,8 +363,9 @@ BOOL CIMAMgr::Stop(DWORD dwBoundary)
 // ----------------------------------------------------------------------- //
 // 0x100024b0. Load the DLS collection, and the personalities of the style
 // file (8 at most).
-// RETAIL BUG: when the style has more than 8 personalities, the loop
-// writes the ninth into m_pfnSongEnd, after the array.
+// RETAIL BUG: when the style has 8 personalities or more, the loop writes
+// the result for the ninth (NULL or an address) into m_pfnSongEnd, after
+// the array.
 
 BOOL CIMAMgr::InitInstruments(char *szDLSFile, char *szStyleFile)
 {
@@ -497,14 +498,11 @@ BOOL CIMAMgr::SetVolume(WORD wVolume)
 
 
 // ----------------------------------------------------------------------- //
-// 0x10002780. Find the motif in the list, or else in the style of the
-// current song.
+// 0x10002780, KISS 0x10002ca0. Find the motif in the list, or else in the
+// style of the current song.
 // RETAIL BUG: when the style has no motif of this name, it does not
 // return NULL: it returns the last motif of the list, or an undefined
 // value when the list is empty.
-// NEAR: 284 of 322 bytes. Retail keeps zero in edi for all of the
-// function, keeps the loop motif in the argument slot, and gives each
-// "return(NULL)" its own epilogue. More than 20 forms were tried.
 
 CMotif* CIMAMgr::GetMotif(char *szName)
 {
@@ -515,10 +513,11 @@ CMotif* CIMAMgr::GetMotif(char *szName)
 	CIMALink *pCur = m_Motifs.m_pHead;
 	while (pCur)
 	{
-		pMotif = (CMotif*)pCur;
+		CMotif *pTest = (CMotif*)pCur;
 		pCur = m_Motifs.GetNext(pCur);
 
-		if (stricmp(pMotif->m_pMotif->GetName(), szName) == 0) return(pMotif);
+		pMotif = pTest;
+		if (stricmp(pTest->m_pMotif->GetName(), szName) == 0) return(pTest);
 	}
 
 	if (!m_pCurSong) return(NULL);
@@ -528,19 +527,21 @@ CMotif* CIMAMgr::GetMotif(char *szName)
 
 	IAAMotif *pAAMotif = pStyle->FindMotif(szName);
 	pStyle->Release();
-	if (!pAAMotif) return(pMotif);
 
-	CMotif *pNew = new CMotif;
-	if (pNew && pNew->Init(pAAMotif))
+	if (pAAMotif)
 	{
-		m_Motifs.AddTail(pNew);
-		return(pNew);
+		pMotif = new CMotif;
+		if (!pMotif || !pMotif->Init(pAAMotif))
+		{
+			pAAMotif->Release();
+			if (pMotif) delete pMotif;
+			return(NULL);
+		}
+
+		m_Motifs.AddTail(pMotif);
 	}
 
-	pAAMotif->Release();
-	if (pNew) delete pNew;
-
-	return(NULL);
+	return(pMotif);
 }
 
 
@@ -582,4 +583,25 @@ BOOL CIMAMgr::StopMotif(char *szName)
 	pMotif->m_pMotif->Stop(0);
 
 	return(TRUE);
+}
+
+
+// ----------------------------------------------------------------------- //
+// KISS 0x10002e90 (name ours; Shogo does not have it). Does the motif play?
+// Without a name, the current motif. Nothing calls it: the incremental
+// link keeps it.
+
+BOOL CIMAMgr::IsMotifPlaying(char *szName)
+{
+	if (!g_pEngine) return(FALSE);
+
+	CMotif *pMotif;
+	if (szName)
+		pMotif = GetMotif(szName);
+	else
+		pMotif = m_pCurMotif;
+
+	if (!pMotif) return(FALSE);
+
+	return(pMotif->m_pMotif->IsPlaying());
 }
