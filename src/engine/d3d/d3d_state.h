@@ -170,6 +170,7 @@
 	extern BOOL						g_bLightmapCapable;		// 0x100461e4
 	void	d3d_SetSaturateStates();				// 0x1001ad60 (d3d_draw.cpp)
 	void	d3d_UnsetSaturateStates(int bZWrite);	// 0x1001ada0 (d3d_draw.cpp)
+	extern BOOL						g_bDetailCapable;		// KISS 0x10167054 (name ours) the device can multiply two textures
 	extern DWORD					g_bSaturateCapable;		// 0x1016709c (name ours) the device can add to the frame
 	extern DWORD					g_bReallyClose;			// 0x1016672c (drawobjects.cpp)
 	extern BOOL						g_bZBufferEnable;		// 0x1016721c (D3DRENDERSTATE_ZENABLE value)

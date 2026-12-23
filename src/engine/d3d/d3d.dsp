@@ -284,14 +284,6 @@ SOURCE=.\lmsurfaces.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\lmworld.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\lmclip.cpp
-# End Source File
-# Begin Source File
-
 SOURCE=.\drawlightmaps.cpp
 # End Source File
 # Begin Source File

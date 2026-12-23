@@ -49,6 +49,21 @@
 		dst->m_Color[3] = (BYTE)RoundF((b->m_Color[3] - a->m_Color[3]) * t + a->m_Color[3]);
 	}
 
+	// The same for a vertex with two pairs of texture coordinates.
+	// 0x1000e1b0.
+	inline void LerpClipVert(LMVert *a, LMVert *b, LMVert *dst, float t)
+	{
+		dst->m_fU = (b->m_fU - a->m_fU) * t + a->m_fU;
+		dst->m_fV = (b->m_fV - a->m_fV) * t + a->m_fV;
+		dst->m_fU2 = (b->m_fU2 - a->m_fU2) * t + a->m_fU2;
+		dst->m_fV2 = (b->m_fV2 - a->m_fV2) * t + a->m_fV2;
+		dst->m_Color[2] = (BYTE)RoundF((b->m_Color[2] - a->m_Color[2]) * t + a->m_Color[2]);
+		dst->m_Color[1] = (BYTE)RoundF((b->m_Color[1] - a->m_Color[1]) * t + a->m_Color[1]);
+		dst->m_Color[0] = (BYTE)RoundF((b->m_Color[0] - a->m_Color[0]) * t + a->m_Color[0]);
+		dst->m_Color[3] = (BYTE)RoundF((b->m_Color[3] - a->m_Color[3]) * t + a->m_Color[3]);
+		dst->m_SpecularColor[3] = (BYTE)RoundF((b->m_SpecularColor[3] - a->m_SpecularColor[3]) * t + a->m_SpecularColor[3]);
+	}
+
 
 	// ------------------------------------------------------------------ //
 	// The point where the edge a-b goes through a plane. They return the
@@ -268,29 +283,27 @@
 	}
 
 
-	// Transforms a vertex to camera space.
-	inline void d3d_XFormVert(DMatrix *pMat, DVector *pSrc)
+	// Transforms a vertex to camera space. 0x1000dbd0.
+	inline void d3d_XFormVert(ClipVert *pVert, ViewParams *pParams)
 	{
 		float x, y, z;
 
-		x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
-		y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
-		z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
-		pSrc->x = x;
-		pSrc->y = y;
-		pSrc->z = z;
+		x = pParams->m_mWorldToCamera.m[0][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[0][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[0][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[0][3];
+		y = pParams->m_mWorldToCamera.m[1][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[1][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[1][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[1][3];
+		z = pParams->m_mWorldToCamera.m[2][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[2][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[2][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[2][3];
+		pVert->m_vPos.z = z;
+		pVert->m_vPos.x = x;
+		pVert->m_vPos.y = y;
 	}
 
-	// Projects a camera-space vertex to the screen.
+
+	// Projects a camera-space vertex to the screen. 0x1000db70.
 	inline void d3d_ProjectVert(ClipVert *pVert, ViewParams *pParams)
 	{
-		float rhw;
-
-		rhw = 1.0f / pVert->m_vPos.z;
-		pVert->m_fRHW = rhw;
-		pVert->m_vPos.x = (pVert->m_vPos.x*pParams->m_fProjX + pVert->m_vPos.z*pParams->m_fProjXZ) * rhw;
-		pVert->m_vPos.y = (pVert->m_vPos.y*pParams->m_fProjY + pVert->m_vPos.z*pParams->m_fProjYZ) * rhw;
-		pVert->m_vPos.z = (pVert->m_vPos.z*pParams->m_fProjZ + pParams->m_fProjZW) * rhw;
+		pVert->m_fRHW = 1.0f / pVert->m_vPos.z;
+		pVert->m_vPos.x = (pVert->m_vPos.x*pParams->m_fProjX + pVert->m_vPos.z*pParams->m_fProjXZ) * pVert->m_fRHW;
+		pVert->m_vPos.y = (pVert->m_vPos.y*pParams->m_fProjY + pVert->m_vPos.z*pParams->m_fProjYZ) * pVert->m_fRHW;
+		pVert->m_vPos.z = (pVert->m_vPos.z*pParams->m_fProjZ + pParams->m_fProjZW) * pVert->m_fRHW;
 	}
 
 	// Transforms a polygon to the screen, and clips it if g_ClipFlags is
@@ -300,50 +313,56 @@
 	//
 	// NEAR: only the order of the loads and one FPU instruction are
 	// different.
-	inline BOOL d3d_XFormClip(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused)
-	{
-		ClipVert *pVert;
-		float z, minZ;
-		int i;
-
-		minZ = 100000.0f;
-		if(!g_ClipFlags)
-		{
-			pVert = *ppVerts;
-			for(i=*pnVerts; i; i--)
-			{
-				pVert->m_fRHW = MatVMul_InPlace_H(&pParams->m_mFullTransform, &pVert->m_vPos);
-				z = 1.0f / pVert->m_fRHW;
-				if(z < minZ)
-					minZ = z;
-
-				pVert++;
-			}
-		}
-		else
-		{
-			pVert = *ppVerts;
-			for(i=*pnVerts; i; i--)
-			{
-				d3d_XFormVert(&pParams->m_mWorldToCamera, &pVert->m_vPos);
-				pVert++;
-			}
-
-			if(!ClipPoly(g_ClipFlags, ppVerts, pnVerts))
-				return(FALSE);
-
-			pVert = *ppVerts;
-			for(i=*pnVerts; i; i--)
-			{
-				if(pVert->m_vPos.z < minZ)
-					minZ = pVert->m_vPos.z;
-
-				d3d_ProjectVert(pVert, pParams);
-				pVert++;
-			}
-		}
-
-		return(TRUE);
+	#define XFORM_CLIP_BODY(V) \
+	{ \
+		V *pVert; \
+		float z, minZ; \
+		int i; \
+	 \
+		minZ = 100000.0f; \
+		if(!g_ClipFlags) \
+		{ \
+			pVert = *ppVerts; \
+			for(i=*pnVerts; i; i--) \
+			{ \
+				pVert->m_fRHW = MatVMul_InPlace_H(&pParams->m_mFullTransform, &pVert->m_vPos); \
+				z = 1.0f / pVert->m_fRHW; \
+				if(z < minZ) \
+					minZ = z; \
+	 \
+				pVert++; \
+			} \
+		} \
+		else \
+		{ \
+			pVert = *ppVerts; \
+			for(i=*pnVerts; i; i--) \
+			{ \
+				d3d_XFormVert((ClipVert*)pVert, pParams); \
+				pVert++; \
+			} \
+	 \
+			if(!ClipPoly(g_ClipFlags, ppVerts, pnVerts)) \
+				return(FALSE); \
+	 \
+			pVert = *ppVerts; \
+			for(i=*pnVerts; i; i--) \
+			{ \
+				if(pVert->m_vPos.z < minZ) \
+					minZ = pVert->m_vPos.z; \
+	 \
+				d3d_ProjectVert((ClipVert*)pVert, pParams); \
+				pVert++; \
+			} \
+		} \
+	 \
+		return(TRUE); \
 	}
+
+	inline BOOL d3d_XFormClip(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused)
+	XFORM_CLIP_BODY(ClipVert)
+
+	inline BOOL d3d_XFormClip(LMVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused)
+	XFORM_CLIP_BODY(LMVert)
 
 #endif  // __D3D_CLIP_H__

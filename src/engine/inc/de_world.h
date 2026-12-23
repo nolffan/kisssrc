@@ -415,7 +415,10 @@
 	{
 	public:
 		DDWORD		m_Unknown_0x0;		// +0x00 the surface effects
+		union {
 		DDWORD		m_Unknown_0x4;		// +0x04 KISS: new, read from the file (KISS server 0x10006eef)
+		float		m_LMGridSize;		// the renderer's name: world units for one light map pixel (1.0: 20.0)
+		};
 		// The BSP of the world (HPOLY world index 0xFFFF: ClientDE
 		// GetPolyTextureFlags Client 0x40528f; GetPointStatus 0x405367).
 		WorldBsp	*m_pWorldBsp;		// +0x08

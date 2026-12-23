@@ -66,6 +66,7 @@ BOOL					g_bZBufferEnable;		// 0x100461f4 (D3DRENDERSTATE_ZENABLE)
 LPDIRECT3D3				g_pD3D;					// 0x100461f0
 LPDIRECT3DMATERIAL3		g_pBackgroundMaterial;	// 0x100461ec
 DWORD					g_bSaturateCapable;		// 0x1016709c
+BOOL					g_bDetailCapable;		// KISS 0x10167054 (name ours) the device can multiply two textures
 LPDIRECT3DVIEWPORT3		g_pD3DViewport;			// 0x1016723c
 BOOL					g_bLightmapCapable;		// 0x100461e4
 BOOL					g_bGouraudFullbrites;	// 0x100461e0

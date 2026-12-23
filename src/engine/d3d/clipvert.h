@@ -25,4 +25,28 @@
 		float			m_fV;				// +0x1c
 	};
 
+	// The vertex with two pairs of texture coordinates: the texture and the
+	// light map (or the detail texture). FVF 0x2c4. The name is ours.
+	struct LMVert
+	{
+		DVector			m_vPos;				// +0x00
+		float			m_fRHW;				// +0x0c
+		union
+		{
+			DWORD		m_Diffuse;			// +0x10
+			BYTE		m_Color[4];			// +0x10 (b, g, r, a)
+		};
+		union
+		{
+			DWORD		m_Specular;			// +0x14
+			BYTE		m_SpecularColor[4];	// +0x14 (b, g, r, fog)
+		};
+		float			m_fU;				// +0x18 the texture
+		float			m_fV;				// +0x1c
+		float			m_fU2;				// +0x20 the light map
+		float			m_fV2;				// +0x24
+	};
+
+	#define LMVERT_FVF	(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX2)
+
 #endif  // __CLIPVERT_H__
