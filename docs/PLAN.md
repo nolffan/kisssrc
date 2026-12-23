@@ -17,7 +17,7 @@ from the retail binaries. What there is, and what it is good for:
 | The retail binaries (`make reference`) | the engine, the game DLLs, the launcher and the dedicated server at 1.13, with no symbols | the only witness of the code: each function is written from their disassembly |
 | The European disc (1.0) and the 1.12 install | the 1.0 `client.exe`, `cshell.dll`, `object.lto` (VC6 SP3, 2000-07), and the 1.12 ones, which `build/discs.py` makes on the way to 1.13 | a second witness for each function of the binaries that 1.13 replaced; what the patches changed |
 | The other releases (`../rez`'s `kiss-usa`, `kiss-de`, `kiss-it`) | the USA release (its `client.exe` and `d3d.ren` differ from Europe's; no `icd1`/`icd2` sections), and the German and Italian ones (their own launcher, engine and game code) | more witnesses; the USA path (1.0, then `kpcptch11.exe`, then `kpcptch_US_110_to_113.exe`) as a check of the 1.13 engine |
-| The Shogo source release (`../shogo`) | Monolith's game code of *Shogo* (LithTech 1.0): ClientShellDLL, ObjectDLL, ClientRes, ServerRes, ShogoServ, Shared, AppHeaders (the engine SDK headers of that time) | the shape of the LithTech 1.x interfaces (`ClientDE`, `ServerDE`, `CommonLT`: `client_de.h`, `server_de.h`, `common_de.h`), the base classes of the game objects, and the dedicated server |
+| The Shogo source release (`../shogo`) | Monolith's game code of *Shogo* (LithTech 1.0): ClientShellDLL, ObjectDLL, ClientRes, ServerRes, ShogoServ, Shared, AppHeaders (the engine SDK headers of that time) | the shape of the LithTech 1.x interfaces (`ClientDE`, `ServerDE`, `CommonLT`: `client_de.h`, `server_de.h`, `common_de.h`), the SDK's base class of the game objects, and the dedicated server. Not the game code: that is Third Law's own (`docs/surveys/game-code.md`) |
 | shogosrc and blood2src (`../shogosrc`, `../blood2src`) | the reconstructions of the *Shogo* and *Blood II* engines and games, started | the LithTech 1.0 engine, the nearest relative of this one; share what carries over (`client.exe`, `server.dll`, `d3d.ren`, `cdaudio.dll`, `ima.dll` have the same names and roles) |
 | nolfsrc (`../nolfsrc`) | NOLF's engine ("Talon", 2000), reconstructed to compile to NOLF GOTY's bytes | the later generation of the engine; many subsystems (the REZ manager, the model and world formats, the console) began in 1.x |
 | The LithTech 1.x SDK (`../rez`'s `lithtech-ftp-dump`: `ltsdk242`, `os_ltdev`) | a 1998 SDK from LithTech's FTP site: the engine (`Client.exe`, `soft.ren`, `ima.dll`, `cdaudio.dll`, `d3dRender.dll`), the tools (DEdit, ModelEdit, Processor, LithRez), a sample game with its source (87 `.cpp`, 137 `.h`), the API headers | the engine's API and the sample game's code as a pattern; the older engine binaries as witnesses |
@@ -120,9 +120,9 @@ the Aphex installer that the 1.12 patch adds.
 | # | Package | Depends on | Status |
 |---|---|---|---|
 | 1 | `scaffold`: submodules (`ext/toolchains`, `ext/tools`), the install from the disc image and the patches (`build/discs.py`, `build/rtpatch.py`), the build image, `make retail`/`reference`/`progress`, `targets.py` | -- | done (below) |
-| 2 | `import`: the SDK headers of LithTech 1.5, reconstructed from the binaries (exports, the interface tables of `ClientDE`/`ServerDE`, the message IDs), from the Shogo release's `AppHeaders` and the 1998 SDK as a start; `docs/LICENSE_NOTES.md` for what comes from those releases | 1 | started: Shogo's `AppHeaders` are in `src/AppHeaders/` (below) |
+| 2 | `import`: the SDK headers of LithTech 1.5, reconstructed from the binaries (exports, the interface tables of `ClientDE`/`ServerDE`, the message IDs), from the Shogo release's `AppHeaders` and the 1998 SDK as a start; `docs/LICENSE_NOTES.md` for what comes from those releases | 1 | done: `src/AppHeaders/` (below) |
 | 3 | `build`: `build/env.sh`, `build/build.mk` and `build/compile.sh` (nolfsrc's, with each binary's revision), `build/all.sh` to assemble a game directory, `build/variant.sh` (debug, modern) | 2 | `make compile` done; no game directory and no variants yet (below) |
-| 4 | `game`: `cshell.dll` and `object.lto` (8799), `cres.dll` and `sres.dll` (resource scripts from the retail resources; `ext/tools/rsrcdiff.py`), from the disassembly, with the Shogo game code as a pattern | 3 | |
+| 4 | `game`: `cshell.dll` and `object.lto` (8799), `cres.dll` and `sres.dll` (resource scripts from the retail resources; `ext/tools/rsrcdiff.py`), from the disassembly (`docs/surveys/game-code.md`: the Shogo game code is not a pattern for it) | 3 | the resource DLLs are written; `object.lto` is started; `cshell.dll` is not |
 | 5 | `engine`: `client.exe` (8799), `server.dll` and `d3d.ren` (8447), `cdaudio.dll`, `ima.dll` and `DE_Msg.dll`, with shogosrc's and blood2src's LithTech 1.0 engine | 3 | started: shogosrc's engine is imported (below) |
 | 6 | `launcher`: `psycho.exe` (MFC) and the dedicated server `dedicated.exe` | 3 | `psycho.exe` is written (`src/launcher/`); `dedicated.exe` is written (below) |
 | 7 | `boot`: the built binaries in the game under Wine, to the menu, a level, saving and loading (`make test`, `ext/tools/playtest.sh`) | 4-6 | |
@@ -155,8 +155,8 @@ Done.
 
 ### 2. import
 
-The headers are those of Shogo 2.2 (LithTech 1.0). The changes of LithTech
-1.5 are still to be found, one at a time, from the binaries. Found:
+The headers are those of Shogo 2.2 (LithTech 1.0), with the changes of
+LithTech 1.5 that the binaries show:
 
 - `DStream` has one more virtual function, slot 8 of its vtable, which
   reads a line of text (`ReadTextLine`; the name is ours).
@@ -171,8 +171,8 @@ The headers are those of Shogo 2.2 (LithTech 1.0). The changes of LithTech
   compression of Shogo.
 - The interfaces for the game (`ServerDE`, `PhysicsLT`, `CommonLT`) have
   new functions, and the console-variable functions moved from `ServerDE`
-  to `CommonLT`. `PhysicsLT` is changed. The changes of the other two are
-  not made yet.
+  to `CommonLT`. The three are changed, and have
+  all the functions that the retail server gives to the game.
 - The box of an object has two corners (`m_MinDims`, `m_MaxDims`), and
   clip flags select the objects and the polygons that stop it. The
   collision code is changed for this.
@@ -266,6 +266,15 @@ of the link time in the PE header.
   When `cshell.dll` and `object.lto` are written, they must use these names
   (`resource.h`, `ServerRes.h`). Correct a name if the code shows a
   different use.
+
+**The game DLLs**: `docs/surveys/game-code.md` gives the map of the code, the
+patterns of the source, and the open questions.
+
+- `src/game/ObjectDLL/` is the project of `object.lto`. It has the SDK's
+  engine objects, the list of the classes, `CBaseClass` and its helpers.
+  It links with `/FORCE:UNRESOLVED` for now, and the result does not run.
+  Remove that flag when the last function is written.
+- `progress/gameclasses.py` prints the properties of each class.
 
 ### 6. launcher
 
