@@ -41,6 +41,8 @@
 
 
 #include "common_draw.h"
+#include "d3d_clip.h"
+#include "texbind.h"
 
 
 // StdLith struct_bank.h.
@@ -59,12 +61,6 @@
 
 // The 32-byte TL vertex (D3DTLVERTEX, FVF 0x1c4).
 
-#define CPLANE_NEAR				0x01
-#define CPLANE_FAR				0x02
-#define CPLANE_LEFT				0x04
-#define CPLANE_TOP				0x08
-#define CPLANE_RIGHT			0x10
-#define CPLANE_BOTTOM			0x20
 #define CPLANE_ALL				0x3F
 
 extern StructBank	g_ObjectLinkBank;			// 0x10045a98 (common_init.cpp (?))
@@ -72,13 +68,6 @@ extern StructBank	g_ObjectLinkBank;			// 0x10045a98 (common_init.cpp (?))
 int		d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage);			// 0x10007d10 (drawpsys_tri.cpp)
 void	d3d_SetupTransform(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat);	// 0x10007b20 (drawpsys_tri.cpp)
 
-// drawmodel_tri.cpp: the six clippers.
-int ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10005f20
-int ClipLeft(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100061f0
-int ClipTop(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100064c0
-int ClipRight(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006780
-int ClipBottom(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006a40
-int ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006d10
 
 // The shared header (0x1001d5f0, a COMDAT of an earlier object): takes the
 // texture off the current texture stage.
@@ -131,86 +120,6 @@ inline BOOL d3d_ClipSphere(DVector *pPos, float radius, DPlane *pPlanes, DWORD *
 	return TRUE;
 }
 
-// A texture's copy for a stage.
-inline RTexture* d3d_FindStageTexture(RTexture *pTexture, BYTE iStage)
-{
-	while(pTexture)
-	{
-		if(pTexture->m_Stage == iStage)
-			return pTexture;
-
-		pTexture = pTexture->m_pNext;
-	}
-
-	return NULL;
-}
-
-// d3d_SetTextureDirect (drawpsys_tri.cpp 0x10007c60), inline.
-inline void d3d_SetTextureDirectInline(RTexture *pTexture)
-{
-	DWORD iStage;
-	float fInvWidth, fInvHeight;
-
-	g_pCurTexture[pTexture->m_Stage] = pTexture;
-
-	if(pTexture->m_FrameCode != g_CurFrameCode)
-	{
-		pTexture->m_Link.m_pPrev->m_pNext = pTexture->m_Link.m_pNext;
-		pTexture->m_Link.m_pNext->m_pPrev = pTexture->m_Link.m_pPrev;
-		dl_Insert(g_TextureList.m_pPrev, &pTexture->m_Link);
-		g_pStruct->m_nTrisDrawn += pTexture->m_MemoryUse;
-		pTexture->m_FrameCode = g_CurFrameCode;
-	}
-
-	g_pD3DDevice->SetTexture(pTexture->m_Stage, pTexture->m_pD3DTexture);
-
-	fInvWidth = pTexture->m_fInvWidth;
-	iStage = pTexture->m_Stage;
-	fInvHeight = pTexture->m_fInvHeight;
-	g_nTextureBinds++;
-	g_TextureScale[iStage][0] = fInvWidth;
-	g_TextureScale[iStage][1] = fInvHeight;
-}
-
-// d3d_SetTextureStage (drawpsys_tri.cpp 0x10007d10), inline.
-inline int d3d_SetTextureStageInline(SharedTexture *pTexture, DWORD iStage)
-{
-	RTexture *pRenderData, *pCur;
-
-	pRenderData = pTexture->m_pRenderData;
-
-	pCur = NULL;
-	if(pRenderData)
-		pCur = d3d_FindStageTexture(pRenderData, (BYTE)iStage);
-
-	if(!pCur || pCur != g_pCurTexture[iStage])
-	{
-		if(!pCur)
-		{
-			pRenderData = pTexture->m_pRenderData;
-			if(pRenderData)
-			{
-				pCur = (RTexture*)d3d_SetTexture(pTexture, iStage, TRUE);
-				if(!pCur)
-					return(FALSE);
-
-				pCur->m_pNext = pRenderData->m_pNext;
-				pRenderData->m_pNext = pCur;
-			}
-			else
-			{
-				pCur = (RTexture*)d3d_SetTexture(pTexture, iStage, FALSE);
-				if(!pCur)
-					return(FALSE);
-			}
-		}
-
-		d3d_SetTextureDirectInline(pCur);
-	}
-
-	return(TRUE);
-}
-
 // Which frustum planes a triangle is fully outside of (1), cuts (2, with
 // the planes that are still to clip in *pOutMask), or is inside of (0).
 #define CLIP_TEST(bit, test, remaining) \
@@ -246,55 +155,6 @@ inline BYTE d3d_ClassifyTriangle(DWORD nClipMask, DWORD *pOutMask,
 	CLIP_TEST(CPLANE_FAR,		INSIDE_FAR,		0x02)
 
 	return 0;
-}
-
-// Clips a polygon against the planes in nClipFlags, into the clip
-// scratch buffer. FALSE when nothing is left.
-inline BOOL d3d_ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
-{
-	ClipVert *pOut;
-	ClipVert *pVerts;
-	int nVerts;
-	BYTE nearPlane, leftPlane, topPlane, rightPlane, bottomPlane, farPlane;
-
-	pOut = g_pClipScratch;
-	nVerts = *pnVerts;
-	pVerts = *ppVerts;
-
-	if(nClipFlags & CPLANE_NEAR)
-	{
-		if(!ClipNear(&nearPlane, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_LEFT)
-	{
-		if(!ClipLeft(&leftPlane, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_TOP)
-	{
-		if(!ClipTop(&topPlane, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_RIGHT)
-	{
-		if(!ClipRight(&rightPlane, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_BOTTOM)
-	{
-		if(!ClipBottom(&bottomPlane, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_FAR)
-	{
-		if(!ClipFar(&farPlane, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-
-	*pnVerts = nVerts;
-	*ppVerts = pVerts;
-	return(TRUE);
 }
 
 // A camera-space vertex to the screen.
@@ -644,7 +504,7 @@ void d3d_DrawPolyGrid(ViewParams *pParams, LTObject *pObject)
 
 							pClipVerts = tri;
 							nClipVerts = 3;
-							if(d3d_ClipPoly(outMask, &pClipVerts, &nClipVerts))
+							if(ClipPoly(outMask, &pClipVerts, &nClipVerts))
 							{
 								pVert = pClipVerts;
 								for(x=nClipVerts; x; x--)
@@ -689,7 +549,7 @@ void d3d_DrawPolyGrid(ViewParams *pParams, LTObject *pObject)
 		if(!pGrid->m_pEnvMap || bEnvPass)
 			return;
 
-		if(!d3d_SetTextureStageInline(pGrid->m_pEnvMap, g_CurTextureStage))
+		if(!d3d_SetPolyTexture(pGrid->m_pEnvMap, g_CurTextureStage))
 			return;
 
 		bEnvPass = TRUE;

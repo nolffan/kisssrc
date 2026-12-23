@@ -196,3 +196,16 @@ retail's) as the time stamp. It writes it as the build, and the time stamp
 stays empty. The same code for `object.lto` is correct.
 
 Not fixed, because there is no modern build yet.
+
+### The two passes of the solid canvases use the wrong lists
+
+`d3d.ren` 0x100268d0 (`d3d_DrawSolidCanvases`,
+`src/engine/d3d/draw_canvas.cpp`). The renderer has two lists of solid
+canvases: one for the usual canvases, and one for the canvases that are
+very near to the camera. The function selects the list with the wrong
+test. The pass for the very near objects draws the usual canvases, and the
+usual pass draws the very near canvases. The two passes use different near
+planes. It is not known if the game has a solid canvas that shows the
+error.
+
+Not fixed, because there is no modern build yet.

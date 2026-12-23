@@ -107,12 +107,6 @@ inline long RoundFloatToLong(float val)
 #define INVALID_HPOLY			0xFFFFFFFF
 
 // The clip planes of g_ClipFlags.
-#define CPLANE_NEAR				0x01
-#define CPLANE_FAR				0x02
-#define CPLANE_LEFT				0x04
-#define CPLANE_TOP				0x08
-#define CPLANE_RIGHT			0x10
-#define CPLANE_BOTTOM			0x20
 #define CPLANE_ALL				0x3F
 
 #define SPRITE_RADIUS_SCALE		362.03867f		// 256 * sqrt(2)
@@ -178,6 +172,8 @@ struct SpriteColor
 
 #include "counter.h"
 #include "common_draw.h"
+#include "d3d_clip.h"
+#include "texbind.h"
 
 extern StructBank		g_ObjectLinkBank;			// 0x10045a98 (common_init.cpp)
 extern DLink			g_TextureList;				// 0x10041958 (d3d_texture.cpp)
@@ -191,13 +187,6 @@ int		d3d_SetTexture(void *pTexture, DWORD stage, DWORD flags);			// 0x10019690 (
 int		d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage);			// 0x10007d10 (drawpsys_tri.cpp)
 void	d3d_SetupTransform(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat);	// 0x10007b20 (drawpsys_tri.cpp)
 
-// drawmodel_tri.cpp: the six clippers.
-int ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10005f20
-int ClipLeft(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100061f0
-int ClipTop(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100064c0
-int ClipRight(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006780
-int ClipBottom(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006a40
-int ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006d10
 
 
 // Globals...
@@ -211,84 +200,6 @@ DWORD		g_SpriteBackOrder[4] = {3, 2, 1, 0};	// 0x10041a80
 
 
 // Inline functions...
-
-// A texture's copy for a stage.
-inline RTexture* d3d_FindStageTexture(RTexture *pTexture, DWORD iStage)
-{
-	while(pTexture)
-	{
-		if(pTexture->m_Stage == (BYTE)iStage)
-			return pTexture;
-
-		pTexture = pTexture->m_pNext;
-	}
-
-	return NULL;
-}
-
-// d3d_SetTextureDirect (drawpsys_tri.cpp 0x10007c60), inline.
-inline void d3d_SetTextureDirectInline(RTexture *pTexture)
-{
-	DWORD iStage;
-	float fInvWidth, fInvHeight;
-
-	g_pCurTexture[pTexture->m_Stage] = pTexture;
-
-	if(pTexture->m_FrameCode != g_CurFrameCode)
-	{
-		pTexture->m_Link.m_pPrev->m_pNext = pTexture->m_Link.m_pNext;
-		pTexture->m_Link.m_pNext->m_pPrev = pTexture->m_Link.m_pPrev;
-		dl_Insert(g_TextureList.m_pPrev, &pTexture->m_Link);
-		g_pStruct->m_nTrisDrawn += pTexture->m_MemoryUse;
-		pTexture->m_FrameCode = g_CurFrameCode;
-	}
-
-	g_pD3DDevice->SetTexture(pTexture->m_Stage, pTexture->m_pD3DTexture);
-
-	fInvWidth = pTexture->m_fInvWidth;
-	iStage = pTexture->m_Stage;
-	fInvHeight = pTexture->m_fInvHeight;
-	g_nTextureBinds++;
-	g_TextureScale[iStage][0] = fInvWidth;
-	g_TextureScale[iStage][1] = fInvHeight;
-}
-
-// d3d_SetTextureStage (drawpsys_tri.cpp 0x10007d10), inline.
-inline int d3d_SetTextureStageInline(SharedTexture *pTexture, DWORD iStage)
-{
-	RTexture *pRenderData, *pCur;
-
-	pRenderData = pTexture->m_pRenderData;
-
-	if(pRenderData)
-		pCur = d3d_FindStageTexture(pRenderData, iStage);
-	else
-		pCur = NULL;
-
-	if(pCur)
-	{
-		if(pCur == g_pCurTexture[iStage])
-			return(TRUE);
-	}
-	else if(pRenderData)
-	{
-		pCur = (RTexture*)d3d_SetTexture(pTexture, iStage, TRUE);
-		if(!pCur)
-			return(FALSE);
-
-		pCur->m_pNext = pRenderData->m_pNext;
-		pRenderData->m_pNext = pCur;
-	}
-	else
-	{
-		pCur = (RTexture*)d3d_SetTexture(pTexture, iStage, FALSE);
-		if(!pCur)
-			return(FALSE);
-	}
-
-	d3d_SetTextureDirectInline(pCur);
-	return(TRUE);
-}
 
 // The light of the world's light grid at a point (the eight cells around
 // it). pColor gets b, g, r. (d3d_matrix.cpp 0x10009670 is the same code.)
@@ -430,55 +341,6 @@ inline void d3d_GetSpriteColor(LTObject *pObject, SpriteColor *pColor)
 		pColor->g = (BYTE)RoundFloatToLong((float)pObject->m_ColorG * g_vLightScale.y);
 		pColor->b = (BYTE)RoundFloatToLong((float)pObject->m_ColorB * g_vLightScale.z);
 	}
-}
-
-// Clips a polygon against the planes in nClipFlags, into the clip
-// scratch buffer. FALSE when nothing is left.
-inline BOOL d3d_ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
-{
-	ClipVert *pOut;
-	ClipVert *pVerts;
-	int nVerts;
-	BYTE nearPlane, leftPlane, topPlane, rightPlane, bottomPlane, farPlane;
-
-	pOut = g_pClipScratch;
-	nVerts = *pnVerts;
-	pVerts = *ppVerts;
-
-	if(nClipFlags & CPLANE_NEAR)
-	{
-		if(!ClipNear(&nearPlane, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_LEFT)
-	{
-		if(!ClipLeft(&leftPlane, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_TOP)
-	{
-		if(!ClipTop(&topPlane, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_RIGHT)
-	{
-		if(!ClipRight(&rightPlane, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_BOTTOM)
-	{
-		if(!ClipBottom(&bottomPlane, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_FAR)
-	{
-		if(!ClipFar(&farPlane, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-
-	*pnVerts = nVerts;
-	*ppVerts = pVerts;
-	return(TRUE);
 }
 
 // A camera-space vertex to the screen.
@@ -779,7 +641,7 @@ static void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVec
 			pVert++;
 		}
 
-		if(!d3d_ClipPoly(g_ClipFlags, &pVerts, &nVerts))
+		if(!ClipPoly(g_ClipFlags, &pVerts, &nVerts))
 			return;
 
 		pVert = pVerts;
@@ -1070,7 +932,7 @@ void d3d_DrawSprite(ViewParams *pParams, LTObject *pObject)
 	if(vCamPos.z <= SPRITE_MINZ)
 		goto Done;
 
-	if(!d3d_SetTextureStageInline(pTex, g_CurTextureStage))
+	if(!d3d_SetPolyTexture(pTex, g_CurTextureStage))
 		goto Done;
 
 	pTexture = g_pCurTexture[g_CurTextureStage];
@@ -1133,7 +995,7 @@ void d3d_DrawSprite(ViewParams *pParams, LTObject *pObject)
 	pVerts[3].m_fV = (float)vMax;
 
 	nVerts = 4;
-	if(!d3d_ClipPoly(g_ClipFlags, &pVerts, &nVerts))
+	if(!ClipPoly(g_ClipFlags, &pVerts, &nVerts))
 		goto Done;
 
 	if(pObject->m_Flags & FLAG_SPRITEBIAS)

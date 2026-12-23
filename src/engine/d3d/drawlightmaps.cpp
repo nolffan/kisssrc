@@ -42,6 +42,7 @@
 
 
 #include "common_draw.h"
+#include "texbind.h"
 
 // The view state (common_draw.cpp, 0x3c0 bytes). Only the fields that
 // this file uses.
@@ -125,75 +126,6 @@ int		ClipLMBottom(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut)
 int		ClipLMFar(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut);		// 0x1002f080
 
 
-// Finds the render data of a texture for a texture stage. The same code
-// is in other files: these are inline functions of a header
-// (d3d_texture.h (?)).
-inline RTexture* d3d_FindTextureData(RTexture *pData, DWORD stage)
-{
-	while (pData)
-	{
-		if (pData->m_Stage == (BYTE)stage)
-			return(pData);
-
-		pData = pData->m_pNext;
-	}
-
-	return(NULL);
-}
-
-// Binds a texture to a texture stage (with d3d_FindTextureData). FALSE:
-// the texture cannot be loaded.
-inline BOOL d3d_BindTexture(SharedTexture *pTexture, DWORD stage)
-{
-	RTexture *pList, *pData, *pNew;
-	float *pScale;
-	float fUScale, fVScale;
-
-	pList = pTexture->m_pRenderData;
-	pData = pList ? d3d_FindTextureData(pList, stage) : NULL;
-
-	if (pData)
-	{
-		if (pData == (RTexture*)g_pCurTexture[stage])
-			return(TRUE);
-	}
-	else if (pData = pTexture->m_pRenderData)
-	{
-		pNew = (RTexture*)d3d_SetTexture(pTexture, stage, TRUE);
-		if (!pNew)
-			return(FALSE);
-
-		pNew->m_pNext = pData->m_pNext;
-		pData->m_pNext = pNew;
-		pData = pNew;
-	}
-	else
-	{
-		pData = (RTexture*)d3d_SetTexture(pTexture, stage, FALSE);
-		if (!pData)
-			return(FALSE);
-	}
-
-	g_pCurTexture[pData->m_Stage] = pData;
-	if (pData->m_FrameCode != g_CurFrameCode)
-	{
-		dl_Remove(&pData->m_Link);
-		dl_Insert(g_TextureList.m_pPrev, &pData->m_Link);
-		g_pStruct->m_nTrisDrawn += pData->m_MemoryUse;
-		pData->m_FrameCode = g_CurFrameCode;
-	}
-
-	g_pD3DDevice->SetTexture(pData->m_Stage, pData->m_pD3DTexture);
-	fUScale = pData->m_fInvWidth;
-	pScale = g_TextureScale[pData->m_Stage];
-	fVScale = pData->m_fInvHeight;
-	pScale[0] = fUScale;
-	pScale[1] = fVScale;
-	++g_nTextureBinds;
-	return(TRUE);
-}
-
-
 // Types...
 
 typedef BOOL (*DrawPolyFn)(WorldPoly *pPoly);
@@ -257,7 +189,7 @@ inline BOOL d3d_ClipLM(DWORD flags, LMVert **ppVerts, DWORD *pnVerts)
 }
 
 // Transforms a polygon (0x24-byte vertices) to the screen, as
-// d3d_XFormClipTL in lmclip.cpp does for the 32-byte vertices.
+// d3d_XFormClip (d3d_clip.h) does for the 32-byte vertices.
 inline BOOL d3d_XFormClipLM(LMVert **ppVerts, DWORD *pnVerts)
 {
 	LMVert *pVert;
@@ -430,7 +362,7 @@ inline BOOL d3d_FlushPolyQueue(DeferredPoly *pList, DrawPolyFn fn, BOOL bFree, D
 //	NEAR:		2239 bytes, retail 2240. The x87 order of the dynamic light
 //				loop (d3d_LightLMPoly) is different: retail loads the light
 //				position and 0.0 first and compares with fcomp; ours
-//				compares 0.0 from memory (d3d_BindTexture has the pList
+//				compares 0.0 from memory (d3d_SetPolyTexture has the pList
 //				form, which is the retail code). The
 //				spellings that were tried are: the dot product with
 //				vLightPos or pLight->m_Pos, each operand order, and the
@@ -469,7 +401,7 @@ BOOL d3d_DrawPanLMPoly(WorldPoly *pPoly)
 	if (!d3d_XFormClipLM(&pVerts, &nVerts))
 		return(FALSE);
 
-	d3d_BindTexture(pPoly->m_pSurface->m_pTexture, g_CurTextureStage);
+	d3d_SetPolyTexture(pPoly->m_pSurface->m_pTexture, g_CurTextureStage);
 
 	pOut = pVerts;
 	i = nVerts;
@@ -496,7 +428,7 @@ BOOL d3d_DrawPanLMPoly(WorldPoly *pPoly)
 //				the texture, blended.
 //
 //	NEAR:		1488 bytes, the same size as retail. With the pList form
-//				of d3d_BindTexture (found in Blood II) only one call is
+//				of d3d_SetPolyTexture (found in Blood II) only one call is
 //				different: at SetRenderState(ALPHABLENDENABLE, TRUE)
 //				retail loads the method to edx and does "call edx", ours
 //				does "call [edx+0x58]".
@@ -548,7 +480,7 @@ void d3d_DrawMultiPassPolies()
 	if (pDeferred)
 	{
 		if (g_pGlobalPan && g_pGlobalPan->m_pTexture)
-			d3d_BindTexture(g_pGlobalPan->m_pTexture, g_b1PassLightmaps);
+			d3d_SetPolyTexture(g_pGlobalPan->m_pTexture, g_b1PassLightmaps);
 
 		d3d_SetupPanCoords();
 		d3d_FlushPolyQueue(pDeferred, d3d_DrawPanLMPoly, TRUE, (DeferredPoly**)-1);
@@ -566,7 +498,7 @@ void d3d_DrawMultiPassPolies()
 
 			if (pCur->m_pPolies && (pTexture = pCur->m_pPolies->m_pPoly->m_pSurface->m_pTexture))
 			{
-				d3d_BindTexture(pTexture, g_CurTextureStage);
+				d3d_SetPolyTexture(pTexture, g_CurTextureStage);
 				d3d_FlushPolyQueue(pCur->m_pPolies, d3d_DrawLMOnlyPoly, TRUE, (DeferredPoly**)-1);
 			}
 

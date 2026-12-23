@@ -4,7 +4,7 @@
 //
 // Six clippers, one for each view plane, for the 0x24-byte vertices of
 // the lightmapped world (two texture coordinate pairs). They are the same
-// as the model clippers of drawmodel_tri.cpp (32-byte vertices). Then the
+// as the model clippers of d3d_clip.h (32-byte vertices). Then the
 // draw of a polygon with its texture only (0x1002f3c0), for the second
 // pass of the multi-pass lightmaps.
 //
@@ -26,7 +26,7 @@
 // A header with the clippers as inline functions, that lmworld.cpp, this
 // file and drawlightmaps.cpp include, can make them.
 //
-// Related source: drawmodel_tri.cpp (ClipNear .. ClipFar), PH
+// Related source: d3d_clip.h (ClipNear .. ClipFar), PH
 // drawmodel_clip.cpp, PH drawlightmaps.cpp (d3d_DrawLightmapOnly)
 //
 // Functions (retail address, size, name):
@@ -49,20 +49,12 @@
 
 
 #include "common_draw.h"
+#include "d3d_clip.h"
 
 // The view state (common_draw.cpp, 0x3c0 bytes). Only the fields that
 // this file uses.
 
 // The vertex of a world polygon (0x18 bytes).
-
-
-// The model clippers (drawmodel_tri.cpp): 32-byte vertices.
-int		ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10005f20
-int		ClipLeft(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x100061f0
-int		ClipTop(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x100064c0
-int		ClipRight(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006780
-int		ClipBottom(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006a40
-int		ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006d10
 
 
 // Types...
@@ -574,112 +566,6 @@ int ClipLMFar(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut)
 }
 
 
-// Clips a polygon (32-byte vertices) to the planes in flags, into the
-// clip scratch buffer. FALSE: nothing is left.
-inline BOOL d3d_ClipTL(DWORD flags, D3DTLVERTEX **ppVerts, DWORD *pnVerts)
-{
-	DWORD nVerts;
-	D3DTLVERTEX *pVerts, *pOut;
-
-	pOut = (D3DTLVERTEX*)g_pClipScratch;
-	pVerts = *ppVerts;
-	nVerts = *pnVerts;
-	if (flags & 1)
-	{
-		DWORD unused;
-		if (!ClipNear(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pOut))
-			return(FALSE);
-	}
-	if (flags & 4)
-	{
-		DWORD unused;
-		if (!ClipLeft(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pOut))
-			return(FALSE);
-	}
-	if (flags & 8)
-	{
-		DWORD unused;
-		if (!ClipTop(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pOut))
-			return(FALSE);
-	}
-	if (flags & 0x10)
-	{
-		DWORD unused;
-		if (!ClipRight(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pOut))
-			return(FALSE);
-	}
-	if (flags & 0x20)
-	{
-		DWORD unused;
-		if (!ClipBottom(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pOut))
-			return(FALSE);
-	}
-	if (flags & 2)
-	{
-		DWORD unused;
-		if (!ClipFar(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pOut))
-			return(FALSE);
-	}
-
-	*ppVerts = pVerts;
-	*pnVerts = nVerts;
-	return(TRUE);
-}
-
-// Transforms a polygon (32-byte vertices) to the screen. With clip
-// planes, it transforms it to the view, clips it and projects it. FALSE:
-// the polygon is clipped away.
-inline BOOL d3d_XFormClipTL(D3DTLVERTEX **ppVerts, DWORD *pnVerts)
-{
-	D3DTLVERTEX *pVert;
-	DWORD i;
-
-	if (!g_ClipFlags)
-	{
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			pVert->rhw = MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, (DVector*)&pVert->sx);
-			pVert++;
-		}
-	}
-	else
-	{
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			float tx, ty, tz;
-
-			tx = g_ViewParams.m_mWorldToCamera.m[0][0]*pVert->sx + g_ViewParams.m_mWorldToCamera.m[0][1]*pVert->sy + g_ViewParams.m_mWorldToCamera.m[0][2]*pVert->sz + g_ViewParams.m_mWorldToCamera.m[0][3];
-			ty = g_ViewParams.m_mWorldToCamera.m[1][0]*pVert->sx + g_ViewParams.m_mWorldToCamera.m[1][1]*pVert->sy + g_ViewParams.m_mWorldToCamera.m[1][2]*pVert->sz + g_ViewParams.m_mWorldToCamera.m[1][3];
-			tz = g_ViewParams.m_mWorldToCamera.m[2][0]*pVert->sx + g_ViewParams.m_mWorldToCamera.m[2][1]*pVert->sy + g_ViewParams.m_mWorldToCamera.m[2][2]*pVert->sz + g_ViewParams.m_mWorldToCamera.m[2][3];
-			pVert->sx = tx;
-			pVert->sy = ty;
-			pVert->sz = tz;
-			pVert++;
-		}
-
-		if (!d3d_ClipTL(g_ClipFlags, ppVerts, pnVerts))
-			return(FALSE);
-
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			float rhw;
-
-			rhw = 1.0f / pVert->sz;
-			pVert->rhw = rhw;
-			pVert->sx = (pVert->sx*g_ViewParams.m_fProjX + pVert->sz*g_ViewParams.m_fProjXZ) * rhw;
-			pVert->sy = (pVert->sy*g_ViewParams.m_fProjY + pVert->sz*g_ViewParams.m_fProjYZ) * rhw;
-			pVert->sz = (pVert->sz*g_ViewParams.m_fProjZ + g_ViewParams.m_fProjZW) * rhw;
-			pVert++;
-		}
-	}
-
-	return(TRUE);
-}
-
-
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_DrawLMOnlyPoly   [0x1002f3c0]
 //
@@ -718,7 +604,7 @@ BOOL d3d_DrawLMOnlyPoly(WorldPoly *pPoly)
 
 	pVerts = verts;
 	nVerts = pPoly->m_nVertices;
-	if (!d3d_XFormClipTL(&pVerts, &nVerts))
+	if (!d3d_XFormClip((ClipVert**)&pVerts, (int*)&nVerts, &g_ViewParams, 0))
 		return(FALSE);
 
 	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,

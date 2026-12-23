@@ -17,7 +17,6 @@
 // Related source: none (PH lmsurfaces.cpp is another module).
 //
 // Functions (retail address, size, name):
-//   0x1002b9f0   560  d3d_XFormClipView
 //   0x1002bc20  3920  d3d_QueueLightmapPoly
 
 
@@ -29,13 +28,14 @@
 
 
 #include "common_draw.h"
+#include "d3d_clip.h"
 
 
 // The 32-byte TL vertex (D3DTLVERTEX, FVF 0x1c4) as the clippers see it
 // (d3d_draw.cpp).
 // This file keeps its own copy of ClipVert (clipvert.h has the shared
 // one). With clipvert.h (the SDK DVector, which has a constructor)
-// d3d_XFormClipView is not identical. The layout is the same.
+// the functions of this file change. The layout is the same.
 
 
 // The view of the frame (common_draw.cpp). Only the fields that this file
@@ -74,163 +74,21 @@ extern DWORD		g_nTLVertPool;				// 0x10046010
 extern DWORD		g_nTLVertPool14;			// 0x10046014: the vertices used in g_TLVertPool
 extern ClipVert		*g_TLVertPool;				// 0x10046018
 
-BOOL	d3d_ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts);	// 0x100104b0 (d3d_draw.cpp)
 BOOL	d3d_GrowTLVertPool(DWORD nWanted);								// 0x10010890 (d3d_draw.cpp)
 void	d3d_DeferPoly(WorldPoly *pPoly);								// 0x10010900 (d3d_draw.cpp)
 int		d3d_UpdateLightmap(WorldPoly *pPoly);						// 0x10019730 (d3d_texture.cpp)
 void	d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVerts, DWORD *pnVerts);	// 0x10027640 (drawworldmodel.cpp)
 
-// drawmodel_tri.cpp: the six clippers.
-int ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10005f20
-int ClipLeft(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100061f0
-int ClipTop(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100064c0
-int ClipRight(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006780
-int ClipBottom(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006a40
-int ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006d10
 
 
 // Defines...
 
-#define CPLANE_NEAR		0x01
-#define CPLANE_FAR		0x02
-#define CPLANE_LEFT		0x04
-#define CPLANE_TOP		0x08
-#define CPLANE_RIGHT	0x10
-#define CPLANE_BOTTOM	0x20
 
 #define MAX_LMPOLY_VERTS	80
 #define TLPOOL_GROWBY		1500
 
 
 // Inlines...
-
-// Non-homogenous matrix multiply (matrix_ops.h MatVMul_InPlace).
-inline void TL_MatVMul_InPlace(DMatrix *pMat, DVector *pSrc)
-{
-	DVector temp;
-
-	temp.x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
-	temp.y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
-	temp.z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
-	pSrc->x = temp.x; pSrc->y = temp.y; pSrc->z = temp.z;
-}
-
-// Matrix multiply with the homogenous divide (MatVMul_InPlace_H). The
-// temp is a DVector (a class): icl keeps it in the frame, and copies y
-// and z with integer moves, as the retail code does.
-inline float TL_MatVMul_InPlace_H(DMatrix *pMat, DVector *pSrc)
-{
-	float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
-	DVector temp;
-
-	temp.x = one_over_w * (pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3]);
-	temp.y = one_over_w * (pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3]);
-	temp.z = one_over_w * (pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3]);
-
-	pSrc->x = temp.x; pSrc->y = temp.y; pSrc->z = temp.z;
-	return(one_over_w);
-}
-
-// Projects a camera-space vertex to the screen.
-inline void d3d_ProjectView(ViewParams *pParams, ClipVert *pVert)
-{
-	float rhw;
-
-	rhw = 1.0f / pVert->m_vPos.z;
-	pVert->m_fRHW = rhw;
-	pVert->m_vPos.x = (pVert->m_vPos.x*pParams->m_fProjX + pVert->m_vPos.z*pParams->m_fProjXZ) * rhw;
-	pVert->m_vPos.y = (pVert->m_vPos.y*pParams->m_fProjY + pVert->m_vPos.z*pParams->m_fProjYZ) * rhw;
-	pVert->m_vPos.z = (pVert->m_vPos.z*pParams->m_fProjZ + pParams->m_fProjZW) * rhw;
-}
-
-// Clips a polygon against the planes in nClipFlags, into the clip scratch
-// buffer (the inline ClipPoly of d3d_draw.cpp). FALSE: nothing is left.
-inline BOOL ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
-{
-	ClipVert *pOut;
-	ClipVert *pVerts;
-	int nVerts;
-	DWORD cNear, cLeft, cTop, cRight, cBottom, cFar;
-
-	pOut = (ClipVert*)g_pClipScratch;
-	nVerts = *pnVerts;
-	pVerts = *ppVerts;
-
-	if (nClipFlags & CPLANE_NEAR)
-	{
-		if (!ClipNear(&cNear, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if (nClipFlags & CPLANE_LEFT)
-	{
-		if (!ClipLeft(&cLeft, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if (nClipFlags & CPLANE_TOP)
-	{
-		if (!ClipTop(&cTop, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if (nClipFlags & CPLANE_RIGHT)
-	{
-		if (!ClipRight(&cRight, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if (nClipFlags & CPLANE_BOTTOM)
-	{
-		if (!ClipBottom(&cBottom, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if (nClipFlags & CPLANE_FAR)
-	{
-		if (!ClipFar(&cFar, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-
-	*pnVerts = nVerts;
-	*ppVerts = pVerts;
-	return(TRUE);
-}
-
-// Transforms a polygon to the screen (the inline copy of
-// d3d_XFormClipView with g_ViewParams). FALSE: the polygon is clipped
-// away.
-inline BOOL d3d_XFormClipTL(ClipVert **ppVerts, int *pnVerts)
-{
-	ClipVert *pVert;
-	int i;
-
-	if (!g_ClipFlags)
-	{
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			pVert->m_fRHW = TL_MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, &pVert->m_vPos);
-			pVert++;
-		}
-	}
-	else
-	{
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			TL_MatVMul_InPlace(&g_ViewParams.m_mWorldToCamera, &pVert->m_vPos);
-			pVert++;
-		}
-
-		if (!ClipPoly(g_ClipFlags, ppVerts, pnVerts))
-			return(FALSE);
-
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			d3d_ProjectView(&g_ViewParams, pVert);
-			pVert++;
-		}
-	}
-
-	return(TRUE);
-}
 
 // Sets the lightmap texture of a polygon on the lightmap texture stage.
 // FALSE: the polygon has no lightmap texture (then it is deferred and
@@ -327,52 +185,6 @@ inline DeferredPoly* d3d_QueueTexturePass(WorldPoly *pPoly)
 // Functions...
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_XFormClipView   [0x1002b9f0]
-//
-//	PURPOSE:	Transforms a polygon to the screen with the view pParams.
-//				With clip planes, it transforms it to the view, clips it
-//				and projects it. FALSE: the polygon is clipped away.
-// ----------------------------------------------------------------------- //
-
-BOOL d3d_XFormClipView(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused)
-{
-	ClipVert *pVert;
-	int i;
-
-	if (!g_ClipFlags)
-	{
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			pVert->m_fRHW = TL_MatVMul_InPlace_H(&pParams->m_mFullTransform, &pVert->m_vPos);
-			pVert++;
-		}
-	}
-	else
-	{
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			TL_MatVMul_InPlace(&pParams->m_mWorldToCamera, &pVert->m_vPos);
-			pVert++;
-		}
-
-		if (!d3d_ClipPoly(g_ClipFlags, ppVerts, pnVerts))
-			return(FALSE);
-
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			d3d_ProjectView(pParams, pVert);
-			pVert++;
-		}
-	}
-
-	return(TRUE);
-}
-
-
-// ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_QueueLightmapPoly   [0x1002bc20]
 //
 //	PURPOSE:	Draws the lightmap pass of a world polygon, and queues the
@@ -423,7 +235,7 @@ void d3d_QueueLightmapPoly(WorldPoly *pPoly)
 			pOut++;
 		}
 
-		if (!d3d_XFormClipView(&pVerts, &nVerts, &g_ViewParams, 0))
+		if (!d3d_XFormClip(&pVerts, &nVerts, &g_ViewParams, 0))
 			return;
 
 		if (pPoly->m_pLMData)
@@ -460,7 +272,7 @@ void d3d_QueueLightmapPoly(WorldPoly *pPoly)
 				pOut++;
 			}
 
-			if (!d3d_XFormClipTL(&pVerts, &nVerts))
+			if (!d3d_XFormClip(&pVerts, &nVerts, &g_ViewParams, 0))
 				return;
 		}
 		}
@@ -549,7 +361,7 @@ void d3d_QueueLightmapPoly(WorldPoly *pPoly)
 				return;
 		}
 
-		d3d_XFormClipTL(&pVerts, &nVerts);
+		d3d_XFormClip(&pVerts, &nVerts, &g_ViewParams, 0);
 
 		g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,
 			D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT);

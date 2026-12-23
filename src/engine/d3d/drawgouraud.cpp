@@ -34,11 +34,10 @@
 
 
 #include "common_draw.h"
+#include "d3d_clip.h"
+#include "texbind.h"
 
 // The vectors are the SDK's DVector (its assignment copies x, y, z).
-
-// The 32-byte TL vertex (D3DTLVERTEX, FVF 0x1c4) as the clippers see it.
-
 
 // A dynamic light that touches a polygon (a singly linked list).
 
@@ -57,23 +56,10 @@ extern DWORD		g_bDrawGouraudFullbrites;	// 0x10045cac
 
 void	d3d_DrawPolyFlat(WorldPoly *pPoly);		// 0x10010e20 (d3d_draw.cpp)
 
-// drawmodel_tri.cpp: the six clippers.
-int ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10005f20
-int ClipLeft(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100061f0
-int ClipTop(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100064c0
-int ClipRight(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006780
-int ClipBottom(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006a40
-int ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006d10
 
 
 // Defines...
 
-#define CPLANE_NEAR		0x01
-#define CPLANE_FAR		0x02
-#define CPLANE_LEFT		0x04
-#define CPLANE_TOP		0x08
-#define CPLANE_RIGHT	0x10
-#define CPLANE_BOTTOM	0x20
 
 #define MAX_GOURAUD_VERTS	40
 
@@ -96,6 +82,12 @@ inline void d3d_GetGouraudPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVerts, 
 	}
 }
 
+// Changes a color of a light from 0..255 to -255..255.
+inline float d3d_SignLightColor(float color)
+{
+	return(color - (255.0f - color));
+}
+
 // Adds the dynamic lights that touch a polygon to the colors of its
 // vertices.
 //
@@ -111,7 +103,6 @@ inline void d3d_LightGouraudPoly(WorldPoly *pPoly, ClipVert *pVerts)
 	DVector vLightPos, vDelta;
 	float dist, radius, distSqr, scale, oneOverRadius, radiusSqr;
 	float fR, fG, fB;
-	DWORD r, g, b;
 	long newR, newG, newB;
 
 	for(pLightLink=pPoly->m_pLights; pLightLink; pLightLink=pLightLink->m_pNext)
@@ -120,33 +111,32 @@ inline void d3d_LightGouraudPoly(WorldPoly *pPoly, ClipVert *pVerts)
 		vLightPos.x = pLight->m_Pos.x;
 		vLightPos.y = pLight->m_Pos.y;
 		vLightPos.z = pLight->m_Pos.z;
-		b = pLight->m_ColorB;
-		g = pLight->m_ColorG;
-		r = pLight->m_ColorR;
+		fR = (float)pLight->m_ColorR;
+		fG = (float)pLight->m_ColorG;
+		fB = (float)pLight->m_ColorB;
 		g_nLightTests++;
-
+		fR = d3d_SignLightColor(fR);
+		fG = d3d_SignLightColor(fG);
+		fB = d3d_SignLightColor(fB);
 		pPlane = pPoly->m_pSurface->m_pPlane;
-		dist = pPlane->m_Normal.x*pLight->m_Pos.x + pPlane->m_Normal.y*pLight->m_Pos.y + pPlane->m_Normal.z*pLight->m_Pos.z - pPlane->m_Dist;
-		fR = (float)r - (255.0f - (float)r);
-		fG = (float)g - (255.0f - (float)g);
-		fB = (float)b - (255.0f - (float)b);
-		if(0.0f > dist)
+		dist = VEC_DOT(pPlane->m_Normal, vLightPos) - pPlane->m_Dist;
+		if(dist < 0.0f)
 			dist = -dist;
 
-		radius = ((DynamicLight*)pLight)->m_LightRadius;
-		if(dist < radius)
+		if(dist < ((DynamicLight*)pLight)->m_LightRadius)
 		{
-			oneOverRadius = 1.0f / radius;
+			radius = ((DynamicLight*)pLight)->m_LightRadius;
 			radiusSqr = radius * radius;
+			oneOverRadius = 1.0f / ((DynamicLight*)pLight)->m_LightRadius;
 
 			pOut = pVerts;
-			for(i=pPoly->m_nVertices; i; i--)
+			for(i=pPoly->m_nVertices; i > 0; i--)
 			{
 				vDelta.x = pOut->m_vPos.x - vLightPos.x;
 				vDelta.y = pOut->m_vPos.y - vLightPos.y;
 				vDelta.z = pOut->m_vPos.z - vLightPos.z;
 				distSqr = vDelta.x*vDelta.x + vDelta.y*vDelta.y + vDelta.z*vDelta.z;
-				if(radiusSqr > distSqr)
+				if(distSqr < radiusSqr)
 				{
 					scale = 1.0f - (float)sqrt(distSqr) * oneOverRadius;
 					newR = pOut->m_Color[2] + (long)(fR * scale);
@@ -157,8 +147,8 @@ inline void d3d_LightGouraudPoly(WorldPoly *pPoly, ClipVert *pVerts)
 					if(newG > 255) newG = 255; else if(newG < 0) newG = 0;
 					if(newB > 255) newB = 255; else if(newB < 0) newB = 0;
 
-					pOut->m_Color[1] = (BYTE)newG;
 					pOut->m_Color[2] = (BYTE)newR;
+					pOut->m_Color[1] = (BYTE)newG;
 					pOut->m_Color[0] = (BYTE)newB;
 				}
 
@@ -167,191 +157,6 @@ inline void d3d_LightGouraudPoly(WorldPoly *pPoly, ClipVert *pVerts)
 		}
 	}
 }
-
-// Clips a polygon against the planes in nClipFlags, into the clip scratch
-// buffer. FALSE when nothing is left.
-inline BOOL ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
-{
-	ClipVert *pOut;
-	ClipVert *pVerts;
-	int nVerts;
-	BYTE cNear, cLeft, cTop, cRight, cBottom, cFar;
-
-	pOut = (ClipVert*)g_pClipScratch;
-	pVerts = *ppVerts;
-	nVerts = *pnVerts;
-
-	if(nClipFlags & CPLANE_NEAR)
-	{
-		if(!ClipNear(&cNear, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_LEFT)
-	{
-		if(!ClipLeft(&cLeft, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_TOP)
-	{
-		if(!ClipTop(&cTop, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_RIGHT)
-	{
-		if(!ClipRight(&cRight, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_BOTTOM)
-	{
-		if(!ClipBottom(&cBottom, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(!(nClipFlags & CPLANE_FAR) ||
-		ClipFar(&cFar, &pVerts, &nVerts, &pOut))
-	{
-		*ppVerts = pVerts;
-		*pnVerts = nVerts;
-		return(TRUE);
-	}
-
-	return(FALSE);
-}
-
-// Non-homogenous matrix multiply (matrix_ops.h MatVMul_InPlace).
-inline void TL_MatVMul_InPlace(DMatrix *pMat, DVector *pSrc)
-{
-	DVector temp;
-
-	temp.x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
-	temp.y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
-	temp.z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
-	pSrc->x = temp.x; pSrc->y = temp.y; pSrc->z = temp.z;
-}
-
-// Matrix multiply with the homogenous divide (MatVMul_InPlace_H).
-inline float TL_MatVMul_InPlace_H(DMatrix *pMat, DVector *pSrc)
-{
-	float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
-	DVector temp;
-
-	temp.x = one_over_w * (pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3]);
-	temp.y = one_over_w * (pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3]);
-	temp.z = one_over_w * (pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3]);
-
-	pSrc->x = temp.x; pSrc->y = temp.y; pSrc->z = temp.z;
-	return(one_over_w);
-}
-
-// Projects a camera-space vertex to the screen.
-inline void d3d_ProjectTLVert(ClipVert *pVert)
-{
-	float rhw;
-
-	rhw = 1.0f / pVert->m_vPos.z;
-	pVert->m_fRHW = rhw;
-	pVert->m_vPos.x = (pVert->m_vPos.x*g_ViewParams.m_fProjX + pVert->m_vPos.z*g_ViewParams.m_fProjXZ) * rhw;
-	pVert->m_vPos.y = (pVert->m_vPos.y*g_ViewParams.m_fProjY + pVert->m_vPos.z*g_ViewParams.m_fProjYZ) * rhw;
-	pVert->m_vPos.z = (pVert->m_vPos.z*g_ViewParams.m_fProjZ + g_ViewParams.m_fProjZW) * rhw;
-}
-
-// Transforms the vertices to the screen. Clips them first if g_ClipFlags
-// says so. FALSE when nothing is left.
-inline BOOL d3d_XFormClip(ClipVert **ppVerts, int *pnVerts)
-{
-	ClipVert *pVert;
-	int i;
-
-	if(g_ClipFlags)
-	{
-		pVert = *ppVerts;
-		for(i=*pnVerts; i; i--)
-		{
-			TL_MatVMul_InPlace(&g_ViewParams.m_mWorldToCamera, &pVert->m_vPos);
-			pVert++;
-		}
-
-		if(!ClipPoly(g_ClipFlags, ppVerts, pnVerts))
-			return(FALSE);
-
-		pVert = *ppVerts;
-		for(i=*pnVerts; i; i--)
-		{
-			d3d_ProjectTLVert(pVert);
-			pVert++;
-		}
-	}
-	else
-	{
-		pVert = *ppVerts;
-		for(i=*pnVerts; i; i--)
-		{
-			pVert->m_fRHW = TL_MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, &pVert->m_vPos);
-			pVert++;
-		}
-	}
-
-	return(TRUE);
-}
-
-// Binds a texture to the current texture stage. It gives FALSE when the
-// texture cannot be loaded.
-inline BOOL d3d_SetPolyTexture(SharedTexture *pTexture)
-{
-	DWORD stage;
-	RTexture *pData, *pFirst;
-
-	stage = g_CurTextureStage;
-	if(pTexture->m_pRenderData)
-	{
-		for(pData=pTexture->m_pRenderData; pData; pData=pData->m_pNext)
-		{
-			if(pData->m_Stage == (BYTE)stage)
-				break;
-		}
-
-		if(pData)
-		{
-			if(pData == g_pCurTexture[stage])
-				return(TRUE);
-
-			goto Bind;
-		}
-	}
-
-	pFirst = pTexture->m_pRenderData;
-	if(!pFirst)
-	{
-		pData = (RTexture*)d3d_SetTexture(pTexture, stage, 0);
-		if(!pData)
-			return(FALSE);
-	}
-	else
-	{
-		pData = (RTexture*)d3d_SetTexture(pTexture, stage, 1);
-		if(!pData)
-			return(FALSE);
-
-		pData->m_pNext = pFirst->m_pNext;
-		pFirst->m_pNext = pData;
-	}
-
-Bind:
-	g_pCurTexture[pData->m_Stage] = pData;
-	if(pData->m_FrameCode != g_CurFrameCode)
-	{
-		dl_Remove(&pData->m_Link);
-		dl_Insert(g_TextureList.m_pPrev, &pData->m_Link);
-		g_pStruct->m_nTrisDrawn += pData->m_MemoryUse;
-		pData->m_FrameCode = g_CurFrameCode;
-	}
-
-	g_pD3DDevice->SetTexture(pData->m_Stage, pData->m_pD3DTexture);
-	g_nTextureBinds++;
-	g_TextureScale[pData->m_Stage][0] = pData->m_fInvWidth;
-	g_TextureScale[pData->m_Stage][1] = pData->m_fInvHeight;
-	return(TRUE);
-}
-
 
 // Functions...
 
@@ -389,22 +194,20 @@ void d3d_QueueGouraudPoly(WorldPoly *pPoly)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawGouraudPoly   [0x1001a180]
+//	ROUTINE:	d3d_DrawGouraudPoly   [0x10026e40]
 //
 //	PURPOSE:	Draws one world polygon with the vertex colors and the
 //				dynamic lights. With g_bDrawGouraudFullbrites, it draws
 //				a fullbrite texture a second time in white, with alpha
 //				blend.
-//
-//	NEAR:		(/Qip) 2780 bytes, retail 2540 (register entry 0x1001a184).
-//				The vertex copy loop is the same as retail: the inline
-//				d3d_CopyVec copies the position with three integer moves
-//				through one pointer (a struct copy gives rep movsd). The
-//				light part (the inline d3d_LightGouraudPoly) is different:
-//				retail compares with "fcomp st(1)" and has another x87
-//				order. With /Qip, icl puts this function after
-//				d3d_FlushGouraudPolies; retail has it first.
 // ----------------------------------------------------------------------- //
+
+// Sets the texture coordinates of a vertex.
+inline void d3d_SetVertUV(ClipVert *pVert, float u, float v)
+{
+	pVert->m_fU = u;
+	pVert->m_fV = v;
+}
 
 // Copies a vector member by member through the two pointers.
 inline void d3d_CopyVec(DVector *pDest, DVector *pSrc)
@@ -419,7 +222,6 @@ void d3d_DrawGouraudPoly(WorldPoly *pPoly)
 	ClipVert verts[MAX_GOURAUD_VERTS], *pVerts, *pOut;
 	SPolyVertex *pSrc;
 	DWORD nVerts, i;
-	int nClipVerts;
 
 	d3d_GetGouraudPolyVertices(pPoly, &pSrc, &nVerts);
 
@@ -431,8 +233,7 @@ void d3d_DrawGouraudPoly(WorldPoly *pPoly)
 		pOut->m_Color[1] = g_LightTableG[pSrc->m_ColorG];
 		pOut->m_Color[0] = g_LightTableB[pSrc->m_ColorB];
 		pOut->m_Color[3] = g_CurObjectAlpha;
-		pOut->m_fV = pSrc->m_V;
-		pOut->m_fU = pSrc->m_U;
+		d3d_SetVertUV(pOut, pSrc->m_U, pSrc->m_V);
 		pOut++;
 		pSrc++;
 	}
@@ -441,12 +242,10 @@ void d3d_DrawGouraudPoly(WorldPoly *pPoly)
 
 	d3d_LightGouraudPoly(pPoly, verts);
 
-	nClipVerts = nVerts;
-	if(!d3d_XFormClip(&pVerts, &nClipVerts))
+	if(!d3d_XFormClip(&pVerts, (int*)&nVerts, &g_ViewParams, 0))
 		return;
-	nVerts = nClipVerts;
 
-	if(!d3d_SetPolyTexture(pPoly->m_pSurface->m_pTexture))
+	if(!d3d_SetPolyTexture(pPoly->m_pSurface->m_pTexture, g_CurTextureStage))
 	{
 		d3d_DrawPolyFlat(pPoly);
 		return;
@@ -456,8 +255,13 @@ void d3d_DrawGouraudPoly(WorldPoly *pPoly)
 	i = nVerts;
 	while(i--)
 	{
-		pOut->m_fV *= g_TextureScale[0][1];
-		pOut->m_fU *= g_TextureScale[0][0];
+		// The inner scope is necessary for the match: the inline functions
+		// that VC6 expands after it change without it.
+		{
+			float u = pOut->m_fU, v = pOut->m_fV;
+
+			d3d_SetVertUV(pOut, u * g_TextureScale[0][0], v * g_TextureScale[0][1]);
+		}
 		pOut++;
 	}
 

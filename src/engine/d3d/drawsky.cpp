@@ -34,8 +34,7 @@
 
 
 #include "common_draw.h"
-
-// The 32-byte TL vertex (D3DTLVERTEX, FVF 0x1c4) as the clippers see it.
+#include "d3d_clip.h"
 
 // The view box (the SDK's ViewBoxDef): the centre of projection and the
 // size of the view window around it (common_draw.cpp).
@@ -49,23 +48,10 @@
 // d3d_skyobjects.cpp
 void	d3d_DrawSkyObjects();					// 0x10012f00
 
-// drawmodel_tri.cpp: the six clippers.
-int ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10005f20
-int ClipLeft(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100061f0
-int ClipTop(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100064c0
-int ClipRight(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006780
-int ClipBottom(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006a40
-int ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006d10
 
 
 // Defines...
 
-#define CPLANE_NEAR		0x01
-#define CPLANE_FAR		0x02
-#define CPLANE_LEFT		0x04
-#define CPLANE_TOP		0x08
-#define CPLANE_RIGHT	0x10
-#define CPLANE_BOTTOM	0x20
 #define CPLANE_ALL		0x3f
 
 #define MAX_SKYPORTAL_VERTS		50
@@ -95,56 +81,6 @@ float			g_SkyPortalMaxY;				// 0x10046720
 
 
 // Inlines...
-
-// Clips a polygon against the planes in nClipFlags, into the clip scratch
-// buffer. FALSE when nothing is left (d3d_draw.cpp).
-inline BOOL ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
-{
-	ClipVert *pOut;
-	ClipVert *pVerts;
-	int nVerts;
-	BYTE cNear, cLeft, cTop, cRight, cBottom, cFar;
-
-	pOut = (ClipVert*)g_pClipScratch;
-	nVerts = *pnVerts;
-	pVerts = *ppVerts;
-
-	if(nClipFlags & CPLANE_NEAR)
-	{
-		if(!ClipNear(&cNear, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_LEFT)
-	{
-		if(!ClipLeft(&cLeft, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_TOP)
-	{
-		if(!ClipTop(&cTop, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_RIGHT)
-	{
-		if(!ClipRight(&cRight, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_BOTTOM)
-	{
-		if(!ClipBottom(&cBottom, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(!(nClipFlags & CPLANE_FAR) ||
-		ClipFar(&cFar, &pVerts, &nVerts, &pOut))
-	{
-		*pnVerts = nVerts;
-		*ppVerts = pVerts;
-		return(TRUE);
-	}
-
-	return(FALSE);
-}
-
 
 // Functions...
 

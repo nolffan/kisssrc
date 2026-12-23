@@ -28,6 +28,8 @@
 
 
 #include "common_draw.h"
+#include "d3d_clip.h"
+#include "texbind.h"
 
 
 // A dynamic light that touches a polygon (a singly linked list).
@@ -41,15 +43,6 @@ void	d3d_SetTranslucentStates();				// 0x100107a0 (d3d_draw.cpp)
 void	d3d_UnsetTranslucentStates(int bZWrite);	// 0x10010830 (d3d_draw.cpp)
 void	d3d_DrawPolyGrid(ViewParams *pParams, LTObject *pObject);	// 0x1002c1f0 (drawpolygrid.cpp)
 void	d3d_DrawSprite(ViewParams *pParams, LTObject *pObject);	// 0x100260a0 (drawsprite.cpp)
-
-// The six clippers (drawmodel_tri.cpp). The first argument is not used.
-int		ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppBuf);	// 0x10005f20
-int		ClipLeft(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppBuf);	// 0x100061f0
-int		ClipTop(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppBuf);		// 0x100064c0
-int		ClipRight(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppBuf);	// 0x10006780
-int		ClipBottom(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppBuf);	// 0x10006a40
-int		ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppBuf);		// 0x10006d10
-
 
 // Defines...
 
@@ -98,71 +91,6 @@ inline void d3d_DisableSkyTexture()
 		g_pD3DDevice->SetTexture(0, NULL);
 		g_pCurTexture[g_CurTextureStage] = NULL;
 	}
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_SetSkyPolyTexture
-//
-//	PURPOSE:	Binds a texture to the current texture stage. It gives
-//				FALSE when the texture cannot be loaded.
-// ----------------------------------------------------------------------- //
-
-inline BOOL d3d_SetSkyPolyTexture(SharedTexture *pTexture)
-{
-	DWORD stage;
-	RTexture *pData, *pFirst;
-
-	stage = g_CurTextureStage;
-	if (pTexture->m_pRenderData)
-	{
-		for (pData=pTexture->m_pRenderData; pData; pData=pData->m_pNext)
-		{
-			if (pData->m_Stage == (BYTE)stage)
-				break;
-		}
-
-		if (pData)
-		{
-			if (pData == g_pCurTexture[stage])
-				return(TRUE);
-
-			goto Bind;
-		}
-	}
-
-	pFirst = pTexture->m_pRenderData;
-	if (!pFirst)
-	{
-		pData = (RTexture*)d3d_SetTexture(pTexture, stage, 0);
-		if (!pData)
-			return(FALSE);
-	}
-	else
-	{
-		pData = (RTexture*)d3d_SetTexture(pTexture, stage, 1);
-		if (!pData)
-			return(FALSE);
-
-		pData->m_pNext = pFirst->m_pNext;
-		pFirst->m_pNext = pData;
-	}
-
-Bind:
-	g_pCurTexture[pData->m_Stage] = pData;
-	if (pData->m_FrameCode != g_CurFrameCode)
-	{
-		dl_Remove(&pData->m_Link);
-		dl_Insert(g_TextureList.m_pPrev, &pData->m_Link);
-		g_pStruct->m_nTrisDrawn += pData->m_MemoryUse;
-		pData->m_FrameCode = g_CurFrameCode;
-	}
-
-	g_pD3DDevice->SetTexture(pData->m_Stage, pData->m_pD3DTexture);
-	g_nTextureBinds++;
-	g_TextureScale[pData->m_Stage][0] = pData->m_fInvWidth;
-	g_TextureScale[pData->m_Stage][1] = pData->m_fInvHeight;
-	return(TRUE);
 }
 
 
@@ -269,8 +197,6 @@ void d3d_DrawSkyPoly(WorldPoly *pPoly, DMatrix *pTransform)
 	SPolyVertex *pSrc;
 	DVector *pVec;
 	float rhw, x, y, z;
-	D3DTLVERTEX *pClipVerts, *pClipBuf;
-	DWORD nClipVerts;
 
 	// The vertices, in the space of the sky.
 	d3d_GetSkyPolyVertices(pPoly, &pSrc, &nVerts);
@@ -312,47 +238,13 @@ void d3d_DrawSkyPoly(WorldPoly *pPoly, DMatrix *pTransform)
 	}
 
 	// The clip (all the planes).
-	pClipBuf = (D3DTLVERTEX*)g_pClipScratch;
-	pClipVerts = pVerts;
-	nClipVerts = nVerts;
-	{
-		DWORD unused;
-		if (!ClipNear(&unused, (ClipVert**)&pClipVerts, (int*)&nClipVerts, (ClipVert**)&pClipBuf))
-			return;
-	}
-	{
-		DWORD unused;
-		if (!ClipLeft(&unused, (ClipVert**)&pClipVerts, (int*)&nClipVerts, (ClipVert**)&pClipBuf))
-			return;
-	}
-	{
-		DWORD unused;
-		if (!ClipTop(&unused, (ClipVert**)&pClipVerts, (int*)&nClipVerts, (ClipVert**)&pClipBuf))
-			return;
-	}
-	{
-		DWORD unused;
-		if (!ClipRight(&unused, (ClipVert**)&pClipVerts, (int*)&nClipVerts, (ClipVert**)&pClipBuf))
-			return;
-	}
-	{
-		DWORD unused;
-		if (!ClipBottom(&unused, (ClipVert**)&pClipVerts, (int*)&nClipVerts, (ClipVert**)&pClipBuf))
-			return;
-	}
-	{
-		DWORD unused;
-		if (!ClipFar(&unused, (ClipVert**)&pClipVerts, (int*)&nClipVerts, (ClipVert**)&pClipBuf))
-			return;
-	}
-
-	nVerts = nClipVerts;
-	pVerts = pClipVerts;
+	if (!ClipPoly(0x3f, (ClipVert**)&pVerts, (int*)&nVerts))
+		return;
 
 	// The texture.
 	if (!g_CV_ShowSkySplits && pPoly->m_pSurface->m_pTexture)
 	{
-		if (!d3d_SetSkyPolyTexture((SharedTexture*)pPoly->m_pSurface->m_pTexture))
+		if (!d3d_SetPolyTexture((SharedTexture*)pPoly->m_pSurface->m_pTexture, g_CurTextureStage))
 			d3d_DisableSkyTexture();
 	}
 	else

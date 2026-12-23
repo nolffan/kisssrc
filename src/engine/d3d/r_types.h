@@ -109,8 +109,11 @@
 		DDWORD		m_Unknown44C;				// +0x44c
 		DDWORD		m_Unknown450;				// +0x450
 		DDWORD		m_bDrawHidden;				// +0x454 TRUE in a mirror pass (the PH name)
+		DDWORD		m_bClipPlane;				// +0x458 KISS: 1 = clip against m_ClipPlane too (a portal)
+		DPlane		m_ClipPlane;				// +0x45c in camera space
+		DDWORD		m_bUnknown46C;				// +0x46c not known
 	};
-	typedef char __check_ViewParams[(sizeof(ViewParams) == 0x458) ? 1 : -1];
+	typedef char __check_ViewParams[(sizeof(ViewParams) == 0x470) ? 1 : -1];
 
 
 	// ------------------------------------------------------------------ //

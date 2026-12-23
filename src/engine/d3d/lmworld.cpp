@@ -33,6 +33,8 @@
 
 
 #include "common_draw.h"
+#include "d3d_clip.h"
+#include "texbind.h"
 
 // The view state (common_draw.cpp, 0x3c0 bytes). Only the fields that
 // this file uses.
@@ -74,84 +76,6 @@ extern DWORD		g_nTLVertPool14;				// 0x10046014 (d3d_draw.cpp (?))
 void	d3d_FreeDeferredPolies(DeferredPoly *pRef);					// 0x100113b0 (d3d_draw.cpp)
 void	d3d_DeferPoly(WorldPoly *pPoly);							// 0x10010900 (d3d_draw.cpp): the draw without the lightmap
 int		d3d_UpdateLightmap(WorldPoly *pPoly);						// 0x10019730 (d3d_texture.cpp)
-
-// The model clippers (drawmodel_tri.cpp): 32-byte vertices.
-int		ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10005f20
-int		ClipLeft(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x100061f0
-int		ClipTop(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x100064c0
-int		ClipRight(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006780
-int		ClipBottom(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006a40
-int		ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006d10
-
-
-// Finds the render data of a texture for a texture stage. The same code
-// is in other files: these are inline functions of a header
-// (d3d_texture.h (?)). drawsprite.cpp has the same shape.
-inline RTexture* d3d_FindTextureData(RTexture *pData, DWORD stage)
-{
-	while (pData)
-	{
-		if (pData->m_Stage == (BYTE)stage)
-			return(pData);
-
-		pData = pData->m_pNext;
-	}
-
-	return(NULL);
-}
-
-// Binds a texture to a texture stage (with d3d_FindTextureData). FALSE:
-// the texture cannot be loaded.
-inline BOOL d3d_BindTexture(SharedTexture *pTexture, DWORD stage)
-{
-	RTexture *pList, *pData, *pNew;
-	float *pScale;
-	float fUScale, fVScale;
-
-	pList = pTexture->m_pRenderData;
-	pData = pList ? d3d_FindTextureData(pList, stage) : NULL;
-
-	if (pData)
-	{
-		if (pData == (RTexture*)g_pCurTexture[stage])
-			return(TRUE);
-	}
-	else if (pData = pTexture->m_pRenderData)
-	{
-		pNew = (RTexture*)d3d_SetTexture(pTexture, stage, TRUE);
-		if (!pNew)
-			return(FALSE);
-
-		pNew->m_pNext = pData->m_pNext;
-		pData->m_pNext = pNew;
-		pData = pNew;
-	}
-	else
-	{
-		pData = (RTexture*)d3d_SetTexture(pTexture, stage, FALSE);
-		if (!pData)
-			return(FALSE);
-	}
-
-	g_pCurTexture[pData->m_Stage] = pData;
-	if (pData->m_FrameCode != g_CurFrameCode)
-	{
-		dl_Remove(&pData->m_Link);
-		dl_Insert(g_TextureList.m_pPrev, &pData->m_Link);
-		g_pStruct->m_nTrisDrawn += pData->m_MemoryUse;
-		pData->m_FrameCode = g_CurFrameCode;
-	}
-
-	g_pD3DDevice->SetTexture(pData->m_Stage, pData->m_pD3DTexture);
-	fUScale = pData->m_fInvWidth;
-	pScale = g_TextureScale[pData->m_Stage];
-	fVScale = pData->m_fInvHeight;
-	pScale[0] = fUScale;
-	pScale[1] = fVScale;
-	++g_nTextureBinds;
-	return(TRUE);
-}
-
 
 // Types...
 
@@ -244,9 +168,9 @@ inline void d3d_SetTLVertUV(D3DTLVERTEX *pVert, float tu, float tv)
 //
 //	NEAR:		1024 bytes, retail 1008 (the same instruction count).
 //				Retail puts a d3d_FreeDeferredPolies call after each
-//				d3d_BindTexture block. Ours merges these calls into one
+//				d3d_SetPolyTexture block. Ours merges these calls into one
 //				block. Some registers are different (esi and ebx).
-// Also tried: the bind test as "if (d3d_BindTexture()) {...} else free".
+// Also tried: the bind test as "if (d3d_SetPolyTexture()) {...} else free".
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawLMTexGroups()
@@ -274,7 +198,7 @@ void d3d_DrawLMTexGroups()
 		}
 		else if (pGroup->m_pPolies)
 		{
-			if (!d3d_BindTexture(pGroup->m_pPolies->m_pPoly->m_pSurface->m_pTexture, g_CurTextureStage))
+			if (!d3d_SetPolyTexture(pGroup->m_pPolies->m_pPoly->m_pSurface->m_pTexture, g_CurTextureStage))
 			{
 				d3d_FreeDeferredPolies(pGroup->m_pPolies);
 			}
@@ -302,7 +226,7 @@ void d3d_DrawLMTexGroups()
 	{
 		pNext = pGroup->m_pNext;
 
-		if (!d3d_BindTexture(pGroup->m_pPolies->m_pPoly->m_pSurface->m_pTexture, g_CurTextureStage))
+		if (!d3d_SetPolyTexture(pGroup->m_pPolies->m_pPoly->m_pSurface->m_pTexture, g_CurTextureStage))
 			d3d_FreeDeferredPolies(pGroup->m_pPolies);
 		else
 			d3d_DrawLMTexGroup(pGroup);
@@ -315,112 +239,6 @@ void d3d_DrawLMTexGroups()
 	g_nTLVertPool14 = 0;
 	g_pPolyGroups = NULL;
 }
-
-// Clips a polygon (32-byte vertices) to the planes in flags, into the
-// clip scratch buffer. FALSE: nothing is left.
-inline BOOL d3d_ClipTL(DWORD flags, D3DTLVERTEX **ppVerts, DWORD *pnVerts)
-{
-	DWORD nVerts;
-	D3DTLVERTEX *pVerts, *pOut;
-
-	pOut = (D3DTLVERTEX*)g_pClipScratch;
-	pVerts = *ppVerts;
-	nVerts = *pnVerts;
-	if (flags & 1)
-	{
-		DWORD unused;
-		if (!ClipNear(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pOut))
-			return(FALSE);
-	}
-	if (flags & 4)
-	{
-		DWORD unused;
-		if (!ClipLeft(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pOut))
-			return(FALSE);
-	}
-	if (flags & 8)
-	{
-		DWORD unused;
-		if (!ClipTop(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pOut))
-			return(FALSE);
-	}
-	if (flags & 0x10)
-	{
-		DWORD unused;
-		if (!ClipRight(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pOut))
-			return(FALSE);
-	}
-	if (flags & 0x20)
-	{
-		DWORD unused;
-		if (!ClipBottom(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pOut))
-			return(FALSE);
-	}
-	if (flags & 2)
-	{
-		DWORD unused;
-		if (!ClipFar(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pOut))
-			return(FALSE);
-	}
-
-	*ppVerts = pVerts;
-	*pnVerts = nVerts;
-	return(TRUE);
-}
-
-// Transforms a polygon (32-byte vertices) to the screen. With clip
-// planes, it transforms it to the view, clips it and projects it. FALSE:
-// the polygon is clipped away.
-inline BOOL d3d_XFormClipTL(D3DTLVERTEX **ppVerts, DWORD *pnVerts)
-{
-	D3DTLVERTEX *pVert;
-	DWORD i;
-
-	if (!g_ClipFlags)
-	{
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			pVert->rhw = MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, (DVector*)&pVert->sx);
-			pVert++;
-		}
-	}
-	else
-	{
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			float tx, ty, tz;
-
-			tx = g_ViewParams.m_mWorldToCamera.m[0][0]*pVert->sx + g_ViewParams.m_mWorldToCamera.m[0][1]*pVert->sy + g_ViewParams.m_mWorldToCamera.m[0][2]*pVert->sz + g_ViewParams.m_mWorldToCamera.m[0][3];
-			ty = g_ViewParams.m_mWorldToCamera.m[1][0]*pVert->sx + g_ViewParams.m_mWorldToCamera.m[1][1]*pVert->sy + g_ViewParams.m_mWorldToCamera.m[1][2]*pVert->sz + g_ViewParams.m_mWorldToCamera.m[1][3];
-			tz = g_ViewParams.m_mWorldToCamera.m[2][0]*pVert->sx + g_ViewParams.m_mWorldToCamera.m[2][1]*pVert->sy + g_ViewParams.m_mWorldToCamera.m[2][2]*pVert->sz + g_ViewParams.m_mWorldToCamera.m[2][3];
-			pVert->sx = tx;
-			pVert->sy = ty;
-			pVert->sz = tz;
-			pVert++;
-		}
-
-		if (!d3d_ClipTL(g_ClipFlags, ppVerts, pnVerts))
-			return(FALSE);
-
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			float rhw;
-
-			rhw = 1.0f / pVert->sz;
-			pVert->rhw = rhw;
-			pVert->sx = (pVert->sx*g_ViewParams.m_fProjX + pVert->sz*g_ViewParams.m_fProjXZ) * rhw;
-			pVert->sy = (pVert->sy*g_ViewParams.m_fProjY + pVert->sz*g_ViewParams.m_fProjYZ) * rhw;
-			pVert->sz = (pVert->sz*g_ViewParams.m_fProjZ + g_ViewParams.m_fProjZW) * rhw;
-			pVert++;
-		}
-	}
-
-	return(TRUE);
-}
-
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_DrawLMTexGroup   [0x1002cf60]
@@ -469,7 +287,7 @@ static void d3d_DrawLMTexGroup(PolyGroup *pGroup)
 
 			pVerts = pBase;
 			g_ClipFlags = pRef->m_ClipFlags;
-			if (d3d_XFormClipTL(&pVerts, &nVerts))
+			if (d3d_XFormClip((ClipVert**)&pVerts, (int*)&nVerts, &g_ViewParams, 0))
 			{
 				g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,
 					D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT);
@@ -561,7 +379,7 @@ inline BOOL d3d_ClipLM(DWORD flags, LMVert **ppVerts, DWORD *pnVerts)
 }
 
 // Transforms a polygon (0x24-byte vertices) to the screen, as
-// d3d_XFormClipTL does for the 32-byte vertices.
+// d3d_XFormClip (d3d_clip.h) does for the 32-byte vertices.
 inline BOOL d3d_XFormClipLM(LMVert **ppVerts, DWORD *pnVerts)
 {
 	LMVert *pVert;
@@ -659,7 +477,7 @@ inline BOOL d3d_SetPolyLMTexture(WorldPoly *pPoly)
 //				assignments, int nVerts, the load order in
 //				d3d_XFormClipLM. The forms that made the rest the same:
 //				the local pScale for the scale loop, the pList form of
-//				d3d_BindTexture, the u2 dot product in x, y, z order, and
+//				d3d_SetPolyTexture, the u2 dot product in x, y, z order, and
 //				u before v in d3d_SetUV1 (icl stores v first, as retail).
 // ----------------------------------------------------------------------- //
 
@@ -759,7 +577,7 @@ BOOL d3d_DrawLMPoly(WorldPoly *pPoly)
 		return(FALSE);
 	}
 
-	d3d_BindTexture(pPoly->m_pSurface->m_pTexture, g_CurTextureStage);
+	d3d_SetPolyTexture(pPoly->m_pSurface->m_pTexture, g_CurTextureStage);
 
 	pScale = g_TextureScale[0];
 	pOut = pVerts;

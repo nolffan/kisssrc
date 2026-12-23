@@ -117,18 +117,13 @@ struct TexPalette
 // gives DBOOL).
 typedef TextureData* (*GetTextureFn)(void *pTexture, DBOOL *pbFlag);
 
-#define CPLANE_NEAR		0x01
-#define CPLANE_FAR		0x02
-#define CPLANE_LEFT		0x04
-#define CPLANE_TOP		0x08
-#define CPLANE_RIGHT	0x10
-#define CPLANE_BOTTOM	0x20
 
 #define CLEARSCREEN_SCREEN	1
 #define CLEARSCREEN_RENDER	2
 
 
 #include "common_draw.h"
+#include "d3d_clip.h"
 
 // common_draw.cpp
 
@@ -162,13 +157,6 @@ extern "C" double floor(double x);						// 0x10033a10
 void	d3d_InitWorldBanks();							// 0x1000d1d0 (common_draw.cpp) (?)
 void	d3d_TermWorldBanks();							// 0x1000d190 (common_draw.cpp)
 
-// drawmodel_tri.cpp: the six clippers.
-int ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10005f20
-int ClipLeft(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100061f0 (?)
-int ClipTop(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100064c0 (?)
-int ClipRight(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006780 (?)
-int ClipBottom(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006a40 (?)
-int ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006d10 (?)
 
 // The functions that the draw mode selects.
 void	d3d_QueueGouraudPoly(WorldPoly *pPoly);			// 0x1001a0c0 (drawgouraud.cpp)
@@ -242,131 +230,6 @@ inline float FLOAT_DIFF(float a, float b)
 	return((a > b) ? (a - b) : (b - a));
 }
 
-// Clips a polygon against the planes in nClipFlags, into the clip scratch
-// buffer. FALSE when nothing is left.
-inline BOOL ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
-{
-	ClipVert *pOut;
-	ClipVert *pVerts;
-	int nVerts;
-	BYTE cNear, cLeft, cTop, cRight, cBottom, cFar;
-
-	pOut = (ClipVert*)g_pClipScratch;
-	pVerts = *ppVerts;
-	nVerts = *pnVerts;
-
-	if(nClipFlags & CPLANE_NEAR)
-	{
-		if(!ClipNear(&cNear, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_LEFT)
-	{
-		if(!ClipLeft(&cLeft, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_TOP)
-	{
-		if(!ClipTop(&cTop, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_RIGHT)
-	{
-		if(!ClipRight(&cRight, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_BOTTOM)
-	{
-		if(!ClipBottom(&cBottom, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(!(nClipFlags & CPLANE_FAR) ||
-		ClipFar(&cFar, &pVerts, &nVerts, &pOut))
-	{
-		*ppVerts = pVerts;
-		*pnVerts = nVerts;
-		return(TRUE);
-	}
-
-	return(FALSE);
-}
-
-// Non-homogenous matrix multiply (matrix_ops.h MatVMul_InPlace).
-inline void TL_MatVMul_InPlace(DMatrix *pMat, DVector *pSrc)
-{
-	DVector temp;
-
-	temp.x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
-	temp.y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
-	temp.z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
-	pSrc->x = temp.x; pSrc->y = temp.y; pSrc->z = temp.z;
-}
-
-// Matrix multiply with the homogenous divide (MatVMul_InPlace_H).
-inline float TL_MatVMul_InPlace_H(DMatrix *pMat, DVector *pSrc)
-{
-	float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
-	DVector temp;
-
-	temp.x = one_over_w * (pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3]);
-	temp.y = one_over_w * (pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3]);
-	temp.z = one_over_w * (pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3]);
-
-	pSrc->x = temp.x; pSrc->y = temp.y; pSrc->z = temp.z;
-	return(one_over_w);
-}
-
-// Projects a camera-space vertex to the screen.
-inline void d3d_ProjectTLVert(ClipVert *pVert)
-{
-	float rhw;
-
-	rhw = 1.0f / pVert->m_vPos.z;
-	pVert->m_fRHW = rhw;
-	pVert->m_vPos.x = (pVert->m_vPos.x*g_ViewParams.m_fProjX + pVert->m_vPos.z*g_ViewParams.m_fProjXZ) * rhw;
-	pVert->m_vPos.y = (pVert->m_vPos.y*g_ViewParams.m_fProjY + pVert->m_vPos.z*g_ViewParams.m_fProjYZ) * rhw;
-	pVert->m_vPos.z = (pVert->m_vPos.z*g_ViewParams.m_fProjZ + g_ViewParams.m_fProjZW) * rhw;
-}
-
-// Transforms the vertices to the screen. Clips them first if g_ClipFlags
-// says so. FALSE when nothing is left.
-inline BOOL d3d_XFormClip(ClipVert **ppVerts, int *pnVerts)
-{
-	ClipVert *pVert;
-	int i;
-
-	if(g_ClipFlags)
-	{
-		pVert = *ppVerts;
-		for(i=*pnVerts; i; i--)
-		{
-			TL_MatVMul_InPlace(&g_ViewParams.m_mWorldToCamera, &pVert->m_vPos);
-			pVert++;
-		}
-
-		if(!ClipPoly(g_ClipFlags, ppVerts, pnVerts))
-			return(FALSE);
-
-		pVert = *ppVerts;
-		for(i=*pnVerts; i; i--)
-		{
-			d3d_ProjectTLVert(pVert);
-			pVert++;
-		}
-	}
-	else
-	{
-		pVert = *ppVerts;
-		for(i=*pnVerts; i; i--)
-		{
-			pVert->m_fRHW = TL_MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, &pVert->m_vPos);
-			pVert++;
-		}
-	}
-
-	return(TRUE);
-}
-
 // Sets a D3D matrix to the identity.
 inline void D3DMat_Identity(D3DMATRIX *pMat)
 {
@@ -394,54 +257,6 @@ inline void d3d_UnsetTexture()
 //
 //	PURPOSE:	ClipPoly for the other files (lmsurfaces).
 // ----------------------------------------------------------------------- //
-
-BOOL d3d_ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
-{
-	ClipVert *pOut;
-	ClipVert *pVerts;
-	int nVerts;
-	BYTE cNear, cLeft, cTop, cRight, cBottom, cFar;
-
-	pOut = (ClipVert*)g_pClipScratch;
-	pVerts = *ppVerts;
-	nVerts = *pnVerts;
-
-	if(nClipFlags & CPLANE_NEAR)
-	{
-		if(!ClipNear(&cNear, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_LEFT)
-	{
-		if(!ClipLeft(&cLeft, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_TOP)
-	{
-		if(!ClipTop(&cTop, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_RIGHT)
-	{
-		if(!ClipRight(&cRight, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_BOTTOM)
-	{
-		if(!ClipBottom(&cBottom, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(!(nClipFlags & CPLANE_FAR) ||
-		ClipFar(&cFar, &pVerts, &nVerts, &pOut))
-	{
-		*ppVerts = pVerts;
-		*pnVerts = nVerts;
-		return(TRUE);
-	}
-
-	return(FALSE);
-}
-
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_SetTextureModulate   [0x10010660]
@@ -612,7 +427,7 @@ void d3d_DrawPolyFillInfo(WorldPoly *pPoly)
 		verts[i].m_vPos.z = pPoly->m_Vertices[i].m_Vertex->m_Vec.z;
 	}
 
-	if(!d3d_XFormClip(&pVerts, &nVerts))
+	if(!d3d_XFormClip(&pVerts, &nVerts, &g_ViewParams, 0))
 		return;
 
 	fArea = 0.0f;
@@ -678,7 +493,7 @@ void d3d_DrawPolyFlat(WorldPoly *pPoly)
 	g_nTrianglesDrawn += nVerts - 2;
 
 	pVerts = verts;
-	if(!d3d_XFormClip(&pVerts, &nVerts))
+	if(!d3d_XFormClip(&pVerts, &nVerts, &g_ViewParams, 0))
 		return;
 
 	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,

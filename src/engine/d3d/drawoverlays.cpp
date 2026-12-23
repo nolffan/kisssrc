@@ -35,11 +35,10 @@
 
 
 #include "common_draw.h"
+#include "d3d_clip.h"
+#include "texbind.h"
 
 // The vectors are the SDK's DVector (its assignment copies x, y, z).
-
-// The 32-byte TL vertex (D3DTLVERTEX, FVF 0x1c4) as the clippers see it.
-
 
 // A dynamic light that touches a polygon (a singly linked list).
 
@@ -64,23 +63,10 @@ extern ClipVert		*g_TLVertPool;				// 0x10046018
 
 BOOL	d3d_GrowTLVertPool(DWORD nWanted);		// 0x10010890 (d3d_draw.cpp)
 
-// drawmodel_tri.cpp: the six clippers.
-int ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10005f20
-int ClipLeft(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100061f0
-int ClipTop(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100064c0
-int ClipRight(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006780
-int ClipBottom(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006a40
-int ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006d10
 
 
 // Defines...
 
-#define CPLANE_NEAR		0x01
-#define CPLANE_FAR		0x02
-#define CPLANE_LEFT		0x04
-#define CPLANE_TOP		0x08
-#define CPLANE_RIGHT	0x10
-#define CPLANE_BOTTOM	0x20
 
 #define MAX_PANPOLY_VERTS	32
 #define TLPOOL_GROWBY		1500
@@ -205,131 +191,6 @@ inline void d3d_LightPanPoly(WorldPoly *pPoly, ClipVert *pVerts)
 	}
 }
 
-// Clips a polygon against the planes in nClipFlags, into the clip scratch
-// buffer. FALSE when nothing is left.
-inline BOOL ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
-{
-	ClipVert *pOut;
-	ClipVert *pVerts;
-	int nVerts;
-	BYTE cNear, cLeft, cTop, cRight, cBottom, cFar;
-
-	pOut = (ClipVert*)g_pClipScratch;
-	pVerts = *ppVerts;
-	nVerts = *pnVerts;
-
-	if(nClipFlags & CPLANE_NEAR)
-	{
-		if(!ClipNear(&cNear, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_LEFT)
-	{
-		if(!ClipLeft(&cLeft, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_TOP)
-	{
-		if(!ClipTop(&cTop, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_RIGHT)
-	{
-		if(!ClipRight(&cRight, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(nClipFlags & CPLANE_BOTTOM)
-	{
-		if(!ClipBottom(&cBottom, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if(!(nClipFlags & CPLANE_FAR) ||
-		ClipFar(&cFar, &pVerts, &nVerts, &pOut))
-	{
-		*ppVerts = pVerts;
-		*pnVerts = nVerts;
-		return(TRUE);
-	}
-
-	return(FALSE);
-}
-
-// Non-homogenous matrix multiply (matrix_ops.h MatVMul_InPlace).
-inline void TL_MatVMul_InPlace(DMatrix *pMat, DVector *pSrc)
-{
-	DVector temp;
-
-	temp.x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
-	temp.y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
-	temp.z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
-	pSrc->x = temp.x; pSrc->y = temp.y; pSrc->z = temp.z;
-}
-
-// Matrix multiply with the homogenous divide (MatVMul_InPlace_H).
-inline float TL_MatVMul_InPlace_H(DMatrix *pMat, DVector *pSrc)
-{
-	float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
-	DVector temp;
-
-	temp.x = one_over_w * (pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3]);
-	temp.y = one_over_w * (pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3]);
-	temp.z = one_over_w * (pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3]);
-
-	pSrc->x = temp.x; pSrc->y = temp.y; pSrc->z = temp.z;
-	return(one_over_w);
-}
-
-// Projects a camera-space vertex to the screen.
-inline void d3d_ProjectTLVert(ClipVert *pVert)
-{
-	float rhw;
-
-	rhw = 1.0f / pVert->m_vPos.z;
-	pVert->m_fRHW = rhw;
-	pVert->m_vPos.x = (pVert->m_vPos.x*g_ViewParams.m_fProjX + pVert->m_vPos.z*g_ViewParams.m_fProjXZ) * rhw;
-	pVert->m_vPos.y = (pVert->m_vPos.y*g_ViewParams.m_fProjY + pVert->m_vPos.z*g_ViewParams.m_fProjYZ) * rhw;
-	pVert->m_vPos.z = (pVert->m_vPos.z*g_ViewParams.m_fProjZ + g_ViewParams.m_fProjZW) * rhw;
-}
-
-// Transforms the vertices to the screen. Clips them first if g_ClipFlags
-// says so. FALSE when nothing is left.
-inline BOOL d3d_XFormClip(ClipVert **ppVerts, int *pnVerts)
-{
-	ClipVert *pVert;
-	int i;
-
-	if(g_ClipFlags)
-	{
-		pVert = *ppVerts;
-		for(i=*pnVerts; i; i--)
-		{
-			TL_MatVMul_InPlace(&g_ViewParams.m_mWorldToCamera, &pVert->m_vPos);
-			pVert++;
-		}
-
-		if(!ClipPoly(g_ClipFlags, ppVerts, pnVerts))
-			return(FALSE);
-
-		pVert = *ppVerts;
-		for(i=*pnVerts; i; i--)
-		{
-			d3d_ProjectTLVert(pVert);
-			pVert++;
-		}
-	}
-	else
-	{
-		pVert = *ppVerts;
-		for(i=*pnVerts; i; i--)
-		{
-			pVert->m_fRHW = TL_MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, &pVert->m_vPos);
-			pVert++;
-		}
-	}
-
-	return(TRUE);
-}
-
 // Copies nCount DWORDs from pSrc to pDest with inline assembly, as
 // d3d_CopyDWords in lmsurfaces.cpp. Retail has the "repnz movsd" here
 // (0x10021789), not a memcpy call.
@@ -343,80 +204,6 @@ __inline void d3d_CopyDWords(void *pDest, void *pSrc, DWORD nCount)
 		repnz movsd
 	}
 }
-
-// The copy of a texture for a texture stage, or NULL.
-inline RTexture* d3d_FindStageTexture(RTexture *pTexture, DWORD iStage)
-{
-	while(pTexture)
-	{
-		if(pTexture->m_Stage == (BYTE)iStage)
-			return pTexture;
-
-		pTexture = pTexture->m_pNext;
-	}
-
-	return NULL;
-}
-
-// Puts a texture on its stage (as d3d_SetTextureDirect, texstage.cpp
-// 0x10007c60, but the scale is set through a pointer).
-inline void d3d_SetPolyTextureDirect(RTexture *pTexture)
-{
-	float *pScale;
-	float fInvWidth, fInvHeight;
-
-	g_pCurTexture[pTexture->m_Stage] = pTexture;
-	if(pTexture->m_FrameCode != g_CurFrameCode)
-	{
-		dl_Remove(&pTexture->m_Link);
-		dl_Insert(g_TextureList.m_pPrev, &pTexture->m_Link);
-		g_pStruct->m_nTrisDrawn += pTexture->m_MemoryUse;
-		pTexture->m_FrameCode = g_CurFrameCode;
-	}
-
-	g_pD3DDevice->SetTexture(pTexture->m_Stage, pTexture->m_pD3DTexture);
-
-	fInvWidth = pTexture->m_fInvWidth;
-	pScale = g_TextureScale[pTexture->m_Stage];
-	fInvHeight = pTexture->m_fInvHeight;
-	pScale[0] = fInvWidth;
-	pScale[1] = fInvHeight;
-	g_nTextureBinds++;
-}
-
-// Binds a texture to a texture stage (as d3d_SetTextureStage, texstage.cpp
-// 0x10007d10). It gives FALSE when the texture cannot be loaded.
-inline BOOL d3d_SetPolyTexture(SharedTexture *pTexture, DWORD iStage)
-{
-	RTexture *pRenderData, *pCur, *pNew;
-
-	pRenderData = pTexture->m_pRenderData;
-	if(pRenderData && (pCur = d3d_FindStageTexture(pRenderData, iStage)))
-	{
-		if(pCur == g_pCurTexture[iStage])
-			return(TRUE);
-	}
-	else if(pRenderData = pTexture->m_pRenderData)
-	{
-		pNew = (RTexture*)d3d_SetTexture(pTexture, iStage, TRUE);
-		if(!pNew)
-			return(FALSE);
-
-		pNew->m_pNext = pRenderData->m_pNext;
-		pRenderData->m_pNext = pNew;
-		pCur = pNew;
-	}
-	else
-	{
-		pCur = (RTexture*)d3d_SetTexture(pTexture, iStage, FALSE);
-		if(!pCur)
-			return(FALSE);
-	}
-
-	d3d_SetPolyTextureDirect(pCur);
-	return(TRUE);
-}
-
 
 // Globals...
 //
@@ -512,7 +299,7 @@ static void d3d_DrawPanPoly(WorldPoly *pPoly)
 
 	d3d_LightPanPoly(pPoly, verts);
 
-	if(!d3d_XFormClip(&pVerts, &nVerts))
+	if(!d3d_XFormClip(&pVerts, &nVerts, &g_ViewParams, 0))
 		return;
 
 	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,

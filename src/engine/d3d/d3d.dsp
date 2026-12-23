@@ -139,6 +139,10 @@ SOURCE=.\surfsprites.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\draw_canvas.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\conparse.cpp
 # End Source File
 # Begin Source File
@@ -297,6 +301,14 @@ SOURCE=.\portals.h
 # Begin Source File
 
 SOURCE=.\surfsprites.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\d3d_clip.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\texbind.h
 # End Source File
 # Begin Source File
 

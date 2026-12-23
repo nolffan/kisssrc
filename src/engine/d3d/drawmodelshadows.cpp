@@ -47,6 +47,7 @@
 
 
 #include "common_draw.h"
+#include "texbind.h"
 
 // The view parameters of the frame (.bss 0x1004551c (?)).
 
@@ -346,80 +347,6 @@ inline void d3d_UnsetTexture()
 	}
 }
 
-// The texture of the stage in the chain of texture copies.
-inline RTexture* d3d_FindStageTexture(RTexture *pTexture, DWORD iStage)
-{
-	while(pTexture)
-	{
-		if(pTexture->m_Stage == (BYTE)iStage)
-			return pTexture;
-
-		pTexture = pTexture->m_pNext;
-	}
-
-	return NULL;
-}
-
-// The same as d3d_SetTextureDirect (0x10007c60, texstage.cpp): puts the
-// texture on its stage.
-inline void d3d_SetStageTextureDirect(RTexture *pTexture)
-{
-	float *pScale;
-	float fInvWidth, fInvHeight;
-
-	g_pCurTexture[pTexture->m_Stage] = pTexture;
-	if(pTexture->m_FrameCode != g_CurFrameCode)
-	{
-		dl_Remove(&pTexture->m_Link);
-		dl_Insert(g_TextureList.m_pPrev, &pTexture->m_Link);
-		g_pStruct->m_nTrisDrawn += pTexture->m_MemoryUse;
-		pTexture->m_FrameCode = g_CurFrameCode;
-	}
-
-	g_pD3DDevice->SetTexture(pTexture->m_Stage, pTexture->m_pD3DTexture);
-
-	fInvWidth = pTexture->m_fInvWidth;
-	pScale = g_TextureScale[pTexture->m_Stage];
-	fInvHeight = pTexture->m_fInvHeight;
-	pScale[0] = fInvWidth;
-	pScale[1] = fInvHeight;
-	g_nTextureBinds++;
-}
-
-// The same as d3d_SetTextureStage (0x10007d10, texstage.cpp): puts the
-// texture on the stage. Returns FALSE if it cannot make the RTexture.
-inline BOOL d3d_SetStageTexture(SharedTexture *pTexture, DWORD iStage)
-{
-	RTexture *pRenderData, *pCur, *pNew;
-
-	pRenderData = pTexture->m_pRenderData;
-	if(pRenderData && (pCur = d3d_FindStageTexture(pRenderData, iStage)))
-	{
-		if(pCur == g_pCurTexture[iStage])
-			return(TRUE);
-	}
-	else if(pRenderData = pTexture->m_pRenderData)
-	{
-		pNew = (RTexture*)d3d_SetTexture(pTexture, iStage, TRUE);
-		if(!pNew)
-			return(FALSE);
-
-		pNew->m_pNext = pRenderData->m_pNext;
-		pRenderData->m_pNext = pNew;
-		pCur = pNew;
-	}
-	else
-	{
-		pCur = (RTexture*)d3d_SetTexture(pTexture, iStage, FALSE);
-		if(!pCur)
-			return(FALSE);
-	}
-
-	d3d_SetStageTextureDirect(pCur);
-	return(TRUE);
-}
-
-
 // Functions...
 
 static inline void d3d_DrawLine(DVector *pPt1, DVector *pPt2, DWORD color);
@@ -718,7 +645,7 @@ inline void d3d_SetupModelTexture(BOOL *pbFullbrite)
 	pSkin = (SharedTexture*)g_100453d8->m_Unknown_0x128;
 	if(pSkin && g_CV_TextureModels && (g_ModelHookData.m_Flags & MHF_USETEXTURE))
 	{
-		if(!d3d_SetStageTexture(pSkin, g_CurTextureStage))
+		if(!d3d_SetPolyTexture(pSkin, g_CurTextureStage))
 			d3d_UnsetTexture();
 	}
 	else
@@ -762,7 +689,7 @@ inline void d3d_SetupModelTexture(BOOL *pbFullbrite)
 //				edi at the start ("lea edi,[esp+0x14]") and keeps it for
 //				the d3d_DrawModelShadows call at the end. Thus retail has
 //				one register less, and it reads pRenderData again from
-//				memory in the inline d3d_SetStageTexture. The arguments of
+//				memory in the inline d3d_SetPolyTexture. The arguments of
 //				GetRenderState have the lea residual of
 //				d3d_DrawModelShadows.
 //				It is one function of 2560 bytes: 0x10020600 is in an
@@ -778,13 +705,13 @@ void d3d_DrawModelPart(DMatrix *pMat)
 
 	if(g_CV_EnvMapAll && (pEnvMap = (SharedTexture*)g_pStruct->m_pEnvMap))
 	{
-		d3d_SetStageTexture(pEnvMap, g_CurTextureStage);
+		d3d_SetPolyTexture(pEnvMap, g_CurTextureStage);
 		((DrawModelTrisFn)d3d_DrawModelTris)(FALSE, TRUE, 0);
 	}
 	else if(g_bModelEnvMap)
 	{
 		pEnvMap = (SharedTexture*)g_pStruct->m_pEnvMap;
-		d3d_SetStageTexture(pEnvMap, g_CurTextureStage);
+		d3d_SetPolyTexture(pEnvMap, g_CurTextureStage);
 		((DrawModelTrisFn)d3d_DrawModelTris)(FALSE, TRUE, 0);
 
 		g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &oldAlphaBlend);

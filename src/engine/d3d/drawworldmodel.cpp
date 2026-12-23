@@ -42,6 +42,7 @@
 
 
 #include "common_draw.h"
+#include "d3d_clip.h"
 #include "drawpoly.h"
 
 // StdLith struct_bank.h.
@@ -58,15 +59,6 @@
 
 // d3d_SetDrawMode (0x100119c0) and d3d_DrawWorldPolies (0x10011a40) are in d3d_state.h.
 void	d3d_DrawPolyFlat(WorldPoly *pPoly);	// 0x10010e20 (d3d_draw.cpp)
-
-// The six clippers (drawmodel_tri.cpp). The first argument is not used.
-int		ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10005f20
-int		ClipLeft(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x100061f0
-int		ClipTop(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100064c0
-int		ClipRight(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006780
-int		ClipBottom(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006a40
-int		ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006d10
-
 
 // Defines...
 
@@ -235,8 +227,8 @@ void d3d_ProcessWorldModel(LTObject *pObject)
 
 inline BOOL d3d_TransformClipProject(D3DTLVERTEX **ppVerts, DWORD *pnVerts, DWORD clipFlags)
 {
-	D3DTLVERTEX *pOut, *pVerts, *pBuf;
-	DWORD i, nVerts, flags;
+	D3DTLVERTEX *pOut;
+	DWORD i;
 	float x, y, z, rhw;
 
 	g_ClipFlags = clipFlags;
@@ -255,49 +247,8 @@ inline BOOL d3d_TransformClipProject(D3DTLVERTEX **ppVerts, DWORD *pnVerts, DWOR
 	}
 
 	// The clip.
-	pBuf = (D3DTLVERTEX*)g_pClipScratch;
-	pVerts = *ppVerts;
-	nVerts = *pnVerts;
-	flags = g_ClipFlags;
-	if (flags & CLIP_NEAR)
-	{
-		DWORD unused;
-		if (!ClipNear(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pBuf))
-			return(FALSE);
-	}
-	if (flags & CLIP_LEFT)
-	{
-		DWORD unused;
-		if (!ClipLeft(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pBuf))
-			return(FALSE);
-	}
-	if (flags & CLIP_TOP)
-	{
-		DWORD unused;
-		if (!ClipTop(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pBuf))
-			return(FALSE);
-	}
-	if (flags & CLIP_RIGHT)
-	{
-		DWORD unused;
-		if (!ClipRight(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pBuf))
-			return(FALSE);
-	}
-	if (flags & CLIP_BOTTOM)
-	{
-		DWORD unused;
-		if (!ClipBottom(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pBuf))
-			return(FALSE);
-	}
-	if (flags & CLIP_FAR)
-	{
-		DWORD unused;
-		if (!ClipFar(&unused, (ClipVert**)&pVerts, (int*)&nVerts, (ClipVert**)&pBuf))
-			return(FALSE);
-	}
-
-	*pnVerts = nVerts;
-	*ppVerts = pVerts;
+	if (!ClipPoly(g_ClipFlags, (ClipVert**)ppVerts, (int*)pnVerts))
+		return(FALSE);
 
 	// The projection.
 	pOut = *ppVerts;

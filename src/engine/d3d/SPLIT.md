@@ -14,45 +14,50 @@ not say "KISS" or "retail", are Shogo's.
 - New files, which Shogo does not have: `portals.cpp` (the portals: a
   surface with a portal index, `Surface` +0x58), `surfsprites.cpp` (the
   surface sprites) and `visibleset.h` (the visible sets).
-- Not written: the canvases (0x10026760 to 0x10026b40) and the draw
-  functions of the portals (0x10011b10, 0x10013210, 0x10013be0).
+- Also new: `draw_canvas.cpp` (the canvases, 0x100259a0 to 0x10026b40; the
+  interface for the client shell is `ICanvasDraw` in `canvas_de.h`),
+  `d3d_clip.h` (the clippers, and the transform to the screen) and
+  `texbind.h` (the bind of a texture to a stage). Shogo has copies of the
+  code of the two headers in many files. KISS has one copy of each function.
+- Not written: the draw functions of the portals (0x10011b10, 0x10013210,
+  0x10013be0).
 
 | File | First | Last | Identical |
 |---|---|---|---|
+| draw_canvas.cpp | 0x10004170 | 0x10026a90 | 24 |
 | lmworld.cpp | 0x100042d0 | 0x100042d0 | 1 |
-| worldtree.cpp | 0x100066e0 | 0x100376d0 | 2 |
-| drawmodel_tri.cpp | 0x10006940 | 0x10006980 | 3 |
+| drawmodel_tri.cpp | 0x100066e0 | 0x10009d90 | 10 |
 | drawworldmodel.cpp | 0x1000a6d0 | 0x10030d00 | 5 |
-| drawmodelshadows.cpp | 0x1000a7e0 | 0x10027310 | 3 |
-| drawoverlays.cpp | 0x1000a880 | 0x1000a880 | 1 |
-| drawmodel.cpp | 0x1000b040 | 0x100116d0 | 4 |
+| drawoverlays.cpp | 0x1000a880 | 0x10024280 | 2 |
+| drawpsys_tri.cpp | 0x1000b040 | 0x100305d0 | 2 |
 | texstage.cpp | 0x1000b740 | 0x1000b740 | 1 |
-| d3d_draw.cpp | 0x1000c480 | 0x1001dc00 | 15 |
+| drawmodelshadows.cpp | 0x1000c480 | 0x1001c7c0 | 2 |
 | drawlinesystem.cpp | 0x1000db70 | 0x10027890 | 3 |
+| drawmodel.cpp | 0x1000edf0 | 0x100116d0 | 3 |
 | common_draw.cpp | 0x10010a30 | 0x10019f40 | 7 |
-| drawlightmaps.cpp | 0x10013bc0 | 0x10033a00 | 4 |
 | surfsprites.cpp | 0x10015fc0 | 0x10016130 | 2 |
 | objlight.cpp | 0x100164b0 | 0x100164b0 | 1 |
 | common_init.cpp | 0x10019f70 | 0x1001a860 | 7 |
-| common_stuff.cpp | 0x1001a9e0 | 0x1001ab80 | 5 |
+| common_stuff.cpp | 0x1001a9e0 | 0x1001ab80 | 6 |
 | conparse.cpp | 0x1001ac00 | 0x1001ac40 | 2 |
 | counter.cpp | 0x1001ac60 | 0x1001ac90 | 3 |
+| d3d_draw.cpp | 0x1001acb0 | 0x1001dc00 | 14 |
 | d3d_init.cpp | 0x1001f5a0 | 0x10020a00 | 12 |
-| d3d_optimizedsurface.cpp | 0x10020a30 | 0x100213e0 | 4 |
-| d3d_surface.cpp | 0x100219cb | 0x10022678 | 9 |
+| d3d_optimizedsurface.cpp | 0x10020a30 | 0x100213e0 | 5 |
+| d3d_surface.cpp | 0x100219cb | 0x1002278e | 10 |
 | d3d_texture.cpp | 0x10023700 | 0x10025930 | 7 |
-| lmsurfaces.cpp | 0x10024280 | 0x10024280 | 1 |
-| drawgouraud.cpp | 0x10026d90 | 0x100273a0 | 4 |
+| drawgouraud.cpp | 0x10026d90 | 0x100273a0 | 5 |
 | drawlight.cpp | 0x10027410 | 0x10027790 | 2 |
 | drawsprite.cpp | 0x10029dc0 | 0x1002fed0 | 5 |
-| drawobjects.cpp | 0x1002b6a0 | 0x1002b980 | 5 |
+| drawobjects.cpp | 0x1002b6a0 | 0x1002bdc0 | 7 |
 | drawparticles.cpp | 0x1002bf10 | 0x1002c150 | 4 |
 | drawpolygrid.cpp | 0x1002d890 | 0x1002d9e0 | 4 |
-| drawpsys_tri.cpp | 0x100305d0 | 0x100305d0 | 1 |
 | gdenum.cpp | 0x100310f0 | 0x100312a0 | 3 |
 | lightmap.cpp | 0x100315d0 | 0x10031630 | 2 |
 | lmpaging.cpp | 0x10032280 | 0x10032500 | 2 |
-| tagnodes.cpp | 0x10035790 | 0x10037640 | 16 |
+| drawlightmaps.cpp | 0x100337e0 | 0x10033a00 | 3 |
+| tagnodes.cpp | 0x10035740 | 0x10037640 | 17 |
+| worldtree.cpp | 0x100376d0 | 0x100376d0 | 1 |
 
 ## 2. Shogo: Facts about the image
 

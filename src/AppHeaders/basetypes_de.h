@@ -199,8 +199,10 @@
 
 
 	// KISS: new. The function of a canvas (ClientDE::SetCanvasFn), and a
-	// sprite of a canvas. The parameters of the function are not known.
-	typedef void (*CanvasDrawFn)(void *pUser);
+	// sprite of a canvas. The renderer calls the function (d3d.ren
+	// 0x100267b2). ICanvasDraw is in canvas_de.h.
+	class ICanvasDraw;
+	typedef void (*CanvasDrawFn)(ICanvasDraw *pDraw, HLOCALOBJ hObj, void *pUser);
 	typedef struct HCANVASSPRITE_t *HCANVASSPRITE;
 
 

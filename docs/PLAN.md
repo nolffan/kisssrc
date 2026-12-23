@@ -238,8 +238,8 @@ measurement that led to this. Next:
 - **`d3d.ren`** is the furthest from Shogo's. The renderer now uses the
   engine's own structures (`de_world.h`, `de_objects.h`, `render.h`), and
   the object queues of Shogo are replaced by the visible sets of KISS
-  (`visibleset.h`, `tagnodes.cpp`). Not written: the canvases (retail
-  0x10026760 to 0x10026b40), the draw functions of the portals
+  (`visibleset.h`, `tagnodes.cpp`). The canvases are written
+  (`draw_canvas.cpp`). Not written: the draw functions of the portals
   (`portals.cpp`), and the parts of the texture code, the model code and
   `RenderScene` that KISS changed. `src/engine/d3d/SPLIT.md` gives the
   files.

@@ -48,6 +48,7 @@
 
 
 #include "common_draw.h"
+#include "d3d_clip.h"
 
 // The view state (common_draw.cpp). Only the fields that this file uses.
 
@@ -78,15 +79,6 @@ extern ModelHookData	g_ModelHookData;	// 0x100410c0 (drawmodel.cpp)
 
 
 // Types...
-
-// Round to the nearest integer in the mode of the FPU.
-inline long RoundF(float f)
-{
-	long n;
-	__asm fld f
-	__asm fistp n
-	return n;
-}
 
 // The SDK's _CVector (DVector.h). Only its default constructor is here:
 // with it, icl keeps the vector locals in memory (as retail).
@@ -158,12 +150,6 @@ struct ClipVertHead
 #define STACK_ENTRY_ONLY(param)		if (0) (void)&(param)
 
 // The clip planes (the bits of g_ClipFlags).
-#define CPLANE_NEAR			0x01
-#define CPLANE_FAR			0x02
-#define CPLANE_LEFT			0x04
-#define CPLANE_TOP			0x08
-#define CPLANE_RIGHT		0x10
-#define CPLANE_BOTTOM		0x20
 
 // The tests "the vertex is on the inner side of the plane" (view space).
 #define INSIDE_NEAR(v)		((v)->m_vPos.z >= g_ViewParams.m_NearZ)
@@ -225,60 +211,6 @@ inline char ClassifyTri(ClipVert *pV0, ClipVert *pV1, ClipVert *pV2, DWORD nFlag
 	fFacing = v2.x * v1.y - v2.y * v1.x;
 
 // The clippers (below).
-int ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10005f20
-int ClipLeft(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x100061f0
-int ClipTop(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);			// 0x100064c0
-int ClipRight(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006780
-int ClipBottom(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10006a40
-int ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);			// 0x10006d10
-
-// Clips a polygon against the planes in nClipFlags, into the clip
-// scratch buffer. Returns FALSE when nothing is left.
-inline int ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
-{
-	ClipVert *pOut, *pVerts;
-	int nVerts;
-	unsigned char cNear, cLeft, cTop, cRight, cBottom, cFar;
-
-	pOut = g_pClipScratch;
-	pVerts = *ppVerts;
-	nVerts = *pnVerts;
-
-	if (nClipFlags & CPLANE_NEAR)
-	{
-		if (!ClipNear(&cNear, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if (nClipFlags & CPLANE_LEFT)
-	{
-		if (!ClipLeft(&cLeft, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if (nClipFlags & CPLANE_TOP)
-	{
-		if (!ClipTop(&cTop, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if (nClipFlags & CPLANE_RIGHT)
-	{
-		if (!ClipRight(&cRight, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if (nClipFlags & CPLANE_BOTTOM)
-	{
-		if (!ClipBottom(&cBottom, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if (!(nClipFlags & CPLANE_FAR) || ClipFar(&cFar, &pVerts, &nVerts, &pOut))
-	{
-		*ppVerts = pVerts;
-		*pnVerts = nVerts;
-		return(TRUE);
-	}
-
-	return(FALSE);
-}
-
 
 // Transforms a model vertex to the screen for the shadow draw. The z
 // for the depth gets an offset (fZOffset).
@@ -1014,177 +946,6 @@ void d3d_DrawModelShadowClip(DWORD color)
 		DRAW_SHADOW_BATCH(pOut - verts);
 	}
 }
-
-
-// The clip helpers (as PH d3d_clip.h, without the epsilon test).
-
-inline void LerpClipVert(ClipVert *a, ClipVert *b, ClipVert *dst, float t)
-{
-	dst->m_fU = (b->m_fU - a->m_fU) * t + a->m_fU;
-	dst->m_fV = (b->m_fV - a->m_fV) * t + a->m_fV;
-	CLR(dst, 2) = (unsigned char)RoundF(CLR(a, 2) + (CLR(b, 2) - CLR(a, 2)) * t);
-	CLR(dst, 1) = (unsigned char)RoundF(CLR(a, 1) + (CLR(b, 1) - CLR(a, 1)) * t);
-	CLR(dst, 0) = (unsigned char)RoundF(CLR(a, 0) + (CLR(b, 0) - CLR(a, 0)) * t);
-	CLR(dst, 3) = (unsigned char)RoundF(CLR(a, 3) + (CLR(b, 3) - CLR(a, 3)) * t);
-}
-
-inline float ClipEdgeNear(DVector *a, DVector *b, DVector *dst)
-{
-	float t;
-
-	t = (g_ViewParams.m_NearZ - a->z) / (b->z - a->z);
-	dst->x = (b->x - a->x) * t + a->x;
-	dst->y = (b->y - a->y) * t + a->y;
-	dst->z = g_ViewParams.m_NearZ;
-	return(t);
-}
-
-inline float ClipEdgeLeft(DVector *a, DVector *b, DVector *dst)
-{
-	float t, fZ;
-
-	t = -(a->x + a->z) / (b->x - a->x + b->z - a->z);
-	dst->y = (b->y - a->y) * t + a->y;
-	fZ = (b->z - a->z) * t + a->z;
-	dst->z = fZ;
-	dst->x = -fZ;
-	return(t);
-}
-
-inline float ClipEdgeTop(DVector *a, DVector *b, DVector *dst)
-{
-	float t, fZ;
-
-	t = -(a->y - a->z) / ((b->y - a->y) - b->z + a->z);
-	dst->x = (b->x - a->x) * t + a->x;
-	fZ = (b->z - a->z) * t + a->z;
-	dst->z = fZ;
-	dst->y = fZ;
-	return(t);
-}
-
-inline float ClipEdgeRight(DVector *a, DVector *b, DVector *dst)
-{
-	float t, fZ;
-
-	t = -(a->x - a->z) / ((b->x - a->x) - b->z + a->z);
-	dst->y = (b->y - a->y) * t + a->y;
-	fZ = (b->z - a->z) * t + a->z;
-	dst->z = fZ;
-	dst->x = fZ;
-	return(t);
-}
-
-inline float ClipEdgeBottom(DVector *a, DVector *b, DVector *dst)
-{
-	float t, fZ;
-
-	t = -(a->y + a->z) / (b->y - a->y + b->z - a->z);
-	dst->x = (b->x - a->x) * t + a->x;
-	fZ = (b->z - a->z) * t + a->z;
-	dst->z = fZ;
-	dst->y = -fZ;
-	return(t);
-}
-
-inline float ClipEdgeFar(DVector *a, DVector *b, DVector *dst)
-{
-	float t;
-
-	t = (g_ViewParams.m_FarZ - a->z) / (b->z - a->z);
-	dst->x = (b->x - a->x) * t + a->x;
-	dst->y = (b->y - a->y) * t + a->y;
-	dst->z = g_ViewParams.m_FarZ;
-	return(t);
-}
-
-
-// A clipper: clips the polygon *ppVerts (*pnVerts vertices) against one
-// plane into *ppOut. Returns FALSE when nothing is left.
-//
-// The "if (0) { __asm nop }" makes no code. It stops the /Qip register
-// entry (retail callers push the arguments). STACK_ENTRY_ONLY cannot be
-// used here: an address of a parameter changes the code of the clipper.
-#define CLIP_PLANE(NAME, ADDR, INSIDE, EDGE) \
-int NAME(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut) \
-{ \
-	unsigned long inside[50]; \
-	ClipVert *pV, *pEnd, *pPrev, *pCur, *pOutStart; \
-	unsigned long *pFlag; \
-	long nInside, i, iPrev; \
-	float t; \
- \
-	if (0) { __asm nop } \
-	nInside = 0; \
-	++g_nClipTests; \
- \
-	pV = *ppVerts; \
-	pEnd = pV + *pnVerts; \
-	pFlag = inside; \
-	for (; pV != pEnd; ++pV) \
-	{ \
-		unsigned long bIn = INSIDE; \
- \
-		*pFlag = bIn; \
-		nInside += bIn; \
-		pFlag++; \
-	} \
- \
-	if (nInside == 0) \
-		return(FALSE); \
- \
-	if (nInside != *pnVerts) \
-	{ \
-		pOutStart = *ppOut; \
-		iPrev = *pnVerts - 1; \
-		pPrev = &(*ppVerts)[iPrev]; \
-		for (i = 0; i < *pnVerts; i++) \
-		{ \
-			pCur = &(*ppVerts)[i]; \
- \
-			if (inside[iPrev]) \
-			{ \
-				ClipVert *pCopy = (*ppOut)++; \
- \
-				pCopy->m_vPos.x = pPrev->m_vPos.x; \
-				pCopy->m_vPos.y = pPrev->m_vPos.y; \
-				pCopy->m_vPos.z = pPrev->m_vPos.z; \
-				pCopy->m_fRHW = pPrev->m_fRHW; \
-				pCopy->m_Diffuse = pPrev->m_Diffuse; \
-				pCopy->m_Specular = pPrev->m_Specular; \
-				pCopy->m_fU = pPrev->m_fU; \
-				pCopy->m_fV = pPrev->m_fV; \
-			} \
- \
-			if (inside[iPrev] != inside[i]) \
-			{ \
-				t = EDGE(&pPrev->m_vPos, &pCur->m_vPos, &(*ppOut)->m_vPos); \
-				LerpClipVert(pPrev, pCur, *ppOut, t); \
-				++(*ppOut); \
-			} \
- \
-			iPrev = i; \
-			pPrev = pCur; \
-		} \
- \
-		*pnVerts = *ppOut - pOutStart; \
-		*ppVerts = pOutStart; \
-		*ppOut += *pnVerts; \
-	} \
- \
-	return(TRUE); \
-}
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	ClipNear .. ClipFar   [0x10005f20 .. 0x10006d10]
-// ----------------------------------------------------------------------- //
-
-CLIP_PLANE(ClipNear,	0x10005f20, (pV->m_vPos.z >= g_ViewParams.m_NearZ),	ClipEdgeNear)
-CLIP_PLANE(ClipLeft,	0x100061f0, (-pV->m_vPos.z < pV->m_vPos.x),			ClipEdgeLeft)
-CLIP_PLANE(ClipTop,		0x100064c0, (pV->m_vPos.y < pV->m_vPos.z),			ClipEdgeTop)
-CLIP_PLANE(ClipRight,	0x10006780, (pV->m_vPos.x < pV->m_vPos.z),			ClipEdgeRight)
-CLIP_PLANE(ClipBottom,	0x10006a40, (-pV->m_vPos.z < pV->m_vPos.y),			ClipEdgeBottom)
-CLIP_PLANE(ClipFar,		0x10006d10, (pV->m_vPos.z <= g_ViewParams.m_FarZ),	ClipEdgeFar)
 
 
 // ----------------------------------------------------------------------- //

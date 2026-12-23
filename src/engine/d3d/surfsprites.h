@@ -7,15 +7,17 @@
 #define __SURFSPRITES_H__
 
 	#include "r_types.h"
+	#include "common_draw.h"
 
 
 	#define MAX_SURFSPRITES		1024
 
 	struct SurfSprite
 	{
-		BYTE		m_Unknown00[0x104];		// +0x000 not known
+		ClipVert	m_Verts[8];				// +0x000 in world space
+		int			m_nVerts;				// +0x100
 		HPOLY		m_hPoly;				// +0x104
-		DWORD		m_Unknown108;			// +0x108 not known
+		SharedTexture *m_pTexture;			// +0x108
 		SurfSprite	*m_pNext;				// +0x10c in the list of the polygon
 	};
 	typedef char __check_SurfSprite[(sizeof(SurfSprite) == 0x110) ? 1 : -1];
@@ -62,6 +64,9 @@
 		int			m_iOldest;					// +0x44008
 		int			m_nMax;						// +0x4400c
 	};
+
+	extern DWORD		g_nVisibleSurfSprites;					// 0x101218b8
+	extern SurfSprite	*g_VisibleSurfSprites[MAX_SURFSPRITES];	// 0x101208b8
 
 	void	d3d_ResetSurfSprites();						// 0x10016170
 	void	d3d_CheckSurfSprites();						// 0x100161c0

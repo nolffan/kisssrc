@@ -30,6 +30,9 @@
 #include "visibleset.h"
 #include "common_draw.h"
 #include "d3d_state.h"
+#include "d3d_clip.h"
+#include "texbind.h"
+#include "surfsprites.h"
 
 
 // StdLith struct_bank.h.
@@ -51,7 +54,12 @@ void	d3d_PolyGridModuleTerm();				// 0x1002d9e0 (drawpolygrid.cpp)
 void	d3d_ProcessPolyGrid(LTObject *pObject);	// 0x1002d890 (drawpolygrid.cpp)
 void	d3d_ProcessLineSystem(LTObject *pObject);	// 0x100277c0 (drawlinesystem.cpp)
 
-void	d3d_CheckSurfSprites();					// 0x100161c0 (surfsprites.cpp)
+void	d3d_CanvasPreFrame();					// 0x100267e0 (draw_canvas.cpp)
+void	d3d_ProcessCanvas(LTObject *pObject);	// 0x100267f0 (draw_canvas.cpp)
+void	d3d_DrawSolidCanvases();				// 0x100268d0 (draw_canvas.cpp)
+void	d3d_DrawTranslucentCanvases();			// 0x10026980 (draw_canvas.cpp)
+struct TLVertex;
+void	d3d_ProjectTLVert(TLVertex *pVert, ViewParams *pParams);	// 0x1000db70 (drawlinesystem.cpp)
 void	d3d_DrawWorldModels();					// 0x10030aa0 (drawworldmodel.cpp)
 void	d3d_DrawPolyGrids();					// 0x1002d8e0 (drawpolygrid.cpp)
 void	d3d_SetTranslucentStates();				// 0x1001ade0 (d3d_draw.cpp)
@@ -106,8 +114,8 @@ ObjectHandler g_ObjectHandlers[NUM_OBJECTTYPES] =
 	NULL, NULL, 0, NullFn, d3d_ProcessLineSystem,
 	// OT_CONTAINER
 	NULL, NULL, 0, NULL, d3d_ProcessWorldModel,
-	// OT_CANVAS (KISS; the functions are not known yet)
-	NULL, NULL, 0, NULL, NULL
+	// OT_CANVAS
+	NULL, NULL, 0, d3d_CanvasPreFrame, d3d_ProcessCanvas
 };
 
 
@@ -287,6 +295,8 @@ void d3d_DrawReallyCloseObjects()
 	d3d_DrawSolidModels();
 
 	g_pStruct->Unused30();
+	d3d_DrawSolidCanvases();
+
 	g_pStruct->Unused30();
 	d3d_SetTranslucentStates();
 	d3d_DrawLineSystems(FALSE);
@@ -298,11 +308,79 @@ void d3d_DrawReallyCloseObjects()
 	d3d_DrawTranslucentModels();
 
 	g_pStruct->Unused30();
+	d3d_DrawTranslucentCanvases();
+
 	g_pStruct->Unused30();
 	d3d_DrawSprites();
 	d3d_UnsetTranslucentStates(1);
 
 	g_bReallyClose = 0;
+}
+
+
+inline void d3d_SetVertUV(ClipVert *pVert, float u, float v)
+{
+	pVert->m_fU = u;
+	pVert->m_fV = v;
+}
+
+inline void d3d_CopyVertColor(ClipVert *pDest, ClipVert *pSrc)
+{
+	pDest->m_Color[2] = pSrc->m_Color[2];
+	pDest->m_Color[1] = pSrc->m_Color[1];
+	pDest->m_Color[0] = pSrc->m_Color[0];
+	pDest->m_Color[3] = pSrc->m_Color[3];
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawSurfSprites   [0x1002ba70]
+//
+//	PURPOSE:	Draws the surface sprites of the polygons that the frame
+//				draws.
+//
+//	NEAR:		The code has the length of the retail code. Only the order
+//				of the loads in two sums of the transform is different.
+// ----------------------------------------------------------------------- //
+
+void d3d_DrawSurfSprites()
+{
+	ClipVert verts[60], *pVerts, *pSrc, *pDest;
+	SurfSprite *pSprite;
+	int i, j, nVerts;
+
+	for(i=0; i < (int)g_nVisibleSurfSprites; i++)
+	{
+		pSprite = g_VisibleSurfSprites[i];
+		if(!d3d_SetPolyTexture(pSprite->m_pTexture, g_CurTextureStage))
+			continue;
+
+		nVerts = pSprite->m_nVerts;
+		pSrc = pSprite->m_Verts;
+		pDest = verts;
+		for(j=nVerts; j > 0; j--)
+		{
+			pDest->m_fRHW = MatVMul_H(&pDest->m_vPos, &g_ViewParams.m_mWorldToCamera, &pSrc->m_vPos);
+			d3d_CopyVertColor(pDest, pSrc);
+			d3d_SetVertUV(pDest, pSrc->m_fU, pSrc->m_fV);
+			pSrc++;
+			pDest++;
+		}
+
+		pVerts = verts;
+		if(!ClipPoly(0x3f, &pVerts, &nVerts))
+			continue;
+
+		pDest = pVerts;
+		for(j=nVerts; j; j--)
+		{
+			d3d_ProjectTLVert((TLVertex*)pDest, &g_ViewParams);
+			pDest++;
+		}
+
+		g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,
+			D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
+	}
 }
 
 
@@ -327,8 +405,11 @@ void d3d_DrawObjects()
 	d3d_DrawPolyGrids();
 
 	g_pStruct->Unused30();
+	d3d_DrawSolidCanvases();
+
 	g_pStruct->Unused30();
 	d3d_SetTranslucentStates();
+	d3d_DrawSurfSprites();
 
 	g_pStruct->Unused30();
 	d3d_DrawTranslucentModels();
@@ -349,6 +430,8 @@ void d3d_DrawObjects()
 	d3d_DrawTranslucentWorldModels();
 
 	g_pStruct->Unused30();
+	d3d_DrawTranslucentCanvases();
+
 	g_pStruct->Unused30();
 	d3d_DrawSprites();
 
