@@ -1527,7 +1527,7 @@ int d3d_RenderScene(void *pContext)
 		return(0);
 
 	g_bSaturate = g_CV_Saturate;
-	if((!g_bForce1Pass && !g_CV_FogEnable) || !g_bUnknown167090)
+	if((!g_bForce1Pass && !g_CV_FogEnable) || !g_D3DCaps.m_bTBlendModulate2X)
 		g_bSaturate = FALSE;
 
 	if(g_bInOptimized2D)

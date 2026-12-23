@@ -94,6 +94,15 @@ struct TLVertex
 
 // A model vertex (0x1c bytes).
 
+// The world's light grid (one sample of 4 bytes per cell: b, g, r, a).
+struct LightGridSample
+{
+	unsigned char	m_b;
+	unsigned char	m_g;
+	unsigned char	m_r;
+	unsigned char	m_a;
+};
+
 // A model node transform (0x40 bytes).
 struct ModelNodeXForm
 {
@@ -119,6 +128,7 @@ typedef void (*PreFn)();
 
 
 #include "common_draw.h"
+#include "intersect_line.h"
 
 
 extern DWORD g_ModelLightTableMaxX;								// 0x10045c64 (common_stuff) cloud map mask x
@@ -131,7 +141,7 @@ extern BYTE		g_10045510;										// 0x10045510 (common_draw) the fog value at t
 void*	dalloc(unsigned long size);										// 0x10010150 (common_stuff.h: includes the SDK DVector)
 void	dfree(void *ptr);												// 0x100101e0
 void d3d_ReleaseModelVB();										// 0x10007530 (drawmodel_tri)
-void d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, DVector *pColor);	// 0x10009670 (d3d_matrix)
+void d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, BYTE *pColor);	// 0x10010af0
 void d3d_SetupModelTransforms(Model *pModel, ModelAnim *pFromAnim, ModelAnim *pToAnim,
 	DWORD iFromKey, DWORD iToKey, float fPercent, DMatrix *pMat, DMatrix *pNodes);	// 0x10030dd0 (modelanim)
 void d3d_SetupNodeTransforms(Model *pModel, ModelAnim *pFromAnim, ModelAnim *pToAnim,
@@ -162,6 +172,8 @@ extern DVector	g_ModelLightAdd;
 ModelHookData g_ModelHookData = {NULL, 0, 0, &g_ModelLightAdd};	// 0x100410c0 (m_LightAdd: retail .data holds &g_ModelLightAdd)
 
 // .bss (in the reverse order of the addresses)
+float			g_fTexelOffset = 0.5f;								// 0x10167050 (.bss; the device init sets it)
+
 extern "C"
 {
 	float		g_100454f8;										// 0x100454f8 env map offset U (B sets it)
@@ -456,7 +468,7 @@ void d3d_LightModel()
 
 		if (g_pRenderWorld)
 		{
-			d3d_GetLightGridColor((LightTable*)&g_pRenderWorld->m_LightTable, &g_100453d8->m_Pos, (DVector*)color);
+			d3d_GetLightGridColor((LightTable*)&g_pRenderWorld->m_LightTable, &g_100453d8->m_Pos, color);
 			g_ModelAmbient.x = (float)(DWORD)color[2];
 			g_ModelAmbient.y = (float)(DWORD)color[1];
 			g_ModelAmbient.z = (float)(DWORD)color[0];
@@ -1109,15 +1121,122 @@ void d3d_DrawModel(ViewParams *pParams, LTObject *pObject)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_ModelLineTest   [0x1000c2c0]
+//	ROUTINE:	d3d_GetLightGridColor   [0x10010af0]
 //
-//	PURPOSE:	Casts a line 3000 units down from pPos into the world.
-//				Returns TRUE when it hits something.
+//	PURPOSE:	Gets the light of the world's light grid at a point: the
+//				eight cells around it, blended along y, then x, then z.
+//				pColor gets b, g, r (3 bytes).
 // ----------------------------------------------------------------------- //
 
-int d3d_ModelLineTest(DVector *pPos, DPlane *pPlane)
+void d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, BYTE *pColor)
 {
-	DVector vEnd, vHit;
+	int iCell[3];
+	DVector v;
+	DVector vSample[8];
+	DVector vLeft, vRight, vNear, vFar;
+	DVector vInv;
+	DVector vColor;
+	LightGridSample *pCell;
+
+	v.x = pPos->x - pGrid->m_Origin.x;
+	v.y = pPos->y - pGrid->m_Origin.y;
+	v.z = pPos->z - pGrid->m_Origin.z;
+	v.x *= pGrid->m_InvCellSize.x;
+	v.y *= pGrid->m_InvCellSize.y;
+	v.z *= pGrid->m_InvCellSize.z;
+
+	iCell[0] = (int)v.x;
+	iCell[1] = (int)v.y;
+	iCell[2] = (int)v.z;
+
+	iCell[0] = (iCell[0] < 0) ? 0 : ((iCell[0] > pGrid->m_MaxX) ? pGrid->m_MaxX : iCell[0]);
+	iCell[1] = (iCell[1] < 0) ? 0 : ((iCell[1] > pGrid->m_MaxY) ? pGrid->m_MaxY : iCell[1]);
+	iCell[2] = (iCell[2] < 0) ? 0 : ((iCell[2] > pGrid->m_MaxZ) ? pGrid->m_MaxZ : iCell[2]);
+
+	v.x -= (float)floor(v.x);
+	v.y -= (float)floor(v.y);
+	v.z -= (float)floor(v.z);
+
+	vInv.y = 1.0f - v.y;
+	vInv.x = 1.0f - v.x;
+	vInv.z = 1.0f - v.z;
+
+	pCell = (LightGridSample*)pGrid->m_pData + (pGrid->m_ZStride * iCell[2] + pGrid->m_YStride * iCell[1] + iCell[0]);
+
+	vSample[0].x = pCell[pGrid->m_YStride].m_r;
+	vSample[0].y = pCell[pGrid->m_YStride].m_g;
+	vSample[0].z = pCell[pGrid->m_YStride].m_b;
+	vSample[1].x = pCell[pGrid->m_YStride + 1].m_r;
+	vSample[1].y = pCell[pGrid->m_YStride + 1].m_g;
+	vSample[1].z = pCell[pGrid->m_YStride + 1].m_b;
+	vSample[2].x = pCell[0].m_r;
+	vSample[2].y = pCell[0].m_g;
+	vSample[2].z = pCell[0].m_b;
+	vSample[3].x = pCell[1].m_r;
+	vSample[3].y = pCell[1].m_g;
+	vSample[3].z = pCell[1].m_b;
+
+	pCell += pGrid->m_ZStride;
+
+	vSample[4].x = pCell[pGrid->m_YStride].m_r;
+	vSample[4].y = pCell[pGrid->m_YStride].m_g;
+	vSample[4].z = pCell[pGrid->m_YStride].m_b;
+	vSample[5].x = pCell[pGrid->m_YStride + 1].m_r;
+	vSample[5].y = pCell[pGrid->m_YStride + 1].m_g;
+	vSample[5].z = pCell[pGrid->m_YStride + 1].m_b;
+	vSample[6].x = pCell[0].m_r;
+	vSample[6].y = pCell[0].m_g;
+	vSample[6].z = pCell[0].m_b;
+	vSample[7].x = pCell[1].m_r;
+	vSample[7].y = pCell[1].m_g;
+	vSample[7].z = pCell[1].m_b;
+
+	vLeft.x = v.y * vSample[0].x + vInv.y * vSample[2].x;
+	vLeft.y = v.y * vSample[0].y + vInv.y * vSample[2].y;
+	vLeft.z = v.y * vSample[0].z + vInv.y * vSample[2].z;
+
+	vRight.x = v.y * vSample[1].x + vInv.y * vSample[3].x;
+	vRight.y = v.y * vSample[1].y + vInv.y * vSample[3].y;
+	vRight.z = v.y * vSample[1].z + vInv.y * vSample[3].z;
+
+	vNear.x = v.x * vRight.x + vInv.x * vLeft.x;
+	vNear.y = v.x * vRight.y + vInv.x * vLeft.y;
+	vNear.z = v.x * vRight.z + vInv.x * vLeft.z;
+
+	vLeft.x = v.y * vSample[4].x + vInv.y * vSample[6].x;
+	vLeft.y = v.y * vSample[4].y + vInv.y * vSample[6].y;
+	vLeft.z = v.y * vSample[4].z + vInv.y * vSample[6].z;
+
+	vRight.x = v.y * vSample[5].x + vInv.y * vSample[7].x;
+	vRight.y = v.y * vSample[5].y + vInv.y * vSample[7].y;
+	vRight.z = v.y * vSample[5].z + vInv.y * vSample[7].z;
+
+	vFar.x = v.x * vRight.x + vInv.x * vLeft.x;
+	vFar.y = v.x * vRight.y + vInv.x * vLeft.y;
+	vFar.z = v.x * vRight.z + vInv.x * vLeft.z;
+
+	vColor.x = v.z * vFar.x + vInv.z * vNear.x;
+	vColor.y = v.z * vFar.y + vInv.z * vNear.y;
+	vColor.z = v.z * vFar.z + vInv.z * vNear.z;
+
+	pColor[2] = (unsigned char)vColor.x;
+	pColor[1] = (unsigned char)vColor.y;
+	pColor[0] = (unsigned char)vColor.z;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_ModelLineTest   [0x10011290]
+//
+//	PURPOSE:	Casts a line 3000 units down from pPos into the world.
+//				Returns TRUE when it hits a polygon, with the plane, the
+//				polygon and the point. The direction is not used.
+// ----------------------------------------------------------------------- //
+
+int d3d_ModelLineTest(DVector *pPos, DPlane *pPlane, DVector *pDir, WorldPoly **ppPoly, DVector *pHit)
+{
+	DVector vEnd;
+	LineQuery query;
 
 	if (g_fModelDist > 1500.0f)
 		return(0);
@@ -1125,41 +1244,24 @@ int d3d_ModelLineTest(DVector *pPos, DPlane *pPlane)
 	vEnd.x = pPos->x;
 	vEnd.y = pPos->y - 3000.0f;
 	vEnd.z = pPos->z;
-	return(i_IntersectLine(g_pWorldBsp->m_RootNode, pPos, &vEnd, &vHit, pPlane, NULL) != NULL);
-}
 
+	if (!g_pWorldBsp)
+		return(0);
 
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_SetupShadowMatrix   [0x1000c330]
-//
-//	PURPOSE:	Makes the matrix that projects along pDir onto pPlane.
-// ----------------------------------------------------------------------- //
+	query.m_pP0 = pPos;
+	query.m_pP1 = &vEnd;
+	query.m_pIntersectPt = pHit;
+	query.m_pCallback = NULL;
+	query.m_ClipToFlags = 1;
+	if (!i_IntersectLineNode(g_pWorldBsp->m_RootNode, &query))
+		return(0);
 
-void d3d_SetupShadowMatrix(DMatrix *pMat, DPlane *pPlane, DVector *pUnused, DVector *pDir)
-{
-	float dot;
-
-	dot = pPlane->m_Normal.x*pDir->x + pPlane->m_Normal.y*pDir->y + pPlane->m_Normal.z*pDir->z;
-
-	pMat->m[0][0] = -pPlane->m_Normal.x*pDir->x + dot;
-	pMat->m[0][1] = -pPlane->m_Normal.y*pDir->x;
-	pMat->m[0][2] = -pPlane->m_Normal.z*pDir->x;
-	pMat->m[0][3] = pDir->x*pPlane->m_Dist;
-
-	pMat->m[1][0] = -pPlane->m_Normal.x*pDir->y;
-	pMat->m[1][1] = -pPlane->m_Normal.y*pDir->y + dot;
-	pMat->m[1][2] = -pPlane->m_Normal.z*pDir->y;
-	pMat->m[1][3] = pDir->y*pPlane->m_Dist;
-
-	pMat->m[2][0] = -pPlane->m_Normal.x*pDir->z;
-	pMat->m[2][1] = -pPlane->m_Normal.y*pDir->z;
-	pMat->m[2][2] = -pPlane->m_Normal.z*pDir->z + dot;
-	pMat->m[2][3] = pDir->z*pPlane->m_Dist;
-
-	pMat->m[3][0] = 0.0f;
-	pMat->m[3][1] = 0.0f;
-	pMat->m[3][2] = 0.0f;
-	pMat->m[3][3] = dot;
+	*ppPoly = g_pWorldBsp->m_Nodes[query.m_pNodeHit - g_pWorldBsp->m_Nodes].m_pPoly;
+	pPlane->m_Normal.x = query.m_pNodeHit->m_pPlane->m_Normal.x;
+	pPlane->m_Normal.y = query.m_pNodeHit->m_pPlane->m_Normal.y;
+	pPlane->m_Normal.z = query.m_pNodeHit->m_pPlane->m_Normal.z;
+	pPlane->m_Dist = query.m_pNodeHit->m_pPlane->m_Dist;
+	return(1);
 }
 
 

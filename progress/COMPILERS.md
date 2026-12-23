@@ -29,7 +29,7 @@ what the headers say.
 | `ima.dll` | 1.12 | 2000-08-16 | **8168** x11, 8447 x1 | `libcmt.lib` (C 8168 x78); 9 without a `@comp.id` (not identified; possibly the import libraries of `IMUSIC25.DLL` and `MSYNTH25.DLL`); link 6.00.8447 | `ima.cpp` with 8447, IMAMgr with 8168; link 8447 `/incremental:yes` |
 | `DE_Msg.dll` | disc | 2000-06-09 | 8168 x1, 8447 x1 | resources; `libcmt.lib` (C 8168 x23) | 8447, link 8447; one object without code (`DE_Msg.cpp`) |
 | `psycho.exe` | 1.12 | 2000-09-27 | **8447** x65, 8168 x10 | MFC (`nafxcw.lib`) and `libcmt.lib` (C 8168 x135); 7 without a `@comp.id` | -- |
-| `dedicated.exe` | 1.12 | 2000-09-08 | **8447** x12 (and C x2), 8168 x8 | `libcmt.lib` (C 8168 x86) | -- |
+| `dedicated.exe` | 1.12 | 2000-09-08 | **8447** x12 (and C x2), 8168 x8 | `libc.lib` (C 8168 x86) | 8447 `/ML /GX /O2`; `libc.lib`; the C x2 is GameSpy's SDK |
 | `cshell.dll` | 1.13 | 2001-02-10 | **8799** x266, 8797 x10 | `libcmt.lib` (C 8797 x139); 3 without a `@comp.id`; link 6.00.8447 | -- |
 | `object.lto` | 1.13 | 2001-02-09 | **8799** x287, 8797 x10 | `libcmt.lib` (C 8797 x116); link 6.00.8447 | -- |
 | `cres.dll`, `sres.dll` | 1.12 | 2000-09-01 | 8168 x1, 8447 x1 | resources; `libcmt.lib` (C 8168 x22) | 8447, link 8447; one object (`main.cpp`: `DllMain`) |
@@ -70,6 +70,14 @@ providers, `smackw32.dll` (2000-04-06).
   `ima.dll` 9, `cdaudio.dll` 6, `psycho.exe` 7, ...) are from older tools
   or other compilers (an SDK's import library, or hand-written assembly).
   Find them when the links are made.
+* **`dedicated.exe` has the single-threaded C runtime** (`/ML`,
+  `libc.lib`). `getc` is inline in 0x402c40 (`CMapList::ReadLine`), and it
+  calls `_filbuf`: with `/MT` the macro is a call of a function. The image
+  does not import `InitializeCriticalSection` or `TlsAlloc`.
+  `ext/tools/libscan.py` finds 166 functions of `libc.lib` at one address,
+  and 108 of `libcmt.lib`. The two C 8447 objects are `gqueryreporting.c`
+  and `nonport.c`. We have 11 of the 12 C++ objects: the last one is not
+  identified.
 * **The static libraries are 8168's.** The 8168 C++ objects in
   `client.exe`, `server.dll`, `d3d.ren` and `ima.dll` are those of the
   engine's libraries and of the C runtime. With the libraries compiled by

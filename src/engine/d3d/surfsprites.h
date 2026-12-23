@@ -39,7 +39,8 @@
 	{
 	public:
 
-					SurfSpriteMgr() {}
+					SurfSpriteMgr()		{ Reset(); }	// 0x10015f30 (the initializer)
+					~SurfSpriteMgr()	{}				// 0x10015fb0
 
 		SurfSprite*	Allocate();							// 0x10015ff0
 
@@ -53,9 +54,10 @@
 			m_nSprites = 0;
 			m_iCur = 0;
 			m_iOldest = 0;
-			m_nMax = g_CV_SurfSprites;
-			if(m_nMax > MAX_SURFSPRITES || m_nMax < 0)
+			if(g_CV_SurfSprites > MAX_SURFSPRITES || g_CV_SurfSprites < 0)
 				m_nMax = MAX_SURFSPRITES;
+			else
+				m_nMax = g_CV_SurfSprites;
 		}
 
 		SurfSprite	m_Sprites[MAX_SURFSPRITES];	// +0x00000

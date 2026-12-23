@@ -107,10 +107,6 @@ SOURCE=.\drawpsys_tri.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\d3d_matrix.cpp
-# End Source File
-# Begin Source File
-
 SOURCE=.\drawmodel.cpp
 # End Source File
 # Begin Source File
@@ -124,10 +120,23 @@ SOURCE=.\common_draw.cpp
 # Begin Source File
 
 SOURCE=.\common_init.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
 SOURCE=.\common_stuff.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\histogram.cpp
 # End Source File
 # Begin Source File
 
@@ -144,7 +153,24 @@ SOURCE=.\portals.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\quantize.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\pcxfile.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\surfsprites.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -177,6 +203,10 @@ SOURCE=.\d3d_skyobjects.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\d3d_gamma.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\d3d_init.cpp
 
 !IF  "$(CFG)" == "d3d - Win32 Release"
@@ -191,6 +221,15 @@ SOURCE=.\d3d_init.cpp
 # Begin Source File
 
 SOURCE=.\d3d_optimizedsurface.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -245,6 +284,15 @@ SOURCE=.\drawoverlays.cpp
 # Begin Source File
 
 SOURCE=.\drawparticles.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 

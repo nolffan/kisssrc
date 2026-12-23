@@ -39,17 +39,17 @@ size, that these functions make.
 |---|---|--:|--:|---|--:|--:|
 | `client.exe` | the engine | 2,319 / 2,956 | 308,197 / 499,157 bytes | `████████████░░░░░░░░` 61.7% | 265 | 10 |
 | `server.dll` | the engine's server | 1,450 / 1,603 | 143,521 / 200,088 bytes | `██████████████░░░░░░` 71.7% | 19 | 5 |
-| `d3d.ren` | the Direct3D renderer | 209 / 490 | 34,415 / 221,649 bytes | `███░░░░░░░░░░░░░░░░░` 15.5% | 124 | 45 |
+| `d3d.ren` | the Direct3D renderer | 236 / 488 | 40,116 / 221,649 bytes | `███░░░░░░░░░░░░░░░░░` 18.0% | 102 | 46 |
 | `cdaudio.dll` | the engine's CD-audio music driver | 49 / 54 | 4,227 / 4,272 bytes | `███████████████████░` 98.9% | 0 | 0 |
 | `ima.dll` | the engine's DirectMusic (IMA) music driver | 79 / 89 | 6,485 / 6,813 bytes | `███████████████████░` 95.1% | 0 | 0 |
 | `psycho.exe` | the launcher | 0 / 208 | 0 / 24,223 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 208 | 0 |
-| `dedicated.exe` | the dedicated server | 0 / 160 | 0 / 16,647 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 160 | 0 |
+| `dedicated.exe` | the dedicated server | 103 / 112 | 11,659 / 12,459 bytes | `██████████████████░░` 93.5% | 0 | 0 |
 | `cshell.dll` | the game: client | 0 / 5,666 | 0 / 892,498 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 5,666 | 0 |
-| `object.lto` | the game: server objects | 0 / 6,911 | 0 / 1,015,566 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 6,911 | 0 |
+| `object.lto` | the game: server objects | 0 / 6,912 | 0 / 1,015,560 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 6,912 | 0 |
 | `DE_Msg.dll` | the engine's messages, not in the total | 8 / 8 resources | 3,322 / 3,322 bytes | `████████████████████` 100.0% | 0 | -- |
 | `cres.dll` | the game's client resources, not in the total | 42 / 42 resources | 31,706 / 31,706 bytes | `████████████████████` 100.0% | 0 | -- |
 | `sres.dll` | the game's server resources, not in the total | 3 / 3 resources | 2,448 / 2,448 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **4,106 / 18,137** | **496,845 / 2,880,913 bytes** | `███░░░░░░░░░░░░░░░░░` **17.2%** | **13,353** | **60** |
+| **All** | | **4,236 / 18,088** | **514,205 / 2,876,719 bytes** | `███░░░░░░░░░░░░░░░░░` **17.8%** | **13,172** | **61** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `identical.txt`. `make

@@ -53,8 +53,8 @@ static inline WorldPoly* d3d_GetPolyFromHandle(HPOLY hPoly)
 	WorldBsp *pBsp;
 	DWORD iWorld, iPoly;
 
-	iPoly = hPoly & 0xFFFF;
 	iWorld = hPoly >> 16;
+	iPoly = hPoly & 0xFFFF;
 	if(iWorld == 0xFFFF)
 	{
 		pBsp = g_pRenderWorld->m_pWorldBsp;
@@ -108,10 +108,10 @@ SurfSprite* SurfSpriteMgr::Allocate()
 
 			if(pCur)
 			{
-				if(pPrev)
-					pPrev->m_pNext = pCur->m_pNext;
-				else
+				if(!pPrev)
 					pList->m_pHead = pList->m_pHead->m_pNext;
+				else
+					pPrev->m_pNext = pCur->m_pNext;
 
 				pRet->m_pNext = NULL;
 			}
