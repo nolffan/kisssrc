@@ -597,10 +597,10 @@ void d3d_PolyGridModuleTerm()
 {
 	dfree(g_pPolyGridVerts);
 	dfree(g_pPolyGridIndices);
-	g_nPolyGridIndices = 0;
-	g_pPolyGridIndices = NULL;
-	g_nPolyGridVerts = 0;
 	g_pPolyGridVerts = NULL;
+	g_nPolyGridVerts = 0;
+	g_pPolyGridIndices = NULL;
+	g_nPolyGridIndices = 0;
 }
 
 
