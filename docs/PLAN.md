@@ -318,7 +318,8 @@ What the modern build is to have, in addition to the fixes in
   functions that have the same code, and for four groups of functions (for
   example `GetSelected`) it keeps a different copy than in the retail link.
   The choice changes when an unreferenced function is added to an object or
-  removed. Retail had functions that the linker removed, and we do not know
+  removed. Retail had functions that the linker removed (its Rich header
+  counts three more imports than ours), and we do not know
   all of them.
 - **The Aphex installer.** The 1.12 patch adds `AphexInstallFull10b5.EXE`
   and runs it. `make retail` does not run it. What it installs (probably

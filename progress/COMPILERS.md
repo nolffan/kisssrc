@@ -28,7 +28,7 @@ what the headers say.
 | `cdaudio.dll` | disc | 2000-04-22 | **8168** x50 | MFC (`nafxcw.lib`) and `libcmt.lib`, 8168's (C 8168 x74); 6 without a `@comp.id`; link 6.00.8168 | 8168, with RedMgr |
 | `ima.dll` | 1.12 | 2000-08-16 | **8168** x11, 8447 x1 | `libcmt.lib` (C 8168 x78); 9 without a `@comp.id` (not identified; possibly the import libraries of `IMUSIC25.DLL` and `MSYNTH25.DLL`); link 6.00.8447 | `ima.cpp` with 8447, IMAMgr with 8168; link 8447 `/incremental:yes` |
 | `DE_Msg.dll` | disc | 2000-06-09 | 8168 x1, 8447 x1 | resources; `libcmt.lib` (C 8168 x23) | 8447, link 8447; one object without code (`DE_Msg.cpp`) |
-| `psycho.exe` | 1.12 | 2000-09-27 | **8447** x65, 8168 x10 | MFC (`nafxcw.lib`), `libcmt.lib` (C 8168 x135) and `ctl3d32s.lib`; 7 without a `@comp.id`; link 6.00.8447 | 8447 `/O2`, its MFC and link; our image has the same Rich header counts |
+| `psycho.exe` | 1.12 | 2000-09-27 | **8447** x65, 8168 x10 | MFC (`nafxcw.lib`), `libcmt.lib` (C 8168 x135) and `ctl3d32s.lib`; 7 without a `@comp.id`; link 6.00.8447 | 8447 `/O2`, its MFC and link; the Rich header of our image has the same counts, but for the imports (403; retail 406) |
 | `dedicated.exe` | 1.12 | 2000-09-08 | **8447** x12 (and C x2), 8168 x8 | `libc.lib` (C 8168 x86) | 8447 `/ML /GX /O2`; `libc.lib`; the C x2 is GameSpy's SDK |
 | `cshell.dll` | 1.13 | 2001-02-10 | **8799** x266, 8797 x10 | `libcmt.lib` (C 8797 x139); 3 without a `@comp.id`; link 6.00.8447 | -- |
 | `object.lto` | 1.13 | 2001-02-09 | **8799** x287, 8797 x10 | `libcmt.lib` (C 8797 x116); link 6.00.8447 | -- |
