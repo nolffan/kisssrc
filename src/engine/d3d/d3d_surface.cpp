@@ -517,6 +517,8 @@ public:
 //	RETAIL BUG: the function reads the pixels after it unlocks the surface.
 // ----------------------------------------------------------------------- //
 
+// NEAR: the same instructions. In the loop that makes the 8-bit palette,
+// retail has the pointer in ecx and the scale in edx, not edi and ecx.
 void d3d_WriteScreenPCX(char *pFilename, DWORD width, DWORD height)
 {
 	DDSURFACEDESC2 desc;
@@ -525,8 +527,9 @@ void d3d_WriteScreenPCX(char *pFilename, DWORD width, DWORD height)
 	void *pBits;
 	WORD *pMap, *pDest;
 	BYTE *pOut;
-	WORD rShift, gBits;
-	BYTE r, g, b, gScale;
+	DWORD rShift, gBits;
+	BYTE r, g, b;
+	int gScale;
 	BYTE palette[256*3];
 
 	if(!g_pBackBuffer)
@@ -585,7 +588,10 @@ void d3d_WriteScreenPCX(char *pFilename, DWORD width, DWORD height)
 	}
 
 	// The palette has 8 bits for each part.
-	gScale = g_ScreenFormat ? 8 : 4;
+	gScale = 8;
+	if(!g_ScreenFormat)
+		gScale = 4;
+
 	for(i=0; i < 256; i++)
 	{
 		palette[i*3] *= 8;

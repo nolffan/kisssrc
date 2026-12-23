@@ -36,6 +36,8 @@ int CompareColors(const void *p1, const void *p2);
 //				palette color of each box. Returns the number of boxes.
 // ----------------------------------------------------------------------- //
 
+// NEAR: 2 instructions. Retail sets box.m_nPixels from the register of
+// nUsed, not from the register of i. Tried: all orders of the statements.
 WORD CColorQuantizer::Quantize(CColorHistogram *pHistogram, BYTE *pPalette, DWORD nMaxColors)
 {
 	ColorBox box, box1, box2;
@@ -195,6 +197,8 @@ void CColorQuantizer::ShrinkBox(ColorBox *pBox, CColorHistogram *pHistogram)
 //				each color gets the index of the nearest palette color.
 // ----------------------------------------------------------------------- //
 
+// NEAR: the same instructions, but the order of the loads of the three
+// parts of a color is different.
 void CColorQuantizer::MakePalette(CColorHistogram *pHistogram, BYTE *pPalette, DWORD nBoxes)
 {
 	ColorBox box;

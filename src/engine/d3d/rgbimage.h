@@ -22,7 +22,7 @@
 	{
 	public:
 
-		CRGBImage()		// 0x10021f2a
+		CRGBImage() : m_pBits8(NULL), m_pBits16(NULL), m_nPixels(0)		// 0x10021f2a
 		{
 			Clear();
 		}
