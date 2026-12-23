@@ -1,25 +1,13 @@
 // drawpsys_tri.cpp -- the particle system draw.
 //
-// d3d.ren 0x10007dc0 .. 0x10009390: 3 functions, 5584 bytes.
+// d3d.ren 0x1000ab00 .. 0x1000b733 (Shogo 0x10007dc0 .. 0x10009390).
 //
 // The particle system draw (d3d_DrawParticleSystem) and its batch drawer
-// d3d_DrawParticleBatch. The batch drawer is static: it has only a
-// register entry (eax, edx, ecx and st0).
+// d3d_DrawParticleBatch.
 //
-// Evidence: The register entry of 0x10008ce0 shows /Qip. The functions
-// before 0x10007dc0 are in another file (texstage.cpp: see the evidence
-// there). The .data1 pool of this file starts at 0x1004a090. The dynamic
-// initializer 0x10009380 (only ret) is the last function: icl puts the
-// initializer after the functions of its file. The initializer is the
-// empty constructor of the global DVector g_PSColorScale (0x100452f0).
-//
-// Related source: the SDK's matrix_ops.h (MatMul).
-//
-// Functions (retail address, size, name):
-//   0x10007dc0  3872  d3d_DrawParticleSystem
-//   0x10008ce0  1696  d3d_DrawParticleBatch (static)
-//   0x10009380    16  dynamic initializer (only ret)
-//   (0x10009380)       NullVertFn (empty; folded with the initializer)
+// Functions (retail address, name):
+//   0x1000ab00  d3d_DrawParticleSystem
+//   0x1000b260  d3d_DrawParticleBatch
 
 
 // Includes...
@@ -43,6 +31,8 @@
 
 
 #include "common_draw.h"
+#include "texbind.h"
+#include "objtransform.h"
 
 // A texture in video memory (d3d_state.h, range B).
 
@@ -63,19 +53,17 @@ extern RTexture				*g_pCurTexture[2];			// 0x10046520 (d3d_texture.cpp)
 extern float				g_TextureScale[2][2];		// 0x10046510 (d3d_texture.cpp)
 extern CMoArray<WORD>		g_ParticleIndices;			// 0x100466c0 (drawparticles.cpp): the quad indices
 
-void	d3d_SetupTransform(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat);	// 0x10007b20 (texstage.cpp)
-int		d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage);	// 0x10007d10 (texstage.cpp)
 Node*	i_IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
 			DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode), DDWORD clipToFlags);	// 0x1000b870 (intersect_line.cpp)
 
 
 // Globals...
 
-DVector		g_PSColorScale;			// 0x100452f0 (the light scale of the particles)
-float		g_PSUMin;				// 0x100452ec
-float		g_PSVMin;				// 0x100452e8
-float		g_PSUMax;				// 0x100452e4
-float		g_PSVMax;				// 0x100452e0
+DVector		g_PSColorScale;		
+float		g_PSUMin;			
+float		g_PSVMin;			
+float		g_PSUMax;			
+float		g_PSVMax;			
 
 
 #define MAX_PS_BATCH		128
@@ -98,27 +86,43 @@ inline long RoundFloatToLong(float val)
 }
 
 
-static PSParticle* d3d_DrawParticleBatch(LTParticleSystem *pSystem, PSParticle *pParticle,
+PSParticle* d3d_DrawParticleBatch(LTParticleSystem *pSystem, PSParticle *pParticle,
 	int nParticles, DMatrix *pMat, int drawMode, float fParticleSize);
+
+
+// Draws all the particles of a system, MAX_PS_BATCH at a time (name ours).
+inline void d3d_DrawParticleBatches(LTParticleSystem *pSystem, DMatrix *pMat, int drawMode, float fParticleSize)
+{
+	PSParticle *pParticle;
+	int i, nBatches, nLeft;
+
+	nBatches = pSystem->m_nParticles / MAX_PS_BATCH;
+	nLeft = pSystem->m_nParticles - nBatches * MAX_PS_BATCH;
+	pParticle = pSystem->m_ParticleHead.m_pNext;
+	for(i=0; i < nBatches; i++)
+	{
+		pParticle = d3d_DrawParticleBatch(pSystem, pParticle, MAX_PS_BATCH, pMat,
+			drawMode, fParticleSize);
+	}
+
+	if(nLeft)
+	{
+		d3d_DrawParticleBatch(pSystem, pParticle, nLeft, pMat,
+			drawMode, fParticleSize);
+	}
+}
 
 
 // Functions...
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawParticleSystem   [0x10007dc0]
+//	ROUTINE:	d3d_DrawParticleSystem   [0x1000ab00]
 //
 //	PURPOSE:	Draws a particle system, and its shadow on the world
 //				polygon under it (PS_SHADOWS).
 //
-//	NEAR: 1092 instructions, retail 1088. This file is compiled with
-//		-mIPOPT_inline_max_total_stats=2100 (d3d.dsp): with the default
-//		limit (about 2000) icl stops inlining before the third MatMul
-//		and the CountAdder constructor. With the higher limit all three
-//		MatMul calls and the constructor are inline, as in retail. The
-//		texture test is "if(m_pCurTexture && d3d_SetTextureStage(...))"
-//		with the texture block first (the retail block order). The
-//		differences that remain are the x87 order in the inline MatMul
-//		code and some register choices.
+// NEAR: the same instructions. Our frame is 4 bytes larger, and the
+// counter, the matrices and vTo have other stack slots.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawParticleSystem(LTParticleSystem *pSystem)
@@ -129,30 +133,26 @@ void d3d_DrawParticleSystem(LTParticleSystem *pSystem)
 	DVector vFrom, vTo, vIPos;
 	DPlane iPlane;
 	RTexture *pTex;
-	PSParticle *pParticle;
-	int i, nBatches, nLeft;
+	SharedTexture *pTexture;
 
-	if(pSystem->m_pCurTexture && d3d_SetTextureStage((SharedTexture*)pSystem->m_pCurTexture, g_CurTextureStage))
+	pTexture = (SharedTexture*)pSystem->m_pCurTexture;
+	if(pTexture && d3d_SetPolyTexture(pTexture, g_CurTextureStage))
 	{
 		pTex = g_pCurTexture[g_CurTextureStage];
 		g_PSUMin = g_TextureScale[0][0] * 2.0f;
-		g_PSVMin = 2.0f * g_TextureScale[0][1];
 		g_PSUMax = ((float)pTex->m_pSelf->m_Width - 2.0f) * g_TextureScale[0][0];
+		g_PSVMin = g_TextureScale[0][1] * 2.0f;
 		g_PSVMax = ((float)pTex->m_pSelf->m_Height - 2.0f) * g_TextureScale[0][1];
 	}
 	else
 	{
 		g_PSVMax = g_PSUMax = g_PSVMin = g_PSUMin = 0.0f;
 
-		if(g_pCurTexture[g_CurTextureStage])
-		{
-			g_pD3DDevice->SetTexture(0, NULL);
-			g_pCurTexture[g_CurTextureStage] = NULL;
-		}
+		d3d_DisableStageTexture();
 	}
 
 	d3d_SetupTransform(&pSystem->m_Pos, (float*)&pSystem->m_Rotation, &pSystem->m_Scale, &mObj);
-	MatMul(&mFull, &g_ViewParams.m_mProjection, &mObj);
+	MatMul(&mFull, &g_ViewParams.m_mWorldToCamera, &mObj);
 
 	vFrom = pSystem->m_Pos;
 
@@ -160,20 +160,7 @@ void d3d_DrawParticleSystem(LTParticleSystem *pSystem)
 	g_PSColorScale.y = g_100459e0;
 	g_PSColorScale.z = g_100459e4;
 
-	pParticle = pSystem->m_ParticleHead.m_pNext;
-	nBatches = pSystem->m_nParticles / MAX_PS_BATCH;
-	nLeft = pSystem->m_nParticles - nBatches * MAX_PS_BATCH;
-	for(i=0; i < nBatches; i++)
-	{
-		pParticle = d3d_DrawParticleBatch(pSystem, pParticle, MAX_PS_BATCH, &mFull,
-			PSDRAW_NORMAL, pSystem->m_ParticleRadius);
-	}
-
-	if(nLeft)
-	{
-		d3d_DrawParticleBatch(pSystem, pParticle, nLeft, &mFull,
-			PSDRAW_NORMAL, pSystem->m_ParticleRadius);
-	}
+	d3d_DrawParticleBatches(pSystem, &mFull, PSDRAW_NORMAL, pSystem->m_ParticleRadius);
 
 	// The shadow: the particles projected along -y on the first world
 	// polygon under the system.
@@ -208,30 +195,17 @@ void d3d_DrawParticleSystem(LTParticleSystem *pSystem)
 
 			g_PSColorScale.x = g_PSColorScale.y = g_PSColorScale.z = 0.0f;
 
-			MatMul(&mTemp, &g_ViewParams.m_mProjection, &mShadow);
+			MatMul(&mTemp, &g_ViewParams.m_mWorldToCamera, &mShadow);
 			MatMul(&mShadow, &mTemp, &mObj);
 
-			pParticle = pSystem->m_ParticleHead.m_pNext;
-			nBatches = pSystem->m_nParticles / MAX_PS_BATCH;
-			nLeft = pSystem->m_nParticles - nBatches * MAX_PS_BATCH;
-			for(i=0; i < nBatches; i++)
-			{
-				pParticle = d3d_DrawParticleBatch(pSystem, pParticle, MAX_PS_BATCH, &mShadow,
-					PSDRAW_SHADOW, 1.0f);
-			}
-
-			if(nLeft)
-			{
-				d3d_DrawParticleBatch(pSystem, pParticle, nLeft, &mShadow,
-					PSDRAW_SHADOW, 1.0f);
-			}
+			d3d_DrawParticleBatches(pSystem, &mShadow, PSDRAW_SHADOW, 1.0f);
 		}
 	}
 }
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawParticleBatch   [0x10008ce0]
+//	ROUTINE:	d3d_DrawParticleBatch   [0x1000b260]
 //
 //	PURPOSE:	Draws at most MAX_PS_BATCH particles of a system, starting at
 //				pParticle. Returns the next particle.
@@ -239,11 +213,11 @@ void d3d_DrawParticleSystem(LTParticleSystem *pSystem)
 //	RETAIL BUG:	only PSDRAW_NORMAL draws. The shadow pass (PSDRAW_SHADOW)
 //				walks no particle and draws nothing.
 //
-//	NEAR: 1680 vs 1696 bytes. The x87 order of the corner and UV math,
-//		and the order of the clamp compares (fcomp against fcom).
+// NEAR: retail keeps two pointers into the vertices (+0 and +0x3c) in the
+// loop, and writes the fields in another order.
 // ----------------------------------------------------------------------- //
 
-static PSParticle* d3d_DrawParticleBatch(LTParticleSystem *pSystem, PSParticle *pParticle,
+PSParticle* d3d_DrawParticleBatch(LTParticleSystem *pSystem, PSParticle *pParticle,
 	int nParticles, DMatrix *pMat, int drawMode, float fParticleSize)
 {
 	D3DTLVERTEX verts[MAX_PS_BATCH * 4];
@@ -254,15 +228,17 @@ static PSParticle* d3d_DrawParticleBatch(LTParticleSystem *pSystem, PSParticle *
 	float fUMin, fVMin, fUMax, fVMax;
 	float x0, y0, x1, y1;
 	float u0, v0, u1, v1;
-	DWORD alpha, color;
-	long r, g, b;
+	DWORD color;
+	BYTE rgba[4];
+	long rgb[3];
 	int nVerts, nQuads;
 
 	vColor.x = pSystem->m_ColorR * g_PSColorScale.x;
 	vColor.y = pSystem->m_ColorG * g_PSColorScale.y;
 	vColor.z = pSystem->m_ColorB * g_PSColorScale.z;
 	fSizeScale = g_ViewParams.m_fFovXScale * fParticleSize * (float)(g_ViewParams.m_Right - g_ViewParams.m_Left);
-	alpha = (DWORD)pSystem->m_ColorA << 24;
+	rgba[0] = rgba[1] = rgba[2] = 0;
+	rgba[3] = pSystem->m_ColorA;
 
 	pVert = pStart = verts;
 	fUMin = g_PSUMin;
@@ -282,10 +258,10 @@ static PSParticle* d3d_DrawParticleBatch(LTParticleSystem *pSystem, PSParticle *
 				fRHW = MatVMul_InPlace_H(&g_ViewParams.m_DeviceTimesProjection, &vPt);
 				fSize = fSizeScale * fRHW;
 
-				r = RoundFloatToLong(vColor.x * pParticle->m_Color.x);
-				g = RoundFloatToLong(vColor.y * pParticle->m_Color.y);
-				b = RoundFloatToLong(vColor.z * pParticle->m_Color.z);
-				color = alpha | (r << 16) | (g << 8) | b;
+				rgb[0] = RoundFloatToLong(vColor.x * pParticle->m_Color.x);
+				rgb[1] = RoundFloatToLong(vColor.y * pParticle->m_Color.y);
+				rgb[2] = RoundFloatToLong(vColor.z * pParticle->m_Color.z);
+				color = *(DWORD*)rgba | ((((rgb[0] << 8) | rgb[1]) << 8) | rgb[2]);
 
 				u0 = fUMin;
 				v0 = fVMin;
@@ -293,31 +269,31 @@ static PSParticle* d3d_DrawParticleBatch(LTParticleSystem *pSystem, PSParticle *
 				v1 = fVMax;
 
 				x0 = vPt.x - fSize;
-				x1 = vPt.x + fSize;
 				y0 = vPt.y - fSize;
+				x1 = vPt.x + fSize;
 				y1 = vPt.y + fSize;
 
 				if(x0 < g_ViewParams.m_fScreenMinX)
 				{
-					u0 += (u1 - u0) * (g_ViewParams.m_fScreenMinX - x0) / (x1 - x0);
+					u0 += ((g_ViewParams.m_fScreenMinX - x0) / (x1 - x0)) * (u1 - u0);
 					x0 = g_ViewParams.m_fScreenMinX;
 				}
 
 				if(y0 < g_ViewParams.m_fScreenMinY)
 				{
-					v0 += (v1 - v0) * (g_ViewParams.m_fScreenMinY - y0) / (y1 - y0);
+					v0 += ((g_ViewParams.m_fScreenMinY - y0) / (y1 - y0)) * (v1 - v0);
 					y0 = g_ViewParams.m_fScreenMinY;
 				}
 
 				if(x1 > g_ViewParams.m_fScreenMaxX)
 				{
-					u1 = u0 + (u1 - u0) * (g_ViewParams.m_fScreenMaxX - x0) / (x1 - x0);
+					u1 = u0 + ((g_ViewParams.m_fScreenMaxX - x0) / (x1 - x0)) * (u1 - u0);
 					x1 = g_ViewParams.m_fScreenMaxX;
 				}
 
 				if(y1 > g_ViewParams.m_fScreenMaxY)
 				{
-					v1 = v0 + (v1 - v0) * (g_ViewParams.m_fScreenMaxY - y0) / (y1 - y0);
+					v1 = v0 + ((g_ViewParams.m_fScreenMaxY - y0) / (y1 - y0)) * (v1 - v0);
 					y1 = g_ViewParams.m_fScreenMaxY;
 				}
 
@@ -377,21 +353,9 @@ static PSParticle* d3d_DrawParticleBatch(LTParticleSystem *pSystem, PSParticle *
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	NullVertFn   [0x10009380]
+//	ROUTINE:	NullVertFn
 //
-//	PURPOSE:	The vertex callback that does nothing. d3d_DrawModelTris
-//				(drawmodel_tri.cpp) gives it to the draw functions.
-//
-//	In retail, the linker (ICF) folds it with the empty dynamic
-//	initializer of this file: both are at 0x10009380. Which file of retail
-//	has the source of this function is not certain.
-//
-//	LAYOUT: our link makes two groups of empty functions. The static ones
-//	(the initializer, d3d_NullPre, d3d_NullPost) fold into the
-//	initializer. The external ones (this function, Unknown58 and the
-//	wt_Default callbacks of worldtree.cpp) fold into the first of them in
-//	link order, this one. Retail keeps Unknown58 apart at 0x10032fa0 and
-//	this function with the initializer.
+//	PURPOSE:	The vertex callback that does nothing.
 // ----------------------------------------------------------------------- //
 
 

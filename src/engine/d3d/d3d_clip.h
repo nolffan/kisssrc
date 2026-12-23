@@ -49,6 +49,21 @@
 		dst->m_Color[3] = (BYTE)RoundF((b->m_Color[3] - a->m_Color[3]) * t + a->m_Color[3]);
 	}
 
+	// The same for a vertex with two pairs of texture coordinates.
+	// 0x1000e1b0.
+	inline void LerpClipVert(LMVert *a, LMVert *b, LMVert *dst, float t)
+	{
+		dst->m_fU = (b->m_fU - a->m_fU) * t + a->m_fU;
+		dst->m_fV = (b->m_fV - a->m_fV) * t + a->m_fV;
+		dst->m_fU2 = (b->m_fU2 - a->m_fU2) * t + a->m_fU2;
+		dst->m_fV2 = (b->m_fV2 - a->m_fV2) * t + a->m_fV2;
+		dst->m_Color[2] = (BYTE)RoundF((b->m_Color[2] - a->m_Color[2]) * t + a->m_Color[2]);
+		dst->m_Color[1] = (BYTE)RoundF((b->m_Color[1] - a->m_Color[1]) * t + a->m_Color[1]);
+		dst->m_Color[0] = (BYTE)RoundF((b->m_Color[0] - a->m_Color[0]) * t + a->m_Color[0]);
+		dst->m_Color[3] = (BYTE)RoundF((b->m_Color[3] - a->m_Color[3]) * t + a->m_Color[3]);
+		dst->m_SpecularColor[3] = (BYTE)RoundF((b->m_SpecularColor[3] - a->m_SpecularColor[3]) * t + a->m_SpecularColor[3]);
+	}
+
 
 	// ------------------------------------------------------------------ //
 	// The point where the edge a-b goes through a plane. They return the
@@ -139,6 +154,8 @@
 	// ------------------------------------------------------------------ //
 	// The clippers. They clip the polygon *ppVerts (*pnVerts vertices)
 	// against one plane, into *ppOut. FALSE: nothing is left.
+	// NEAR (only ClipNear, ClipFar and ClipPlane of LMVert: 0x10033dd0,
+	// 0x1000e810, 0x1000eab0): one pair of loads has the other order.
 	// ------------------------------------------------------------------ //
 
 	#define CLIP_PLANE(NAME, INSIDE, EDGE) \
@@ -296,58 +313,67 @@
 	// Retail expands this function in some callers (for example Portal::Project
 	// and CanvasDraw::DrawPrimitive). The other callers use
 	// d3d_XFormClipPoly.
-	inline BOOL d3d_XFormClip(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused)
-	{
-		ClipVert *pVert;
-		float z, minZ;
-		int i;
-
-		minZ = 100000.0f;
-		if(!g_ClipFlags)
-		{
-			pVert = *ppVerts;
-			for(i=*pnVerts; i; i--)
-			{
-				pVert->m_fRHW = MatVMul_InPlace_H(&pParams->m_mFullTransform, &pVert->m_vPos);
-				z = 1.0f / pVert->m_fRHW;
-				if(z < minZ)
-					minZ = z;
-
-				pVert++;
-			}
-		}
-		else
-		{
-			pVert = *ppVerts;
-			for(i=*pnVerts; i; i--)
-			{
-				d3d_XFormVert(pVert, pParams);
-				pVert++;
-			}
-
-			if(!ClipPoly(g_ClipFlags, ppVerts, pnVerts))
-				return(FALSE);
-
-			pVert = *ppVerts;
-			for(i=*pnVerts; i; i--)
-			{
-				if(pVert->m_vPos.z < minZ)
-					minZ = pVert->m_vPos.z;
-
-				d3d_ProjectVert(pVert, pParams);
-				pVert++;
-			}
-		}
-
-		return(TRUE);
+	//
+	// NEAR: only the order of the loads and one FPU instruction are
+	// different.
+	#define XFORM_CLIP_BODY(V) \
+	{ \
+		V *pVert; \
+		float z, minZ; \
+		int i; \
+	 \
+		minZ = 100000.0f; \
+		if(!g_ClipFlags) \
+		{ \
+			pVert = *ppVerts; \
+			for(i=*pnVerts; i; i--) \
+			{ \
+				pVert->m_fRHW = MatVMul_InPlace_H(&pParams->m_mFullTransform, &pVert->m_vPos); \
+				z = 1.0f / pVert->m_fRHW; \
+				if(z < minZ) \
+					minZ = z; \
+	 \
+				pVert++; \
+			} \
+		} \
+		else \
+		{ \
+			pVert = *ppVerts; \
+			for(i=*pnVerts; i; i--) \
+			{ \
+				d3d_XFormVert((ClipVert*)pVert, pParams); \
+				pVert++; \
+			} \
+	 \
+			if(!ClipPoly(g_ClipFlags, ppVerts, pnVerts)) \
+				return(FALSE); \
+	 \
+			pVert = *ppVerts; \
+			for(i=*pnVerts; i; i--) \
+			{ \
+				if(pVert->m_vPos.z < minZ) \
+					minZ = pVert->m_vPos.z; \
+	 \
+				d3d_ProjectVert((ClipVert*)pVert, pParams); \
+				pVert++; \
+			} \
+		} \
+	 \
+		return(TRUE); \
 	}
+
+	inline BOOL d3d_XFormClip(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused)
+	XFORM_CLIP_BODY(ClipVert)
+
+	inline BOOL d3d_XFormClip(LMVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused)
+	XFORM_CLIP_BODY(LMVert)
 
 
 	// Clips a line (two vertices in camera space) against the planes in
 	// flags (CPLANE_). FALSE: the line is outside. 0x10029040.
 	//
-	// NEAR: the place of the stores of the integer temporaries in the lerp,
-	// and the order of one sum in the bottom plane.
+	// NEAR: the same instructions; the order of some loads of the alpha
+	// value, and one operand order (CPLANE_BOTTOM), are different.
 	inline BOOL d3d_ClipLine(ClipVert *pVerts, DWORD flags)
 	{
 		float t;
@@ -365,21 +391,16 @@
 					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
 				}
 			}
-			else
+			else if(pVerts[1].m_vPos.z >= g_ViewParams.m_NearZ)
 			{
-				if(pVerts[1].m_vPos.z >= g_ViewParams.m_NearZ)
-				{
-					t = (g_ViewParams.m_NearZ - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
-					pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
-					pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
-					pVerts[0].m_vPos.z = g_ViewParams.m_NearZ;
-					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
-				}
-				else
-				{
-					return(FALSE);
-				}
+				t = (g_ViewParams.m_NearZ - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+				pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+				pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+				pVerts[0].m_vPos.z = g_ViewParams.m_NearZ;
+				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
 			}
+			else
+				return(FALSE);
 		}
 
 		if(flags & CPLANE_LEFT)
@@ -395,21 +416,16 @@
 					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
 				}
 			}
-			else
+			else if(-pVerts[1].m_vPos.z < pVerts[1].m_vPos.x)
 			{
-				if(-pVerts[1].m_vPos.z < pVerts[1].m_vPos.x)
-				{
-					t = -(pVerts[0].m_vPos.x + pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
-					pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
-					pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
-					pVerts[0].m_vPos.x = -pVerts[0].m_vPos.z;
-					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
-				}
-				else
-				{
-					return(FALSE);
-				}
+				t = -(pVerts[0].m_vPos.x + pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+				pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+				pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+				pVerts[0].m_vPos.x = -pVerts[0].m_vPos.z;
+				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
 			}
+			else
+				return(FALSE);
 		}
 
 		if(flags & CPLANE_TOP)
@@ -424,20 +440,15 @@
 					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
 				}
 			}
-			else
+			else if(pVerts[1].m_vPos.y < pVerts[1].m_vPos.z)
 			{
-				if(pVerts[1].m_vPos.y < pVerts[1].m_vPos.z)
-				{
-					t = -(pVerts[0].m_vPos.y - pVerts[0].m_vPos.z) / ((pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
-					pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
-					pVerts[0].m_vPos.y = pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
-					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
-				}
-				else
-				{
-					return(FALSE);
-				}
+				t = -(pVerts[0].m_vPos.y - pVerts[0].m_vPos.z) / ((pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
+				pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+				pVerts[0].m_vPos.y = pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
 			}
+			else
+				return(FALSE);
 		}
 
 		if(flags & CPLANE_RIGHT)
@@ -452,20 +463,15 @@
 					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
 				}
 			}
-			else
+			else if(pVerts[1].m_vPos.x < pVerts[1].m_vPos.z)
 			{
-				if(pVerts[1].m_vPos.x < pVerts[1].m_vPos.z)
-				{
-					t = -(pVerts[0].m_vPos.x - pVerts[0].m_vPos.z) / ((pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
-					pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
-					pVerts[0].m_vPos.x = pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
-					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
-				}
-				else
-				{
-					return(FALSE);
-				}
+				t = -(pVerts[0].m_vPos.x - pVerts[0].m_vPos.z) / ((pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
+				pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+				pVerts[0].m_vPos.x = pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
 			}
+			else
+				return(FALSE);
 		}
 
 		if(flags & CPLANE_BOTTOM)
@@ -474,28 +480,23 @@
 			{
 				if(!(-pVerts[1].m_vPos.z < pVerts[1].m_vPos.y))
 				{
-					t = -(pVerts[0].m_vPos.z + pVerts[0].m_vPos.y) / (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+					t = -(pVerts[0].m_vPos.y + pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
 					pVerts[1].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
 					pVerts[1].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
 					pVerts[1].m_vPos.y = -pVerts[1].m_vPos.z;
 					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
 				}
 			}
-			else
+			else if(-pVerts[1].m_vPos.z < pVerts[1].m_vPos.y)
 			{
-				if(-pVerts[1].m_vPos.z < pVerts[1].m_vPos.y)
-				{
-					t = -(pVerts[0].m_vPos.z + pVerts[0].m_vPos.y) / (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
-					pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
-					pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
-					pVerts[0].m_vPos.y = -pVerts[0].m_vPos.z;
-					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
-				}
-				else
-				{
-					return(FALSE);
-				}
+				t = -(pVerts[0].m_vPos.y + pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+				pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+				pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+				pVerts[0].m_vPos.y = -pVerts[0].m_vPos.z;
+				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
 			}
+			else
+				return(FALSE);
 		}
 
 		if(flags & CPLANE_FAR)
@@ -511,21 +512,16 @@
 					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
 				}
 			}
-			else
+			else if(pVerts[1].m_vPos.z <= g_ViewParams.m_FarZ2)
 			{
-				if(pVerts[1].m_vPos.z <= g_ViewParams.m_FarZ2)
-				{
-					t = (g_ViewParams.m_FarZ2 - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
-					pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
-					pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
-					pVerts[0].m_vPos.z = g_ViewParams.m_FarZ2;
-					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
-				}
-				else
-				{
-					return(FALSE);
-				}
+				t = (g_ViewParams.m_FarZ2 - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+				pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+				pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+				pVerts[0].m_vPos.z = g_ViewParams.m_FarZ2;
+				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
 			}
+			else
+				return(FALSE);
 		}
 
 		return(TRUE);

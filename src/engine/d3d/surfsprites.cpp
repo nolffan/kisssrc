@@ -43,38 +43,6 @@ void d3d_ClearSurfSpriteList()
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_GetPolyFromHandle
-//
-//	PURPOSE:	Finds a world polygon from its handle.
-// ----------------------------------------------------------------------- //
-
-static inline WorldPoly* d3d_GetPolyFromHandle(HPOLY hPoly)
-{
-	WorldBsp *pBsp;
-	DWORD iWorld, iPoly;
-
-	iWorld = hPoly >> 16;
-	iPoly = hPoly & 0xFFFF;
-	if(iWorld == 0xFFFF)
-	{
-		pBsp = g_pRenderWorld->m_pWorldBsp;
-	}
-	else
-	{
-		if(iWorld >= g_pRenderWorld->m_nWorldModels)
-			return(NULL);
-
-		pBsp = g_pRenderWorld->m_WorldModels[iWorld]->m_pOriginalBsp;
-	}
-
-	if(iPoly >= pBsp->m_nNodes)
-		return(NULL);
-
-	return(pBsp->m_Nodes[iPoly].m_pPoly);
-}
-
-
-// ----------------------------------------------------------------------- //
 //	ROUTINE:	SurfSpriteMgr::Allocate   [0x10015ff0]
 //
 //	PURPOSE:	Gives the memory for a new sprite. If the array is full, it

@@ -1,37 +1,31 @@
-// drawlightmaps.cpp -- the world with lightmaps in more than one pass.
+// drawlightmaps.cpp -- the world with the texture and the light map in one
+// pass.
 //
-// d3d.ren 0x1002f7b0 .. 0x10030840: 5 functions, 4240 bytes.
+// d3d.ren 0x100325d0 .. 0x10033a28 (Shogo: lmworld.cpp, lmclip.cpp and
+// drawlightmaps.cpp).
 //
-// The multi-pass draw of the lightmapped world (0x10030070): each texture
-// group is drawn with its lightmaps (lmworld.cpp d3d_DrawLMPoly). The
-// polygons of a surface with flag 0x8000 go to a second list, and they
-// are drawn with the global pan texture on the second stage (0x1002f7b0).
-// The groups of a fullbrite texture are drawn again with the texture
-// only, blended (lmclip.cpp 0x1002f3c0). Then: the queue of the one-pass
-// lightmaps (0x10030640) and the texture stages (0x10030700,
-// 0x10030800).
+// d3d_QueueLMPoly puts each polygon in the group of its texture.
+// d3d_DrawMultiPassPolies draws the groups: the texture on stage 0 and the
+// light map on stage 1. The polygons of a surface with flag 0x8000 go to a
+// second list, and it draws them with the global pan texture on stage 1.
+// It draws the groups of a fullbrite texture again with the texture only,
+// blended.
 //
-// Evidence: 0x10030070 calls 0x1002f7b0 and 0x1002f3c0 through the
-// stack, and these two have no register entry: the file is not /Qip.
-// The pool of 0x1002f7b0 (1.0, 0.0, 255.0, 0.0, 1.0) is at retail .data1
-// 0x1004c1a4 .. 0x1004c1b7; modelanim.cpp starts a new pool at
-// 0x1004c1c0. The start (0x1002f7b0) comes from the pool of lmclip.cpp.
-// The end (0x10030840) is not certain.
+// KISS uses the clippers of d3d_clip.h (templates) for these vertices: the
+// Shogo file lmclip.cpp does not exist.
 //
-// Related source: PH drawlightmaps.cpp (d3d_MultiPassFlush,
-// d3d_DrawScreenLMPoly, d3d_FlushPolyQueue, d3d_QueueLightmapPoly,
-// d3d_SetLightmapStages, d3d_ResetLightmapStages), drawoverlays.cpp (the
-// pan texture), drawgouraud.cpp (the dynamic lights of the vertices)
-//
-// Functions (retail address, size, name):
-//   0x1002f7b0  2240  d3d_DrawPanLMPoly
-//   0x10030070  1488  d3d_DrawMultiPassPolies
-//   0x10030640   192  d3d_QueueLMPoly
-//   0x10030700   256  d3d_SetLightmapTextureStages
-//   0x10030800    64  d3d_ResetTextureStages
-//
-// Compiler flags: the defaults (/O1). The status of each function is in
-// its ROUTINE comment (NEAR), or it is identical.
+// Functions (retail address, name):
+//   0x100325d0  d3d_DrawMultiPassPolies
+//   0x10032940  d3d_DrawLMPoly
+//   0x10032ca0  d3d_DrawWarbleLMPoly
+//   0x10033050  d3d_SetupWarbleLMVerts
+//   0x10033160  d3d_DrawLMOnlyPoly
+//   0x100333a0  d3d_DrawPanLMPoly
+//   0x100337e0  d3d_FlushPolyQueue
+//   0x100338a0  d3d_QueueLMPoly
+//   0x10033950  d3d_SetLightmapTextureStages
+//   0x10033a00  d3d_ResetTextureStages
+//   0x10033a30  d3d_XFormClipLM
 
 
 // Includes...
@@ -39,91 +33,32 @@
 #include "r_types.h"
 #include <math.h>
 #include "d3d_state.h"
-
-
 #include "common_draw.h"
+#include "d3d_clip.h"
 #include "texbind.h"
-
-// The view state (common_draw.cpp, 0x3c0 bytes). Only the fields that
-// this file uses.
-
-extern DLink		g_TextureList;			// 0x10041958 (d3d_texture.cpp (?)): the textures, the most recently used last
-
-// StdLith struct_bank.h (the inline functions).
+#include "polyqueue.h"
 
 
-// The engine's world and texture types (only the fields that this file
-// uses).
+// Defines...
 
-// The render data of a texture on one texture stage (d3d_texture.cpp).
-
-
-// An object of the engine (de_objects.h): a dynamic light.
-
-// A dynamic light that touches a polygon (a singly linked list).
-
-
-// Surface flag: draw the polygon with the pan texture (?), not with a
-// lightmap.
+// Surface flag: draw the polygon with the pan texture, not with a light
+// map.
 #define SURF_PANTEXTURE		0x8000
 
-// The vertex of a world polygon (0x18 bytes).
+#define MAX_LMVERTS			64
 
 
-// A polygon in a list (bank g_DeferredPolyBank, 0x18 bytes).
+// Externs...
 
-// The polygons of one texture (bank g_PolyGroupBank).
+extern float		g_fPanOffsetZ;			// 0x1011f7dc (drawoverlays.cpp)
+extern float		g_fPanOffsetX;			// 0x1011f7d8
+extern float		g_fPanScaleZ;			// 0x1011f7d4
+extern float		g_fPanScaleX;			// 0x1011f7d0
 
-// The global pan texture (common_draw.cpp).
-
-// The vertex of the lightmapped world (D3DFVF_XYZRHW | D3DFVF_DIFFUSE |
-// D3DFVF_TEX2, 0x24 bytes).
-struct LMVert
-{
-	float			x, y, z;			// +0x00
-	float			rhw;				// +0x0c
-	union
-	{
-		struct
-		{
-			unsigned char	b, g, r, a;
-		};
-		DWORD		color;
-	};									// +0x10
-	float			u1, v1;				// +0x14
-	float			u2, v2;				// +0x1c
-};
-
-// Sets the coordinates of the first texture of a vertex.
-inline void d3d_SetUV1(LMVert *pVert, float u, float v)
-{
-	pVert->u1 = u;
-	pVert->v1 = v;
-}
-
-#define LMVERT_FVF		(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX2)
-
-extern PolyGroup	*g_pPolyGroups;			// 0x10045fb8 (d3d_draw.cpp (?))
-extern StructBank	g_PolyGroupBank;		// 0x10045fbc (d3d_draw.cpp (?))
-extern StructBank	g_DeferredPolyBank;		// 0x10045fd8 (d3d_draw.cpp (?))
-extern LMVert		*g_pLMClipBuffer;		// 0x10047f10 (lmworld.cpp)
-extern float		g_fPanOffsetZ;			// 0x100466b0 (drawoverlays.cpp)
-extern float		g_fPanOffsetX;			// 0x100466ac (drawoverlays.cpp)
-extern float		g_fPanScaleZ;			// 0x100466a8 (drawoverlays.cpp)
-extern float		g_fPanScaleX;			// 0x100466a4 (drawoverlays.cpp)
-
-void	d3d_FreeDeferredPolies(DeferredPoly *pRef);					// 0x100113b0 (d3d_draw.cpp)
-void	d3d_SetupPanCoords();										// 0x10021810 (drawoverlays.cpp)
-BOOL	d3d_DrawLMOnlyPoly(WorldPoly *pPoly);						// 0x1002f3c0 (lmclip.cpp)
-BOOL	d3d_DrawLMPoly(WorldPoly *pPoly);							// 0x1002d460 (lmworld.cpp)
-
-// The clippers of the 0x24-byte vertices (lmclip.cpp).
-int		ClipLMNear(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut);		// 0x1002e000
-int		ClipLMLeft(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut);		// 0x1002e340
-int		ClipLMTop(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut);		// 0x1002e690
-int		ClipLMRight(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut);		// 0x1002e9e0
-int		ClipLMBottom(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut);	// 0x1002ed30
-int		ClipLMFar(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut);		// 0x1002f080
+void	d3d_SetupPanCoords();									// 0x1000a390 (drawoverlays.cpp)
+void	d3d_FreeDeferredPolies(DeferredPoly *pRef);				// 0x1001bca0 (d3d_draw.cpp)
+void	d3d_DeferPoly(WorldPoly *pPoly);						// 0x1001af10 (d3d_draw.cpp)
+int		d3d_UpdateLightmap(WorldPoly *pPoly);					// 0x10024d00 (d3d_texture.cpp)
 
 
 // Types...
@@ -131,176 +66,194 @@ int		ClipLMFar(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut);		
 typedef BOOL (*DrawPolyFn)(WorldPoly *pPoly);
 
 
-// Functions...
+// Prototypes...
 
-BOOL d3d_DrawPanLMPoly(WorldPoly *pPoly);
+BOOL	d3d_XFormClipLM(LMVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused);
+BOOL	d3d_DrawLMPoly(WorldPoly *pPoly);
+BOOL	d3d_DrawWarbleLMPoly(WorldPoly *pPoly);
+void	d3d_SetupWarbleLMVerts(WorldPoly *pPoly, LMVert *pOut, SPolyVertex *pVert, int nVerts);
+BOOL	d3d_DrawLMOnlyPoly(WorldPoly *pPoly);
+BOOL	d3d_DrawPanLMPoly(WorldPoly *pPoly);
+inline BOOL	d3d_FlushPolyQueue(DeferredPoly *pList, DrawPolyFn fn, BOOL bFree, DeferredPoly **ppDeferred);
 
 
-// Clips a polygon (0x24-byte vertices) to the planes in flags, into
-// g_pLMClipBuffer. FALSE: nothing is left.
-inline BOOL d3d_ClipLM(DWORD flags, LMVert **ppVerts, DWORD *pnVerts)
+// Inlines...
+
+// d3d_SetPolyLMTexture for d3d_DrawLMPoly. With this second level the
+// compiler does not expand it, as in retail.
+inline BOOL d3d_SetWorldLMTexture(WorldPoly *pPoly)
 {
-	DWORD nVerts;
-	LMVert *pVerts, *pOut;
-
-	pOut = g_pLMClipBuffer;
-	pVerts = *ppVerts;
-	nVerts = *pnVerts;
-	if (flags & 1)
-	{
-		DWORD unused;
-		if (!ClipLMNear(&unused, &pVerts, (int*)&nVerts, &pOut))
-			return(FALSE);
-	}
-	if (flags & 4)
-	{
-		DWORD unused;
-		if (!ClipLMLeft(&unused, &pVerts, (int*)&nVerts, &pOut))
-			return(FALSE);
-	}
-	if (flags & 8)
-	{
-		DWORD unused;
-		if (!ClipLMTop(&unused, &pVerts, (int*)&nVerts, &pOut))
-			return(FALSE);
-	}
-	if (flags & 0x10)
-	{
-		DWORD unused;
-		if (!ClipLMRight(&unused, &pVerts, (int*)&nVerts, &pOut))
-			return(FALSE);
-	}
-	if (flags & 0x20)
-	{
-		DWORD unused;
-		if (!ClipLMBottom(&unused, &pVerts, (int*)&nVerts, &pOut))
-			return(FALSE);
-	}
-	if (flags & 2)
-	{
-		DWORD unused;
-		if (!ClipLMFar(&unused, &pVerts, (int*)&nVerts, &pOut))
-			return(FALSE);
-	}
-
-	*ppVerts = pVerts;
-	*pnVerts = nVerts;
-	return(TRUE);
+	return(d3d_SetPolyLMTexture(pPoly));
 }
 
-// Transforms a polygon (0x24-byte vertices) to the screen, as
-// d3d_XFormClip (d3d_clip.h) does for the 32-byte vertices.
-inline BOOL d3d_XFormClipLM(LMVert **ppVerts, DWORD *pnVerts)
+// Sets the coordinates in the texture from the coordinates of the polygon.
+inline void d3d_SetScaledUV(LMVert *pVert, float u, float v)
 {
-	LMVert *pVert;
-	DWORD i;
+	d3d_SetUV(pVert, u * g_TextureScale[0][0], v * g_TextureScale[0][1]);
+}
 
-	if (!g_ClipFlags)
+// Transforms and clips a polygon with the view of the frame. With this second
+// level the compiler expands the function as in retail (d3d_DrawLMOnlyPoly).
+inline BOOL d3d_XFormClipView(ClipVert **ppVerts, int *pnVerts)
+{
+	return(d3d_XFormClip(ppVerts, pnVerts, &g_ViewParams, 0));
+}
+
+// Sets the light map coordinates of a vertex from the light map vectors of
+// the surface.
+inline void d3d_SetLMVertCoords(WorldPoly *pPoly, SPolyVertex *pVert, LMVert *pOut)
+{
+	float dx, dy, dz;
+
+	dx = pVert->m_Vertex->m_Vec.x - pPoly->m_LMOrigin[0];
+	dy = pVert->m_Vertex->m_Vec.y - pPoly->m_LMOrigin[1];
+	dz = pVert->m_Vertex->m_Vec.z - pPoly->m_LMOrigin[2];
+	pOut->m_fU2 = ((pPoly->m_pSurface->m_Vectors[3].x*dx + pPoly->m_pSurface->m_Vectors[3].y*dy + pPoly->m_pSurface->m_Vectors[3].z*dz) / g_pRenderWorld->m_LMGridSize + 0.5f) * g_TextureScale[1][0];
+	pOut->m_fV2 = ((pPoly->m_pSurface->m_Vectors[4].x*dx + pPoly->m_pSurface->m_Vectors[4].y*dy + pPoly->m_pSurface->m_Vectors[4].z*dz) / g_pRenderWorld->m_LMGridSize + 0.5f) * g_TextureScale[1][1];
+}
+
+// Makes the vertices of a polygon.
+inline void d3d_CopyLMVerts(LMVert *pOut, SPolyVertex *pVert, int nVerts)
+{
+	int i;
+
+	for(i=nVerts; i > 0; i--)
 	{
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			pVert->rhw = MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, (DVector*)&pVert->x);
-			pVert++;
-		}
+		pOut->m_vPos.x = pVert->m_Vertex->m_Vec.x;
+		pOut->m_vPos.y = pVert->m_Vertex->m_Vec.y;
+		pOut->m_vPos.z = pVert->m_Vertex->m_Vec.z;
+		pOut->m_Diffuse = g_LMColor;
+		d3d_SetUV(pOut, pVert->m_U, pVert->m_V);
+		pOut->m_fU2 = pVert->m_LMU;
+		pOut->m_fV2 = pVert->m_LMV;
+		pVert++;
+		pOut++;
 	}
-	else
+}
+
+// The same for a view where the world warbles.
+inline void d3d_CopyWarbleLMVerts(LMVert *pOut, SPolyVertex *pVert, int nVerts)
+{
+	float offset;
+	DVector *pVec;
+	int i;
+
+	for(i=nVerts; i > 0; i--)
 	{
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			float tx, ty, tz;
-
-			tx = g_ViewParams.m_mWorldToCamera.m[0][0]*pVert->x + g_ViewParams.m_mWorldToCamera.m[0][1]*pVert->y + g_ViewParams.m_mWorldToCamera.m[0][2]*pVert->z + g_ViewParams.m_mWorldToCamera.m[0][3];
-			ty = g_ViewParams.m_mWorldToCamera.m[1][0]*pVert->x + g_ViewParams.m_mWorldToCamera.m[1][1]*pVert->y + g_ViewParams.m_mWorldToCamera.m[1][2]*pVert->z + g_ViewParams.m_mWorldToCamera.m[1][3];
-			tz = g_ViewParams.m_mWorldToCamera.m[2][0]*pVert->x + g_ViewParams.m_mWorldToCamera.m[2][1]*pVert->y + g_ViewParams.m_mWorldToCamera.m[2][2]*pVert->z + g_ViewParams.m_mWorldToCamera.m[2][3];
-			pVert->x = tx;
-			pVert->y = ty;
-			pVert->z = tz;
-			pVert++;
-		}
-
-		if (!d3d_ClipLM(g_ClipFlags, ppVerts, pnVerts))
-			return(FALSE);
-
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			float rhw;
-
-			rhw = 1.0f / pVert->z;
-			pVert->rhw = rhw;
-			pVert->x = (pVert->x*g_ViewParams.m_fProjX + pVert->z*g_ViewParams.m_fProjXZ) * rhw;
-			pVert->y = (pVert->y*g_ViewParams.m_fProjY + pVert->z*g_ViewParams.m_fProjYZ) * rhw;
-			pVert->z = (pVert->z*g_ViewParams.m_fProjZ + g_ViewParams.m_fProjZW) * rhw;
-			pVert++;
-		}
+		pVec = &pVert->m_Vertex->m_Vec;
+		pOut->m_vPos.x = pVec->x;
+		pOut->m_vPos.y = pVec->y;
+		pOut->m_vPos.z = pVec->z;
+		offset = d3d_GetWarbleOffset(pOut->m_vPos.y);
+		pOut->m_vPos.x += offset;
+		pOut->m_vPos.y += offset;
+		pOut->m_vPos.z += offset;
+		pOut->m_Diffuse = g_LMColor;
+		d3d_SetUV(pOut, pVert->m_U, pVert->m_V);
+		pOut->m_fU2 = pVert->m_LMU;
+		pOut->m_fV2 = pVert->m_LMV;
+		pVert++;
+		pOut++;
 	}
+}
 
-	return(TRUE);
+// Sets the coordinates in the updated light map.
+inline void d3d_SetLMPolyCoords(WorldPoly *pPoly, LMVert *pOut, SPolyVertex *pVert, int nVerts)
+{
+	float dx, dy, dz;
+	int i;
+
+	for(i=nVerts; i > 0; i--)
+	{
+		dx = pVert->m_Vertex->m_Vec.x - pPoly->m_LMOrigin[0];
+		dy = pVert->m_Vertex->m_Vec.y - pPoly->m_LMOrigin[1];
+		dz = pVert->m_Vertex->m_Vec.z - pPoly->m_LMOrigin[2];
+		pOut->m_fU2 = ((pPoly->m_pSurface->m_Vectors[3].x*dx + pPoly->m_pSurface->m_Vectors[3].y*dy + pPoly->m_pSurface->m_Vectors[3].z*dz) / g_pRenderWorld->m_LMGridSize + 0.5f) * g_TextureScale[1][0];
+		pOut->m_fV2 = ((pPoly->m_pSurface->m_Vectors[4].x*dx + pPoly->m_pSurface->m_Vectors[4].y*dy + pPoly->m_pSurface->m_Vectors[4].z*dz) / g_pRenderWorld->m_LMGridSize + 0.5f) * g_TextureScale[1][1];
+		pVert++;
+		pOut++;
+	}
+}
+
+// Makes the vertices of a polygon, with the coordinates in the updated
+// light map.
+inline void d3d_SetupLMVerts(WorldPoly *pPoly, LMVert *pOut, SPolyVertex *pVert, int nVerts)
+{
+	float dx, dy, dz;
+	int i;
+
+	for(i=nVerts; i > 0; i--)
+	{
+		pOut->m_vPos.x = pVert->m_Vertex->m_Vec.x;
+		pOut->m_vPos.y = pVert->m_Vertex->m_Vec.y;
+		pOut->m_vPos.z = pVert->m_Vertex->m_Vec.z;
+		pOut->m_Diffuse = g_LMColor;
+		d3d_SetUV(pOut, pVert->m_U, pVert->m_V);
+		dx = pVert->m_Vertex->m_Vec.x - pPoly->m_LMOrigin[0];
+		dy = pVert->m_Vertex->m_Vec.y - pPoly->m_LMOrigin[1];
+		dz = pVert->m_Vertex->m_Vec.z - pPoly->m_LMOrigin[2];
+		pOut->m_fU2 = ((pPoly->m_pSurface->m_Vectors[3].x*dx + pPoly->m_pSurface->m_Vectors[3].y*dy + pPoly->m_pSurface->m_Vectors[3].z*dz) / g_pRenderWorld->m_LMGridSize + 0.5f) * g_TextureScale[1][0];
+		pOut->m_fV2 = ((pPoly->m_pSurface->m_Vectors[4].x*dx + pPoly->m_pSurface->m_Vectors[4].y*dy + pPoly->m_pSurface->m_Vectors[4].z*dz) / g_pRenderWorld->m_LMGridSize + 0.5f) * g_TextureScale[1][1];
+		pVert++;
+		pOut++;
+	}
 }
 
 // Adds the dynamic lights that touch a polygon to the colors of its
-// vertices (the same code as d3d_LightGouraudPoly in drawgouraud.cpp).
-inline void d3d_LightLMPoly(WorldPoly *pPoly, LMVert *pVerts)
+// vertices (d3d_LightPoly in drawoverlays.cpp, with its RETAIL BUG).
+inline void d3d_LightLMPoly(WorldPoly *pPoly, LMVert *pVerts, int nVerts)
 {
-	LMVert *pOut;
-	DWORD i;
 	LightLink *pLightLink;
 	LTObject *pLight;
-	DPlane *pPlane;
 	DVector vLightPos, vDelta;
-	float dist, radius, distSqr, scale, oneOverRadius, radiusSqr;
-	float fR, fG, fB;
-	DWORD r, g, b;
+	float fR, fG, fB, dist, distSqr, scale, oneOverRadius, radiusSqr;
 	long newR, newG, newB;
+	LMVert *pOut;
+	DWORD i;
 
-	for (pLightLink=pPoly->m_pLights; pLightLink; pLightLink=pLightLink->m_pNext)
+	for(pLightLink=pPoly->m_pLights; pLightLink; pLightLink=pLightLink->m_pNext)
 	{
 		pLight = pLightLink->m_pLight;
 		vLightPos.x = pLight->m_Pos.x;
 		vLightPos.y = pLight->m_Pos.y;
 		vLightPos.z = pLight->m_Pos.z;
-		b = pLight->m_ColorB;
-		g = pLight->m_ColorG;
-		r = pLight->m_ColorR;
+		fR = (float)pLight->m_ColorR;
+		fG = (float)pLight->m_ColorG;
+		fB = (float)pLight->m_ColorB;
 		g_nLightTests++;
 
-		pPlane = pPoly->m_pSurface->m_pPlane;
-		dist = vLightPos.x*pPlane->m_Normal.x + vLightPos.y*pPlane->m_Normal.y + vLightPos.z*pPlane->m_Normal.z - pPlane->m_Dist;
-		fR = (float)r - (255.0f - (float)r);
-		fG = (float)g - (255.0f - (float)g);
-		fB = (float)b - (255.0f - (float)b);
-		if (0.0f > dist)
+		fR = fR - (255.0f - fR);
+		fG = fG - (255.0f - fG);
+		fB = fB - (255.0f - fB);
+
+		dist = DIST_TO_PLANE(vLightPos, *pPoly->m_pSurface->m_pPlane);
+		if(dist < 0.0f)
 			dist = -dist;
 
-		radius = ((DynamicLight*)pLight)->m_LightRadius;
-		if (dist < radius)
+		if(dist < ((DynamicLight*)pLight)->m_LightRadius)
 		{
-			oneOverRadius = 1.0f / radius;
-			radiusSqr = radius * radius;
+			radiusSqr = ((DynamicLight*)pLight)->m_LightRadius * ((DynamicLight*)pLight)->m_LightRadius;
+			oneOverRadius = 1.0f / ((DynamicLight*)pLight)->m_LightRadius;
 
 			pOut = pVerts;
-			for (i=pPoly->m_nVertices; i; i--)
+			for(i=pPoly->m_nVertices; i > 0; i--)
 			{
-				vDelta.x = pOut->x - vLightPos.x;
-				vDelta.y = pOut->y - vLightPos.y;
-				vDelta.z = pOut->z - vLightPos.z;
-				distSqr = vDelta.x*vDelta.x + vDelta.y*vDelta.y + vDelta.z*vDelta.z;
-				if (radiusSqr > distSqr)
+				VEC_SUB(vDelta, pOut->m_vPos, vLightPos);
+				distSqr = VEC_MAGSQR(vDelta);
+				if(distSqr < radiusSqr)
 				{
 					scale = 1.0f - (float)sqrt(distSqr) * oneOverRadius;
-					newR = pOut->r + (long)(fR * scale);
-					newG = pOut->g + (long)(fG * scale);
-					newB = pOut->b + (long)(fB * scale);
+					newR = pOut->m_Color[2] + (long)(fR * scale);
+					newG = pOut->m_Color[1] + (long)(fG * scale);
+					newB = pOut->m_Color[0] + (long)(fB * scale);
 
-					if (newR > 255) newR = 255; else if (newR < 0) newR = 0;
-					if (newG > 255) newG = 255; else if (newG < 0) newG = 0;
-					if (newB > 255) newB = 255; else if (newB < 0) newB = 0;
+					if(newR > 255) newR = 255; else if(newR < 0) newR = 0;
+					if(newG > 255) newG = 255; else if(newG < 0) newG = 0;
+					if(newB > 255) newB = 255; else if(newB < 0) newB = 0;
 
-					pOut->g = (BYTE)newG;
-					pOut->r = (BYTE)newR;
-					pOut->b = (BYTE)newB;
+					pOut->m_Color[2] = (BYTE)newR;
+					pOut->m_Color[1] = (BYTE)newG;
+					pOut->m_Color[0] = (BYTE)newB;
 				}
 
 				pOut++;
@@ -309,10 +262,403 @@ inline void d3d_LightLMPoly(WorldPoly *pPoly, LMVert *pVerts)
 	}
 }
 
-// Calls fn for each polygon of a list. With ppDeferred (not -1), the
-// polygons of a surface with SURF_PANTEXTURE go to the list *ppDeferred
-// and fn does not draw them. With bFree, it frees the list. TRUE: fn
-// gave TRUE for a polygon, or a polygon went to *ppDeferred.
+
+// Functions...
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawMultiPassPolies   [0x100325d0]
+//
+//	PURPOSE:	Draws the queued texture groups with their light maps. The
+//				polygons of a SURF_PANTEXTURE surface are drawn after, with
+//				the pan texture. The groups of a fullbrite texture are
+//				drawn a second time with only the texture, blended.
+// ----------------------------------------------------------------------- //
+
+void d3d_DrawMultiPassPolies()
+{
+	PolyGroup *pCur, *pNext, *pDrawn;
+	DeferredPoly *pDeferred;
+	SharedTexture *pTexture;
+	DrawPolyFn fn;
+	DWORD oldColorOp;
+
+	pDrawn = NULL;
+	pDeferred = NULL;
+
+	fn = d3d_DrawWarbleLMPoly;
+	if(g_ViewParams.m_bUnknown46C != 1)
+		fn = d3d_DrawLMPoly;
+
+	pCur = g_pPolyGroups;
+	while(pCur)
+	{
+		pNext = pCur->m_pNext;
+
+		if(pCur->m_pPolies)
+		{
+			if(d3d_GetTextureFullbrite(pCur->m_pPolies->m_pPoly->m_pSurface->m_pTexture, g_CurTextureStage))
+			{
+				if(d3d_FlushPolyQueue(pCur->m_pPolies, fn, FALSE, &pDeferred))
+				{
+					pCur->m_pNext = pDrawn;
+					pDrawn = pCur;
+					pCur->m_pTexture->m_pGroup = NULL;
+					pCur = pNext;
+					continue;
+				}
+
+				d3d_FreeDeferredPolies(pCur->m_pPolies);
+			}
+			else
+			{
+				d3d_FlushPolyQueue(pCur->m_pPolies, fn, TRUE, &pDeferred);
+			}
+		}
+
+		pCur->m_pTexture->m_pGroup = NULL;
+		sb_Free(&g_PolyGroupBank, pCur);
+		pCur = pNext;
+	}
+
+	if(pDeferred)
+	{
+		if(g_pGlobalPan && g_pGlobalPan->m_pTexture)
+			d3d_SetPolyTexture(g_pGlobalPan->m_pTexture, g_b1PassLightmaps);
+
+		d3d_SetupPanCoords();
+		d3d_FlushPolyQueue(pDeferred, d3d_DrawPanLMPoly, TRUE, (DeferredPoly**)-1);
+	}
+
+	if(pDrawn)
+	{
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
+		g_pD3DDevice->GetTextureStageState(1, D3DTSS_COLOROP, &oldColorOp);
+		g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+
+		for(pCur=pDrawn; pCur; pCur=pNext)
+		{
+			pNext = pCur->m_pNext;
+
+			if(pCur->m_pPolies && (pTexture = pCur->m_pPolies->m_pPoly->m_pSurface->m_pTexture))
+			{
+				d3d_SetPolyTexture(pTexture, g_CurTextureStage);
+				d3d_FlushPolyQueue(pCur->m_pPolies, d3d_DrawLMOnlyPoly, TRUE, (DeferredPoly**)-1);
+			}
+
+			sb_Free(&g_PolyGroupBank, pCur);
+		}
+
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
+		g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, oldColorOp);
+	}
+
+	g_pPolyGroups = NULL;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawLMPoly   [0x10032940]
+//
+//	PURPOSE:	Draws a world polygon with its texture and its light map.
+//				FALSE: the polygon is not drawn.
+// ----------------------------------------------------------------------- //
+
+BOOL d3d_DrawLMPoly(WorldPoly *pPoly)
+{
+	static LMVert verts[MAX_LMVERTS];		// 0x10175e20
+	LMVert *pVerts, *pOut;
+	SPolyVertex *pPolyVerts, *pVert;
+	int nPolyVerts, nVerts, i;
+
+	d3d_GetPolyVertList(pPoly, &pPolyVerts, (DWORD*)&nPolyVerts);
+
+	nVerts = nPolyVerts;
+	pVerts = verts;
+	d3d_CopyLMVerts(pVerts, pPolyVerts, nPolyVerts);
+
+	if(!d3d_XFormClipLM(&pVerts, &nVerts, &g_ViewParams, 0))
+		return(FALSE);
+
+	if(pPoly->m_pLights)
+	{
+		if(d3d_UpdateLightmap(pPoly))
+		{
+			if(pVerts == verts)
+			{
+				// Not clipped: set the light map coordinates.
+				pOut = pVerts;
+				pVert = pPolyVerts;
+				for(i=nVerts; i > 0; i--)
+				{
+					d3d_SetLMVertCoords(pPoly, pVert, pOut);
+					pVert++;
+					pOut++;
+				}
+			}
+			else
+			{
+				// Clipped: make the vertices again with the light map
+				// coordinates, and clip them again.
+				pVerts = verts;
+				nVerts = nPolyVerts;
+				d3d_SetupLMVerts(pPoly, pVerts, pPolyVerts, nPolyVerts);
+				if(!d3d_XFormClipLM(&pVerts, &nVerts, &g_ViewParams, 0))
+					return(FALSE);
+			}
+		}
+		else if(!d3d_SetWorldLMTexture(pPoly))
+		{
+			d3d_DeferPoly(pPoly);
+			return(FALSE);
+		}
+	}
+	else if(!d3d_SetWorldLMTexture(pPoly))
+	{
+		d3d_DeferPoly(pPoly);
+		return(FALSE);
+	}
+
+	d3d_SetPolyTexture(pPoly->m_pSurface->m_pTexture, g_CurTextureStage);
+
+	pOut = pVerts;
+	for(i=nVerts; i; i--)
+	{
+		d3d_SetScaledUV(pOut, pOut->m_fU, pOut->m_fV);
+		pOut++;
+	}
+
+	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, LMVERT_FVF, pVerts, nVerts,
+		D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
+	g_nWorldPoliesDrawn++;
+
+	d3d_AddPolySurfSprites(pPoly);
+	return(TRUE);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawWarbleLMPoly   [0x10032ca0]
+//
+//	PURPOSE:	d3d_DrawLMPoly for a view where the world warbles
+//				(ViewParams::m_bUnknown46C). KISS: new. The name is ours.
+// ----------------------------------------------------------------------- //
+
+BOOL d3d_DrawWarbleLMPoly(WorldPoly *pPoly)
+{
+	LMVert verts[MAX_LMVERTS], *pVerts, *pOut;
+	SPolyVertex *pPolyVerts, *pVert;
+	int nPolyVerts, nVerts, i;
+
+	d3d_GetPolyVertList(pPoly, &pPolyVerts, (DWORD*)&nPolyVerts);
+
+	nVerts = nPolyVerts;
+	pVerts = verts;
+	d3d_CopyWarbleLMVerts(pVerts, pPolyVerts, nPolyVerts);
+
+	if(!d3d_XFormClipLM(&pVerts, &nVerts, &g_ViewParams, 0))
+		return(FALSE);
+
+	if(pPoly->m_pLights)
+	{
+		if(d3d_UpdateLightmap(pPoly))
+		{
+			if(pVerts == verts)
+			{
+				pOut = pVerts;
+				pVert = pPolyVerts;
+				for(i=nVerts; i > 0; i--)
+				{
+					d3d_SetLMVertCoords(pPoly, pVert, pOut);
+					pVert++;
+					pOut++;
+				}
+			}
+			else
+			{
+				pVerts = verts;
+				nVerts = nPolyVerts;
+				d3d_SetupWarbleLMVerts(pPoly, pVerts, pPolyVerts, nPolyVerts);
+				if(!d3d_XFormClipLM(&pVerts, &nVerts, &g_ViewParams, 0))
+					return(FALSE);
+			}
+		}
+		else if(!d3d_SetPolyLMTexture(pPoly))
+		{
+			d3d_DeferPoly(pPoly);
+			return(FALSE);
+		}
+	}
+	else if(!d3d_SetPolyLMTexture(pPoly))
+	{
+		d3d_DeferPoly(pPoly);
+		return(FALSE);
+	}
+
+	d3d_SetPolyTexture(pPoly->m_pSurface->m_pTexture, g_CurTextureStage);
+
+	pOut = pVerts;
+	for(i=nVerts; i; i--)
+	{
+		d3d_SetScaledUV(pOut, pOut->m_fU, pOut->m_fV);
+		pOut++;
+	}
+
+	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, LMVERT_FVF, pVerts, nVerts,
+		D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
+	g_nWorldPoliesDrawn++;
+
+	d3d_AddPolySurfSprites(pPoly);
+	return(TRUE);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_SetupWarbleLMVerts   [0x10033050]
+//
+//	PURPOSE:	d3d_SetupLMVerts for a view where the world warbles. The
+//				name is ours.
+// ----------------------------------------------------------------------- //
+
+void d3d_SetupWarbleLMVerts(WorldPoly *pPoly, LMVert *pOut, SPolyVertex *pVert, int nVerts)
+{
+	float dx, dy, dz;
+	float offset;
+	int i;
+
+	for(i=nVerts; i > 0; i--)
+	{
+		offset = d3d_GetWarbleOffset(pVert->m_Vertex->m_Vec.y);
+		pOut->m_vPos.x = pVert->m_Vertex->m_Vec.x + offset;
+		pOut->m_vPos.y = pVert->m_Vertex->m_Vec.y + offset;
+		pOut->m_vPos.z = pVert->m_Vertex->m_Vec.z + offset;
+		pOut->m_Diffuse = g_LMColor;
+		d3d_SetUV(pOut, pVert->m_U, pVert->m_V);
+		dx = pVert->m_Vertex->m_Vec.x - pPoly->m_LMOrigin[0];
+		dy = pVert->m_Vertex->m_Vec.y - pPoly->m_LMOrigin[1];
+		dz = pVert->m_Vertex->m_Vec.z - pPoly->m_LMOrigin[2];
+		pOut->m_fU2 = ((pPoly->m_pSurface->m_Vectors[3].x*dx + pPoly->m_pSurface->m_Vectors[3].y*dy + pPoly->m_pSurface->m_Vectors[3].z*dz) / g_pRenderWorld->m_LMGridSize + 0.5f) * g_TextureScale[1][0];
+		pOut->m_fV2 = ((pPoly->m_pSurface->m_Vectors[4].x*dx + pPoly->m_pSurface->m_Vectors[4].y*dy + pPoly->m_pSurface->m_Vectors[4].z*dz) / g_pRenderWorld->m_LMGridSize + 0.5f) * g_TextureScale[1][1];
+		pVert++;
+		pOut++;
+	}
+}
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawLMOnlyPoly   [0x10033160]
+//
+//	PURPOSE:	Draws a world polygon with the texture only (the second
+//				pass of a fullbrite texture).
+// ----------------------------------------------------------------------- //
+
+BOOL d3d_DrawLMOnlyPoly(WorldPoly *pPoly)
+{
+	ClipVert verts[MAX_LMVERTS], *pVerts, *pOut;
+	SPolyVertex *pPolyVerts, *pVert;
+	DVector *pVec;
+	DWORD nPolyVerts, i;
+	int nVerts;
+
+	d3d_GetPolyVertList(pPoly, &pPolyVerts, &nPolyVerts);
+
+	pVerts = verts;
+	pVert = pPolyVerts;
+	for(i=nPolyVerts; i > 0; i--)
+	{
+		pVec = &pVert->m_Vertex->m_Vec;
+		pVerts->m_vPos.x = pVec->x;
+		pVerts->m_vPos.y = pVec->y;
+		pVerts->m_vPos.z = pVec->z;
+		pVerts->m_Diffuse = g_LMColor;
+		d3d_SetUV(pVerts, pVert->m_U * g_TextureScale[0][0], pVert->m_V * g_TextureScale[0][1]);
+		pVert++;
+		pVerts++;
+	}
+
+	nVerts = nPolyVerts;
+	pVerts = verts;
+	if(!d3d_XFormClipView(&pVerts, &nVerts))
+		return(FALSE);
+
+	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,
+		D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
+
+	d3d_AddPolySurfSprites(pPoly);
+	return(TRUE);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawPanLMPoly   [0x100333a0]
+//
+//	PURPOSE:	Draws a world polygon with its texture on the current
+//				stage and the global pan texture on the other stage. The
+//				vertex colors come from the light tables and the dynamic
+//				lights.
+//
+//	RETAIL BUG:	The vertices go to a 64-entry local array without a test
+//				of the vertex count (the other functions of this file
+//				also).
+// ----------------------------------------------------------------------- //
+
+BOOL d3d_DrawPanLMPoly(WorldPoly *pPoly)
+{
+	LMVert verts[MAX_LMVERTS], *pVerts, *pOut;
+	SPolyVertex *pPolyVerts, *pVert;
+	DVector *pVec;
+	DWORD nPolyVerts, i;
+	int nVerts;
+
+	d3d_GetPolyVertList(pPoly, &pPolyVerts, &nPolyVerts);
+
+	pVerts = verts;
+	pVert = pPolyVerts;
+	for(i=nPolyVerts; i > 0; i--)
+	{
+		pVec = &pVert->m_Vertex->m_Vec;
+		pVerts->m_vPos.x = pVec->x;
+		pVerts->m_vPos.y = pVec->y;
+		pVerts->m_vPos.z = pVec->z;
+		pVerts->m_Color[2] = g_LightTableR[pVert->m_ColorR];
+		pVerts->m_Color[1] = g_LightTableG[pVert->m_ColorG];
+		pVerts->m_Color[0] = g_LightTableB[pVert->m_ColorB];
+		pVerts->m_Color[3] = g_CurObjectAlpha;
+		d3d_SetUV(pVerts, pVert->m_U, pVert->m_V);
+		pVerts->m_fU2 = (g_fPanOffsetX + pVec->x) * g_fPanScaleX;
+		pVerts->m_fV2 = (g_fPanOffsetZ + pVec->z) * g_fPanScaleZ;
+		pVert++;
+		pVerts++;
+	}
+
+	pVerts = verts;
+	nVerts = nPolyVerts;
+	d3d_LightLMPoly(pPoly, verts, nVerts);
+	if(!d3d_XFormClipLM(&pVerts, &nVerts, &g_ViewParams, 0))
+		return(FALSE);
+
+	d3d_SetPolyTexture(pPoly->m_pSurface->m_pTexture, g_CurTextureStage);
+
+	pOut = pVerts;
+	for(i=nVerts; i; i--)
+	{
+		d3d_SetScaledUV(pOut, pOut->m_fU, pOut->m_fV);
+		pOut++;
+	}
+
+	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, LMVERT_FVF, pVerts, nVerts,
+		D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
+	return(TRUE);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_FlushPolyQueue   [0x100337e0]
+//
+//	PURPOSE:	Calls fn for each polygon of a list. With ppDeferred (not -1), the
+//				polygons of a surface with SURF_PANTEXTURE go to the list *ppDeferred
+//				and fn does not draw them. With bFree, it frees the list. TRUE: fn
+//				gave TRUE for a polygon, or a polygon went to *ppDeferred.
+// ----------------------------------------------------------------------- //
+
 inline BOOL d3d_FlushPolyQueue(DeferredPoly *pList, DrawPolyFn fn, BOOL bFree, DeferredPoly **ppDeferred)
 {
 	DeferredPoly *pCur, *pNext, *pNew;
@@ -349,172 +695,7 @@ inline BOOL d3d_FlushPolyQueue(DeferredPoly *pList, DrawPolyFn fn, BOOL bFree, D
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawPanLMPoly   [0x1002f7b0]
-//
-//	PURPOSE:	Draws a world polygon with its texture on the current
-//				stage and the global pan texture on the other stage. The
-//				vertex colors come from the light tables and the dynamic
-//				lights.
-//
-//	RETAIL BUG:	The vertices go to a 64-entry local array without a test
-//				of the vertex count.
-//
-//	NEAR:		2239 bytes, retail 2240. The x87 order of the dynamic light
-//				loop (d3d_LightLMPoly) is different: retail loads the light
-//				position and 0.0 first and compares with fcomp; ours
-//				compares 0.0 from memory (d3d_SetPolyTexture has the pList
-//				form, which is the retail code). The
-//				spellings that were tried are: the dot product with
-//				vLightPos or pLight->m_Pos, each operand order, and the
-//				order of the color terms and the sign test.
-// ----------------------------------------------------------------------- //
-
-BOOL d3d_DrawPanLMPoly(WorldPoly *pPoly)
-{
-	LMVert verts[64], *pVerts, *pOut;
-	SPolyVertex *pVert;
-	DWORD i, nVerts;
-
-	pVert = pPoly->m_Vertices;
-	pOut = verts;
-	for (i=pPoly->m_nVertices; i; i--)
-	{
-		float *pVec = (float*)pVert->m_Vertex;
-
-		pOut->x = pVec[0];
-		pOut->y = pVec[1];
-		pOut->z = pVec[2];
-		pOut->r = g_LightTableR[pVert->m_ColorR];
-		pOut->g = g_LightTableG[pVert->m_ColorG];
-		pOut->b = g_LightTableB[pVert->m_ColorB];
-		pOut->a = g_CurObjectAlpha;
-		d3d_SetUV1(pOut, pVert->m_U, pVert->m_V);
-		pOut->u2 = (g_fPanOffsetX + pVec[0]) * g_fPanScaleX;
-		pOut->v2 = (g_fPanOffsetZ + pVec[2]) * g_fPanScaleZ;
-		pVert++;
-		pOut++;
-	}
-
-	pVerts = verts;
-	nVerts = pPoly->m_nVertices;
-	d3d_LightLMPoly(pPoly, verts);
-	if (!d3d_XFormClipLM(&pVerts, &nVerts))
-		return(FALSE);
-
-	d3d_SetPolyTexture(pPoly->m_pSurface->m_pTexture, g_CurTextureStage);
-
-	pOut = pVerts;
-	i = nVerts;
-	while (i--)
-	{
-		pOut->v1 = pOut->v1 * g_TextureScale[0][1];
-		pOut->u1 = g_TextureScale[0][0] * pOut->u1;
-		pOut++;
-	}
-
-	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, LMVERT_FVF, pVerts, nVerts,
-		D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT);
-	return(TRUE);
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawMultiPassPolies   [0x10030070]
-//
-//	PURPOSE:	Draws the queued texture groups with their lightmaps
-//				(d3d_DrawLMPoly). The polygons of a SURF_PANTEXTURE
-//				surface are drawn after, with the pan texture. The groups
-//				of a fullbrite texture are drawn a second time with only
-//				the texture, blended.
-//
-//	NEAR:		1488 bytes, the same size as retail. With the pList form
-//				of d3d_SetPolyTexture (found in Blood II) only one call is
-//				different: at SetRenderState(ALPHABLENDENABLE, TRUE)
-//				retail loads the method to edx and does "call edx", ours
-//				does "call [edx+0x58]".
-// ----------------------------------------------------------------------- //
-
-void d3d_DrawMultiPassPolies()
-{
-	LMVert clipBuffer[512];
-	PolyGroup *pCur, *pNext, *pDrawn;
-	DeferredPoly *pDeferred;
-	SharedTexture *pTexture;
-	DWORD oldColorOp;
-
-	g_pLMClipBuffer = clipBuffer;
-	pDrawn = NULL;
-	pDeferred = NULL;
-
-	pCur = g_pPolyGroups;
-	while (pCur)
-	{
-		pNext = pCur->m_pNext;
-
-		if (pCur->m_pPolies)
-		{
-			if (d3d_GetTextureFullbrite(pCur->m_pPolies->m_pPoly->m_pSurface->m_pTexture, g_CurTextureStage))
-			{
-				if (d3d_FlushPolyQueue(pCur->m_pPolies, d3d_DrawLMPoly, FALSE, &pDeferred))
-				{
-					pCur->m_pNext = pDrawn;
-					pDrawn = pCur;
-					pCur->m_pTexture->m_pGroup = NULL;
-					pCur = pNext;
-					continue;
-				}
-
-				d3d_FreeDeferredPolies(pCur->m_pPolies);
-			}
-			else
-			{
-				d3d_FlushPolyQueue(pCur->m_pPolies, d3d_DrawLMPoly, TRUE, &pDeferred);
-			}
-		}
-
-		pCur->m_pTexture->m_pGroup = NULL;
-		sb_Free(&g_PolyGroupBank, pCur);
-		pCur = pNext;
-	}
-
-	if (pDeferred)
-	{
-		if (g_pGlobalPan && g_pGlobalPan->m_pTexture)
-			d3d_SetPolyTexture(g_pGlobalPan->m_pTexture, g_b1PassLightmaps);
-
-		d3d_SetupPanCoords();
-		d3d_FlushPolyQueue(pDeferred, d3d_DrawPanLMPoly, TRUE, (DeferredPoly**)-1);
-	}
-
-	if (pDrawn)
-	{
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
-		g_pD3DDevice->GetTextureStageState(1, D3DTSS_COLOROP, &oldColorOp);
-		g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
-
-		for (pCur=pDrawn; pCur; pCur=pNext)
-		{
-			pNext = pCur->m_pNext;
-
-			if (pCur->m_pPolies && (pTexture = pCur->m_pPolies->m_pPoly->m_pSurface->m_pTexture))
-			{
-				d3d_SetPolyTexture(pTexture, g_CurTextureStage);
-				d3d_FlushPolyQueue(pCur->m_pPolies, d3d_DrawLMOnlyPoly, TRUE, (DeferredPoly**)-1);
-			}
-
-			sb_Free(&g_PolyGroupBank, pCur);
-		}
-
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
-		g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, oldColorOp);
-	}
-
-	g_pPolyGroups = NULL;
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_QueueLMPoly   [0x10030640]
+//	ROUTINE:	d3d_QueueLMPoly   [0x100338a0]
 //
 //	PURPOSE:	The world polygon callback for one-pass lightmaps: adds
 //				the polygon to the list of its texture.
@@ -549,7 +730,7 @@ void d3d_QueueLMPoly(WorldPoly *pPoly)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_SetLightmapTextureStages   [0x10030700]
+//	ROUTINE:	d3d_SetLightmapTextureStages   [0x10033950]
 //
 //	PURPOSE:	Sets the texture stages for one-pass lightmaps: stage 0
 //				modulates the texture with the diffuse color, stage 1
@@ -558,27 +739,28 @@ void d3d_QueueLMPoly(WorldPoly *pPoly)
 
 void d3d_SetLightmapTextureStages()
 {
+	DWORD colorOp;
+
 	g_pD3DDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
 	g_pD3DDevice->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
 	g_pD3DDevice->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
 
-	if (g_CV_LightmapsOnly)
-	{
+	colorOp = D3DTOP_MODULATE;
+	if(g_bSaturate == 1)
+		colorOp = D3DTOP_MODULATE2X;
+
+	if(g_CV_LightmapsOnly)
 		g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
-		g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-		g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_CURRENT);
-	}
 	else
-	{
-		g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MODULATE);
-		g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-		g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_CURRENT);
-	}
+		g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, colorOp);
+
+	g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+	g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_CURRENT);
 }
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_ResetTextureStages   [0x10030800]
+//	ROUTINE:	d3d_ResetTextureStages   [0x10033a00]
 //
 //	PURPOSE:	Turns off texture stage 1.
 // ----------------------------------------------------------------------- //
@@ -588,3 +770,18 @@ void d3d_ResetTextureStages()
 	g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
 	g_pD3DDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
 }
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_XFormClipLM   [0x10033a30]
+//
+//	PURPOSE:	d3d_XFormClip (d3d_clip.h) for the vertices with two pairs
+//				of texture coordinates. It is not an inline function. The
+//				name is ours.
+//
+//	NEAR:		The order of the loads in the sums of the transform is
+//				different. Retail stores m_fRHW and loads it again.
+// ----------------------------------------------------------------------- //
+
+BOOL d3d_XFormClipLM(LMVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused)
+XFORM_CLIP_BODY(LMVert)

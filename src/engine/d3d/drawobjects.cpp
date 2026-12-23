@@ -181,9 +181,9 @@ void d3d_DrawTranslucentModels()
 	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
 
 	ppObject = pSet->m_pObjects;
-	for(i=0; i < pSet->m_nObjects; i++, ppObject++)
+	for(i=0; i < pSet->m_nObjects; i++)
 	{
-		pObject = *ppObject;
+		pObject = ppObject[i];
 
 		if(!(pObject->m_Flags & FLAG_VISIBLE))
 		{

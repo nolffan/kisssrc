@@ -39,7 +39,7 @@ size, that these functions make.
 |---|---|--:|--:|---|--:|--:|
 | `client.exe` | the engine | 2,319 / 2,956 | 308,197 / 499,157 bytes | `████████████░░░░░░░░` 61.7% | 265 | 10 |
 | `server.dll` | the engine's server | 1,450 / 1,603 | 143,521 / 200,088 bytes | `██████████████░░░░░░` 71.7% | 19 | 5 |
-| `d3d.ren` | the Direct3D renderer | 339 / 488 | 72,784 / 221,634 bytes | `██████░░░░░░░░░░░░░░` 32.8% | 31 | 31 |
+| `d3d.ren` | the Direct3D renderer | 378 / 488 | 89,525 / 221,634 bytes | `████████░░░░░░░░░░░░` 40.3% | 7 | 18 |
 | `cdaudio.dll` | the engine's CD-audio music driver | 49 / 54 | 4,227 / 4,272 bytes | `███████████████████░` 98.9% | 0 | 0 |
 | `ima.dll` | the engine's DirectMusic (IMA) music driver | 79 / 89 | 6,485 / 6,813 bytes | `███████████████████░` 95.1% | 0 | 0 |
 | `psycho.exe` | the launcher | 180 / 193 | 24,066 / 24,187 bytes | `███████████████████░` 99.4% | 0 | 0 |
@@ -49,7 +49,7 @@ size, that these functions make.
 | `DE_Msg.dll` | the engine's messages, not in the total | 8 / 8 resources | 3,322 / 3,322 bytes | `████████████████████` 100.0% | 0 | -- |
 | `cres.dll` | the game's client resources, not in the total | 42 / 42 resources | 31,706 / 31,706 bytes | `████████████████████` 100.0% | 0 | -- |
 | `sres.dll` | the game's server resources, not in the total | 3 / 3 resources | 2,448 / 2,448 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **4,519 / 18,073** | **570,939 / 2,876,668 bytes** | `███░░░░░░░░░░░░░░░░░` **19.8%** | **12,893** | **46** |
+| **All** | | **4,558 / 18,073** | **587,680 / 2,876,668 bytes** | `████░░░░░░░░░░░░░░░░` **20.4%** | **12,869** | **33** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `identical.txt`. `make

@@ -76,10 +76,38 @@
 		DWORD		m_nSprites;						// +0x1000
 	};
 
+	extern SurfSpriteMgr		g_SurfSpriteMgr;			// 0x101218c0
 	extern VisibleSurfSprites	g_VisibleSurfSpriteList;	// 0x101208b8
 
 	#define g_VisibleSurfSprites	(g_VisibleSurfSpriteList.m_Sprites)
 	#define g_nVisibleSurfSprites	(g_VisibleSurfSpriteList.m_nSprites)
+
+	// Finds a world polygon from its handle (name ours). Retail has only
+	// inline copies.
+	inline WorldPoly* d3d_GetPolyFromHandle(HPOLY hPoly)
+	{
+		WorldBsp *pBsp;
+		DWORD iWorld, iPoly;
+
+		iWorld = hPoly >> 16;
+		iPoly = hPoly & 0xFFFF;
+		if(iWorld == 0xFFFF)
+		{
+			pBsp = g_pRenderWorld->m_pWorldBsp;
+		}
+		else
+		{
+			if(iWorld >= g_pRenderWorld->m_nWorldModels)
+				return(NULL);
+
+			pBsp = g_pRenderWorld->m_WorldModels[iWorld]->m_pOriginalBsp;
+		}
+
+		if(iPoly >= pBsp->m_nNodes)
+			return(NULL);
+
+		return(pBsp->m_Nodes[iPoly].m_pPoly);
+	}
 
 	void	d3d_ResetSurfSprites();						// 0x10016170
 	void	d3d_CheckSurfSprites();						// 0x100161c0

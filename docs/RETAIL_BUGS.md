@@ -361,6 +361,54 @@ correct if the value is less than 0 or more than 1.
 
 Not fixed, because there is no modern build yet.
 
+### Some vertices of a polygon do not get dynamic light
+
+`d3d.ren` 0x1000a8d0 (`d3d_LightPoly`, `src/engine/d3d/drawoverlays.cpp`).
+With the console variable `FixTJunc`, a polygon uses a second list of
+vertices, which can have a different length. The caller gives the length of
+the list to the function, but the function uses the length of the usual
+list. Thus the vertices after that number do not get light.
+
+Not fixed, because there is no modern build yet.
+
+### The queue of the polygons does not test for a memory error
+
+`d3d.ren` 0x1000a720 (`d3d_QueuePolyGroup`, `src/engine/d3d/polyqueue.h`).
+The function gets two structures from a structure bank and does not test the
+results. If there is no more memory, it writes to address 0 and the game
+stops.
+
+Not fixed, because there is no modern build yet.
+
+### A new page of lightmaps is not used again
+
+`d3d.ren` 0x10031bc0 (`d3d_FindLMSpace`, `src/engine/d3d/lmpaging.cpp`). To
+find space for a lightmap, the function does not examine a page if the number
+of the pixels in use is less than the size of the lightmap. It must compare
+the number of the free pixels. Thus a page that is nearly empty is ignored,
+and the renderer makes more pages than necessary.
+
+Not fixed, because there is no modern build yet.
+
+### The reflection of a polygon grid follows its height
+
+`d3d.ren` 0x1002d7a0 (`d3d_SetupEnvMapCoords`,
+`src/engine/d3d/drawpolygrid.cpp`). The texture coordinates of the reflection
+must come from the slope of the grid, which is the difference between two
+adjacent heights. The function uses the sum of the two heights. If both sums
+are zero, it also divides by zero.
+
+Not fixed, because there is no modern build yet.
+
+### The fog value of a position out of the fog grid is not correct
+
+`d3d.ren` 0x100165b0 (`d3d_GetFogColor`, `src/engine/d3d/objlight.cpp`). The
+function changes a position into a cell of the fog grid of the world. It does
+not make sure that the cell is in the grid. An object out of the grid gets a
+fog value from other memory.
+
+Not fixed, because there is no modern build yet.
+
 ### The detail textures do not turn
 
 `d3d.ren` 0x10025010 (`d3d_CreateRTexture`, `src/engine/d3d/d3d_texture.cpp`).

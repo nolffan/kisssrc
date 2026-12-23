@@ -76,23 +76,6 @@ inline void d3d_GetWMPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVerts, DWORD
 }
 
 
-// The same for lmsurfaces.cpp, which calls it. Retail has no copy of this
-// function: remove it when lmsurfaces.cpp does not use it.
-void d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVerts, DWORD *pnVerts)
-{
-	if (g_CV_FixTJunc)
-	{
-		*ppVerts = &pPoly->m_Vertices[pPoly->m_nVertices];
-		*pnVerts = pPoly->m_nExtraVertices;
-	}
-	else
-	{
-		*ppVerts = pPoly->m_Vertices;
-		*pnVerts = pPoly->m_nVertices;
-	}
-}
-
-
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_FindWorldModelPortals   [0x100307d0]
 //
