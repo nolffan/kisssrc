@@ -154,10 +154,10 @@ static BOOL d3d_FindWorldModelPortals(LTObject *pObject, WorldBsp *pBsp, DVector
 						pPortal = g_PortalMgr.m_Portals[g_PortalMgr.m_nPortals];
 						pPortal->m_pPoly = pPoly;
 						pPortal->m_pTransform = &((WorldModelInstance*)pObject)->m_Transform;
-						pPortal->m_UnknownAC0 = 0;
-						pPortal->m_UnknownAB0 = 0;
+						pPortal->m_bDistSet = 0;
+						pPortal->m_bCenterSet = 0;
 						pPortal->m_SurfaceFlags = pPoly->m_pSurface->m_Flags;
-						pPortal->m_UnknownACC = pPoly->m_pSurface->m_Unknown_0x5a;
+						pPortal->m_Flags = pPoly->m_pSurface->m_Unknown_0x5a;
 						g_PortalMgr.m_nPortals++;
 					}
 				}

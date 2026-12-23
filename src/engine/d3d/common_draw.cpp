@@ -39,6 +39,7 @@
 #include <windows.h>
 #include <math.h>
 #include <string.h>
+#include "geomroutines.h"
 
 
 // StdLith struct_bank.h.
@@ -140,47 +141,6 @@ __inline float sqrt(float x) {return sqrtf(x);}
 // The main world data, with the light table (the fog grid).
 
 
-// The quaternion to a rotation matrix (?) (the engine's quat_ConvertToMatrix).
-__inline void quat_ConvertToMatrix(const float *pQuat, float mat[4][4])
-{
-	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
-
-	s = 2.0f / ((pQuat[0] * pQuat[0]) + (pQuat[1] * pQuat[1]) +
-		(pQuat[2] * pQuat[2]) + (pQuat[3] * pQuat[3]));
-
-	xs = pQuat[0] * s;
-	ys = pQuat[1] * s;
-	zs = pQuat[2] * s;
-
-	wx = pQuat[3] * xs;
-	wy = pQuat[3] * ys;
-	wz = pQuat[3] * zs;
-
-	xx = pQuat[0] * xs;
-	xy = pQuat[0] * ys;
-	xz = pQuat[0] * zs;
-
-	yy = pQuat[1] * ys;
-	yz = pQuat[1] * zs;
-
-	zz = pQuat[2] * zs;
-
-	mat[0][0] = 1.0f - (yy + zz);
-	mat[0][1] = xy - wz;
-	mat[0][2] = xz + wy;
-
-	mat[1][0] = xy + wz;
-	mat[1][1] = 1.0f - (xx + zz);
-	mat[1][2] = yz - wx;
-
-	mat[2][0] = xz - wy;
-	mat[2][1] = yz + wx;
-	mat[2][2] = 1.0f - (xx + yy);
-
-	mat[0][3] = mat[1][3] = mat[2][3] = mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
-	mat[3][3] = 1.0f;
-}
-
 // Round to the nearest in the FPU mode (LithTech's RoundFloatToInt).
 __inline long RoundFloatToInt(float val)
 {
@@ -196,13 +156,17 @@ __inline long RoundFloatToInt(float val)
 }
 
 
-void			ReadConsoleVariables();		// 0x100102f0 (common_stuff.cpp)
-extern DWORD	g_nFramesDrawn;				// 0x10045c40 (common_stuff.cpp)
+void			ReadConsoleVariables();		// 0x1001ab80 (common_stuff.cpp)
+extern DWORD	g_nFramesDrawn;				// 0x101667d8 (common_stuff.cpp)
 
-int d3d_InitFrustum(ViewParams *pParams, DVector vUnused,
+// .data 0x100441b0: the light table of the world can give the fog value.
+// No code writes it (name ours).
+DWORD			g_bEyeFog = 1;				// 0x100441b0
+
+void d3d_InitFrustum(ViewParams *pParams,
 	float xFov, float yFov, float nearZ, float farZ,
 	float screenMinX, float screenMinY, float screenMaxX, float screenMaxY,
-	DVector *pPos, DRotation *pRot);
+	DMatrix *pMat);
 
 
 // Globals... (.bss is in the reverse order of definition: the highest
@@ -326,7 +290,7 @@ void WarbleTable::Reset()
 // as floats.
 // ----------------------------------------------------------------------- //
 
-static void d3d_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ)
+void d3d_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ)
 {
 	double fov, w;
 
@@ -336,7 +300,7 @@ static void d3d_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ
 	MAT_SET(*pMatrix,
 		(float)w, 0.0f, 0.0f, 0.0f,
 		0.0f, (float)w, 0.0f, 0.0f,
-		0.0f, 0.0f, farZ / (farZ - nearZ), (-farZ * nearZ) / (farZ - nearZ),
+		0.0f, 0.0f, farZ / (farZ - nearZ), (-nearZ * farZ) / (farZ - nearZ),
 		0.0f, 0.0f, 1.0f, 0.0f);
 }
 
@@ -353,22 +317,23 @@ static void d3d_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ
 
 void d3d_SetupSkyStuff()
 {
-	float px, py, pz;
+	DVector vPercent, vPos;
 
 	if(g_pSceneDesc->m_DrawMode == 1)
 	{
-		px = (g_ViewParams.m_Pos.x - g_pWorldBsp->m_MinBox.x) / (g_pWorldBsp->m_MaxBox.x - g_pWorldBsp->m_MinBox.x);
-		py = (g_ViewParams.m_Pos.y - g_pWorldBsp->m_MinBox.y) / (g_pWorldBsp->m_MaxBox.y - g_pWorldBsp->m_MinBox.y);
-		pz = (g_ViewParams.m_Pos.z - g_pWorldBsp->m_MinBox.z) / (g_pWorldBsp->m_MaxBox.z - g_pWorldBsp->m_MinBox.z);
+		vPercent.x = (g_ViewParams.m_Pos.x - g_pWorldBsp->m_MinBox.x) / (g_pWorldBsp->m_MaxBox.x - g_pWorldBsp->m_MinBox.x);
+		vPercent.y = (g_ViewParams.m_Pos.y - g_pWorldBsp->m_MinBox.y) / (g_pWorldBsp->m_MaxBox.y - g_pWorldBsp->m_MinBox.y);
+		vPercent.z = (g_ViewParams.m_Pos.z - g_pWorldBsp->m_MinBox.z) / (g_pWorldBsp->m_MaxBox.z - g_pWorldBsp->m_MinBox.z);
 	}
 	else
 	{
-		px = py = pz = 0.5f;
+		vPercent.x = vPercent.y = vPercent.z = 0.5f;
 	}
 
-	g_ViewParams.m_SkyViewPos.x = g_pSceneDesc->m_SkyDef.m_ViewMin.x + (g_pSceneDesc->m_SkyDef.m_ViewMax.x - g_pSceneDesc->m_SkyDef.m_ViewMin.x) * px;
-	g_ViewParams.m_SkyViewPos.y = g_pSceneDesc->m_SkyDef.m_ViewMin.y + (g_pSceneDesc->m_SkyDef.m_ViewMax.y - g_pSceneDesc->m_SkyDef.m_ViewMin.y) * py;
-	g_ViewParams.m_SkyViewPos.z = g_pSceneDesc->m_SkyDef.m_ViewMin.z + (g_pSceneDesc->m_SkyDef.m_ViewMax.z - g_pSceneDesc->m_SkyDef.m_ViewMin.z) * pz;
+	vPos.x = g_pSceneDesc->m_SkyDef.m_ViewMin.x + (g_pSceneDesc->m_SkyDef.m_ViewMax.x - g_pSceneDesc->m_SkyDef.m_ViewMin.x) * vPercent.x;
+	vPos.y = g_pSceneDesc->m_SkyDef.m_ViewMin.y + (g_pSceneDesc->m_SkyDef.m_ViewMax.y - g_pSceneDesc->m_SkyDef.m_ViewMin.y) * vPercent.y;
+	vPos.z = g_pSceneDesc->m_SkyDef.m_ViewMin.z + (g_pSceneDesc->m_SkyDef.m_ViewMax.z - g_pSceneDesc->m_SkyDef.m_ViewMin.z) * vPercent.z;
+	g_ViewParams.m_SkyViewPos = vPos;
 }
 
 
@@ -506,6 +471,7 @@ DWORD			g_nParticlesDrawn;		// 0x100459c0
 DWORD			g_nLightTests;			// 0x100459bc
 DWORD			g_nClipTests;			// 0x100459b8
 DWORD			g_nLeavesVisible;		// 0x100459b4
+DWORD			g_nLeafPolies;			// 0x10166634
 DWORD			g_nSkyPortals;			// 0x100459b0
 DWORD			g_nSkyPolies;			// 0x100459ac
 DWORD			g_nTrianglesDrawn;		// 0x100459a8
@@ -548,16 +514,43 @@ void d3d_ClearWorldBankList()
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_ResetBspFrameCodes (inline, no retail address)
+//	ROUTINE:	d3d_NextFrameCode   [0x10016800]
 //
-//	PURPOSE:	Sets the frame codes of a BSP to zero. d3d_InitFrame uses
-//				it when the frame code of the world goes past 0xFFFF.
+//	PURPOSE:	Gives the world its next frame code. (Name ours.)
 // ----------------------------------------------------------------------- //
 
-__inline void d3d_ResetBspFrameCodes(WorldBsp *pBsp)
+void d3d_NextFrameCode(D3DRenderContext *pContext)
+{
+	DWORD i;
+
+	if(pContext->m_FrameCode == 0xFFFF)
+	{
+		pContext->m_FrameCode = 1;
+
+		d3d_ResetBspFrameCodes(g_pRenderWorld->m_pWorldBsp);
+		for(i=0; i < g_pRenderWorld->m_nWorldModels; i++)
+			d3d_ResetBspFrameCodes(g_pRenderWorld->m_WorldModels[i]->m_pOriginalBsp);
+	}
+
+	pContext->m_FrameCode++;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_ResetBspFrameCodes   [0x10016860]
+//
+//	PURPOSE:	Sets the frame codes of a BSP to zero, when the frame code
+//				of the world goes past 0xFFFF. (Name ours.) Retail sets the
+//				codes of the leaves two times.
+// ----------------------------------------------------------------------- //
+
+void d3d_ResetBspFrameCodes(WorldBsp *pBsp)
 {
 	DWORD i;
 	DLink *pCur, *pListHead;
+
+	for(i=0; i < pBsp->m_nLeafs; i++)
+		pBsp->m_Leafs[i].m_FrameCode = 0;
 
 	for(i=0; i < pBsp->m_nObjNodes; i++)
 	{
@@ -578,6 +571,45 @@ __inline void d3d_ResetBspFrameCodes(WorldBsp *pBsp)
 
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_InitViewBox   [0x10016a30]
+//
+//	PURPOSE:	Makes the view box for a rectangle on the screen: the part
+//				of the window of pParams that the rectangle covers.
+// ----------------------------------------------------------------------- //
+
+void d3d_InitViewBox(ViewBox *pBox, float nearZ, float farZ, ViewParams *pParams,
+	float minX, float minY, float maxX, float maxY)
+{
+	float left, top, right, bottom, width, height;
+	float boxLeft, boxTop, boxWidth, boxHeight;
+
+	pBox->m_NearZ = nearZ;
+	pBox->m_FarZ = farZ;
+
+	boxLeft = pParams->m_ViewBox.m_COP.x - pParams->m_ViewBox.m_WindowSize[0];
+	boxTop = -pParams->m_ViewBox.m_COP.y - pParams->m_ViewBox.m_WindowSize[1];
+	right = pParams->m_ViewBox.m_COP.x + pParams->m_ViewBox.m_WindowSize[0];
+	bottom = pParams->m_ViewBox.m_WindowSize[1] - pParams->m_ViewBox.m_COP.y;
+	boxWidth = right - boxLeft;
+	boxHeight = bottom - boxTop;
+
+	width = (float)(pParams->m_Right - pParams->m_Left);
+	height = (float)(pParams->m_Bottom - pParams->m_Top);
+
+	left = (minX - (float)pParams->m_Left) / width * boxWidth + boxLeft;
+	top = -((minY - (float)pParams->m_Top) / height * boxHeight + boxTop);
+	right = (maxX - (float)pParams->m_Left) / width * boxWidth + boxLeft;
+	bottom = -((maxY - (float)pParams->m_Top) / height * boxHeight + boxTop);
+
+	pBox->m_COP.x = (right - left) * 0.5f + left;
+	pBox->m_COP.y = (bottom - top) * 0.5f + top;
+	pBox->m_COP.z = 1.0f;
+	pBox->m_WindowSize[0] = (right - left) * 0.5f;
+	pBox->m_WindowSize[1] = (bottom - top) * -0.5f;
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_InitFrame   [0x1000d230]
 //
 //	PURPOSE:	Sets up the frame: the console variables, the world
@@ -588,7 +620,7 @@ __inline void d3d_ResetBspFrameCodes(WorldBsp *pBsp)
 //				x87 order and different stack slots.
 // ----------------------------------------------------------------------- //
 
-int d3d_InitFrame(SceneDesc *pDesc)
+int d3d_InitFrame(SceneDesc *pDesc, ClipVert *pScratch)
 {
 	WORD fpuControl;
 	D3DRenderContext *pWorld;
@@ -601,6 +633,8 @@ int d3d_InitFrame(SceneDesc *pDesc)
 	Node *pNode;
 	void *pLeaf;
 	DPlane *pPlane;
+	DMatrix mCamera;
+	float xFov, yFov, farZ, left, top, right, bottom;
 
 	// Use 24 bit precision in the FPU.
 	__asm
@@ -612,21 +646,19 @@ int d3d_InitFrame(SceneDesc *pDesc)
 
 	ReadConsoleVariables();
 	g_nFramesDrawn++;
-	g_pGlobalPan = (PanInfo*)((char*)g_pStruct + 0xe0);
+	g_pClipScratch = pScratch;
 	g_pSceneDesc = pDesc;
+	g_pGlobalPan = (PanInfo*)g_pStruct->m_GlobalPans;
 
+	pWorld = pDesc->m_pRenderContext;
 	if(pDesc->m_DrawMode == 1)
 	{
-		pWorld = pDesc->m_pRenderContext;
 		if(!pWorld)
 			return(0);
 
 		g_pRenderWorld = pWorld->m_pWorld;
 		g_pMainWorld = pWorld;
 		g_pWorldBsp = g_pRenderWorld->m_pWorldBsp;
-		if((DWORD)g_pWorldBsp->m_RootNode < 0)
-			return(0);
-
 		g_CurFrameCode = pWorld->m_FrameCode;
 		if(pWorld->m_FrameCode == 0xFFFF)
 		{
@@ -649,7 +681,7 @@ int d3d_InitFrame(SceneDesc *pDesc)
 	g_CurObjectFrameCode = pDesc->m_FrameCode;
 
 	// The fog value at the eye.
-	if(g_CV_CoolFog)
+	if(g_CV_CoolFog && g_bEyeFog)
 	{
 		pTable = &g_pRenderWorld->m_LightTable;
 
@@ -694,15 +726,13 @@ int d3d_InitFrame(SceneDesc *pDesc)
 
 	g_10045a0c = pDesc->m_GlobalLightDirAdd;
 	g_10045a00 = pDesc->m_GlobalLightAdd;
-	g_vLightScale.x = pDesc->m_GlobalLightScale.x;
-	g_vLightScale.y = pDesc->m_GlobalLightScale.y;
-	g_vLightScale.z = pDesc->m_GlobalLightScale.z;
-	g_100459dc = pDesc->m_GlobalLightScale.x * (1.0f / 255.0f);
-	g_100459e0 = pDesc->m_GlobalLightScale.y * (1.0f / 255.0f);
-	g_100459e4 = pDesc->m_GlobalLightScale.z * (1.0f / 255.0f);
-	g_100459e8.x = pDesc->m_GlobalLightScale.x * 255.0f;
-	g_100459e8.y = pDesc->m_GlobalLightScale.y * 255.0f;
-	g_100459e8.z = pDesc->m_GlobalLightScale.z * 255.0f;
+	g_vLightScale = pDesc->m_GlobalLightScale;
+	g_100459e8.x = g_vLightScale.x * 255.0f;
+	g_100459e8.y = g_vLightScale.y * 255.0f;
+	g_100459e8.z = g_vLightScale.z * 255.0f;
+	g_100459dc = g_vLightScale.x * (1.0f / 255.0f);
+	g_100459e0 = g_vLightScale.y * (1.0f / 255.0f);
+	g_100459e4 = g_vLightScale.z * (1.0f / 255.0f);
 
 	((BYTE*)&g_LMColor)[2] = (BYTE)RoundFloatToInt(g_vLightScale.x * 255.0f);
 	((BYTE*)&g_LMColor)[1] = (BYTE)RoundFloatToInt(g_vLightScale.y * 255.0f);
@@ -728,6 +758,11 @@ int d3d_InitFrame(SceneDesc *pDesc)
 	g_fFillArea = 0;
 	g_nLitPoliesUploaded = 0;
 	g_nTextureUploadSaves = 0;
+	g_nLeavesVisible = 0;
+	g_nLeafPolies = 0;
+
+	g_ViewParams.m_bClipPlane = FALSE;
+	g_ViewParams.m_bUnknown46C = (g_CV_WarbleWorld != 0);
 
 	// The leaf of the eye.
 	if(!g_pWorldBsp)
@@ -750,11 +785,19 @@ int d3d_InitFrame(SceneDesc *pDesc)
 		g_pViewLeaf = (Leaf*)pLeaf;
 	}
 
-	d3d_InitFrustum(&g_ViewParams, DVector(1.0f, 1.0f, 1.0f),
-		pDesc->m_xFov, pDesc->m_yFov, 7.0f, pDesc->m_FarZ,
-		(float)pDesc->m_Rect.left, (float)pDesc->m_Rect.top,
-		(float)pDesc->m_Rect.right - 0.1f, (float)pDesc->m_Rect.bottom - 0.1f,
-		&pDesc->m_Pos, &pDesc->m_Rotation);
+	xFov = pDesc->m_xFov;
+	yFov = pDesc->m_yFov;
+	farZ = pDesc->m_FarZ;
+	left = (float)pDesc->m_Rect.left;
+	top = (float)pDesc->m_Rect.top;
+	right = (float)pDesc->m_Rect.right - 0.1f;
+	bottom = (float)pDesc->m_Rect.bottom - 0.1f;
+
+	quat_ConvertToMatrix((float*)&pDesc->m_Rotation, mCamera.m);
+	mCamera.SetTranslation(pDesc->m_Pos);
+
+	d3d_InitFrustum(&g_ViewParams, xFov, yFov, 7.0f, farZ,
+		left, top, right, bottom, &mCamera);
 	return(1);
 }
 
@@ -779,8 +822,9 @@ int d3d_InitFrame(SceneDesc *pDesc)
 #pragma optimize("", off)
 int d3d_InitViewParams(ViewParams *pParams, ViewBox *pViewBox,
 	float screenMinX, float screenMinY, float screenMaxX, float screenMaxY,
-	DVector *pPos, DRotation *pRot, DVector *pScale)
+	DMatrix *pMat, DVector vScale)
 {
+	DVector *pPos;
 	DVector forwardVec, zPlanePos;
 	DMatrix mRotation, mBackTranslate, mTempWorld, mScale, mShear, mFOVScale;
 	DMatrix mProjection, mDevice;
@@ -789,10 +833,12 @@ int d3d_InitViewParams(ViewParams *pParams, ViewBox *pViewBox,
 	float leftX, rightX, topY, bottomY, normalZ;
 	DMatrix mBackTransform;
 
+	pParams->m_bDrawHidden = FALSE;
+	pParams->m_mWorldEnvMap.Identity();
+	pParams->m_mInvView = *pMat;
+
 	memcpy(&pParams->m_ViewBox, pViewBox, sizeof(pParams->m_ViewBox));
-	pParams->m_Pos.x = pPos->x;
-	pParams->m_Pos.y = pPos->y;
-	pParams->m_Pos.z = pPos->z;
+	pMat->GetTranslation(&pParams->m_Pos);
 
 	pParams->m_FarZ = pViewBox->m_FarZ;
 	if(pParams->m_FarZ < 3.0f)
@@ -818,8 +864,12 @@ int d3d_InitViewParams(ViewParams *pParams, ViewBox *pViewBox,
 	pParams->m_ClipMaxY = RoundFloatToInt(pParams->m_fScreenMaxY);
 
 	// The rotation and the translation into camera space.
-	quat_ConvertToMatrix((float*)pRot, mRotation.m);
-	Mat_GetBasisVectors(&mRotation, &pParams->m_vRight, &pParams->m_vUp, &pParams->m_vForward);
+	mRotation = *pMat;
+	mRotation.m[0][3] = 0.0f;
+	mRotation.m[1][3] = 0.0f;
+	mRotation.m[2][3] = 0.0f;
+	pPos = &pParams->m_Pos;
+	mRotation.GetBasisVectors(&pParams->m_vRight, &pParams->m_vUp, &pParams->m_vForward);
 
 	MatTranspose3x3(&mRotation);
 	MAT_SET(mBackTranslate,
@@ -830,9 +880,9 @@ int d3d_InitViewParams(ViewParams *pParams, ViewBox *pViewBox,
 	MatMul(&mTempWorld, &mRotation, &mBackTranslate);
 
 	MAT_SET(mScale,
-		pScale->x, 0.0f, 0.0f, 0.0f,
-		0.0f, pScale->y, 0.0f, 0.0f,
-		0.0f, 0.0f, pScale->z, 0.0f,
+		vScale.x, 0.0f, 0.0f, 0.0f,
+		0.0f, vScale.y, 0.0f, 0.0f,
+		0.0f, 0.0f, vScale.z, 0.0f,
 		0.0f, 0.0f, 0.0f, 1.0f);
 	MatMul(&pParams->m_mView, &mScale, &mTempWorld);
 
@@ -992,14 +1042,13 @@ int d3d_InitViewParams(ViewParams *pParams, ViewBox *pViewBox,
 //	(fdivrs).
 // ----------------------------------------------------------------------- //
 
-int d3d_InitFrustum(ViewParams *pParams, DVector vUnused,
+void d3d_InitFrustum(ViewParams *pParams,
 	float xFov, float yFov, float nearZ, float farZ,
 	float screenMinX, float screenMinY, float screenMaxX, float screenMaxY,
-	DVector *pPos, DRotation *pRot)
+	DMatrix *pMat)
 {
 	ViewBox box;
-	DVector vScale(1.0f, 1.0f, 1.0f);
-	double xTemp, yTemp;
+	float xTemp, yTemp;
 
 	box.m_NearZ = nearZ;
 	box.m_FarZ = farZ;
@@ -1014,6 +1063,6 @@ int d3d_InitFrustum(ViewParams *pParams, DVector vUnused,
 	box.m_COP.y = 0.0f;
 	box.m_COP.z = 1.0f;
 
-	d3d_InitViewParams(pParams, &box, screenMinX, screenMinY, screenMaxX, screenMaxY, pPos, pRot, &vScale);
-	return(1);
+	d3d_InitViewParams(pParams, &box, screenMinX, screenMinY, screenMaxX, screenMaxY,
+		pMat, DVector(1.0f, 1.0f, 1.0f));
 }

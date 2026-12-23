@@ -407,6 +407,18 @@ static inline void d3d_SetDefaultStates()
 
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_CanDrawPortals   [0x1001f590]
+//
+//	PURPOSE:	Tells if the device can draw the portals (name ours).
+// ----------------------------------------------------------------------- //
+
+BOOL d3d_CanDrawPortals()
+{
+	return(TRUE);
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_EnumZBufferCallback   [0x10014230]
 //
 //	PURPOSE:	Keeps the first z-buffer format that the device gives.
@@ -681,8 +693,7 @@ DBOOL d3d_IsIn3D()
 // ----------------------------------------------------------------------- //
 
 void	*g_pShadowTexture;			// KISS 0x101671fc
-DWORD	g_SkyBoxTextures[6];		// KISS 0x1016724c
-DBYTE	g_Unknown10166fac;			// KISS 0x10166fac not known
+SharedTexture	*g_SkyBoxTextures[6];		// KISS 0x1016724c
 
 // KISS 0x100209f0 (RenderStruct 0xf0)
 void d3d_SetShadowTexture(void *pTexture)
@@ -701,7 +712,7 @@ void d3d_SetSkyBoxTextures(DWORD *pTextures)
 // KISS 0x10020a20 (RenderStruct 0xf8)
 void d3d_UnknownF8(DBYTE val)
 {
-	g_Unknown10166fac = val;
+	g_bDrawSkyBox = val;
 }
 
 

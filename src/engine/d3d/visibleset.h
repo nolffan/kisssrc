@@ -86,28 +86,6 @@
 	};
 
 
-	// A queue of world polygons. The array only grows; m_nUsed is the
-	// count of this frame.
-	struct PolyQueue
-	{
-		void		Add(WorldPoly *pPoly)
-		{
-			if (m_nUsed >= m_Polies.GetSize())
-			{
-				if (m_Polies.Insert(m_Polies.GetSize(), pPoly))
-					m_nUsed++;
-			}
-			else
-			{
-				m_Polies[m_nUsed] = pPoly;
-				m_nUsed++;
-			}
-		}
-
-		CMoArray<WorldPoly*>	m_Polies;	// +0x00
-		DWORD					m_nUsed;	// +0x0c
-	};
-
 	// A polygon that shows another view (a portal).
 	struct PortalPoly
 	{
@@ -131,12 +109,30 @@
 
 		void			AddSkyPortalPoly(WorldPoly *pPoly)
 		{
-			m_SkyPortalPolies.Add(pPoly);
+			if (m_nSkyPortalPolies >= m_SkyPortalPolies.GetSize())
+			{
+				if (m_SkyPortalPolies.Insert(m_SkyPortalPolies.GetSize(), pPoly))
+					m_nSkyPortalPolies++;
+			}
+			else
+			{
+				m_SkyPortalPolies[m_nSkyPortalPolies] = pPoly;
+				m_nSkyPortalPolies++;
+			}
 		}
 
 		void			AddSolidPoly(WorldPoly *pPoly)
 		{
-			m_SolidPolies.Add(pPoly);
+			if (m_nSolidPolies >= m_SolidPolies.GetSize())
+			{
+				if (m_SolidPolies.Insert(m_SolidPolies.GetSize(), pPoly))
+					m_nSolidPolies++;
+			}
+			else
+			{
+				m_SolidPolies[m_nSolidPolies] = pPoly;
+				m_nSolidPolies++;
+			}
 		}
 
 		void			AddPortalPoly(WorldPoly *pPoly, DMatrix *pTransform)
@@ -163,8 +159,13 @@
 		DWORD			m_Flags;						// +0x00c VSFLAG_
 
 		Leaf			*m_pViewLeaf;					// +0x010 the leaf of the eye
-		PolyQueue		m_SolidPolies;					// +0x014
-		PolyQueue		m_SkyPortalPolies;				// +0x024
+
+		// The queues of the world polygons. The arrays only grow; the
+		// counters are the counts of this frame.
+		CMoArray<WorldPoly*>	m_SolidPolies;			// +0x014
+		DWORD			m_nSolidPolies;					// +0x020
+		CMoArray<WorldPoly*>	m_SkyPortalPolies;		// +0x024
+		DWORD			m_nSkyPortalPolies;				// +0x030
 
 		PortalPoly		m_PortalPolies[MAX_PORTAL_POLIES];	// +0x034
 		DWORD			m_nPortalPolies;				// +0x134

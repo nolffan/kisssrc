@@ -1,31 +1,11 @@
 // drawsky.cpp -- the sky portals and the sky view.
 //
-// d3d.ren 0x10023c50 .. 0x100243f0: 6 functions, 1952 bytes.
+// d3d.ren (KISS) 0x1002db00 .. 0x1002dfd0.
 //
-// The world draw puts each visible sky portal polygon in a list
-// (d3d_AddSkyPortal). d3d_DrawSky finds the screen box of all the sky
-// portals, makes the sky view (.bss 0x10046730) for that box and draws
-// the sky objects (d3d_skyobjects.cpp, 0x10012f00) with it.
-//
-// Evidence: The sky portal list (.bss 0x1004777c) is used only here.
-// 0x10023c50 adds to it, so this file starts at 0x10023c50, not at
-// 0x10023cc0 (SPLIT.md gave 0x10023c50 to drawpolygrid.cpp). The pool
-// 0x1004bde0 .. 0x1004be2f holds the constants of 0x10023d00 and
-// 0x10024210. The next file (drawsprite.cpp) starts at 0x100243f0 with
-// a MatVMul COMDAT.
-//
-// Related source: PH d3d_drawsky.cpp
-//
-// Functions (retail address, size, name):
-//   0x10023c50   112  d3d_AddSkyPortal
-//   0x10023cc0    64  d3d_FreeSkyPortals
-//   0x10023d00  1296  d3d_GetSkyPortalBox
-//   0x10024210   464  d3d_DrawSky
-//   0x100243e0    16  d3d_InitSkyPortals
-
-//
-// Compiler flags: /Qip /Ot (per-file flags in d3d.dsp). The status of
-// each function is in its ROUTINE comment (NEAR), or it is identical.
+// The world walk puts each visible sky portal polygon in the visible set
+// (VisibleSet::AddSkyPortalPoly). d3d_DrawSky finds the screen box of all
+// the sky portals, makes the sky view for that box, and draws the sky
+// objects (d3d_skyobjects.cpp) with it.
 
 // Includes...
 
@@ -35,18 +15,10 @@
 
 #include "common_draw.h"
 #include "d3d_clip.h"
-
-// The view box (the SDK's ViewBoxDef): the centre of projection and the
-// size of the view window around it (common_draw.cpp).
-
-
-// StdLith struct_bank.h.
-
-
-// common_draw.cpp: d3d_InitViewParams (0x1000daf0) is in common_draw.h.
+#include "visibleset.h"
 
 // d3d_skyobjects.cpp
-void	d3d_DrawSkyObjects();					// 0x10012f00
+void	d3d_DrawSkyObjects();					// 0x1001eed0
 
 
 
@@ -63,96 +35,41 @@ void	d3d_DrawSkyObjects();					// 0x10012f00
 
 
 // Globals...
-//
-// .bss 0x10046720 .. 0x10047787. icl puts .bss in the reverse order of
-// definition: the first global here has the highest address.
-// 0x10046afc .. 0x1004777b (0xc80 bytes) is between g_SkyPortals and
-// g_SkyViewParams. No code uses it. The .bss of one object is one block,
-// so it is a global of this file (an unused array; 0xc80 bytes is 100
-// ClipVerts (?)).
 
-DLink			g_SkyPortals;					// 0x1004777c
-BYTE			g_Unused10046afc[0xc80];		// 0x10046afc (no code uses it)
-ViewParams		g_SkyViewParams;				// 0x10046730 (0x3cc bytes)
-float			g_SkyPortalMinX;				// 0x1004672c
-float			g_SkyPortalMinY;				// 0x10046728
-float			g_SkyPortalMaxX;				// 0x10046724
-float			g_SkyPortalMaxY;				// 0x10046720
+ViewParams		g_SkyViewParams;				// 0x1016a208
+float			g_SkyPortalMinX;				// 0x1016a204
+float			g_SkyPortalMinY;				// 0x1016a200
+float			g_SkyPortalMaxX;				// 0x1016a1fc
+float			g_SkyPortalMaxY;				// 0x1016a1f8
 
-
-// Inlines...
 
 // Functions...
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_AddSkyPortal   [0x10023c50]
+//	ROUTINE:	d3d_GetSkyPortalBox   [0x1002db10]
 //
-//	PURPOSE:	Puts a sky portal polygon in the list of the frame.
-//
-//	The assignment in the condition keeps the second test of the
-//	result (retail tests it after sb_Allocate merges its two results).
-// ----------------------------------------------------------------------- //
-
-void d3d_AddSkyPortal(WorldPoly *pPoly)
-{
-	DLink *pLink;
-
-	if(pLink = (DLink*)sb_Allocate(&g_WorldBank12))
-	{
-		pLink->m_pData = pPoly;
-		dl_Insert(&g_SkyPortals, pLink);
-	}
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_FreeSkyPortals   [0x10023cc0]
-// ----------------------------------------------------------------------- //
-
-void d3d_FreeSkyPortals()
-{
-	DLink *pCur, *pNext;
-
-	pCur = g_SkyPortals.m_pNext;
-	while(pCur != &g_SkyPortals)
-	{
-		pNext = pCur->m_pNext;
-		sb_Free(&g_WorldBank12, pCur);
-		pCur = pNext;
-	}
-
-	dl_TieOff(&g_SkyPortals);
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_GetSkyPortalBox   [0x10023d00]
-//
-//	PURPOSE:	Finds the screen box of all the sky portals of the frame,
-//				and frees the list. FALSE when the box is too small.
-//
-//	NEAR:		1295 bytes, retail 1296. The compare of g_SkyPortalMaxX
-//				is different: retail loads g_SkyPortalMaxX again and
-//				compares it with st(2); ours keeps vScreen.x on the FPU
-//				stack and compares it with the global.
+//	PURPOSE:	Finds the screen box of all the sky portals of the visible
+//				set. FALSE when the box is too small.
 // ----------------------------------------------------------------------- //
 
 BOOL d3d_GetSkyPortalBox()
 {
 	ClipVert verts[MAX_SKYPORTAL_VERTS];
 	ClipVert *pVerts, *pVert, *pEnd;
+	VisibleSet *pVisibleSet;
 	int nVerts, i;
-	DLink *pCur, *pNext;
+	DWORD iPoly;
 	WorldPoly *pPoly;
 	DVector vScreen;
 
-	g_SkyPortalMaxY = g_SkyPortalMaxX = -SKY_BOX_BIG;
-	g_SkyPortalMinY = g_SkyPortalMinX = SKY_BOX_BIG;
+	pVisibleSet = d3d_GetVisibleSet();
 
-	pCur = g_SkyPortals.m_pNext;
-	while(pCur != &g_SkyPortals)
+	g_SkyPortalMinX = g_SkyPortalMinY = SKY_BOX_BIG;
+	g_SkyPortalMaxX = g_SkyPortalMaxY = -SKY_BOX_BIG;
+
+	for(iPoly=0; iPoly < pVisibleSet->m_nSkyPortalPolies; iPoly++)
 	{
-		pPoly = (WorldPoly*)pCur->m_pData;
+		pPoly = pVisibleSet->m_SkyPortalPolies[iPoly];
 
 		for(i=0; i < pPoly->m_nVertices; i++)
 		{
@@ -175,34 +92,23 @@ BOOL d3d_GetSkyPortalBox()
 
 			g_nSkyPortals++;
 		}
-
-		pNext = pCur->m_pNext;
-		sb_Free(&g_WorldBank12, pCur);
-		pCur = pNext;
 	}
-
-	dl_TieOff(&g_SkyPortals);
 
 	return(g_SkyPortalMaxX - g_SkyPortalMinX > 0.9f && g_SkyPortalMaxY - g_SkyPortalMinY > 0.9f);
 }
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawSky   [0x10024210]
+//	ROUTINE:	d3d_DrawSky   [0x1002deb0]
 //
 //	PURPOSE:	Draws the sky objects in the screen box of the sky portals,
 //				with the sky view.
-//
-//	NEAR:		the same size (464 bytes). The FPU schedule of the box
-//				is different: retail loads g_SkyPortalMaxY first.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawSky()
 {
 	ViewBox box;
-	DVector vScale;
-	float xMinPrev, yMinPrev, xMaxPrev, yMaxPrev;
-	float xMin, yMin, xMax, yMax;
+	DMatrix mCamera;
 
 	if(!g_CV_DrawSky || g_pSceneDesc->m_nSkyObjects <= 0)
 		return;
@@ -210,46 +116,15 @@ void d3d_DrawSky()
 	if(!d3d_GetSkyPortalBox())
 		return;
 
-	// The screen box of the sky portals, in the view window.
-	xMinPrev = g_ViewParams.m_ViewBox.m_COP.x - g_ViewParams.m_ViewBox.m_WindowSize[0];
-	yMinPrev = g_ViewParams.m_ViewBox.m_COP.y - g_ViewParams.m_ViewBox.m_WindowSize[1];
-	xMaxPrev = g_ViewParams.m_ViewBox.m_COP.x + g_ViewParams.m_ViewBox.m_WindowSize[0];
-	yMaxPrev = g_ViewParams.m_ViewBox.m_COP.y + g_ViewParams.m_ViewBox.m_WindowSize[1];
+	d3d_InitViewBox(&box, SKY_NEARZ, g_pSceneDesc->m_FarZ, &g_ViewParams,
+		g_SkyPortalMinX, g_SkyPortalMinY, g_SkyPortalMaxX, g_SkyPortalMaxY);
 
-	xMin = (g_SkyPortalMinX - (float)g_ViewParams.m_Left) / (float)(g_ViewParams.m_Right - g_ViewParams.m_Left);
-	yMin = (g_SkyPortalMinY - (float)g_ViewParams.m_Top) / (float)(g_ViewParams.m_Bottom - g_ViewParams.m_Top);
-	xMax = (g_SkyPortalMaxX - (float)g_ViewParams.m_Left) / (float)(g_ViewParams.m_Right - g_ViewParams.m_Left);
-	yMax = (g_SkyPortalMaxY - (float)g_ViewParams.m_Top) / (float)(g_ViewParams.m_Bottom - g_ViewParams.m_Top);
-
-	xMin = xMinPrev + (xMaxPrev - xMinPrev) * xMin;
-	yMin = -(yMinPrev + (yMaxPrev - yMinPrev) * yMin);
-	xMax = xMinPrev + (xMaxPrev - xMinPrev) * xMax;
-	yMax = -(yMinPrev + (yMaxPrev - yMinPrev) * yMax);
-
-	box.m_COP.z = 1.0f;
-	box.m_COP.x = xMin + (xMax - xMin) * 0.5f;
-	box.m_COP.y = yMin + (yMax - yMin) * 0.5f;
-	box.m_WindowSize[0] = (xMax - xMin) * 0.5f;
-	box.m_WindowSize[1] = -(yMax - yMin) * 0.5f;
-
-	box.m_NearZ = SKY_NEARZ;
-	box.m_FarZ = g_pSceneDesc->m_FarZ;
-
-	vScale.x = vScale.y = vScale.z = g_CV_SkyScale;
+	mCamera = g_ViewParams.m_mInvView;
+	mCamera.SetTranslation(g_ViewParams.m_SkyViewPos);
 
 	d3d_InitViewParams(&g_SkyViewParams, &box,
 		g_SkyPortalMinX, g_SkyPortalMinY, g_SkyPortalMaxX, g_SkyPortalMaxY,
-		&g_ViewParams.m_SkyViewPos, &g_pSceneDesc->m_Rotation, &vScale);
+		&mCamera, DVector(g_CV_SkyScale, g_CV_SkyScale, g_CV_SkyScale));
 
 	d3d_DrawSkyObjects();
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_InitSkyPortals   [0x100243e0]
-// ----------------------------------------------------------------------- //
-
-void d3d_InitSkyPortals()
-{
-	dl_TieOff(&g_SkyPortals);
 }

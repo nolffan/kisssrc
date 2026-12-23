@@ -177,6 +177,8 @@
 	extern LPDIRECTDRAWCLIPPER		g_pClipper;				// KISS 0x10167230
 	extern BOOL						g_bDetailCapable;		// KISS 0x10167054 (name ours) the device can multiply two textures
 	extern float					g_Unknown10167050;		// KISS 0x10167050 not known (0.5)
+	extern SharedTexture			*g_SkyBoxTextures[6];	// 0x1016724c (d3d_init.cpp)
+	extern DBOOL					g_bDrawSkyBox;			// 0x10166fac (d3d_draw.cpp) name ours
 	extern DWORD					g_bReallyClose;			// 0x1016672c (drawobjects.cpp)
 	extern BOOL						g_bZBufferEnable;		// 0x1016721c (D3DRENDERSTATE_ZENABLE value)
 
@@ -241,12 +243,12 @@
 	void	d3d_UnsetTranslucentStates(int bZWrite);			// 0x10010830
 	BOOL	d3d_GrowTLVertPool(DWORD nWanted);					// 0x10010890
 	void	d3d_FreeDeferredPolies(struct DeferredPoly *pList);	// 0x100113b0
-	void	d3d_DisableTexture();								// 0x100114d0
 	void	d3d_DrawDeferredPolies();							// 0x10011520
-	void	d3d_Clear(RECT *pRect, DWORD flags);				// 0x10011930 (RenderStruct 0x74)
+	void	d3d_Clear(RECT *pRect, DWORD flags, DVector *pColor);				// 0x10011930 (RenderStruct 0x74)
 	void	d3d_SetDrawMode(int mode);							// 0x100119c0 (register entry 0x100119c4)
 	void	d3d_DrawWorldPolies(int bAdditive);					// 0x10011a40 (register entry 0x10011a44)
-	void	d3d_SetTransforms();								// 0x10011b80
+	void	d3d_DrawScene(SceneDesc *pDesc);					// 0x1001c270 KISS
+	void	d3d_ResetWorldStages();								// 0x1001bcd0 KISS
 	void	d3d_TermDraw();										// 0x100125b0
 	void	d3d_InitDraw();										// 0x10012620
 

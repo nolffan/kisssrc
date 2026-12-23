@@ -79,6 +79,7 @@
 	extern long   g_CV_MasterPaletteMode;   // 0x10166790
 	extern long   g_CV_DetailTextures;      // 0x101667a4
 	extern long   g_CV_MaxTexAspectRatio;   // 0x101667b4
+	extern DWORD  g_bSaturate;              // 0x101667c0 (name ours) g_CV_Saturate, or 0 if the device cannot (d3d_RenderScene)
 	extern float  g_CV_EnvScale;            // 0x101667d0
 	extern long   g_CV_EnvMapEnable;        // 0x101667dc
 	extern long   g_CV_OptimizeSurfaces;    // 0x101667f0
