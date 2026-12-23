@@ -136,6 +136,15 @@ SOURCE=.\portals.cpp
 # Begin Source File
 
 SOURCE=.\surfsprites.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -227,6 +236,15 @@ SOURCE=.\drawoverlays.cpp
 # Begin Source File
 
 SOURCE=.\drawparticles.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
