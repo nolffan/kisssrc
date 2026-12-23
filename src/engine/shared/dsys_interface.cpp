@@ -592,7 +592,7 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pClassMgr)
 			shb_GetFunctions((ShellBinding*)pClassMgr->m_hShellModule,
 				(void**)&pClassMgr->m_CreateShellFn, (void**)&pClassMgr->m_DeleteShellFn);
 
-			// KISS has no sres.dll.
+			// KISS: the engine does not load sres.dll (object.lto refers to it).
 			pClassMgr->m_hServerResourceModule = DNULL;
 
 			#ifdef LT_CLIENT_BUILD
@@ -880,7 +880,7 @@ DRESULT dsi_InitClientShellDE(CClientMgr *pClientMgr)
 	status = shb_LoadModule(fileName, "ClientShell", (ShellBinding**)&pClientMgr->m_hShellModule, SHELL_VERSION, &version);
 	if(status == SHB_OK)
 	{
-		// KISS has no cres.dll.
+		// KISS: the engine does not load cres.dll (cshell.dll refers to it).
 		pClientMgr->m_hClientResourceModule = DNULL;
 
 		shb_GetFunctions((ShellBinding*)pClientMgr->m_hShellModule, (void**)&createFn, (void**)&deleteFn);
