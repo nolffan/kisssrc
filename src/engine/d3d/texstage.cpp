@@ -188,3 +188,25 @@ int d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage)
 	d3d_SetTextureDirect(pCur);
 	return(TRUE);
 }
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_SetDetailTextureStage   [KISS 0x1000c6b0] (name ours)
+//
+//	PURPOSE:	Texture stage 1 multiplies its texture with stage 0.
+// ----------------------------------------------------------------------- //
+
+void d3d_SetDetailTextureStage()
+{
+	g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MODULATE);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_UnsetDetailTextureStage   [KISS 0x1000c6d0] (name ours)
+// ----------------------------------------------------------------------- //
+
+void d3d_UnsetDetailTextureStage()
+{
+	g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+}

@@ -2,66 +2,74 @@
  "build": {
   "DE_Msg.dll": {
    "cmd": "436ff26226a5ecd141ea724f852950a5a986f7f97f9ae7b96b0722896efebf79",
-   "image": "017a290333de5fa2464cd4f9129aef60cc6f92554b1cc31aa1943ed4ea569a98",
+   "image": "9abe8b3efe026563bfd352e9c0822a36081f2532a623d680542d095266e77dab",
    "link_command": "cd src/engine/DE_Msg && { printf '%s\\n' 'kernel32.lib' 'user32.lib' 'gdi32.lib' 'winspool.lib' 'comdlg32.lib' 'advapi32.lib' 'shell32.lib' 'ole32.lib' 'oleaut32.lib' 'uuid.lib' 'odbc32.lib' 'odbccp32.lib' '/nologo' '/subsystem:windows' '/dll' '/machine:I386' '/out:Release/DE_Msg.dll' '/map:s:\\engine\\DE_Msg\\Release\\DE_Msg.map' 'Release\\DE_Msg.obj' 'Release\\DE_Msg.res' > /repo/out/release-tree/src/engine/DE_Msg/Release/DE_Msg.dll.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8447\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8447\\INCLUDE;t:\\msvc-6.00-8447\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8447\\LIB;t:\\msvc-6.00-8447\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8447/link.exe '@s:\\engine\\DE_Msg\\Release\\DE_Msg.dll.rsp'",
-   "map": "2a1f4bcacd56354cccac67a559e973f857b2f33499ccf9c8df24109aba05852d",
+   "map": "bf0949ebac343270ea1bd8539ab3969f6b8f6f326ff650f4339adc4cbf40d94d",
    "rsp": "5cb5aa8725b163da8ef97a7ad8d12d6e61eb624e4f1d02ce1726594f6bdf03fa"
   },
   "cdaudio.dll": {
    "cmd": "27b22bbb2ba0c1aedb587ce381545b20d43224b4ca85dc50a3c696e2958705ff",
-   "image": "376552ad40c91648a900cad4955e9de547479b16ac6f7c71aaf12ab51552611e",
+   "image": "e148c22f5383a39d0d17b68dd1efea2d1884cf1ec7919296c92aad21593c34aa",
    "link_command": "cd src/engine/cdaudio && { printf '%s\\n' 'RedMgr.lib' 'nafxcw.lib' 'libcmt.lib' 'comctl32.lib' 'winmm.lib' '/nologo' '/subsystem:windows' '/dll' '/machine:I386' '/libpath:..\\..\\lithshared\\RedMgr\\Release' '/out:Release/cdaudio.dll' '/map:s:\\engine\\cdaudio\\Release\\cdaudio.map' 'Release\\cdaudio.obj' > /repo/out/release-tree/src/engine/cdaudio/Release/cdaudio.dll.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8168\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8168\\INCLUDE;t:\\msvc-6.00-8168\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8168\\LIB;t:\\msvc-6.00-8168\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8168/link.exe '@s:\\engine\\cdaudio\\Release\\cdaudio.dll.rsp'",
-   "map": "17d7d5b70682ca6b72bbabba0bf21756083e35a5c7b0e5bc3db2cb365f4ce238",
+   "map": "c931b516c88596f2b9f7a02fb40079ef505321e71caf8101c16eac1d1b181e46",
    "rsp": "895c91619123a9effa598dafc6b8d9e646e7099b2f1ca0383ae8de891f6754c7"
   },
   "client.exe": {
    "cmd": "c451c43d3fad73659efa76be8d4ed09cce42edeae3e6636f3ad6a76b98fbc5cd",
-   "image": "6efa2ba85a54f314ccaf505568780292dcaef85fdfa0916fc28cd837c966027d",
+   "image": "b294012df14df3ce700a53f3c7bd0bf77eb3a8b5b56584591ba4e6c8452c934d",
    "link_command": "cd src/engine/client && { printf '%s\\n' 'mss32dec.lib' 'mss32.lib' 'winmm.lib' 'dplayx.lib' 'dinput.lib' 'kernel32.lib' 'user32.lib' 'gdi32.lib' 'ole32.lib' 'wsock32.lib' 'dxguid.lib' 'StdLith.lib' 'libcmt.lib' 'Lith.lib' 'RezMgr.lib' '/nologo' '/subsystem:windows' '/machine:I386' '/libpath:..\\lib\\StdLith\\Release' '/libpath:..\\lib\\RezMgr\\Release' '/libpath:..\\lib\\Lith\\Release' '/out:Release/client.exe' '/map:s:\\engine\\client\\Release\\client.map' 'Release\\adpolydata.obj' 'Release\\animtracker.obj' 'Release\\bindmgr.obj' 'Release\\c_net.obj' 'Release\\c_util.obj' 'Release\\classbind.obj' 'Release\\classmgr.obj' 'Release\\client.obj' 'Release\\client_filemgr.obj' 'Release\\client_ticks.obj' 'Release\\clientde_impl.obj' 'Release\\clientmgr.obj' 'Release\\clientshell.obj' 'Release\\cloaderthread.obj' 'Release\\cmoveabstract.obj' 'Release\\collision.obj' 'Release\\concommand.obj' 'Release\\console.obj' 'Release\\consolecommands.obj' 'Release\\counter.obj' 'Release\\csbase.obj' 'Release\\de_file.obj' 'Release\\de_mainworld.obj' 'Release\\de_memory.obj' 'Release\\de_objects.obj' 'Release\\debugging.obj' 'Release\\demomgr.obj' 'Release\\dhashtable.obj' 'Release\\dplaydriver.obj' 'Release\\dsys_interface.obj' 'Release\\dtxmgr.obj' 'Release\\dutil.obj' 'Release\\engine_vars.obj' 'Release\\errorlog.obj' 'Release\\ftclient.obj' 'Release\\ftserv.obj' 'Release\\fullintersectline.obj' 'Release\\game_serialize.obj' 'Release\\geomroutines.obj' 'Release\\huffman.obj' 'Release\\impl_common.obj' 'Release\\input.obj' 'Release\\interface_helpers.obj' 'Release\\interlink.obj' 'Release\\intersect_line.obj' 'Release\\lasm.obj' 'Release\\lfileref.obj' 'Release\\linesystem.obj' 'Release\\lmessage.obj' 'Release\\load_pcx.obj' 'Release\\localdriver.obj' 'Release\\lthread.obj' 'Release\\lttimer.obj' 'Release\\memorywatch.obj' 'Release\\model.obj' 'Release\\moveobject.obj' 'Release\\musicdriver.obj' 'Release\\netmgr.obj' 'Release\\nreflist.obj' 'Release\\objectmgr.obj' 'Release\\packet.obj' 'Release\\parse_world_info.obj' 'Release\\particlesystem.obj' 'Release\\polygrid.obj' 'Release\\predict.obj' 'Release\\ratetracker.obj' 'Release\\render.obj' 'Release\\s_client.obj' 'Release\\s_concommand.obj' 'Release\\s_net.obj' 'Release\\s_object.obj' 'Release\\server_extload.obj' 'Release\\server_extradata.obj' 'Release\\server_filemgr.obj' 'Release\\serverde_impl.obj' 'Release\\servermgr.obj' 'Release\\setupobject.obj' 'Release\\shellbind.obj' 'Release\\shellnet.obj' 'Release\\sloaderthread.obj' 'Release\\smoveabstract.obj' 'Release\\soundbuffer.obj' 'Release\\sounddata.obj' 'Release\\soundinstance.obj' 'Release\\soundmgr.obj' 'Release\\soundtrack.obj' 'Release\\sprite.obj' 'Release\\streamsim.obj' 'Release\\stringmgr.obj' 'Release\\tcpdriver.obj' 'Release\\text_mgr.obj' 'Release\\timemgr.obj' 'Release\\videomgr.obj' 'Release\\visit_pvs.obj' > /repo/out/release-tree/src/engine/client/Release/client.exe.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8799\\BIN' INCLUDE='t:\\dxsdk-8.0\\include;t:\\msvc-6.00-8799\\INCLUDE;t:\\msvc-6.00-8799\\MFC\\INCLUDE' LIB='t:\\dxsdk-8.0\\lib;t:\\msvc-6.00-8799\\LIB;t:\\msvc-6.00-8799\\MFC\\LIB;z:\\repo\\out\\release-tree\\out\\build\\engine' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8799/link.exe '@s:\\engine\\client\\Release\\client.exe.rsp'",
-   "map": "48d50cc7b3a498b8d8021eca8992ddfd44225ccc67933956d1df72b71c61ab4b",
+   "map": "a7f30bd79aa4b1b0e5336e757af8701d4709b9db32ce173d0fb16263f80f8dcf",
    "rsp": "ef112180aedbba142c1ef284f42f2ffc862079a918a19a78dfd075e77c9b9dc9"
   },
   "cres.dll": {
    "cmd": "21b14d3f6d39ac1b7d0acd20bc95b7ab6090c6518f93ab95b291802ab01bd247",
-   "image": "88dc4310edb5632c900535cee5b6f32ed6cbc0b0bab4ceb3ce4c7da62c25d246",
+   "image": "2c815edf4badff7c4fc39fddafd0ce88783c8b69ac7ffa36fbf64e3f6802ae33",
    "link_command": "cd src/game/ClientRes && { printf '%s\\n' 'kernel32.lib' 'user32.lib' 'gdi32.lib' 'winspool.lib' 'comdlg32.lib' 'advapi32.lib' 'shell32.lib' 'ole32.lib' 'oleaut32.lib' 'uuid.lib' 'odbc32.lib' 'odbccp32.lib' '/nologo' '/subsystem:windows' '/dll' '/machine:I386' '/out:Release/cres.dll' '/map:s:\\game\\ClientRes\\Release\\cres.map' 'Release\\main.obj' 'Release\\ClientRes.res' > /repo/out/release-tree/src/game/ClientRes/Release/cres.dll.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8447\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8447\\INCLUDE;t:\\msvc-6.00-8447\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8447\\LIB;t:\\msvc-6.00-8447\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8447/link.exe '@s:\\game\\ClientRes\\Release\\cres.dll.rsp'",
-   "map": "b0997bb611671481612f583b93ac30cc2e81518f738a08a9988f266dbedf195e",
+   "map": "4637c46df183f4d23268d491a5befcdad4809c7ea6aa5b2094d523898764e484",
    "rsp": "af3a7df59eb692a480d22a41d0c3a9480e176198b8f391b2deffebfd6dfbe750"
   },
   "d3d.ren": {
-   "cmd": "5cb281fa5c77b56589f237695e052e62e582533eb2c8d5fe5cc93611df684814",
-   "image": "c81f39acaaf4dfa673a703f9a92207067d07359dd4faf21b808d8489ee85292f",
-   "link_command": "cd src/engine/d3d && { printf '%s\\n' 'ddraw.lib' 'dxguid.lib' 'winmm.lib' 'kernel32.lib' 'user32.lib' '..\\lib\\StdLith\\Release\\StdLith.lib' '/nologo' '/subsystem:windows' '/dll' '/machine:I386' '/out:Release/d3d.ren' '/def:.\\d3d.def' '/map:s:\\engine\\d3d\\Release\\d3d.map' 'Release\\drawmodel_tri.obj' 'Release\\texstage.obj' 'Release\\drawpsys_tri.obj' 'Release\\d3d_matrix.obj' 'Release\\drawmodel.obj' 'Release\\objlight.obj' 'Release\\common_draw.obj' 'Release\\common_init.obj' 'Release\\common_stuff.obj' 'Release\\portals.obj' 'Release\\surfsprites.obj' 'Release\\draw_canvas.obj' 'Release\\conparse.obj' 'Release\\counter.obj' 'Release\\d3d_draw.obj' 'Release\\d3d_skyobjects.obj' 'Release\\d3d_init.obj' 'Release\\d3d_optimizedsurface.obj' 'Release\\d3d_surface.obj' 'Release\\d3d_texture.obj' 'Release\\drawgouraud.obj' 'Release\\drawlight.obj' 'Release\\drawlinesystem.obj' 'Release\\drawmodelshadows.obj' 'Release\\drawobjects.obj' 'Release\\drawoverlays.obj' 'Release\\drawparticles.obj' 'Release\\drawpolygrid.obj' 'Release\\drawsky.obj' 'Release\\drawsprite.obj' 'Release\\drawworldmodel.obj' 'Release\\gdenum.obj' 'Release\\intersect_line.obj' 'Release\\lightmap.obj' 'Release\\lmpaging.obj' 'Release\\lmsurfaces.obj' 'Release\\lmworld.obj' 'Release\\lmclip.obj' 'Release\\drawlightmaps.obj' 'Release\\modelanim.obj' 'Release\\tagnodes.obj' 'Release\\worldtree.obj' '..\\lib\\StdLith\\Release\\StdLith.lib' > /repo/src/engine/d3d/Release/d3d.ren.rsp; } && WINEPREFIX=/repo/out/wine-build WINEPATH='t:\\msvc-6.00-8447\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8447\\INCLUDE;t:\\msvc-6.00-8447\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8447\\LIB;t:\\msvc-6.00-8447\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/wine-build/../link.lock wine /repo/out/linkbin/msvc-6.00-8447/link.exe '@s:\\engine\\d3d\\Release\\d3d.ren.rsp'",
-   "map": "d77025c9fd80c35227c571368c3c7631b7b493c9e7bd402dda353391689b7167",
-   "rsp": "da8f31061d93dc06c727fabb814e8d7d8c152699a3b17d38cbdd3fb05df3677d"
+   "cmd": "ebfdbe2bd2e63c1ca026c7d61366d5c97cd1d998ed841e41e98ecfd80f1c2ea8",
+   "image": "19bcebcedbeb55e1ed4f5877a9c95b7e5427cfdf4a976bf031a7129df73e93a7",
+   "link_command": "cd src/engine/d3d && { printf '%s\\n' 'ddraw.lib' 'dxguid.lib' 'winmm.lib' 'kernel32.lib' 'user32.lib' '..\\lib\\StdLith\\Release\\StdLith.lib' '/nologo' '/subsystem:windows' '/dll' '/machine:I386' '/out:Release/d3d.ren' '/def:.\\d3d.def' '/map:s:\\engine\\d3d\\Release\\d3d.map' 'Release\\drawmodel_tri.obj' 'Release\\texstage.obj' 'Release\\drawpsys_tri.obj' 'Release\\d3d_matrix.obj' 'Release\\drawmodel.obj' 'Release\\objlight.obj' 'Release\\common_draw.obj' 'Release\\common_init.obj' 'Release\\common_stuff.obj' 'Release\\histogram.obj' 'Release\\portals.obj' 'Release\\quantize.obj' 'Release\\pcxfile.obj' 'Release\\surfsprites.obj' 'Release\\draw_canvas.obj' 'Release\\conparse.obj' 'Release\\counter.obj' 'Release\\d3d_draw.obj' 'Release\\d3d_skyobjects.obj' 'Release\\d3d_gamma.obj' 'Release\\d3d_init.obj' 'Release\\d3d_optimizedsurface.obj' 'Release\\d3d_surface.obj' 'Release\\d3d_texture.obj' 'Release\\drawgouraud.obj' 'Release\\drawlight.obj' 'Release\\drawlinesystem.obj' 'Release\\drawmodelshadows.obj' 'Release\\drawobjects.obj' 'Release\\drawoverlays.obj' 'Release\\drawparticles.obj' 'Release\\drawpolygrid.obj' 'Release\\drawsky.obj' 'Release\\drawsprite.obj' 'Release\\drawworldmodel.obj' 'Release\\gdenum.obj' 'Release\\intersect_line.obj' 'Release\\lightmap.obj' 'Release\\lmpaging.obj' 'Release\\lmsurfaces.obj' 'Release\\lmworld.obj' 'Release\\lmclip.obj' 'Release\\drawlightmaps.obj' 'Release\\modelanim.obj' 'Release\\tagnodes.obj' 'Release\\worldtree.obj' '..\\lib\\StdLith\\Release\\StdLith.lib' > /repo/src/engine/d3d/Release/d3d.ren.rsp; } && WINEPREFIX=/repo/out/wine-build WINEPATH='t:\\msvc-6.00-8447\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8447\\INCLUDE;t:\\msvc-6.00-8447\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8447\\LIB;t:\\msvc-6.00-8447\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/wine-build/../link.lock wine /repo/out/linkbin/msvc-6.00-8447/link.exe '@s:\\engine\\d3d\\Release\\d3d.ren.rsp'",
+   "map": "ec2106c15b9965e94a56f80e53f1c8c8c93f3548aab8ac561453eb7e3b59e452",
+   "rsp": "612a7aee9c0ab23e5073cf12cd0421ad8d31322c0047a42e2af496548a14fc31"
+  },
+  "dedicated.exe": {
+   "cmd": "65d01694bd5d85f3e0d5109edf8d63bbeed09e5d9923062535ef0e0f9e6196a7",
+   "image": "142f04fd9868a114347f59850d77451ae7bf7132e2cd4090d76f06e3706ba514",
+   "link_command": "cd src/server && { printf '%s\\n' 'kernel32.lib' 'user32.lib' 'winmm.lib' 'ws2_32.lib' '/nologo' '/subsystem:console' '/machine:I386' '/out:Release/dedicated.exe' '/map:s:\\server\\Release\\dedicated.map' 'Release\\gamedefs.obj' 'Release\\commands.obj' 'Release\\concmd.obj' 'Release\\console.obj' 'Release\\main.obj' 'Release\\gamespy.obj' 'Release\\coninput.obj' 'Release\\dedserver.obj' 'Release\\netutil.obj' 'Release\\cmdline.obj' 'Release\\gamespymgr.obj' 'Release\\gqueryreporting.obj' 'Release\\nonport.obj' > /repo/out/release-tree/src/server/Release/dedicated.exe.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8447\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8447\\INCLUDE;t:\\msvc-6.00-8447\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8447\\LIB;t:\\msvc-6.00-8447\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8447/link.exe '@s:\\server\\Release\\dedicated.exe.rsp'",
+   "map": "39af52c1f64bb81c97aa8ec415942efbcdcaa4fc719e1097fc23f67724248661",
+   "rsp": "e91a074884bd945d1503ace8ae8edeb9e99d33981431a8fa9a6149b63eeca1cc"
   },
   "ima.dll": {
    "cmd": "aaaf252c521339c0750daa185b2fe0e5f40ed6a54952152f51616946fcd84f47",
-   "image": "702059f96e4d4af7a20b805bd16385a4e426028820016b64c3a86b6c9c036656",
+   "image": "0676a0dcc4f4bad3b4acdab327ce93e9d62ecabe86625c707fabc8dc0a1cadf3",
    "link_command": "cd src/engine/ima && { printf '%s\\n' 'IMAMgr.lib' 'libs\\imusic25.lib' 'libs\\msynth25.lib' 'uuid.lib' '/nologo' '/subsystem:windows' '/dll' '/incremental:yes' '/machine:I386' '/libpath:..\\lib\\IMAMgr\\Release' '/out:Release/ima.dll' '/map:s:\\engine\\ima\\Release\\ima.map' 'Release\\ima.obj' > /repo/out/release-tree/src/engine/ima/Release/ima.dll.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8447\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8447\\INCLUDE;t:\\msvc-6.00-8447\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8447\\LIB;t:\\msvc-6.00-8447\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8447/link.exe '@s:\\engine\\ima\\Release\\ima.dll.rsp'",
-   "map": "8c16a8b3d98fbd3ebd7aac3b8c35d392af8b7770c9fd46eb02e0f2e54313d3ec",
+   "map": "558d472370134fc01b83d5e3422859dc31ab581eba4a191270c31f98ec55ab49",
    "rsp": "1d3cd7d414dfba8d718eb9ada96e33cb93e3b08e1121185a44b6db70651a0f56"
   },
   "server.dll": {
    "cmd": "e7868c8933c1c7bce326f29a3e99b9db93d21e6e8384645032a465a63ec5264b",
-   "image": "ec8b66ee618b85e252969bf2a1a84c4e1c8d6acfd8257b34432537290dea6310",
+   "image": "5d483bcdffae94f22f7757dedd7e0ed58e9d5cb873dd3f99dc160c72e2b37295",
    "link_command": "cd src/engine/server && { printf '%s\\n' 'winmm.lib' 'dplayx.lib' 'kernel32.lib' 'user32.lib' 'ole32.lib' 'wsock32.lib' 'dxguid.lib' 'StdLith.lib' 'libcmt.lib' 'Lith.lib' 'RezMgr.lib' '/nologo' '/subsystem:windows' '/dll' '/machine:I386' '/libpath:..\\lib\\StdLith\\Release' '/libpath:..\\lib\\RezMgr\\Release' '/libpath:..\\lib\\Lith\\Release' '/out:Release/server.dll' '/map:s:\\engine\\server\\Release\\server.map' 'Release\\adpolydata.obj' 'Release\\animtracker.obj' 'Release\\bindmgr.obj' 'Release\\classbind.obj' 'Release\\classmgr.obj' 'Release\\collision.obj' 'Release\\concommand.obj' 'Release\\counter.obj' 'Release\\csbase.obj' 'Release\\de_file.obj' 'Release\\de_mainworld.obj' 'Release\\de_memory.obj' 'Release\\de_objects.obj' 'Release\\debugging.obj' 'Release\\dhashtable.obj' 'Release\\dplaydriver.obj' 'Release\\dsys_interface.obj' 'Release\\dutil.obj' 'Release\\engine_vars.obj' 'Release\\ftclient.obj' 'Release\\ftserv.obj' 'Release\\fullintersectline.obj' 'Release\\game_serialize.obj' 'Release\\geomroutines.obj' 'Release\\huffman.obj' 'Release\\impl_common.obj' 'Release\\interlink.obj' 'Release\\intersect_line.obj' 'Release\\lasm.obj' 'Release\\lmessage.obj' 'Release\\localdriver.obj' 'Release\\lthread.obj' 'Release\\lttimer.obj' 'Release\\model.obj' 'Release\\moveobject.obj' 'Release\\netmgr.obj' 'Release\\nreflist.obj' 'Release\\objectmgr.obj' 'Release\\packet.obj' 'Release\\parse_world_info.obj' 'Release\\ratetracker.obj' 'Release\\s_client.obj' 'Release\\s_concommand.obj' 'Release\\s_net.obj' 'Release\\s_object.obj' 'Release\\server_extload.obj' 'Release\\server_extradata.obj' 'Release\\server_filemgr.obj' 'Release\\server_interface.obj' 'Release\\serverde_impl.obj' 'Release\\servermgr.obj' 'Release\\shellbind.obj' 'Release\\sloaderthread.obj' 'Release\\smoveabstract.obj' 'Release\\sounddata.obj' 'Release\\soundtrack.obj' 'Release\\streamsim.obj' 'Release\\stringmgr.obj' 'Release\\tcpdriver.obj' 'Release\\timemgr.obj' 'Release\\visit_pvs.obj' > /repo/out/release-tree/src/engine/server/Release/server.dll.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8447\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8447\\INCLUDE;t:\\msvc-6.00-8447\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8447\\LIB;t:\\msvc-6.00-8447\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8447/link.exe '@s:\\engine\\server\\Release\\server.dll.rsp'",
-   "map": "ef20cdc554e790b2b4cf549a0cb094d57fc222f58d6e606fd64be0a35705d676",
+   "map": "2b4b7ae6947674cc9880f853b52d77abe6c5fc2f9789da4d1da4fc590e55b4d1",
    "rsp": "806733a544ac5eaf31419d840d8c10d882659f83d5a90bb0936e1df71f8eb8af"
   },
   "sres.dll": {
    "cmd": "467de5a48c2c609393c540456de629081d3fcb93038854e88acbc957e55d459d",
-   "image": "ee9a8af7f18589718e6e3a638c0a6e5f43fe62a25daedc9837a37e48a0ccede6",
+   "image": "4c11a4d4e5e6bb0237a146ebf6d9426287c3ce01e81a1f3c41d7adb6f52e546c",
    "link_command": "cd src/game/ServerRes && { printf '%s\\n' 'kernel32.lib' 'user32.lib' 'gdi32.lib' 'winspool.lib' 'comdlg32.lib' 'advapi32.lib' 'shell32.lib' 'ole32.lib' 'oleaut32.lib' 'uuid.lib' 'odbc32.lib' 'odbccp32.lib' '/nologo' '/subsystem:windows' '/dll' '/machine:I386' '/out:Release/sres.dll' '/map:s:\\game\\ServerRes\\Release\\sres.map' 'Release\\main.obj' 'Release\\ServerRes.res' > /repo/out/release-tree/src/game/ServerRes/Release/sres.dll.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8447\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8447\\INCLUDE;t:\\msvc-6.00-8447\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8447\\LIB;t:\\msvc-6.00-8447\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8447/link.exe '@s:\\game\\ServerRes\\Release\\sres.dll.rsp'",
-   "map": "59b83e997563f9e1e14c7f9f028db7cb76ab746d7d280b4f743f702efae73334",
+   "map": "0d378464f47b80c8d9165683ec0850c542122d1f33d56653768cf4a200bddcf0",
    "rsp": "b74ac33bde2afe5a4f785cb549ab79a740d6606f3b373440ea05388499286046"
   }
  },
  "config": {
-  "progress/COMPILERS.md": "c6d01bd1630e287468932f0dd828e79fcc7b8ffd9f8c2b4e07caa7b103bc6306",
+  "progress/COMPILERS.md": "54fe76b7d3c073d4da34e883383259a1767361e227471e04868dc520f87e0c76",
+  "progress/d3d-screen-exclude.csv": "50f7573408e8abc6fba71e3cfaa1aee449bdcc6a5a24644a5c7d38ffa4673811",
   "progress/data-known.txt": "dc7cf6d2673f4eec786080aa2235557fddcb90d14fdbd375ffc0e23604f3e7ff",
   "progress/reference.sha256": "feed15a091754e8bf0dd645acee62160495b5cd553cee5fb3c1683088193a564",
-  "progress/targets.py": "6b06ba605b63cff4af8c469d844ddb265dc3722e52135301967c12fc59925cf7"
+  "progress/targets.py": "b0878492d2b874657153681ffe2fcfa5a8f6a6160883be61f8a453384e395966"
  },
  "reference": {
   "out/reference/DE_Msg.dll": "2df25ca1f894060bb3b2d32af08d5193432877ab9c014fe8f88c5fcb1ca2fa4b",
@@ -78,14 +86,14 @@
   "out/reference/sres.dll": "fc0e1f80dfd9fe2ad69d5f8473271f0427a1c75abe88e816e4ed2ff5a178d590"
  },
  "result": {
-  "out/progress/functions.csv": "5d1fb9382bc5d8da8ca47f5e70efdd888f8864351b6ee318a22f385067e808b7",
-  "out/progress/summary.json": "8e0765d349ce0f3d3f587db77c558844cc275c4acfc4e47cc54546f68d712830"
+  "out/progress/functions.csv": "0ed3fdf606a1f1cfafa6765d60c89b2abfa6eefa794ce101472f356d02cba580",
+  "out/progress/summary.json": "6bf5ec81b6a344b5128e327301893901af332f507312cefe233042dd736b391e"
  },
  "source": {
-  "modified_files": 13,
-  "revision": "e81cd5921c84f6bd793f6f4f50186e89e55c9302",
+  "modified_files": 6,
+  "revision": "a34074d8e9b1891c63fdab9c37c0e085ddddf16e",
   "submodule ext/toolchains": "b095032bbfb010b91a4e714fb8465311411c3d07",
-  "submodule ext/tools": "1adf30a828f11ab4ebd1a5c0984fa3098fd10365"
+  "submodule ext/tools": "867d51358890b730a02f8e1bd79ad26d0543428f"
  },
  "toolchains": {
   "msvc-6.00-8168": {

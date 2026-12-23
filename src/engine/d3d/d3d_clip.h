@@ -290,12 +290,12 @@
 	}
 
 	// Transforms a polygon to the screen, and clips it if g_ClipFlags is
-	// not 0. FALSE: nothing is left. Retail 0x1001e6a0; CanvasDraw::DrawPrimitive
-	// has an inline copy. Retail calculates the nearest
-	// depth and does not use it. The last parameter is not used.
+	// not 0. FALSE: nothing is left. Retail calculates the nearest depth
+	// and does not use it. The last parameter is not used.
 	//
-	// NEAR: only the order of the loads and one FPU instruction are
-	// different.
+	// Retail expands this function in some callers (for example Portal::Project
+	// and CanvasDraw::DrawPrimitive). The other callers use
+	// d3d_XFormClipPoly.
 	inline BOOL d3d_XFormClip(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused)
 	{
 		ClipVert *pVert;
@@ -503,5 +503,7 @@
 
 		return(TRUE);
 	}
+	// The same, not inline. 0x1001e6a0 (d3d_skyobjects.cpp, name ours).
+	BOOL	d3d_XFormClipPoly(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused);
 
 #endif  // __D3D_CLIP_H__

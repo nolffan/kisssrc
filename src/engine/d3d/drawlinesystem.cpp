@@ -150,7 +150,7 @@ void d3d_DrawLineSystems(DBOOL bSaturate)
 		g_pCurTexture[g_CurTextureStage] = NULL;
 	}
 
-	if(bSaturate == 1 && g_bSaturateCapable == 1)
+	if(bSaturate == 1 && g_D3DCaps.m_bSaturate == 1)
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE);
 	else
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
@@ -163,7 +163,7 @@ void d3d_DrawLineSystems(DBOOL bSaturate)
 	if(g_CV_FogEnable)
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, TRUE);
 
-	if(bSaturate == 1 && g_bSaturateCapable == 1)
+	if(bSaturate == 1 && g_D3DCaps.m_bSaturate == 1)
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
 }
 

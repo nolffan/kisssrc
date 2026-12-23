@@ -39,7 +39,8 @@
 	{
 	public:
 
-					SurfSpriteMgr() {}
+					SurfSpriteMgr()		{ Reset(); }	// 0x10015f30 (the initializer)
+					~SurfSpriteMgr()	{}				// 0x10015fb0
 
 		SurfSprite*	Allocate();							// 0x10015ff0
 
@@ -53,9 +54,10 @@
 			m_nSprites = 0;
 			m_iCur = 0;
 			m_iOldest = 0;
-			m_nMax = g_CV_SurfSprites;
-			if(m_nMax > MAX_SURFSPRITES || m_nMax < 0)
+			if(g_CV_SurfSprites > MAX_SURFSPRITES || g_CV_SurfSprites < 0)
 				m_nMax = MAX_SURFSPRITES;
+			else
+				m_nMax = g_CV_SurfSprites;
 		}
 
 		SurfSprite	m_Sprites[MAX_SURFSPRITES];	// +0x00000
@@ -65,8 +67,19 @@
 		int			m_nMax;						// +0x4400c
 	};
 
-	extern DWORD		g_nVisibleSurfSprites;					// 0x101218b8
-	extern SurfSprite	*g_VisibleSurfSprites[MAX_SURFSPRITES];	// 0x101208b8
+	// The surface sprites to draw in this frame. The counter is in the
+	// same structure as the array: the code reads it again after each write
+	// to the array. Name ours.
+	struct VisibleSurfSprites
+	{
+		SurfSprite	*m_Sprites[MAX_SURFSPRITES];	// +0x0000
+		DWORD		m_nSprites;						// +0x1000
+	};
+
+	extern VisibleSurfSprites	g_VisibleSurfSpriteList;	// 0x101208b8
+
+	#define g_VisibleSurfSprites	(g_VisibleSurfSpriteList.m_Sprites)
+	#define g_nVisibleSurfSprites	(g_VisibleSurfSpriteList.m_nSprites)
 
 	void	d3d_ResetSurfSprites();						// 0x10016170
 	void	d3d_CheckSurfSprites();						// 0x100161c0

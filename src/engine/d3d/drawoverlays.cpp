@@ -363,3 +363,81 @@ void d3d_SetupPanCoords()
 		g_fPanOffsetZ = g_pGlobalPan->m_OffsetZ;
 	}
 }
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_LightPoly   [0x1000a8d0]
+//
+//	PURPOSE:	Adds the dynamic lights that touch a polygon to the colors
+//				of its vertices.
+//
+//	RETAIL BUG:	The loop uses m_nVertices, and not nVerts. With FixTJunc
+//				the two counts are different.
+// ----------------------------------------------------------------------- //
+
+void d3d_LightPoly(WorldPoly *pPoly, ClipVert *pVerts, int nVerts)
+{
+	ClipVert *pOut;
+	DWORD i;
+	LightLink *pLightLink;
+	LTObject *pLight;
+	DPlane *pPlane;
+	DVector vLightPos, vDelta;
+	float dist, radius, distSqr, scale, oneOverRadius, radiusSqr;
+	float fR, fG, fB;
+	DWORD r, g, b;
+	long newR, newG, newB;
+
+	for(pLightLink=pPoly->m_pLights; pLightLink; pLightLink=pLightLink->m_pNext)
+	{
+		pLight = pLightLink->m_pLight;
+		vLightPos.x = pLight->m_Pos.x;
+		vLightPos.y = pLight->m_Pos.y;
+		vLightPos.z = pLight->m_Pos.z;
+		b = pLight->m_ColorB;
+		g = pLight->m_ColorG;
+		r = pLight->m_ColorR;
+		g_nLightTests++;
+
+		pPlane = pPoly->m_pSurface->m_pPlane;
+		dist = pPlane->m_Normal.x*pLight->m_Pos.x + pPlane->m_Normal.y*pLight->m_Pos.y + pPlane->m_Normal.z*pLight->m_Pos.z - pPlane->m_Dist;
+		fR = (float)r - (255.0f - (float)r);
+		fG = (float)g - (255.0f - (float)g);
+		fB = (float)b - (255.0f - (float)b);
+		if(0.0f > dist)
+			dist = -dist;
+
+		radius = ((DynamicLight*)pLight)->m_LightRadius;
+		if(dist < radius)
+		{
+			oneOverRadius = 1.0f / radius;
+			radiusSqr = radius * radius;
+
+			pOut = pVerts;
+			for(i=pPoly->m_nVertices; i; i--)
+			{
+				vDelta.x = pOut->m_vPos.x - vLightPos.x;
+				vDelta.y = pOut->m_vPos.y - vLightPos.y;
+				vDelta.z = pOut->m_vPos.z - vLightPos.z;
+				distSqr = vDelta.x*vDelta.x + vDelta.y*vDelta.y + vDelta.z*vDelta.z;
+				if(radiusSqr > distSqr)
+				{
+					scale = 1.0f - (float)sqrt(distSqr) * oneOverRadius;
+					newR = pOut->m_Color[2] + (long)(fR * scale);
+					newG = pOut->m_Color[1] + (long)(fG * scale);
+					newB = pOut->m_Color[0] + (long)(fB * scale);
+
+					if(newR > 255) newR = 255; else if(newR < 0) newR = 0;
+					if(newG > 255) newG = 255; else if(newG < 0) newG = 0;
+					if(newB > 255) newB = 255; else if(newB < 0) newB = 0;
+
+					pOut->m_Color[1] = (BYTE)newG;
+					pOut->m_Color[2] = (BYTE)newR;
+					pOut->m_Color[0] = (BYTE)newB;
+				}
+
+				pOut++;
+			}
+		}
+	}
+}

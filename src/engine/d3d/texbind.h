@@ -61,7 +61,7 @@
 		{
 			char msg[256];
 
-			sprintf(msg, "Bad Texture: %p", pTexture);
+			sprintf(msg, "Bad Texture: %p\n", pTexture);
 			OutputDebugString(msg);
 			return(FALSE);
 		}

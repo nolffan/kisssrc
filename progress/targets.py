@@ -133,9 +133,18 @@ TARGETS = [
     dict(label="dedicated.exe", what="the dedicated server", kind="image",
          shipped=REFERENCE + "/dedicated.exe", stem="dedicated",
          built="src/server/Release/dedicated.exe", optional=True,
-         # 1.12 (2000-09-08), added by that patch. provisional: libcmt.lib
-         # (8447's) from ftol.obj (0x405504)
-         app=[(0x00401000, 0x00405504)]),
+         # 1.12 (2000-09-08), added by that patch. Pinned from our .map:
+         # the last function of an object of ours is _SocketShutDown
+         # (nonport.obj, 0x405450, 5 bytes); then the 14 import thunks of
+         # WS2_32.dll (0x405460), then libc.lib (8447's: the
+         # single-threaded one, /ML) from crt0dat.obj's __cinit
+         # (0x4054b4). Our link puts each of them at the retail address.
+         # 0x4043f0..0x405455 is GameSpy's Query & Reporting SDK
+         # (gqueryreporting.obj, nonport.obj): third-party code in C,
+         # compiled with the project's compiler
+         app=[(0x00401000, 0x00405455)],
+         middleware=[(0x004043f0, 0x00405455)],
+         third_party=["gqueryreporting.obj", "nonport.obj"]),
     # ---- the game ------------------------------------------------------
     dict(label="cshell.dll", what="the game: client", kind="image",
          shipped=REFERENCE + "/cshell.dll", stem="cshell",
