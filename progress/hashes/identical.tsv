@@ -2537,6 +2537,7 @@ C	d3d.ren	100165b0	516	objlight.obj:?d3d_GetFogColor@@YAXPAV?$_CVector@M@@PAE@Z	
 C	d3d.ren	100167f0	13	common_draw.obj:_$E13	3+4,8+4	af64d92348c580a0d4b4e0270aa055b050992f81a1e65e8aaaebcf3be04abe28
 C	d3d.ren	10016800	95	common_draw.obj:?d3d_NextFrameCode@@YAXPAUD3DRenderContext@@@Z	21+4,30+4,35+4,67+4,72+4	266c97fb4c721f0f65351f85115ff5c9e28773dea7bcf2e4adc93f6ccfec911f
 C	d3d.ren	10016860	181	common_draw.obj:?d3d_ResetBspFrameCodes@@YAXPAVWorldBsp@@@Z	-	935c04c47334b4e06dd381468adb16aa96d367e6c42e37c73f75536bb713c914
+C	d3d.ren	10016920	272	common_draw.obj:?d3d_NodeFilter@@YAHPAUVisNode@@@Z	107+4,227+4,249+4	5cfdaabc57c7a0779084e5e5c6584d1867e6ee7eb41f14555b475aa5d1f211c8
 C	d3d.ren	10016b60	216	common_draw.obj:?d3d_InitFrustum@@YAXPAUViewParams@@MMMMMMMMPAUDMatrix@@@Z	9+4,30+4,40+4,64+4,175+4,199+4,208+4	4f8c0d53de30cb645347e4f9f5264afb1e894a5e5329d2b1443d073566c6b638
 C	d3d.ren	10016c40	77	common_draw.obj:?d3d_SetupProjectionTerms@@YAXPAUViewParams@@@Z	-	1190202cbb274853b906643eb3b1ce926eb2da6a05230d91cfffe340a0eee8e1
 C	d3d.ren	10019e80	11	common_draw.obj:?d3d_ClearWorldBankList@@YAXXZ	2+4	2f22cc3bc6afd14f2a4f553e5a1cf0981f4f5c09721a4973210fe81fd6406d48

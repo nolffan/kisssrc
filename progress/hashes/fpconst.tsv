@@ -756,6 +756,7 @@ d3d.ren	common_draw.obj	?Update@WarbleTable@@QAEXPAUSceneDesc@@@Z	234	4	82a72eee
 d3d.ren	common_draw.obj	?Update@WarbleTable@@QAEXPAUSceneDesc@@@Z	246	4	c65c6602640bff581e75467aa3d034c2cb7487f01511ad9eb50ea0b8d087ac15
 d3d.ren	common_draw.obj	?Update@WarbleTable@@QAEXPAUSceneDesc@@@Z	260	4	c65c6602640bff581e75467aa3d034c2cb7487f01511ad9eb50ea0b8d087ac15
 d3d.ren	common_draw.obj	?Update@WarbleTable@@QAEXPAUSceneDesc@@@Z	279	4	c65c6602640bff581e75467aa3d034c2cb7487f01511ad9eb50ea0b8d087ac15
+d3d.ren	common_draw.obj	?d3d_NodeFilter@@YAHPAUVisNode@@@Z	227	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
 d3d.ren	common_draw.obj	?d3d_InitFrustum@@YAXPAUViewParams@@MMMMMMMMPAUDMatrix@@@Z	9	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
 d3d.ren	common_draw.obj	?d3d_InitFrustum@@YAXPAUViewParams@@MMMMMMMMPAUDMatrix@@@Z	30	4	ffe8a9dbe92ed9fa0338c87ae9707c16511c68059475793054e2d246bddead75
 d3d.ren	common_draw.obj	?d3d_InitFrustum@@YAXPAUViewParams@@MMMMMMMMPAUDMatrix@@@Z	40	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57

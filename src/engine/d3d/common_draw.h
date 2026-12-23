@@ -23,6 +23,7 @@
 	{
 	public:
 
+					WarbleTable()	{ m_bInitted = FALSE; }	// 0x10016350 (static initializer)
 		void		Update(SceneDesc *pDesc);		// 0x10016360
 		void		Reset();						// 0x100164a0
 

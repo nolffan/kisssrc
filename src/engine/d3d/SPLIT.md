@@ -37,7 +37,7 @@ not say "KISS" or "retail", are Shogo's.
 | texstage.cpp | 0x1000c6b0 | 0x1000c6d0 | 2 |
 | d3d_draw.cpp | 0x1000ca50 | 0x1001dc90 | 30 |
 | portals.cpp | 0x1000d5c0 | 0x10013c70 | 13 |
-| common_draw.cpp | 0x10010a30 | 0x10019f40 | 12 |
+| common_draw.cpp | 0x10010a30 | 0x10019f40 | 13 |
 | histogram.cpp | 0x10011790 | 0x10011790 | 1 |
 | modellight.cpp | 0x10012eb0 | 0x10014fb0 | 8 |
 | drawpolygrid.cpp | 0x10013bc0 | 0x1002da20 | 11 |

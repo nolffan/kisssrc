@@ -332,9 +332,6 @@ void d3d_SetupSkyStuff()
 //
 //	PURPOSE:	Returns TRUE if a part of the box of the node is in front of
 //				all the clip planes.
-//
-// The bytes are the same as retail. The scoreboard does not pair this function,
-// because its function list has a false start at 0x10016974.
 // ----------------------------------------------------------------------- //
 
 int d3d_NodeFilter(VisNode *pNode)
@@ -359,7 +356,7 @@ int d3d_NodeFilter(VisNode *pNode)
 		pPlane = &g_ViewParams.m_ClipPlanes[iPlane];
 		for(i=0; i < 8; i++)
 		{
-			if(VEC_DOT(pPlane->m_Normal, vCorners[i]) - pPlane->m_Dist > 0.0f)
+			if(pPlane->m_Normal.y*vCorners[i].y + pPlane->m_Normal.x*vCorners[i].x + pPlane->m_Normal.z*vCorners[i].z - pPlane->m_Dist > 0.0f)
 				goto NextPlane;
 		}
 

@@ -2533,6 +2533,7 @@ d3d.ren	sub_100165b0
 d3d.ren	sub_100167f0
 d3d.ren	sub_10016800
 d3d.ren	sub_10016860
+d3d.ren	sub_10016920
 d3d.ren	sub_10016b60
 d3d.ren	sub_10016c40
 d3d.ren	sub_10019e80

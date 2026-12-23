@@ -91,9 +91,11 @@ TARGETS = [
     dict(label="d3d.ren", what="the Direct3D renderer", kind="image",
          shipped=REFERENCE + "/d3d.ren", stem="d3d",
          built="src/engine/d3d/Release/d3d.ren", optional=True,
-         # 1.12. provisional: libcmt.lib (8447's) from ftol.obj
-         # (0x10037fcc); 226 unique hits, one run
-         app=[(0x10001000, 0x10037fcc)]),
+         # 1.12. Up to the two import thunks of DDRAW.dll (0x10037f70,
+         # 0x10037f76), which the linker writes. Then libcmt.lib (8447's)
+         # from fpinit.obj (0x10037f7c: __fpmath, __fpclear,
+         # __cfltcvt_init), as in our .map
+         app=[(0x10001000, 0x10037f70)]),
     dict(label="cdaudio.dll", what="the engine's CD-audio music driver", kind="image",
          shipped=REFERENCE + "/cdaudio.dll", stem="cdaudio",
          built="src/engine/cdaudio/Release/cdaudio.dll", optional=True,

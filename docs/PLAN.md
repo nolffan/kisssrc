@@ -52,7 +52,7 @@ gone; the Wayback Machine keeps both
 |---|---|---|---|---|
 | `client.exe` | the engine; Miles (`mss32.dll`), DirectInput, DirectPlay and Winsock | 1.13 | 704 KB | 2,991 |
 | `server.dll` | the engine's server | 1.12 | 316 KB | 1,612 |
-| `d3d.ren` | the Direct3D renderer | 1.12 | 320 KB | 491 |
+| `d3d.ren` | the Direct3D renderer | 1.12 | 320 KB | 481 |
 | `cdaudio.dll` | the engine's CD-audio music driver (MFC, static) | disc | 84 KB | 64 |
 | `ima.dll` | the engine's music driver for the IMA music engine (`IMUSIC25.DLL`, `MSYNTH25.DLL`) | 1.12 | 108 KB | 110 |
 | `DE_Msg.dll` | the engine's message strings | disc | 32 KB | resources (8) |
@@ -241,8 +241,8 @@ measurement that led to this. Next:
   the object queues of Shogo are replaced by the visible sets of KISS
   (`visibleset.h`, `tagnodes.cpp`). The canvases are written
   (`draw_canvas.cpp`), and also the textures, the portals, the scene, the
-  models, the lightmaps, the sprites and the effects. 378 of 488 functions
-  are byte-identical. 83 are near, and these are the largest: they hold
+  models, the lightmaps, the sprites and the effects. 379 of 481 functions
+  are byte-identical. 82 are near, and these are the largest: they hold
   more than half of the bytes. We did not start the renderer yet.
   `src/engine/d3d/SPLIT.md` gives the files.
 - `DE_Msg.dll` (`src/engine/DE_Msg/`) is complete: refer to "Resource
