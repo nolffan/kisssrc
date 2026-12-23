@@ -140,7 +140,7 @@ inline BOOL d3d_ClipSphere(DVector *pPos, float radius, DPlane *pPlanes, DWORD *
 #define INSIDE_TOP(v)		((v)->m_vPos.y < (v)->m_vPos.z)
 #define INSIDE_RIGHT(v)		((v)->m_vPos.x < (v)->m_vPos.z)
 #define INSIDE_BOTTOM(v)	(-(v)->m_vPos.z < (v)->m_vPos.y)
-#define INSIDE_FAR(v)		((v)->m_vPos.z <= g_ViewParams.m_FarZ)
+#define INSIDE_FAR(v)		((v)->m_vPos.z <= g_ViewParams.m_FarZ2)
 
 inline BYTE d3d_ClassifyTriangle(DWORD nClipMask, DWORD *pOutMask,
 	ClipVert *pV0, ClipVert *pV1, ClipVert *pV2)
@@ -171,6 +171,25 @@ inline void d3d_ProjectVert(ClipVert *pVert)
 
 
 // Functions...
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_ProjectVerts   [0x1002da20]   (name ours)
+//
+//	PURPOSE:	Projects vertices in camera space to the screen, with the
+//				global view. The last parameter is not used.
+// ----------------------------------------------------------------------- //
+
+void d3d_ProjectVerts(ClipVert *pVerts, DWORD nVerts, DWORD unused)
+{
+	ViewParams *pParams = &g_ViewParams;
+
+	for(; nVerts; nVerts--)
+	{
+		pVerts->m_fRHW = MatVMul_InPlace_H(&pParams->m_DeviceTimesProjection, &pVerts->m_vPos);
+		pVerts++;
+	}
+}
 
 
 // ----------------------------------------------------------------------- //
@@ -530,12 +549,7 @@ void d3d_DrawPolyGrid(ViewParams *pParams, LTObject *pObject)
 				// one of the clipped triangles use g_ViewParams, not pParams.
 				if(pOut - g_pPolyGridIndices > 0)
 				{
-					pVert = g_pPolyGridVerts;
-					for(i=nVerts; i; i--)
-					{
-						pVert->m_fRHW = MatVMul_InPlace_H(&g_ViewParams.m_mProjection, &pVert->m_vPos);
-						pVert++;
-					}
+					d3d_ProjectVerts(g_pPolyGridVerts, nVerts, 0);
 
 					g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST,
 						D3DFVF_XYZRHW|D3DFVF_DIFFUSE|D3DFVF_SPECULAR|D3DFVF_TEX1,

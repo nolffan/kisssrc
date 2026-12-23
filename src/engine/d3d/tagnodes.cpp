@@ -53,11 +53,11 @@ extern DWORD			g_CurTextureStage;			// 0x1004603c (d3d_init.cpp)
 extern RTexture*		g_pCurTexture[2];			// 0x10046520 (d3d_texture.cpp)
 
 void	d3d_ProcessLights();						// KISS 0x10027790 (drawlight.cpp)
-void	d3d_DrawSky();								// 0x10024210 (drawsky.cpp)
-void	d3d_DrawPolyFlat(WorldPoly *pPoly);			// 0x10010e20 (d3d_draw.cpp)
+void	d3d_DrawSky();								// 0x1002deb0 (drawsky.cpp)
+void	d3d_DrawPolyFlat(WorldPoly *pPoly);			// 0x1001bc80 (d3d_draw.cpp)
 void	d3d_DrawGouraudPoly(WorldPoly *pPoly);		// 0x1001a180 (drawgouraud.cpp)
 struct VisNode;
-int		d3d_NodeFilter(VisNode *pNode);				// 0x1000cf80 (common_draw.cpp)
+int		d3d_NodeFilter(VisNode *pNode);				// 0x10016920 (common_draw.cpp)
 
 // The world tree walk (worldtree.cpp).
 #include "worldtree.h"
@@ -173,6 +173,8 @@ AllocSet::AllocSet()
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	VisibleSet::Init   [0x10035d00]
+//
+// NEAR: ours expands VisibleSet::Term, and retail calls it.
 // ----------------------------------------------------------------------- //
 
 BOOL VisibleSet::Init()
@@ -254,6 +256,7 @@ void VisibleSet::ClearSet()
 //
 //	PURPOSE:	Tests a sphere against the view frustum. FALSE if it is
 //				outside. *pClipFlags gets the planes that it touches.
+//				Retail uses the planes of the really close view here.
 // ----------------------------------------------------------------------- //
 
 static __inline BOOL d3d_ClipSphere(DVector *pCenter, float radius, DWORD *pClipFlags)
@@ -263,7 +266,7 @@ static __inline BOOL d3d_ClipSphere(DVector *pCenter, float radius, DWORD *pClip
 	float dist;
 
 	*pClipFlags = 0x3f;
-	pPlane = g_ClipPlanes;
+	pPlane = g_ClipPlanes2;
 	for (i=0; i < 6; i++)
 	{
 		dist = pPlane->m_Normal.x*pCenter->x + pPlane->m_Normal.y*pCenter->y + pPlane->m_Normal.z*pCenter->z - pPlane->m_Dist;
@@ -338,6 +341,8 @@ static __inline void d3d_QueuePoly(WorldPoly *pPoly)
 //	PURPOSE:	Walks the BSP without a PVS: it gives the objects of each
 //				node to the object modules and queues the polygons in
 //				the view frustum.
+//
+// NEAR: ours expands d3d_ProcessObjectCB, and retail calls it.
 // ----------------------------------------------------------------------- //
 
 void d3d_TagNodes(Node *pNode)
@@ -446,6 +451,9 @@ inline BOOL d3d_AllBehind(DPlane *pPlane)
 //
 //	PURPOSE:	Draws the polygons of the BSP from back to front (the
 //				polygons that d3d_TagNodes tagged in this frame).
+//
+// NEAR: the FPU order in the expanded copies of d3d_AllBehind and
+// d3d_AllInFront.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawNodes(Node *pNode)
@@ -555,6 +563,8 @@ static __inline void d3d_ProcessLeafObjects(Leaf *pLeaf)
 //
 //	PURPOSE:	Fills the visible set (if it is too old), then draws the
 //				sky, the lights and the polygons.
+//
+// NEAR: 2 lines. The order of two increments in the loop of the polygons.
 // ----------------------------------------------------------------------- //
 
 void d3d_TagAndDrawWorld(BOOL bNoPVS, BOOL bDraw)

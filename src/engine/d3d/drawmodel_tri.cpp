@@ -278,7 +278,7 @@ inline void DrawModelBatch(ClipVert *pVerts, long nVerts, int bFullbright)
 }
 
 
-#define MFULL	g_ViewParams.m_mFullTransform.m
+#define MPROJ	g_ViewParams.m_DeviceTimesProjection.m
 
 // Projects a view space position. x and y come from the position, z and
 // rhw from the position pushed back by fPushZ (the models that are really
@@ -289,12 +289,12 @@ inline void ProjectVertPushed(ClipVert *pOut, DVector *pIn, float fPushZ, DWORD 
 	DVector vPos;
 	float rhw, fZ;
 
-	rhw = 1.0f / (MFULL[3][0]*pIn->x + MFULL[3][1]*pIn->y + MFULL[3][2]*pIn->z + MFULL[3][3]);
-	vPos.x = (MFULL[0][0]*pIn->x + MFULL[0][1]*pIn->y + MFULL[0][2]*pIn->z + MFULL[0][3]) * rhw;
-	vPos.y = (MFULL[1][0]*pIn->x + MFULL[1][1]*pIn->y + MFULL[1][2]*pIn->z + MFULL[1][3]) * rhw;
+	rhw = 1.0f / (MPROJ[3][0]*pIn->x + MPROJ[3][1]*pIn->y + MPROJ[3][2]*pIn->z + MPROJ[3][3]);
+	vPos.x = (MPROJ[0][0]*pIn->x + MPROJ[0][1]*pIn->y + MPROJ[0][2]*pIn->z + MPROJ[0][3]) * rhw;
+	vPos.y = (MPROJ[1][0]*pIn->x + MPROJ[1][1]*pIn->y + MPROJ[1][2]*pIn->z + MPROJ[1][3]) * rhw;
 	fZ = fPushZ + pIn->z;
-	rhw = 1.0f / (MFULL[3][0]*pIn->x + MFULL[3][1]*pIn->y + MFULL[3][2]*fZ + MFULL[3][3]);
-	vPos.z = (MFULL[2][0]*pIn->x + MFULL[2][1]*pIn->y + MFULL[2][2]*fZ + MFULL[2][3]) * rhw;
+	rhw = 1.0f / (MPROJ[3][0]*pIn->x + MPROJ[3][1]*pIn->y + MPROJ[3][2]*fZ + MPROJ[3][3]);
+	vPos.z = (MPROJ[2][0]*pIn->x + MPROJ[2][1]*pIn->y + MPROJ[2][2]*fZ + MPROJ[2][3]) * rhw;
 	pOut->m_fRHW = rhw;
 	VEC_COPY(pOut->m_vPos, vPos);
 }
@@ -302,12 +302,12 @@ inline void ProjectVertPushed(ClipVert *pOut, DVector *pIn, float fPushZ, DWORD 
 // Projects a view space vertex into a draw vertex.
 inline void ProjectVert(ClipVert *pOut, DVector *pIn)
 {
-	pOut->m_fRHW = MatVMul_H(&pOut->m_vPos, &g_ViewParams.m_mFullTransform, pIn);
+	pOut->m_fRHW = MatVMul_H(&pOut->m_vPos, &g_ViewParams.m_DeviceTimesProjection, pIn);
 }
 
 inline void ProjectVertInPlace(ClipVert *p)
 {
-	p->m_fRHW = MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, &p->m_vPos);
+	p->m_fRHW = MatVMul_InPlace_H(&g_ViewParams.m_DeviceTimesProjection, &p->m_vPos);
 }
 
 // The z push of the models that are really close to the view.

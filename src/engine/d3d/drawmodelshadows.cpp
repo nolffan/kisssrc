@@ -298,7 +298,7 @@ void d3d_DrawModelShadows(DMatrix *pMat)
 	SetupTransform(&vHit, quat, &vScale, &mat);
 
 	VEC_SET(vDown, 0.0f, 0.0f, -1.0f);
-	MatVMul_InPlace_3x3(&mat, &vDown);
+	d3d_MatVMul_InPlace_3x3(&mat, &vDown);
 
 	d3d_GetLightGridColor(&g_pRenderWorld->m_LightTable, &vHit, light);
 	rgba[2] = light[2];
