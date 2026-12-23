@@ -67,9 +67,9 @@ BOOL d3d_GetSkyPortalBox()
 	g_SkyPortalMinX = g_SkyPortalMinY = SKY_BOX_BIG;
 	g_SkyPortalMaxX = g_SkyPortalMaxY = -SKY_BOX_BIG;
 
-	for(iPoly=0; iPoly < pVisibleSet->m_SkyPortalPolies.m_nUsed; iPoly++)
+	for(iPoly=0; iPoly < pVisibleSet->m_nSkyPortalPolies; iPoly++)
 	{
-		pPoly = pVisibleSet->m_SkyPortalPolies.m_Polies[iPoly];
+		pPoly = pVisibleSet->m_SkyPortalPolies[iPoly];
 
 		for(i=0; i < pPoly->m_nVertices; i++)
 		{
