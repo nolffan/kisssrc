@@ -350,17 +350,19 @@ inline void CopyVertUV(ClipVert *pDest, ClipVert *pSrc)
 #define PROJECT_OUT_CLOSE(pDst, pSrc)	ProjectVertClose((pDst), &(pSrc)->m_vPos)
 
 #define DRAW_PROJECTED_VERT(PROJECT, SETUV, pSrc, pTexUV) \
-	PROJECT(pOut, pSrc); \
-	pOut->m_Diffuse = (pSrc)->m_Diffuse; \
-	SETUV(pOut, pSrc, pTexUV) \
-	fnVert(pOut, pSrc); \
+	pSource = pSrc; \
+	PROJECT(pOut, pSource); \
+	pOut->m_Diffuse = pSource->m_Diffuse; \
+	SETUV(pOut, pSource, pTexUV) \
+	fnVert(pOut, pSource); \
 	pOut++;
 
 #define SETUP_CLIP_VERT(SETUV, pDst, pSrc, pTexUV) \
-	(pDst)->m_vPos = (pSrc)->m_vPos; \
-	(pDst)->m_Diffuse = (pSrc)->m_Diffuse; \
-	SETUV((pDst), (pSrc), (pTexUV)) \
-	fnVert((pDst), (pSrc));
+	pSource = pSrc; \
+	(pDst)->m_vPos = pSource->m_vPos; \
+	(pDst)->m_Diffuse = pSource->m_Diffuse; \
+	SETUV((pDst), pSource, (pTexUV)) \
+	fnVert((pDst), pSource);
 
 #define DRAW_CLIPPED_TRI(LINE, PROJECT, PROJECT_CLIPPED, SETUV, pV0, pV1, pV2, pUV0, pUV1, pUV2) \
 	CLASSIFY_TRI(pV0, pV1, pV2, LINE) \
@@ -622,6 +624,9 @@ void DrawModelTrisNoClipEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn
 //	PURPOSE:	Draws a model with env-mapped nodes and
 //				clips it: first the triangles with the environment map, then
 //				the others. (Name ours.)
+//
+//	NEAR:		registers, stack slots and the order of the terms in the matrix
+//				products.
 // ----------------------------------------------------------------------- //
 
 void DrawModelTrisClipEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
@@ -632,6 +637,7 @@ void DrawModelTrisClipEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn f
 	ModelTriRef *pRef, *pEnvRef, *pNormalRef;
 	ModelTri *pTri;
 	UVPair *pUV;
+	ClipVert *pSource;
 	DWORD nClip;
 	int nVerts, j;
 	long nTris, nEnv, nNormal, i;
@@ -711,6 +717,9 @@ void DrawModelTrisClipEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn f
 //	PURPOSE:	Draws a model with env-mapped nodes that is really close, and
 //				clips it: first the triangles with the environment map, then
 //				the others. (Name ours.)
+//
+//	NEAR:		registers, stack slots and the order of the terms in the matrix
+//				products.
 // ----------------------------------------------------------------------- //
 
 void DrawModelTrisReallyCloseEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
@@ -721,6 +730,7 @@ void DrawModelTrisReallyCloseEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, V
 	ModelTriRef *pRef, *pEnvRef, *pNormalRef;
 	ModelTri *pTri;
 	UVPair *pUV;
+	ClipVert *pSource;
 	DWORD nClip;
 	int nVerts, j;
 	long nTris, nEnv, nNormal, i;
@@ -914,6 +924,8 @@ void d3d_ReleaseModelVB()
 //				close to the view (FLAG_REALLYCLOSE, the weapon of the player),
 //				and clips them against the planes in g_ClipFlags.
 //				Their depth is pushed back by REALLYCLOSE_ZPUSH.
+//
+//	NEAR:		stack slots and the order of the terms in the matrix products.
 // ----------------------------------------------------------------------- //
 
 void DrawModelTrisReallyClose(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
@@ -923,6 +935,7 @@ void DrawModelTrisReallyClose(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, Vert
 	ClipVert *pOut, **ppVerts, *pVerts, *p, *pVertsEnd;
 	ModelTri *pTri;
 	UVPair *pUV;
+	ClipVert *pSource;
 	DWORD nClip;
 	int nVerts, j;
 	long nTris;
@@ -962,6 +975,8 @@ void DrawModelTrisReallyClose(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, Vert
 //
 //	PURPOSE:	Draws the visible front triangles of the model
 //				and clips them against the planes in g_ClipFlags.
+//
+//	NEAR:		stack slots, and the order of the terms in two matrix products.
 // ----------------------------------------------------------------------- //
 
 void DrawModelTrisClip(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
@@ -971,6 +986,7 @@ void DrawModelTrisClip(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVe
 	ClipVert *pOut, **ppVerts, *pVerts, *p, *pVertsEnd;
 	ModelTri *pTri;
 	UVPair *pUV;
+	ClipVert *pSource;
 	DWORD nClip;
 	int nVerts, j;
 	long nTris;
