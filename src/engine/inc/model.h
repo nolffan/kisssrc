@@ -51,6 +51,11 @@
 	#define MNODE_REMOVABLE		(1<<0)
 	#define MNODE_TRIS			(1<<1)
 	#define MNODE_DEFORMATION	(1<<2)	// Its vertices are animated (model_CountNodes Client 0x4356b4).
+	// KISS: new (d3d.ren 0x1000f0a0, 0x10001180; the meaning is from the code, the names are ours).
+	#define MNODE_ENVMAP		(1<<3)	// The environment map covers its triangles.
+	#define MNODE_ENVMAPONLY	(1<<4)	// The environment map, and no pass with the skin.
+	#define MNODE_SCROLLU		(1<<5)	// The environment map moves in u.
+	#define MNODE_SCROLLV		(1<<6)	// The environment map moves in v.
 
 
 	// Model::m_Flags.

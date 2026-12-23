@@ -58,8 +58,6 @@ void	d3d_CanvasPreFrame();					// 0x100267e0 (draw_canvas.cpp)
 void	d3d_ProcessCanvas(LTObject *pObject);	// 0x100267f0 (draw_canvas.cpp)
 void	d3d_DrawSolidCanvases();				// 0x100268d0 (draw_canvas.cpp)
 void	d3d_DrawTranslucentCanvases();			// 0x10026980 (draw_canvas.cpp)
-struct TLVertex;
-void	d3d_ProjectTLVert(TLVertex *pVert, ViewParams *pParams);	// 0x1000db70 (drawlinesystem.cpp)
 void	d3d_DrawWorldModels();					// 0x10030aa0 (drawworldmodel.cpp)
 void	d3d_DrawPolyGrids();					// 0x1002d8e0 (drawpolygrid.cpp)
 void	d3d_SetTranslucentStates();				// 0x1001ade0 (d3d_draw.cpp)
@@ -374,7 +372,7 @@ void d3d_DrawSurfSprites()
 		pDest = pVerts;
 		for(j=nVerts; j; j--)
 		{
-			d3d_ProjectTLVert((TLVertex*)pDest, &g_ViewParams);
+			d3d_ProjectVert(pDest, &g_ViewParams);
 			pDest++;
 		}
 

@@ -1,575 +1,246 @@
-// drawmodelshadows.cpp -- model shadows, model boxes and parts of the
-// model draw.
+// drawmodelshadows.cpp -- the shadow and the box of a model, and the parts
+// of the model draw.
 //
-// d3d.ren 0x1001cc50 .. 0x10020a00: 8 functions (SPLIT.md: 0x1001cbb0, 10).
+// KISS: d3d.ren 0x10029ee0 .. 0x1002b697: 6 functions.
 //
-// 0x1001cbb0 (MatVMul_H) is not in this file: its 1.0 is in the float pool
-// of the line system (0x1004bcb0); drawlinesystem.cpp has it. The
-// functions 0x1001cc50 .. 0x1001d640 are the copies of the __inline
-// functions of the shared header that the compiler did not inline here
-// (MatVMul_InPlace_H, the line clipper and d3d_UnsetTexture). The same
-// header gives the vertex projection, the array constructor and the vertex
-// lerp; their retail copies are 0x1001b120, 0x1001b190 and 0x1001b1a0
-// (in the line system).
+// LithTech 1.0 draws the model again, flat and black, as the shadow (one
+// for each light direction). KISS does not: it draws one textured quad on
+// the floor polygon below the model, with the light grid color of the
+// floor, and clips it against the edges of the polygon.
 //
-// Compiler flags: retail is /Ot (or /O2) and /Qip for this file. /Qip
-// gives the register-only static d3d_DrawLine (eax, edx; the color is a
-// constant) and the out of line MatVMul_InPlace_H.
-//
-// The other functions start at 0x1001d640: the model box draw,
-// the static line draw 0x1001f060, the model shadows 0x1001f130 (register
-// entry 0x1001f134, called from 0x10020992), the model part draw
-// 0x1001ffd0 (called from drawmodel.cpp 0x1000c128) and the alpha blend
-// query 0x100209d0. 0x10020600 is not a function (it is in an
-// instruction of 0x1001ffd0).
-//
-// Evidence: Register entry 0x1001f134 is called from 0x1001ffd0. The end
-// (0x10020a00) is the model queue of drawobjects. The float pool of this
-// file is .data1 0x1004bcc0 .. 0x1004bd08.
-//
-// Related source: PH drawmodelshadows.cpp
+// Related source: Shogo's d3d.ren (0x1001d640 .. 0x10020a00), PH
+// drawmodelshadows.cpp
 //
 // Functions (retail address, size, name):
-//   0x1001cc50   192  MatVMul_InPlace_H (SDK, out of line)
-//   0x1001cd10  2272  d3d_ClipLine (shared header, out of line)
-//   0x1001d5f0    80  d3d_UnsetTexture (shared header, out of line)
-//   0x1001d640  6688  d3d_DrawModelBox
-//   0x1001f060   208  d3d_DrawLine (static, register arguments)
-//   0x1001f130  3744  d3d_DrawModelShadows (register entry 0x1001f134)
-//   0x1001ffd0  2560  d3d_DrawModelPart (SPLIT.md: 1584 + 976 at 0x10020600)
-//   0x100209d0    48  d3d_GetAlphaBlendEnable
+//   0x10029ee0    31  the initializer of g_vShadowUp
+//   0x10029f00    31  the initializer of g_vShadowDir
+//   0x10029f20  3373  d3d_DrawModelShadows
+//   0x1002ac50   884  d3d_DrawModelPart
+//   0x1002afd0  1171  d3d_DrawModelBox
+//   0x1002b470   551  d3d_SetupModelTexture
 
 
 // Includes...
 
 #include "r_types.h"
 #include "d3d_state.h"
-
-
 #include "common_draw.h"
+#include "d3d_clip.h"
 #include "texbind.h"
-
-// The view parameters of the frame (.bss 0x1004551c (?)).
-
-
-// The model draw data of drawmodel.cpp (the names of drawmodel.cpp).
+#include "geomroutines.h"
 
 
-// The engine's texture (only the pointer to its RTexture).
+// Defines...
+
+#define SHADOW_FADE_DIST		1000.0f		// The shadow is not visible at this distance.
+#define SHADOW_MAX_ALPHA		110.0f
+#define SHADOW_MAX_EDGE_VERTS	64
+#define SHADOW_CLIP_VERTS		300
+
+
+// Globals...
 
 extern "C"
 {
-	extern ModelInstance	*g_100453d8;		// 0x100453d8 (drawmodel.cpp) the model instance
-	extern Model			*g_100453dc;		// 0x100453dc (drawmodel.cpp) the model
-	extern LTAnimTracker	*g_100453d4;		// 0x100453d4 (drawmodel.cpp) its anim tracker
-	extern long				g_100453d0;			// 0x100453d0 (drawmodel.cpp) the LOD
+	extern ModelInstance	*g_100453d8;		// 0x1011f930 (drawmodel.cpp) the model instance
 }
-extern float		g_fModelDist;				// 0x100453cc (drawmodel.cpp)
-extern long			g_bModelEnvMap;				// 0x100453c8 (drawmodel.cpp)
-extern float		g_fModelRadius;				// 0x100453c4 (drawmodel.cpp)
-extern DVector		g_ModelLightDirs[5];		// 0x10045368 (drawmodel.cpp)
-extern ModelHookData g_ModelHookData;			// 0x100410c0 (drawmodel.cpp; m_Flags 0x100410c4, m_ObjectFlags 0x100410c8)
-DWORD			g_SavedFillMode;			// 0x10046690: the fill mode before the wireframe model (the only .bss of this file)
+extern float		g_fModelDist;				// 0x1011f97c (drawmodel.cpp)
+extern long			g_bModelEnvMap;				// 0x1011fae8 (drawmodel.cpp)
+extern ModelHookData g_ModelHookData;			// 0x10044118 (drawmodel.cpp)
+extern void			*g_pShadowTexture;			// 0x101671fc (d3d_init.cpp) a SharedTexture
+extern float		g_ModelPanU;				// 0x1011f7c0 (drawmodel_tri.cpp)
+extern float		g_ModelPanV;				// 0x1011f7c4 (drawmodel_tri.cpp)
+extern float		g_fTexelOffset;				// 0x10167050 (name ours) 0.5: d3d_InitDevice sets it
 
-void	d3d_DrawModelTris(int bFullbright, int bVertUV);	// 0x10001070 (drawmodel_tri.cpp)
-void	d3d_DrawModelShadowClip(DWORD color);				// 0x10004d30 (drawmodel_tri.cpp, "?" there)
-void	d3d_DrawModelShadow(DWORD color);					// 0x10006fe0 (drawmodel_tri.cpp)
-void	d3d_TransformModelVertsDefault();					// 0x1000ae80 (drawmodel.cpp)
-int		d3d_ModelLineTest(DVector *pPos, DPlane *pPlane);	// 0x1000c2c0 (drawmodel.cpp)
-void	d3d_SetupShadowMatrix(DMatrix *pMat, DPlane *pPlane, DVector *pUnused, DVector *pDir);	// 0x1000c330 (drawmodel.cpp)
-void	d3d_SetupModelTransforms(Model *pModel, ModelAnim *pFromAnim, ModelAnim *pToAnim,
-	DWORD iFromKey, DWORD iToKey, float fPercent, DMatrix *pMat, DMatrix *pNodes);	// 0x10030dd0 (modelanim.cpp)
+// The vertices of the shadow quad, in the order of the triangle fan.
+static int			g_ShadowVertOrder[4] = {0, 1, 2, 3};	// 0x10046034
 
-// Retail gives these functions one argument more than drawmodel.cpp and
-// drawmodel_tri.cpp declare (the functions do not read it). The casts
-// keep the retail calls.
-typedef void	(*DrawModelTrisFn)(int bFullbright, int bVertUV, long bCoolFog);
-typedef int		(*ModelLineTestFn)(DVector *pPos, DPlane *pPlane, DVector *pDir);
+static DVector		g_vShadowUp(0.0f, 1.0f, 0.0f);		// 0x1016a178 (names ours)
+static DVector		g_vShadowDir(0.0f, -1.0f, 0.0f);	// 0x1016a168
+
+DWORD				g_SavedFillMode;			// 0x1016a184 the fill mode before the wireframe model
 
 
-// ----------------------------------------------------------------------- //
-// The shared header (d3d_clip.h (?)): TL vertices, the clipper and the
-// helpers. The retail copies of the projection, the array constructor and
-// the lerp are in the line system (0x1001b120, 0x1001b190, 0x1001b1a0).
-// ----------------------------------------------------------------------- //
+// Functions...
 
-#define CLIP_NEAR		(1<<0)
-#define CLIP_FAR		(1<<1)
-#define CLIP_LEFT		(1<<2)
-#define CLIP_TOP		(1<<3)
-#define CLIP_RIGHT		(1<<4)
-#define CLIP_BOTTOM		(1<<5)
-#define CLIP_ALL		(CLIP_NEAR|CLIP_FAR|CLIP_LEFT|CLIP_TOP|CLIP_RIGHT|CLIP_BOTTOM)
+void	d3d_DrawModelTris(int bFullbright, int bVertUV, long bCoolFog);	// 0x10006710 (drawmodel_tri.cpp)
+int		d3d_ModelLineTest(DVector *pPos, DPlane *pPlane, DVector *pDir,
+			WorldPoly **ppPoly, DVector *pHit);				// 0x10011290 (drawmodel.cpp)
+void	d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, BYTE *pColor);	// 0x10010af0 (drawmodel.cpp)
 
-// A D3DTLVERTEX.
-struct TLVertex
+void	d3d_DrawModelBox();
+void	d3d_SetupModelTexture(float fDist, BOOL *pbFullbrite);
+
+
+// Makes the transform of an object. A rotation value out of range becomes
+// 0 (w: 1). drawmodel.cpp and texstage.cpp have the same function.
+static inline void SetupTransform(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat)
 {
-	float		x, y, z;				// 0x00
-	float		rhw;					// 0x0c
-	union
-	{
-		DWORD	color;					// 0x10
-		BYTE	rgba[4];				// 0x10 (b, g, r, a)
-	};
-	DWORD		specular;				// 0x14
-	float		tu, tv;					// 0x18
-};
+	if(pRot[0] > 100000.0f || pRot[0] < -100000.0f)
+		pRot[0] = 0.0f;
 
-void	d3d_ProjectTLVert(TLVertex *pVert, ViewParams *pParams);	// 0x1001b120 (drawlinesystem.cpp)
+	if(pRot[1] > 100000.0f || pRot[1] < -100000.0f)
+		pRot[1] = 0.0f;
 
-// 0x1001b1a0: the texture coordinates and the color of a clipped vertex.
-// The linker keeps the copy of drawlinesystem.cpp (identical there, with
-// d3d_RoundFloatToLong). This form keeps d3d_DrawModelBox nearer (6528
-// bytes against 6144 with the other form).
-inline void LerpClipVert(TLVertex *pA, TLVertex *pB, TLVertex *pDest, float t)
-{
-	pDest->tu = (pB->tu - pA->tu) * t + pA->tu;
-	pDest->tv = (pB->tv - pA->tv) * t + pA->tv;
-	{
-		DWORD a = pA->rgba[2], b = pB->rgba[2];
-		float f = a + (int)(b - a) * t;
-		long n;
-		__asm
-		{
-			fld f
-			fistp n
-		}
-		pDest->rgba[2] = n;
-	}
-	{
-		DWORD a = pA->rgba[1], b = pB->rgba[1];
-		float f = a + (int)(b - a) * t;
-		long n;
-		__asm
-		{
-			fld f
-			fistp n
-		}
-		pDest->rgba[1] = n;
-	}
-	{
-		DWORD a = pA->rgba[0], b = pB->rgba[0];
-		float f = a + (int)(b - a) * t;
-		long n;
-		__asm
-		{
-			fld f
-			fistp n
-		}
-		pDest->rgba[0] = n;
-	}
-	{
-		DWORD a = pA->rgba[3], b = pB->rgba[3];
-		float f = a + (int)(b - a) * t;
-		long n;
-		__asm
-		{
-			fld f
-			fistp n
-		}
-		pDest->rgba[3] = n;
-	}
+	if(pRot[2] > 100000.0f || pRot[2] < -100000.0f)
+		pRot[2] = 0.0f;
+
+	if(pRot[3] > 100000.0f || pRot[3] < -100000.0f)
+		pRot[3] = 1.0f;
+
+	quat_ConvertToMatrix(pRot, pMat->m);
+
+	pMat->m[0][0] *= pScale->x;
+	pMat->m[1][0] *= pScale->x;
+	pMat->m[2][0] *= pScale->x;
+
+	pMat->m[0][1] *= pScale->y;
+	pMat->m[1][1] *= pScale->y;
+	pMat->m[2][1] *= pScale->y;
+
+	pMat->m[0][2] *= pScale->z;
+	pMat->m[1][2] *= pScale->z;
+	pMat->m[2][2] *= pScale->z;
+
+	pMat->m[0][3] = pPos->x;
+	pMat->m[1][3] = pPos->y;
+	pMat->m[2][3] = pPos->z;
 }
 
-// 0x1001cd10: clips a line (two vertices in camera space) against the
-// planes in flags. Returns FALSE if the line is outside.
-//
-// NEAR: 2304 bytes, retail 2272. The float compares load the operands in
-// the opposite order (retail "fld b; fld a; fcom st(1)", here "fld a;
-// fld b; fxch; fcom [b]"). This adds 5 to 9 bytes to the near, top and
-// right planes. The left and bottom planes have the retail size.
-inline BOOL d3d_ClipLine(TLVertex *pVerts, DWORD flags)
+// The point where the edge a-b goes through a plane.
+static inline float ClipEdgePoly(DPlane *pPlane, DVector *a, DVector *b, DVector *dst)
 {
+	float t, d1, d2;
+
+	d1 = VEC_DOT(pPlane->m_Normal, *a) - pPlane->m_Dist;
+	d2 = VEC_DOT(pPlane->m_Normal, *b) - pPlane->m_Dist;
+	t = -(d1 / (d2 - d1));
+	dst->x = (b->x - a->x) * t + a->x;
+	dst->y = (b->y - a->y) * t + a->y;
+	dst->z = (b->z - a->z) * t + a->z;
+	return(t);
+}
+
+// Clips the polygon *ppVerts against pPlane (as CLIP_PLANE of d3d_clip.h).
+static inline BOOL ClipPolyEdge(DPlane *pPlane, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut)
+{
+	DWORD inside[SHADOW_MAX_EDGE_VERTS];
+	ClipVert *pV, *pEnd, *pPrev, *pCur, *pOutStart;
+	DWORD *pFlag;
+	int nInside, i, iPrev;
 	float t;
 
-	if(flags & CLIP_NEAR)
-	{
-		if(g_ViewParams.m_NearZ <= pVerts[0].z)
-		{
-			if(g_ViewParams.m_NearZ > pVerts[1].z)
-			{
-				t = (g_ViewParams.m_NearZ - pVerts[0].z) / (pVerts[1].z - pVerts[0].z);
-				pVerts[1].y = (pVerts[1].y - pVerts[0].y) * t + pVerts[0].y;
-				pVerts[1].x = (pVerts[1].x - pVerts[0].x) * t + pVerts[0].x;
-				pVerts[1].z = g_ViewParams.m_NearZ;
-				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
-			}
-		}
-		else
-		{
-			if(g_ViewParams.m_NearZ > pVerts[1].z)
-				return(FALSE);
+	nInside = 0;
+	++g_nClipTests;
 
-			t = (g_ViewParams.m_NearZ - pVerts[0].z) / (pVerts[1].z - pVerts[0].z);
-			pVerts[0].y = (pVerts[1].y - pVerts[0].y) * t + pVerts[0].y;
-			pVerts[0].x = (pVerts[1].x - pVerts[0].x) * t + pVerts[0].x;
-			pVerts[0].z = g_ViewParams.m_NearZ;
-			LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
-		}
+	pV = *ppVerts;
+	pEnd = pV + *pnVerts;
+	pFlag = inside;
+	for(; pV != pEnd; ++pV)
+	{
+		DWORD bIn = (VEC_DOT(pPlane->m_Normal, pV->m_vPos) - pPlane->m_Dist > 0.0f);
+
+		*pFlag = bIn;
+		nInside += bIn;
+		pFlag++;
 	}
 
-	if(flags & CLIP_LEFT)
+	if(nInside == 0)
+		return(FALSE);
+
+	if(nInside != *pnVerts)
 	{
-		if(-pVerts[0].z < pVerts[0].x)
+		pOutStart = *ppOut;
+		iPrev = *pnVerts - 1;
+		pPrev = &(*ppVerts)[iPrev];
+		for(i=0; i < *pnVerts; i++)
 		{
-			if(-pVerts[1].z >= pVerts[1].x)
+			pCur = &(*ppVerts)[i];
+
+			if(inside[iPrev])
 			{
-				t = -(pVerts[0].z + pVerts[0].x) / (pVerts[1].x - pVerts[0].x + pVerts[1].z - pVerts[0].z);
-				pVerts[1].z = (pVerts[1].z - pVerts[0].z) * t + pVerts[0].z;
-				pVerts[1].x = -pVerts[1].z;
-				pVerts[1].y = (pVerts[1].y - pVerts[0].y) * t + pVerts[0].y;
-				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
+				**ppOut = *pPrev;
+				++(*ppOut);
 			}
-		}
-		else
-		{
-			if(-pVerts[1].z >= pVerts[1].x)
-				return(FALSE);
 
-			t = -(pVerts[0].z + pVerts[0].x) / (pVerts[1].x - pVerts[0].x + pVerts[1].z - pVerts[0].z);
-			pVerts[0].z = (pVerts[1].z - pVerts[0].z) * t + pVerts[0].z;
-			pVerts[0].x = -pVerts[0].z;
-			pVerts[0].y = (pVerts[1].y - pVerts[0].y) * t + pVerts[0].y;
-			LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
-		}
-	}
-
-	if(flags & CLIP_TOP)
-	{
-		if(pVerts[0].z > pVerts[0].y)
-		{
-			if(pVerts[1].z <= pVerts[1].y)
+			if(inside[iPrev] != inside[i])
 			{
-				t = -(pVerts[0].y - pVerts[0].z) / (pVerts[1].y - pVerts[0].y - pVerts[1].z + pVerts[0].z);
-				pVerts[1].y = pVerts[1].z = (pVerts[1].z - pVerts[0].z) * t + pVerts[0].z;
-				pVerts[1].x = (pVerts[1].x - pVerts[0].x) * t + pVerts[0].x;
-				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
+				t = ClipEdgePoly(pPlane, &pPrev->m_vPos, &pCur->m_vPos, &(*ppOut)->m_vPos);
+				LerpClipVert(pPrev, pCur, *ppOut, t);
+				++(*ppOut);
 			}
-		}
-		else
-		{
-			if(pVerts[1].z <= pVerts[1].y)
-				return(FALSE);
 
-			t = -(pVerts[0].y - pVerts[0].z) / (pVerts[1].y - pVerts[0].y - pVerts[1].z + pVerts[0].z);
-			pVerts[0].y = pVerts[0].z = (pVerts[1].z - pVerts[0].z) * t + pVerts[0].z;
-			pVerts[0].x = (pVerts[1].x - pVerts[0].x) * t + pVerts[0].x;
-			LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+			iPrev = i;
+			pPrev = pCur;
 		}
-	}
 
-	if(flags & CLIP_RIGHT)
-	{
-		if(pVerts[0].z > pVerts[0].x)
-		{
-			if(pVerts[1].z <= pVerts[1].x)
-			{
-				t = -(pVerts[0].x - pVerts[0].z) / (pVerts[1].x - pVerts[0].x - pVerts[1].z + pVerts[0].z);
-				pVerts[1].x = pVerts[1].z = (pVerts[1].z - pVerts[0].z) * t + pVerts[0].z;
-				pVerts[1].y = (pVerts[1].y - pVerts[0].y) * t + pVerts[0].y;
-				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
-			}
-		}
-		else
-		{
-			if(pVerts[1].z <= pVerts[1].x)
-				return(FALSE);
-
-			t = -(pVerts[0].x - pVerts[0].z) / (pVerts[1].x - pVerts[0].x - pVerts[1].z + pVerts[0].z);
-			pVerts[0].x = pVerts[0].z = (pVerts[1].z - pVerts[0].z) * t + pVerts[0].z;
-			pVerts[0].y = (pVerts[1].y - pVerts[0].y) * t + pVerts[0].y;
-			LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
-		}
-	}
-
-	if(flags & CLIP_BOTTOM)
-	{
-		if(-pVerts[0].z < pVerts[0].y)
-		{
-			if(-pVerts[1].z >= pVerts[1].y)
-			{
-				t = -(pVerts[0].z + pVerts[0].y) / (pVerts[1].y - pVerts[0].y + pVerts[1].z - pVerts[0].z);
-				pVerts[1].z = (pVerts[1].z - pVerts[0].z) * t + pVerts[0].z;
-				pVerts[1].y = -pVerts[1].z;
-				pVerts[1].x = (pVerts[1].x - pVerts[0].x) * t + pVerts[0].x;
-				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
-			}
-		}
-		else
-		{
-			if(-pVerts[1].z >= pVerts[1].y)
-				return(FALSE);
-
-			t = -(pVerts[0].z + pVerts[0].y) / (pVerts[1].y - pVerts[0].y + pVerts[1].z - pVerts[0].z);
-			pVerts[0].z = (pVerts[1].z - pVerts[0].z) * t + pVerts[0].z;
-			pVerts[0].y = -pVerts[0].z;
-			pVerts[0].x = (pVerts[1].x - pVerts[0].x) * t + pVerts[0].x;
-			LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
-		}
-	}
-
-	if(flags & CLIP_FAR)
-	{
-		if(g_ViewParams.m_FarZ >= pVerts[0].z)
-		{
-			if(g_ViewParams.m_FarZ < pVerts[1].z)
-			{
-				t = (g_ViewParams.m_FarZ - pVerts[0].z) / (pVerts[1].z - pVerts[0].z);
-				pVerts[1].y = (pVerts[1].y - pVerts[0].y) * t + pVerts[0].y;
-				pVerts[1].x = (pVerts[1].x - pVerts[0].x) * t + pVerts[0].x;
-				pVerts[1].z = g_ViewParams.m_FarZ;
-				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
-			}
-		}
-		else
-		{
-			if(g_ViewParams.m_FarZ < pVerts[1].z)
-				return(FALSE);
-
-			t = (g_ViewParams.m_FarZ - pVerts[0].z) / (pVerts[1].z - pVerts[0].z);
-			pVerts[0].y = (pVerts[1].y - pVerts[0].y) * t + pVerts[0].y;
-			pVerts[0].x = (pVerts[1].x - pVerts[0].x) * t + pVerts[0].x;
-			pVerts[0].z = g_ViewParams.m_FarZ;
-			LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
-		}
+		*pnVerts = *ppOut - pOutStart;
+		*ppVerts = pOutStart;
+		*ppOut += *pnVerts;
 	}
 
 	return(TRUE);
 }
 
-// 0x1001d5f0: takes the texture off the current texture stage.
-inline void d3d_UnsetTexture()
-{
-	if(g_pCurTexture[g_CurTextureStage])
-	{
-		g_pD3DDevice->SetTexture(0, NULL);
-		g_pCurTexture[g_CurTextureStage] = NULL;
-	}
-}
-
-// Functions...
-
-static inline void d3d_DrawLine(DVector *pPt1, DVector *pPt2, DWORD color);
-void d3d_DrawModelShadows(DMatrix *pMat);
-DWORD d3d_GetAlphaBlendEnable();
-
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawModelBox   [0x1001d640]
+//	ROUTINE:	d3d_DrawModelShadows   [0x10029f20]
 //
-//	PURPOSE:	Draws the box of the current model (ModelBoxes).
-//
-//	NEAR:		6528 bytes, retail 6688. The third d3d_DrawLine of the loop
-//				is inline, as in retail, with 7 inline LerpClipVert and 5
-//				calls. But retail also puts the two d3d_ProjectTLVert of
-//				that line inline; here the inline limit of icl keeps them
-//				as calls. The float compares have the operand order of
-//				d3d_ClipLine.
-//				The inliner trace (-mIPOPT_trace=8, with an inline copy of
-//				d3d_ProjectTLVert in this file) shows: in the copy of
-//				d3d_DrawLine in this function, inline_max_total_stats
-//				stops the two calls (stmt count 2227). The "minimum" pass
-//				puts d3d_ClipLine and its LerpClipVert in line before it
-//				gets to d3d_ProjectTLVert, and a higher limit (2200 to
-//				2700) only puts more LerpClipVert in line. In
-//				d3d_DrawLine itself, the calls stay out of line
-//				(stmt 7 + expr 33 > inline_min_stats 15, no loops), as
-//				retail. Tried also: inline_max_calls, inline_limit.
-// ----------------------------------------------------------------------- //
-
-void d3d_DrawModelBox()
-{
-	DVector corners[8];
-	DVector *pPos, *pDims;
-	int i;
-
-	d3d_UnsetTexture();
-
-	if(!g_100453d8->m_AnimTracker.m_pModel)
-		return;
-
-	pPos = &g_100453d8->m_Pos;
-	pDims = &trk_ToAnim(&g_100453d8->m_AnimTracker)->m_vDims;
-
-	corners[0].x = pPos->x - pDims->x;
-	corners[0].y = pPos->y + pDims->y;
-	corners[0].z = pPos->z - pDims->z;
-
-	corners[1].x = pPos->x + pDims->x;
-	corners[1].y = pPos->y + pDims->y;
-	corners[1].z = pPos->z - pDims->z;
-
-	corners[2].x = pPos->x + pDims->x;
-	corners[2].y = pPos->y + pDims->y;
-	corners[2].z = pPos->z + pDims->z;
-
-	corners[3].x = pPos->x - pDims->x;
-	corners[3].y = pPos->y + pDims->y;
-	corners[3].z = pPos->z + pDims->z;
-
-	corners[4].x = pPos->x - pDims->x;
-	corners[4].y = pPos->y - pDims->y;
-	corners[4].z = pPos->z - pDims->z;
-
-	corners[5].x = pPos->x + pDims->x;
-	corners[5].y = pPos->y - pDims->y;
-	corners[5].z = pPos->z - pDims->z;
-
-	corners[6].x = pPos->x + pDims->x;
-	corners[6].y = pPos->y - pDims->y;
-	corners[6].z = pPos->z + pDims->z;
-
-	corners[7].x = pPos->x - pDims->x;
-	corners[7].y = pPos->y - pDims->y;
-	corners[7].z = pPos->z + pDims->z;
-
-	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
-	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, FALSE);
-
-	for(i=0; i < 4; i++)
-	{
-		d3d_DrawLine(&corners[i+4], &corners[((i+1)%4)+4], 0xFFFFFFFF);
-		d3d_DrawLine(&corners[i], &corners[(i+1)%4], 0xFFFFFFFF);
-		d3d_DrawLine(&corners[i], &corners[i+4], 0xFFFFFFFF);
-	}
-
-	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
-	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, g_bZBufferEnable);
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawLine   [0x1001f060]
-//
-//	PURPOSE:	Draws a line between two points of the world. The
-//				compiler gives the arguments in eax, edx and ecx.
-// ----------------------------------------------------------------------- //
-
-static void d3d_DrawLine(DVector *pPt1, DVector *pPt2, DWORD color)
-{
-	TLVertex verts[2];
-
-	verts[1].color = color;
-	verts[0].color = color;
-
-	verts[0].x = pPt1->x;
-	verts[0].y = pPt1->y;
-	verts[0].z = pPt1->z;
-
-	verts[1].x = pPt2->x;
-	verts[1].y = pPt2->y;
-	verts[1].z = pPt2->z;
-
-	MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, (DVector*)&verts[0]);
-	MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, (DVector*)&verts[1]);
-
-	if(d3d_ClipLine(verts, CLIP_ALL))
-	{
-		d3d_ProjectTLVert(&verts[0], &g_ViewParams);
-		d3d_ProjectTLVert(&verts[1], &g_ViewParams);
-
-		g_pD3DDevice->DrawPrimitive(D3DPT_LINELIST, D3DFVF_TLVERTEX, verts, 2, D3DDP_DONOTCLIP);
-	}
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawModelShadows   [0x1001f130]
-//
-//	PURPOSE:	Draws the shadows of the current model: one for each light
-//				direction (at most MaxModelShadows, at most 3) that hits a
-//				floor below the model. The shadow is the model, flattened
-//				onto the floor plane, in black with an alpha that gets
-//				smaller with the distance.
-//
-//				The compiler gives pMat in eax at the register entry
-//				0x1001f134 (d3d_DrawModelPart calls it).
-//
-//	NEAR:		3676 bytes from the register entry, retail 3740. The retail
-//				stack frame is 0x60 bytes larger (0x23c, here 0x1dc): retail
-//				has more locals (unknown). The clamp of MaxModelShadows is
-//				a minimum and then a clamp (retail tests "> 3" with the
-//				flags of the first compare); retail tests the count for
-//				zero again after the clamp (about 15 forms tried). The
-//				arguments of GetRenderState: retail "lea edx,[esp+N]"
-//				before "add esp,-12", here "mov edx,N; add edx,esp" after.
-//
-//	RETAIL BUG:	the light loop writes the light position nLights but
-//				reads the position i. The draw loop uses the light
-//				direction i with the plane and the position i of the
-//				list of lights that hit. The indices are different when
-//				a light before does not hit a floor.
+//	PURPOSE:	Draws the shadow of the current model: the shadow texture
+//				as a quad on the first polygon below the model. The alpha
+//				gets smaller with the distance.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawModelShadows(DMatrix *pMat)
 {
-	DVector vLightPos[3];
-	DVector vCenter;
-	DPlane planes[3];
-	DPlane *pPlane;
-	DMatrix mTemp, mFinal, mShadow;
-	DWORD oldShadeMode, oldAlphaBlend, oldSrcBlend, oldDestBlend, oldZWrite;
-	DWORD oldClipFlags;
-	double fAlpha;
-	float fDist, fRadius, fTemp;
-	int nShadows, nLights, i, iPlane;
+	ClipVert clipBuf[SHADOW_CLIP_VERTS];
+	ClipVert verts[4];
+	ClipVert *pVerts, *pOut, *pV;
+	int nVerts, i;
+	WorldPoly *pPoly;
+	DPlane plane, edgePlane;
+	DVector vHit, vRight, vUp, vForward, vScale, vDown, vEdge;
+	DMatrix mRot, mat;
+	float quat[4];
+	float fDist, fAlpha, fWidth, fHeight, fScale, w, h, u0, v0, u1, v1;
+	DWORD oldClipFlags, oldAlphaBlend, oldSrcBlend, oldDestBlend, oldZWrite;
+	DWORD fogColor;
+	BYTE light[4];
+	union
+	{
+		DWORD	color;
+		BYTE	rgba[4];
+	};
+	SPolyVertex *pCur, *pPrev, *pEnd;
+	RTexture *pTexture;
 
-	nShadows = g_CV_MaxModelShadows < 3 ? g_CV_MaxModelShadows : 3;
-	if(nShadows > 3)
-		nShadows = 3;
-	else if(nShadows < 0)
+	if(!g_bCanDoShadows || !g_pRenderWorld)
 		return;
 
-	if(!nShadows)
-		return;
-
-	if(!g_bCanDoShadows)
-		return;
-
-	fDist = g_fModelDist < 1000.0f ? g_fModelDist : 1000.0f;
-	fTemp = (1000.0f - fDist) * 0.001f * 255.0f;
-	fAlpha = fTemp > 110.0f ? 110.0f : fTemp;
-
+	fDist = g_fModelDist < SHADOW_FADE_DIST ? g_fModelDist : SHADOW_FADE_DIST;
+	fAlpha = (SHADOW_FADE_DIST - fDist) * 0.255f;
+	fAlpha = fAlpha < SHADOW_MAX_ALPHA ? fAlpha : SHADOW_MAX_ALPHA;
 	if(fAlpha >= 254.4)
 		return;
 
-	// Find the lights that hit a floor below the model.
-	nLights = 0;
-	for(i=0; i < nShadows; i++)
-	{
-		if(((ModelLineTestFn)d3d_ModelLineTest)(&g_100453d8->m_Pos, &planes[nLights], &g_ModelLightDirs[i]) &&
-			planes[nLights].m_Normal.y > 0.7f)
-		{
-			vLightPos[nLights].x = -g_ModelLightDirs[i].x;
-			vLightPos[nLights].y = -g_ModelLightDirs[i].y;
-			vLightPos[nLights].z = -g_ModelLightDirs[i].z;
-
-			vLightPos[nLights].x = 200.0f * vLightPos[i].x;
-			vLightPos[nLights].y = 200.0f * vLightPos[i].y;
-			vLightPos[nLights].z = 200.0f * vLightPos[i].z;
-
-			vLightPos[nLights].x = vLightPos[i].x + g_100453d8->m_Pos.x;
-			vLightPos[nLights].y = vLightPos[i].y + g_100453d8->m_Pos.y;
-			vLightPos[nLights].z = vLightPos[i].z + g_100453d8->m_Pos.z;
-
-			nLights++;
-		}
-	}
-
-	// The shadows use a lower LOD.
-	g_100453d0 += g_CV_ShadowLodOffset;
-	g_100453d0 = g_100453d0 < 0 ? 0 : (g_100453d0 > g_100453dc->m_nLODs ? g_100453dc->m_nLODs : g_100453d0);
+	pPoly = NULL;
+	if(!d3d_ModelLineTest(&g_100453d8->m_Pos, &plane, &g_vShadowDir, &pPoly, &vHit))
+		return;
 
 	oldClipFlags = g_ClipFlags;
 	g_ClipFlags = 0x3f;
 
-	d3d_UnsetTexture();
+	// RETAIL BUG: with no shadow texture, g_ClipFlags does not get its old
+	// value again.
+	if(!g_pShadowTexture)
+		return;
+
+	if(!d3d_SetPolyTexture((SharedTexture*)g_pShadowTexture, g_CurTextureStage))
+		return;
 
 	if(g_CV_FogEnable)
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, FALSE);
 
-	g_pD3DDevice->GetRenderState(D3DRENDERSTATE_SHADEMODE, &oldShadeMode);
-	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SHADEMODE, D3DSHADE_FLAT);
 	g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &oldAlphaBlend);
 	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
 	g_pD3DDevice->GetRenderState(D3DRENDERSTATE_SRCBLEND, &oldSrcBlend);
@@ -579,49 +250,119 @@ void d3d_DrawModelShadows(DMatrix *pMat)
 	g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ZWRITEENABLE, &oldZWrite);
 	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
 
-	for(i=0; i < nLights; i++)
+	// Move it a little above the floor.
+	vHit.y += 0.1f;
+
+	pTexture = g_pCurTexture[g_CurTextureStage];
+	fWidth = (float)pTexture->m_pSelf->m_Width;
+	fHeight = (float)pTexture->m_pSelf->m_Height;
+
+	d3d_GetFogColor(&vHit, (BYTE*)&fogColor);
+
+	w = fWidth;
+	h = fHeight;
+	u0 = 0.0f;
+	v0 = 0.0f;
+	u1 = fWidth * g_TextureScale[0][0];
+	v1 = fHeight * g_TextureScale[0][1];
+
+	// Turn the quad to the floor.
+	gr_BuildFrameOfReference(&plane.m_Normal, &g_vShadowUp, &vRight, &vUp, &vForward);
+	Mat_SetBasisVectors(&mRot, &vRight, &vUp, &vForward);
+	quat_ConvertFromMatrix(quat, mRot.m);
+
+	fScale = (g_100453d8->m_MaxDims.x - g_100453d8->m_MinDims.x) / (w * 1.5f);
+	VEC_SET(vScale, fScale, fScale, fScale);
+	SetupTransform(&vHit, quat, &vScale, &mat);
+
+	VEC_SET(vDown, 0.0f, 0.0f, -1.0f);
+	MatVMul_InPlace_3x3(&mat, &vDown);
+
+	d3d_GetLightGridColor(&g_pRenderWorld->m_LightTable, &vHit, light);
+	rgba[2] = light[2];
+	rgba[1] = light[1];
+	rgba[0] = light[0];
+	rgba[3] = (BYTE)fAlpha;
+
+	pV = &verts[g_ShadowVertOrder[0]];
+	pV->m_vPos.x = -w;
+	pV->m_vPos.y = h;
+	pV->m_vPos.z = 0.0f;
+	pV->m_fU = u0;
+	pV->m_fV = v0;
+	pV->m_Diffuse = color;
+	pV->m_Specular = fogColor;
+
+	pV = &verts[g_ShadowVertOrder[1]];
+	pV->m_vPos.x = w;
+	pV->m_vPos.y = h;
+	pV->m_vPos.z = 0.0f;
+	pV->m_fU = u1;
+	pV->m_fV = v0;
+	pV->m_Diffuse = color;
+	pV->m_Specular = fogColor;
+
+	pV = &verts[g_ShadowVertOrder[2]];
+	pV->m_vPos.x = w;
+	pV->m_vPos.y = -h;
+	pV->m_vPos.z = 0.0f;
+	pV->m_fU = u1;
+	pV->m_fV = v1;
+	pV->m_Diffuse = color;
+	pV->m_Specular = fogColor;
+
+	pV = &verts[g_ShadowVertOrder[3]];
+	pV->m_vPos.x = -w;
+	pV->m_vPos.y = -h;
+	pV->m_vPos.z = 0.0f;
+	pV->m_fU = u0;
+	pV->m_fV = v1;
+	pV->m_Diffuse = color;
+	pV->m_Specular = fogColor;
+
+	for(i=0; i < 4; i++)
+		MatVMul_InPlace_H(&mat, &verts[i].m_vPos);
+
+	pVerts = verts;
+	nVerts = 4;
+
+	// Clip the quad against the edges of the polygon.
+	if(pPoly)
 	{
-		d3d_SetupShadowMatrix(&mShadow, &planes[i], &vLightPos[i], &g_ModelLightDirs[i]);
+		pOut = clipBuf;
 
-		MatMul(&mTemp, &g_ViewParams.m_mFullTransform, &mShadow);
-		MatMul(&mFinal, &mTemp, pMat);
+		if(!g_pRenderWorld)
+			goto Restore;
 
-		// RETAIL BUG: the from animation is also given as the to
-		// animation (tracker +0x20 twice, not +0x20 and +0x30). The
-		// shadow thus does not blend into the next animation as the
-		// model does.
-		d3d_SetupModelTransforms(g_100453dc, trk_FromAnim(g_100453d4), trk_FromAnim(g_100453d4),
-			g_100453d4->m_Prev.m_iFrame, g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent, &mFinal, g_100453dc->m_Transforms);
+		// The view must be in front of the polygon.
+		if(!(VEC_DOT(g_ViewParams.m_Pos, pPoly->m_pSurface->m_pPlane->m_Normal) -
+			pPoly->m_pSurface->m_pPlane->m_Dist > 0.01f))
+			goto Restore;
 
-		// Clip the shadow sphere against the view planes.
-		MatVMul_H(&vCenter, &mShadow, &g_100453d8->m_Pos);
-
-		g_ClipFlags = 0x3f;
-		fRadius = g_fModelRadius;
-		for(iPlane=0; iPlane < 6; iPlane++)
+		pEnd = &pPoly->m_Vertices[pPoly->m_nVertices];
+		pPrev = pEnd - 1;
+		for(pCur=pPoly->m_Vertices; pCur != pEnd; )
 		{
-			pPlane = &g_ViewParams.m_ClipPlanes[iPlane];
-			fDist = pPlane->m_Normal.x * vCenter.x + pPlane->m_Normal.y * vCenter.y +
-				pPlane->m_Normal.z * vCenter.z - pPlane->m_Dist;
+			VEC_SUB(vEdge, pCur->m_Vertex->m_Vec, pPrev->m_Vertex->m_Vec);
+			VEC_CROSS(edgePlane.m_Normal, vEdge, pPoly->m_pSurface->m_pPlane->m_Normal);
+			VEC_NORM(edgePlane.m_Normal);
+			edgePlane.m_Dist = VEC_DOT(edgePlane.m_Normal, pCur->m_Vertex->m_Vec);
 
-			if(fDist < -fRadius)
-				goto NextShadow;
+			if(!ClipPolyEdge(&edgePlane, &pVerts, &nVerts, &pOut))
+				goto Restore;
 
-			if(fDist > fRadius)
-				g_ClipFlags &= ~(1 << iPlane);
+			pPrev = pCur;
+			++pCur;
 		}
-
-		d3d_TransformModelVertsDefault();
-
-		if(!g_ClipFlags)
-			d3d_DrawModelShadow((DWORD)fAlpha << 24);
-		else
-			d3d_DrawModelShadowClip((DWORD)fAlpha << 24);
-
-NextShadow:;
 	}
 
-	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SHADEMODE, oldShadeMode);
+	if(d3d_XFormClip(&pVerts, &nVerts, &g_ViewParams, 0))
+	{
+		g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,
+			D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT);
+	}
+
+Restore:
 	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, oldAlphaBlend);
 	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, oldSrcBlend);
 	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, oldDestBlend);
@@ -634,30 +375,174 @@ NextShadow:;
 }
 
 
-// Sets the texture of the model (the skin) on the texture stage, or no
-// texture. Then sets the fill mode and gives the fullbrite flag.
-inline void d3d_SetupModelTexture(BOOL *pbFullbrite)
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawModelPart   [0x1002ac50]
+//
+//	PURPOSE:	Draws the triangles of the current model: with the env map
+//				only (EnvMapAll), with the env map and then the skin
+//				blended on it (an env map model), or with the skin. Then
+//				the shadow and the box.
+// ----------------------------------------------------------------------- //
+
+void d3d_DrawModelPart(DMatrix *pMat)
+{
+	DWORD oldAlphaBlend;
+	BOOL bFullbrite;
+
+	if(g_CV_EnvMapAll && g_pStruct->m_pEnvMap)
+	{
+		if(g_100453d8->m_Unknown_0x19c)
+			d3d_SetPolyTexture((SharedTexture*)g_100453d8->m_Unknown_0x19c, g_CurTextureStage);
+		else
+			d3d_SetPolyTexture((SharedTexture*)g_pStruct->m_pEnvMap, g_CurTextureStage);
+
+		d3d_DrawModelTris(FALSE, TRUE, 0);
+	}
+	else if(g_bModelEnvMap)
+	{
+		if(g_100453d8->m_Unknown_0x19c)
+			d3d_SetPolyTexture((SharedTexture*)g_100453d8->m_Unknown_0x19c, g_CurTextureStage);
+		else
+			d3d_SetPolyTexture((SharedTexture*)g_pStruct->m_pEnvMap, g_CurTextureStage);
+
+		d3d_DrawModelTris(FALSE, TRUE, 0);
+
+		if(!(g_100453d8->m_Flags2 & 0x40))
+		{
+			g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &oldAlphaBlend);
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
+
+			d3d_SetupModelTexture(g_fModelDist, &bFullbrite);
+			d3d_DrawModelTris(FALSE, FALSE, g_CV_CoolFog);
+
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FILLMODE, g_SavedFillMode);
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, oldAlphaBlend);
+		}
+	}
+	else
+	{
+		d3d_SetupModelTexture(g_fModelDist, &bFullbrite);
+		d3d_DrawModelTris(bFullbrite, FALSE, g_CV_CoolFog);
+
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FILLMODE, g_SavedFillMode);
+	}
+
+	if(g_ModelHookData.m_ObjectFlags & FLAG_SHADOW)
+		d3d_DrawModelShadows(pMat);
+
+	if(g_CV_ModelBoxes)
+		d3d_DrawModelBox();
+
+	if((g_ModelHookData.m_ObjectFlags & FLAG_REALLYCLOSE) && g_CV_ReallyClose)
+		g_ViewParams.m_NearZ = 7.0f;
+}
+
+
+// Draws a line between two points of the world.
+static inline void d3d_DrawLine(DVector *pPt1, DVector *pPt2, DWORD color)
+{
+	ClipVert verts[2];
+
+	verts[1].m_Diffuse = color;
+	verts[0].m_Diffuse = color;
+
+	VEC_COPY(verts[0].m_vPos, *pPt1);
+	VEC_COPY(verts[1].m_vPos, *pPt2);
+
+	MatVMul_InPlace_H(&g_ViewParams.m_mWorldToCamera, &verts[0].m_vPos);
+	MatVMul_InPlace_H(&g_ViewParams.m_mWorldToCamera, &verts[1].m_vPos);
+
+	if(d3d_ClipLine(verts, 0x3f))
+	{
+		d3d_ProjectVert(&verts[0], &g_ViewParams);
+		d3d_ProjectVert(&verts[1], &g_ViewParams);
+
+		g_pD3DDevice->DrawPrimitive(D3DPT_LINELIST, D3DFVF_TLVERTEX, verts, 2, D3DDP_DONOTCLIP);
+	}
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawModelBox   [0x1002afd0]
+//
+//	PURPOSE:	Draws the box of the current model (ModelBoxes).
+// ----------------------------------------------------------------------- //
+
+void d3d_DrawModelBox()
+{
+	DVector corners[8];
+	DVector vMin, vMax;
+	int i;
+
+	d3d_DisableStageTexture();
+
+	vMin.x = g_100453d8->m_MinDims.x + g_100453d8->m_Pos.x;
+	vMin.y = g_100453d8->m_MinDims.y + g_100453d8->m_Pos.y;
+	vMin.z = g_100453d8->m_MinDims.z + g_100453d8->m_Pos.z;
+	vMax.x = g_100453d8->m_MaxDims.x + g_100453d8->m_Pos.x;
+	vMax.y = g_100453d8->m_MaxDims.y + g_100453d8->m_Pos.y;
+	vMax.z = g_100453d8->m_MaxDims.z + g_100453d8->m_Pos.z;
+
+	VEC_SET(corners[0], vMin.x, vMax.y, vMin.z);
+	VEC_SET(corners[1], vMax.x, vMax.y, vMin.z);
+	VEC_SET(corners[2], vMax.x, vMax.y, vMax.z);
+	VEC_SET(corners[3], vMin.x, vMax.y, vMax.z);
+
+	VEC_SET(corners[4], vMin.x, vMin.y, vMin.z);
+	VEC_SET(corners[5], vMax.x, vMin.y, vMin.z);
+	VEC_SET(corners[6], vMax.x, vMin.y, vMax.z);
+	VEC_SET(corners[7], vMin.x, vMin.y, vMax.z);
+
+	for(i=0; i < 4; i++)
+	{
+		d3d_DrawLine(&corners[i+4], &corners[((i+1)%4)+4], 0xFFFFFFFF);
+		d3d_DrawLine(&corners[i], &corners[(i+1)%4], 0xFFFFFFFF);
+		d3d_DrawLine(&corners[i], &corners[i+4], 0xFFFFFFFF);
+	}
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_SetupModelTexture   [0x1002b470] (name ours)
+//
+//	PURPOSE:	Puts the skin of the model on the texture stage, or no
+//				texture. Then sets the fill mode and gives the fullbrite
+//				flag. The distance is not used.
+// ----------------------------------------------------------------------- //
+
+void d3d_SetupModelTexture(float fDist, BOOL *pbFullbrite)
 {
 	SharedTexture *pSkin;
 	DWORD bAlphaBlend;
 	BOOL bFullbrite;
 
+	g_ModelPanU = g_ModelPanV = 0.0f;
+
 	pSkin = (SharedTexture*)g_100453d8->m_Unknown_0x128;
 	if(pSkin && g_CV_TextureModels && (g_ModelHookData.m_Flags & MHF_USETEXTURE))
 	{
-		if(!d3d_SetPolyTexture(pSkin, g_CurTextureStage))
-			d3d_UnsetTexture();
+		if(d3d_SetPolyTexture(pSkin, g_CurTextureStage))
+		{
+			g_ModelPanU = g_TextureScale[0][0] * g_fTexelOffset;
+			g_ModelPanV = g_TextureScale[0][1] * g_fTexelOffset;
+		}
+		else
+		{
+			d3d_DisableStageTexture();
+		}
 	}
 	else
 	{
-		d3d_UnsetTexture();
+		d3d_DisableStageTexture();
 	}
 
 	g_pD3DDevice->GetRenderState(D3DRENDERSTATE_FILLMODE, &g_SavedFillMode);
 	if(g_ModelHookData.m_ObjectFlags & FLAG_MODELWIREFRAME)
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FILLMODE, D3DFILL_WIREFRAME);
 
-	bAlphaBlend = d3d_GetAlphaBlendEnable();
+	g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &bAlphaBlend);
 
 	bFullbrite = FALSE;
 	if(g_bModelFullbrites && g_CV_ModelFullbrite && g_pCurTexture[g_CurTextureStage] &&
@@ -667,96 +552,9 @@ inline void d3d_SetupModelTexture(BOOL *pbFullbrite)
 		if(g_CV_ShowFullbriteModels)
 		{
 			bFullbrite = FALSE;
-			d3d_UnsetTexture();
+			d3d_DisableStageTexture();
 		}
 	}
 
 	*pbFullbrite = bFullbrite;
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawModelPart   [0x1001ffd0]
-//
-//	PURPOSE:	Draws the triangles of the current model: with the env map
-//				only (EnvMapAll), with the env map and then the skin
-//				blended on it (an env map model), or with the skin. Then
-//				the shadows and the box.
-//
-//	NOTE:		SPLIT.md lists 0x1001ffd0 (1584) and 0x10020600 (976).
-//
-//	NEAR:		2544 bytes, retail 2560. Retail puts the address of pMat in
-//				edi at the start ("lea edi,[esp+0x14]") and keeps it for
-//				the d3d_DrawModelShadows call at the end. Thus retail has
-//				one register less, and it reads pRenderData again from
-//				memory in the inline d3d_SetPolyTexture. The arguments of
-//				GetRenderState have the lea residual of
-//				d3d_DrawModelShadows.
-//				It is one function of 2560 bytes: 0x10020600 is in an
-//				instruction and has no caller.
-// ----------------------------------------------------------------------- //
-
-void d3d_DrawModelPart(DMatrix *pMat)
-{
-	SharedTexture *pEnvMap;
-	DWORD oldAlphaBlend;
-	BOOL bFullbrite;
-	BOOL bShadow;
-
-	if(g_CV_EnvMapAll && (pEnvMap = (SharedTexture*)g_pStruct->m_pEnvMap))
-	{
-		d3d_SetPolyTexture(pEnvMap, g_CurTextureStage);
-		((DrawModelTrisFn)d3d_DrawModelTris)(FALSE, TRUE, 0);
-	}
-	else if(g_bModelEnvMap)
-	{
-		pEnvMap = (SharedTexture*)g_pStruct->m_pEnvMap;
-		d3d_SetPolyTexture(pEnvMap, g_CurTextureStage);
-		((DrawModelTrisFn)d3d_DrawModelTris)(FALSE, TRUE, 0);
-
-		g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &oldAlphaBlend);
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
-
-		d3d_SetupModelTexture(&bFullbrite);
-		((DrawModelTrisFn)d3d_DrawModelTris)(FALSE, FALSE, g_CV_CoolFog);
-
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FILLMODE, g_SavedFillMode);
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, oldAlphaBlend);
-	}
-	else
-	{
-		d3d_SetupModelTexture(&bFullbrite);
-		((DrawModelTrisFn)d3d_DrawModelTris)(bFullbrite, FALSE, g_CV_CoolFog);
-
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FILLMODE, g_SavedFillMode);
-	}
-
-	bShadow = (g_ModelHookData.m_ObjectFlags & FLAG_SHADOW) != 0;
-	if(bShadow)
-		d3d_DrawModelShadows(pMat);
-
-	if(g_CV_ModelBoxes)
-		d3d_DrawModelBox();
-
-	if(g_ModelHookData.m_ObjectFlags & FLAG_REALLYCLOSE)
-		g_ViewParams.m_NearZ = 7.0f;
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_GetAlphaBlendEnable   [0x100209d0]
-//
-//	NEAR:		48 bytes, the same size. Retail "lea edx,[esp+0xc]" before
-//				"add esp,-12", here "mov edx,N; add edx,esp" after. Other
-//				compiler flags and source forms do not change this.
-// ----------------------------------------------------------------------- //
-
-DWORD d3d_GetAlphaBlendEnable()
-{
-	DWORD value;
-
-	g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &value);
-	return(value);
 }
