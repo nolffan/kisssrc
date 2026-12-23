@@ -22,7 +22,9 @@ static inline BOOL IsDelimiter(char c)
 		if (c == g_pDelimiters[i])
 			return TRUE;
 	}
-	return c == 0;
+	if (!c)
+		return TRUE;
+	return FALSE;
 }
 
 BOOL CCmdLineArgs::AddArg(char *pStart, int nLen)
@@ -40,16 +42,16 @@ BOOL CCmdLineArgs::AddArg(char *pStart, int nLen)
 
 int CCmdLineArgs::Parse(char *szCmdLine)
 {
+	Term();
+	Init();
+
+	if (!szCmdLine || !*szCmdLine)
+		return 0;
+
 	char *p = szCmdLine;
 	char *pStart = NULL;
 	BOOL bQuote = FALSE;
 	BOOL bBetween = TRUE;
-
-	Term();
-	Init();
-
-	if (!p || !*p)
-		return 0;
 
 	do
 	{

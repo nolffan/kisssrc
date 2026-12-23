@@ -24,8 +24,9 @@ BOOL CCDCheck::Check(HWND hWnd)
 
 	while (1)
 	{
-		if (::MessageBox(hWnd, GetResString(IDS_INSERT_CD), "KISS Psycho Circus", MB_OKCANCEL | MB_ICONEXCLAMATION) != IDOK)
-			return FALSE;
+		char *szText = GetResString(IDS_INSERT_CD);
+		if (::MessageBox(hWnd, szText, "KISS Psycho Circus", MB_OKCANCEL | MB_ICONEXCLAMATION) != IDOK)
+			break;
 
 		CWaitCursor wait;
 		if (IsDiscIn())
@@ -35,6 +36,7 @@ BOOL CCDCheck::Check(HWND hWnd)
 		if (IsDiscIn())
 			return TRUE;
 	}
+	return FALSE;
 }
 
 BOOL CCDCheck::IsDiscIn()

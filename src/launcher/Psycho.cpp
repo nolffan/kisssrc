@@ -112,11 +112,13 @@ BOOL CPsychoApp::IsInstalled()
 	CRegKey key;
 	char szPath[256];
 
-	if (key.Open(HKEY_CURRENT_USER, "Software\\Third Law Interactive\\Psycho Circus Launcher\\1.0") != ERROR_SUCCESS)
+	LONG lRes = key.Open(HKEY_CURRENT_USER, "Software\\Third Law Interactive\\Psycho Circus Launcher\\1.0");
+	if (lRes != ERROR_SUCCESS)
 		return FALSE;
 
 	DWORD dwSize = 256;
-	if (key.QueryValue(szPath, "InstallPath", &dwSize) != ERROR_SUCCESS)
+	lRes = key.QueryValue(szPath, "InstallPath", &dwSize);
+	if (lRes != ERROR_SUCCESS)
 		return FALSE;
 	return TRUE;
 }

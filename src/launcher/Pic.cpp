@@ -29,7 +29,7 @@ CPic::~CPic()
 void CPic::Draw(CDC *pDC, int x, int y)
 {
 	CPalette *pOldPalette = NULL;
-	BITMAP bm;
+	DIBSECTION ds;
 
 	if (m_bPalette == TRUE || m_pPalette)
 	{
@@ -41,12 +41,12 @@ void CPic::Draw(CDC *pDC, int x, int y)
 		OutputDebugString(szMsg);
 	}
 
-	GetBitmap(&bm);
+	GetObject(sizeof(ds), &ds);
 
 	CDC dcMem;
 	dcMem.CreateCompatibleDC(pDC);
 	CBitmap *pOldBitmap = dcMem.SelectObject(this);
-	pDC->BitBlt(x, y, bm.bmWidth, bm.bmHeight, &dcMem, 0, 0, SRCCOPY);
+	pDC->BitBlt(x, y, ds.dsBm.bmWidth, ds.dsBm.bmHeight, &dcMem, 0, 0, SRCCOPY);
 	dcMem.SelectObject(pOldBitmap);
 
 	if (m_bPalette == TRUE || m_pPalette)
@@ -67,10 +67,10 @@ void CPic::Load(HINSTANCE hInstance, CDC *pDC, char *szBitmap, char *szPalette)
 
 	Attach(hBitmap);
 
-	BITMAP bm;
-	GetBitmap(&bm);
-	m_nWidth = bm.bmWidth;
-	m_nHeight = bm.bmHeight;
+	DIBSECTION ds;
+	GetObject(sizeof(ds), &ds);
+	m_nWidth = ds.dsBm.bmWidth;
+	m_nHeight = ds.dsBm.bmHeight;
 
 	if (pDC->GetDeviceCaps(RASTERCAPS) & RC_PALETTE)
 		LoadPalette(hInstance, szPalette);
@@ -87,10 +87,10 @@ void CPic::Load(HINSTANCE hInstance, CDC *pDC, char *szBitmap, CPalette *pPalett
 
 	Attach(hBitmap);
 
-	BITMAP bm;
-	GetBitmap(&bm);
-	m_nWidth = bm.bmWidth;
-	m_nHeight = bm.bmHeight;
+	DIBSECTION ds;
+	GetObject(sizeof(ds), &ds);
+	m_nWidth = ds.dsBm.bmWidth;
+	m_nHeight = ds.dsBm.bmHeight;
 
 	if (pDC->GetDeviceCaps(RASTERCAPS) & RC_PALETTE)
 		m_pPalette = pPalette;

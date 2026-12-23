@@ -21,7 +21,7 @@ public:
 	void		Load(HINSTANCE hInstance, CDC *pDC, char *szBitmap, char *szPalette);
 	void		Load(HINSTANCE hInstance, CDC *pDC, char *szBitmap, CPalette *pPalette);
 	CPalette*	SelectPalette(CDC *pDC, BOOL bForceBackground);
-	CPalette*	GetPalette()	{ return m_bPalette ? &m_Palette : NULL; }
+	CPalette*	GetPalette()	{ return !m_bPalette ? NULL : &m_Palette; }
 
 protected:
 	BOOL		LoadPalette(HINSTANCE hInstance, char *szPalette);

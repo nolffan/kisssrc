@@ -20,7 +20,8 @@ public:
 	void Init()
 	{
 		m_nArgs = 0;
-		memset(m_pArgs, 0, sizeof(m_pArgs));
+		for (int i = 0; i < MAX_CMDLINE_ARGS; i++)
+			m_pArgs[i] = NULL;
 	}
 
 	void Term()

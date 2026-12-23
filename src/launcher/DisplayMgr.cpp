@@ -448,7 +448,7 @@ CRenderer* CDisplayMgr::FindRenderer(char *szName)
 			CRenderer *pRenderer = (CRenderer*)m_Renderers.GetNext(pos);
 			if (pRenderer)
 			{
-				if (strcmp(pRenderer->GetName(), szName) == 0)
+				if (strcmp(szName, pRenderer->GetName()) == 0)
 					return pRenderer;
 			}
 		}
@@ -520,12 +520,13 @@ int CDisplayMgr::FindRenderers(char *szDir)
 	{
 		if (AddRenderer(fd.name))
 			nFound++;
-		bFound = _findnext(hFind, &fd) != -1;
+		if (_findnext(hFind, &fd) == -1)
+			bFound = FALSE;
 	}
 	return nFound;
 }
 
-static inline void GetConfigValue(char *szValue, char *p)
+static inline void GetConfigValue(char *szValue, char *&p)
 {
 	while (*p == '\"' || *p == ' ')
 		p++;
@@ -577,32 +578,38 @@ BOOL CDisplayMgr::LoadConfig(char *szConfig)
 
 		if (_strnicmp(p, "RenderDll", 9) == 0)
 		{
-			GetConfigValue(szRenderDll, p + 9);
+			p += 9;
+			GetConfigValue(szRenderDll, p);
 			bRenderDll = TRUE;
 		}
 		else if (_strnicmp(p, "Renderer", 8) == 0)
 		{
-			GetConfigValue(szRenderer, p + 8);
+			p += 8;
+			GetConfigValue(szRenderer, p);
 			bRenderer = TRUE;
 		}
 		else if (_strnicmp(p, "CardDesc", 8) == 0)
 		{
-			GetConfigValue(szCardDesc, p + 8);
+			p += 8;
+			GetConfigValue(szCardDesc, p);
 			bCardDesc = TRUE;
 		}
 		else if (_strnicmp(p, "ScreenWidth", 11) == 0)
 		{
-			GetConfigValue(szWidth, p + 11);
+			p += 11;
+			GetConfigValue(szWidth, p);
 			bWidth = TRUE;
 		}
 		else if (_strnicmp(p, "ScreenHeight", 12) == 0)
 		{
-			GetConfigValue(szHeight, p + 12);
+			p += 12;
+			GetConfigValue(szHeight, p);
 			bHeight = TRUE;
 		}
 		else if (_strnicmp(p, "ScreenDepth", 11) == 0)
 		{
-			GetConfigValue(szDepth, p + 11);
+			p += 11;
+			GetConfigValue(szDepth, p);
 			bDepth = TRUE;
 		}
 
@@ -617,8 +624,9 @@ BOOL CDisplayMgr::LoadConfig(char *szConfig)
 		{
 			if (bCardDesc)
 				m_pCurRenderer->SetCurDisplay(szCardDesc);
-			if (m_pCurRenderer->m_pCurDisplay)
-				m_pCurRenderer->m_pCurDisplay->SetCurMode(atoi(szWidth), atoi(szHeight), atoi(szDepth));
+			CDisplay *pDisplay = m_pCurRenderer->m_pCurDisplay;
+			if (pDisplay)
+				pDisplay->SetCurMode(atoi(szWidth), atoi(szHeight), atoi(szDepth));
 		}
 	}
 	fclose(pFile);
@@ -640,7 +648,7 @@ BOOL CDisplayMgr::UpdateLists(HWND hRenderers, HWND hDisplays, HWND hModes)
 
 	CRenderer *pOldRenderer = m_pCurRenderer;
 	CRenderer *pRenderer = GetSelected(hRenderers);
-	if (pRenderer != pOldRenderer)
+	if (pOldRenderer != pRenderer)
 	{
 		m_pCurRenderer = pRenderer;
 		if (!SelectCurRenderer(hRenderers))
@@ -654,7 +662,7 @@ BOOL CDisplayMgr::UpdateLists(HWND hRenderers, HWND hDisplays, HWND hModes)
 
 	CDisplay *pOldDisplay = pRenderer->m_pCurDisplay;
 	CDisplay *pDisplay = pRenderer->GetSelected(hDisplays);
-	if (pDisplay != pOldDisplay || bChanged)
+	if (pOldDisplay != pDisplay || bChanged)
 	{
 		pRenderer->m_pCurDisplay = pDisplay;
 		if (!pRenderer->SelectCurDisplay(hDisplays))
@@ -668,7 +676,7 @@ BOOL CDisplayMgr::UpdateLists(HWND hRenderers, HWND hDisplays, HWND hModes)
 
 	CDisplayMode *pOldMode = pDisplay->m_pCurMode;
 	CDisplayMode *pMode = pDisplay->GetSelected(hModes);
-	if (pMode != pOldMode || bChanged)
+	if (pOldMode != pMode || bChanged)
 		pDisplay->m_pCurMode = pMode;
 	return TRUE;
 }
@@ -725,11 +733,12 @@ CString CDisplayMgr::GetCmdLine()
 	sCmdLine += "\"";
 	sCmdLine += sDescription;
 	sCmdLine += "\"";
-	if (pDisplay->m_pCurMode)
+	CDisplayMode *pMode = pDisplay->m_pCurMode;
+	if (pMode)
 	{
 		CString sMode;
 		sMode.Format(" ++screenwidth %i ++screenheight %i ++screendepth %i",
-			pDisplay->m_pCurMode->m_nWidth, pDisplay->m_pCurMode->m_nHeight, pDisplay->m_pCurMode->m_nDepth);
+			pMode->GetWidth(), pMode->GetHeight(), pMode->GetDepth());
 		sCmdLine += sMode;
 	}
 	return sCmdLine;

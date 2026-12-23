@@ -256,14 +256,14 @@ void CPsychoDlg::OnPaletteChanged(CWnd* pFocusWnd)
 		CClientDC dc(this);
 
 		CPalette *pOldPalette = m_Background.SelectPalette(&dc, FALSE);
-		if (pOldPalette)
-		{
-			// Not a call, but the address of the function: always TRUE, and
-			// the palette is not realized.
-			if (dc.RealizePalette)
-				Invalidate();
-			dc.SelectPalette(pOldPalette, FALSE);
-		}
+		if (!pOldPalette)
+			return;
+
+		// Not a call, but the address of the function: always TRUE, and
+		// the palette is not realized.
+		if (dc.RealizePalette)
+			Invalidate();
+		dc.SelectPalette(pOldPalette, FALSE);
 	}
 }
 

@@ -26,6 +26,9 @@ public:
 
 	CString	GetListText();
 	CString	GetName();
+	int		GetWidth()	{ return m_nWidth; }
+	int		GetHeight()	{ return m_nHeight; }
+	int		GetDepth()	{ return m_nDepth; }
 
 public:
 	int		m_nWidth;		// +0x00
@@ -90,7 +93,9 @@ public:
 	CDisplay* GetFirst()
 	{
 		m_Pos = m_Displays.GetHeadPosition();
-		return GetNext();
+		if (!m_Pos)
+			return NULL;
+		return (CDisplay*)m_Displays.GetNext(m_Pos);
 	}
 	CDisplay* GetNext()
 	{
@@ -125,7 +130,9 @@ public:
 	CRenderer* GetFirst()
 	{
 		m_Pos = m_Renderers.GetHeadPosition();
-		return GetNext();
+		if (!m_Pos)
+			return NULL;
+		return (CRenderer*)m_Renderers.GetNext(m_Pos);
 	}
 	CRenderer* GetNext()
 	{

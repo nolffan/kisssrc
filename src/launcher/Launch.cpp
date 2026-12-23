@@ -25,9 +25,11 @@ BOOL IsRezInstalled()
 	CRegKey key;
 	DWORD dwValue;
 
-	if (key.Open(HKEY_CURRENT_USER, LAUNCHER_KEY) == ERROR_SUCCESS)
+	LONG lRes = key.Open(HKEY_CURRENT_USER, LAUNCHER_KEY);
+	if (lRes == ERROR_SUCCESS)
 	{
-		if (key.QueryValue(dwValue, "RezInstalled") == ERROR_SUCCESS)
+		lRes = key.QueryValue(dwValue, "RezInstalled");
+		if (lRes == ERROR_SUCCESS)
 			return TRUE;
 	}
 	return FALSE;
@@ -38,9 +40,11 @@ BOOL IsMusicInstalled()
 	CRegKey key;
 	DWORD dwValue;
 
-	if (key.Open(HKEY_CURRENT_USER, LAUNCHER_KEY) == ERROR_SUCCESS)
+	LONG lRes = key.Open(HKEY_CURRENT_USER, LAUNCHER_KEY);
+	if (lRes == ERROR_SUCCESS)
 	{
-		if (key.QueryValue(dwValue, "MusicInstalled") == ERROR_SUCCESS)
+		lRes = key.QueryValue(dwValue, "MusicInstalled");
+		if (lRes == ERROR_SUCCESS)
 			return TRUE;
 	}
 	return FALSE;
@@ -51,9 +55,11 @@ BOOL IsMoviesInstalled()
 	CRegKey key;
 	DWORD dwValue;
 
-	if (key.Open(HKEY_CURRENT_USER, LAUNCHER_KEY) == ERROR_SUCCESS)
+	LONG lRes = key.Open(HKEY_CURRENT_USER, LAUNCHER_KEY);
+	if (lRes == ERROR_SUCCESS)
 	{
-		if (key.QueryValue(dwValue, "MoviesInstalled") == ERROR_SUCCESS)
+		lRes = key.QueryValue(dwValue, "MoviesInstalled");
+		if (lRes == ERROR_SUCCESS)
 			return TRUE;
 	}
 	return FALSE;
@@ -63,9 +69,11 @@ BOOL GetInstallPath(char *szPath, DWORD dwSize)
 {
 	CRegKey key;
 
-	if (key.Open(HKEY_CURRENT_USER, LAUNCHER_KEY) == ERROR_SUCCESS)
+	LONG lRes = key.Open(HKEY_CURRENT_USER, LAUNCHER_KEY);
+	if (lRes == ERROR_SUCCESS)
 	{
-		if (key.QueryValue(szPath, "InstallPath", &dwSize) == ERROR_SUCCESS)
+		lRes = key.QueryValue(szPath, "InstallPath", &dwSize);
+		if (lRes == ERROR_SUCCESS)
 			return TRUE;
 	}
 	return FALSE;
@@ -88,17 +96,16 @@ static PassedArg s_PassedArgs[] =		// 0x004253f0
 	{ "+host", TRUE },
 };
 
-#define NUM_PASSED_ARGS	(sizeof(s_PassedArgs) / sizeof(s_PassedArgs[0]))
+#define NUM_PASSED_ARGS	6
 
 BOOL LaunchGame(HWND hWnd)
 {
-	CString sCmdLine;
 	CCDCheck cd;
+	CString sCmdLine;
 	CRegKey key;
 	char szPath[MAX_PATH];
 	char szPatchRez[MAX_PATH];
 	char szCmdLine[1024];
-	BOOL bRoot = FALSE;
 
 	BOOL bMovies = IsMoviesInstalled();
 	BOOL bMusic = IsMusicInstalled();
@@ -121,7 +128,8 @@ BOOL LaunchGame(HWND hWnd)
 			return FALSE;
 	}
 
-	if (!GetInstallPath(szPath, MAX_PATH))
+	BOOL bInstalled = GetInstallPath(szPath, MAX_PATH);
+	if (!bInstalled)
 	{
 		if (!GetCurrentDirectory(MAX_PATH, szPath))
 		{
@@ -135,10 +143,12 @@ BOOL LaunchGame(HWND hWnd)
 		sCmdLine += "\\";
 	sCmdLine += "CLIENT.EXE -windowtitle \"The Nightmare Child\"";
 
+	BOOL bRoot = FALSE;
 	if (strlen(szPath) == 3)
 		bRoot = TRUE;
 
-	if (key.Open(HKEY_CURRENT_USER, LAUNCHER_KEY) == ERROR_SUCCESS)
+	LONG lRes = key.Open(HKEY_CURRENT_USER, LAUNCHER_KEY);
+	if (lRes == ERROR_SUCCESS)
 	{
 		memset(szPatchRez, 0, sizeof(szPatchRez));
 		DWORD dwSize = MAX_PATH;

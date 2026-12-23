@@ -34,10 +34,13 @@ char* CSetting::GetValueText()
 
 BOOL CSetting::Save(CRegKey &key)
 {
+	LONG lRes;
+
 	if (m_nType == SETTING_STRING || m_nType == SETTING_FLOAT)
-		return key.SetValue(m_szValue, m_szName) == ERROR_SUCCESS;
+		lRes = key.SetValue(m_szValue, m_szName);
 	else
-		return key.SetValue((DWORD)m_nValue, m_szName) == ERROR_SUCCESS;
+		lRes = key.SetValue((DWORD)m_nValue, m_szName);
+	return lRes == ERROR_SUCCESS;
 }
 
 BOOL CSetting::Load(CRegKey &key)
@@ -178,10 +181,13 @@ void CSettings::Load()
 	CRegKey keyCompany;
 	CRegKey key;
 
-	if (key.Open(HKEY_CURRENT_USER, "Software\\Third Law Interactive") == ERROR_SUCCESS)
+	LONG lRes = key.Open(HKEY_CURRENT_USER, "Software\\Third Law Interactive");
+	if (lRes == ERROR_SUCCESS)
 	{
-		if (key.Open(key, "Psycho Circus Launcher") == ERROR_SUCCESS &&
-			key.Open(key, "1.0") == ERROR_SUCCESS)
+		lRes = key.Open(key, "Psycho Circus Launcher");
+		if (lRes == ERROR_SUCCESS)
+			lRes = key.Open(key, "1.0");
+		if (lRes == ERROR_SUCCESS)
 		{
 			m_DisableSound.Load(key);
 			m_DisableMusic.Load(key);
