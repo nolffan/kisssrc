@@ -282,7 +282,29 @@ Not fixed, because there is no modern build yet.
 `src/engine/d3d/draw_canvas.cpp`). To draw without a texture, the function
 sets the record of the current texture stage to zero, but it calls the
 `SetTexture` function of the device for stage 0. If the current stage is not
-0, the device keeps the texture of that stage.
+0, the device keeps the texture of that stage. The function that disables
+the texture of a stage does the same (it is expanded in `d3d.ren` 0x10001180).
+
+Not fixed, because there is no modern build yet.
+
+### The radius of a light on a model changes for each node
+
+`d3d.ren` 0x10014fb0 (`d3d_TransformModelLights`,
+`src/engine/d3d/modellight.cpp`). For each node of a model that has a
+deformation, the function multiplies the radius of the light by the scale of
+the node. It writes the result to the light, not to a value for that node.
+Thus the next node starts with a radius that already has a scale. A model
+with more than one of these nodes gets incorrect light.
+
+Not fixed, because there is no modern build yet.
+
+### The warble of the models is wrong for a scale outside its limits
+
+`d3d.ren` 0x100114a0 (`d3d_RebuildWarbleTable`,
+`src/engine/d3d/drawmodel.cpp`). The function limits the value of the console
+variable to the range 0 to 1 to calculate the size of the wave. But it adds
+the value without the limit as the base of the wave. Thus the table is not
+correct if the value is less than 0 or more than 1.
 
 Not fixed, because there is no modern build yet.
 

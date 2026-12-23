@@ -50,7 +50,7 @@ extern ModelHookData g_ModelHookData;			// 0x10044118 (drawmodel.cpp)
 extern void			*g_pShadowTexture;			// 0x101671fc (d3d_init.cpp) a SharedTexture
 extern float		g_ModelPanU;				// 0x1011f7c0 (drawmodel_tri.cpp)
 extern float		g_ModelPanV;				// 0x1011f7c4 (drawmodel_tri.cpp)
-extern float		g_fTexelOffset;				// 0x10167050 (name ours) 0.5: d3d_InitDevice sets it
+extern float		g_Unknown10167050;			// 0x10167050 half a texel: d3d_init.cpp sets it to 0.5
 
 // The vertices of the shadow quad, in the order of the triangle fan.
 static int			g_ShadowVertOrder[4] = {0, 1, 2, 3};	// 0x10046034
@@ -204,6 +204,16 @@ static inline void GetTextureUVs(float fWidth, float fHeight, float *pU0, float 
 }
 
 
+// Puts the shadow quad in the world (name ours).
+static inline void d3d_XFormShadow(DMatrix *pMat, ClipVert *pVerts)
+{
+	int i;
+
+	for(i=0; i < 4; i++)
+		MatVMul_InPlace_H(pMat, &pVerts[i].m_vPos);
+}
+
+
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_DrawModelShadows   [0x10029f20]
 //
@@ -211,9 +221,8 @@ static inline void GetTextureUVs(float fWidth, float fHeight, float *pU0, float 
 //				as a quad on the first polygon below the model. The alpha
 //				gets smaller with the distance.
 //
-//	NEAR:		886 of 897 instructions. Retail does not expand MatVMul_3x3
-//				(all the other calls are the same), and the clip loop has
-//				other registers and stack slots.
+//	NEAR:		902 instructions, retail 897. The calls are the same as
+//				retail. The clip loop has other registers and stack slots.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawModelShadows(DMatrix *pMat)
@@ -255,7 +264,7 @@ void d3d_DrawModelShadows(DMatrix *pMat)
 	oldClipFlags = g_ClipFlags;
 	g_ClipFlags = 0x3f;
 
-	// RETAIL BUG: with no shadow texture, g_ClipFlags does not get its old
+	// Retail: with no shadow texture, g_ClipFlags does not get its old
 	// value again.
 	if(!g_pShadowTexture)
 		return;
@@ -311,8 +320,7 @@ void d3d_DrawModelShadows(DMatrix *pMat)
 	SetShadowVert(&verts[g_ShadowVertOrder[2]], w, -h, 0.0f, u1, v1, color, fogColor);
 	SetShadowVert(&verts[g_ShadowVertOrder[3]], -w, -h, 0.0f, u0, v1, color, fogColor);
 
-	for(i=0; i < 4; i++)
-		MatVMul_InPlace_H(&mat, &verts[i].m_vPos);
+	d3d_XFormShadow(&mat, verts);
 
 	pVerts = verts;
 	nVerts = 4;
@@ -521,8 +529,8 @@ void d3d_SetupModelTexture(float fDist, BOOL *pbFullbrite)
 	{
 		if(d3d_SetPolyTexture((SharedTexture*)g_100453d8->m_Unknown_0x128, g_CurTextureStage))
 		{
-			g_ModelPanU = g_TextureScale[0][0] * g_fTexelOffset;
-			g_ModelPanV = g_TextureScale[0][1] * g_fTexelOffset;
+			g_ModelPanU = g_Unknown10167050 * g_TextureScale[0][0];
+			g_ModelPanV = g_Unknown10167050 * g_TextureScale[0][1];
 		}
 		else
 		{

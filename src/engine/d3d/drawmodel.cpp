@@ -1,64 +1,37 @@
 // drawmodel.cpp -- draws one model.
 //
-// Build flags: /O1 /Qip. /Qip gives the register entries and the
-// constant arguments of the retail calls. /O2 /Qip makes more differences.
+// KISS: d3d.ren 0x1000ede0 .. 0x10011780: 24 functions.
 //
-// d3d.ren 0x10009f30 .. 0x1000c8f0: 21 functions, 10688 bytes.
+// Related source: Shogo's d3d.ren 0x10009f30 .. 0x1000c8f0, PH drawmodel.cpp
 //
-// Draws one model: allocates the vertex buffers (0x10009f30), lights the
-// model, the main model draw 0x1000aea0, the timing 0x1000c260. Ends with
-// the dynamic initializer 0x1000c7a0 and the model module init 0x1000c7c0
-// (the first entry of the object module table 0x100419a0).
-//
-// Evidence: Register entry 0x1000aa9c is called from 0x1000aea0.
-// Initializer 0x1000c7a0. 0x1000c7c0 is in the module table with the
-// other model functions (0x1000c6c0, 0x1000c3f0) of this file.
-//
-// Related source: PH drawmodel.cpp
+// New in KISS: node flags for the environment map, the model color from
+// dynamic lights (modellight.cpp), the lights of each node with
+// deformation, the instance environment map, and one draw offset for each
+// instance.
 //
 // Functions (retail address, size, name):
-//   0x10009f30   624  d3d_InitModelBuffers
-//   0x1000a1a0    80  d3d_CallModelHook
-//   0x1000a1f0   464  d3d_ApplyCloudShadow
-//   0x1000a3c0  1104  d3d_LightModel
-//   0x1000a810    16  DPlane::DPlane (COMDAT)
-//   0x1000a820   160  d3d_TransformVert (callback)
-//   0x1000a8c0    64  d3d_WarbleStart (callback)
-//   0x1000a900   240  d3d_WarbleTransformVert (callback)
-//   0x1000a9f0   160  d3d_EnvMapVert (callback)
-//   0x1000aa90  1008  d3d_TransformModelVerts (stack entry; register entry 0x1000aa9c)
-//   0x1000ae80    32  d3d_TransformModelVertsDefault
-//   0x1000aea0  4800  d3d_DrawModelInstance
-//   0x1000c160   256  d3d_ClipModel
-//   0x1000c260    96  d3d_DrawModel
-//   0x1000c2c0   112  d3d_ModelLineTest
-//   0x1000c330   192  d3d_SetupShadowMatrix
-//   0x1000c3f0   544  d3d_InitModelLightDirs
-//   0x1000c610   176  d3d_RebuildWarbleTable
-//   0x1000c6c0   224  d3d_TermModels
-//   0x1000c7a0    32  dynamic initializer
-//   0x1000c7c0   304  d3d_InitModels
+//   0x1000edf0    31  the initializer of g_ModelLightAdd
+//   0x1000ee20   142  d3d_EnvMapVert (callback)
+//   0x1000eeb0   154  d3d_EnvMapVertScrollUV (callback)
+//   0x1000ef50   148  d3d_EnvMapVertScrollU (callback)
+//   0x1000eff0   148  d3d_EnvMapVertScrollV (callback)
+//   0x1000f0a0  1233  d3d_TransformModelVertsFlags
+//   0x1000f580   797  d3d_TransformModelVerts
+//   0x1000f8a0   125  d3d_TransformVert (callback)
+//   0x1000f920   448  d3d_DrawModel
+//   0x1000fae0  3913  d3d_DrawModelInstance
+//   0x10010af0  1323  d3d_GetLightGridColor
+//   0x10011020    17  d3d_WarbleStart (callback)
+//   0x10011040   200  d3d_WarbleTransformVert (callback)
+//   0x10011110   377  d3d_ApplyCloudShadow
+//   0x10011290   228  d3d_ModelLineTest
+//   0x10011380   287  d3d_InitModelLightDirs
+//   0x100114a0   187  d3d_RebuildWarbleTable
+//   0x10011560   356  d3d_InitModels
+//   0x100116d0   177  d3d_TermModels
 
 
 #define MAX(a, b)	((a) > (b) ? (a) : (b))
-
-// The vector macros of DVector.h (this file does not include it).
-#define VEC_MAGSQR(v) ((v).x*(v).x + (v).y*(v).y + (v).z*(v).z)
-#define VEC_MAG(v) ((float)sqrt(VEC_MAGSQR(v)))
-
-#define VEC_NORM(v) \
-	{\
-		float __temp_normalizer_____;\
-		__temp_normalizer_____ = 1.0f / VEC_MAG(v);\
-		(v).x *= __temp_normalizer_____;\
-		(v).y *= __temp_normalizer_____;\
-		(v).z *= __temp_normalizer_____;\
-	}
-
-#define VEC_SET(v, vx, vy, vz) \
-	{\
-		(v).x = (float)(vx); (v).y = (float)(vy); (v).z = (float)(vz);\
-	}
 
 // Includes...
 
@@ -71,29 +44,6 @@
 #include "counter.h"
 
 
-// Types (local until integration).
-
-
-// A list link (the SDK's dlink.h DLink).
-
-
-// The render world (common_draw 0x10045a20).
-
-// The cloud map placement (the RenderStruct +0xe0).
-
-// The world bsp (only the root node).
-
-// The 32-byte transformed vertex (D3DTLVERTEX).
-struct TLVertex
-{
-	float	sx, sy, sz, rhw;		// 0x00
-	DWORD	color;					// 0x10
-	DWORD	specular;				// 0x14
-	float	tu, tv;					// 0x18
-};
-
-// A model vertex (0x1c bytes).
-
 // The world's light grid (one sample of 4 bytes per cell: b, g, r, a).
 struct LightGridSample
 {
@@ -103,32 +53,14 @@ struct LightGridSample
 	unsigned char	m_a;
 };
 
-// A model node transform (0x40 bytes).
-struct ModelNodeXForm
-{
-	float m[16];
-};
-
-// The model (Model*, the instance +0x140).
-
-// A model animation.
-
-// The anim tracker (the instance +0x12c).
-
-
-typedef void (*ModelHookFn)(struct ModelHookData_t *pData, void *pUser);
-
 
 #define MHF_USETEXTURE	1
 
 
-typedef void (__fastcall *TransformFn)(ModelVert *pSrc, TLVertex *pDest, ModelNodeXForm *pNode);
-typedef void (__fastcall *PostFn)(ModelVert *pSrc, TLVertex *pDest);
-typedef void (*PreFn)();
-
-
 #include "common_draw.h"
 #include "intersect_line.h"
+#include "geomroutines.h"
+#include "drawmodel.h"
 
 
 extern DWORD g_ModelLightTableMaxX;								// 0x10045c64 (common_stuff) cloud map mask x
@@ -141,12 +73,7 @@ extern BYTE		g_10045510;										// 0x10045510 (common_draw) the fog value at t
 void*	dalloc(unsigned long size);										// 0x10010150 (common_stuff.h: includes the SDK DVector)
 void	dfree(void *ptr);												// 0x100101e0
 void d3d_ReleaseModelVB();										// 0x10007530 (drawmodel_tri)
-void d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, BYTE *pColor);	// 0x10010af0
-void d3d_SetupModelTransforms(Model *pModel, ModelAnim *pFromAnim, ModelAnim *pToAnim,
-	DWORD iFromKey, DWORD iToKey, float fPercent, DMatrix *pMat, DMatrix *pNodes);	// 0x10030dd0 (modelanim)
-void d3d_SetupNodeTransforms(Model *pModel, ModelAnim *pFromAnim, ModelAnim *pToAnim,
-	DWORD iFromFrame, DWORD iToFrame, float fPercent);			// 0x100318e0 (modelanim)
-void d3d_DrawModelPart(DMatrix *pMat);							// 0x1001ffd0 (drawmodelshadows)
+void d3d_DrawModelPart(DMatrix *pMat);							// 0x1002ac50 (drawmodelshadows)
 
 // common_stuff.cpp's inline: rounds with the FPU (no _ftol).
 inline long RoundFloatToLong(float val)
@@ -161,8 +88,6 @@ inline long RoundFloatToLong(float val)
 
 	return(ret);
 }
-Node* i_IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
-	DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode));		// 0x1002a0a0 (intersect_line)
 
 
 // Globals...
@@ -172,7 +97,10 @@ extern DVector	g_ModelLightAdd;
 ModelHookData g_ModelHookData = {NULL, 0, 0, &g_ModelLightAdd};	// 0x100410c0 (m_LightAdd: retail .data holds &g_ModelLightAdd)
 
 // .bss (in the reverse order of the addresses)
-float			g_fTexelOffset = 0.5f;								// 0x10167050 (.bss; the device init sets it)
+DVector			g_vModelPos;									// 0x1011fa88 the position of the model with its draw offset (name ours)
+// The frame code (d3d_draw.cpp) adds the frame time to these offsets.
+extern float	g_fEnvPanTimeX;									// 0x10167048
+extern float	g_fEnvPanTimeZ;									// 0x1016704c
 
 extern "C"
 {
@@ -201,8 +129,10 @@ extern "C"
 	long				g_100453c0;								// 0x100453c0
 	long				g_100453bc;								// 0x100453bc
 }
-DLink			g_OpaqueModels;									// 0x100453b0 (drawobjects.cpp fills it)
-DLink			g_TranslucentModels;							// 0x100453a4 (drawobjects.cpp fills it)
+DLink			g_OpaqueModels;									// 0x1011fad8
+DLink			g_TranslucentModels;							// 0x1011f950
+DLink			g_ModelList3;									// 0x1011f880 (name ours; KISS: new, no code uses it)
+DLink			g_ModelList4;									// 0x1011f980 (name ours; KISS: new, no code uses it)
 DVector			g_ModelLightDirs[5];							// 0x10045368 .. 0x100453a3
 extern "C"
 {
@@ -237,31 +167,454 @@ static DWORD			g_nNodeXForms;									// 0x10045300
 
 // Functions...
 
+inline void SetUV(TLVertex *pTL, float u, float v)
+{
+	pTL->tu = u;
+	pTL->tv = v;
+}
+
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_InitModelBuffers   [0x10009f30]
+//	ROUTINE:	d3d_EnvMapVert   [0x1000ee20]
+//
+//	PURPOSE:	The texture coordinates of the environment map, from the
+//				normal. The variants below move them.
+// ----------------------------------------------------------------------- //
+
+inline void __fastcall d3d_EnvMapVert(ModelVert *pSrc, TLVertex *pDest)
+{
+	ModelNodeXForm *pNode;
+	float nx, ny, nz, u, v;
+
+	pNode = &g_pNodeXForms[pSrc->m_iNode];
+	nz = (float)pSrc->m_Normal[2];
+	ny = (float)pSrc->m_Normal[1];
+	nx = (float)pSrc->m_Normal[0];
+
+	u = g_100454f8 + (pNode->m[0]*nx + pNode->m[1]*ny + pNode->m[2]*nz) * g_100454f0;
+	v = g_100454f4 + (pNode->m[4]*nx + pNode->m[5]*ny + pNode->m[6]*nz) * g_100454ec;
+	pDest->tu = u;
+	pDest->tv = v;
+}
+
+
+// 0x1000eeb0
+void __fastcall d3d_EnvMapVertScrollUV(ModelVert *pSrc, TLVertex *pDest)
+{
+	ModelNodeXForm *pNode;
+	float nx, ny, nz, u, v;
+
+	pNode = &g_pNodeXForms[pSrc->m_iNode];
+	nz = (float)pSrc->m_Normal[2];
+	ny = (float)pSrc->m_Normal[1];
+	nx = (float)pSrc->m_Normal[0];
+
+	u = g_fEnvPanTimeX + (pNode->m[0]*nx + pNode->m[1]*ny + pNode->m[2]*nz) * g_100454f0 + g_100454f8;
+	v = g_fEnvPanTimeZ + (pNode->m[4]*nx + pNode->m[5]*ny + pNode->m[6]*nz) * g_100454ec + g_100454f4;
+	pDest->tu = u;
+	pDest->tv = v;
+}
+
+
+// 0x1000ef50
+void __fastcall d3d_EnvMapVertScrollU(ModelVert *pSrc, TLVertex *pDest)
+{
+	ModelNodeXForm *pNode;
+	float nx, ny, nz, u, v;
+
+	pNode = &g_pNodeXForms[pSrc->m_iNode];
+	nz = (float)pSrc->m_Normal[2];
+	ny = (float)pSrc->m_Normal[1];
+	nx = (float)pSrc->m_Normal[0];
+
+	u = g_fEnvPanTimeX + (pNode->m[0]*nx + pNode->m[1]*ny + pNode->m[2]*nz) * g_100454f0 + g_100454f8;
+	v = g_100454f4 + (pNode->m[4]*nx + pNode->m[5]*ny + pNode->m[6]*nz) * g_100454ec;
+	pDest->tu = u;
+	pDest->tv = v;
+}
+
+
+// 0x1000eff0
+void __fastcall d3d_EnvMapVertScrollV(ModelVert *pSrc, TLVertex *pDest)
+{
+	ModelNodeXForm *pNode;
+	float nx, ny, nz, u, v;
+
+	pNode = &g_pNodeXForms[pSrc->m_iNode];
+	nz = (float)pSrc->m_Normal[2];
+	ny = (float)pSrc->m_Normal[1];
+	nx = (float)pSrc->m_Normal[0];
+
+	u = g_100454f8 + (pNode->m[0]*nx + pNode->m[1]*ny + pNode->m[2]*nz) * g_100454f0;
+	v = g_fEnvPanTimeZ + (pNode->m[4]*nx + pNode->m[5]*ny + pNode->m[6]*nz) * g_100454ec + g_100454f4;
+	pDest->tu = u;
+	pDest->tv = v;
+}
+
+
+// The empty callbacks. The linker folds them with the other empty functions
+// (0x10006970).
+static void d3d_NullPre()
+{
+}
+
+static void __fastcall d3d_NullPost(ModelVert *pSrc, TLVertex *pDest)
+{
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_TransformModelVertsFlags   [0x1000f0a0]
+//
+//	PURPOSE:	d3d_TransformModelVerts for a model that has nodes with flags
+//				(MODELFLAG_NODEFLAGS): the flags of the node select the
+//				environment map callback.
+//
+//	NEAR:		the operand order of three sums, the place of one load.
+// ----------------------------------------------------------------------- //
+
+void d3d_TransformModelVertsFlags(PreFn fnPre, TransformFn fnTransform, PostFn fnPost)
+{
+	DWORD colors[32];
+	unsigned char *pColor;
+	ModelVert *pVert, *pStart, *pEnd;
+	TLVertex *pTL, *pDest;
+	TLVertex **ppVert, **ppLODEnd, **ppList, **ppStop;
+	long *pNormal;
+	DVector vColor, vStep;
+	float u, v;
+	WORD flags;
+	DWORD i;
+	WORD iStart;
+
+	d3d_SetupNodeTransforms(g_100453dc, trk_FromAnim(g_100453d4), trk_ToAnim(g_100453d4),
+		g_100453d4->m_Prev.m_iFrame, g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent);
+
+	iStart = g_100453dc->m_VertexStartNum[g_100453d0];
+	pEnd = &g_100453dc->m_Verts[g_100453dc->m_nNormalVerts];
+	pStart = &g_100453dc->m_Verts[iStart];
+	ppList = g_10045334;
+	ppLODEnd = &g_10045334[g_100453dc->m_nNormalVerts];
+
+	vStep.x = g_ModelAmbient.x * 0.0625f;
+	vStep.y = g_ModelAmbient.y * 0.0625f;
+	vStep.z = g_ModelAmbient.z * 0.0625f;
+	vColor.x = g_ModelLightAdd.x;
+	vColor.y = g_ModelLightAdd.y;
+	vColor.z = g_ModelLightAdd.z;
+
+	// Make the color ramp.
+	pColor = (unsigned char*)colors;
+	for (i=0; i < 16; i++)
+	{
+		pColor[2] = (unsigned char)RoundFloatToLong(vColor.x);
+		pColor[1] = (unsigned char)RoundFloatToLong(vColor.y);
+		pColor[0] = (unsigned char)RoundFloatToLong(vColor.z);
+		pColor[3] = g_ModelAlpha;
+		vColor.x = vStep.x + vColor.x;
+		vColor.y = vStep.y + vColor.y;
+		vColor.z = vStep.z + vColor.z;
+		pColor += 4;
+	}
+
+	fnPre();
+
+	// Transform the vertices of the LOD.
+	ppVert = &g_10045334[iStart];
+	pTL = g_10045354;
+	for (pVert=pStart; pVert < pEnd; pVert++)
+	{
+		*ppVert++ = pTL;
+		fnTransform(pVert, pTL, (ModelNodeXForm*)&g_100453dc->m_Transforms[pVert->m_iNode]);
+		pNormal = ((long (*)[3])g_NodeNormals[0])[pVert->m_iNode];
+		pTL->color = colors[(pVert->m_Normal[0]*pNormal[0] + pVert->m_Normal[1]*pNormal[1] +
+			pVert->m_Normal[2]*pNormal[2] + 0x20000) >> 14];
+		SetUV(pTL, pVert->m_u, pVert->m_v);
+
+		flags = g_100453dc->m_FlatNodeList[pVert->m_iNode]->m_Flags;
+		if (flags & (MNODE_ENVMAP | MNODE_ENVMAPONLY))
+		{
+			if ((flags & (MNODE_SCROLLU | MNODE_SCROLLV)) == (MNODE_SCROLLU | MNODE_SCROLLV))
+				d3d_EnvMapVertScrollUV(pVert, pTL);
+			else if (flags & MNODE_SCROLLU)
+				d3d_EnvMapVertScrollU(pVert, pTL);
+			else if (flags & MNODE_SCROLLV)
+				d3d_EnvMapVertScrollV(pVert, pTL);
+			else
+				d3d_EnvMapVert(pVert, pTL);
+		}
+		else
+		{
+			fnPost(pVert, pTL);
+		}
+		pTL++;
+	}
+
+	// The extra vertices start as their own vertices.
+	pTL = &g_10045354[g_100453dc->m_nNormalVerts - iStart];
+	ppStop = &ppLODEnd[g_100453d0];
+	for (ppVert=ppLODEnd; ppVert < ppStop; ppVert++)
+	{
+		*ppVert = pTL;
+		pTL++;
+	}
+
+	// Go back over them: transform the ones that are used, and give
+	// each one to its two parents.
+	pDest = &g_10045354[g_100453dc->m_nNormalVerts - iStart + g_100453d0] - 1;
+	pTL = &g_10045354[g_100453dc->m_nNormalVerts - iStart + g_100453d0] - 1;
+	ppVert = &ppLODEnd[g_100453d0 - 1];
+	for (pVert=&pEnd[g_100453d0 - 1]; pVert >= pEnd; pVert--)
+	{
+		if (*ppVert == pTL)
+		{
+			fnTransform(pVert, pDest, (ModelNodeXForm*)&g_100453dc->m_Transforms[pVert->m_iNode]);
+			pNormal = ((long (*)[3])g_NodeNormals[0])[pVert->m_iNode];
+			pTL->color = colors[(pVert->m_Normal[0]*pNormal[0] + pVert->m_Normal[1]*pNormal[1] +
+				pVert->m_Normal[2]*pNormal[2] + 0x20000) >> 14];
+			SetUV(pTL, pVert->m_u, pVert->m_v);
+
+			// Retail: this is not the test that the first loop of
+			// d3d_TransformModelVertsFlags has (0x18, and both scroll flags).
+			flags = g_100453dc->m_FlatNodeList[pVert->m_iNode]->m_Flags;
+			if (flags & MNODE_ENVMAPONLY)
+			{
+				if (flags & MNODE_REMOVABLE)
+					d3d_EnvMapVertScrollUV(pVert, pTL);
+				else if (flags & MNODE_SCROLLU)
+					d3d_EnvMapVertScrollU(pVert, pTL);
+				else if (flags & MNODE_SCROLLV)
+					d3d_EnvMapVertScrollV(pVert, pTL);
+				else
+					d3d_EnvMapVert(pVert, pTL);
+			}
+			else
+			{
+				fnPost(pVert, pTL);
+			}
+		}
+
+		ppList[pVert->m_Replacements[0]] = *ppVert;
+		ppList[pVert->m_Replacements[1]] = *ppVert;
+		ppVert--;
+		pTL--;
+		pDest--;
+	}
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_TransformModelVerts   [0x1000f580]
+//
+//	PURPOSE:	Transforms and lights the vertices of the current LOD.
+//				fnPre is called once, fnTransform and fnPost for each
+//				vertex.
+//
+//	NEAR:		the operand order of three sums, one register at the loop end.
+// ----------------------------------------------------------------------- //
+
+void d3d_TransformModelVerts(PreFn fnPre, TransformFn fnTransform, PostFn fnPost)
+{
+	DWORD colors[32];
+	unsigned char *pColor;
+	ModelVert *pVert, *pStart, *pEnd;
+	TLVertex *pTL, *pDest;
+	TLVertex **ppVert, **ppLODEnd, **ppList, **ppStop;
+	long *pNormal;
+	DVector vColor, vStep;
+	float u, v;
+	DWORD i;
+	WORD iStart;
+
+	d3d_SetupNodeTransforms(g_100453dc, trk_FromAnim(g_100453d4), trk_ToAnim(g_100453d4),
+		g_100453d4->m_Prev.m_iFrame, g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent);
+
+	iStart = g_100453dc->m_VertexStartNum[g_100453d0];
+	pEnd = &g_100453dc->m_Verts[g_100453dc->m_nNormalVerts];
+	pStart = &g_100453dc->m_Verts[iStart];
+	ppList = g_10045334;
+	ppLODEnd = &g_10045334[g_100453dc->m_nNormalVerts];
+
+	vStep.x = g_ModelAmbient.x * 0.0625f;
+	vStep.y = g_ModelAmbient.y * 0.0625f;
+	vStep.z = g_ModelAmbient.z * 0.0625f;
+	vColor.x = g_ModelLightAdd.x;
+	vColor.y = g_ModelLightAdd.y;
+	vColor.z = g_ModelLightAdd.z;
+
+	// Make the color ramp.
+	pColor = (unsigned char*)colors;
+	for (i=0; i < 16; i++)
+	{
+		pColor[2] = (unsigned char)RoundFloatToLong(vColor.x);
+		pColor[1] = (unsigned char)RoundFloatToLong(vColor.y);
+		pColor[0] = (unsigned char)RoundFloatToLong(vColor.z);
+		pColor[3] = g_ModelAlpha;
+		vColor.x = vStep.x + vColor.x;
+		vColor.y = vStep.y + vColor.y;
+		vColor.z = vStep.z + vColor.z;
+		pColor += 4;
+	}
+
+	fnPre();
+
+	// Transform the vertices of the LOD.
+	ppVert = &g_10045334[iStart];
+	pTL = g_10045354;
+	for (pVert=pStart; pVert < pEnd; pVert++)
+	{
+		*ppVert++ = pTL;
+		fnTransform(pVert, pTL, (ModelNodeXForm*)&g_100453dc->m_Transforms[pVert->m_iNode]);
+		pNormal = ((long (*)[3])g_NodeNormals[0])[pVert->m_iNode];
+		pTL->color = colors[(pVert->m_Normal[0]*pNormal[0] + pVert->m_Normal[1]*pNormal[1] +
+			pVert->m_Normal[2]*pNormal[2] + 0x20000) >> 14];
+		SetUV(pTL, pVert->m_u, pVert->m_v);
+		fnPost(pVert, pTL);
+		pTL++;
+	}
+
+	// The extra vertices start as their own vertices.
+	pTL = &g_10045354[g_100453dc->m_nNormalVerts - iStart];
+	ppStop = &ppLODEnd[g_100453d0];
+	for (ppVert=ppLODEnd; ppVert < ppStop; ppVert++)
+	{
+		*ppVert = pTL;
+		pTL++;
+	}
+
+	// Go back over them: transform the ones that are used, and give
+	// each one to its two parents.
+	pDest = &g_10045354[g_100453dc->m_nNormalVerts - iStart + g_100453d0] - 1;
+	pTL = &g_10045354[g_100453dc->m_nNormalVerts - iStart + g_100453d0] - 1;
+	ppVert = &ppLODEnd[g_100453d0 - 1];
+	for (pVert=&pEnd[g_100453d0 - 1]; pVert >= pEnd; pVert--)
+	{
+		if (*ppVert == pTL)
+		{
+			fnTransform(pVert, pDest, (ModelNodeXForm*)&g_100453dc->m_Transforms[pVert->m_iNode]);
+			pNormal = ((long (*)[3])g_NodeNormals[0])[pVert->m_iNode];
+			pTL->color = colors[(pVert->m_Normal[0]*pNormal[0] + pVert->m_Normal[1]*pNormal[1] +
+				pVert->m_Normal[2]*pNormal[2] + 0x20000) >> 14];
+			SetUV(pTL, pVert->m_u, pVert->m_v);
+			fnPost(pVert, pTL);
+		}
+
+		ppList[pVert->m_Replacements[0]] = *ppVert;
+		ppList[pVert->m_Replacements[1]] = *ppVert;
+		ppVert--;
+		pTL--;
+		pDest--;
+	}
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_TransformVert   [0x1000f8a0]
+//
+//	PURPOSE:	The default transform callback: transforms and projects.
+// ----------------------------------------------------------------------- //
+
+void __fastcall d3d_TransformVert(ModelVert *pSrc, TLVertex *pDest, ModelNodeXForm *pNode)
+{
+	float *m = pNode->m;
+	float w;
+
+	w = 1.0f / (m[12]*pSrc->m_Vec.x + m[13]*pSrc->m_Vec.y + m[14]*pSrc->m_Vec.z + m[15]);
+	pDest->sx = (m[0]*pSrc->m_Vec.x + m[1]*pSrc->m_Vec.y + m[2]*pSrc->m_Vec.z + m[3]) * w;
+	pDest->sy = (m[4]*pSrc->m_Vec.x + m[5]*pSrc->m_Vec.y + m[6]*pSrc->m_Vec.z + m[7]) * w;
+	pDest->sz = (m[8]*pSrc->m_Vec.x + m[9]*pSrc->m_Vec.y + m[10]*pSrc->m_Vec.z + m[11]) * w;
+	pDest->rhw = w;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawModel   [0x1000f920]
+//
+//	PURPOSE:	Draws a model if it touches the view.
+// ----------------------------------------------------------------------- //
+
+void d3d_DrawModelInstance(ModelInstance *pInstance);
+
+// Tests the model sphere against the view planes. Returns FALSE when it is
+// outside. Clears the bit of each plane that the sphere is fully in front of.
+static inline int d3d_ClipModel(DPlane *pPlane)
+{
+	float dist;
+	int i;
+
+	g_ClipFlags = 0x3f;
+	for (i=0; i < 6; i++)
+	{
+		dist = VEC_DOT(pPlane->m_Normal, g_vModelPos) - pPlane->m_Dist;
+
+		if (dist < -g_fModelRadius)
+			return(0);
+
+		if (dist > g_fModelRadius)
+			g_ClipFlags &= ~(1 << i);
+
+		pPlane++;
+	}
+
+	return(1);
+}
+
+void d3d_DrawModel(ViewParams *pParams, LTObject *pObject)
+{
+	ModelInstance *pInstance = (ModelInstance*)pObject;
+	CBaseCounter cnt(0);
+	ModelAnim *pFrom, *pTo;
+	DPlane *pPlane;
+	Model *pModel;
+	DWORD nTicks;
+
+	if (g_CV_DrawModels && pInstance->m_AnimTracker.m_pModel &&
+		pInstance->m_AnimTracker.m_Cur.m_iAnim < pInstance->m_AnimTracker.m_pModel->m_Anims.GetSize() &&
+		pInstance->m_AnimTracker.m_Prev.m_iAnim < pInstance->m_AnimTracker.m_pModel->m_Anims.GetSize())
+	{
+		VEC_ADD(g_vModelPos, pInstance->m_Pos, pInstance->m_Unknown_0x1a0);
+
+		pModel = pInstance->m_AnimTracker.m_pModel;
+		pFrom = pModel->m_Anims[pInstance->m_AnimTracker.m_Prev.m_iAnim];
+		pTo = pModel->m_Anims[pInstance->m_AnimTracker.m_Cur.m_iAnim];
+		g_fModelRadius = MAX(pFrom->m_Radius, pTo->m_Radius) *
+			MAX(pInstance->m_Scale.x, MAX(pInstance->m_Scale.y, pInstance->m_Scale.z));
+
+		if ((pInstance->m_Flags & 0x40) && g_CV_ReallyClose)
+			pPlane = g_ViewParams.m_ReallyClosePlanes;
+		else
+			pPlane = g_ViewParams.m_ClipPlanes;
+
+		if (d3d_ClipModel(pPlane))
+		{
+			cnt_StartCounter(&cnt);
+			d3d_DrawModelInstance(pInstance);
+			nTicks = cnt_EndCounter(&cnt);
+			*g_pSceneDesc->m_pTicks_Render_Models += nTicks;
+		}
+	}
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_InitModelBuffers   [in 0x1000fae0]
 //
 //	PURPOSE:	Makes the work buffers big enough for the current model.
-//
-//	NAME:		Not known. Retail does not put it inline in
-//				d3d_DrawModelInstance. With the name "init" icl 2.4 /Qip
-//				marks it "infreq" and keeps the call, as retail (see
-//				d3d_RebuildWarbleTable).
 // ----------------------------------------------------------------------- //
 
-int d3d_InitModelBuffers()
+static inline int d3d_InitModelBuffers()
 {
-	DWORD i, nNodes;
+	DWORD i;
 
-	if (g_100453dc->m_nTris > g_n10045360)
+	if (g_100453dc->m_nDWordNodes > g_n10045360)
 	{
 		dfree(g_10045364);
-		g_10045364 = dalloc(g_100453dc->m_nTris * 4);
+		g_10045364 = dalloc(g_100453dc->m_nDWordNodes * 4);
 		if (!g_10045364)
 		{
 			g_n10045360 = 0;
 			return(0);
 		}
-		g_n10045360 = g_100453dc->m_nTris;
+		g_n10045360 = g_100453dc->m_nDWordNodes;
 	}
 
 	if (g_100453dc->m_nVerts > g_n10045350)
@@ -288,37 +641,35 @@ int d3d_InitModelBuffers()
 		g_n10045330 = g_100453dc->m_nVerts;
 	}
 
-	nNodes = g_100453dc->m_nNodes;
-	if (nNodes > g_nNodeXForms)
+	if (g_100453dc->m_nTransforms > g_nNodeXForms)
 	{
 		dfree(g_pNodeXForms);
-		g_pNodeXForms = (ModelNodeXForm*)dalloc(g_100453dc->m_nNodes * sizeof(ModelNodeXForm));
+		g_pNodeXForms = (ModelNodeXForm*)dalloc(g_100453dc->m_nTransforms * sizeof(ModelNodeXForm));
 		if (!g_pNodeXForms)
 		{
 			g_nNodeXForms = 0;
 			return(0);
 		}
-		nNodes = g_100453dc->m_nNodes;
-		g_nNodeXForms = nNodes;
+		g_nNodeXForms = g_100453dc->m_nTransforms;
 	}
 
-	if (nNodes > g_nNodeMats)
+	if (g_100453dc->m_nTransforms > g_nNodeMats)
 	{
 		dfree(g_pNodeXForms2);
 		dfree(g_pNodeMats);
-		g_pNodeMats = (DMatrix*)dalloc(g_100453dc->m_nNodes * sizeof(DMatrix));
-		g_pNodeXForms2 = (ModelNodeXForm*)dalloc(g_100453dc->m_nNodes * sizeof(ModelNodeXForm));
+		g_pNodeMats = (DMatrix*)dalloc(g_100453dc->m_nTransforms * sizeof(DMatrix));
+		g_pNodeXForms2 = (ModelNodeXForm*)dalloc(g_100453dc->m_nTransforms * sizeof(ModelNodeXForm));
 		if (!g_pNodeMats || !g_pNodeXForms2)
 		{
 			g_nNodeMats = 0;
 			return(0);
 		}
 
-		g_nNodeMats = g_100453dc->m_nNodes;
+		g_nNodeMats = g_100453dc->m_nTransforms;
 		for (i=0; i < 3; i++)
 		{
 			dfree(g_NodeNormals[i]);
-			g_NodeNormals[i] = (long*)dalloc(g_100453dc->m_nNodes * 12);
+			g_NodeNormals[i] = (long*)dalloc(g_100453dc->m_nTransforms * 12);
 			if (!g_NodeNormals[i])
 				return(0);
 		}
@@ -329,10 +680,10 @@ int d3d_InitModelBuffers()
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_CallModelHook   [0x1000a1a0]
+//	ROUTINE:	d3d_CallModelHook   [in 0x1000fae0]
 // ----------------------------------------------------------------------- //
 
-void d3d_CallModelHook()
+static inline void d3d_CallModelHook()
 {
 	ModelInstance *pInstance;
 	SceneDesc *pDesc;
@@ -340,67 +691,15 @@ void d3d_CallModelHook()
 	pInstance = g_100453d8;
 	pDesc = g_pSceneDesc;
 	g_ModelHookData.m_ObjectFlags = pInstance->m_Flags;
-	g_ModelHookData.m_hObject = pInstance;
 	g_ModelHookData.m_Flags = MHF_USETEXTURE;
+	g_ModelHookData.m_hObject = pInstance;
 	if (pDesc->m_ModelHookFn)
 		pDesc->m_ModelHookFn(&g_ModelHookData, pDesc->m_ModelHookUser);
 }
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_ApplyCloudShadow   [0x1000a1f0]
-//
-//	PURPOSE:	Darkens the model ambient light with the cloud map when
-//				the ground under the model shows the sky.
-// ----------------------------------------------------------------------- //
-
-// NEAR: the x87 code of the clamp. Retail loads 0.2f before the add
-// and compares with "fcomp st(1)"; ours compares with the memory
-// constants ("fcoms"). The DPlane constructor is not the cause: the
-// call is the same (mcpcom -mIPOPT_trace=8: "min_stats", not inlined).
-// Tried: "if / else if" (the retail size, but the same compare form),
-// the operands in the other order, two separate ifs, the 1.0f test first.
-void d3d_ApplyCloudShadow()
-{
-	DPlane plane;
-	DVector vEnd, vHit;
-	ModelInstance *pInstance;
-	Node *pNode;
-	float u, v, fScale;
-	long x, y;
-
-	if (g_CV_CloudMapLight && g_pModelLightTable && g_pWorldBsp)
-	{
-		pInstance = g_100453d8;
-		vEnd.x = pInstance->m_Pos.x;
-		vEnd.y = pInstance->m_Pos.y;
-		vEnd.z = pInstance->m_Pos.z;
-		vEnd.y -= 200.0f;
-
-		pNode = i_IntersectLine(g_pWorldBsp->m_RootNode, &pInstance->m_Pos, &vEnd, &vHit, &plane, NULL);
-		if (pNode && pNode->m_pPoly && pNode->m_pPoly->m_pSurface &&
-			(pNode->m_pPoly->m_pSurface->m_Flags & 0x8000))
-		{
-			u = (pInstance->m_Pos.x + g_pGlobalPan->m_OffsetX) / g_pGlobalPan->m_ScaleX;
-			v = (g_pGlobalPan->m_OffsetZ + pInstance->m_Pos.z) / g_pGlobalPan->m_ScaleZ;
-			fScale = (pInstance->m_Pos.y - vHit.y) * 0.0025f;
-
-			x = (long)u & g_ModelLightTableMaxX;
-			y = (long)v & g_ModelLightTableMaxY;
-			fScale += (float)g_pModelLightTable[x + y*g_ModelLightTableWidth] * (1.0f / 255.0f);
-
-			fScale = (fScale < 0.2f) ? 0.2f : ((fScale > 1.0f) ? 1.0f : fScale);
-
-			g_ModelAmbient.x *= fScale;
-			g_ModelAmbient.y *= fScale;
-			g_ModelAmbient.z *= fScale;
-		}
-	}
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_LightModel   [0x1000a3c0]
+//	ROUTINE:	d3d_LightModel   [in 0x1000fae0]
 //
 //	PURPOSE:	Finds the light add and the ambient light of the model.
 // ----------------------------------------------------------------------- //
@@ -408,8 +707,9 @@ void d3d_ApplyCloudShadow()
 #define CLAMP255(v) \
 	(v) = ((v) < 0.0f) ? 0.0f : (((v) > 255.0f) ? 255.0f : (v));
 
-// NEAR: register allocation, the clamp code and the colour array address differ (145 lines).
-void d3d_LightModel()
+void d3d_ApplyCloudShadow();
+
+static inline void d3d_LightModel()
 {
 	ModelInstance *pInstance;
 	DVector vDynamic, vMax;
@@ -437,25 +737,23 @@ void d3d_LightModel()
 
 	if (pInstance->m_Flags & 0x200)
 	{
-		g_ModelLightAdd.x *= g_vLightScale.x;
-		g_ModelLightAdd.y *= g_vLightScale.y;
-		g_ModelLightAdd.z *= g_vLightScale.z;
+		VEC_MUL(g_ModelLightAdd, g_vLightScale, g_ModelLightAdd);
 		CLAMP255(g_ModelLightAdd.x);
 		CLAMP255(g_ModelLightAdd.y);
 		CLAMP255(g_ModelLightAdd.z);
 
 		d3d_CallModelHook();
 
-		g_ModelAmbient.x = (255.0f - g_ModelLightAdd.x) * g_vLightScale.x;
-		g_ModelAmbient.y = (255.0f - g_ModelLightAdd.y) * g_vLightScale.y;
-		g_ModelAmbient.z = (255.0f - g_ModelLightAdd.z) * g_vLightScale.z;
+		g_ModelAmbient.x = 255.0f - g_ModelLightAdd.x;
+		g_ModelAmbient.y = 255.0f - g_ModelLightAdd.y;
+		g_ModelAmbient.z = 255.0f - g_ModelLightAdd.z;
+		VEC_MUL(g_ModelAmbient, g_ModelAmbient, g_vLightScale);
 	}
 	else
 	{
 		d3d_GetDynamicLightColor((LTObject*)pInstance, &vDynamic);
-		g_ModelLightAdd.x = (g_ModelLightAdd.x + vDynamic.x) * g_vLightScale.x;
-		g_ModelLightAdd.y = (g_ModelLightAdd.y + vDynamic.y) * g_vLightScale.y;
-		g_ModelLightAdd.z = (g_ModelLightAdd.z + vDynamic.z) * g_vLightScale.z;
+		VEC_ADD(g_ModelLightAdd, g_ModelLightAdd, vDynamic);
+		VEC_MUL(g_ModelLightAdd, g_vLightScale, g_ModelLightAdd);
 		CLAMP255(g_ModelLightAdd.x);
 		CLAMP255(g_ModelLightAdd.y);
 		CLAMP255(g_ModelLightAdd.z);
@@ -466,343 +764,42 @@ void d3d_LightModel()
 		vMax.y = 255.0f - g_ModelLightAdd.y;
 		vMax.z = 255.0f - g_ModelLightAdd.z;
 
-		if (g_pRenderWorld)
+		// The dynamic lights of modellight.cpp have the light grid color.
+		if (!(g_100453d8->m_Flags & 8))
 		{
-			d3d_GetLightGridColor((LightTable*)&g_pRenderWorld->m_LightTable, &g_100453d8->m_Pos, color);
-			g_ModelAmbient.x = (float)(DWORD)color[2];
-			g_ModelAmbient.y = (float)(DWORD)color[1];
-			g_ModelAmbient.z = (float)(DWORD)color[0];
-
-			g_ModelAmbient.x = (g_ModelAmbient.x + g_pSceneDesc->m_ModelDirAdd.x) * g_vLightScale.x;
-			g_ModelAmbient.y = (g_ModelAmbient.y + g_pSceneDesc->m_ModelDirAdd.y) * g_vLightScale.y;
-			g_ModelAmbient.z = (g_ModelAmbient.z + g_pSceneDesc->m_ModelDirAdd.z) * g_vLightScale.z;
-
-			if (g_ModelAmbient.x > vMax.x)
-				g_ModelAmbient.x = vMax.x;
-			if (g_ModelAmbient.y > vMax.y)
-				g_ModelAmbient.y = vMax.y;
-			if (g_ModelAmbient.z > vMax.z)
-				g_ModelAmbient.z = vMax.z;
+			if (g_pRenderWorld)
+			{
+				d3d_GetLightGridColor((LightTable*)&g_pRenderWorld->m_LightTable, &g_vModelPos, color);
+				g_ModelAmbient.x = (float)(DWORD)color[2];
+				g_ModelAmbient.y = (float)(DWORD)color[1];
+				g_ModelAmbient.z = (float)(DWORD)color[0];
+			}
+			else
+			{
+				g_ModelAmbient.z = 0.0f;
+				g_ModelAmbient.y = 0.0f;
+				g_ModelAmbient.x = 0.0f;
+			}
 		}
-		else
-		{
-			g_ModelAmbient.z = 0.0f;
-			g_ModelAmbient.y = 0.0f;
-			g_ModelAmbient.x = 0.0f;
-		}
+
+		VEC_ADD(g_ModelAmbient, g_ModelAmbient, g_pSceneDesc->m_ModelDirAdd);
+		VEC_MUL(g_ModelAmbient, g_ModelAmbient, g_vLightScale);
+
+		if (g_ModelAmbient.x > vMax.x)
+			g_ModelAmbient.x = vMax.x;
+		if (g_ModelAmbient.y > vMax.y)
+			g_ModelAmbient.y = vMax.y;
+		if (g_ModelAmbient.z > vMax.z)
+			g_ModelAmbient.z = vMax.z;
 
 		d3d_ApplyCloudShadow();
 	}
 }
 
 
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_TransformVert   [0x1000a820]
-//
-//	PURPOSE:	The default transform callback: transforms and projects.
-// ----------------------------------------------------------------------- //
-
-void __fastcall d3d_TransformVert(ModelVert *pSrc, TLVertex *pDest, ModelNodeXForm *pNode)
-{
-	float *m = pNode->m;
-	float w;
-
-	w = 1.0f / (m[12]*pSrc->m_Vec.x + m[13]*pSrc->m_Vec.y + m[14]*pSrc->m_Vec.z + m[15]);
-	pDest->sx = (m[0]*pSrc->m_Vec.x + m[1]*pSrc->m_Vec.y + m[2]*pSrc->m_Vec.z + m[3]) * w;
-	pDest->sy = (m[4]*pSrc->m_Vec.x + m[5]*pSrc->m_Vec.y + m[6]*pSrc->m_Vec.z + m[7]) * w;
-	pDest->sz = (m[8]*pSrc->m_Vec.x + m[9]*pSrc->m_Vec.y + m[10]*pSrc->m_Vec.z + m[11]) * w;
-	pDest->rhw = w;
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_WarbleStart   [0x1000a8c0]
-// ----------------------------------------------------------------------- //
-
-void d3d_WarbleStart()
-{
-	g_iWarble = (long)g_fWarbleSpeed;
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_WarbleTransformVert   [0x1000a900]
-// ----------------------------------------------------------------------- //
-
-void __fastcall d3d_WarbleTransformVert(ModelVert *pSrc, TLVertex *pDest, ModelNodeXForm *pNode)
-{
-	float *m = pNode->m;
-	float w, scale;
-	float x, y, z;
-	long i;
-
-	i = g_iWarble & 31;
-	scale = g_WarbleDelta[i] * g_fWarbleScale + g_ModelWarbleTable[i];
-	g_iWarble++;
-
-	x = pSrc->m_Vec.x * scale;
-	y = pSrc->m_Vec.y * scale;
-	z = pSrc->m_Vec.z * scale;
-
-	w = 1.0f / (m[12]*x + m[13]*y + m[14]*z + m[15]);
-	pDest->sx = (m[0]*x + m[1]*y + m[2]*z + m[3]) * w;
-	pDest->sy = (m[4]*x + m[5]*y + m[6]*z + m[7]) * w;
-	pDest->sz = (m[8]*x + m[9]*y + m[10]*z + m[11]) * w;
-	pDest->rhw = w;
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_EnvMapVert   [0x1000a9f0]
-// ----------------------------------------------------------------------- //
-
-void __fastcall d3d_EnvMapVert(ModelVert *pSrc, TLVertex *pDest)
-{
-	ModelNodeXForm *pNode;
-	float nx, ny, nz, u, v;
-
-	pNode = &g_pNodeXForms[pSrc->m_iNode];
-	nx = (float)pSrc->m_Normal[0];
-	ny = (float)pSrc->m_Normal[1];
-	nz = (float)pSrc->m_Normal[2];
-
-	u = g_100454f8 + (pNode->m[0]*nx + pNode->m[1]*ny + pNode->m[2]*nz) * g_100454f0;
-	v = g_100454f4 + (pNode->m[4]*nx + pNode->m[5]*ny + pNode->m[6]*nz) * g_100454ec;
-	pDest->tu = u;
-	pDest->tv = v;
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_NullPre, d3d_NullPost
-//
-//	PURPOSE:	Empty callbacks. The linker folds them with the other empty
-//				functions (0x10009380).
-// ----------------------------------------------------------------------- //
-
-static void d3d_NullPre()
-{
-}
-
-static void __fastcall d3d_NullPost(ModelVert *pSrc, TLVertex *pDest)
-{
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_TransformModelVerts   [0x1000aa90]
-//
-//	PURPOSE:	Transforms and lights the vertices of the current LOD.
-//				fnPre is called once, fnTransform and fnPost for each
-//				vertex.
-// ----------------------------------------------------------------------- //
-
-// NEAR: register allocation and spills in the set-up and in the loops
-// differ (23 blocks, retail is 48 bytes larger). It is not static, thus
-// icl makes the stack entry 0x1000aa90 in front of the register entry
-// 0x1000aa9c, as retail.
-void d3d_TransformModelVerts(PreFn fnPre, TransformFn fnTransform, PostFn fnPost)
-{
-	DWORD colors[16];
-	unsigned char *pColor;
-	ModelVert *pVert, *pStart, *pEnd;
-	TLVertex *pTL, *pDest;
-	TLVertex **ppVert, **ppLODEnd, **ppList, **ppStop;
-	long *pNormal;
-	DVector vColor, vStep;
-	DWORD i, iStart;
-
-	d3d_SetupNodeTransforms(g_100453dc, trk_FromAnim(g_100453d4), trk_ToAnim(g_100453d4),
-		g_100453d4->m_Prev.m_iFrame, g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent);
-
-	iStart = g_100453dc->m_VertexStartNum[g_100453d0];
-	pStart = &g_100453dc->m_Verts[iStart];
-	pEnd = &g_100453dc->m_Verts[g_100453dc->m_nVerts];
-	ppList = g_10045334;
-	ppLODEnd = &g_10045334[g_100453dc->m_nVerts];
-
-	vStep.x = g_ModelAmbient.x * 0.0625f;
-	vStep.y = g_ModelAmbient.y * 0.0625f;
-	vStep.z = g_ModelAmbient.z * 0.0625f;
-	vColor.x = g_ModelLightAdd.x;
-	vColor.y = g_ModelLightAdd.y;
-	vColor.z = g_ModelLightAdd.z;
-
-	// Make the color ramp.
-	pColor = (unsigned char*)colors;
-	for (i=16; i != 0; i--)
-	{
-		pColor[2] = (unsigned char)RoundFloatToLong(vColor.x);
-		pColor[1] = (unsigned char)RoundFloatToLong(vColor.y);
-		pColor[0] = (unsigned char)RoundFloatToLong(vColor.z);
-		pColor[3] = g_ModelAlpha;
-		vColor.x += vStep.x;
-		vColor.y += vStep.y;
-		vColor.z += vStep.z;
-		pColor += 4;
-	}
-
-	fnPre();
-
-	// Transform the vertices of the LOD.
-	ppVert = &g_10045334[iStart];
-	pTL = g_10045354;
-	for (pVert=pStart; pVert < pEnd; pVert++)
-	{
-		*ppVert++ = pTL;
-		fnTransform(pVert, pTL, (ModelNodeXForm*)&g_100453dc->m_Transforms[pVert->m_iNode]);
-		pNormal = ((long (*)[3])g_NodeNormals[0])[pVert->m_iNode];
-		pTL->color = colors[(pVert->m_Normal[0]*pNormal[0] + pVert->m_Normal[1]*pNormal[1] +
-			pVert->m_Normal[2]*pNormal[2] + 0x20000) >> 14];
-		pTL->tu = pVert->m_u;
-		pTL->tv = pVert->m_v;
-		fnPost(pVert, pTL);
-		pTL++;
-	}
-
-	// The extra vertices start as their own vertices.
-	pTL = &g_10045354[g_100453dc->m_nVerts - iStart];
-	ppStop = &ppLODEnd[g_100453d0];
-	for (ppVert=ppLODEnd; ppVert < ppStop; ppVert++)
-	{
-		*ppVert = pTL;
-		pTL++;
-	}
-
-	// Go back over them: transform the ones that are used, and give
-	// each one to its two parents.
-	pTL = &g_10045354[g_100453dc->m_nVerts + g_100453d0 - 1 - iStart];
-	pDest = pTL;
-	ppVert = &ppLODEnd[g_100453d0 - 1];
-	for (pVert=&pEnd[g_100453d0 - 1]; pVert >= pEnd; pVert--)
-	{
-		if (*ppVert == pTL)
-		{
-			fnTransform(pVert, pDest, (ModelNodeXForm*)&g_100453dc->m_Transforms[pVert->m_iNode]);
-			pNormal = ((long (*)[3])g_NodeNormals[0])[pVert->m_iNode];
-			pTL->color = colors[(pVert->m_Normal[0]*pNormal[0] + pVert->m_Normal[1]*pNormal[1] +
-				pVert->m_Normal[2]*pNormal[2] + 0x20000) >> 14];
-			pTL->tu = pVert->m_u;
-			pTL->tv = pVert->m_v;
-			fnPost(pVert, pTL);
-		}
-
-		ppList[pVert->m_Replacements[0]] = *ppVert;
-		ppList[pVert->m_Replacements[1]] = *ppVert;
-		ppVert--;
-		pTL--;
-		pDest--;
-	}
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_TransformModelVertsDefault   [0x1000ae80]
-// ----------------------------------------------------------------------- //
-
-void d3d_TransformModelVertsDefault()
-{
-	d3d_TransformModelVerts(d3d_NullPre, d3d_TransformVert, d3d_NullPost);
-}
-
-
-// The SDK's inline helpers (matrix_ops.h, the engine's quat_ConvertToMatrix
-// and drawpsys_tri.cpp's d3d_SetupTransform). icl inlines them here.
-
-// Fills nCount DWORDs at pDest with val.
-__inline void d3d_FillDWords(void *pDest, DWORD val, DWORD nCount)
-{
-	__asm
-	{
-		mov		ecx, nCount
-		mov		edi, pDest
-		mov		eax, val
-		repnz stosd
-	}
-}
-
-__inline void MatMul_Inline(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2)
-{
-	pDest->m[0][0] = pMat1->m[0][0]*pMat2->m[0][0] + pMat1->m[0][1]*pMat2->m[1][0] + pMat1->m[0][2]*pMat2->m[2][0] + pMat1->m[0][3]*pMat2->m[3][0];
-	pDest->m[1][0] = pMat1->m[1][0]*pMat2->m[0][0] + pMat1->m[1][1]*pMat2->m[1][0] + pMat1->m[1][2]*pMat2->m[2][0] + pMat1->m[1][3]*pMat2->m[3][0];
-	pDest->m[2][0] = pMat1->m[2][0]*pMat2->m[0][0] + pMat1->m[2][1]*pMat2->m[1][0] + pMat1->m[2][2]*pMat2->m[2][0] + pMat1->m[2][3]*pMat2->m[3][0];
-	pDest->m[3][0] = pMat1->m[3][0]*pMat2->m[0][0] + pMat1->m[3][1]*pMat2->m[1][0] + pMat1->m[3][2]*pMat2->m[2][0] + pMat1->m[3][3]*pMat2->m[3][0];
-
-	pDest->m[0][1] = pMat1->m[0][0]*pMat2->m[0][1] + pMat1->m[0][1]*pMat2->m[1][1] + pMat1->m[0][2]*pMat2->m[2][1] + pMat1->m[0][3]*pMat2->m[3][1];
-	pDest->m[1][1] = pMat1->m[1][0]*pMat2->m[0][1] + pMat1->m[1][1]*pMat2->m[1][1] + pMat1->m[1][2]*pMat2->m[2][1] + pMat1->m[1][3]*pMat2->m[3][1];
-	pDest->m[2][1] = pMat1->m[2][0]*pMat2->m[0][1] + pMat1->m[2][1]*pMat2->m[1][1] + pMat1->m[2][2]*pMat2->m[2][1] + pMat1->m[2][3]*pMat2->m[3][1];
-	pDest->m[3][1] = pMat1->m[3][0]*pMat2->m[0][1] + pMat1->m[3][1]*pMat2->m[1][1] + pMat1->m[3][2]*pMat2->m[2][1] + pMat1->m[3][3]*pMat2->m[3][1];
-
-	pDest->m[0][2] = pMat1->m[0][0]*pMat2->m[0][2] + pMat1->m[0][1]*pMat2->m[1][2] + pMat1->m[0][2]*pMat2->m[2][2] + pMat1->m[0][3]*pMat2->m[3][2];
-	pDest->m[1][2] = pMat1->m[1][0]*pMat2->m[0][2] + pMat1->m[1][1]*pMat2->m[1][2] + pMat1->m[1][2]*pMat2->m[2][2] + pMat1->m[1][3]*pMat2->m[3][2];
-	pDest->m[2][2] = pMat1->m[2][0]*pMat2->m[0][2] + pMat1->m[2][1]*pMat2->m[1][2] + pMat1->m[2][2]*pMat2->m[2][2] + pMat1->m[2][3]*pMat2->m[3][2];
-	pDest->m[3][2] = pMat1->m[3][0]*pMat2->m[0][2] + pMat1->m[3][1]*pMat2->m[1][2] + pMat1->m[3][2]*pMat2->m[2][2] + pMat1->m[3][3]*pMat2->m[3][2];
-
-	pDest->m[0][3] = pMat1->m[0][0]*pMat2->m[0][3] + pMat1->m[0][1]*pMat2->m[1][3] + pMat1->m[0][2]*pMat2->m[2][3] + pMat1->m[0][3]*pMat2->m[3][3];
-	pDest->m[1][3] = pMat1->m[1][0]*pMat2->m[0][3] + pMat1->m[1][1]*pMat2->m[1][3] + pMat1->m[1][2]*pMat2->m[2][3] + pMat1->m[1][3]*pMat2->m[3][3];
-	pDest->m[2][3] = pMat1->m[2][0]*pMat2->m[0][3] + pMat1->m[2][1]*pMat2->m[1][3] + pMat1->m[2][2]*pMat2->m[2][3] + pMat1->m[2][3]*pMat2->m[3][3];
-	pDest->m[3][3] = pMat1->m[3][0]*pMat2->m[0][3] + pMat1->m[3][1]*pMat2->m[1][3] + pMat1->m[3][2]*pMat2->m[2][3] + pMat1->m[3][3]*pMat2->m[3][3];
-}
-
-__inline void MatVMul_3x3_Inline(DVector *pDest, DMatrix *pMat, DVector *pSrc)
-{
-	pDest->x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z;
-	pDest->y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z;
-	pDest->z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z;
-}
-
-__inline void MatVMul_InPlace_3x3_Inline(DMatrix *pMat, DVector *pSrc)
-{
-	DVector temp;
-
-	MatVMul_3x3_Inline(&temp, pMat, pSrc);
-	pSrc->x = temp.x;
-	pSrc->y = temp.y;
-	pSrc->z = temp.z;
-}
-
-
-__inline void quat_ConvertToMatrix_Inline(float *pQuat, float mat[4][4])
-{
-	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
-
-	s = 2.0f / ((pQuat[0] * pQuat[0]) + (pQuat[1] * pQuat[1]) +
-		(pQuat[2] * pQuat[2]) + (pQuat[3] * pQuat[3]));
-
-	xs = pQuat[0] * s;
-	ys = pQuat[1] * s;
-	zs = pQuat[2] * s;
-
-	wx = pQuat[3] * xs;
-	wy = pQuat[3] * ys;
-	wz = pQuat[3] * zs;
-
-	xx = pQuat[0] * xs;
-	xy = pQuat[0] * ys;
-	xz = pQuat[0] * zs;
-
-	yy = pQuat[1] * ys;
-	yz = pQuat[1] * zs;
-
-	zz = pQuat[2] * zs;
-
-	mat[0][0] = 1.0f - (yy + zz);
-	mat[0][1] = xy - wz;
-	mat[0][2] = xz + wy;
-
-	mat[1][0] = xy + wz;
-	mat[1][1] = 1.0f - (xx + zz);
-	mat[1][2] = yz - wx;
-
-	mat[2][0] = xz - wy;
-	mat[2][1] = yz + wx;
-	mat[2][2] = 1.0f - (xx + yy);
-
-	mat[0][3] = mat[1][3] = mat[2][3] = mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
-	mat[3][3] = 1.0f;
-}
-
-__inline void d3d_SetupTransform_Inline(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat)
+// Makes the transform of an object. A rotation value out of range becomes
+// 0 (w: 1). drawmodel.cpp and texstage.cpp have the same function.
+static inline void SetupTransform(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat)
 {
 	if(pRot[0] > 100000.0f || pRot[0] < -100000.0f)
 		pRot[0] = 0.0f;
@@ -816,7 +813,7 @@ __inline void d3d_SetupTransform_Inline(DVector *pPos, float *pRot, DVector *pSc
 	if(pRot[3] > 100000.0f || pRot[3] < -100000.0f)
 		pRot[3] = 1.0f;
 
-	quat_ConvertToMatrix_Inline(pRot, pMat->m);
+	quat_ConvertToMatrix(pRot, pMat->m);
 
 	pMat->m[0][0] *= pScale->x;
 	pMat->m[1][0] *= pScale->x;
@@ -836,35 +833,108 @@ __inline void d3d_SetupTransform_Inline(DVector *pPos, float *pRot, DVector *pSc
 }
 
 
+// Fills nCount DWORDs at pDest with val.
+static inline void d3d_FillDWords(void *pDest, DWORD val, DWORD nCount)
+{
+	__asm
+	{
+		mov		ecx, nCount
+		mov		edi, pDest
+		mov		eax, val
+		repnz stosd
+	}
+}
+
+
+void d3d_WarbleStart();
+void __fastcall d3d_WarbleTransformVert(ModelVert *pSrc, TLVertex *pDest, ModelNodeXForm *pNode);
+
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawModelInstance   [0x1000aea0]
+//	ROUTINE:	d3d_DrawModelInstance   [0x1000fae0]
 //
 //	PURPOSE:	Draws one model instance: selects the LOD, lights the
 //				model, makes the node transforms and the node light
 //				normals, transforms the vertices and draws the triangles.
+//
+//	NEAR:		retail holds 0 in a register near the LOD.
 // ----------------------------------------------------------------------- //
 
-// NEAR: 4800 bytes as retail. 17 small blocks differ: three float compares use a memory operand
-// where retail loads the constant or g_fModelDist into a register
-// (the LOD compare, the quaternion w test, the node normal length test),
-// and the x87 order in the quaternion products is different.
-static void d3d_DrawModelInstance(ModelInstance *pInstance)
+static inline void d3d_InitNodeNormals()
 {
-	DMatrix mTransform, mView, mNodes;
-	DVector vDist, vLight, vNormal;
-	ModelAnim *pFromAnim, *pToAnim;
+	DVector vLight, vNormal;
 	DMatrix *pXForm;
 	long *pNormal;
-	unsigned char *pPiece;
-	float fMinDist, fMaxDist, fLODStep, fMag, fInv;
-	BYTE nAlpha, nFog;
+	float fMag, fInv;
 	DWORD i;
 
+	// The light direction in the space of each node (x 1024).
+	vLight.x = -g_ModelLightDirs[3].x;
+	vLight.y = -g_ModelLightDirs[3].y;
+	vLight.z = -g_ModelLightDirs[3].z;
+	d3d_MatVMul_InPlace_3x3(&g_ViewParams.m_mView, &vLight);
+
+	pXForm = g_pNodeXFormsCur;
+	pNormal = g_NodeNormals[0];
+	for (i=g_100453dc->m_nTransforms; i != 0; i--)
+	{
+		MatVMul_Transposed3x3(&vNormal, pXForm, &vLight);
+
+		fMag = VEC_MAG(vNormal);
+		if (fMag >= 0.0001f && fMag <= 10000.0f)
+		{
+			fMag = 1.0f / fMag;
+			VEC_MULSCALAR(vNormal, vNormal, fMag);
+		}
+		else
+		{
+			VEC_SET(vNormal, 1.0f, 0.0f, 0.0f);
+		}
+
+		pNormal[0] = RoundFloatToLong(vNormal.x * 1024.0f);
+		pNormal[1] = RoundFloatToLong(vNormal.y * 1024.0f);
+		pNormal[2] = RoundFloatToLong(vNormal.z * 1024.0f);
+
+		pXForm++;
+		pNormal += 3;
+	}
+}
+
+static inline void d3d_SetupNodeXForms(ModelAnim *pFromAnim, ModelAnim *pToAnim, DMatrix *pTransform)
+{
+	DMatrix mView, mNodes;
+
+	if (g_ClipFlags & 0x3f)
+	{
+		g_pNodeXFormsCur = (DMatrix*)g_100453dc->m_Transforms;
+		MatMul(&mNodes, &g_ViewParams.m_mWorldToCamera, pTransform);
+	}
+	else
+	{
+		MatMul(&mView, &g_ViewParams.m_mView, pTransform);
+		d3d_SetupModelTransforms(g_100453dc, pFromAnim, pToAnim, g_100453d4->m_Prev.m_iFrame,
+			g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent, &mView, g_pNodeMats, NULL);
+		g_pNodeXFormsCur = g_pNodeMats;
+		MatMul(&mNodes, &g_ViewParams.m_mFullTransform, pTransform);
+	}
+
+	d3d_SetupModelTransforms(g_100453dc, pFromAnim, pToAnim, g_100453d4->m_Prev.m_iFrame,
+		g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent, &mNodes, (DMatrix*)g_100453dc->m_Transforms, g_ModelDefInfo);
+}
+
+void d3d_DrawModelInstance(ModelInstance *pInstance)
+{
+	DMatrix mTransform;
+	DVector vDist;
+	ModelAnim *pFromAnim, *pToAnim;
+	unsigned char *pPiece;
+	float fMinDist, fMaxDist, fLODStep;
+
 	g_100453d4 = &pInstance->m_AnimTracker;
-	g_100453dc = pInstance->m_AnimTracker.m_pModel;
+	g_100453dc = g_100453d4->m_pModel;
 	g_100453d8 = pInstance;
 
-	if ((g_CV_EnvMapAll || (pInstance->m_Flags & 0x20)) && g_CV_EnvMapEnable && g_pStruct->m_pEnvMap)
+	if ((g_CV_EnvMapAll || (pInstance->m_Flags & 0x20)) && g_CV_EnvMapEnable &&
+		(g_pStruct->m_pEnvMap || pInstance->m_Unknown_0x19c))
 		g_bModelEnvMap = 1;
 	else
 		g_bModelEnvMap = 0;
@@ -876,9 +946,9 @@ static void d3d_DrawModelInstance(ModelInstance *pInstance)
 	pToAnim = trk_ToAnim(g_100453d4);
 
 	// Select the LOD from the distance to the eye.
-	vDist.x = g_100453d8->m_Pos.x - g_ViewParams.m_Pos.x;
-	vDist.y = g_100453d8->m_Pos.y - g_ViewParams.m_Pos.y;
-	vDist.z = g_100453d8->m_Pos.z - g_ViewParams.m_Pos.z;
+	vDist.x = g_vModelPos.x - g_ViewParams.m_Pos.x;
+	vDist.y = g_vModelPos.y - g_ViewParams.m_Pos.y;
+	vDist.z = g_vModelPos.z - g_ViewParams.m_Pos.z;
 	g_fModelDist = VEC_MAG(vDist);
 
 	fMinDist = g_100453dc->m_LODStartDist * g_CV_LodScale;
@@ -890,7 +960,7 @@ static void d3d_DrawModelInstance(ModelInstance *pInstance)
 	else
 		g_100453bc = 0;
 
-	if (fMinDist > g_fModelDist)
+	if (g_fModelDist < fMinDist)
 	{
 		g_100453d0 = 0;
 	}
@@ -903,12 +973,12 @@ static void d3d_DrawModelInstance(ModelInstance *pInstance)
 	}
 
 	g_100453d0 += g_CV_LodOffset;
-	if (g_100453d0 >= g_100453dc->m_nLODs)
+	if (g_100453d0 >= (long)g_100453dc->m_nLODs)
 		g_100453d0 = g_100453dc->m_nLODs - 1;
 	if (g_100453d0 < 0)
 		g_100453d0 = 0;
 
-	if (g_fModelDist < g_100453dc->m_DrawIndexedDist)
+	if ((pInstance->m_Flags & 8) || g_fModelDist < g_100453dc->m_DrawIndexedDist)
 		g_100453c0 = 0;
 	else
 		g_100453c0 = 1;
@@ -921,90 +991,43 @@ static void d3d_DrawModelInstance(ModelInstance *pInstance)
 	if (!d3d_InitModelBuffers())
 		return;
 
-	if (g_ModelHookData.m_ObjectFlags & 0x40)
+	if ((g_ModelHookData.m_ObjectFlags & 0x40) && g_CV_ReallyClose)
 	{
 		g_ClipFlags |= 1;
 		g_ViewParams.m_NearZ = 0.01f;
 	}
 
-	// The model transform. The z column is negated.
-	d3d_SetupTransform_Inline(&g_100453d8->m_Pos, (float*)&g_100453d8->m_Rotation, &g_100453d8->m_Scale, &mTransform);
-	mTransform.m[0][2] = -mTransform.m[0][2];
-	mTransform.m[1][2] = -mTransform.m[1][2];
-	mTransform.m[2][2] = -mTransform.m[2][2];
-	mTransform.m[3][2] = -mTransform.m[3][2];
+	// The model transform.
+	SetupTransform(&g_vModelPos, (float*)&g_100453d8->m_Rotation, &g_100453d8->m_Scale, &mTransform);
 
-	if (g_bModelEnvMap)
+	if (g_bModelEnvMap || (g_100453dc->m_Flags & MODELFLAG_NODEFLAGS))
 	{
 		d3d_SetupModelTransforms(g_100453dc, pFromAnim, pToAnim, g_100453d4->m_Prev.m_iFrame,
-			g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent, &mTransform, (DMatrix*)g_pNodeXForms);
+			g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent, &mTransform, (DMatrix*)g_pNodeXForms, NULL);
 	}
 
 	if (g_CV_CoolFog)
 	{
-		d3d_GetFogColor(&g_100453d8->m_Pos, g_ModelColor);
-		nAlpha = g_ModelColor[3];
-		nFog = g_10045510;
-		if (nAlpha > nFog)
-			g_ModelColor[3] = nAlpha - nFog;
+		d3d_GetFogColor(&g_vModelPos, g_ModelColor);
+		if (g_ModelColor[3] > g_10045510)
+			g_ModelColor[3] -= g_10045510;
 		else
 			g_ModelColor[3] = 0;
 	}
 
-	if (g_ClipFlags & 0x3f)
+	d3d_SetupNodeXForms(pFromAnim, pToAnim, &mTransform);
+
+	if (g_100453d8->m_Flags & 8)
 	{
-		g_pNodeXFormsCur = (DMatrix*)g_100453dc->m_Transforms;
-		MatMul_Inline(&mNodes, &g_ViewParams.m_mWorldToCamera, &mTransform);
+		d3d_SetupModelLights(&mTransform);
 	}
 	else
 	{
-		MatMul(&mView, &g_ViewParams.m_mWorldToCamera, &mTransform);
-		d3d_SetupModelTransforms(g_100453dc, pFromAnim, pToAnim, g_100453d4->m_Prev.m_iFrame,
-			g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent, &mView, g_pNodeMats);
-		g_pNodeXFormsCur = g_pNodeMats;
-		MatMul_Inline(&mNodes, &g_ViewParams.m_mFullTransform, &mTransform);
-	}
-
-	d3d_SetupModelTransforms(g_100453dc, pFromAnim, pToAnim, g_100453d4->m_Prev.m_iFrame,
-		g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent, &mNodes, (DMatrix*)g_100453dc->m_Transforms);
-
-	// The light direction in the space of each node (x 1024).
-	vLight.x = -g_ModelLightDirs[3].x;
-	vLight.y = -g_ModelLightDirs[3].y;
-	vLight.z = -g_ModelLightDirs[3].z;
-	d3d_MatVMul_InPlace_3x3(&g_ViewParams.m_mWorldToCamera, &vLight);
-
-	pXForm = g_pNodeXFormsCur;
-	pNormal = g_NodeNormals[0];
-	for (i=g_100453dc->m_nNodes; i != 0; i--)
-	{
-		MatVMul_Transposed3x3(&vNormal, pXForm, &vLight);
-
-		fMag = VEC_MAG(vNormal);
-		if (fMag < 0.0001f || fMag > 10000.0f)
-		{
-			vNormal.x = 1.0f;
-			vNormal.y = 0.0f;
-			vNormal.z = 0.0f;
-		}
-		else
-		{
-			fInv = 1.0f / fMag;
-			vNormal.x *= fInv;
-			vNormal.y *= fInv;
-			vNormal.z *= fInv;
-		}
-
-		pNormal[0] = RoundFloatToLong(vNormal.x * 1024.0f);
-		pNormal[1] = RoundFloatToLong(vNormal.y * 1024.0f);
-		pNormal[2] = RoundFloatToLong(vNormal.z * 1024.0f);
-
-		pXForm++;
-		pNormal += 3;
+		d3d_InitNodeNormals();
 	}
 
 	// Show all the pieces, then hide the pieces of the instance.
-	d3d_FillDWords(g_10045364, 0x01010101, g_100453dc->m_nTris);
+	d3d_FillDWords(g_10045364, 0x01010101, g_100453dc->m_nDWordNodes);
 	if (g_100453d8->m_pHiddenNodes)
 	{
 		pPiece = g_100453d8->m_pHiddenNodes;
@@ -1015,108 +1038,92 @@ static void d3d_DrawModelInstance(ModelInstance *pInstance)
 		}
 	}
 
-	if (g_CV_ModelWarble)
+	if (!g_CV_ModelWarble && !(g_100453d8->m_Flags2 & MODELFLAG2_WARBLE))
 	{
-		if (g_bModelEnvMap)
-			d3d_TransformModelVerts(d3d_WarbleStart, d3d_WarbleTransformVert, d3d_EnvMapVert);
+		if (g_100453d8->m_Flags & 8)
+		{
+			if (g_bModelEnvMap == 1)
+			{
+				if (g_100453dc->m_Flags & MODELFLAG_NODEFLAGS)
+				{
+					if (g_100453d8->m_Flags2 & MODELFLAG2_ENVMAPSCROLL)
+						d3d_TransformLitVertsFlags(d3d_NullPre, d3d_TransformVert, d3d_EnvMapVertScrollUV);
+					else
+						d3d_TransformLitVertsFlags(d3d_NullPre, d3d_TransformVert, d3d_EnvMapVert);
+				}
+				else
+				{
+					if (g_100453d8->m_Flags2 & MODELFLAG2_ENVMAPSCROLL)
+						d3d_TransformLitVerts(d3d_NullPre, d3d_TransformVert, d3d_EnvMapVertScrollUV);
+					else
+						d3d_TransformLitVerts(d3d_NullPre, d3d_TransformVert, d3d_EnvMapVert);
+				}
+			}
+			else
+			{
+				if (g_100453dc->m_Flags & MODELFLAG_NODEFLAGS)
+					d3d_TransformLitVertsFlags(d3d_NullPre, d3d_TransformVert, d3d_NullPost);
+				else
+					d3d_TransformLitVerts(d3d_NullPre, d3d_TransformVert, d3d_NullPost);
+			}
+		}
 		else
-			d3d_TransformModelVerts(d3d_WarbleStart, d3d_WarbleTransformVert, d3d_NullPost);
+		{
+			if (g_bModelEnvMap)
+			{
+				if (g_100453dc->m_Flags & MODELFLAG_NODEFLAGS)
+				{
+					if (g_100453d8->m_Flags2 & MODELFLAG2_ENVMAPSCROLL)
+						d3d_TransformModelVertsFlags(d3d_NullPre, d3d_TransformVert, d3d_EnvMapVertScrollUV);
+					else
+						d3d_TransformModelVertsFlags(d3d_NullPre, d3d_TransformVert, d3d_EnvMapVert);
+				}
+				else
+				{
+					if (g_100453d8->m_Flags2 & MODELFLAG2_ENVMAPSCROLL)
+						d3d_TransformModelVerts(d3d_NullPre, d3d_TransformVert, d3d_EnvMapVertScrollUV);
+					else
+						d3d_TransformModelVerts(d3d_NullPre, d3d_TransformVert, d3d_EnvMapVert);
+				}
+			}
+			else
+			{
+				if (g_100453dc->m_Flags & MODELFLAG_NODEFLAGS)
+					d3d_TransformModelVertsFlags(d3d_NullPre, d3d_TransformVert, d3d_NullPost);
+				else
+					d3d_TransformModelVerts(d3d_NullPre, d3d_TransformVert, d3d_NullPost);
+			}
+		}
 	}
 	else
 	{
-		if (g_bModelEnvMap)
-			d3d_TransformModelVerts(d3d_NullPre, d3d_TransformVert, d3d_EnvMapVert);
+		if (g_bModelEnvMap == 1)
+		{
+			if (g_100453dc->m_Flags & MODELFLAG_NODEFLAGS)
+			{
+				if (g_100453d8->m_Flags2 & MODELFLAG2_ENVMAPSCROLL)
+					d3d_TransformLitVertsFlags(d3d_WarbleStart, d3d_WarbleTransformVert, d3d_EnvMapVertScrollUV);
+				else
+					d3d_TransformLitVertsFlags(d3d_WarbleStart, d3d_WarbleTransformVert, d3d_EnvMapVert);
+			}
+			else
+			{
+				if (g_100453d8->m_Flags2 & MODELFLAG2_ENVMAPSCROLL)
+					d3d_TransformLitVerts(d3d_WarbleStart, d3d_WarbleTransformVert, d3d_EnvMapVertScrollUV);
+				else
+					d3d_TransformLitVerts(d3d_WarbleStart, d3d_WarbleTransformVert, d3d_EnvMapVert);
+			}
+		}
 		else
-			d3d_TransformModelVerts(d3d_NullPre, d3d_TransformVert, d3d_NullPost);
+		{
+			if (g_100453dc->m_Flags & MODELFLAG_NODEFLAGS)
+				d3d_TransformLitVertsFlags(d3d_WarbleStart, d3d_WarbleTransformVert, d3d_NullPost);
+			else
+				d3d_TransformLitVerts(d3d_WarbleStart, d3d_WarbleTransformVert, d3d_NullPost);
+		}
 	}
 
 	d3d_DrawModelPart(&mTransform);
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_ClipModel   [0x1000c160]
-//
-//	PURPOSE:	Tests the model sphere against the view planes. Returns
-//				FALSE when it is outside. Clears the bit of each plane
-//				that the sphere is fully in front of.
-// ----------------------------------------------------------------------- //
-
-// The plane loop is in a separate static function (icl puts it in line
-// here). The icl inliner looks for loops only in the original body of a
-// function (mcpcom -mIPOPT_trace=8: "has loops"). With the loop in a
-// helper, d3d_ClipModel "has no loops", and with more than 15 statements
-// and expressions icl does not put it in line in d3d_DrawModel. Thus
-// d3d_ClipModel is a function of its own with the register entry, as in
-// retail (soft.ren has the same form).
-//
-// NEAR (d3d_ClipModel): 272 bytes, retail 256. The loop is as retail. The
-// MAX compares use a memory operand (fxch; fcom [mem]); retail compares
-// two registers (fcom st(1)) and tests only C0. The soft.ren retail code
-// has our form. Tried: locals for the two radii, MAX written with <, <=,
-// >= and a double cast, an inline max function, /O2 for the file.
-static int d3d_ClipToPlanes(DPlane *pPlane, DVector *pPos, float radius, DWORD *pClipFlags)
-{
-	float dist;
-	int i;
-
-	*pClipFlags = 0x3f;
-	for (i=0; i < 6; i++)
-	{
-		dist = VEC_DOT(pPlane->m_Normal, *pPos) - pPlane->m_Dist;
-
-		if (dist < -radius)
-			return(0);
-
-		if (dist > radius)
-			*pClipFlags &= ~(1 << i);
-
-		pPlane++;
-	}
-
-	return(1);
-}
-
-static int d3d_ClipModel(ModelInstance *pInstance, DWORD *pClipFlags)
-{
-	float radius, scale;
-	DPlane *pPlane;
-
-	radius = MAX(trk_FromAnim(&pInstance->m_AnimTracker)->m_Radius, trk_ToAnim(&pInstance->m_AnimTracker)->m_Radius);
-	scale = MAX(pInstance->m_Scale.x, MAX(pInstance->m_Scale.y, pInstance->m_Scale.z));
-	g_fModelRadius = radius * scale;
-
-	if (pInstance->m_Flags & 0x40)
-		pPlane = g_ViewParams.m_ReallyClosePlanes;
-	else
-		pPlane = g_ViewParams.m_ClipPlanes;
-
-	return(d3d_ClipToPlanes(pPlane, &pInstance->m_Pos, g_fModelRadius, pClipFlags));
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawModel   [0x1000c260]
-// ----------------------------------------------------------------------- //
-
-// NEAR: only the frame differs: icl gives 0x14 bytes and makes the
-// counter address with mov and add; retail has 0x0c bytes, `lea` and a
-// push for the argument slot (soft.ren has the same difference). Tried: a
-// pointer local for the counter, a local for the ticks.
-void d3d_DrawModel(ViewParams *pParams, LTObject *pObject)
-{
-	ModelInstance *pInstance = (ModelInstance*)pObject;
-	CBaseCounter cnt;
-
-	if (g_CV_DrawModels)
-	{
-		if (d3d_ClipModel(pInstance, &g_ClipFlags))
-		{
-			cnt_StartCounter(&cnt);
-			d3d_DrawModelInstance(pInstance);
-			*g_pSceneDesc->m_pTicks_Render_Models += cnt_EndCounter(&cnt);
-		}
-	}
 }
 
 
@@ -1133,7 +1140,7 @@ void d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, BYTE *pColor)
 	int iCell[3];
 	DVector v;
 	DVector vSample[8];
-	DVector vLeft, vRight, vNear, vFar;
+	DVector vX[2], vY[2];
 	DVector vInv;
 	DVector vColor;
 	LightGridSample *pCell;
@@ -1157,8 +1164,8 @@ void d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, BYTE *pColor)
 	v.y -= (float)floor(v.y);
 	v.z -= (float)floor(v.z);
 
-	vInv.y = 1.0f - v.y;
 	vInv.x = 1.0f - v.x;
+	vInv.y = 1.0f - v.y;
 	vInv.z = 1.0f - v.z;
 
 	pCell = (LightGridSample*)pGrid->m_pData + (pGrid->m_ZStride * iCell[2] + pGrid->m_YStride * iCell[1] + iCell[0]);
@@ -1191,37 +1198,104 @@ void d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, BYTE *pColor)
 	vSample[7].y = pCell[1].m_g;
 	vSample[7].z = pCell[1].m_b;
 
-	vLeft.x = v.y * vSample[0].x + vInv.y * vSample[2].x;
-	vLeft.y = v.y * vSample[0].y + vInv.y * vSample[2].y;
-	vLeft.z = v.y * vSample[0].z + vInv.y * vSample[2].z;
+	VEC_MULSCALAR(vX[0], vSample[2], vInv.y);
+	VEC_ADDSCALED(vX[0], vX[0], vSample[0], v.y);
+	VEC_MULSCALAR(vX[1], vSample[3], vInv.y);
+	VEC_ADDSCALED(vX[1], vX[1], vSample[1], v.y);
+	VEC_MULSCALAR(vY[0], vX[0], vInv.x);
+	VEC_ADDSCALED(vY[0], vY[0], vX[1], v.x);
 
-	vRight.x = v.y * vSample[1].x + vInv.y * vSample[3].x;
-	vRight.y = v.y * vSample[1].y + vInv.y * vSample[3].y;
-	vRight.z = v.y * vSample[1].z + vInv.y * vSample[3].z;
+	VEC_MULSCALAR(vX[0], vSample[6], vInv.y);
+	VEC_ADDSCALED(vX[0], vX[0], vSample[4], v.y);
+	VEC_MULSCALAR(vX[1], vSample[7], vInv.y);
+	VEC_ADDSCALED(vX[1], vX[1], vSample[5], v.y);
+	VEC_MULSCALAR(vY[1], vX[0], vInv.x);
+	VEC_ADDSCALED(vY[1], vY[1], vX[1], v.x);
 
-	vNear.x = v.x * vRight.x + vInv.x * vLeft.x;
-	vNear.y = v.x * vRight.y + vInv.x * vLeft.y;
-	vNear.z = v.x * vRight.z + vInv.x * vLeft.z;
-
-	vLeft.x = v.y * vSample[4].x + vInv.y * vSample[6].x;
-	vLeft.y = v.y * vSample[4].y + vInv.y * vSample[6].y;
-	vLeft.z = v.y * vSample[4].z + vInv.y * vSample[6].z;
-
-	vRight.x = v.y * vSample[5].x + vInv.y * vSample[7].x;
-	vRight.y = v.y * vSample[5].y + vInv.y * vSample[7].y;
-	vRight.z = v.y * vSample[5].z + vInv.y * vSample[7].z;
-
-	vFar.x = v.x * vRight.x + vInv.x * vLeft.x;
-	vFar.y = v.x * vRight.y + vInv.x * vLeft.y;
-	vFar.z = v.x * vRight.z + vInv.x * vLeft.z;
-
-	vColor.x = v.z * vFar.x + vInv.z * vNear.x;
-	vColor.y = v.z * vFar.y + vInv.z * vNear.y;
-	vColor.z = v.z * vFar.z + vInv.z * vNear.z;
+	VEC_MULSCALAR(vColor, vY[0], vInv.z);
+	VEC_ADDSCALED(vColor, vColor, vY[1], v.z);
 
 	pColor[2] = (unsigned char)vColor.x;
 	pColor[1] = (unsigned char)vColor.y;
 	pColor[0] = (unsigned char)vColor.z;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_WarbleStart   [0x10011020]
+// ----------------------------------------------------------------------- //
+
+void d3d_WarbleStart()
+{
+	g_iWarble = (long)g_fWarbleSpeed;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_WarbleTransformVert   [0x10011040]
+// ----------------------------------------------------------------------- //
+
+void __fastcall d3d_WarbleTransformVert(ModelVert *pSrc, TLVertex *pDest, ModelNodeXForm *pNode)
+{
+	float *m = pNode->m;
+	float w, scale;
+	DVector v;
+
+	scale = g_WarbleDelta[g_iWarble & 31] * g_fWarbleScale + g_ModelWarbleTable[g_iWarble & 31];
+	g_iWarble++;
+
+	v.x = pSrc->m_Vec.x * scale;
+	v.y = pSrc->m_Vec.y * scale;
+	v.z = pSrc->m_Vec.z * scale;
+
+	w = 1.0f / (m[12]*v.x + m[13]*v.y + m[14]*v.z + m[15]);
+	pDest->sx = (m[0]*v.x + m[1]*v.y + m[2]*v.z + m[3]) * w;
+	pDest->sy = (m[4]*v.x + m[5]*v.y + m[6]*v.z + m[7]) * w;
+	pDest->sz = (m[8]*v.x + m[9]*v.y + m[10]*v.z + m[11]) * w;
+	pDest->rhw = w;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_ApplyCloudShadow   [0x10011110]
+//
+//	PURPOSE:	Darkens the model ambient light with the cloud map when
+//				the ground under the model shows the sky.
+// ----------------------------------------------------------------------- //
+
+void d3d_ApplyCloudShadow()
+{
+	DPlane plane;
+	DVector vEnd, vHit;
+	Node *pNode;
+	float u, v, fScale;
+	long x, y;
+
+	if (g_CV_CloudMapLight && g_pModelLightTable && g_pWorldBsp)
+	{
+		vEnd.x = g_vModelPos.x;
+		vEnd.y = g_vModelPos.y - 200.0f;
+		vEnd.z = g_vModelPos.z;
+
+		pNode = i_IntersectLine(g_pWorldBsp->m_RootNode, &g_vModelPos, &vEnd, &vHit, &plane, NULL, TRUE);
+		if (pNode && pNode->m_pPoly && pNode->m_pPoly->m_pSurface &&
+			(pNode->m_pPoly->m_pSurface->m_Flags & 0x8000))
+		{
+			u = (1.0f / g_pGlobalPan->m_ScaleX) * (g_vModelPos.x + g_pGlobalPan->m_OffsetX);
+			v = (1.0f / g_pGlobalPan->m_ScaleZ) * (g_vModelPos.z + g_pGlobalPan->m_OffsetZ);
+			fScale = (g_vModelPos.y - vHit.y) * 0.0025f;
+
+			x = (long)u & g_ModelLightTableMaxX;
+			y = (long)v & g_ModelLightTableMaxY;
+			fScale += (float)g_pModelLightTable[x + y*g_ModelLightTableWidth] * (1.0f / 255.0f);
+
+			fScale = (fScale < 0.2f) ? 0.2f : ((fScale > 1.0f) ? 1.0f : fScale);
+
+			g_ModelAmbient.x *= fScale;
+			g_ModelAmbient.y *= fScale;
+			g_ModelAmbient.z *= fScale;
+		}
+	}
 }
 
 
@@ -1238,39 +1312,44 @@ int d3d_ModelLineTest(DVector *pPos, DPlane *pPlane, DVector *pDir, WorldPoly **
 	DVector vEnd;
 	LineQuery query;
 
-	if (g_fModelDist > 1500.0f)
-		return(0);
+	if (g_fModelDist <= 1500.0f)
+	{
+		VEC_SET(vEnd, pPos->x, pPos->y - 3000.0f, pPos->z);
 
-	vEnd.x = pPos->x;
-	vEnd.y = pPos->y - 3000.0f;
-	vEnd.z = pPos->z;
+		if (g_pWorldBsp)
+		{
+			query.m_pP0 = pPos;
+			query.m_pP1 = &vEnd;
+			query.m_pIntersectPt = pHit;
+			query.m_pCallback = NULL;
+			query.m_ClipToFlags = 1;
+			if (i_IntersectLineNode(g_pWorldBsp->m_RootNode, &query))
+			{
+				*ppPoly = g_pWorldBsp->m_Nodes[query.m_pNodeHit - g_pWorldBsp->m_Nodes].m_pPoly;
+				pPlane->m_Normal.x = query.m_pNodeHit->m_pPlane->m_Normal.x;
+				pPlane->m_Normal.y = query.m_pNodeHit->m_pPlane->m_Normal.y;
+				pPlane->m_Normal.z = query.m_pNodeHit->m_pPlane->m_Normal.z;
+				pPlane->m_Dist = query.m_pNodeHit->m_pPlane->m_Dist;
+				return(1);
+			}
+		}
+	}
 
-	if (!g_pWorldBsp)
-		return(0);
-
-	query.m_pP0 = pPos;
-	query.m_pP1 = &vEnd;
-	query.m_pIntersectPt = pHit;
-	query.m_pCallback = NULL;
-	query.m_ClipToFlags = 1;
-	if (!i_IntersectLineNode(g_pWorldBsp->m_RootNode, &query))
-		return(0);
-
-	*ppPoly = g_pWorldBsp->m_Nodes[query.m_pNodeHit - g_pWorldBsp->m_Nodes].m_pPoly;
-	pPlane->m_Normal.x = query.m_pNodeHit->m_pPlane->m_Normal.x;
-	pPlane->m_Normal.y = query.m_pNodeHit->m_pPlane->m_Normal.y;
-	pPlane->m_Normal.z = query.m_pNodeHit->m_pPlane->m_Normal.z;
-	pPlane->m_Dist = query.m_pNodeHit->m_pPlane->m_Dist;
-	return(1);
+	return(0);
 }
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_InitModelLightDirs   [0x1000c3f0]
+//	ROUTINE:	d3d_InitModelLightDirs   [0x10011380]
 // ----------------------------------------------------------------------- //
 
 void d3d_InitModelLightDirs()
 {
+	g_OpaqueModels.m_pPrev = g_OpaqueModels.m_pNext = &g_OpaqueModels;
+	g_TranslucentModels.m_pPrev = g_TranslucentModels.m_pNext = &g_TranslucentModels;
+	g_ModelList3.m_pPrev = g_ModelList3.m_pNext = &g_ModelList3;
+	g_ModelList4.m_pPrev = g_ModelList4.m_pNext = &g_ModelList4;
+
 	VEC_SET(g_ModelLightDirs[3], 0.0f, -2.0f, -1.0f);
 	VEC_NORM(g_ModelLightDirs[3]);
 
@@ -1286,43 +1365,77 @@ void d3d_InitModelLightDirs()
 
 	g_OpaqueModels.m_pPrev = g_OpaqueModels.m_pNext = &g_OpaqueModels;
 	g_TranslucentModels.m_pPrev = g_TranslucentModels.m_pNext = &g_TranslucentModels;
+	g_ModelList3.m_pPrev = g_ModelList3.m_pNext = &g_ModelList3;
+	g_ModelList4.m_pPrev = g_ModelList4.m_pNext = &g_ModelList4;
 }
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_RebuildWarbleTable   [0x1000c610]
-//
-//	NAME:		d3d_draw.cpp calls it after the message "Rebuilding warble
-//				table". The name must not contain "init": icl 2.4 /Qip
-//				marks a function "infreq" when its name contains "init",
-//				"err", "exit", "fail", "fault", "warn" (and some more
-//				words) and does not put it inline. Retail puts this
-//				function inline in d3d_InitModels.
+//	ROUTINE:	d3d_RebuildWarbleTable   [0x100114a0]
 // ----------------------------------------------------------------------- //
 
-void d3d_RebuildWarbleTable()
+static inline void RebuildWarbleTable()
 {
 	int i;
-	float fSin, fScale, k;
+	float fAngle, fSin, k;
 
 	for (i=0; i < 32; i++)
 	{
-		fSin = (float)sin((float)i * (1.0f / 32.0f) * 6.2831855f);
-		fScale = g_CV_WarbleScale;
-
+		fAngle = (float)i * (1.0f / 32.0f);
+		fSin = (float)sin(fAngle * 6.2831855f);
 		// RETAIL BUG: the clamped scale sets the wave size, but the
 		// unclamped scale is added as the base.
-		k = (1.0f - (fScale < 0.0f ? 0.0f : (fScale > 1.0f ? 1.0f : fScale))) * 0.5f;
-		g_ModelWarbleTable[i] = fSin * k + (fScale + k);
+		k = (1.0f - (g_CV_WarbleScale < 0.0f ? 0.0f : (g_CV_WarbleScale > 1.0f ? 1.0f : g_CV_WarbleScale))) * 0.5f;
+		g_ModelWarbleTable[i] = fSin * k + (g_CV_WarbleScale + k);
 	}
 
 	for (i=0; i < 32; i++)
 		g_WarbleDelta[i] = g_ModelWarbleTable[(i+1) & 31] - g_ModelWarbleTable[i];
 }
 
+void d3d_RebuildWarbleTable()
+{
+	RebuildWarbleTable();
+}
+
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_TermModels   [0x1000c6c0]
+//	ROUTINE:	d3d_InitModels   [0x10011560]
+//
+//	The loop that clears g_NodeNormals gives the retail "push edi;
+//	rep stosd; pop eax" (icl changes the loop into a block fill).
+// ----------------------------------------------------------------------- //
+
+void d3d_InitModels()
+{
+	int i;
+
+	for (i=0; i < 3; i++)
+		g_NodeNormals[i] = NULL;
+
+	RebuildWarbleTable();
+
+	g_fWarbleScale = 0.0f;
+	g_OpaqueModels.m_pPrev = g_OpaqueModels.m_pNext = &g_OpaqueModels;
+	g_fWarbleSpeed = 0.0f;
+	g_TranslucentModels.m_pPrev = g_TranslucentModels.m_pNext = &g_TranslucentModels;
+	g_ModelList3.m_pPrev = g_ModelList3.m_pNext = &g_ModelList3;
+	g_1004535c = NULL;
+	g_10045358 = NULL;
+	g_10045364 = NULL;
+	g_n10045360 = 0;
+	g_10045334 = NULL;
+	g_n10045330 = 0;
+	g_10045354 = NULL;
+	g_n10045350 = 0;
+	g_pNodeXForms = NULL;
+	g_nNodeXForms = 0;
+	g_pNodeXForms2 = NULL;
+	g_pNodeMats = NULL;
+	g_ModelList4.m_pPrev = g_ModelList4.m_pNext = &g_ModelList4;
+}
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_TermModels   [0x100116d0]
 // ----------------------------------------------------------------------- //
 
 void d3d_TermModels()
@@ -1355,39 +1468,4 @@ void d3d_TermModels()
 	g_pNodeMats = NULL;
 
 	d3d_ReleaseModelVB();
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_InitModels   [0x1000c7c0]
-//
-//	The loop that clears g_NodeNormals gives the retail "push edi;
-//	rep stosd; pop eax" (icl changes the loop into a block fill).
-// ----------------------------------------------------------------------- //
-
-void d3d_InitModels()
-{
-	int i;
-
-	for (i=0; i < 3; i++)
-		g_NodeNormals[i] = NULL;
-
-	d3d_RebuildWarbleTable();
-
-	g_1004535c = NULL;
-	g_10045358 = NULL;
-	g_10045364 = NULL;
-	g_n10045360 = 0;
-	g_10045334 = NULL;
-	g_n10045330 = 0;
-	g_10045354 = NULL;
-	g_n10045350 = 0;
-	g_pNodeXForms = NULL;
-	g_nNodeXForms = 0;
-	g_pNodeXForms2 = NULL;
-	g_pNodeMats = NULL;
-	g_OpaqueModels.m_pPrev = g_OpaqueModels.m_pNext = &g_OpaqueModels;
-	g_fWarbleScale = 0.0f;
-	g_fWarbleSpeed = 0.0f;
-	g_TranslucentModels.m_pPrev = g_TranslucentModels.m_pNext = &g_TranslucentModels;
 }

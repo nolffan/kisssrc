@@ -350,17 +350,19 @@ inline void CopyVertUV(ClipVert *pDest, ClipVert *pSrc)
 #define PROJECT_OUT_CLOSE(pDst, pSrc)	ProjectVertClose((pDst), &(pSrc)->m_vPos)
 
 #define DRAW_PROJECTED_VERT(PROJECT, SETUV, pSrc, pTexUV) \
-	PROJECT(pOut, pSrc); \
-	pOut->m_Diffuse = (pSrc)->m_Diffuse; \
-	SETUV(pOut, pSrc, pTexUV) \
-	fnVert(pOut, pSrc); \
+	pSource = pSrc; \
+	PROJECT(pOut, pSource); \
+	pOut->m_Diffuse = pSource->m_Diffuse; \
+	SETUV(pOut, pSource, pTexUV) \
+	fnVert(pOut, pSource); \
 	pOut++;
 
 #define SETUP_CLIP_VERT(SETUV, pDst, pSrc, pTexUV) \
-	(pDst)->m_vPos = (pSrc)->m_vPos; \
-	(pDst)->m_Diffuse = (pSrc)->m_Diffuse; \
-	SETUV((pDst), (pSrc), (pTexUV)) \
-	fnVert((pDst), (pSrc));
+	pSource = pSrc; \
+	(pDst)->m_vPos = pSource->m_vPos; \
+	(pDst)->m_Diffuse = pSource->m_Diffuse; \
+	SETUV((pDst), pSource, (pTexUV)) \
+	fnVert((pDst), pSource);
 
 #define DRAW_CLIPPED_TRI(LINE, PROJECT, PROJECT_CLIPPED, SETUV, pV0, pV1, pV2, pUV0, pUV1, pUV2) \
 	CLASSIFY_TRI(pV0, pV1, pV2, LINE) \
@@ -474,8 +476,8 @@ inline void CopyVertUV(ClipVert *pDest, ClipVert *pSrc)
 	(pRef)->m_pUVs[0] = &pUV[0]; \
 	(pRef)->m_pUVs[1] = &pUV[1]; \
 	(pRef)->m_pUVs[2] = &pUV[2]; \
-	(pRef)++; \
-	(n)++;
+	(n)++; \
+	(pRef)++;
 
 #define ADD_TRIREF_A(pRef, n) \
 	(pRef)->m_pVerts[0] = pTriVerts[0]; \
@@ -484,8 +486,8 @@ inline void CopyVertUV(ClipVert *pDest, ClipVert *pSrc)
 	(pRef)->m_pUVs[0] = &pUV[0]; \
 	(pRef)->m_pUVs[1] = &pUV[1]; \
 	(pRef)->m_pUVs[2] = &pUV[2]; \
-	(pRef)++; \
-	(n)++;
+	(n)++; \
+	(pRef)++;
 
 
 // ----------------------------------------------------------------------- //
@@ -506,12 +508,13 @@ void DrawModelTrisNoClipEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn
 	long nTris, nEnv, nNormal, i;
 	float fFacing;
 
-	nEnv = nNormal = 0;
 	pEnvRef = g_EnvTris;
 	pNormalRef = g_NormalTris;
 	pUV = g_100453dc->m_TriUVs[g_100453d0 * 2].m_UVs;
 	pTri = &g_100453dc->m_Tris[g_100453d0 * 2];
 	nTris = g_100453dc->m_nTris - (g_100453d0 << 1);
+	nEnv = 0;
+	nNormal = 0;
 	while (nTris--)
 	{
 		if (g_10045364[pTri->m_iNode])
@@ -538,8 +541,8 @@ void DrawModelTrisNoClipEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn
 			}
 		}
 
-		pTri++;
 		pUV += 3;
+		pTri++;
 	}
 
 	if (nEnv > 0)
@@ -584,17 +587,20 @@ void DrawModelTrisNoClipEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn
 		pRef = g_NormalTris;
 		for (i=nNormal; i; i--)
 		{
-			COPY_MODEL_VERT(&pOut[0], pRef->m_pVerts[0])
-			UV_CALLBACK(&pOut[0], pRef->m_pVerts[0], pRef->m_pUVs[0])
-			fnVert(&pOut[0], pRef->m_pVerts[0]);
+			pV0 = pRef->m_pVerts[0];
+			COPY_MODEL_VERT(&pOut[0], pV0)
+			UV_CALLBACK(&pOut[0], pV0, pRef->m_pUVs[0])
+			fnVert(&pOut[0], pV0);
 
-			COPY_MODEL_VERT(&pOut[1], pRef->m_pVerts[1])
-			UV_CALLBACK(&pOut[1], pRef->m_pVerts[1], pRef->m_pUVs[1])
-			fnVert(&pOut[1], pRef->m_pVerts[1]);
+			pV0 = pRef->m_pVerts[1];
+			COPY_MODEL_VERT(&pOut[1], pV0)
+			UV_CALLBACK(&pOut[1], pV0, pRef->m_pUVs[1])
+			fnVert(&pOut[1], pV0);
 
-			COPY_MODEL_VERT(&pOut[2], pRef->m_pVerts[2])
-			UV_CALLBACK(&pOut[2], pRef->m_pVerts[2], pRef->m_pUVs[2])
-			fnVert(&pOut[2], pRef->m_pVerts[2]);
+			pV0 = pRef->m_pVerts[2];
+			COPY_MODEL_VERT(&pOut[2], pV0)
+			UV_CALLBACK(&pOut[2], pV0, pRef->m_pUVs[2])
+			fnVert(&pOut[2], pV0);
 
 			pOut += 3;
 			if (pOut == &verts[MODEL_BATCH_VERTS])
@@ -618,6 +624,9 @@ void DrawModelTrisNoClipEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn
 //	PURPOSE:	Draws a model with env-mapped nodes and
 //				clips it: first the triangles with the environment map, then
 //				the others. (Name ours.)
+//
+//	NEAR:		registers, stack slots and the order of the terms in the matrix
+//				products.
 // ----------------------------------------------------------------------- //
 
 void DrawModelTrisClipEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
@@ -628,6 +637,7 @@ void DrawModelTrisClipEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn f
 	ModelTriRef *pRef, *pEnvRef, *pNormalRef;
 	ModelTri *pTri;
 	UVPair *pUV;
+	ClipVert *pSource;
 	DWORD nClip;
 	int nVerts, j;
 	long nTris, nEnv, nNormal, i;
@@ -636,12 +646,13 @@ void DrawModelTrisClipEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn f
 	float fRHW[3], fFacing;
 	DVector v0, v1, v2;
 
-	nEnv = nNormal = 0;
 	pEnvRef = g_EnvTris;
 	pNormalRef = g_NormalTris;
 	pUV = g_100453dc->m_TriUVs[g_100453d0 * 2].m_UVs;
 	pTri = &g_100453dc->m_Tris[g_100453d0 * 2];
 	nTris = g_100453dc->m_nTris - (g_100453d0 << 1);
+	nEnv = 0;
+	nNormal = 0;
 	while (nTris--)
 	{
 		if (g_10045364[pTri->m_iNode])
@@ -660,8 +671,8 @@ void DrawModelTrisClipEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn f
 			}
 		}
 
-		pTri++;
 		pUV += 3;
+		pTri++;
 	}
 
 	if (nEnv > 0)
@@ -706,6 +717,9 @@ void DrawModelTrisClipEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn f
 //	PURPOSE:	Draws a model with env-mapped nodes that is really close, and
 //				clips it: first the triangles with the environment map, then
 //				the others. (Name ours.)
+//
+//	NEAR:		registers, stack slots and the order of the terms in the matrix
+//				products.
 // ----------------------------------------------------------------------- //
 
 void DrawModelTrisReallyCloseEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
@@ -716,6 +730,7 @@ void DrawModelTrisReallyCloseEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, V
 	ModelTriRef *pRef, *pEnvRef, *pNormalRef;
 	ModelTri *pTri;
 	UVPair *pUV;
+	ClipVert *pSource;
 	DWORD nClip;
 	int nVerts, j;
 	long nTris, nEnv, nNormal, i;
@@ -725,12 +740,13 @@ void DrawModelTrisReallyCloseEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, V
 	DVector v0, v1, v2;
 	DVector vPos;
 
-	nEnv = nNormal = 0;
 	pEnvRef = g_EnvTris;
 	pNormalRef = g_NormalTris;
 	pUV = g_100453dc->m_TriUVs[g_100453d0 * 2].m_UVs;
 	pTri = &g_100453dc->m_Tris[g_100453d0 * 2];
 	nTris = g_100453dc->m_nTris - (g_100453d0 << 1);
+	nEnv = 0;
+	nNormal = 0;
 	while (nTris--)
 	{
 		if (g_10045364[pTri->m_iNode])
@@ -749,8 +765,8 @@ void DrawModelTrisReallyCloseEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, V
 			}
 		}
 
-		pTri++;
 		pUV += 3;
+		pTri++;
 	}
 
 	if (nEnv > 0)
@@ -908,6 +924,8 @@ void d3d_ReleaseModelVB()
 //				close to the view (FLAG_REALLYCLOSE, the weapon of the player),
 //				and clips them against the planes in g_ClipFlags.
 //				Their depth is pushed back by REALLYCLOSE_ZPUSH.
+//
+//	NEAR:		stack slots and the order of the terms in the matrix products.
 // ----------------------------------------------------------------------- //
 
 void DrawModelTrisReallyClose(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
@@ -917,6 +935,7 @@ void DrawModelTrisReallyClose(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, Vert
 	ClipVert *pOut, **ppVerts, *pVerts, *p, *pVertsEnd;
 	ModelTri *pTri;
 	UVPair *pUV;
+	ClipVert *pSource;
 	DWORD nClip;
 	int nVerts, j;
 	long nTris;
@@ -927,10 +946,10 @@ void DrawModelTrisReallyClose(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, Vert
 	DVector vPos;
 
 	ppVerts = g_10045334;
+	pOut = verts;
 	pUV = g_100453dc->m_TriUVs[g_100453d0 * 2].m_UVs;
 	pTri = &g_100453dc->m_Tris[g_100453d0 * 2];
 	nTris = g_100453dc->m_nTris - (g_100453d0 << 1);
-	pOut = verts;
 	while (nTris--)
 	{
 		if (g_10045364[pTri->m_iNode])
@@ -942,8 +961,8 @@ void DrawModelTrisReallyClose(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, Vert
 			DRAW_CLIPPED_TRI(Tri, PROJECT_OUT_CLOSE, PROJECT_CLIPPED_CLOSE, UV_CALLBACK, pV0, pV1, pV2, &pUV[0], &pUV[1], &pUV[2])
 		}
 
-		pTri++;
 		pUV += 3;
+		pTri++;
 	}
 
 	if (pOut != verts)
@@ -956,6 +975,8 @@ void DrawModelTrisReallyClose(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, Vert
 //
 //	PURPOSE:	Draws the visible front triangles of the model
 //				and clips them against the planes in g_ClipFlags.
+//
+//	NEAR:		stack slots, and the order of the terms in two matrix products.
 // ----------------------------------------------------------------------- //
 
 void DrawModelTrisClip(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
@@ -965,6 +986,7 @@ void DrawModelTrisClip(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVe
 	ClipVert *pOut, **ppVerts, *pVerts, *p, *pVertsEnd;
 	ModelTri *pTri;
 	UVPair *pUV;
+	ClipVert *pSource;
 	DWORD nClip;
 	int nVerts, j;
 	long nTris;
@@ -974,10 +996,10 @@ void DrawModelTrisClip(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVe
 	DVector v0, v1, v2;
 
 	ppVerts = g_10045334;
+	pOut = verts;
 	pUV = g_100453dc->m_TriUVs[g_100453d0 * 2].m_UVs;
 	pTri = &g_100453dc->m_Tris[g_100453d0 * 2];
 	nTris = g_100453dc->m_nTris - (g_100453d0 << 1);
-	pOut = verts;
 	while (nTris--)
 	{
 		if (g_10045364[pTri->m_iNode])
@@ -989,8 +1011,8 @@ void DrawModelTrisClip(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVe
 			DRAW_CLIPPED_TRI(Tri, PROJECT_OUT, PROJECT_CLIPPED, UV_CALLBACK, pV0, pV1, pV2, &pUV[0], &pUV[1], &pUV[2])
 		}
 
-		pTri++;
 		pUV += 3;
+		pTri++;
 	}
 
 	if (pOut != verts)
@@ -1039,8 +1061,8 @@ inline int DrawModelIndexed(int bFullbright)
 	pNodeFlags = g_10045364;
 	pVerts = g_10045354;
 	ppVerts = g_10045334;
-	pTri = &g_100453dc->m_Tris[g_100453d0 * 2];
 	pOut = g_1004535c;
+	pTri = &g_100453dc->m_Tris[g_100453d0 * 2];
 	for (nTris=g_100453dc->m_nTris - (g_100453d0 << 1); nTris; nTris--)
 	{
 		if (pNodeFlags[pTri->m_iNode])
@@ -1112,10 +1134,10 @@ void DrawModelTrisNoClip(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fn
 	}
 
 	ppVerts = g_10045334;
+	pOut = verts;
 	pUV = g_100453dc->m_TriUVs[g_100453d0 * 2].m_UVs;
 	pTri = &g_100453dc->m_Tris[g_100453d0 * 2];
 	nTris = g_100453dc->m_nTris - (g_100453d0 << 1);
-	pOut = verts;
 	while (nTris--)
 	{
 		if (g_10045364[pTri->m_iNode])
@@ -1152,8 +1174,8 @@ void DrawModelTrisNoClip(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fn
 			}
 		}
 
-		pTri++;
 		pUV += 3;
+		pTri++;
 	}
 
 	if (pOut != verts)
