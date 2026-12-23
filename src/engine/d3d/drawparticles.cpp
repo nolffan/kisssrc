@@ -119,9 +119,9 @@ inline BOOL d3d_ClipSphere(DVector *pPos, float radius, DPlane *pPlanes, DWORD *
 	float dist;
 
 	*pClipFlags = 0x3f;
-	for(i=0; i < 6; pPlanes++, i++)
+	for(i=0; i < 6; i++)
 	{
-		dist = VEC_DOT(*pPos, pPlanes->m_Normal) - pPlanes->m_Dist;
+		dist = VEC_DOT(*pPos, pPlanes[i].m_Normal) - pPlanes[i].m_Dist;
 		if(dist < -radius)
 			return FALSE;
 
@@ -149,6 +149,9 @@ void d3d_ProcessParticles(LTObject *pObject)
 //	ROUTINE:	d3d_DrawParticles   [0x1002c070]
 //
 //	PURPOSE:	Draws a particle system that is in the view.
+//
+//	NEAR:		in d3d_ClipSphere the order of two products, and the
+//				compare of the loop counter, are different.
 // ----------------------------------------------------------------------- //
 
 static void d3d_DrawParticles(ViewParams *pParams, LTObject *pObject)

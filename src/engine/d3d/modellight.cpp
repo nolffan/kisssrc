@@ -14,7 +14,8 @@
 //   0x10014fb0              the lights in the space of each node
 //
 // Functions (retail address, name):
-//   0x10013cc0  the constructor of g_ModelLights (_$E)
+//   0x10013cc0  the constructor of g_ModelLights (_$E). NEAR: ours expands
+//               ModelLight::Free, and retail calls it.
 //   0x10013d40  the destructor of g_ModelLights (_$E)
 //   0x10013db0, 0x10013dd0  the constructors of two vectors (_$E)
 //   0x10013e00  ModelLight::Free

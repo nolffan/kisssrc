@@ -139,6 +139,10 @@ inline BOOL d3d_ClipSphere(DVector *pPos, float radius, DPlane *pPlanes, DWORD *
 //
 //	PURPOSE:	Draws one poly grid. A second pass draws it with its
 //				environment map.
+//
+//	NEAR:		retail calls Identity, ClipPoly, d3d_ProjectVert and
+//				MatVMul_InPlace_H where ours expands some of them, and it
+//				expands the first two MatMul.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawPolyGrid(ViewParams *pParams, LTObject *pObject)
