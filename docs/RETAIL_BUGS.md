@@ -265,6 +265,27 @@ are not sorted, and the palette is not as good as it can be.
 
 Not fixed, because there is no modern build yet.
 
+### Many objects in one node write after the end of the object list
+
+`d3d.ren` 0x100376d0 (`wt_AddNodeObjects`, `src/engine/d3d/worldtree.cpp`).
+The renderer puts the objects that it can see in a list of 5000 entries.
+Before it adds an object, it compares the start of the list with the end,
+not the next free entry. Thus the test is always correct, and the function
+does not stop when the list is full. The list is on the stack, thus the
+other data on the stack is damaged.
+
+Not fixed, because there is no modern build yet.
+
+### A canvas removes the texture of the wrong stage
+
+`d3d.ren` 0x100264a0 (`CanvasDraw::SetTexture`,
+`src/engine/d3d/draw_canvas.cpp`). To draw without a texture, the function
+sets the record of the current texture stage to zero, but it calls the
+`SetTexture` function of the device for stage 0. If the current stage is not
+0, the device keeps the texture of that stage.
+
+Not fixed, because there is no modern build yet.
+
 ### The detail textures do not turn
 
 `d3d.ren` 0x10025010 (`d3d_CreateRTexture`, `src/engine/d3d/d3d_texture.cpp`).

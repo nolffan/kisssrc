@@ -211,7 +211,7 @@ inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPt)
 		VEC_NORM(edgePlane.m_Normal);
 		edgePlane.m_Dist = edgePlane.m_Normal.x*pCur->m_Vertex->m_Vec.x + (edgePlane.m_Normal.y*pCur->m_Vertex->m_Vec.y + edgePlane.m_Normal.z*pCur->m_Vertex->m_Vec.z);
 
-		if(DIST_TO_PLANE(*pPt, edgePlane) < 0.0f)
+		if(DIST_TO_PLANE(*pPt, edgePlane) < -INTERSECT_EPSILON)
 			return FALSE;
 
 		pPrev = pCur;
