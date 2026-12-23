@@ -3,7 +3,7 @@
 // d3d.ren 0x100164b0 .. 0x100167b4: 2 functions.
 //
 // The object light from the dynamic lights (0x100164b0) and the fog value
-// at a point from the fog table of the main world (0x100165b0).
+// at a point from the light grid of the main world (0x100165b0).
 //
 // Related source: PH common_draw.cpp
 //
@@ -189,6 +189,19 @@ int d3d_InitFrustum(ViewParams *pParams, DVector vUnused,
 #include "common_draw.h"
 
 
+// The light grid of the main world (MainWorld +0x0c; de_mainworld.cpp has
+// the same structure). One byte for each cell, 400 units a side.
+struct LightGrid
+{
+	DBYTE		*m_pData;			// +0x00
+	DDWORD		m_nCells;			// +0x04
+	DDWORD		m_XSize;			// +0x08 (also the Y stride)
+	DDWORD		m_YSize;			// +0x0c
+	DDWORD		m_ZSize;			// +0x10
+	DDWORD		m_ZStride;			// +0x14
+	DVector		m_Origin;			// +0x18
+};
+
 #define FOG_INV_CELLSIZE	0.0025f		// 1 / 400 units
 
 // Functions...
@@ -234,14 +247,14 @@ void d3d_GetDynamicLightColor(LTObject *pObj, DVector *pColor)
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_GetFogColor   [0x100165b0]
 //
-//	PURPOSE:	Gets the fog value at a point from the fog table of the
+//	PURPOSE:	Gets the fog value at a point from the light grid of the
 //				world. It writes the value to pColor[3]. Without cool fog
 //				it writes 0xff.
 // ----------------------------------------------------------------------- //
 
 void d3d_GetFogColor(DVector *pPos, unsigned char *pColor)
 {
-	FogTable *pTable;
+	LightGrid *pTable;
 	DVector v;
 	DVector vInv;
 	int iPos[3];
@@ -251,7 +264,7 @@ void d3d_GetFogColor(DVector *pPos, unsigned char *pColor)
 
 	if(g_CV_CoolFog)
 	{
-		pTable = &g_pRenderWorld->m_FogTable;
+		pTable = (LightGrid*)g_pRenderWorld->m_Unknown_0xc;
 
 		v.x = pPos->x - pTable->m_Origin.x;
 		v.y = pPos->y - pTable->m_Origin.y;
@@ -271,15 +284,15 @@ void d3d_GetFogColor(DVector *pPos, unsigned char *pColor)
 		vInv.y = 1.0f - v.y;
 		vInv.z = 1.0f - v.z;
 
-		pData = &pTable->m_pData[iPos[2]*pTable->m_ZStride + iPos[1]*pTable->m_YStride + iPos[0]];
-		c[0] = pData[pTable->m_YStride];
-		c[1] = pData[pTable->m_YStride + 1];
+		pData = &pTable->m_pData[iPos[2]*pTable->m_ZStride + iPos[1]*pTable->m_XSize + iPos[0]];
+		c[0] = pData[pTable->m_XSize];
+		c[1] = pData[pTable->m_XSize + 1];
 		c[2] = pData[0];
 		c[3] = pData[1];
 
 		pData += pTable->m_ZStride;
-		c[4] = pData[pTable->m_YStride];
-		c[5] = pData[pTable->m_YStride + 1];
+		c[4] = pData[pTable->m_XSize];
+		c[5] = pData[pTable->m_XSize + 1];
 		c[6] = pData[0];
 		c[7] = pData[1];
 

@@ -409,21 +409,6 @@
 	typedef char __check_LightTable[(sizeof(LightTable) == 0x48) ? 1 : -1];
 
 
-	// KISS: the fog grid of the main world (name ours). One byte for each
-	// cell; a cell is 400 units. The reader is d3d_GetFogColor (d3d.ren
-	// 0x100165b0).
-	struct FogTable
-	{
-		DBYTE		*m_pData;			// +0x00
-		DDWORD		m_Unknown_0x4;		// +0x04 not known
-		int			m_YStride;			// +0x08 cells
-		DDWORD		m_Unknown_0xc[2];	// +0x0c not known
-		int			m_ZStride;			// +0x14 cells
-		DVector		m_Origin;			// +0x18
-	};
-	typedef char __check_FogTable[(sizeof(FogTable) == 0x24) ? 1 : -1];
-
-
 	// The main world (de_mainworld.cpp). KISS: 0xd0 bytes: alloc and memset
 	// (KISS server 0x10006e7d).
 	class MainWorld
@@ -434,7 +419,7 @@
 		// The BSP of the world (HPOLY world index 0xFFFF: ClientDE
 		// GetPolyTextureFlags Client 0x40528f; GetPointStatus 0x405367).
 		WorldBsp	*m_pWorldBsp;		// +0x08
-		FogTable	m_FogTable;			// +0x0c KISS (d3d.ren 0x100165c8)
+		DBYTE		m_Unknown_0xc[0x24];// +0x0c not known
 		LightTable	m_LightTable;		// +0x30 (ClientDE GetPointShade Client 0x4053c3)
 		DVector		m_MinBox;			// +0x78 (server 0x10005e1a)
 		DVector		m_MaxBox;			// +0x84 (server 0x10005e28)

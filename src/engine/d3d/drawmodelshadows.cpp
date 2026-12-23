@@ -264,7 +264,7 @@ void d3d_DrawModelShadows(DMatrix *pMat)
 	oldClipFlags = g_ClipFlags;
 	g_ClipFlags = 0x3f;
 
-	// RETAIL BUG: with no shadow texture, g_ClipFlags does not get its old
+	// Retail: with no shadow texture, g_ClipFlags does not get its old
 	// value again.
 	if(!g_pShadowTexture)
 		return;
