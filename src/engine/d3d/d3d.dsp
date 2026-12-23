@@ -111,6 +111,10 @@ SOURCE=.\drawmodel.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\modellight.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\objlight.cpp
 # End Source File
 # Begin Source File

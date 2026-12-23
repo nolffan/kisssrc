@@ -92,7 +92,7 @@ static UnusedQuery	g_UnusedQuery;			// 0x1011f808
 // ----------------------------------------------------------------------- //
 
 Node* i_IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
-	DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode))
+	DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode), DDWORD clipToFlags)
 {
 	IntersectStackEntry stack[INTERSECT_STACK_SIZE];
 	IntersectStackEntry *pStackPos;
