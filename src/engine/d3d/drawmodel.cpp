@@ -208,8 +208,8 @@ void __fastcall d3d_EnvMapVertScrollUV(ModelVert *pSrc, TLVertex *pDest)
 	ny = (float)pSrc->m_Normal[1];
 	nx = (float)pSrc->m_Normal[0];
 
-	u = g_100454f8 + (pNode->m[0]*nx + pNode->m[1]*ny + pNode->m[2]*nz) * g_100454f0 + g_EnvMapScrollU;
-	v = g_100454f4 + (pNode->m[4]*nx + pNode->m[5]*ny + pNode->m[6]*nz) * g_100454ec + g_EnvMapScrollV;
+	u = g_EnvMapScrollU + (pNode->m[0]*nx + pNode->m[1]*ny + pNode->m[2]*nz) * g_100454f0 + g_100454f8;
+	v = g_EnvMapScrollV + (pNode->m[4]*nx + pNode->m[5]*ny + pNode->m[6]*nz) * g_100454ec + g_100454f4;
 	pDest->tu = u;
 	pDest->tv = v;
 }
@@ -226,7 +226,7 @@ void __fastcall d3d_EnvMapVertScrollU(ModelVert *pSrc, TLVertex *pDest)
 	ny = (float)pSrc->m_Normal[1];
 	nx = (float)pSrc->m_Normal[0];
 
-	u = g_100454f8 + (pNode->m[0]*nx + pNode->m[1]*ny + pNode->m[2]*nz) * g_100454f0 + g_EnvMapScrollU;
+	u = g_EnvMapScrollU + (pNode->m[0]*nx + pNode->m[1]*ny + pNode->m[2]*nz) * g_100454f0 + g_100454f8;
 	v = g_100454f4 + (pNode->m[4]*nx + pNode->m[5]*ny + pNode->m[6]*nz) * g_100454ec;
 	pDest->tu = u;
 	pDest->tv = v;
@@ -245,7 +245,7 @@ void __fastcall d3d_EnvMapVertScrollV(ModelVert *pSrc, TLVertex *pDest)
 	nx = (float)pSrc->m_Normal[0];
 
 	u = g_100454f8 + (pNode->m[0]*nx + pNode->m[1]*ny + pNode->m[2]*nz) * g_100454f0;
-	v = g_100454f4 + (pNode->m[4]*nx + pNode->m[5]*ny + pNode->m[6]*nz) * g_100454ec + g_EnvMapScrollV;
+	v = g_EnvMapScrollV + (pNode->m[4]*nx + pNode->m[5]*ny + pNode->m[6]*nz) * g_100454ec + g_100454f4;
 	pDest->tu = u;
 	pDest->tv = v;
 }
@@ -856,7 +856,7 @@ void __fastcall d3d_WarbleTransformVert(ModelVert *pSrc, TLVertex *pDest, ModelN
 //				model, makes the node transforms and the node light
 //				normals, transforms the vertices and draws the triangles.
 //
-//	NEAR:		two stack slots, and the register that holds 0 near the LOD.
+//	NEAR:		retail holds 0 in a register near the LOD.
 // ----------------------------------------------------------------------- //
 
 static inline void d3d_InitNodeNormals()
@@ -871,7 +871,7 @@ static inline void d3d_InitNodeNormals()
 	vLight.x = -g_ModelLightDirs[3].x;
 	vLight.y = -g_ModelLightDirs[3].y;
 	vLight.z = -g_ModelLightDirs[3].z;
-	MatVMul_InPlace_3x3(&g_ViewParams.m_mView, &vLight);
+	d3d_MatVMul_InPlace_3x3(&g_ViewParams.m_mView, &vLight);
 
 	pXForm = g_pNodeXFormsCur;
 	pNormal = g_NodeNormals[0];

@@ -521,8 +521,8 @@ void d3d_SetupModelTexture(float fDist, BOOL *pbFullbrite)
 	{
 		if(d3d_SetPolyTexture((SharedTexture*)g_100453d8->m_Unknown_0x128, g_CurTextureStage))
 		{
-			g_ModelPanU = g_TextureScale[0][0] * g_fTexelOffset;
-			g_ModelPanV = g_TextureScale[0][1] * g_fTexelOffset;
+			g_ModelPanU = g_fTexelOffset * g_TextureScale[0][0];
+			g_ModelPanV = g_fTexelOffset * g_TextureScale[0][1];
 		}
 		else
 		{
