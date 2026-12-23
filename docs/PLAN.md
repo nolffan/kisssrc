@@ -240,9 +240,9 @@ measurement that led to this. Next:
   engine's own structures (`de_world.h`, `de_objects.h`, `render.h`), and
   the object queues of Shogo are replaced by the visible sets of KISS
   (`visibleset.h`, `tagnodes.cpp`). The canvases are written
-  (`draw_canvas.cpp`). Not written: the draw functions of the portals
-  (`portals.cpp`), and the parts of the texture code, the model code and
-  `RenderScene` that KISS changed. `src/engine/d3d/SPLIT.md` gives the
+  (`draw_canvas.cpp`), and also the textures (`d3d_texture.cpp`). Not
+  written: the draw functions of the portals (`portals.cpp`), and the parts
+  of the lightmap code, the model code and `RenderScene` that KISS changed. `src/engine/d3d/SPLIT.md` gives the
   files.
 - `DE_Msg.dll` (`src/engine/DE_Msg/`) is complete: refer to "Resource
   DLLs" below.

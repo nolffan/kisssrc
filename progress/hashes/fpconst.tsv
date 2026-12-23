@@ -666,6 +666,12 @@ d3d.ren	drawmodel.obj	?quat_ConvertToMatrix_Inline@@YAXPAMQAY03M@Z	290	4	e00e5eb
 d3d.ren	objlight.obj	?d3d_GetDynamicLightColor@@YAXPAVLTObject@@PAV?$_CVector@M@@@Z	144	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 d3d.ren	objlight.obj	?d3d_GetDynamicLightColor@@YAXPAVLTObject@@PAV?$_CVector@M@@@Z	150	4	2f0d6f3d65a7e28c4223e4389106e46f1e9010a2bd724d35f9794cb8a86d7c68
 d3d.ren	draw_canvas.obj	?DrawCameraPrimitive@CanvasDraw@@UAEKPAUCanvasVertex@@KK@Z	679	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
+d3d.ren	d3d_texture.obj	?d3d_SelectTextureFormats@@YAHXZ	198	4	caaaa24cfd5af89f2d9429b2d59d05464d14c47dc57d14f22ca9b44254f765ff
+d3d.ren	d3d_texture.obj	?d3d_SelectTextureFormats@@YAHXZ	204	4	270696d298cc689d8e5bd75897918aa617a25a5030ccae98017053dddd974995
+d3d.ren	d3d_texture.obj	?d3d_CreateTextureSurface@@YAHPAUTextureSource@@PAUTextureSurfaceInfo@@KKK@Z	608	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
+d3d.ren	d3d_texture.obj	?d3d_CreateTextureSurface@@YAHPAUTextureSource@@PAUTextureSurfaceInfo@@KKK@Z	630	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
+d3d.ren	d3d_texture.obj	?d3d_CreateRTexture@@YAPAURTexture@@PAUTextureSource@@K@Z	1168	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
+d3d.ren	d3d_texture.obj	?d3d_CreateRTexture@@YAPAURTexture@@PAUTextureSource@@K@Z	1199	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 d3d.ren	drawgouraud.obj	?d3d_DrawGouraudPoly@@YAXPAVWorldPoly@@@Z	288	4	270696d298cc689d8e5bd75897918aa617a25a5030ccae98017053dddd974995
 d3d.ren	drawgouraud.obj	?d3d_DrawGouraudPoly@@YAXPAVWorldPoly@@@Z	307	4	270696d298cc689d8e5bd75897918aa617a25a5030ccae98017053dddd974995
 d3d.ren	drawgouraud.obj	?d3d_DrawGouraudPoly@@YAXPAVWorldPoly@@@Z	325	4	270696d298cc689d8e5bd75897918aa617a25a5030ccae98017053dddd974995

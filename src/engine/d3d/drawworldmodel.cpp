@@ -312,13 +312,13 @@ inline BOOL d3d_SetPolyTexture(SharedTexture *pTexture)
 	pFirst = pTexture->m_pRenderData;
 	if (!pFirst)
 	{
-		pData = (RTexture*)d3d_SetTexture(pTexture, stage, 0);
+		pData = d3d_SetTexture(pTexture, stage, 0);
 		if (!pData)
 			return(FALSE);
 	}
 	else
 	{
-		pData = (RTexture*)d3d_SetTexture(pTexture, stage, 1);
+		pData = d3d_SetTexture(pTexture, stage, 1);
 		if (!pData)
 			return(FALSE);
 

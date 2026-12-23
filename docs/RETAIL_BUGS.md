@@ -209,3 +209,44 @@ planes. It is not known if the game has a solid canvas that shows the
 error.
 
 Not fixed, because there is no modern build yet.
+
+### The detail textures do not turn
+
+`d3d.ren` 0x10025010 (`d3d_CreateRTexture`, `src/engine/d3d/d3d_texture.cpp`).
+A texture can give a scale and an angle for its detail texture. The
+renderer calculates a cosine where it must calculate the sine. Thus the
+matrix is not a rotation: with an angle that is not zero, the detail
+texture is a line pattern. The angle is also used as radians, but its type
+is a whole number.
+
+Not fixed, because there is no modern build yet.
+
+### The renderer counts 32-bit textures as 16-bit textures
+
+`d3d.ren` 0x10025010 (`d3d_CreateRTexture`, `src/engine/d3d/d3d_texture.cpp`).
+The function calculates the memory that a texture uses. It uses two bytes
+for each pixel if the format does not have a palette. This is not correct
+for the 32-bit formats, which use four. Only the texture memory in the
+statistics is wrong.
+
+Not fixed, because there is no modern build yet.
+
+### The renderer makes too many system-memory lightmap textures
+
+`d3d.ren` 0x10022cd0 (`d3d_CreateLMTextures`,
+`src/engine/d3d/d3d_texture.cpp`). For each size of lightmap, the renderer
+needs one texture in system memory. The function makes one for each
+texture in video memory (125, 72, 24 and 10) and keeps only the last. The
+others stay in memory until the program ends.
+
+Not fixed, because there is no modern build yet.
+
+### A palette that cannot be made stays in the list
+
+`d3d.ren` 0x100227d0 (`d3d_GetPaletteData`,
+`src/engine/d3d/d3d_texture.cpp`). If DirectDraw cannot make the palette, the
+function returns an error, but the palette data stays on the texture. Also,
+0x100237d0 (`d3d_FreePaletteData`) does not decrease the number of
+palettes. Nothing reads that number.
+
+Not fixed, because there is no modern build yet.

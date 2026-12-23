@@ -183,7 +183,7 @@ extern LPDIRECT3DDEVICE3	g_pD3DDevice;			// 0x100461f8 (d3d_init.cpp)
 extern float			g_TextureScale[2][2];		// 0x10046510 (d3d_texture.cpp)
 extern RTexture			*g_pCurTexture[2];			// 0x10046520 (d3d_texture.cpp)
 
-int		d3d_SetTexture(void *pTexture, DWORD stage, DWORD flags);			// 0x10019690 (d3d_texture.cpp)
+RTexture*	d3d_SetTexture(SharedTexture *pTexture, DWORD stage, DWORD flags);	// 0x10023f30 (d3d_texture.cpp)
 int		d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage);			// 0x10007d10 (drawpsys_tri.cpp)
 void	d3d_SetupTransform(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat);	// 0x10007b20 (drawpsys_tri.cpp)
 

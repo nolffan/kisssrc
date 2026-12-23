@@ -49,7 +49,7 @@ extern RTexture				*g_pCurTexture[2];			// 0x10046520 (d3d_texture.cpp)
 extern float				g_TextureScale[2][2];		// 0x10046510 (d3d_texture.cpp)
 extern DLink				g_TextureList;				// 0x10041958 (d3d_texture.cpp)
 
-int		d3d_SetTexture(void *pTexture, DWORD stage, DWORD flags);	// 0x10019690 (d3d_texture.cpp):
+RTexture*	d3d_SetTexture(SharedTexture *pTexture, DWORD stage, DWORD flags);	// 0x10023f30 (d3d_texture.cpp)
 																	// makes the RTexture of a texture
 
 
@@ -219,7 +219,7 @@ int d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage)
 	}
 	else if(pRenderData)
 	{
-		pCur = (RTexture*)d3d_SetTexture(pTexture, iStage, TRUE);
+		pCur = d3d_SetTexture(pTexture, iStage, TRUE);
 		if(!pCur)
 			return(FALSE);
 
@@ -228,7 +228,7 @@ int d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage)
 	}
 	else
 	{
-		pCur = (RTexture*)d3d_SetTexture(pTexture, iStage, FALSE);
+		pCur = d3d_SetTexture(pTexture, iStage, FALSE);
 		if(!pCur)
 			return(FALSE);
 	}

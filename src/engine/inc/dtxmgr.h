@@ -46,6 +46,12 @@
 		DDWORD		m_UserFlags;		// +0x14
 		DDWORD		m_Extra[3];			// +0x18
 		char		m_CommandString[128];	// +0x24 KISS: new
+
+		// KISS: the parts of m_Extra (names ours).
+		DBYTE		GetTextureGroup()		{ return ((DBYTE*)m_Extra)[0]; }
+		DBYTE		GetMipsToUse()			{ return ((DBYTE*)m_Extra)[1]; }
+		float		GetDetailScale()		{ return ((float*)m_Extra)[1]; }
+		D_WORD		GetDetailAngle()		{ return ((D_WORD*)m_Extra)[4]; }
 	};
 
 	typedef char __check_DtxHeader[(sizeof(DtxHeader) == 0xa4) ? 1 : -1];

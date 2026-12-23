@@ -160,6 +160,15 @@ SOURCE=.\d3d_skyobjects.cpp
 # Begin Source File
 
 SOURCE=.\d3d_init.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -181,6 +190,15 @@ SOURCE=.\d3d_surface.cpp
 # Begin Source File
 
 SOURCE=.\d3d_texture.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 

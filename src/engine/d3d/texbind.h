@@ -80,7 +80,7 @@
 		{
 			RTexture *pNew;
 
-			pNew = (RTexture*)d3d_SetTexture(pTexture, stage, 1);
+			pNew = d3d_SetTexture(pTexture, stage, 1);
 			if(!pNew)
 				return(FALSE);
 
@@ -90,7 +90,7 @@
 		}
 		else
 		{
-			pData = (RTexture*)d3d_SetTexture(pTexture, stage, 0);
+			pData = d3d_SetTexture(pTexture, stage, 0);
 			if(!pData)
 				return(FALSE);
 		}

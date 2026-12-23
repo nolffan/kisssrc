@@ -332,14 +332,12 @@
 	// d3d_texture.cpp
 	// Makes the RTexture of a texture (the engine's SharedTexture) and
 	// returns it (NULL if it cannot). flags goes to RTexture m_Flags.
-	int		d3d_SetTexture(void *pTexture, DWORD stage, DWORD flags);	// 0x10019690 (register entry 0x1001969c)
+	RTexture*	d3d_SetTexture(SharedTexture *pTexture, DWORD stage, DWORD flags);	// 0x10023f30
 	void	d3d_TermTextureData();								// 0x10018f10
 	void	d3d_FreeTextures();									// 0x10019080
-	void	d3d_ClearUploadCounts();							// 0x100194c0
-	void	d3d_PrintUploadCounts();							// 0x100194e0
 	void	d3d_ListTextureFormats();							// 0x10019580
 	int		d3d_UpdateLightmap(WorldPoly *pPoly);		// 0x10019730 (lmworld)
-	DWORD	d3d_GetTextureFullbrite(void *pTexture, DWORD stage);	// 0x10019a90
+	DWORD	d3d_GetTextureFullbrite(SharedTexture *pTexture, DWORD stage);	// 0x10024f60
 	int		d3d_SelectTextureFormats();							// 0x10019c80
 
 	// ------------------------------------------------------------------ //
