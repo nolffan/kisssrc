@@ -107,10 +107,6 @@ SOURCE=.\drawpsys_tri.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\d3d_matrix.cpp
-# End Source File
-# Begin Source File
-
 SOURCE=.\drawmodel.cpp
 # End Source File
 # Begin Source File
@@ -281,6 +277,10 @@ SOURCE=.\drawworldmodel.cpp
 # Begin Source File
 
 SOURCE=.\gdenum.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\shared\geomroutines.cpp
 # End Source File
 # Begin Source File
 
