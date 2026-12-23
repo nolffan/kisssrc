@@ -17,6 +17,7 @@ public:
 	BOOL	Check(HWND hWnd);
 	BOOL	IsDiscIn();
 	BOOL	FileExists(char *szFile);
+	BOOL	IsCurrentDriveCDRom();
 	char	GetDrive();
 
 protected:

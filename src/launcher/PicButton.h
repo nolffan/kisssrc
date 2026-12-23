@@ -19,8 +19,11 @@ public:
 
 	void	LoadPics(CDC *pDC, char *szNormal, char *szMouseOver, char *szUnused,
 				int x, int y, int nWidth, int nHeight, CPalette *pPalette);
+	void	LoadPics(CDC *pDC, char *szNormal, char *szMouseOver, char *szUnused,
+				int x, int y, int nWidth, int nHeight);
 
 protected:
+	void	UpdatePalette(CDC *pDC);
 	void	Draw(CDC *pDC, int x, int y, UINT nState);
 
 	virtual void DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct);

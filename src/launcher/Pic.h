@@ -17,6 +17,7 @@ public:
 	CPic();
 	~CPic();
 
+	BOOL		SelectInto(CDC *pDC, CDC *pMemDC);
 	void		Draw(CDC *pDC, int x, int y);
 	void		Load(HINSTANCE hInstance, CDC *pDC, char *szBitmap, char *szPalette);
 	void		Load(HINSTANCE hInstance, CDC *pDC, char *szBitmap, CPalette *pPalette);

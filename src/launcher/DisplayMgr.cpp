@@ -576,37 +576,37 @@ BOOL CDisplayMgr::LoadConfig(char *szConfig)
 		if (szLine[0] == '\"')
 			p = &szLine[1];
 
-		if (_strnicmp(p, "RenderDll", 9) == 0)
+		if (strnicmp(p, "RenderDll", 9) == 0)
 		{
 			p += 9;
 			GetConfigValue(szRenderDll, p);
 			bRenderDll = TRUE;
 		}
-		else if (_strnicmp(p, "Renderer", 8) == 0)
+		else if (strnicmp(p, "Renderer", 8) == 0)
 		{
 			p += 8;
 			GetConfigValue(szRenderer, p);
 			bRenderer = TRUE;
 		}
-		else if (_strnicmp(p, "CardDesc", 8) == 0)
+		else if (strnicmp(p, "CardDesc", 8) == 0)
 		{
 			p += 8;
 			GetConfigValue(szCardDesc, p);
 			bCardDesc = TRUE;
 		}
-		else if (_strnicmp(p, "ScreenWidth", 11) == 0)
+		else if (strnicmp(p, "ScreenWidth", 11) == 0)
 		{
 			p += 11;
 			GetConfigValue(szWidth, p);
 			bWidth = TRUE;
 		}
-		else if (_strnicmp(p, "ScreenHeight", 12) == 0)
+		else if (strnicmp(p, "ScreenHeight", 12) == 0)
 		{
 			p += 12;
 			GetConfigValue(szHeight, p);
 			bHeight = TRUE;
 		}
-		else if (_strnicmp(p, "ScreenDepth", 11) == 0)
+		else if (strnicmp(p, "ScreenDepth", 11) == 0)
 		{
 			p += 11;
 			GetConfigValue(szDepth, p);

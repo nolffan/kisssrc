@@ -25,6 +25,16 @@ END_MESSAGE_MAP()
 CPsychoApp theApp;			// 0x00426e60
 CGlobals g_Globals;
 
+LaunchArg g_LaunchArgs[NUM_LAUNCH_ARGS] =
+{
+	{ "+connect", TRUE },
+	{ "+name", TRUE },
+	{ "+password", TRUE },
+	{ "+ip", TRUE },
+	{ "+team", TRUE },
+	{ "+host", TRUE },
+};
+
 CPsychoApp::CPsychoApp()
 {
 }
@@ -61,7 +71,7 @@ BOOL CPsychoApp::InitInstance()
 		char szCurDir[MAX_PATH];
 		szCurDir[0] = 0;
 		GetCurrentDirectory(MAX_PATH, szCurDir);
-		strupr(szCurDir);
+		_strupr(szCurDir);
 		if (szCurDir[0] == cDrive && !IsInstalled())
 		{
 			char szDrive[256];

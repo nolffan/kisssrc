@@ -26,6 +26,14 @@ CPic::~CPic()
 		::DeleteObject(m_hBitmap);
 }
 
+// Nothing calls this one, and the linker removes it. The body is a guess: in
+// the retail image, the import of CreateCompatibleDC is before Draw's others.
+BOOL CPic::SelectInto(CDC *pDC, CDC *pMemDC)
+{
+	pMemDC->CreateCompatibleDC(pDC);
+	return pMemDC->SelectObject(this) != NULL;
+}
+
 void CPic::Draw(CDC *pDC, int x, int y)
 {
 	CPalette *pOldPalette = NULL;

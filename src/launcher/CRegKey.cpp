@@ -100,3 +100,25 @@ LONG CRegKey::SetValue(LPCTSTR lpszValue, LPCTSTR lpszValueName)
 	return RegSetValueEx(m_hKey, lpszValueName, NULL, REG_SZ,
 		(BYTE * const)lpszValue, (lstrlen(lpszValue)+1)*sizeof(TCHAR));
 }
+
+// Nothing calls this one: the linker removes it, too.
+LONG CRegKey::RecurseDeleteKey(LPCTSTR lpszKey)
+{
+	CRegKey key;
+	LONG lRes = key.Open(m_hKey, lpszKey, KEY_READ | KEY_WRITE);
+	if (lRes != ERROR_SUCCESS)
+		return lRes;
+	FILETIME time;
+	DWORD dwSize = 256;
+	TCHAR szBuffer[256];
+	while (RegEnumKeyEx(key.m_hKey, 0, szBuffer, &dwSize, NULL, NULL, NULL,
+		&time)==ERROR_SUCCESS)
+	{
+		lRes = key.RecurseDeleteKey(szBuffer);
+		if (lRes != ERROR_SUCCESS)
+			return lRes;
+		dwSize = 256;
+	}
+	key.Close();
+	return DeleteSubKey(lpszKey);
+}

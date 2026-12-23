@@ -79,25 +79,6 @@ BOOL GetInstallPath(char *szPath, DWORD dwSize)
 	return FALSE;
 }
 
-// The arguments of the launcher that go to the engine
-struct PassedArg
-{
-	char	*m_szName;
-	BOOL	m_bHasValue;
-};
-
-static PassedArg s_PassedArgs[] =		// 0x004253f0
-{
-	{ "+connect", TRUE },
-	{ "+name", TRUE },
-	{ "+password", TRUE },
-	{ "+ip", TRUE },
-	{ "+team", TRUE },
-	{ "+host", TRUE },
-};
-
-#define NUM_PASSED_ARGS	6
-
 BOOL LaunchGame(HWND hWnd)
 {
 	CCDCheck cd;
@@ -209,11 +190,11 @@ BOOL LaunchGame(HWND hWnd)
 	{
 		for (int i = 0; i < g_Globals.m_Args.GetCount(); i++)
 		{
-			for (int j = 0; j < NUM_PASSED_ARGS; j++)
+			for (int j = 0; j < NUM_LAUNCH_ARGS; j++)
 			{
-				if (stricmp(s_PassedArgs[j].m_szName, g_Globals.m_Args.GetArg(i)) == 0)
+				if (stricmp(g_LaunchArgs[j].m_szName, g_Globals.m_Args.GetArg(i)) == 0)
 				{
-					if (s_PassedArgs[j].m_bHasValue == TRUE)
+					if (g_LaunchArgs[j].m_bHasValue == TRUE)
 					{
 						sCmdLine += " ";
 						sCmdLine += g_Globals.m_Args.GetArg(i);

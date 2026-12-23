@@ -40,6 +40,16 @@ public:
 	LONG Open(HKEY hKeyParent, LPCTSTR lpszKeyName,
 		REGSAM samDesired = KEY_ALL_ACCESS);
 	LONG Close();
+	HKEY Detach()
+	{
+		HKEY hKey = m_hKey;
+		m_hKey = NULL;
+		return hKey;
+	}
+	void Attach(HKEY hKey)	{ m_hKey = hKey; }
+	LONG DeleteSubKey(LPCTSTR lpszSubKey)	{ return RegDeleteKey(m_hKey, lpszSubKey); }
+	LONG RecurseDeleteKey(LPCTSTR lpszKey);
+	LONG DeleteValue(LPCTSTR lpszValue)	{ return RegDeleteValue(m_hKey, (LPTSTR)lpszValue); }
 };
 
 #endif  // __CREGKEY_H__
