@@ -50,14 +50,17 @@ void	d3d_SetTextureModulate();						// 0x10010660 (d3d_common.cpp)
 // Globals...
 
 // The sizes of the tile textures.
-DWORD	g_TileSizes[NUM_TILE_SIZES] = {2, 4, 8, 16, 32, 64, 128};	// 0x10041900
+DWORD	g_TileSizes[NUM_TILE_SIZES] = {2, 4, 8, 16, 32, 64, 128};	// KISS 0x10045bc8
+
+// This value moves the polygons of a surface to the left and up.
+float	g_OptimizedOffset = 0.01f;	// KISS 0x10045be4
 
 
 // The size of the tile texture for the pixels that are left (dim).
 //
 // RETAIL BUG: the test is "dim < size", not "dim <= size". A tile of
 // exactly 64 pixels gets a 128 texture, and so on.
-static __inline DWORD GetTileSize(DWORD dim)
+static __inline DWORD GetTileSize(const DWORD &dim)
 {
 	DWORD i;
 
@@ -110,52 +113,51 @@ void d3d_FreeOptimizedSurface(D3DSurface *pSurface)
 //	PURPOSE:	Copies the pixels of the surface to its tiles, in the
 //				texture format.
 //
-// NEAR: the same instructions, other registers. Retail keeps pSurface in
-// edi and pFormat in esi, and x in ebx; ours keeps pSurface in esi and
-// pFormat in ebx. Tried: the rect.top/bottom of the tile from y*128 or
-// from two counters.
+// NEAR: 277 instructions, retail 274. The parts of the opaque pixels have
+// another order, and pTile has another register. Tried: the order of the
+// tile rectangle, MIN or if, and the order of the color parts.
 // ----------------------------------------------------------------------- //
 
 BOOL d3d_FillOptimizedSurface(D3DSurface *pSurface, TextureFormat *pFormat, DWORD transparentColor)
 {
 	DDSURFACEDESC2 desc;
 	long rRight, rLeft, gRight, gLeft, bRight, bLeft;
-	DWORD alphaBits, transColor;
+	WORD alphaBits;
 	long srcPitch, destPitch;
 	WORD *pSrcBits;
 	WORD *pSrcLine, *pDestLine, *pSrc, *pDest;
 	DWORD x, y;
 	OptimizedTile *pTile;
-	RECT rect;
-	long nLines, nPixels;
-	DWORD color;
+	long left, top, right, bottom;
+	long nLines, nPixels, width;
+	WORD color;
 
 	if(g_ScreenFormat == 1)
 	{
-		rRight = pFormat->m_555Shifts[0][0];
 		rLeft = pFormat->m_555Shifts[0][1];
-		gRight = pFormat->m_555Shifts[1][0];
+		rRight = pFormat->m_555Shifts[0][0];
 		gLeft = pFormat->m_555Shifts[1][1];
-		bRight = pFormat->m_555Shifts[2][0];
+		gRight = pFormat->m_555Shifts[1][0];
 		bLeft = pFormat->m_555Shifts[2][1];
+		bRight = pFormat->m_555Shifts[2][0];
 	}
 	else
 	{
-		rRight = pFormat->m_565Shifts[0][0];
 		rLeft = pFormat->m_565Shifts[0][1];
-		gRight = pFormat->m_565Shifts[1][0];
+		rRight = pFormat->m_565Shifts[0][0];
 		gLeft = pFormat->m_565Shifts[1][1];
-		bRight = pFormat->m_565Shifts[2][0];
+		gRight = pFormat->m_565Shifts[1][0];
 		bLeft = pFormat->m_565Shifts[2][1];
+		bRight = pFormat->m_565Shifts[2][0];
 	}
 
 	alphaBits = pFormat->m_Masks[3];
-	transColor = transparentColor & 0xFFFF;
+	pSurface->m_bOptTransparent = (transparentColor != 0xFFFFFFFF);
 
 	memset(&desc, 0, sizeof(desc));
 	desc.dwSize = sizeof(desc);
 	if(pSurface->m_pSurface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_READONLY, NULL) != DD_OK)
-		return(FALSE);
+		goto Fail;
 
 	srcPitch = desc.lPitch >> 1;
 	pSrcBits = (WORD*)desc.lpSurface;
@@ -171,55 +173,35 @@ BOOL d3d_FillOptimizedSurface(D3DSurface *pSurface, TextureFormat *pFormat, DWOR
 			if(pTile->m_pSurface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_WRITEONLY, NULL) != DD_OK)
 			{
 				pSurface->m_pSurface->Unlock(NULL);
-				return(FALSE);
+				goto Fail;
 			}
-
-			rect.left = x * TILE_SIZE;
-			rect.right = rect.left + TILE_SIZE;
-			if(rect.right > (long)pSurface->m_Desc.dwWidth)
-				rect.right = pSurface->m_Desc.dwWidth;
-
-			rect.top = y * TILE_SIZE;
-			rect.bottom = rect.top + TILE_SIZE;
-			if(rect.bottom > (long)pSurface->m_Desc.dwHeight)
-				rect.bottom = pSurface->m_Desc.dwHeight;
 
 			destPitch = desc.lPitch >> 1;
 			pDestLine = (WORD*)desc.lpSurface;
 
-			memcpy(&pTile->m_Rect, &rect, sizeof(RECT));
+			left = x << 7;
+			right = left + TILE_SIZE;
+			if(right > (long)pSurface->m_Desc.dwWidth)
+				right = pSurface->m_Desc.dwWidth;
+			top = y << 7;
+			bottom = top + TILE_SIZE;
+			if(bottom > (long)pSurface->m_Desc.dwHeight)
+				bottom = pSurface->m_Desc.dwHeight;
 
-			pSrcLine = &pSrcBits[rect.top*srcPitch + rect.left];
+			pTile->m_Rect.left = left;
+			pTile->m_Rect.top = top;
+			pTile->m_Rect.right = right;
+			pTile->m_Rect.bottom = bottom;
 
-			nLines = rect.bottom - rect.top;
+			pSrcLine = &pSrcBits[top*srcPitch + left];
+			nLines = bottom - top;
 			while(nLines--)
 			{
 				pSrc = pSrcLine;
 				pDest = pDestLine;
-				nPixels = rect.right - rect.left;
+				nPixels = right - left;
 
-				if(transparentColor != 0xFFFFFFFF)
-				{
-					while(nPixels--)
-					{
-						color = *pSrc;
-						if(color == transColor)
-						{
-							*pDest = 0;
-						}
-						else
-						{
-							*pDest = (WORD)((((color >> rRight) << rLeft) & pFormat->m_Masks[0]) |
-								(((color >> gRight) << gLeft) & pFormat->m_Masks[1]) |
-								(((color >> bRight) << bLeft) & pFormat->m_Masks[2]) |
-								alphaBits);
-						}
-
-						++pDest;
-						++pSrc;
-					}
-				}
-				else
+				if(transparentColor == 0xFFFFFFFF)
 				{
 					while(nPixels--)
 					{
@@ -233,9 +215,30 @@ BOOL d3d_FillOptimizedSurface(D3DSurface *pSurface, TextureFormat *pFormat, DWOR
 						++pSrc;
 					}
 				}
+				else
+				{
+					while(nPixels--)
+					{
+						if(*pSrc == (WORD)transparentColor)
+						{
+							*pDest = 0;
+						}
+						else
+						{
+							color = *pSrc;
+							*pDest = (WORD)((((color >> rRight) << rLeft) & pFormat->m_Masks[0]) |
+								(((color >> gRight) << gLeft) & pFormat->m_Masks[1]) |
+								(((color >> bRight) << bLeft) & pFormat->m_Masks[2]) |
+								alphaBits);
+						}
 
-				pDestLine += destPitch;
+						++pDest;
+						++pSrc;
+					}
+				}
+
 				pSrcLine += srcPitch;
+				pDestLine += destPitch;
 			}
 
 			pTile->m_pSurface->Unlock(NULL);
@@ -244,6 +247,9 @@ BOOL d3d_FillOptimizedSurface(D3DSurface *pSurface, TextureFormat *pFormat, DWOR
 
 	pSurface->m_pSurface->Unlock(NULL);
 	return(TRUE);
+
+Fail:
+	return(FALSE);
 }
 
 
@@ -254,27 +260,9 @@ BOOL d3d_FillOptimizedSurface(D3DSurface *pSurface, TextureFormat *pFormat, DWOR
 void d3d_UnoptimizeSurface(void *hSurface)
 {
 	D3DSurface *pSurface = (D3DSurface*)hSurface;
-	OptimizedTile *pTile;
-	DWORD i, nTiles;
 
-	// The same code as d3d_FreeOptimizedSurface.
-	if(pSurface && pSurface->m_pOptimized)
-	{
-		nTiles = pSurface->m_pOptimized->m_nTilesX * pSurface->m_pOptimized->m_nTilesY;
-		for(i=0; i < nTiles; i++)
-		{
-			pTile = &pSurface->m_pOptimized->m_Tiles[i];
-
-			if(pTile->m_pTexture)
-				pTile->m_pTexture->Release();
-
-			if(pTile->m_pSurface)
-				pTile->m_pSurface->Release();
-		}
-
-		dfree(pSurface->m_pOptimized);
-		pSurface->m_pOptimized = NULL;
-	}
+	if(pSurface)
+		d3d_FreeOptimizedSurface(pSurface);
 }
 
 
@@ -338,8 +326,8 @@ DBOOL d3d_OptimizeSurface(void *hSurface, DWORD transparentColor)
 				}
 				else
 				{
-					pTile->m_TexHeight = texHeight;
 					pTile->m_TexWidth = texWidth;
+					pTile->m_TexHeight = texHeight;
 				}
 
 				memset(&desc, 0, sizeof(desc));
@@ -366,11 +354,13 @@ DBOOL d3d_OptimizeSurface(void *hSurface, DWORD transparentColor)
 		}
 	}
 
-	if(d3d_FillOptimizedSurface(pSurface, pFormat, transparentColor))
-		return(TRUE);
+	if(!d3d_FillOptimizedSurface(pSurface, pFormat, transparentColor))
+	{
+		d3d_FreeOptimizedSurface(pSurface);
+		return(FALSE);
+	}
 
-	d3d_FreeOptimizedSurface(pSurface);
-	return(FALSE);
+	return(TRUE);
 }
 
 
@@ -444,12 +434,11 @@ DBOOL d3d_IsInOptimized2D()
 //
 //	PURPOSE:	Draws the tiles of an optimized surface as polygons.
 //
-// The sizes are floats: icl keeps them as doubles on the stack, and
-// "/ srcWidth" becomes "* (1.0f / srcWidth)" (the float 1.0f in the pool).
+//	RETAIL BUG: GetTexture adds a reference to the old texture, and the
+//				function does not release it.
 //
-// NEAR: the same 293 instructions. Our frame is 8 bytes bigger (verts
-// at -0xf8, retail -0xf0), retail keeps pDestRect in ebx and sets rhw
-// from one register. Tried: chained stores to the vertices (worse).
+// NEAR: 377 instructions, retail 374. Retail stores the texture sizes to
+// the stack before each division, and it has other stack slots.
 // ----------------------------------------------------------------------- //
 
 void d3d_BlitOptimized(BlitRequest *pRequest)
@@ -463,24 +452,52 @@ void d3d_BlitOptimized(BlitRequest *pRequest)
 	OptimizedTile *pTile;
 	float left, top, right, bottom;
 	float uLeft, vTop, uRight, vBottom;
+	DWORD bFog;
+	BYTE alpha;
 
 	pOpt = pRequest->m_pSurface->m_pOptimized;
 	if(!pOpt)
 		return;
 
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, pRequest->m_pSurface->m_bOptTransparent);
+
+	g_pD3DDevice->GetRenderState(D3DRENDERSTATE_FOGENABLE, &bFog);
+	if(bFog)
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, FALSE);
+
+	if((pRequest->m_BlitOptions & BLIT_ADDITIVE) && g_D3DCaps.m_bSaturate == TRUE)
+	{
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE);
+	}
+	else
+	{
+		DWORD blend;
+
+		g_pD3DDevice->GetRenderState(D3DRENDERSTATE_SRCBLEND, &blend);
+		if(blend != D3DBLEND_SRCALPHA)
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
+
+		g_pD3DDevice->GetRenderState(D3DRENDERSTATE_DESTBLEND, &blend);
+		if(blend != D3DBLEND_INVSRCALPHA)
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
+	}
+
 	pSrcRect = pRequest->m_pSrcRect;
+
+	srcWidth = (float)(pSrcRect->right - pSrcRect->left);
+	srcHeight = (float)(pSrcRect->bottom - pSrcRect->top);
 	pDestRect = pRequest->m_pDestRect;
+	destWidth = (float)(pDestRect->right - pDestRect->left);
+	destHeight = (float)(pDestRect->bottom - pDestRect->top);
 
-	srcWidth = pSrcRect->right - pSrcRect->left;
-	srcHeight = pSrcRect->bottom - pSrcRect->top;
-	destWidth = pDestRect->right - pDestRect->left;
-	destHeight = pDestRect->bottom - pDestRect->top;
-
-	verts[0].rhw = 1.0f;
-	verts[1].rhw = 1.0f;
-	verts[2].rhw = 1.0f;
-	verts[3].rhw = 1.0f;
 	verts[0].color = verts[1].color = verts[2].color = verts[3].color = 0xFFFFFFFF;
+
+	alpha = (BYTE)(pRequest->m_Alpha * 255.0f);
+	((BYTE*)&verts[0].color)[3] = ((BYTE*)&verts[1].color)[3] =
+		((BYTE*)&verts[2].color)[3] = ((BYTE*)&verts[3].color)[3] = alpha;
+
+	verts[0].rhw = verts[1].rhw = verts[2].rhw = verts[3].rhw = 1.0f;
 
 	pOldTexture = NULL;
 	g_pD3DDevice->GetTexture(0, &pOldTexture);
@@ -488,22 +505,30 @@ void d3d_BlitOptimized(BlitRequest *pRequest)
 	for(x=pSrcRect->left; x < pSrcRect->right; x=xEnd)
 	{
 		tileX = x / TILE_SIZE;
-		xEnd = MIN(pOpt->m_Tiles[tileX].m_Rect.right, MIN(x+TILE_SIZE, pSrcRect->right));
+		xEnd = x + TILE_SIZE;
+		pTile = &pOpt->m_Tiles[tileX];
+		xEnd = MIN(pTile->m_Rect.right, MIN(xEnd, pSrcRect->right));
 
 		for(y=pSrcRect->top; y < pSrcRect->bottom; y=yEnd)
 		{
 			pTile = &pOpt->m_Tiles[(y / TILE_SIZE)*pOpt->m_nTilesX + tileX];
-			yEnd = MIN(pTile->m_Rect.bottom, MIN(y+TILE_SIZE, pSrcRect->bottom));
+			yEnd = y + TILE_SIZE;
+			yEnd = MIN(pTile->m_Rect.bottom, MIN(yEnd, pSrcRect->bottom));
 
-			left = (x - pSrcRect->left) / srcWidth * destWidth + pDestRect->left;
-			right = (xEnd - pSrcRect->left) / srcWidth * destWidth + pDestRect->left;
-			top = (y - pSrcRect->top) / srcHeight * destHeight + pDestRect->top;
-			bottom = (yEnd - pSrcRect->top) / srcHeight * destHeight + pDestRect->top;
+			left = (float)(x - pSrcRect->left) / srcWidth * destWidth + (float)pDestRect->left;
+			right = (float)(xEnd - pSrcRect->left) / srcWidth * destWidth + (float)pDestRect->left;
+			top = (float)(y - pSrcRect->top) / srcHeight * destHeight + (float)pDestRect->top;
+			bottom = (float)(yEnd - pSrcRect->top) / srcHeight * destHeight + (float)pDestRect->top;
 
-			uLeft = (float)(x - pTile->m_Rect.left) / pTile->m_TexWidth;
-			uRight = (float)(xEnd - pTile->m_Rect.left) / pTile->m_TexWidth;
-			vTop = (float)(y - pTile->m_Rect.top) / pTile->m_TexHeight;
-			vBottom = (float)(yEnd - pTile->m_Rect.top) / pTile->m_TexHeight;
+			uLeft = (float)(x - pTile->m_Rect.left) / (float)pTile->m_TexWidth;
+			uRight = (float)(xEnd - pTile->m_Rect.left) / (float)pTile->m_TexWidth;
+			vTop = (float)(y - pTile->m_Rect.top) / (float)pTile->m_TexHeight;
+			vBottom = (float)(yEnd - pTile->m_Rect.top) / (float)pTile->m_TexHeight;
+
+			left = MAX(0.0f, left - g_OptimizedOffset);
+			top = MAX(0.0f, top - g_OptimizedOffset);
+			right = MAX(0.0f, right - g_OptimizedOffset);
+			bottom = MAX(0.0f, bottom - g_OptimizedOffset);
 
 			verts[0].sx = left;
 			verts[0].sy = top;
@@ -536,4 +561,7 @@ void d3d_BlitOptimized(BlitRequest *pRequest)
 	}
 
 	g_pD3DDevice->SetTexture(0, pOldTexture);
+
+	if(bFog)
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, TRUE);
 }

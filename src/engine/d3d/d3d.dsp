@@ -198,6 +198,15 @@ SOURCE=.\d3d_init.cpp
 # Begin Source File
 
 SOURCE=.\d3d_optimizedsurface.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 

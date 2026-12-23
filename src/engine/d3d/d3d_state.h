@@ -376,11 +376,12 @@
 		DDSURFACEDESC2			m_Desc;				// 0x04
 		DWORD					m_TransparentColor;	// 0x80 (the color key that is set)
 		OptimizedSurface		*m_pOptimized;		// 0x84
-		DWORD					m_Unknown88;		// 0x88 KISS: not known
+		DWORD					m_bOptTransparent;	// 0x88 KISS: the tiles have transparent pixels
 	};
 
 	// The argument of BlitToScreen (RenderStruct 0xcc).
 	#define BLIT_TRANSPARENT	1
+	#define BLIT_ADDITIVE		4	// KISS (?)
 
 	struct BlitRequest
 	{
@@ -389,6 +390,7 @@
 		DWORD					m_TransparentColor;	// 0x08
 		RECT					*m_pSrcRect;		// 0x0c
 		RECT					*m_pDestRect;		// 0x10
+		float					m_Alpha;			// 0x14 KISS
 	};
 
 	// d3d_optimizedsurface.cpp
