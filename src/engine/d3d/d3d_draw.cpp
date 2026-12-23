@@ -260,15 +260,6 @@ inline float FLOAT_DIFF(float a, float b)
 	return((a > b) ? (a - b) : (b - a));
 }
 
-// Sets a D3D matrix to the identity.
-inline void D3DMat_Identity(D3DMATRIX *pMat)
-{
-	pMat->_11 = 1.0f; pMat->_12 = 0.0f; pMat->_13 = 0.0f; pMat->_14 = 0.0f;
-	pMat->_21 = 0.0f; pMat->_22 = 1.0f; pMat->_23 = 0.0f; pMat->_24 = 0.0f;
-	pMat->_31 = 0.0f; pMat->_32 = 0.0f; pMat->_33 = 1.0f; pMat->_34 = 0.0f;
-	pMat->_41 = 0.0f; pMat->_42 = 0.0f; pMat->_43 = 0.0f; pMat->_44 = 1.0f;
-}
-
 // Takes the texture off the current texture stage. 0x1001c7c0.
 inline void d3d_UnsetTexture()
 {
@@ -350,7 +341,10 @@ inline void d3d_QueueSurfSprites(WorldPoly *pPoly)
 		while(pSprite)
 		{
 			if((int)g_nVisibleSurfSprites < MAX_SURFSPRITES)
-				g_VisibleSurfSprites[g_nVisibleSurfSprites++] = pSprite;
+			{
+				g_VisibleSurfSprites[g_nVisibleSurfSprites] = pSprite;
+				g_nVisibleSurfSprites++;
+			}
 
 			pSprite = pSprite->m_pNext;
 		}
@@ -370,8 +364,8 @@ inline void d3d_SetDrawFunctions(int mode)
 	if(g_bForce1Pass)
 	{
 		pFn = (DrawPolyFn)d3d_QueueLMPoly;
-		g_pfnDrawLightmapPoly = pFn;
 		g_pfnDrawTexturedPoly = pFn;
+		g_pfnDrawLightmapPoly = pFn;
 	}
 	else
 	{
@@ -381,31 +375,31 @@ inline void d3d_SetDrawFunctions(int mode)
 	if(g_CV_ShowFillInfo)
 	{
 		pFn = d3d_DrawPolyFillInfo;
-		g_pfnDrawDeferredPoly = pFn;
-		g_pfnDrawGouraudPoly = pFn;
-		g_pfnDrawLightmapPoly = pFn;
 		g_pfnDrawTexturedPoly = pFn;
+		g_pfnDrawLightmapPoly = pFn;
+		g_pfnDrawGouraudPoly = pFn;
+		g_pfnDrawDeferredPoly = pFn;
 	}
 	else if(g_CV_DrawFlat)
 	{
 		pFn = d3d_DeferPoly;
-		g_pfnDrawDeferredPoly = pFn;
-		g_pfnDrawGouraudPoly = pFn;
-		g_pfnDrawLightmapPoly = pFn;
 		g_pfnDrawTexturedPoly = pFn;
+		g_pfnDrawLightmapPoly = pFn;
+		g_pfnDrawGouraudPoly = pFn;
+		g_pfnDrawDeferredPoly = pFn;
 	}
 	else if(!g_CV_LightMap || !g_bLightmapCapable || !((DWORD*)g_pWorldBsp)[0x118/4])
 	{
 		pFn = d3d_QueueGouraudPoly;
-		g_pfnDrawTexturedPoly = pFn;
 		g_pfnDrawLightmapPoly = pFn;
+		g_pfnDrawTexturedPoly = pFn;
 	}
 
 	if(mode == 1)
 	{
 		pFn = d3d_QueueGouraudPoly;
-		g_pfnDrawTexturedPoly = pFn;
 		g_pfnDrawLightmapPoly = pFn;
+		g_pfnDrawTexturedPoly = pFn;
 	}
 
 	if(!*(void**)g_pGlobalPan)
@@ -735,7 +729,7 @@ BOOL d3d_DrawWarblePolyFlat(WorldPoly *pPoly, ClipVert **ppVerts, int *pnVerts, 
 	g_nTrianglesDrawn += *pnVerts - 2;
 
 	*ppVerts = verts;
-	if(d3d_XFormClip(ppVerts, pnVerts, &g_ViewParams, 0))
+	if(d3d_XFormClipPoly(ppVerts, pnVerts, &g_ViewParams, 0))
 	{
 		g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, *ppVerts, *pnVerts,
 			D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
@@ -794,7 +788,7 @@ BOOL d3d_DrawPolyFlat2(WorldPoly *pPoly, ClipVert **ppVerts, int *pnVerts, DMatr
 	g_nTrianglesDrawn += *pnVerts - 2;
 
 	*ppVerts = verts;
-	if(d3d_XFormClip(ppVerts, pnVerts, &g_ViewParams, 0))
+	if(d3d_XFormClipPoly(ppVerts, pnVerts, &g_ViewParams, 0))
 	{
 		g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, *ppVerts, *pnVerts,
 			D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
@@ -876,14 +870,17 @@ inline void d3d_SetWorldStages()
 
 void d3d_Clear(RECT *pRect, DWORD flags, DVector *pColor)
 {
-	RECT rect;
+	D3DRECT rect;
 	DWORD d3dFlags;
 	DVector vBlack;
 
 	if(!g_pD3DViewport)
 		return;
 
-	rect = *pRect;
+	rect.x1 = pRect->left;
+	rect.y1 = pRect->top;
+	rect.x2 = pRect->right;
+	rect.y2 = pRect->bottom;
 
 	d3dFlags = 0;
 	if(flags & CLEARSCREEN_RENDER)
@@ -891,7 +888,9 @@ void d3d_Clear(RECT *pRect, DWORD flags, DVector *pColor)
 	if(flags & CLEARSCREEN_SCREEN)
 		d3dFlags |= D3DCLEAR_TARGET;
 
-	VEC_INIT(vBlack);
+	vBlack.x = 0.0f;
+	vBlack.y = 0.0f;
+	vBlack.z = 0.0f;
 	if(!pColor)
 		pColor = &vBlack;
 
@@ -911,8 +910,8 @@ void d3d_SetDrawMode(int mode)
 
 	if(mode == 1)
 	{
-		g_DrawFlag90 = 1;
 		g_DrawFlag94 = 1;
+		g_DrawFlag90 = 1;
 	}
 	else
 	{
@@ -975,7 +974,13 @@ void d3d_DrawWorldPolies(int bAdditive)
 
 	if(g_pDeferredPolies)
 	{
-		d3d_UnsetTexture();
+		// (d3d_UnsetTexture: in d3d_DrawScene, retail expands it here, but
+		// it does not expand the two list functions.)
+		if(g_pCurTexture[g_CurTextureStage])
+		{
+			g_pD3DDevice->SetTexture(0, NULL);
+			g_pCurTexture[g_CurTextureStage] = NULL;
+		}
 		d3d_DrawDeferredPolies(g_pDeferredPolies);
 		g_pDeferredPolies = NULL;
 	}
@@ -990,25 +995,39 @@ void d3d_DrawWorldPolies(int bAdditive)
 
 void d3d_SetD3DMat(DMatrix *pSrc, D3DMATRIX *pDest)
 {
-	D3DMATRIX mat;
+	float m33 = pSrc->m[3][3];
+	float m32 = pSrc->m[3][2];
+	float m31 = pSrc->m[3][1];
+	float m30 = pSrc->m[3][0];
+	float m23 = pSrc->m[2][3];
+	float m22 = pSrc->m[2][2];
+	float m21 = pSrc->m[2][1];
+	float m20 = pSrc->m[2][0];
+	float m13 = pSrc->m[1][3];
+	float m12 = pSrc->m[1][2];
+	float m11 = pSrc->m[1][1];
+	float m10 = pSrc->m[1][0];
+	float m03 = pSrc->m[0][3];
+	float m02 = pSrc->m[0][2];
+	float m01 = pSrc->m[0][1];
+	float m00 = pSrc->m[0][0];
 
-	mat = *((D3DMATRIX*)pSrc);
-	pDest->_11 = mat._11;
-	pDest->_12 = mat._21;
-	pDest->_13 = mat._31;
-	pDest->_14 = mat._41;
-	pDest->_21 = mat._12;
-	pDest->_22 = mat._22;
-	pDest->_23 = mat._32;
-	pDest->_24 = mat._42;
-	pDest->_31 = mat._13;
-	pDest->_32 = mat._23;
-	pDest->_33 = mat._33;
-	pDest->_34 = mat._43;
-	pDest->_41 = mat._14;
-	pDest->_42 = mat._24;
-	pDest->_43 = mat._34;
-	pDest->_44 = mat._44;
+	pDest->_11 = m00;
+	pDest->_12 = m10;
+	pDest->_13 = m20;
+	pDest->_14 = m30;
+	pDest->_21 = m01;
+	pDest->_22 = m11;
+	pDest->_23 = m21;
+	pDest->_24 = m31;
+	pDest->_31 = m02;
+	pDest->_32 = m12;
+	pDest->_33 = m22;
+	pDest->_34 = m32;
+	pDest->_41 = m03;
+	pDest->_42 = m13;
+	pDest->_43 = m23;
+	pDest->_44 = m33;
 }
 
 
@@ -1041,6 +1060,121 @@ void d3d_SetD3DMatValues(D3DMATRIX *pMat, BOOL bTranspose,
 }
 
 
+// Draws the world (and the portals, if this is not the view of a portal).
+// Name ours.
+inline void d3d_DrawSceneWorld(SceneDesc *pDesc)
+{
+	DWORD oldFlags;
+
+	d3d_SetDrawMode(0);
+
+	g_PortalMgr.m_bAddPortals = TRUE;
+	if(!g_ViewParams.m_bDrawHidden)
+		d3d_DrawWorld(FALSE);
+	else
+		d3d_DrawWorld(TRUE);
+	g_PortalMgr.m_bAddPortals = TRUE;
+
+	if(!g_ViewParams.m_bDrawHidden)
+	{
+		g_PortalMgr.Draw(pDesc);
+
+		if(!g_ViewParams.m_bDrawHidden)
+		{
+			g_PortalMgr.RestoreLitPolies();
+
+			if(!g_ViewParams.m_bDrawHidden)
+			{
+				// Draw the main view with the visible set that it has.
+				d3d_CanvasPreFrame();
+				oldFlags = d3d_GetVisibleSet()->m_Flags;
+				d3d_GetVisibleSet()->m_Flags &= ~VSFLAG_REBUILD;
+				d3d_ClearWorldBankList();
+				d3d_DrawWorld(TRUE);
+				d3d_GetVisibleSet()->m_Flags = oldFlags;
+				d3d_SetWorldStages();
+			}
+		}
+	}
+
+	d3d_DrawWorldPolies(0);
+}
+
+// Adds a color to the whole view (name ours).
+inline void d3d_DrawLightAddPoly(SceneDesc *pDesc)
+{
+	union
+	{
+		DWORD	dwColor;
+		BYTE	bytes[4];
+	} color;
+
+	color.bytes[2] = (BYTE)(pDesc->m_CameraLightAdd.x * 255.0f);
+	color.bytes[1] = (BYTE)(pDesc->m_CameraLightAdd.y * 255.0f);
+	color.bytes[0] = (BYTE)(pDesc->m_CameraLightAdd.z * 255.0f);
+	color.bytes[3] = 0xBF;
+
+	g_LightAddVerts[0].m_vPos.x = (float)g_ViewParams.m_Left;
+	g_LightAddVerts[0].m_vPos.y = (float)g_ViewParams.m_Top;
+	g_LightAddVerts[0].m_Diffuse = color.dwColor;
+	g_LightAddVerts[1].m_vPos.x = (float)g_ViewParams.m_Right;
+	g_LightAddVerts[1].m_vPos.y = (float)g_ViewParams.m_Top;
+	g_LightAddVerts[1].m_Diffuse = color.dwColor;
+	g_LightAddVerts[2].m_vPos.x = (float)g_ViewParams.m_Right;
+	g_LightAddVerts[2].m_vPos.y = (float)g_ViewParams.m_Bottom;
+	g_LightAddVerts[2].m_Diffuse = color.dwColor;
+	g_LightAddVerts[3].m_vPos.x = (float)g_ViewParams.m_Left;
+	g_LightAddVerts[3].m_vPos.y = (float)g_ViewParams.m_Bottom;
+	g_LightAddVerts[3].m_Diffuse = color.dwColor;
+
+	d3d_UnsetTexture();
+
+	if(g_CV_FogEnable)
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, FALSE);
+
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, FALSE);
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_ONE);
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE);
+
+	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, g_LightAddVerts, 4, D3DDP_DONOTCLIP);
+
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, g_bZBufferEnable);
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
+
+	if(g_CV_FogEnable)
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, TRUE);
+}
+
+// Draws the objects of the visible set (name ours).
+inline void d3d_DrawSceneObjects(CBaseCounter *pCounter)
+{
+	long oldFog;
+
+	if(g_pSceneDesc->m_DrawMode == DRAWMODE_OBJECTLIST)
+	{
+		oldFog = g_CV_FogEnable;
+		g_CV_FogEnable = 0;
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, FALSE);
+	}
+
+	cnt_StartCounter(pCounter);
+	d3d_DrawObjects();
+
+	if(g_pSceneDesc->m_DrawMode == DRAWMODE_OBJECTLIST)
+		g_CV_FogEnable = oldFog;
+
+	if(g_CV_FogEnable)
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, TRUE);
+
+	*g_pSceneDesc->m_pTicks_Render_Objects += cnt_EndCounter(pCounter);
+}
+
+
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_DrawScene   [0x1001c270]
 //
@@ -1054,8 +1188,6 @@ void d3d_DrawScene(SceneDesc *pDesc)
 	D3DMATRIX mat;
 	LTObject **ppObj, *pObj;
 	int i, nObjects;
-	long oldFog;
-	DWORD oldFlags;
 
 	d3d_SetD3DMatValues(&mat, FALSE,
 		1.0f, 0.0f, 0.0f, 0.0f,
@@ -1105,59 +1237,12 @@ void d3d_DrawScene(SceneDesc *pDesc)
 	}
 	else
 	{
-		d3d_SetDrawMode(0);
-
-		g_PortalMgr.m_bAddPortals = TRUE;
-		if(g_ViewParams.m_bDrawHidden)
-			d3d_DrawWorld(TRUE);
-		else
-			d3d_DrawWorld(FALSE);
-		g_PortalMgr.m_bAddPortals = TRUE;
-
-		if(!g_ViewParams.m_bDrawHidden)
-		{
-			g_PortalMgr.Draw(pDesc);
-
-			if(!g_ViewParams.m_bDrawHidden)
-			{
-				g_PortalMgr.RestoreLitPolies();
-
-				if(!g_ViewParams.m_bDrawHidden)
-				{
-					// Draw the main view with the visible set that it has.
-					d3d_CanvasPreFrame();
-					oldFlags = d3d_GetVisibleSet()->m_Flags;
-					d3d_GetVisibleSet()->m_Flags &= ~VSFLAG_REBUILD;
-					d3d_ClearWorldBankList();
-					d3d_DrawWorld(TRUE);
-					d3d_GetVisibleSet()->m_Flags = oldFlags;
-					d3d_SetWorldStages();
-				}
-			}
-		}
-
-		d3d_DrawWorldPolies(0);
+		d3d_DrawSceneWorld(pDesc);
 	}
 
 	d3d_FreeWorldBankList();
 
-	if(g_pSceneDesc->m_DrawMode == DRAWMODE_OBJECTLIST)
-	{
-		oldFog = g_CV_FogEnable;
-		g_CV_FogEnable = 0;
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, FALSE);
-	}
-
-	cnt_StartCounter(&counter);
-	d3d_DrawObjects();
-
-	if(g_pSceneDesc->m_DrawMode == DRAWMODE_OBJECTLIST)
-		g_CV_FogEnable = oldFog;
-
-	if(g_CV_FogEnable)
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, TRUE);
-
-	*g_pSceneDesc->m_pTicks_Render_Objects += cnt_EndCounter(&counter);
+	d3d_DrawSceneObjects(&counter);
 
 	// Add a color to the whole view.
 	if(g_CV_LightAddPoly && g_bLightAddPoly)
@@ -1166,51 +1251,7 @@ void d3d_DrawScene(SceneDesc *pDesc)
 			pDesc->m_CameraLightAdd.y >= 0.001f ||
 			pDesc->m_CameraLightAdd.z >= 0.001f)
 		{
-			union
-			{
-				DWORD	dwColor;
-				BYTE	bytes[4];
-			} color;
-
-			color.bytes[2] = (BYTE)(pDesc->m_CameraLightAdd.x * 255.0f);
-			color.bytes[1] = (BYTE)(pDesc->m_CameraLightAdd.y * 255.0f);
-			color.bytes[0] = (BYTE)(pDesc->m_CameraLightAdd.z * 255.0f);
-			color.bytes[3] = 0xBF;
-
-			g_LightAddVerts[0].m_vPos.x = (float)g_ViewParams.m_Left;
-			g_LightAddVerts[0].m_vPos.y = (float)g_ViewParams.m_Top;
-			g_LightAddVerts[0].m_Diffuse = color.dwColor;
-			g_LightAddVerts[1].m_vPos.x = (float)g_ViewParams.m_Right;
-			g_LightAddVerts[1].m_vPos.y = (float)g_ViewParams.m_Top;
-			g_LightAddVerts[1].m_Diffuse = color.dwColor;
-			g_LightAddVerts[2].m_vPos.x = (float)g_ViewParams.m_Right;
-			g_LightAddVerts[2].m_vPos.y = (float)g_ViewParams.m_Bottom;
-			g_LightAddVerts[2].m_Diffuse = color.dwColor;
-			g_LightAddVerts[3].m_vPos.x = (float)g_ViewParams.m_Left;
-			g_LightAddVerts[3].m_vPos.y = (float)g_ViewParams.m_Bottom;
-			g_LightAddVerts[3].m_Diffuse = color.dwColor;
-
-			d3d_UnsetTexture();
-
-			if(g_CV_FogEnable)
-				g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, FALSE);
-
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, FALSE);
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_ONE);
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE);
-
-			g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, g_LightAddVerts, 4, D3DDP_DONOTCLIP);
-
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, g_bZBufferEnable);
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
-
-			if(g_CV_FogEnable)
-				g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, TRUE);
+			d3d_DrawLightAddPoly(pDesc);
 		}
 	}
 }
@@ -1683,13 +1724,14 @@ void d3d_TermDraw()
 //	ROUTINE:	d3d_SetSkyBoxVert   [0x1001dc60]
 // ----------------------------------------------------------------------- //
 
-void d3d_SetSkyBoxVert(SkyBoxVert *pVert, float x, float y, float z, float u, float v)
+SkyBoxVert* d3d_SetSkyBoxVert(SkyBoxVert *pVert, float x, float y, float z, float u, float v)
 {
 	pVert->x = x;
 	pVert->y = y;
 	pVert->z = z;
 	pVert->u = u;
 	pVert->v = v;
+	return(pVert);
 }
 
 

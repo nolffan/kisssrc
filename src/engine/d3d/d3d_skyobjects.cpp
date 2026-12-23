@@ -50,6 +50,60 @@ void	d3d_DrawSprite(ViewParams *pParams, LTObject *pObject);	// 0x100260a0 (draw
 // Functions...
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_XFormClipPoly   [0x1001e6a0]
+//
+//	PURPOSE:	d3d_XFormClip (d3d_clip.h) for the callers that do not
+//				expand it.
+// ----------------------------------------------------------------------- //
+
+BOOL d3d_XFormClipPoly(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused)
+{
+	ClipVert *pVert;
+	float z, minZ;
+	int i;
+
+	minZ = 100000.0f;
+	if(!g_ClipFlags)
+	{
+		pVert = *ppVerts;
+		for(i=*pnVerts; i; i--)
+		{
+			pVert->m_fRHW = MatVMul_InPlace_H(&pParams->m_mFullTransform, &pVert->m_vPos);
+			z = 1.0f / pVert->m_fRHW;
+			if(z < minZ)
+				minZ = z;
+
+			pVert++;
+		}
+	}
+	else
+	{
+		pVert = *ppVerts;
+		for(i=*pnVerts; i; i--)
+		{
+			d3d_XFormVert(pVert, pParams);
+			pVert++;
+		}
+
+		if(!ClipPoly(g_ClipFlags, ppVerts, pnVerts))
+			return(FALSE);
+
+		pVert = *ppVerts;
+		for(i=*pnVerts; i; i--)
+		{
+			if(pVert->m_vPos.z < minZ)
+				minZ = pVert->m_vPos.z;
+
+			d3d_ProjectVert(pVert, pParams);
+			pVert++;
+		}
+	}
+
+	return(TRUE);
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_GetSkyPolyVertices
 //
 //	PURPOSE:	Gives the vertices of a polygon to draw (an inline copy of
