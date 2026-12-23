@@ -365,14 +365,14 @@ void* dalloc_z(unsigned long size)
 	void *ret;
 
 	ret = malloc(size);
-	if(!ret)
+	if(ret)
 	{
-		if(g_pStruct)
-			g_pStruct->ConsolePrint("d3drender.dll: out of memory");
+		memset(ret, 0, size);
 	}
 	else
 	{
-		memset(ret, 0, size);
+		if(g_pStruct)
+			g_pStruct->ConsolePrint("d3drender.dll: out of memory");
 	}
 
 	return(ret);

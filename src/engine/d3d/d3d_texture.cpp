@@ -1366,7 +1366,7 @@ inline long d3d_FindStartMip(TextureData *pData)
 	if(!maxHeight)
 		maxHeight = 256;
 
-	if(!g_D3DCaps.m_dwVideoMem)
+	if(!g_D3DCaps.m_bWideSurfaces)
 	{
 		maxWidth = min(maxWidth, g_ScreenWidth);
 		maxHeight = min(maxWidth, g_ScreenHeight);

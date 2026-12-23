@@ -292,6 +292,7 @@ static HRESULT WINAPI d3d_EnumModesCallback(LPDDSURFACEDESC2 pDesc, LPVOID pUser
 		if(pMode)
 		{
 			pMode->m_bHardware = TRUE;
+			OutputDebugString("*** glup ***");
 			strncpy(pMode->m_InternalName, g_pEnumDevice->m_Name, sizeof(pMode->m_InternalName)-1);
 			strncpy(pMode->m_Description, g_pEnumDevice->m_Desc, sizeof(pMode->m_Description)-1);
 			pMode->m_Width = pDesc->dwWidth;

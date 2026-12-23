@@ -69,10 +69,10 @@ void* d3d_CreateSurface(int width, int height)
 
 	memset(&desc, 0, sizeof(desc));
 	desc.dwSize = sizeof(desc);
-	desc.dwWidth = width;
-	desc.dwHeight = height;
 	desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
 	desc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
+	desc.dwWidth = width;
+	desc.dwHeight = height;
 
 	if(g_pDirectDraw->CreateSurface(&desc, &pDDSurface, NULL) != DD_OK)
 		return(NULL);
