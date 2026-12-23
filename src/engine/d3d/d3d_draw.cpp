@@ -1,50 +1,17 @@
-// d3d_draw.cpp -- the world polygon draw, Clear and RenderScene.
+// d3d_draw.cpp -- the world polygon draw, Clear, the scene and RenderScene.
 //
-// d3d.ren 0x100104b0 .. 0x100126a0: 23 functions, 8688 bytes.
+// d3d.ren (KISS) 0x1001acb0 .. 0x1001e6a0.
 //
-// The small Direct3D helpers (the clipper, the texture-stage and
-// translucency states, the TL vertex pool), the deferred and flat world
-// polygons, the ShowFillInfo measure, the draw mode (which function draws
-// each kind of world polygon), the light-add polygon, Clear (0x74),
-// RenderScene (0x90), and the init and term of the draw banks.
-//
-// Evidence: Register entries 0x10010904, 0x10010e24, 0x100119c4,
-// 0x10011a44 and 0x10011ab8: 0x10010e20 .. 0x10011520 and 0x100119c0 ..
-// 0x10011c50 are one TU. The strings of RenderScene come before the new
-// pool of 0x100126a0. One .data1 pool (0x1004aa00 .. 0x1004aa6f).
-//
-// The 5 functions 0x100104b0 .. 0x10010890 were a separate stand-in
-// (d3d_common.cpp). They are in this file now: 0x10010890 grows the TL
-// vertex pool (.bss 0x10046010, 0x10046018), and these globals are in
-// the .bss of this file (0x10045c88 .. 0x1004602f), between the globals
-// that only this file uses. The pool of this file is the only pool
-// between common_stuff and d3d_skyobjects.
+// The Direct3D helpers (the texture-stage and translucency states, the TL
+// vertex pool), the deferred, warble and flat world polygons, the
+// ShowFillInfo measure, the draw mode (which function draws each kind of
+// world polygon), Clear, the scene (d3d_DrawScene), the mirrors, the sky box
+// and RenderScene, and the init and term of the draw banks. The address and
+// the status of each function are in its ROUTINE comment.
 //
 // Related source: PH d3d_draw.cpp, d3d_clip.h
 //
-// Functions (retail address, size, name):
-//   0x100104b0   432  d3d_ClipPoly (the inline ClipPoly, not inlined)
-//   0x10010660   320  d3d_SetTextureModulate
-//   0x100107a0   144  d3d_SetTranslucentStates
-//   0x10010830    96  d3d_UnsetTranslucentStates
-//   0x10010890   112  d3d_GrowTLVertPool
-//   0x10010900    96  d3d_DeferPoly (register entry 0x10010904)
-//   0x10010960  1216  d3d_DrawPolyFillInfo (not in the function list)
-//   0x10010e20  1424  d3d_DrawPolyFlat (register entry 0x10010e24)
-//   0x100113b0    32  d3d_FreeDeferredPolies
-//   0x100113d0   256  d3d_SetDrawFunctions (static: eax only)
-//   0x100114d0    80  d3d_DisableTexture
-//   0x10011520    80  d3d_DrawDeferredPolies
-//   0x10011570   960  d3d_DrawLightAddPoly (static: eax only)
-//   0x10011930   144  d3d_Clear (RenderStruct 0x74)
-//   0x100119c0   128  d3d_SetDrawMode (register entry 0x100119c4)
-//   0x10011a40   112  d3d_DrawWorldPolies (register entry 0x10011a44)
-//   0x10011ab0   208  d3d_SetD3DMat (register entry 0x10011ab8)
-//   0x10011b80   208  d3d_SetTransforms
-//   0x10011c50  2400  d3d_RenderScene (RenderStruct 0x90)
-//   0x100125b0    80  d3d_TermDraw
-//   0x10012600    32  dynamic initializer (g_vLastLightScale)
-//   0x10012620   128  d3d_InitDraw
+// Compiler flags: /Ob2 (per-file flag in d3d.dsp).
 
 
 // Includes...
@@ -416,7 +383,7 @@ inline void d3d_SetDrawFunctions(int mode)
 // ----------------------------------------------------------------------- //
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_SetTextureModulate   [0x10010660]
+//	ROUTINE:	d3d_SetTextureModulate   [0x1001acd0]
 //
 //	PURPOSE:	Sets stage 0 to texture * diffuse (color and alpha).
 // ----------------------------------------------------------------------- //
@@ -468,7 +435,7 @@ void d3d_UnsetSaturateStates(int bZWrite)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_SetTranslucentStates   [0x100107a0]
+//	ROUTINE:	d3d_SetTranslucentStates   [0x1001ade0]
 // ----------------------------------------------------------------------- //
 
 void d3d_SetTranslucentStates()
@@ -481,7 +448,7 @@ void d3d_SetTranslucentStates()
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_UnsetTranslucentStates   [0x10010830]
+//	ROUTINE:	d3d_UnsetTranslucentStates   [0x1001ae20]
 //
 // NEAR: retail gets the stack address for the call with "lea" before
 // "add esp,-N". Ours gets it after the add, with "mov reg,N; add reg,esp".
@@ -500,7 +467,7 @@ void d3d_UnsetTranslucentStates(int bZWrite)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_GrowTLVertPool   [0x10010890]
+//	ROUTINE:	d3d_GrowTLVertPool   [0x1001ae50]
 //
 //	PURPOSE:	Makes the TL vertex pool hold nWanted vertices.
 // ----------------------------------------------------------------------- //
@@ -542,7 +509,7 @@ void d3d_QueueWarblePoly(WorldPoly *pPoly)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DeferPoly   [0x10010900]
+//	ROUTINE:	d3d_DeferPoly   [0x1001af10]
 //
 //	PURPOSE:	Puts a polygon on the deferred list (it is drawn flat
 //				after the world).
@@ -561,10 +528,13 @@ void d3d_DeferPoly(WorldPoly *pPoly)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawPolyFillInfo   [0x10010960]
+//	ROUTINE:	d3d_DrawPolyFillInfo   [0x1001af60]
 //
 //	PURPOSE:	ShowFillInfo: adds the screen area of the polygon to
 //				g_fFillArea and draws the polygon later.
+//
+// NEAR: retail expands d3d_XFormClip but calls the functions in it. Ours
+// expands these functions too.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawPolyFillInfo(WorldPoly *pPoly)
@@ -607,6 +577,9 @@ void d3d_DrawPolyFillInfo(WorldPoly *pPoly)
 //	ROUTINE:	d3d_DrawWarblePoly   [0x1001b150]
 //
 //	PURPOSE:	Draws a polygon with its texture as an environment map.
+//
+// NEAR: the flow is the same. The FPU order, the inline expansion and the
+// stack slots differ.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawWarblePoly(WorldPoly *pPoly)
@@ -767,6 +740,8 @@ BOOL d3d_DrawWarblePolyFlat(WorldPoly *pPoly, ClipVert **ppVerts, int *pnVerts, 
 //
 // RETAIL BUG: *ppVerts can point to the vertices of this function, which
 // are not valid after the return.
+//
+// NEAR: the registers and the order of some loads.
 // ----------------------------------------------------------------------- //
 
 BOOL d3d_DrawPolyFlat2(WorldPoly *pPoly, ClipVert **ppVerts, int *pnVerts, DMatrix *pTransform)
@@ -916,7 +891,7 @@ void d3d_Clear(RECT *pRect, DWORD flags, DVector *pColor)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_SetDrawMode   [0x100119c0]
+//	ROUTINE:	d3d_SetDrawMode   [0x1001bde0]
 // ----------------------------------------------------------------------- //
 
 void d3d_SetDrawMode(int mode)
@@ -1003,7 +978,7 @@ void d3d_DrawWorldPolies(int bAdditive)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_SetD3DMat   [0x10011ab0]
+//	ROUTINE:	d3d_SetD3DMat   [0x1001c0c0]
 //
 //	PURPOSE:	Gives a D3D matrix (transposed) from an engine matrix.
 // ----------------------------------------------------------------------- //
@@ -1277,6 +1252,8 @@ void d3d_DrawScene(SceneDesc *pDesc)
 //
 //	PURPOSE:	Gives the center of a polygon, and a matrix that has its
 //				forward axis against the normal (name ours).
+//
+// NEAR: retail keeps the vector sums on the FPU stack. Ours stores them.
 // ----------------------------------------------------------------------- //
 
 void d3d_GetPolyBasis(DVector *pCenter, WorldPoly *pPoly, DMatrix *pMat)
@@ -1327,6 +1304,9 @@ void d3d_GetPolyBasis(DVector *pCenter, WorldPoly *pPoly, DMatrix *pMat)
 //
 //	NOTE:		Nothing in retail calls it: d3d_RenderScene puts its
 //				address in g_pfnDrawMirrors, but no code calls that.
+//
+// NEAR: the flow is the same. Retail calls more of the small matrix and
+// vector functions, and its stack slots differ.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawMirrors(SceneDesc *pDesc, VisibleSet *pSet)
@@ -1370,7 +1350,7 @@ void d3d_DrawMirrors(SceneDesc *pDesc, VisibleSet *pSet)
 		pPlane = pSurface->m_pPlane;
 		pTransform = pPortal->m_pTransform;
 		vPoint = pPlane->m_Normal * pPlane->m_Dist;
-		MatVMul_3x3(&vNormal, pTransform, &pPlane->m_Normal);
+		d3d_MatVMul_3x3(&vNormal, pTransform, &pPlane->m_Normal);
 		MatVMul_InPlace_H(pTransform, &vPoint);
 		fPlaneDist = VEC_DOT(vPoint, vNormal);
 
@@ -1508,6 +1488,9 @@ void d3d_DrawSceneMirrors()
 //	ROUTINE:	d3d_RenderScene   [0x1001d420]
 //
 //	PURPOSE:	Draws the scene of a frame (RenderStruct 0x90).
+//
+// NEAR: the flow is the same. The order of the stores that reset the frame
+// data, the registers and the stack slots differ.
 // ----------------------------------------------------------------------- //
 
 int d3d_RenderScene(void *pContext)
@@ -1569,7 +1552,7 @@ int d3d_RenderScene(void *pContext)
 
 	g_100454f8 = g_CV_EnvPanSpeed * pDesc->m_Pos.x + 0.5f;
 	g_100454f4 = g_CV_EnvPanSpeed * pDesc->m_Pos.z + 0.5f;
-	g_100454ec = g_100454f0 = (1.0f / 254.0f) / g_CV_EnvScale;
+	g_100454ec = g_100454f0 = (1.0f / g_CV_EnvScale) * (1.0f / 254.0f);
 
 	if(d3d_InitFrame(pDesc, clipScratch))
 	{
@@ -1702,7 +1685,7 @@ int d3d_RenderScene(void *pContext)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_InitDraw   [0x10012620]
+//	ROUTINE:	d3d_InitDraw   [0x1001dbb0]
 // ----------------------------------------------------------------------- //
 
 void d3d_InitDraw()
@@ -1717,7 +1700,7 @@ void d3d_InitDraw()
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_TermDraw   [0x100125b0]
+//	ROUTINE:	d3d_TermDraw   [0x1001dc00]
 // ----------------------------------------------------------------------- //
 
 void d3d_TermDraw()
@@ -1802,6 +1785,9 @@ void d3d_SetupSkyBox()
 //
 //	PURPOSE:	Draws the sky box around the eye: two triangles for each
 //				texture (name ours).
+//
+// NEAR: retail passes the view by pointer to the projection. The FPU order
+// and the registers differ.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawSkyBox()

@@ -2356,7 +2356,9 @@ DRESULT ci_ClearScreen(DRect *pClearRect, DDWORD flags, HDECOLOR hColor)
 	if (g_CV_ForceClear)
 		flags |= CLEARSCREEN_SCREEN;
 
-	g_RenderStruct.Clear((RECT*)&clearRect, flags, hColor);
+	// d3d.ren (0x1001bd00) reads a DVector here, or NULL for black. Thus the
+	// type in client_de.h is possibly not correct.
+	g_RenderStruct.Clear((RECT*)&clearRect, flags, (DVector*)hColor);
 	return DE_OK;
 }
 

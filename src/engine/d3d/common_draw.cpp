@@ -1,36 +1,13 @@
 // common_draw.cpp -- the common frame code of d3d.ren.
 //
-// d3d.ren 0x1000ce00 .. 0x1000f6c0: 12 functions, 10432 bytes.
+// d3d.ren (KISS) 0x10016360 .. 0x10019f40.
 //
-// Common frame code: the perspective and sky setup, the world struct
-// banks (0x1000d130 .. 0x1000d220), the frame init 0x1000d230 (calls
-// ReadConsoleVariables), the view setup 0x1000daf0 and the frustum setup
-// 0x1000f590.
-//
-// Evidence: Register entry 0x1000d0e4 is called from 0x1000daf0:
-// 0x1000d0e0 .. 0x1000daf0 is one TU. The initializer 0x1000d1c0 is NOT
-// the last function (see the contradictions in SPLIT.md). The pool at
-// 0x1004a190 .. 0x1004a23f is in function order. The .bss of this file
-// is 0x10045510 .. 0x10045a8f.
+// The warble table, the frame codes, the node filter, the view setup
+// (d3d_InitViewParams, d3d_InitFrustum), the perspective and the sky setup,
+// the frame init (d3d_InitFrame) and the world struct banks. The address and
+// the status of each function are in its ROUTINE comment.
 //
 // Related source: PH common_draw.cpp
-//
-// Functions (retail address, size, name):
-//   0x1000ce00   160  d3d_SetupPerspectiveMatrix (static, register arguments)
-//   0x1000cea0   224  d3d_SetupSkyStuff
-//   0x1000cf80   352  d3d_NodeFilter (?)
-//   0x1000d0e0    80  d3d_SetupProjectionTerms (register entry 0x1000d0e4)
-//   0x1000d130    96  d3d_FreeWorldBankList (?)
-//   0x1000d190    48  d3d_TermWorldBanks (?)
-//   0x1000d1c0    16  dynamic initializer (the DVector globals)
-//   0x1000d1d0    80  d3d_InitWorldBanks (?)
-//   0x1000d220    16  d3d_ClearWorldBankList (?)
-//   0x1000d230  2240  d3d_InitFrame
-//   0x1000daf0  6816  d3d_InitViewParams (no optimization: #pragma optimize)
-//   0x1000f590   304  d3d_InitFrustum
-//
-// Compiler flags: /O1 /Qip. The two functions before this file
-// (0x1000c8f0, 0x1000ca20) are in objlight.cpp, which has /O2 /Qip.
 
 
 // Includes...
@@ -213,6 +190,22 @@ extern BYTE		g_10045510;				// 0x10045510: the fog value at the eye
 
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_MatVMul_3x3   [0x10010a30]   (name ours)
+//
+//	PURPOSE:	MatVMul_3x3 of matrix_ops.h with a real body. Retail calls
+//				it from the portals, the mirrors, the models and the sprites.
+//				The file that has it in retail is not known.
+// ----------------------------------------------------------------------- //
+
+void d3d_MatVMul_3x3(DVector *pDest, DMatrix *pMat, DVector *pSrc)
+{
+	pDest->x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z;
+	pDest->y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z;
+	pDest->z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z;
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	WarbleTable::Update   [0x10016360]
 //
 //	PURPOSE:	Makes the tables again if the scale is different, then
@@ -239,8 +232,8 @@ void WarbleTable::Update(SceneDesc *pDesc)
 			fAngle += WARBLE_ANGLE;
 		}
 
-		m_bInitted = TRUE;
 		m_LastScale = g_CV_WorldWarbleScale;
+		m_bInitted = TRUE;
 	}
 	else if(m_LastScale != g_CV_WorldWarbleScale)
 	{
@@ -278,23 +271,20 @@ void WarbleTable::Reset()
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_SetupPerspectiveMatrix   [0x1000ce00]
+//	ROUTINE:	d3d_SetupPerspectiveMatrix   [0x10019760]
 //
 //	PURPOSE:	A perspective projection with the given clip depths.
-//				(A static function: icl passes its arguments in eax, st(0)
-//				and on the stack.)
 //
-//	NEAR:		Same size. Retail keeps nearZ as a double (fstpl, fsubl,
-//				fmull) and has a dead fldl/fstp.
-// Also tried: -farZ * nearZ without parentheses, -(farZ * nearZ), w and h
-// as floats.
+// NEAR: 1 instruction. Retail stores the scale with fst and fstp. Ours has
+// fld st(0) and two fstp.
 // ----------------------------------------------------------------------- //
 
 void d3d_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ)
 {
-	double fov, w;
+	float fov;
+	double w;
 
-	fov = (float)(3.14159265358979 / 4.0);
+	fov = 3.14159265358979f / 4.0f;
 	w = cos(fov) / sin(fov);
 
 	MAT_SET(*pMatrix,
@@ -306,7 +296,7 @@ void d3d_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_SetupSkyStuff   [0x1000cea0]
+//	ROUTINE:	d3d_SetupSkyStuff   [0x100197d0]
 //
 //	PURPOSE:	Finds the sky view position: the place of the camera in
 //				the world box, mapped into the sky box.
@@ -338,14 +328,13 @@ void d3d_SetupSkyStuff()
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_NodeFilter   [0x1000cf80]
+//	ROUTINE:	d3d_NodeFilter   [0x10016920]
 //
 //	PURPOSE:	Returns TRUE if a part of the box of the node is in front of
 //				all the clip planes.
 //
-//	NEAR:		352 against 356 bytes. Retail does "fld corner; fmul st(1)"
-//				in the dot product, we do "fld st(0); fmul corner".
-// Also tried: corner * normal, the Dot member both ways.
+// The bytes are the same as retail. The scoreboard does not pair this function,
+// because its function list has a false start at 0x10016974.
 // ----------------------------------------------------------------------- //
 
 int d3d_NodeFilter(VisNode *pNode)
@@ -370,7 +359,7 @@ int d3d_NodeFilter(VisNode *pNode)
 		pPlane = &g_ViewParams.m_ClipPlanes[iPlane];
 		for(i=0; i < 8; i++)
 		{
-			if((pPlane->m_Normal.x*vCorners[i].x + pPlane->m_Normal.y*vCorners[i].y + pPlane->m_Normal.z*vCorners[i].z - pPlane->m_Dist) > 0.0f)
+			if(VEC_DOT(pPlane->m_Normal, vCorners[i]) - pPlane->m_Dist > 0.0f)
 				goto NextPlane;
 		}
 
@@ -384,7 +373,7 @@ int d3d_NodeFilter(VisNode *pNode)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_SetupProjectionTerms   [0x1000d0e0]
+//	ROUTINE:	d3d_SetupProjectionTerms   [0x10016c40]
 //
 //	PURPOSE:	Copies the terms of the device-times-projection matrix
 //				that are not zero, for the vertex transforms.
@@ -402,7 +391,7 @@ void d3d_SetupProjectionTerms(ViewParams *pParams)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_FreeWorldBankList   [0x1000d130]
+//	ROUTINE:	d3d_FreeWorldBankList   [0x10019e90]
 // ----------------------------------------------------------------------- //
 
 void d3d_FreeWorldBankList()
@@ -433,7 +422,7 @@ void d3d_FreeWorldBankList()
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_TermWorldBanks   [0x1000d190]
+//	ROUTINE:	d3d_TermWorldBanks   [0x10019f40]
 // ----------------------------------------------------------------------- //
 
 void d3d_TermWorldBanks()
@@ -492,7 +481,7 @@ BYTE			g_10045510;				// 0x10045510: the fog value at the eye
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_InitWorldBanks   [0x1000d1d0]
+//	ROUTINE:	d3d_InitWorldBanks   [0x10019f00]
 // ----------------------------------------------------------------------- //
 
 void d3d_InitWorldBanks()
@@ -504,7 +493,7 @@ void d3d_InitWorldBanks()
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_ClearWorldBankList   [0x1000d220]
+//	ROUTINE:	d3d_ClearWorldBankList   [0x10019e80]
 // ----------------------------------------------------------------------- //
 
 void d3d_ClearWorldBankList()
@@ -575,6 +564,8 @@ void d3d_ResetBspFrameCodes(WorldBsp *pBsp)
 //
 //	PURPOSE:	Makes the view box for a rectangle on the screen: the part
 //				of the window of pParams that the rectangle covers.
+//
+// NEAR: the order of some FPU loads and stores.
 // ----------------------------------------------------------------------- //
 
 void d3d_InitViewBox(ViewBox *pBox, float nearZ, float farZ, ViewParams *pParams,
@@ -610,7 +601,7 @@ void d3d_InitViewBox(ViewBox *pBox, float nearZ, float farZ, ViewParams *pParams
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_InitFrame   [0x1000d230]
+//	ROUTINE:	d3d_InitFrame   [0x100198c0]
 //
 //	PURPOSE:	Sets up the frame: the console variables, the world
 //				pointers, the frame codes, the fog value, the colors, the
@@ -803,7 +794,7 @@ int d3d_InitFrame(SceneDesc *pDesc, ClipVert *pScratch)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_InitViewParams   [0x1000daf0]
+//	ROUTINE:	d3d_InitViewParams   [0x10016c90]
 //
 //	PURPOSE:	Sets up the view: the screen rectangle, the world-to-camera,
 //				projection and device transforms, the far corners of the
@@ -817,6 +808,9 @@ int d3d_InitFrame(SceneDesc *pDesc, ClipVert *pScratch)
 //	with an array index changes the operand order of the unoptimized
 //	code. The order of the operands in FovXScale, xFarZ, rightX and
 //	topY is thus necessary.
+//
+// NEAR: the flow is the same. The order of the FPU operations and some
+// matrix copies differ.
 // ----------------------------------------------------------------------- //
 
 #pragma optimize("", off)
@@ -1032,7 +1026,7 @@ int d3d_InitViewParams(ViewParams *pParams, ViewBox *pViewBox,
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_InitFrustum   [0x1000f590]
+//	ROUTINE:	d3d_InitFrustum   [0x10016b60]
 //
 //	PURPOSE:	Makes a view box from the fields of view and sets up the
 //				view.
@@ -1053,8 +1047,8 @@ void d3d_InitFrustum(ViewParams *pParams,
 	box.m_NearZ = nearZ;
 	box.m_FarZ = farZ;
 
-	xTemp = 1.5707963f - xFov * 0.5f;
-	yTemp = 1.5707963f - yFov * 0.5f;
+	xTemp = 1.57079633f - xFov * 0.5f;
+	yTemp = 1.57079633f - yFov * 0.5f;
 
 	box.m_WindowSize[0] = 1.0f / (float)(sin(xTemp) / cos(xTemp));
 	box.m_WindowSize[1] = 1.0f / (float)(sin(yTemp) / cos(yTemp));

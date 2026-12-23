@@ -191,8 +191,8 @@ void d3d_DrawPolyGrid(ViewParams *pParams, LTObject *pObject)
 	pGrid->m_Flags |= FLAG_INTERNAL1;
 
 	// The transformation. The grid is centred on the object.
-	vScale.x = ((float)(pGrid->m_Width + 1) * pGrid->m_Scale.x) / (float)pGrid->m_Width;
 	vScale.y = pGrid->m_Scale.y;
+	vScale.x = ((float)(pGrid->m_Width + 1) * pGrid->m_Scale.x) / (float)pGrid->m_Width;
 	vScale.z = ((float)(pGrid->m_Height + 1) * pGrid->m_Scale.z) / (float)pGrid->m_Height;
 	d3d_SetupTransform(&pGrid->m_Pos, (float*)&pGrid->m_Rotation, &vScale, &mTransform);
 
@@ -612,7 +612,7 @@ void d3d_ProjectVerts(ClipVert *pVerts, DWORD nVerts, DWORD bUnused)
 	while(nVerts)
 	{
 		nVerts--;
-		pVerts->m_fRHW = MatVMul_InPlace_H(&g_ViewParams.m_mProjection, &pVerts->m_vPos);
+		pVerts->m_fRHW = MatVMul_InPlace_H(&g_ViewParams.m_DeviceTimesProjection, &pVerts->m_vPos);
 		pVerts++;
 	}
 }
