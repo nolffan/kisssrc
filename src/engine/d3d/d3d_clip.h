@@ -273,14 +273,13 @@
 	{
 		DMatrix *pMat = &pParams->m_mWorldToCamera;
 		DVector *pSrc = &pVert->m_vPos;
-		float x, y, z;
+		float x, y;
 
 		x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
 		y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
-		z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
+		pSrc->z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
 		pSrc->x = x;
 		pSrc->y = y;
-		pSrc->z = z;
 	}
 
 	// Projects a camera-space vertex to the screen.

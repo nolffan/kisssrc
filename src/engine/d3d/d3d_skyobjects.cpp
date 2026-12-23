@@ -49,17 +49,26 @@ void	d3d_DrawSprite(ViewParams *pParams, LTObject *pObject);	// 0x100260a0 (draw
 
 // Functions...
 
+// Transforms a vertex of the world to the screen. Name ours.
+inline void d3d_ProjectWorldVert(ClipVert *pVert, ViewParams *pParams)
+{
+	pVert->m_fRHW = MatVMul_InPlace_H(&pParams->m_mFullTransform, &pVert->m_vPos);
+}
+
+
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_XFormClipPoly   [0x1001e6a0]
 //
 //	PURPOSE:	d3d_XFormClip (d3d_clip.h) for the callers that do not
 //				expand it.
+//
+// NEAR: only the order of two FPU loads is different, in two places.
 // ----------------------------------------------------------------------- //
 
 BOOL d3d_XFormClipPoly(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused)
 {
 	ClipVert *pVert;
-	float z, minZ;
+	float x, y, z, minZ;
 	int i;
 
 	minZ = 100000.0f;
@@ -68,7 +77,7 @@ BOOL d3d_XFormClipPoly(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DW
 		pVert = *ppVerts;
 		for(i=*pnVerts; i; i--)
 		{
-			pVert->m_fRHW = MatVMul_InPlace_H(&pParams->m_mFullTransform, &pVert->m_vPos);
+			d3d_ProjectWorldVert(pVert, pParams);
 			z = 1.0f / pVert->m_fRHW;
 			if(z < minZ)
 				minZ = z;
@@ -81,7 +90,11 @@ BOOL d3d_XFormClipPoly(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DW
 		pVert = *ppVerts;
 		for(i=*pnVerts; i; i--)
 		{
-			d3d_XFormVert(pVert, pParams);
+			x = pParams->m_mWorldToCamera.m[0][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[0][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[0][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[0][3];
+			y = pParams->m_mWorldToCamera.m[1][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[1][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[1][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[1][3];
+			pVert->m_vPos.z = pParams->m_mWorldToCamera.m[2][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[2][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[2][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[2][3];
+			pVert->m_vPos.x = x;
+			pVert->m_vPos.y = y;
 			pVert++;
 		}
 

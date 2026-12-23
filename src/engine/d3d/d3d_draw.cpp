@@ -569,7 +569,7 @@ void d3d_DeferPoly(WorldPoly *pPoly)
 
 void d3d_DrawPolyFillInfo(WorldPoly *pPoly)
 {
-	ClipVert verts[32];
+	ClipVert verts[30];
 	ClipVert *pVerts;
 	int nVerts;
 	WORD i, iTri;
@@ -687,12 +687,16 @@ void d3d_DrawWarblePoly(WorldPoly *pPoly)
 //
 //	PURPOSE:	d3d_DrawPolyFlat2 for a view that warbles: the sine table
 //				moves the vertices.
+//
+// NEAR: retail has a frame that is 4 bytes larger, and loads the offset of
+// the table to a register.
 // ----------------------------------------------------------------------- //
 
 BOOL d3d_DrawWarblePolyFlat(WorldPoly *pPoly, ClipVert **ppVerts, int *pnVerts, DMatrix *pTransform)
 {
 	ClipVert verts[40];
 	SPolyVertex *pPolyVerts;
+	ClipVert *pOut;
 	DVector vPos;
 	DWORD color;
 	BOOL bRet;
@@ -708,11 +712,18 @@ BOOL d3d_DrawWarblePolyFlat(WorldPoly *pPoly, ClipVert **ppVerts, int *pnVerts, 
 
 	GET_POLY_VERTS(pPoly, pPolyVerts, *pnVerts);
 
-	for(i=0; i < *pnVerts; i++)
+	pOut = verts;
+	for(i=*pnVerts; i > 0; i--)
 	{
-		vPos = pPolyVerts->m_Vertex->m_Vec;
+		vPos.x = pPolyVerts->m_Vertex->m_Vec.x;
+		vPos.y = pPolyVerts->m_Vertex->m_Vec.y;
+		vPos.z = pPolyVerts->m_Vertex->m_Vec.z;
 
-		index = abs((int)vPos.y % 256) + g_WarbleTable.m_iOffset;
+		index = (int)vPos.y % 256;
+		if(index < 0)
+			index = -index;
+
+		index += g_WarbleTable.m_iOffset;
 		if(index >= 256)
 			index -= 256;
 
@@ -721,8 +732,9 @@ BOOL d3d_DrawWarblePolyFlat(WorldPoly *pPoly, ClipVert **ppVerts, int *pnVerts, 
 		vPos.y += fOffset;
 		vPos.z += fOffset;
 
-		MatVMul_H(&verts[i].m_vPos, pTransform, &vPos);
-		verts[i].m_Diffuse = color;
+		MatVMul_H(&pOut->m_vPos, pTransform, &vPos);
+		pOut->m_Diffuse = color;
+		pOut++;
 		pPolyVerts++;
 	}
 
@@ -765,6 +777,7 @@ BOOL d3d_DrawPolyFlat2(WorldPoly *pPoly, ClipVert **ppVerts, int *pnVerts, DMatr
 	ClipVert verts[40];
 #endif
 	SPolyVertex *pPolyVerts;
+	ClipVert *pOut;
 	DWORD color;
 	BOOL bRet;
 	int i;
@@ -778,11 +791,13 @@ BOOL d3d_DrawPolyFlat2(WorldPoly *pPoly, ClipVert **ppVerts, int *pnVerts, DMatr
 
 	GET_POLY_VERTS(pPoly, pPolyVerts, *pnVerts);
 
-	for(i=0; i < *pnVerts; i++)
+	pOut = verts;
+	for(i=*pnVerts; i > 0; i--)
 	{
-		MatVMul_H(&verts[i].m_vPos, pTransform, &pPolyVerts->m_Vertex->m_Vec);
-		verts[i].m_Diffuse = color;
+		MatVMul_H(&pOut->m_vPos, pTransform, &pPolyVerts->m_Vertex->m_Vec);
+		pOut->m_Diffuse = color;
 		pPolyVerts++;
+		pOut++;
 	}
 
 	g_nTrianglesDrawn += *pnVerts - 2;
