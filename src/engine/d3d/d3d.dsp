@@ -132,6 +132,15 @@ SOURCE=.\common_stuff.cpp
 # Begin Source File
 
 SOURCE=.\portals.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -152,6 +161,15 @@ SOURCE=.\counter.cpp
 # Begin Source File
 
 SOURCE=.\d3d_draw.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -250,6 +268,10 @@ SOURCE=.\gdenum.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\shared\geomroutines.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\intersect_line.cpp
 # End Source File
 # Begin Source File
@@ -283,6 +305,15 @@ SOURCE=.\modelanim.cpp
 # Begin Source File
 
 SOURCE=.\tagnodes.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 

@@ -268,9 +268,11 @@
 	}
 
 
-	// Transforms a vertex to camera space.
-	inline void d3d_XFormVert(DMatrix *pMat, DVector *pSrc)
+	// Transforms a vertex to camera space. 0x1000dbd0.
+	inline void d3d_XFormVert(ClipVert *pVert, ViewParams *pParams)
 	{
+		DMatrix *pMat = &pParams->m_mWorldToCamera;
+		DVector *pSrc = &pVert->m_vPos;
 		float x, y, z;
 
 		x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
@@ -325,7 +327,7 @@
 			pVert = *ppVerts;
 			for(i=*pnVerts; i; i--)
 			{
-				d3d_XFormVert(&pParams->m_mWorldToCamera, &pVert->m_vPos);
+				d3d_XFormVert(pVert, pParams);
 				pVert++;
 			}
 
