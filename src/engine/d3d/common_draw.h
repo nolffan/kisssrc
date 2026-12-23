@@ -14,24 +14,27 @@
 #ifndef __COMMON_DRAW_H__
 #define __COMMON_DRAW_H__
 
-	#include <windows.h>
+	#include "d3d_state.h"
 
 
-	template<class T> class _CVector;
+	// The sine tables that move the texture coordinates and the vertices of
+	// the world polygons that warble (KISS: new; names ours).
+	class WarbleTable
+	{
+	public:
 
-	struct ViewParams;
-	struct ViewBox;
-	struct SceneDesc;
-	struct LTObject;
-	struct WorldBsp;
-	struct RenderWorld;
-	struct WorldObj;
-	struct PanInfo;
-	struct ClipVert;
-	struct LitPolyLink;
-	struct DRotation_t;
-	struct Leaf;
-	struct StructBank_t;
+		void		Update(SceneDesc *pDesc);		// 0x10016360
+		void		Reset();						// 0x100164a0
+
+		float		m_Sin[256];			// +0x000
+		float		m_Cos[256];			// +0x400
+		int			m_iOffset;			// +0x800
+		float		m_fOffset;			// +0x804
+		DWORD		m_bInitted;			// +0x808
+		float		m_LastScale;		// +0x80c (g_CV_WorldWarbleScale of the tables)
+	};
+
+	extern WarbleTable		g_WarbleTable;			// 0x101658d0
 
 
 	// ------------------------------------------------------------------ //
@@ -49,10 +52,10 @@
 	// The engine data at RenderStruct +0xe0: the global pan texture (the
 	// sky pan and the cloud map) and its scale and offset.
 	extern PanInfo			*g_pGlobalPan;			// 0x10045a30
-	extern WorldObj			*g_pMainWorld;			// 0x10045a2c (the world object of the scene)
+	extern D3DRenderContext			*g_pMainWorld;			// 0x10045a2c (the world object of the scene)
 	extern SceneDesc		*g_pSceneDesc;			// 0x10045a28 (the scene of the frame)
 	extern WorldBsp			*g_pWorldBsp;			// 0x10045a24 (the BSP of the main world)
-	extern RenderWorld		*g_pRenderWorld;		// 0x10045a20 (the data of the main world)
+	extern MainWorld		*g_pRenderWorld;		// 0x10045a20 (the data of the main world)
 	extern WORD				g_CurFrameCode;			// 0x10045a1c (the frame code of the world)
 	extern WORD				g_CurObjectFrameCode;	// 0x10045a18 (SceneDesc +0x6c)
 
@@ -107,7 +110,7 @@
 	void	d3d_TermWorldBanks();													// 0x1000d190
 	void	d3d_InitWorldBanks();													// 0x1000d1d0
 	void	d3d_ClearWorldBankList();												// 0x1000d220
-	int		d3d_InitFrame(SceneDesc *pDesc, void *pClipScratch);					// 0x1000d230
+	int		d3d_InitFrame(SceneDesc *pDesc);					// 0x1000d230
 	int		d3d_InitViewParams(ViewParams *pParams, ViewBox *pBox,
 				float xFov, float yFov, float nearZ, float farZ,
 				_CVector<float> *pPos, DRotation_t *pRot, _CVector<float> *pScale);	// 0x1000daf0

@@ -40,114 +40,25 @@
 
 // Includes...
 
+#include "r_types.h"
+#include "visibleset.h"
+
+#define FLAG_SATURATE			(1<<4)		// KISS
+#define FLAG_REALLYCLOSE		(1<<6)
 #include "d3d_state.h"
 #include "common_stuff.h"
 
-
-// Defined in other files (to headers at integration)
 
 #include "common_draw.h"
 
 // The engine types (src/engine/inc/de_objects.h), as the renderer uses
 // them.
-struct LTObject
-{
-	BYTE		m_Pad00[0x33];
-	BYTE		m_ColorA;			// +0x33
-	BYTE		m_Pad34[0x38 - 0x34];
-	DVector		m_Pos;				// +0x38
-	DRotation	m_Rotation;			// +0x44
-	DVector		m_Scale;			// +0x54
-	BYTE		m_Pad60[0x128 - 0x60];
-};
 
-struct LSLinePoint
-{
-	DVector		m_Pos;				// +0x00
-	float		r, g, b, a;			// +0x0c (0 - 1)
-};
-
-struct LSLine
-{
-	LSLinePoint	m_Points[2];		// +0x00
-	void		*m_pSystem;			// +0x38
-	LSLine		*m_pPrev;			// +0x3c
-	LSLine		*m_pNext;			// +0x40
-};
-
-struct LineSystem : public LTObject
-{
-	void		*m_pLineBank;		// +0x128
-	int			m_bChanged;			// +0x12c
-	LSLine		m_LineHead;			// +0x130
-};
-
-// The view of the frame (common_draw.cpp), as this file uses it.
-struct ViewParams
-{
-	BYTE		m_Pad000[0x88];
-	float		m_NearZ;			// +0x088
-	float		m_FarZ;				// +0x08c
-	float		m_FarZ2;			// +0x090
-	BYTE		m_Pad094[0x11c - 0x94];
-	DMatrix		m_mWorldToCamera;	// +0x11c
-	BYTE		m_Pad15C[0x21c - 0x15c];
-	float		m_fProjX;			// +0x21c
-	float		m_fProjXZ;			// +0x220
-	float		m_fProjY;			// +0x224
-	float		m_fProjYZ;			// +0x228
-	float		m_fProjZ;			// +0x22c
-	float		m_fProjZW;			// +0x230
-};
 
 // StdLith struct_bank.h.
-typedef struct StructLink_t
-{
-	struct StructLink_t *m_pSLNext;
-} StructLink;
 
-typedef struct StructBank_t
-{
-	unsigned long	m_StructSize;
-	unsigned long	m_AlignedStructSize;
-	unsigned long	m_CacheSize;
-	unsigned long	m_nPages;
-	unsigned long	m_nTotalObjects;
-	void			*m_PageHead;
-	StructLink		*m_FreeListHead;
-} StructBank;
-
-int sb_AllocateNewStructPage(StructBank *pBank, unsigned long nAllocations);	// 0x100339b0 (StdLith)
-
-inline void* sb_Allocate(StructBank *pBank)
-{
-	StructLink *pRet;
-
-	pRet = pBank->m_FreeListHead;
-	if(!pRet)
-	{
-		sb_AllocateNewStructPage(pBank, pBank->m_CacheSize);
-		pRet = pBank->m_FreeListHead;
-		if(!pRet)
-			return 0;
-	}
-
-	pBank->m_FreeListHead = pRet->m_pSLNext;
-	return pRet;
-}
-
-inline void sb_Free(StructBank *pBank, void *pObj)
-{
-	((StructLink*)pObj)->m_pSLNext = pBank->m_FreeListHead;
-	pBank->m_FreeListHead = (StructLink*)pObj;
-}
 
 // A link of an object queue (0x10 bytes, from g_ObjectLinkBank).
-struct ObjectLink
-{
-	DLink		m_Link;
-	LTObject	*m_pObject;
-};
 
 extern StructBank	g_ObjectLinkBank;			// 0x10045a98 (common_init.cpp (?))
 
@@ -442,47 +353,51 @@ void d3d_ProjectTLVert(TLVertex *pVert, ViewParams *pParams)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_LineSystemPreFrame   [0x1001b2b0]
-// ----------------------------------------------------------------------- //
-
-void d3d_LineSystemPreFrame()
-{
-	dl_TieOff(&g_LineSystemQueue);
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_ProcessLineSystem   [0x1001b2c0]
+//	ROUTINE:	d3d_ProcessLineSystem   [0x100277c0]
 //
-//	PURPOSE:	Puts a visible line system in the queue.
+//	PURPOSE:	Puts a visible line system in a set.
 // ----------------------------------------------------------------------- //
 
 void d3d_ProcessLineSystem(LTObject *pObject)
 {
-	ObjectLink *pLink;
+	if(pObject->m_Flags & FLAG_REALLYCLOSE)
+	{
+		if(pObject->m_Flags & FLAG_SATURATE)
+			d3d_GetVisibleSet()->m_CloseSaturationLineSystems.Add(pObject);
+		else
+			d3d_GetVisibleSet()->m_CloseLineSystems.Add(pObject);
+	}
+	else
+	{
+		if(pObject->m_Flags & FLAG_SATURATE)
+			d3d_GetVisibleSet()->m_SaturationLineSystems.Add(pObject);
+		else
+			d3d_GetVisibleSet()->m_LineSystems.Add(pObject);
+	}
+}
+
+
+static void d3d_DrawLineSystem(ViewParams *pParams, LTObject *pObject);
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawLineSystems   [0x10027890]
+// ----------------------------------------------------------------------- //
+
+void d3d_DrawLineSystems(DBOOL bSaturate)
+{
+	BaseObjectSet *pSet;
+	VisibleSet *pVisibleSet;
 
 	if(!g_CV_DrawLineSystems)
 		return;
 
-	pLink = (ObjectLink*)sb_Allocate(&g_ObjectLinkBank);
-	pLink->m_pObject = pObject;
-	pLink->m_Link.m_pData = pLink;
-	dl_Insert(&g_LineSystemQueue, &pLink->m_Link);
-}
+	pVisibleSet = d3d_GetVisibleSet();
+	if(bSaturate == 1)
+		pSet = g_bReallyClose == 1 ? &pVisibleSet->m_CloseSaturationLineSystems : &pVisibleSet->m_SaturationLineSystems;
+	else
+		pSet = g_bReallyClose == 1 ? &pVisibleSet->m_CloseLineSystems : &pVisibleSet->m_LineSystems;
 
-
-static void d3d_DrawLineSystem(LineSystem *pSystem);
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawLineSystems   [0x1001b330]
-// ----------------------------------------------------------------------- //
-
-void d3d_DrawLineSystems()
-{
-	DLink *pCur, *pNext;
-	ObjectLink *pLink;
-
-	if(g_LineSystemQueue.m_pNext == &g_LineSystemQueue)
+	if(!pSet->m_nObjects)
 		return;
 
 	if(g_pCurTexture[g_CurTextureStage])
@@ -491,23 +406,21 @@ void d3d_DrawLineSystems()
 		g_pCurTexture[g_CurTextureStage] = NULL;
 	}
 
+	if(bSaturate == 1 && g_bSaturateCapable == 1)
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE);
+	else
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
+
 	if(g_CV_FogEnable)
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, FALSE);
 
-	pCur = g_LineSystemQueue.m_pNext;
-	while(pCur != &g_LineSystemQueue)
-	{
-		pLink = (ObjectLink*)pCur->m_pData;
-		pNext = pCur->m_pNext;
-		d3d_DrawLineSystem((LineSystem*)pLink->m_pObject);
-		sb_Free(&g_ObjectLinkBank, pLink);
-		pCur = pNext;
-	}
-
-	dl_TieOff(&g_LineSystemQueue);
+	pSet->Draw(&g_ViewParams, d3d_DrawLineSystem);
 
 	if(g_CV_FogEnable)
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, TRUE);
+
+	if(bSaturate == 1 && g_bSaturateCapable == 1)
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
 }
 
 
@@ -527,8 +440,9 @@ void d3d_DrawLineSystems()
 //				registers. No source change that was tried removes this.
 // ----------------------------------------------------------------------- //
 
-static void d3d_DrawLineSystem(LineSystem *pSystem)
+static void d3d_DrawLineSystem(ViewParams *pParams, LTObject *pObject)
 {
+	LineSystem *pSystem = (LineSystem*)pObject;
 	TLVertex verts[MAX_LINESYSTEM_VERTS];
 	DMatrix mSystem, mFull;
 	LSLine *pLine;

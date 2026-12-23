@@ -28,124 +28,26 @@
 
 // Includes...
 
+#include "r_types.h"
 #include "d3d_state.h"
 
-
-// Defined in other files (to headers at integration)
 
 #include "common_draw.h"
 
 // The view state (common_draw.cpp, 0x3c0 bytes). Only the fields that
 // this file uses.
-struct ViewParams
-{
-	BYTE			m_Pad000[0x88];
-	float			m_NearZ;			// +0x88 (0x100455a4)
-	float			m_Unknown8C;		// +0x8c
-	float			m_FarZ;				// +0x90 (0x100455ac)
-	BYTE			m_Pad094[0x11c - 0x94];
-	DMatrix			m_mView;			// +0x11c (0x10045638)
-	DMatrix			m_mProjection;		// +0x15c (0x10045678)
-	BYTE			m_Pad19C[0x1dc - 0x19c];
-	DMatrix			m_FullTransform;	// +0x1dc (0x100456f8)
-	float			m_ProjXScale;		// +0x21c (0x10045738)
-	float			m_ProjXAdd;			// +0x220
-	float			m_ProjYScale;		// +0x224
-	float			m_ProjYAdd;			// +0x228
-	float			m_ProjZScale;		// +0x22c
-	float			m_ProjZAdd;			// +0x230
-	BYTE			m_Pad234[0x3c0 - 0x234];
-};
 
-struct ClipVert;
 extern ClipVert		*g_TLVertPool;			// 0x10046018 (d3d_draw.cpp): the transformed world vertices (32 bytes each)
 extern DLink		g_TextureList;			// 0x10041958 (d3d_texture.cpp (?)): the textures, the most recently used last
 
 // StdLith struct_bank.h (the inline functions).
-typedef struct StructLink_t
-{
-	struct StructLink_t *m_pSLNext;
-} StructLink;
 
-typedef struct StructBank_t
-{
-	unsigned long	m_StructSize;
-	unsigned long	m_AlignedStructSize;
-	unsigned long	m_CacheSize;
-	unsigned long	m_nPages;
-	unsigned long	m_nTotalObjects;
-	void			*m_PageHead;
-	StructLink		*m_FreeListHead;
-} StructBank;
-
-int sb_AllocateNewStructPage(StructBank *pBank, unsigned long nAllocations);	// 0x100339b0 (StdLith)
-
-inline void* sb_Allocate(StructBank *pBank)
-{
-	StructLink *pRet;
-
-	pRet = pBank->m_FreeListHead;
-	if (!pRet)
-	{
-		sb_AllocateNewStructPage(pBank, pBank->m_CacheSize);
-		pRet = pBank->m_FreeListHead;
-		if (!pRet)
-			return 0;
-	}
-
-	pBank->m_FreeListHead = pRet->m_pSLNext;
-	return pRet;
-}
-
-inline void sb_Free(StructBank *pBank, void *pObj)
-{
-	StructLink *pLink = (StructLink*)pObj;
-
-	pLink->m_pSLNext = pBank->m_FreeListHead;
-	pBank->m_FreeListHead = pLink;
-}
 
 // The engine's world and texture types (only the fields that this file
 // uses).
-struct PolyGroup;
-struct SharedTexture;
 
 // The render data of a texture on one texture stage (d3d_texture.cpp).
-struct TextureData
-{
-	float			m_UScale;				// +0x00
-	float			m_VScale;				// +0x04
-	LPDIRECT3DTEXTURE2	m_pD3DTexture;		// +0x08
-	DWORD			m_Unknown0C;			// +0x0c
-	DWORD			m_MemoryUse;			// +0x10
-	WORD			m_FrameCode;			// +0x14
-	WORD			m_Unknown16;			// +0x16
-	SharedTexture	*m_pSharedTexture;		// +0x18
-	DLink			m_Link;					// +0x1c (in g_TextureList)
-	BYTE			m_Unknown28[0x31 - 0x28];
-	BYTE			m_Stage;				// +0x31
-	BYTE			m_Unknown32[0x38 - 0x32];
-	TextureData		*m_pNext;				// +0x38 (the data of the other stages)
-};
 
-struct SharedTexture
-{
-	BYTE			m_Pad00[0x08];
-	TextureData		*m_pRenderData;			// +0x08
-	BYTE			m_Pad0C[0x18 - 0x0c];
-	PolyGroup		*m_pGroup;				// +0x18
-	BYTE			m_Pad1C[0x30 - 0x1c];
-	char			m_bTranslucent;			// +0x30 (?): draw in the second pass
-};
-
-struct LMSurface
-{
-	BYTE			m_Pad00[0x24];
-	DVector			m_LMP;					// +0x24: the lightmap U vector (?)
-	DVector			m_LMQ;					// +0x30: the lightmap V vector (?)
-	BYTE			m_Pad3C[0x48 - 0x3c];
-	SharedTexture	*m_pTexture;			// +0x48
-};
 
 // The lightmap texture of a polygon (d3d_texture.cpp (?)).
 struct LMTexture
@@ -158,47 +60,11 @@ struct LMTexture
 };
 
 // The vertex of a world polygon (0x18 bytes).
-struct LMPolyVert
-{
-	float			*m_pVec;				// +0x00 (x, y, z)
-	float			m_TexU, m_TexV;			// +0x04: the texture coordinates
-	float			m_LMU, m_LMV;			// +0x0c: the lightmap coordinates (?)
-	float			m_Unknown14;			// +0x14
-};
 
-struct LMWorldPoly
-{
-	BYTE			m_Pad00[0x10];
-	LMSurface		*m_pSurface;			// +0x10
-	BYTE			m_Pad14[0x18 - 0x14];
-	void			*m_pLights;				// +0x18: the dynamic lights that touch the polygon
-	BYTE			m_Pad1C[0x20 - 0x1c];
-	DVector			m_LMOrigin;				// +0x20 (?)
-	LMTexture		*m_pLMTexture;			// +0x2c
-	BYTE			m_Pad30[0x40 - 0x30];
-	WORD			m_nVertices;			// +0x40
-	WORD			m_nExtraVertices;		// +0x42
-	LMPolyVert		m_Vertices[1];			// +0x44
-};
 
 // A polygon to draw (bank g_DeferredPolyBank, 0x18 bytes).
-struct DeferredPoly
-{
-	LMWorldPoly		*m_pPoly;				// +0x00
-	DWORD			m_iVert;				// +0x04: the first vertex in g_TLVertPool
-	DWORD			m_nVerts;				// +0x08
-	DWORD			m_bTransform;			// +0x0c: 0: the vertices are in g_TLVertPool
-	DWORD			m_ClipFlags;			// +0x10
-	DeferredPoly		*m_pNext;				// +0x14
-};
 
 // The polygons of one texture (bank g_PolyGroupBank).
-struct PolyGroup
-{
-	SharedTexture	*m_pTexture;			// +0x00
-	DeferredPoly		*m_pPolies;				// +0x04
-	PolyGroup		*m_pNext;				// +0x08
-};
 
 extern PolyGroup	*g_pPolyGroups;		// 0x10045fb8 (d3d_draw.cpp (?))
 extern StructBank	g_PolyGroupBank;		// 0x10045fbc (d3d_draw.cpp (?))
@@ -206,9 +72,8 @@ extern StructBank	g_DeferredPolyBank;		// 0x10045fd8 (d3d_draw.cpp (?))
 extern DWORD		g_nTLVertPool14;				// 0x10046014 (d3d_draw.cpp (?))
 
 void	d3d_FreeDeferredPolies(DeferredPoly *pRef);					// 0x100113b0 (d3d_draw.cpp)
-struct WorldPoly;
 void	d3d_DeferPoly(WorldPoly *pPoly);							// 0x10010900 (d3d_draw.cpp): the draw without the lightmap
-int		d3d_UpdateLightmap(LMWorldPoly *pPoly);						// 0x10019730 (d3d_texture.cpp)
+int		d3d_UpdateLightmap(WorldPoly *pPoly);						// 0x10019730 (d3d_texture.cpp)
 
 // The model clippers (drawmodel_tri.cpp): 32-byte vertices.
 int		ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10005f20
@@ -222,7 +87,7 @@ int		ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);
 // Finds the render data of a texture for a texture stage. The same code
 // is in other files: these are inline functions of a header
 // (d3d_texture.h (?)). drawsprite.cpp has the same shape.
-inline TextureData* d3d_FindTextureData(TextureData *pData, DWORD stage)
+inline RTexture* d3d_FindTextureData(RTexture *pData, DWORD stage)
 {
 	while (pData)
 	{
@@ -239,7 +104,7 @@ inline TextureData* d3d_FindTextureData(TextureData *pData, DWORD stage)
 // the texture cannot be loaded.
 inline BOOL d3d_BindTexture(SharedTexture *pTexture, DWORD stage)
 {
-	TextureData *pList, *pData, *pNew;
+	RTexture *pList, *pData, *pNew;
 	float *pScale;
 	float fUScale, fVScale;
 
@@ -248,12 +113,12 @@ inline BOOL d3d_BindTexture(SharedTexture *pTexture, DWORD stage)
 
 	if (pData)
 	{
-		if (pData == (TextureData*)g_pCurTexture[stage])
+		if (pData == (RTexture*)g_pCurTexture[stage])
 			return(TRUE);
 	}
 	else if (pData = pTexture->m_pRenderData)
 	{
-		pNew = (TextureData*)d3d_SetTexture(pTexture, stage, TRUE);
+		pNew = (RTexture*)d3d_SetTexture(pTexture, stage, TRUE);
 		if (!pNew)
 			return(FALSE);
 
@@ -263,12 +128,12 @@ inline BOOL d3d_BindTexture(SharedTexture *pTexture, DWORD stage)
 	}
 	else
 	{
-		pData = (TextureData*)d3d_SetTexture(pTexture, stage, FALSE);
+		pData = (RTexture*)d3d_SetTexture(pTexture, stage, FALSE);
 		if (!pData)
 			return(FALSE);
 	}
 
-	g_pCurTexture[pData->m_Stage] = (RTexture*)pData;
+	g_pCurTexture[pData->m_Stage] = pData;
 	if (pData->m_FrameCode != g_CurFrameCode)
 	{
 		dl_Remove(&pData->m_Link);
@@ -278,9 +143,9 @@ inline BOOL d3d_BindTexture(SharedTexture *pTexture, DWORD stage)
 	}
 
 	g_pD3DDevice->SetTexture(pData->m_Stage, pData->m_pD3DTexture);
-	fUScale = pData->m_UScale;
+	fUScale = pData->m_fInvWidth;
 	pScale = g_TextureScale[pData->m_Stage];
-	fVScale = pData->m_VScale;
+	fVScale = pData->m_fInvHeight;
 	pScale[0] = fUScale;
 	pScale[1] = fVScale;
 	++g_nTextureBinds;
@@ -348,7 +213,7 @@ static void d3d_DrawLMTexGroup(PolyGroup *pGroup);
 
 // Gives the vertices of a polygon to draw: with g_CV_FixTJunc, the extra
 // vertices (that fix the T-junctions) (?).
-inline void d3d_GetPolyVerts(LMWorldPoly *pPoly, LMPolyVert **ppVert, DWORD *pnVerts)
+inline void d3d_GetPolyVerts(WorldPoly *pPoly, SPolyVertex **ppVert, DWORD *pnVerts)
 {
 	if (g_CV_FixTJunc)
 	{
@@ -413,7 +278,7 @@ void d3d_DrawLMTexGroups()
 			{
 				d3d_FreeDeferredPolies(pGroup->m_pPolies);
 			}
-			else if (((TextureData*)g_pCurTexture[g_CurTextureStage])->m_pSharedTexture->m_bTranslucent)
+			else if (((RTexture*)g_pCurTexture[g_CurTextureStage])->m_bFullbrite)
 			{
 				pGroup->m_pNext = pPass2;
 				pPass2 = pGroup;
@@ -516,7 +381,7 @@ inline BOOL d3d_XFormClipTL(D3DTLVERTEX **ppVerts, DWORD *pnVerts)
 		pVert = *ppVerts;
 		for (i=*pnVerts; i; i--)
 		{
-			pVert->rhw = MatVMul_InPlace_H(&g_ViewParams.m_FullTransform, (DVector*)&pVert->sx);
+			pVert->rhw = MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, (DVector*)&pVert->sx);
 			pVert++;
 		}
 	}
@@ -527,9 +392,9 @@ inline BOOL d3d_XFormClipTL(D3DTLVERTEX **ppVerts, DWORD *pnVerts)
 		{
 			float tx, ty, tz;
 
-			tx = g_ViewParams.m_mView.m[0][0]*pVert->sx + g_ViewParams.m_mView.m[0][1]*pVert->sy + g_ViewParams.m_mView.m[0][2]*pVert->sz + g_ViewParams.m_mView.m[0][3];
-			ty = g_ViewParams.m_mView.m[1][0]*pVert->sx + g_ViewParams.m_mView.m[1][1]*pVert->sy + g_ViewParams.m_mView.m[1][2]*pVert->sz + g_ViewParams.m_mView.m[1][3];
-			tz = g_ViewParams.m_mView.m[2][0]*pVert->sx + g_ViewParams.m_mView.m[2][1]*pVert->sy + g_ViewParams.m_mView.m[2][2]*pVert->sz + g_ViewParams.m_mView.m[2][3];
+			tx = g_ViewParams.m_mWorldToCamera.m[0][0]*pVert->sx + g_ViewParams.m_mWorldToCamera.m[0][1]*pVert->sy + g_ViewParams.m_mWorldToCamera.m[0][2]*pVert->sz + g_ViewParams.m_mWorldToCamera.m[0][3];
+			ty = g_ViewParams.m_mWorldToCamera.m[1][0]*pVert->sx + g_ViewParams.m_mWorldToCamera.m[1][1]*pVert->sy + g_ViewParams.m_mWorldToCamera.m[1][2]*pVert->sz + g_ViewParams.m_mWorldToCamera.m[1][3];
+			tz = g_ViewParams.m_mWorldToCamera.m[2][0]*pVert->sx + g_ViewParams.m_mWorldToCamera.m[2][1]*pVert->sy + g_ViewParams.m_mWorldToCamera.m[2][2]*pVert->sz + g_ViewParams.m_mWorldToCamera.m[2][3];
 			pVert->sx = tx;
 			pVert->sy = ty;
 			pVert->sz = tz;
@@ -546,9 +411,9 @@ inline BOOL d3d_XFormClipTL(D3DTLVERTEX **ppVerts, DWORD *pnVerts)
 
 			rhw = 1.0f / pVert->sz;
 			pVert->rhw = rhw;
-			pVert->sx = (pVert->sx*g_ViewParams.m_ProjXScale + pVert->sz*g_ViewParams.m_ProjXAdd) * rhw;
-			pVert->sy = (pVert->sy*g_ViewParams.m_ProjYScale + pVert->sz*g_ViewParams.m_ProjYAdd) * rhw;
-			pVert->sz = (pVert->sz*g_ViewParams.m_ProjZScale + g_ViewParams.m_ProjZAdd) * rhw;
+			pVert->sx = (pVert->sx*g_ViewParams.m_fProjX + pVert->sz*g_ViewParams.m_fProjXZ) * rhw;
+			pVert->sy = (pVert->sy*g_ViewParams.m_fProjY + pVert->sz*g_ViewParams.m_fProjYZ) * rhw;
+			pVert->sz = (pVert->sz*g_ViewParams.m_fProjZ + g_ViewParams.m_fProjZW) * rhw;
 			pVert++;
 		}
 	}
@@ -572,8 +437,8 @@ static void d3d_DrawLMTexGroup(PolyGroup *pGroup)
 	D3DTLVERTEX verts[80];
 	D3DTLVERTEX *pBase, *pVerts, *pOut, *pWorld;
 	DeferredPoly *pRef, *pNext;
-	LMWorldPoly *pPoly;
-	LMPolyVert *pVert;
+	WorldPoly *pPoly;
+	SPolyVertex *pVert;
 	DWORD nVerts, i;
 	float tu, tv;
 
@@ -591,11 +456,11 @@ static void d3d_DrawLMTexGroup(PolyGroup *pGroup)
 			i = nVerts;
 			while (i--)
 			{
-				pVerts->sx = pVert->m_pVec[0];
-				pVerts->sy = pVert->m_pVec[1];
-				pVerts->sz = pVert->m_pVec[2];
-				tv = g_TextureScale[0][1] * pVert->m_TexV;
-				tu = pVert->m_TexU * g_TextureScale[0][0];
+				pVerts->sx = pVert->m_Vertex->m_Vec.x;
+				pVerts->sy = pVert->m_Vertex->m_Vec.y;
+				pVerts->sz = pVert->m_Vertex->m_Vec.z;
+				tv = g_TextureScale[0][1] * pVert->m_V;
+				tu = pVert->m_U * g_TextureScale[0][0];
 				d3d_SetTLVertUV(pVerts, tu, tv);
 				pVerts->color = 0xFFFFFFFF;
 				pVert++;
@@ -617,8 +482,8 @@ static void d3d_DrawLMTexGroup(PolyGroup *pGroup)
 			i = pRef->m_nVerts;
 			while (i--)
 			{
-				tv = g_TextureScale[0][1] * pVert->m_TexV;
-				tu = pVert->m_TexU * g_TextureScale[0][0];
+				tv = g_TextureScale[0][1] * pVert->m_V;
+				tu = pVert->m_U * g_TextureScale[0][0];
 				pOut->color = 0xFFFFFFFF;
 				d3d_SetTLVertUV(pOut, tu, tv);
 				pVert++;
@@ -707,7 +572,7 @@ inline BOOL d3d_XFormClipLM(LMVert **ppVerts, DWORD *pnVerts)
 		pVert = *ppVerts;
 		for (i=*pnVerts; i; i--)
 		{
-			pVert->rhw = MatVMul_InPlace_H(&g_ViewParams.m_FullTransform, (DVector*)&pVert->x);
+			pVert->rhw = MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, (DVector*)&pVert->x);
 			pVert++;
 		}
 	}
@@ -718,9 +583,9 @@ inline BOOL d3d_XFormClipLM(LMVert **ppVerts, DWORD *pnVerts)
 		{
 			float tx, ty, tz;
 
-			tx = g_ViewParams.m_mView.m[0][0]*pVert->x + g_ViewParams.m_mView.m[0][1]*pVert->y + g_ViewParams.m_mView.m[0][2]*pVert->z + g_ViewParams.m_mView.m[0][3];
-			ty = g_ViewParams.m_mView.m[1][0]*pVert->x + g_ViewParams.m_mView.m[1][1]*pVert->y + g_ViewParams.m_mView.m[1][2]*pVert->z + g_ViewParams.m_mView.m[1][3];
-			tz = g_ViewParams.m_mView.m[2][0]*pVert->x + g_ViewParams.m_mView.m[2][1]*pVert->y + g_ViewParams.m_mView.m[2][2]*pVert->z + g_ViewParams.m_mView.m[2][3];
+			tx = g_ViewParams.m_mWorldToCamera.m[0][0]*pVert->x + g_ViewParams.m_mWorldToCamera.m[0][1]*pVert->y + g_ViewParams.m_mWorldToCamera.m[0][2]*pVert->z + g_ViewParams.m_mWorldToCamera.m[0][3];
+			ty = g_ViewParams.m_mWorldToCamera.m[1][0]*pVert->x + g_ViewParams.m_mWorldToCamera.m[1][1]*pVert->y + g_ViewParams.m_mWorldToCamera.m[1][2]*pVert->z + g_ViewParams.m_mWorldToCamera.m[1][3];
+			tz = g_ViewParams.m_mWorldToCamera.m[2][0]*pVert->x + g_ViewParams.m_mWorldToCamera.m[2][1]*pVert->y + g_ViewParams.m_mWorldToCamera.m[2][2]*pVert->z + g_ViewParams.m_mWorldToCamera.m[2][3];
 			pVert->x = tx;
 			pVert->y = ty;
 			pVert->z = tz;
@@ -737,9 +602,9 @@ inline BOOL d3d_XFormClipLM(LMVert **ppVerts, DWORD *pnVerts)
 
 			rhw = 1.0f / pVert->z;
 			pVert->rhw = rhw;
-			pVert->x = (pVert->x*g_ViewParams.m_ProjXScale + pVert->z*g_ViewParams.m_ProjXAdd) * rhw;
-			pVert->y = (pVert->y*g_ViewParams.m_ProjYScale + pVert->z*g_ViewParams.m_ProjYAdd) * rhw;
-			pVert->z = (pVert->z*g_ViewParams.m_ProjZScale + g_ViewParams.m_ProjZAdd) * rhw;
+			pVert->x = (pVert->x*g_ViewParams.m_fProjX + pVert->z*g_ViewParams.m_fProjXZ) * rhw;
+			pVert->y = (pVert->y*g_ViewParams.m_fProjY + pVert->z*g_ViewParams.m_fProjYZ) * rhw;
+			pVert->z = (pVert->z*g_ViewParams.m_fProjZ + g_ViewParams.m_fProjZW) * rhw;
 			pVert++;
 		}
 	}
@@ -751,7 +616,7 @@ inline BOOL d3d_XFormClipLM(LMVert **ppVerts, DWORD *pnVerts)
 // Sets the lightmap texture of a polygon on the lightmap texture stage.
 // FALSE: the polygon has no lightmap texture (then it draws the polygon
 // without the lightmap).
-inline BOOL d3d_SetPolyLMTexture(LMWorldPoly *pPoly)
+inline BOOL d3d_SetPolyLMTexture(WorldPoly *pPoly)
 {
 	LMTexture *pTexture;
 
@@ -798,12 +663,12 @@ inline BOOL d3d_SetPolyLMTexture(LMWorldPoly *pPoly)
 //				u before v in d3d_SetUV1 (icl stores v first, as retail).
 // ----------------------------------------------------------------------- //
 
-BOOL d3d_DrawLMPoly(LMWorldPoly *pPoly)
+BOOL d3d_DrawLMPoly(WorldPoly *pPoly)
 {
 	LMVert verts[64];
 	float *pScale;
 	LMVert *pBase, *pOut;
-	LMPolyVert *pVert;
+	SPolyVertex *pVert;
 	LMVert *pVerts;
 	DWORD nVerts;
 	DWORD i;
@@ -814,13 +679,13 @@ BOOL d3d_DrawLMPoly(LMWorldPoly *pPoly)
 	pVert = pPoly->m_Vertices;
 	for (i=pPoly->m_nVertices; i; i--)
 	{
-		float *pVec = pVert->m_pVec;
+		float *pVec = (float*)pVert->m_Vertex;
 
 		pOut->x = pVec[0];
 		pOut->y = pVec[1];
 		pOut->z = pVec[2];
 		pOut->color = g_LMColor;
-		d3d_SetUV1(pOut, pVert->m_TexU, pVert->m_TexV);
+		d3d_SetUV1(pOut, pVert->m_U, pVert->m_V);
 		pOut->u2 = pVert->m_LMU;
 		pOut->v2 = pVert->m_LMV;
 		pOut++;
@@ -845,11 +710,11 @@ BOOL d3d_DrawLMPoly(LMWorldPoly *pPoly)
 				{
 					DVector d;
 
-					d.x = pVert->m_pVec[0] - pPoly->m_LMOrigin.x;
-					d.y = pVert->m_pVec[1] - pPoly->m_LMOrigin.y;
-					d.z = pVert->m_pVec[2] - pPoly->m_LMOrigin.z;
-					pOut->u2 = ((d.x*pPoly->m_pSurface->m_LMP.x + d.y*pPoly->m_pSurface->m_LMP.y + d.z*pPoly->m_pSurface->m_LMP.z) * 0.05f + 0.5f) * g_TextureScale[1][0];
-					pOut->v2 = ((pPoly->m_pSurface->m_LMQ.z*d.z + pPoly->m_pSurface->m_LMQ.y*d.y + d.x*pPoly->m_pSurface->m_LMQ.x) * 0.05f + 0.5f) * g_TextureScale[1][1];
+					d.x = pVert->m_Vertex->m_Vec.x - pPoly->m_LMOrigin[0];
+					d.y = pVert->m_Vertex->m_Vec.y - pPoly->m_LMOrigin[1];
+					d.z = pVert->m_Vertex->m_Vec.z - pPoly->m_LMOrigin[2];
+					pOut->u2 = ((d.x*pPoly->m_pSurface->m_Vectors[3].x + d.y*pPoly->m_pSurface->m_Vectors[3].y + d.z*pPoly->m_pSurface->m_Vectors[3].z) * 0.05f + 0.5f) * g_TextureScale[1][0];
+					pOut->v2 = ((pPoly->m_pSurface->m_Vectors[4].z*d.z + pPoly->m_pSurface->m_Vectors[4].y*d.y + d.x*pPoly->m_pSurface->m_Vectors[4].x) * 0.05f + 0.5f) * g_TextureScale[1][1];
 					pOut++;
 					pVert++;
 				}
@@ -866,16 +731,16 @@ BOOL d3d_DrawLMPoly(LMWorldPoly *pPoly)
 				{
 					DVector d;
 
-					pOut->x = pVert->m_pVec[0];
-					pOut->y = pVert->m_pVec[1];
-					pOut->z = pVert->m_pVec[2];
+					pOut->x = pVert->m_Vertex->m_Vec.x;
+					pOut->y = pVert->m_Vertex->m_Vec.y;
+					pOut->z = pVert->m_Vertex->m_Vec.z;
 					pOut->color = g_LMColor;
-					d3d_SetUV1(pOut, pVert->m_TexU, pVert->m_TexV);
-					d.x = pVert->m_pVec[0] - pPoly->m_LMOrigin.x;
-					d.y = pVert->m_pVec[1] - pPoly->m_LMOrigin.y;
-					d.z = pVert->m_pVec[2] - pPoly->m_LMOrigin.z;
-					pOut->u2 = ((d.x*pPoly->m_pSurface->m_LMP.x + d.y*pPoly->m_pSurface->m_LMP.y + d.z*pPoly->m_pSurface->m_LMP.z) * 0.05f + 0.5f) * g_TextureScale[1][0];
-					pOut->v2 = ((pPoly->m_pSurface->m_LMQ.z*d.z + pPoly->m_pSurface->m_LMQ.y*d.y + d.x*pPoly->m_pSurface->m_LMQ.x) * 0.05f + 0.5f) * g_TextureScale[1][1];
+					d3d_SetUV1(pOut, pVert->m_U, pVert->m_V);
+					d.x = pVert->m_Vertex->m_Vec.x - pPoly->m_LMOrigin[0];
+					d.y = pVert->m_Vertex->m_Vec.y - pPoly->m_LMOrigin[1];
+					d.z = pVert->m_Vertex->m_Vec.z - pPoly->m_LMOrigin[2];
+					pOut->u2 = ((d.x*pPoly->m_pSurface->m_Vectors[3].x + d.y*pPoly->m_pSurface->m_Vectors[3].y + d.z*pPoly->m_pSurface->m_Vectors[3].z) * 0.05f + 0.5f) * g_TextureScale[1][0];
+					pOut->v2 = ((pPoly->m_pSurface->m_Vectors[4].z*d.z + pPoly->m_pSurface->m_Vectors[4].y*d.y + d.x*pPoly->m_pSurface->m_Vectors[4].x) * 0.05f + 0.5f) * g_TextureScale[1][1];
 					pOut++;
 					pVert++;
 				}

@@ -88,8 +88,8 @@
 
 // The fields that de_world.h does not name (the retail code proves
 // them).
-#define LEAF_CENTER(pLeaf)		(*(DVector*)&(pLeaf)->m_Unknown_0x0[0])		// server 0x10006d1a
-#define LEAF_RADIUS(pLeaf)		(*(float*)&(pLeaf)->m_Unknown_0x0[0xc])		// server 0x10006e40
+#define LEAF_CENTER(pLeaf)	((pLeaf)->m_Center)
+#define LEAF_RADIUS(pLeaf)	((pLeaf)->m_Radius)
 #define POLY_CENTER(pPoly)		((pPoly)->m_Center)
 #define POLY_NEXTINSURFACE(pPoly)	(*(D_WORD*)&(pPoly)->m_Unknown_0x18[0x24])		// +0x3c
 #define POLY_LMPLANEPOINT(pPoly)	(*(DVector*)&(pPoly)->m_Unknown_0x18[0xc])		// +0x24 (Client 0x41b16d)
@@ -540,7 +540,7 @@ DRESULT w_LoadWorldBsp(WorldLoadInfo *pInfo, MainWorld *pWorld, BOOL bUpdateCall
 	for (i=0; i < nLeafs; i++)
 	{
 		pLeaf = &pBsp->m_Leafs[i];
-		dl_TieOff(&pLeaf->m_Unknown_0x14);
+		dl_TieOff(&pLeaf->m_Objects);
 		pLeaf->m_LeafLists = pLeafList;
 
 		pStream->Read(&wLeafList, 2);

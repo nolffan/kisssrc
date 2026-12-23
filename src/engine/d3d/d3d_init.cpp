@@ -37,12 +37,11 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <string.h>
 #include <math.h>
 #include "d3d_state.h"
 
-
-// Defined in other files (to headers at integration)
 
 void	d3d_SetTextureModulate();								// 0x10010660 (d3d_common.cpp)
 void	d3d_TermTextureData();									// 0x10018f10 (d3d_texture.cpp)
@@ -66,7 +65,8 @@ LPDIRECT3DDEVICE3		g_pD3DDevice;			// 0x100461f8
 BOOL					g_bZBufferEnable;		// 0x100461f4 (D3DRENDERSTATE_ZENABLE)
 LPDIRECT3D3				g_pD3D;					// 0x100461f0
 LPDIRECT3DMATERIAL3		g_pBackgroundMaterial;	// 0x100461ec
-LPDIRECT3DVIEWPORT3		g_pD3DViewport;			// 0x100461e8
+DWORD					g_bSaturateCapable;		// 0x1016709c
+LPDIRECT3DVIEWPORT3		g_pD3DViewport;			// 0x1016723c
 BOOL					g_bLightmapCapable;		// 0x100461e4
 BOOL					g_bGouraudFullbrites;	// 0x100461e0
 BOOL					g_bForce1Pass;			// 0x100461dc
@@ -602,7 +602,7 @@ DWORD d3d_GetInfoFlags()
 //	ROUTINE:	d3d_Start3D   [0x10014660] (RenderStruct 0x78)
 // ----------------------------------------------------------------------- //
 
-int d3d_Start3D()
+DBOOL d3d_Start3D()
 {
 	HRESULT hResult;
 
@@ -624,7 +624,7 @@ int d3d_Start3D()
 //	ROUTINE:	d3d_End3D   [0x100146a0] (RenderStruct 0x7c)
 // ----------------------------------------------------------------------- //
 
-int d3d_End3D()
+DBOOL d3d_End3D()
 {
 	if(!g_bIn3D || !g_pD3DDevice)
 		return(FALSE);
@@ -641,7 +641,7 @@ int d3d_End3D()
 // The engine gets a DBOOL (char): retail sign-extends the low byte.
 // ----------------------------------------------------------------------- //
 
-int d3d_IsIn3D()
+DBOOL d3d_IsIn3D()
 {
 	return((DBOOL)g_bIn3D);
 }
@@ -702,7 +702,7 @@ void* d3d_CreateContext(void *pParams)
 		return(NULL);
 
 	pContext->m_pWorld = ((D3DRenderContextInit*)pParams)->m_pWorld;
-	pContext->m_wCurFrameCode = 0xFFFF;
+	pContext->m_FrameCode = 0xFFFF;
 
 	if(g_bLightmapCapable)
 	{
@@ -919,6 +919,11 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 	// What the device can do.
 	d3d_GetDeviceCaps(g_pD3DDevice, &g_D3DCaps);
 	d3d_SetDefaultStates();
+
+	// The blend that adds a source with an alpha.
+	d3d_SetSaturateStates();
+	g_bSaturateCapable = (IDirect3DDevice3_ValidateDevice(g_pD3DDevice, &nPasses) == D3D_OK);
+	d3d_UnsetSaturateStates(TRUE);
 
 	g_bModelFullbrites = !(g_D3DCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_ZBUFFERLESSHSR);
 

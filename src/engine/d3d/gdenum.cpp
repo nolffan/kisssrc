@@ -21,6 +21,7 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <string.h>
 #include "d3d_state.h"
 

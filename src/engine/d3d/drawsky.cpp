@@ -29,110 +29,20 @@
 
 // Includes...
 
+#include "r_types.h"
 #include "d3d_state.h"
 
-
-// Defined in other files (to headers at integration)
 
 #include "common_draw.h"
 
 // The 32-byte TL vertex (D3DTLVERTEX, FVF 0x1c4) as the clippers see it.
-#include "clipvert.h"
 
 // The view box (the SDK's ViewBoxDef): the centre of projection and the
 // size of the view window around it (common_draw.cpp).
-struct ViewBox
-{
-	DVector		m_COP;				// +0x00 (x, y, the focal distance)
-	float		m_WindowSize[2];	// +0x0c (the half width, the half height)
-	float		m_NearZ;			// +0x14
-	float		m_FarZ;				// +0x18
-};
 
-// The view of the frame (common_draw.cpp, 0x3cc bytes), as this file uses
-// it.
-struct ViewParams
-{
-	ViewBox		m_ViewBox;					// +0x000
-	long		m_Left;						// +0x01c
-	long		m_Top;						// +0x020
-	long		m_Right;					// +0x024
-	long		m_Bottom;					// +0x028
-	BYTE		m_Pad02C[0x11c - 0x2c];
-	DMatrix		m_mWorldToCamera;			// +0x11c
-	DMatrix		m_DeviceTimesProjection;	// +0x15c
-	BYTE		m_Pad19C[0x3c0 - 0x19c];
-	DVector		m_SkyViewPos;				// +0x3c0
-};
-
-// The engine's world (src/engine/inc/de_world.h), as this file uses it.
-struct SPolyVertex
-{
-	DVector			*m_pVert;			// +0x00
-	BYTE			m_Pad04[0x18 - 0x04];
-};
-
-struct WorldPoly
-{
-	BYTE			m_Pad00[0x40];
-	WORD			m_nVertices;		// +0x40
-	WORD			m_nExtraVertices;	// +0x42
-	SPolyVertex		m_Vertices[1];		// +0x44
-};
-
-// The scene description, as this file uses it.
-struct SceneDesc
-{
-	BYTE		m_Pad00[0xa0];
-	void		**m_SkyObjects;			// +0xa0
-	long		m_nSkyObjects;			// +0xa4
-	BYTE		m_PadA8[0xc0 - 0xa8];
-	float		m_FarZ;					// +0xc0
-	DVector		m_Pos;					// +0xc4
-	DRotation	m_Rotation;				// +0xd0
-};
 
 // StdLith struct_bank.h.
-typedef struct StructLink_t
-{
-	struct StructLink_t *m_pSLNext;
-} StructLink;
 
-typedef struct StructBank_t
-{
-	unsigned long	m_StructSize;
-	unsigned long	m_AlignedStructSize;
-	unsigned long	m_CacheSize;
-	unsigned long	m_nPages;
-	unsigned long	m_nTotalObjects;
-	void			*m_PageHead;
-	StructLink		*m_FreeListHead;
-} StructBank;
-
-int sb_AllocateNewStructPage(StructBank *pBank, unsigned long nAllocations);	// 0x100339b0 (StdLith)
-
-inline void* sb_Allocate(StructBank *pBank)
-{
-	StructLink *pRet;
-
-	pRet = pBank->m_FreeListHead;
-	if(!pRet)
-	{
-		sb_AllocateNewStructPage(pBank, pBank->m_CacheSize);
-		pRet = pBank->m_FreeListHead;
-		if(!pRet)
-			return 0;
-	}
-
-	pBank->m_FreeListHead = pRet->m_pSLNext;
-	return pRet;
-}
-
-inline void sb_Free(StructBank *pBank, void *pObj)
-{
-	((StructLink*)pObj)->m_pSLNext = pBank->m_FreeListHead;
-	pBank->m_FreeListHead = (StructLink*)pObj;
-}
 
 // common_draw.cpp: d3d_InitViewParams (0x1000daf0) is in common_draw.h.
 
@@ -310,7 +220,7 @@ BOOL d3d_GetSkyPortalBox()
 
 		for(i=0; i < pPoly->m_nVertices; i++)
 		{
-			MatVMul_H(&verts[i].m_vPos, &g_ViewParams.m_mWorldToCamera, pPoly->m_Vertices[i].m_pVert);
+			MatVMul_H(&verts[i].m_vPos, &g_ViewParams.m_mWorldToCamera, &pPoly->m_Vertices[i].m_Vertex->m_Vec);
 		}
 
 		pVerts = verts;

@@ -1,15 +1,64 @@
-# d3d.ren: the module map and the work split
+# d3d.ren: the module map
 
-This file divides the application code of d3d.ren (0x10001000 ..
-0x100338c0, 207040 bytes) into source files and into four ranges for
-parallel work. Each source file in this directory starts with a comment
-that gives its range, its functions, the evidence and the related source.
+Section 1 is for `d3d.ren` of KISS. The other sections are the survey of
+Shogo's `d3d.ren` (LithTech 1.0), from which the source came. All the
+addresses in the other sections, and the addresses in the comments that do
+not say "KISS" or "retail", are Shogo's.
 
-## 1. Facts about the image
+## 1. KISS
+
+- Compiler: Visual C++ 6.0 SP3 (8447), `/O2`. `d3d_surface.cpp` has `/O1`.
+- The table gives the first and the last byte-identical function of each
+  file, and the number of these functions. `make progress` makes the full
+  list (`out/progress/pairs.csv`).
+- New files, which Shogo does not have: `portals.cpp` (the portals: a
+  surface with a portal index, `Surface` +0x58), `surfsprites.cpp` (the
+  surface sprites) and `visibleset.h` (the visible sets).
+- Not written: the canvases (0x10026760 to 0x10026b40) and the draw
+  functions of the portals (0x10011b10, 0x10013210, 0x10013be0).
+
+| File | First | Last | Identical |
+|---|---|---|---|
+| lmworld.cpp | 0x100042d0 | 0x100042d0 | 1 |
+| worldtree.cpp | 0x100066e0 | 0x100376d0 | 2 |
+| drawmodel_tri.cpp | 0x10006940 | 0x10006980 | 3 |
+| drawworldmodel.cpp | 0x1000a6d0 | 0x10030d00 | 5 |
+| drawmodelshadows.cpp | 0x1000a7e0 | 0x10027310 | 3 |
+| drawoverlays.cpp | 0x1000a880 | 0x1000a880 | 1 |
+| drawmodel.cpp | 0x1000b040 | 0x100116d0 | 4 |
+| texstage.cpp | 0x1000b740 | 0x1000b740 | 1 |
+| d3d_draw.cpp | 0x1000c480 | 0x1001dc00 | 15 |
+| drawlinesystem.cpp | 0x1000db70 | 0x10027890 | 3 |
+| common_draw.cpp | 0x10010a30 | 0x10019f40 | 7 |
+| drawlightmaps.cpp | 0x10013bc0 | 0x10033a00 | 4 |
+| surfsprites.cpp | 0x10015fc0 | 0x10016130 | 2 |
+| objlight.cpp | 0x100164b0 | 0x100164b0 | 1 |
+| common_init.cpp | 0x10019f70 | 0x1001a860 | 7 |
+| common_stuff.cpp | 0x1001a9e0 | 0x1001ab80 | 5 |
+| conparse.cpp | 0x1001ac00 | 0x1001ac40 | 2 |
+| counter.cpp | 0x1001ac60 | 0x1001ac90 | 3 |
+| d3d_init.cpp | 0x1001f5a0 | 0x10020a00 | 12 |
+| d3d_optimizedsurface.cpp | 0x10020a30 | 0x100213e0 | 4 |
+| d3d_surface.cpp | 0x100219cb | 0x10022678 | 9 |
+| d3d_texture.cpp | 0x10023700 | 0x10025930 | 7 |
+| lmsurfaces.cpp | 0x10024280 | 0x10024280 | 1 |
+| drawgouraud.cpp | 0x10026d90 | 0x100273a0 | 4 |
+| drawlight.cpp | 0x10027410 | 0x10027790 | 2 |
+| drawsprite.cpp | 0x10029dc0 | 0x1002fed0 | 5 |
+| drawobjects.cpp | 0x1002b6a0 | 0x1002b980 | 5 |
+| drawparticles.cpp | 0x1002bf10 | 0x1002c150 | 4 |
+| drawpolygrid.cpp | 0x1002d890 | 0x1002d9e0 | 4 |
+| drawpsys_tri.cpp | 0x100305d0 | 0x100305d0 | 1 |
+| gdenum.cpp | 0x100310f0 | 0x100312a0 | 3 |
+| lightmap.cpp | 0x100315d0 | 0x10031630 | 2 |
+| lmpaging.cpp | 0x10032280 | 0x10032500 | 2 |
+| tagnodes.cpp | 0x10035790 | 0x10037640 | 16 |
+
+## 2. Shogo: Facts about the image
 
 - Compiler: Intel C/C++ 2.4 (plug-in for VC5), `/O1`. Linker: VC5 (5.10).
 - There are 303 functions in the application code. The list of the survey
-  (d3d-functions.csv) has 316 rows. Its errors are in section 5.
+  (d3d-functions.csv) has 316 rows. Its errors are in section 6.
 - The libraries follow the application code: 0x100338c0 the DDRAW thunks,
   0x100338d0 operator delete, 0x100338e0 .. 0x10033a10 StdLith struct_bank
   (src/engine/lib/StdLith, hybrid compiler), then libm and LIBCMT.
@@ -20,7 +69,7 @@ that gives its range, its functions, the evidence and the related source.
   `void f() {}` functions become one function. 0x10041070 (.CRT$XCU) and
   0x10041010 point to the same initializer 0x10009380 for this reason.
 
-## 2. icl 2.4 rules that help to find the files
+## 3. icl 2.4 rules that help to find the files
 
 Tests with icl 2.4 `/O1` (out/engine/survey-ren/t/lead/) show these rules:
 
@@ -44,7 +93,7 @@ Tests with icl 2.4 `/O1` (out/engine/survey-ren/t/lead/) show these rules:
    comes from inline assembly. It also gives the function an ebp frame
    (see RoundFloatToLong in common_stuff.cpp).
 
-## 3. The module map
+## 4. The module map
 
 "Proof" gives the strongest evidence for each file. "Start" and "end" are
 not certain when the comment of the file says so.
@@ -92,11 +141,11 @@ The names are ours. They come from what the code does and from the PH
 renderer (src/engine/d3d/ph/ in avp2src; ~/src/avp2src/docs/AVP2_D3D_OBJECTS.md).
 NOLF's d3d gave no useful names.
 
-## 4. The work split
+## 5. The work split
 
 Do the ranges in parallel. Range B has the shared code (RenderStruct,
 dalloc, the console variables). Its agent must write the headers first
-(renderstruct.h, d3d_state.h, common_stuff.h, counter.h are ready).
+(render.h, d3d_state.h, common_stuff.h, counter.h are ready).
 
 ### Range A: 0x10001000 .. 0x1000f6c0 (5 files, 65 functions, 59072 bytes)
 
@@ -156,7 +205,7 @@ dalloc, the console variables). Its agent must write the headers first
 - Related source: PH drawworldmodel.cpp, gdenum.cpp, intersect_line.cpp,
   lmpaging.cpp, lmsurfaces.cpp, drawlightmaps.cpp, tagnodes.cpp.
 
-## 5. Notes and open questions
+## 6. Notes and open questions
 
 - The CMoArray members (0x10021af0 .. 0x10021bb0, 0x10032db0 ..
   0x10032f60) are COMDAT template functions. Do not write them as file

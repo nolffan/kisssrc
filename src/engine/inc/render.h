@@ -6,8 +6,8 @@
 //              and a render DLL: RenderStruct as Client.exe sees it
 //              (g_RenderStruct, render.cpp).
 //
-//	NOTE	  : Ours. d3d.ren has its own copy (d3d/renderstruct.h,
-//              soft/renderstruct.h). The engine copy is different in
+//	NOTE	  : Ours. d3d.ren has its own copy (d3d/render.h,
+//              soft/render.h). The engine copy is different in
 //              two places, from the Client.exe code:
 //              - The struct has a size check.
 //              - IsIn3D, OptimizeSurface and LockScreen return a byte.
@@ -38,12 +38,16 @@
 	typedef void* HRENDERVAR;
 
 
+	class LTObject;
+	class Attachment;
+
 	struct RenderStruct
 	{
 		// Engine functions (Client.exe fills them at 0x44218c).
 
-		// Client.exe 0x441970: gets the texture data of a shared texture (?).
-		void*		(*GetSharedTexture)(void *pTexture);						// 0x00
+		// Client.exe 0x441970: the object of an attachment (the renderer calls
+		// it for each attachment of a model). Shogo has another function here.
+		LTObject*	(*ProcessAttachment)(LTObject *pParent, Attachment *pAttachment);	// 0x00 (d3d.ren 0x10036888)
 		// Client.exe 0x442210: makes the texture data of a texture ready (?).
 		void*		(*GetTexture)(void *pTexture, DBOOL bFlag);				// 0x04
 		// Client.exe 0x442440: frees the texture data (?).
@@ -91,18 +95,18 @@
 		void		(*Unknown58)();											// 0x64 0x10032fa0 (empty)
 		void		(*BindTexture)(void *pTexture, DBOOL bChanged);							// 0x68 0x10019ac0
 		void		(*UnbindTexture)(void *pTexture);							// 0x6c 0x10019ae0
-		int			(*ReleaseTexture)(void *pTexture);						// 0x70 0x10019bd0 (?)
-		int			(*SetMasterTexture)(void *pTexture);						// 0x74 0x10019c10 (?)
+		DBOOL			(*ReleaseTexture)(void *pTexture);						// 0x70 0x10019bd0 (?)
+		DBOOL			(*SetMasterTexture)(void *pTexture);						// 0x74 0x10019c10 (?)
 		void*		(*CreateContext)(void *pParams);							// 0x78 0x10014710
 		void		(*DeleteContext)(void *pContext);							// 0x7c 0x10014420
 		void		(*Clear)(RECT *pRect, DWORD flags, DWORD color);						// 0x80 0x10011930
-		int			(*Start3D)();											// 0x84 0x10014660
-		int			(*End3D)();												// 0x88 0x100146a0
+		DBOOL			(*Start3D)();											// 0x84 0x10014660
+		DBOOL			(*End3D)();												// 0x88 0x100146a0
 		// Returns a byte (Client 0x407676: test al,al).
 		DBOOL		(*IsIn3D)();												// 0x8c 0x100146e0
-		int			(*StartOptimized2D)();									// 0x90 0x10015e10
+		DBOOL			(*StartOptimized2D)();									// 0x90 0x10015e10
 		void		(*EndOptimized2D)();										// 0x94 0x10015ef0
-		int			(*IsInOptimized2D)();										// 0x98 0x10015fb0
+		DBOOL			(*IsInOptimized2D)();										// 0x98 0x10015fb0
 		int			(*RenderScene)(void *pContext);							// 0x9c 0x10011c50
 		void		(*RenderCommand)(int argc, char **argv);					// 0xa0 0x10014530
 		void*		(*GetHook)(char *pName);									// 0xa4 0x1000f7a0
@@ -127,7 +131,7 @@
 		// KISS: new (names ours).
 		void		(*UnknownE4)(DWORD *pNumBackBuffers);						// 0xe4 d3d.ren 0x1002278e
 		void		(*UnknownE8)();											// 0xe8 d3d.ren 0x1001a6b0
-		void		(*UnknownEC)(void *p1, void *p2, void *p3);											// 0xec d3d.ren 0x10021c36
+		void		(*UnknownEC)(void *p1, void *p2, void *p3);			// 0xec d3d.ren 0x10021c36: writes the screen to a PCX file (name, width, height)
 		void		(*SetShadowTexture)(void *pTexture);					// 0xf0 d3d.ren 0x100209f0
 		void		(*SetSkyBoxTextures)(DWORD *pTextures);					// 0xf4 d3d.ren 0x10020a00 (six dwords)
 		void		(*UnknownF8)(DBYTE val);								// 0xf8 d3d.ren 0x10020a20
@@ -181,10 +185,17 @@
 		ObjRefList		m_ObjectRefs;		// +0x00
 		DDWORD			m_Flags;			// +0x08 ST_ flags (KISS client 0x1ca52c8)
 		TextureData		*m_pEngineData;		// +0x0c the system memory copy (KISS client 0x1cf2a13)
-		void			*m_pRenderData;		// +0x10 the renderer's texture (KISS client 0x1ca5161)
+		struct RTexture	*m_pRenderData;		// +0x10 the renderer's texture (KISS client 0x1ca5161)
 		DLink			m_Link;				// +0x14 in CClientMgr::m_SharedTextures
 		SharedTexture	*m_pDetailTexture;	// +0x20 KISS: from "DetailTex" in the DTX file (client 0x1cf2a73)
+		union {
 		DDWORD			m_Unknown_0x24[2];	// +0x24
+		// d3d.ren: the group of the texture in each pass (names ours).
+		struct {
+		struct PolyGroup	*m_pGroup;			// +0x24 the texture pass
+		struct GouraudGroup	*m_pGouraudGroup;	// +0x28 the gouraud pass
+		};
+		};
 		ClientFileIdent	*m_pFile;			// +0x2c (KISS client 0x1ca5157)
 	};
 

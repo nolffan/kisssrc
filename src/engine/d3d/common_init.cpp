@@ -33,36 +33,38 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <stdlib.h>
 #include <string.h>
 #include "d3d_state.h"
+#include "common_draw.h"
+#include "visibleset.h"
+#include "surfsprites.h"
 
 #define ASSERT(x)		// struct_bank.h needs it.
-#include "../lib/StdLith/struct_bank.h"
 
-
-// Defined in other files (to headers at integration)
 
 int			d3d_EnumDevices();										// 0x1002a000 (gdenum.cpp)
 void		Unknown58();											// 0x10032fa0 (worldtree.cpp)
 void		d3d_BindTexture(void *pTexture, DBOOL bChanged);		// 0x10019ac0 (d3d_texture.cpp)
 void		d3d_UnbindTexture(void *pTexture);						// 0x10019ae0 (d3d_texture.cpp)
-int			d3d_ReleaseTexture(void *pTexture);						// 0x10019bd0 (d3d_texture.cpp)
-int			d3d_SetMasterTexture(void *pTexture);					// 0x10019c10 (d3d_texture.cpp)
+DBOOL		d3d_ReleaseTexture(void *pTexture);						// 0x10019bd0 (d3d_texture.cpp)
+DBOOL		d3d_SetMasterTexture(void *pTexture);					// 0x10019c10 (d3d_texture.cpp)
 void*		d3d_CreateContext(void *pParams);						// 0x10014710 (d3d_init.cpp)
 void		d3d_DeleteContext(void *pContext);						// 0x10014420 (d3d_init.cpp)
 void		d3d_Clear(RECT *pRect, DWORD flags, DWORD color);					// 0x10011930 (d3d_draw.cpp)
-int			d3d_Start3D();											// 0x10014660 (d3d_init.cpp)
-int			d3d_End3D();											// 0x100146a0 (d3d_init.cpp)
+DBOOL		d3d_Start3D();											// 0x10014660 (d3d_init.cpp)
+DBOOL		d3d_End3D();											// 0x100146a0 (d3d_init.cpp)
 void		d3d_SetShadowTexture(void *pTexture);					// KISS 0x100209f0 (d3d_init.cpp)
 void		d3d_SetSkyBoxTextures(DWORD *pTextures);				// KISS 0x10020a00 (d3d_init.cpp)
 void		d3d_UnknownF8(DBYTE val);								// KISS 0x10020a20 (d3d_init.cpp)
+void		d3d_WriteScreenPCX(void *pFilename, void *pWidth, void *pHeight);	// KISS 0x10021c36 (d3d_surface.cpp)
 void		d3d_GetNumBackBuffers(DWORD *pNumBackBuffers);			// KISS 0x1002278e (d3d_surface.cpp)
-int			d3d_IsIn3D();											// 0x100146e0 (d3d_init.cpp)
-int			d3d_StartOptimized2D();									// 0x10015e10 (d3d_optimizedsurface.cpp)
+DBOOL		d3d_IsIn3D();											// 0x100146e0 (d3d_init.cpp)
+DBOOL		d3d_StartOptimized2D();									// 0x10015e10 (d3d_optimizedsurface.cpp)
 void		d3d_EndOptimized2D();									// 0x10015ef0 (d3d_optimizedsurface.cpp)
-int			d3d_IsInOptimized2D();									// 0x10015fb0 (d3d_optimizedsurface.cpp)
-int			d3d_OptimizeSurface(void *pSurface, DWORD transparentColor);	// 0x100159b0 (d3d_optimizedsurface.cpp)
+DBOOL		d3d_IsInOptimized2D();									// 0x10015fb0 (d3d_optimizedsurface.cpp)
+DBOOL		d3d_OptimizeSurface(void *pSurface, DWORD transparentColor);	// 0x100159b0 (d3d_optimizedsurface.cpp)
 void		d3d_UnoptimizeSurface(void *pSurface);					// 0x10015930 (d3d_optimizedsurface.cpp)
 int			d3d_RenderScene(void *pContext);						// 0x10011c50 (d3d_draw.cpp)
 void		d3d_RenderCommand(int argc, char **argv);				// 0x10014530 (d3d_init.cpp)
@@ -74,7 +76,7 @@ void		d3d_DeleteSurface(void *pSurface);						// 0x10016460 (d3d_surface.cpp)
 void		d3d_GetSurfaceInfo(void *pSurface, DWORD *pWidth, DWORD *pHeight, int *pPitch);	// 0x10016490 (d3d_surface.cpp)
 void*		d3d_LockSurface(void *pSurface);						// 0x100164c0 (d3d_surface.cpp)
 void		d3d_UnlockSurface(void *pSurface);						// 0x10016510 (d3d_surface.cpp)
-int			d3d_LockScreen(int left, int top, int right, int bottom, void **pData, long *pPitch);	// 0x10016530 (d3d_surface.cpp)
+DBOOL		d3d_LockScreen(int left, int top, int right, int bottom, void **pData, long *pPitch);	// 0x10016530 (d3d_surface.cpp)
 void		d3d_UnlockScreen();										// 0x100165d0 (d3d_surface.cpp)
 void		d3d_BlitToScreen(void *pParams);						// 0x10016710 (d3d_surface.cpp)
 void		d3d_MakeScreenShot(char *pFilename);					// 0x10016760 (d3d_surface.cpp)
@@ -262,57 +264,29 @@ void d3d_Term()
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_GetSurfaceFormat   [0x1000f940]
+//	ROUTINE:	d3d_UnknownE8   [KISS 0x1001a6b0]
 //
-//	PURPOSE:	Finds the 16-bit format of a surface: 1 for 5-5-5, 0 for
-//				5-6-5. Returns FALSE for other formats.
-//
-// NEAR: retail gets the stack address for the call with "lea" before
-// "add esp,-N". Ours gets it after the add, with "mov reg,N; add reg,esp".
-// This is the same in about 15 functions of d3d.ren; see
-// GetSupportedModes. No source form or icl option changes it.
+//	PURPOSE:	Clears the surface sprites (RenderStruct 0xe8).
 // ----------------------------------------------------------------------- //
 
-BOOL d3d_GetSurfaceFormat(LPDIRECTDRAWSURFACE4 pSurface, DWORD *pFormat)
+void d3d_UnknownE8()
 {
-	DDPIXELFORMAT pf;
-	unsigned short rBits, gBits, bBits;
-
-	memset(&pf, 0, sizeof(pf));
-	pf.dwSize = sizeof(pf);
-	pSurface->GetPixelFormat(&pf);
-
-	rBits = (unsigned short)CountBits(pf.dwRBitMask);
-	gBits = (unsigned short)CountBits(pf.dwGBitMask);
-	bBits = (unsigned short)CountBits(pf.dwBBitMask);
-
-	if(rBits == 5 && gBits == 5 && bBits == 5)
-	{
-		*pFormat = 1;
-		return(TRUE);
-	}
-	else if(rBits == 5 && gBits == 6 && bBits == 5)
-	{
-		*pFormat = 0;
-		return(TRUE);
-	}
-
-	return(FALSE);
+	d3d_ResetSurfSprites();
 }
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_EnumModesCallback   [0x1000fa10]
+//	ROUTINE:	d3d_EnumModesCallback   [KISS 0x1001a6c0]
 //
-//	PURPOSE:	Adds a 16-bit display mode of g_pEnumDevice to the mode
-//				list.
+//	PURPOSE:	Adds a 16-bit or 32-bit display mode of g_pEnumDevice to
+//				the mode list (1.0 has 16-bit modes only).
 // ----------------------------------------------------------------------- //
 
 static HRESULT WINAPI d3d_EnumModesCallback(LPDDSURFACEDESC2 pDesc, LPVOID pUser)
 {
 	RMode *pMode;
 
-	if(pDesc->ddpfPixelFormat.dwRGBBitCount == 16)
+	if(pDesc->ddpfPixelFormat.dwRGBBitCount == 16 || pDesc->ddpfPixelFormat.dwRGBBitCount == 32)
 	{
 		pMode = (RMode*)malloc(sizeof(RMode));
 		if(pMode)
@@ -333,15 +307,9 @@ static HRESULT WINAPI d3d_EnumModesCallback(LPDDSURFACEDESC2 pDesc, LPVOID pUser
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	GetSupportedModes   [0x1000fab0]
+//	ROUTINE:	GetSupportedModes   [KISS 0x1001a770]
 //
-//	PURPOSE:	Makes the list of the 16-bit modes of all the devices.
-//
-// NEAR: retail gives &pDD4 to QueryInterface with "lea eax,[esp+0x14];
-// push eax". Ours makes the address with "mov edx,0x20; add edx,esp" in
-// a slot that "add esp,-0xc" makes. The same difference is in
-// CBaseCounter::CountTicks and in d3d_init.cpp. No /O, /G or /Q option
-// of icl 2.4 changes it (tried: /O2, /Ox, /Ot, /Oi, /G3 .. /G6, /GB).
+//	PURPOSE:	Makes the list of the modes of all the devices.
 // ----------------------------------------------------------------------- //
 
 extern "C" RMode* GetSupportedModes()
@@ -439,8 +407,8 @@ extern "C" void RenderDLLSetup(RenderStruct *pStruct)
 	pStruct->ReadConsoleVariables = ReadConsoleVariables;
 	pStruct->BlitToScreen = d3d_BlitToScreen;
 	pStruct->UnknownE4 = d3d_GetNumBackBuffers;
-	// NEAR: retail also sets UnknownE8 (0x1001a6b0) and UnknownEC
-	// (0x10021c36). These functions are not written.
+	pStruct->UnknownE8 = d3d_UnknownE8;
+	pStruct->UnknownEC = d3d_WriteScreenPCX;
 	pStruct->SetShadowTexture = d3d_SetShadowTexture;
 	pStruct->SetSkyBoxTextures = d3d_SetSkyBoxTextures;
 	pStruct->UnknownF8 = d3d_UnknownF8;
@@ -451,16 +419,15 @@ extern "C" void RenderDLLSetup(RenderStruct *pStruct)
 //	ROUTINE:	d3d_FindDevice
 //
 //	PURPOSE:	Finds a device by its name (the case is not important).
-//				icl puts it inline in d3d_Init: it has no address.
+//				It is inline in d3d_Init: it has no address.
 // ----------------------------------------------------------------------- //
 
-static D3DDeviceInfo* d3d_FindDevice(char *pName)
+static inline D3DDeviceInfo* d3d_FindDevice(char *pName)
 {
 	char deviceName[100], testName[100];
 	DLink *pCur;
-	D3DDeviceInfo *pTest, *pRet;
+	D3DDeviceInfo *pTest;
 
-	pRet = NULL;
 	strncpy(deviceName, pName, sizeof(deviceName));
 	MyStrUpr(deviceName);
 
@@ -471,51 +438,83 @@ static D3DDeviceInfo* d3d_FindDevice(char *pName)
 		strncpy(testName, pTest->m_Name, sizeof(testName));
 		MyStrUpr(testName);
 		if(strcmp(deviceName, testName) == 0)
-		{
-			pRet = pTest;
-			break;
-		}
+			return(pTest);
 	}
 
-	return(pRet);
+	return(NULL);
 }
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_Init   [0x1000fd10]
+//	ROUTINE:	d3d_InitScreenFormat
+//
+//	PURPOSE:	Finds the 16-bit format of the screen: 1 for 5-5-5, 0 for
+//				5-6-5. A 32-bit screen is also correct, but the function
+//				does not set the format for it. Returns FALSE for other
+//				formats. It is inline in d3d_Init: it has no address.
+// ----------------------------------------------------------------------- //
+
+static inline BOOL d3d_InitScreenFormat()
+{
+	DDPIXELFORMAT pf;
+	DWORD rBits, gBits, bBits;
+
+	memset(&pf, 0, sizeof(pf));
+	pf.dwSize = sizeof(pf);
+	g_pFrontBuffer->GetPixelFormat(&pf);
+
+	rBits = (WORD)CountBits(pf.dwRBitMask);
+	gBits = (WORD)CountBits(pf.dwGBitMask);
+	bBits = (WORD)CountBits(pf.dwBBitMask);
+
+	if(rBits == 5 && gBits == 5 && bBits == 5)
+	{
+		g_ScreenFormat = 1;
+	}
+	else if(rBits == 5 && gBits == 6 && bBits == 5)
+	{
+		g_ScreenFormat = 0;
+	}
+	else if(pf.dwRGBBitCount != 32)
+	{
+		return(FALSE);
+	}
+
+	return(TRUE);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_Init   [KISS 0x1001a1b0]
 //
 //	PURPOSE:	Starts the renderer: reads the console variables, finds
 //				the device that the mode names (or the first device
 //				that starts), and sets up the window.
-//
-// NEAR: the same blocks, 48 bytes more. Retail keeps the addresses of
-// the two name buffers of d3d_FindDevice in two frame slots; ours keeps
-// one in esi. The order of the stores after the "SysMem" conversion is
-// different, and the jump from the end of the name search is not the
-// same. d3d_IsNullRender stays a call in retail; icl puts it inline in
-// ours.
 // ----------------------------------------------------------------------- //
 
 int d3d_Init(RenderStructInit *pInit)
 {
-	char *pModeDevice, *pStr;
+	char *pStr;
 	DLink *pCur;
-	D3DDeviceInfo *pDevice, *pFound, *pTest;
+	D3DDeviceInfo *pDevice, *pTest;
 	RECT wndRect, rect;
 
 	AddConsoleVariables();
 	ReadConsoleVariables();
 
 	pStr = g_pStruct->GetParameterValueString(g_pStruct->GetParameter("windowed"));
-	g_bWindowed = pStr ? ((atoi(pStr) == 1) ? TRUE : FALSE) : FALSE;
+	if(pStr && atoi(pStr) == 1)
+		g_bWindowed = 1;
+	else
+		g_bWindowed = 0;
 
 	g_bSysMem = (DWORD)g_pStruct->GetParameterValueFloat(g_pStruct->GetParameter("SysMem"));
 
-	g_ScreenScaleX = g_ScreenScaleY = 1;
+	g_hWnd = pInit->m_hWnd;
 	g_ScreenBitDepth = 16;
 	g_bNoLightmaps = 0;
 	g_SurfaceMemFlag = DDSCAPS_VIDEOMEMORY;
-	g_hWnd = pInit->m_hWnd;
+	g_ScreenScaleX = g_ScreenScaleY = 1;
 	g_ScreenWidth = pInit->m_Mode.m_Width;
 	g_ScreenHeight = pInit->m_Mode.m_Height;
 
@@ -524,20 +523,19 @@ int d3d_Init(RenderStructInit *pInit)
 
 	// Use the device that the mode names.
 	pDevice = NULL;
-	pModeDevice = pInit->m_Mode.m_InternalName;
-	if(pModeDevice[0] != 0)
+	if(pInit->m_Mode.m_InternalName[0] != 0)
 	{
-		pFound = d3d_FindDevice(pModeDevice);
-		if(pFound)
+		pTest = d3d_FindDevice(pInit->m_Mode.m_InternalName);
+		if(pTest)
 		{
-			if(d3d_InitDevice(pFound, pInit))
-				pDevice = pFound;
+			if(d3d_InitDevice(pTest, pInit))
+				pDevice = pTest;
 			else
-				AddDebugMessage(1, "Can't initialize hardware device: %s", pModeDevice);
+				AddDebugMessage(1, "Can't initialize hardware device: %s", pInit->m_Mode.m_InternalName);
 		}
 		else
 		{
-			AddDebugMessage(1, "Can't find hardware device: %s", pModeDevice);
+			AddDebugMessage(1, "Can't find hardware device: %s", pInit->m_Mode.m_InternalName);
 		}
 	}
 
@@ -562,23 +560,27 @@ int d3d_Init(RenderStructInit *pInit)
 		return(RENDER_ERROR);
 	}
 
-	strncpy(pModeDevice, pDevice->m_Name, sizeof(pInit->m_Mode.m_InternalName)-1);
+	strncpy(pInit->m_Mode.m_InternalName, pDevice->m_Name, sizeof(pInit->m_Mode.m_InternalName)-1);
 	strncpy(pInit->m_Mode.m_Description, pDevice->m_Desc, sizeof(pInit->m_Mode.m_Description)-1);
 	AddDebugMessage(0, "Using Direct3D Device %s", pDevice->m_Name);
 
-	g_bBilinearSet = g_bDitherSet = g_bMipmapBiasSet = g_bFogSet = g_bGammaSet = g_bWarbleScaleSet = 0;
 	g_nFramesDrawn = 0;
+	g_bBilinearSet = 0;
+	g_bDitherSet = 0;
+	g_bMipmapBiasSet = 0;
+	g_bFogSet = 0;
+	g_bGammaSet = 0;
+	g_bWarbleScaleSet = 0;
+	g_WarbleTable.Reset();
 
 	if(g_bWindowed || d3d_IsNullRender())
 	{
-		// Center the window on the desktop.
+		// 1.0 centers the window on the desktop. KISS reads the size of the
+		// desktop, but does not use it.
 		GetWindowRect(GetDesktopWindow(), &wndRect);
 
-		// RETAIL BUG: the top uses the width of the desktop and the width
-		// of the mode (not the heights). The window is not at the vertical
-		// center of the desktop.
-		rect.left = ((wndRect.right - wndRect.left) - pInit->m_Mode.m_Width) / 2;
-		rect.top = ((wndRect.right - wndRect.left) - pInit->m_Mode.m_Width) / 2;
+		rect.left = 1;
+		rect.top = 1;
 		rect.right = rect.left + pInit->m_Mode.m_Width;
 		rect.bottom = rect.top + pInit->m_Mode.m_Height;
 		AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE);
@@ -591,18 +593,24 @@ int d3d_Init(RenderStructInit *pInit)
 		SetWindowPos(g_hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE);
 	}
 
-	if(!d3d_GetSurfaceFormat(g_pFrontBuffer, &g_ScreenFormat))
+	if(!d3d_InitScreenFormat())
 	{
 		d3d_Term();
 		AddDebugMessage(0, "Unknown DirectDraw surface format.");
 		return(RENDER_ERROR);
 	}
 
-	sb_Init2(&g_ObjectLinkBank, 0x10, 0x20, 0x80);
 	d3d_InitSubsystems();
 
 	g_pStruct->m_Width = g_pStruct->m_Width / g_ScreenScaleX;
 	g_pStruct->m_Height = g_pStruct->m_Height / g_ScreenScaleY;
+
+	if(!d3d_GetVisibleSet()->Init())
+	{
+		d3d_Term();
+		AddDebugMessage(0, "VisibleSet::Init failed (invalid object list size?).");
+		return(RENDER_ERROR);
+	}
 
 	return(RENDER_OK);
 }

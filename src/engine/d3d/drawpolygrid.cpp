@@ -31,145 +31,33 @@
 
 // Includes...
 
+#include "r_types.h"
+#include "visibleset.h"
+
+#define FLAG_VISIBLE		1
 #include <math.h>
 #include "d3d_state.h"
 #include "common_stuff.h"
 
 
-// Defined in other files (to headers at integration)
-
 #include "common_draw.h"
 
-// The engine types (src/engine/inc/de_objects.h), as d3d.ren uses them.
-struct LTObject
-{
-	BYTE		m_Pad00[0x28];
-	DWORD		m_Flags;			// +0x28
-	BYTE		m_Pad2C[0x33 - 0x2c];
-	BYTE		m_ColorA;			// +0x33
-	BYTE		m_Pad34[0x38 - 0x34];
-	DVector		m_Pos;				// +0x38
-	DRotation	m_Rotation;			// +0x44
-	DVector		m_Scale;			// +0x54
-	BYTE		m_Pad60[0x128 - 0x60];
-};
 
 // StdLith struct_bank.h.
-typedef struct StructLink_t
-{
-	struct StructLink_t *m_pSLNext;
-} StructLink;
 
-typedef struct StructBank_t
-{
-	unsigned long	m_StructSize;
-	unsigned long	m_AlignedStructSize;
-	unsigned long	m_CacheSize;
-	unsigned long	m_nPages;
-	unsigned long	m_nTotalObjects;
-	void			*m_PageHead;
-	StructLink		*m_FreeListHead;
-} StructBank;
-
-int sb_AllocateNewStructPage(StructBank *pBank, unsigned long nAllocations);	// 0x100339b0 (StdLith)
-
-inline void* sb_Allocate(StructBank *pBank)
-{
-	StructLink *pRet;
-
-	pRet = pBank->m_FreeListHead;
-	if(!pRet)
-	{
-		sb_AllocateNewStructPage(pBank, pBank->m_CacheSize);
-		pRet = pBank->m_FreeListHead;
-		if(!pRet)
-			return 0;
-	}
-
-	pBank->m_FreeListHead = pRet->m_pSLNext;
-	return pRet;
-}
-
-inline void sb_Free(StructBank *pBank, void *pObj)
-{
-	((StructLink*)pObj)->m_pSLNext = pBank->m_FreeListHead;
-	pBank->m_FreeListHead = (StructLink*)pObj;
-}
 
 // A link of an object queue (0x10 bytes, from g_ObjectLinkBank).
-struct ObjectLink
-{
-	DLink		m_Link;
-	LTObject	*m_pObject;
-};
 
 // The view parameters of the frame (common_draw.cpp).
-struct ViewParams
-{
-	BYTE		m_Pad000[0x88];
-	float		m_NearZ;			// +0x88 (0x100455a4)
-	BYTE		m_Pad08c[0x90 - 0x8c];
-	float		m_FarZ;				// +0x90 (0x100455ac)
-	BYTE		m_Pad094[0x11c - 0x94];
-	DMatrix		m_mWorldToCamera;	// +0x11c
-	DMatrix		m_mProjection;		// +0x15c (camera space to the screen; 0x10045678)
-	BYTE		m_Pad19c[0x1dc - 0x19c];
-	DMatrix		m_mFullTransform;	// +0x1dc (world space to the screen)
-	float		m_ProjX;			// +0x21c (0x10045738)
-	float		m_ProjXZ;			// +0x220
-	float		m_ProjY;			// +0x224
-	float		m_ProjYZ;			// +0x228
-	float		m_ProjZZ;			// +0x22c
-	float		m_ProjZ;			// +0x230
-	BYTE		m_Pad234[0x2d0 - 0x234];
-	DPlane		m_ClipPlanes[6];	// +0x2d0
-};
 
 // The engine's texture (only the fields used here).
-struct SharedTexture
-{
-	BYTE		m_Pad00[8];
-	RTexture	*m_pRenderData;		// +0x08
-};
 
 // A frame of a sprite animation.
-struct SpriteEntry
-{
-	SharedTexture	*m_pTex;		// +0x00
-};
 
 // The sprite animation state of an object (0x14 bytes).
-struct SpriteTracker
-{
-	void		*m_pSprite;			// +0x00
-	void		*m_pCurAnim;		// +0x04
-	SpriteEntry	*m_pCurFrame;		// +0x08
-	DWORD		m_MsFrameRate;		// +0x0c
-	DWORD		m_CurTime;			// +0x10
-};
 
-// OT_POLYGRID (de_objects.h PolyGrid), as this file uses it.
-struct LTPolyGrid : public LTObject
-{
-	char			*m_Data;			// +0x128 (the heights: Width * Height bytes)
-	WORD			*m_Indices;			// +0x12c (triangle list)
-	void			*m_pSprite;			// +0x130
-	SpriteTracker	m_SpriteTracker;	// +0x134
-	SharedTexture	*m_pEnvMap;			// +0x148
-	float			m_xPan;				// +0x14c
-	float			m_yPan;				// +0x150
-	float			m_xScale;			// +0x154
-	float			m_yScale;			// +0x158
-	DWORD			m_Unknown15c;		// +0x15c
-	DWORD			m_nIndices;			// +0x160
-	BYTE			m_Pad164[0x170 - 0x164];
-	DWORD			m_Width;			// +0x170
-	DWORD			m_Height;			// +0x174
-	PGColor			m_ColorTable[256];	// +0x178
-};
 
 // The 32-byte TL vertex (D3DTLVERTEX, FVF 0x1c4).
-#include "clipvert.h"
 
 #define CPLANE_NEAR				0x01
 #define CPLANE_FAR				0x02
@@ -179,11 +67,7 @@ struct LTPolyGrid : public LTObject
 #define CPLANE_BOTTOM			0x20
 #define CPLANE_ALL				0x3F
 
-extern long			g_CV_DrawPolyGrids;			// 0x10041160 (common_stuff.cpp)
 extern StructBank	g_ObjectLinkBank;			// 0x10045a98 (common_init.cpp (?))
-extern BYTE			g_LightTableB[256];			// 0x10045eb0 (d3d_draw.cpp)
-extern BYTE			g_LightTableG[256];			// 0x10045db0 (d3d_draw.cpp)
-extern BYTE			g_LightTableR[256];			// 0x10045cb0 (d3d_draw.cpp)
 
 int		d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage);			// 0x10007d10 (drawpsys_tri.cpp)
 void	d3d_SetupTransform(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat);	// 0x10007b20 (drawpsys_tri.cpp)
@@ -420,77 +304,61 @@ inline void d3d_ProjectVert(ClipVert *pVert)
 
 	rhw = 1.0f / pVert->m_vPos.z;
 	pVert->m_fRHW = rhw;
-	pVert->m_vPos.x = (pVert->m_vPos.x*g_ViewParams.m_ProjX + pVert->m_vPos.z*g_ViewParams.m_ProjXZ) * rhw;
-	pVert->m_vPos.y = (pVert->m_vPos.y*g_ViewParams.m_ProjY + pVert->m_vPos.z*g_ViewParams.m_ProjYZ) * rhw;
-	pVert->m_vPos.z = rhw * (pVert->m_vPos.z*g_ViewParams.m_ProjZZ + g_ViewParams.m_ProjZ);
+	pVert->m_vPos.x = (pVert->m_vPos.x*g_ViewParams.m_fProjX + pVert->m_vPos.z*g_ViewParams.m_fProjXZ) * rhw;
+	pVert->m_vPos.y = (pVert->m_vPos.y*g_ViewParams.m_fProjY + pVert->m_vPos.z*g_ViewParams.m_fProjYZ) * rhw;
+	pVert->m_vPos.z = rhw * (pVert->m_vPos.z*g_ViewParams.m_fProjZW + g_ViewParams.m_fProjZ);
 }
 
 
 // Functions...
 
-void d3d_DrawPolyGrid(LTObject *pObject, ViewParams *pParams, DWORD bForceClip);
-
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_PolyGridPreFrame   [0x10021c30]
-// ----------------------------------------------------------------------- //
-
-void d3d_PolyGridPreFrame()
-{
-	dl_TieOff(&g_TranslucentPolyGrids);
-	dl_TieOff(&g_SolidPolyGrids);
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_ProcessPolyGrid   [0x10021c60]
+//	ROUTINE:	d3d_ProcessPolyGrid   [0x1002d890]
 //
-//	PURPOSE:	Puts a visible poly grid in one of the two queues.
+//	PURPOSE:	Puts a poly grid in the visible set. d3d_DrawPolyGrids
+//				moves the translucent grids to their set.
 // ----------------------------------------------------------------------- //
 
 void d3d_ProcessPolyGrid(LTObject *pObject)
 {
-	DLink *pList;
-	ObjectLink *pLink;
-
-	if(g_CV_DrawPolyGrids)
-	{
-		if(pObject->m_ColorA == 255)
-			pList = &g_SolidPolyGrids;
-		else
-			pList = &g_TranslucentPolyGrids;
-
-		pLink = (ObjectLink*)sb_Allocate(&g_ObjectLinkBank);
-		pLink->m_pObject = pObject;
-		pLink->m_Link.m_pData = pLink;
-		dl_Insert(pList, &pLink->m_Link);
-	}
+	d3d_GetVisibleSet()->m_SolidPolyGrids.Add(pObject);
 }
 
 
+void d3d_DrawPolyGrid(ViewParams *pParams, LTObject *pObject);
+
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawPolyGrids   [0x10021cf0]
+//	ROUTINE:	d3d_DrawPolyGrids   [0x1002d8e0]
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawPolyGrids()
 {
-	DLink *pCur, *pNext;
-	ObjectLink *pLink;
+	VisibleSet *pVisibleSet;
+	LTObject *pObject;
+	DWORD i;
 
-	if(g_SolidPolyGrids.m_pNext == &g_SolidPolyGrids)
+	if(!g_CV_DrawPolyGrids)
 		return;
 
-	pCur = g_SolidPolyGrids.m_pNext;
-	while(pCur != &g_SolidPolyGrids)
-	{
-		pLink = (ObjectLink*)pCur->m_pData;
-		pNext = pCur->m_pNext;
-		d3d_DrawPolyGrid(pLink->m_pObject, &g_ViewParams, 0);
-		sb_Free(&g_ObjectLinkBank, pLink);
-		pCur = pNext;
-	}
+	pVisibleSet = d3d_GetVisibleSet();
+	pVisibleSet->m_TranslucentPolyGrids.ClearSet();
 
-	dl_TieOff(&g_SolidPolyGrids);
+	for(i=0; i < pVisibleSet->m_SolidPolyGrids.m_nObjects; i++)
+	{
+		pObject = pVisibleSet->m_SolidPolyGrids.m_pObjects[i];
+
+		if(!(pObject->m_Flags & FLAG_VISIBLE))
+			continue;
+
+		if(g_ViewParams.m_bDrawHidden && (pObject->m_Flags2 & 8))
+			continue;
+
+		if(pObject->m_ColorA != 255)
+			pVisibleSet->m_TranslucentPolyGrids.Add(pObject);
+		else
+			d3d_DrawPolyGrid(&g_ViewParams, pObject);
+	}
 }
 
 
@@ -519,7 +387,7 @@ void d3d_DrawPolyGrids()
 // (/Oi, /O2, /Ob1, /Ob2, no /Ot) do not change it.
 // ----------------------------------------------------------------------- //
 
-void d3d_DrawPolyGrid(LTObject *pObject, ViewParams *pParams, DWORD bForceClip)
+void d3d_DrawPolyGrid(ViewParams *pParams, LTObject *pObject)
 {
 	LTPolyGrid *pGrid;
 	DMatrix mCentre, mTransform, mTemp, mCamera, mTemp2, mFull;
@@ -552,9 +420,9 @@ void d3d_DrawPolyGrid(LTObject *pObject, ViewParams *pParams, DWORD bForceClip)
 		return;
 
 	// The texture.
-	if(!(pGrid->m_pSprite && pGrid->m_SpriteTracker.m_pCurFrame &&
-		pGrid->m_SpriteTracker.m_pCurFrame->m_pTex &&
-		d3d_SetTextureStage(pGrid->m_SpriteTracker.m_pCurFrame->m_pTex, g_CurTextureStage)))
+	if(!(pGrid->m_pSprite && ((SpriteTrackerFields*)&pGrid->m_SpriteTracker)->m_pCurFrame &&
+		((SpriteTrackerFields*)&pGrid->m_SpriteTracker)->m_pCurFrame->m_pTex &&
+		d3d_SetTextureStage(((SpriteTrackerFields*)&pGrid->m_SpriteTracker)->m_pCurFrame->m_pTex, g_CurTextureStage)))
 	{
 		d3d_UnsetTexture();
 	}
@@ -698,7 +566,7 @@ void d3d_DrawPolyGrid(LTObject *pObject, ViewParams *pParams, DWORD bForceClip)
 				}
 			}
 
-			if(!bForceClip && !bClip)
+			if(!bClip)
 			{
 				// Nothing to clip: project all the vertices and draw the
 				// grid with one call.
@@ -830,28 +698,13 @@ void d3d_DrawPolyGrid(LTObject *pObject, ViewParams *pParams, DWORD bForceClip)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawTranslucentPolyGrids   [0x10023b90]
+//	ROUTINE:	d3d_DrawTranslucentPolyGrids   [0x1002d990]
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawTranslucentPolyGrids()
 {
-	DLink *pCur, *pNext;
-	ObjectLink *pLink;
-
-	if(g_TranslucentPolyGrids.m_pNext == &g_TranslucentPolyGrids)
-		return;
-
-	pCur = g_TranslucentPolyGrids.m_pNext;
-	while(pCur != &g_TranslucentPolyGrids)
-	{
-		pLink = (ObjectLink*)pCur->m_pData;
-		pNext = pCur->m_pNext;
-		d3d_DrawPolyGrid(pLink->m_pObject, &g_ViewParams, 0);
-		sb_Free(&g_ObjectLinkBank, pLink);
-		pCur = pNext;
-	}
-
-	dl_TieOff(&g_TranslucentPolyGrids);
+	if(g_CV_DrawPolyGrids)
+		d3d_GetVisibleSet()->m_TranslucentPolyGrids.Draw(&g_ViewParams, d3d_DrawPolyGrid);
 }
 
 

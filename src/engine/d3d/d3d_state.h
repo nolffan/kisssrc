@@ -19,8 +19,7 @@
 	#include <windows.h>
 	#include <ddraw.h>
 	#include <d3d.h>
-	#include "renderstruct.h"
-	#include "../../AppHeaders/dlink.h"
+	#include "r_types.h"
 	#include "common_stuff.h"
 	#include "counter.h"
 
@@ -126,7 +125,7 @@
 
 	extern LPDIRECT3D3				g_pD3D;					// 0x100461f0
 	extern LPDIRECT3DDEVICE3		g_pD3DDevice;			// 0x100461f8
-	extern LPDIRECT3DVIEWPORT3		g_pD3DViewport;			// 0x100461e8
+	extern LPDIRECT3DVIEWPORT3		g_pD3DViewport;			// 0x1016723c
 	extern LPDIRECT3DMATERIAL3		g_pBackgroundMaterial;	// 0x100461ec
 
 	// The texture stage that the next BindTexture uses (0 or 1). Set
@@ -169,23 +168,27 @@
 	extern BOOL						g_bForce1Pass;			// 0x100461dc (Force1Pass, 0 if the card cannot)
 	extern BOOL						g_bGouraudFullbrites;	// 0x100461e0
 	extern BOOL						g_bLightmapCapable;		// 0x100461e4
-	extern BOOL						g_bZBufferEnable;		// 0x100461f4 (D3DRENDERSTATE_ZENABLE value)
+	void	d3d_SetSaturateStates();				// 0x1001ad60 (d3d_draw.cpp)
+	void	d3d_UnsetSaturateStates(int bZWrite);	// 0x1001ada0 (d3d_draw.cpp)
+	extern DWORD					g_bSaturateCapable;		// 0x1016709c (name ours) the device can add to the frame
+	extern DWORD					g_bReallyClose;			// 0x1016672c (drawobjects.cpp)
+	extern BOOL						g_bZBufferEnable;		// 0x1016721c (D3DRENDERSTATE_ZENABLE value)
 
-	// The render context (0x430 bytes). CreateContext (0x10014710) makes
+	// The render context (0x448 bytes). CreateContext (0x10014710) makes
 	// it. The lightmap code (lmpaging.cpp, lmsurfaces.cpp) uses the rest.
 	struct D3DRenderContext
 	{
 		DWORD			m_Unknown00[2];			// 0x000
-		void			*m_pWorld;				// 0x008 (from the engine's context init)
-		WORD			m_wCurFrameCode;		// 0x00c (0xFFFF at the start)
+		MainWorld		*m_pWorld;				// 0x008 (from the engine's context init)
+		WORD			m_FrameCode;			// 0x00c (0xFFFF at the start)
 		WORD			m_wPad0e;				// 0x00e
-		BYTE			m_Unknown10[0x420];		// 0x010
+		BYTE			m_Unknown10[0x438];		// 0x010
 	};
 
 	// The argument of CreateContext (RenderStruct 0x6c).
 	struct D3DRenderContextInit
 	{
-		void			*m_pWorld;				// 0x00
+		MainWorld		*m_pWorld;				// 0x00
 	};
 
 	// d3d_init.cpp
@@ -246,7 +249,7 @@
 	// d3d_texture.cpp (.bss 0x10046220 .. 0x10046674)
 	// ------------------------------------------------------------------ //
 
-	// A texture in video memory (0x3c bytes, from g_RTextureBank).
+	// A texture in video memory (0x4c bytes, from g_RTextureBank).
 	struct RTexture
 	{
 		float					m_fInvWidth;		// 0x00 (1 / width)
@@ -260,13 +263,22 @@
 		DLink					m_Link;				// 0x1c (in g_TextureList or a lightmap list)
 		WORD					m_Width;			// 0x28 (of the first mipmap of the data)
 		WORD					m_Height;			// 0x2a
-		void					*m_pSharedTexture;	// 0x2c (the engine's texture; +0x08 points back)
-		BYTE					m_bFullbrite;		// 0x30 (?) (TextureData flag 1)
-		BYTE					m_Stage;			// 0x31
-		WORD					m_bMasterPalette;	// 0x32 (counted in RenderStruct m_Data4C)
-		DWORD					m_Flags;			// 0x34 (bit 0: kept, not freed by UnbindTexture)
-		RTexture				*m_pNext;			// 0x38
+		SharedTexture			*m_pSharedTexture;	// 0x2c (the engine's texture; +0x10 points back)
+		float					m_DetailMat[2][2];	// 0x30 KISS: the scale and the angle of the detail texture (from the DTX header)
+		BYTE					m_bFullbrite;		// 0x40 (?) (TextureData flag 1)
+		BYTE					m_Stage;			// 0x41
+		BYTE					m_iStartMip;		// 0x42 KISS: the first mipmap of the data in the surface
+		BYTE					m_nMips;			// 0x43 KISS: the number of mipmaps
+		BYTE					m_iFormat;			// 0x44 KISS: the index in g_TextureFormats
+		BYTE					m_Flags;			// 0x45 RT_ flags
+		WORD					m_Pad46;			// 0x46
+		RTexture				*m_pNext;			// 0x48
 	};
+	typedef char __check_RTexture[(sizeof(RTexture) == 0x4c) ? 1 : -1];
+
+	#define RT_KEEP				1	// UnbindTexture does not free it.
+	#define RT_MASTERPALETTE	2	// It uses the master palette.
+	#define RT_REMAP			4	// Its colors go through g_PaletteRemap.
 
 	// The texture format groups: the pixel format of each kind of
 	// texture (d3d_SelectTextureFormats fills g_TextureFormats).
@@ -277,7 +289,25 @@
 	#define TF_LIGHTMAP		4
 	#define NUM_TF			5
 
-	struct TextureFormat;
+	// The description of a texture format of the device (0x9c bytes).
+	struct TextureFormat
+	{
+		DLink					m_Link;			// 0x00 (in g_TextureFormatList)
+		DDPIXELFORMAT			m_PF;			// 0x0c
+		DWORD					m_PixelShift;	// 0x2c KISS: new. log2 of m_nPixelBytes (name ours)
+		DWORD					m_nPixelBytes;	// 0x30 KISS: new (name ours)
+		DWORD					m_nRBits;		// 0x34
+		DWORD					m_nGBits;		// 0x38
+		DWORD					m_nBBits;		// 0x3c
+		DWORD					m_nABits;		// 0x40
+		DWORD					m_8888Shifts[4][2];	// 0x44 (right, left)
+		DWORD					m_565Shifts[3][2];	// 0x64
+		DWORD					m_555Shifts[3][2];	// 0x7c
+		WORD					m_Masks[4];		// 0x94
+		DWORD					m_b1555;		// 0x9c
+		DWORD					m_b565;			// 0xa0
+	};
+	typedef char __check_TextureFormat[(sizeof(TextureFormat) == 0xa4) ? 1 : -1];
 	extern TextureFormat*			g_TextureFormats[NUM_TF];	// 0x1004652c
 
 	// The texture that is set on each texture stage (NULL: none).
@@ -308,7 +338,7 @@
 	void	d3d_ClearUploadCounts();							// 0x100194c0
 	void	d3d_PrintUploadCounts();							// 0x100194e0
 	void	d3d_ListTextureFormats();							// 0x10019580
-	int		d3d_UpdateLightmap(struct LMWorldPoly *pPoly);		// 0x10019730 (lmworld)
+	int		d3d_UpdateLightmap(WorldPoly *pPoly);		// 0x10019730 (lmworld)
 	DWORD	d3d_GetTextureFullbrite(void *pTexture, DWORD stage);	// 0x10019a90
 	int		d3d_SelectTextureFormats();							// 0x10019c80
 
@@ -342,6 +372,7 @@
 		DDSURFACEDESC2			m_Desc;				// 0x04
 		DWORD					m_TransparentColor;	// 0x80 (the color key that is set)
 		OptimizedSurface		*m_pOptimized;		// 0x84
+		DWORD					m_Unknown88;		// 0x88 KISS: not known
 	};
 
 	// The argument of BlitToScreen (RenderStruct 0xcc).

@@ -20,8 +20,10 @@
 	// LT_CLIENT_BUILD (Client.exe, /O2), server.dsp LT_SERVER_BUILD
 	// (server.dll, /O1). Where the two copies of a function are not the
 	// same, put the difference in an #ifdef of these.
-	#if !defined(LT_CLIENT_BUILD) && !defined(LT_SERVER_BUILD)
-		#error Define LT_CLIENT_BUILD or LT_SERVER_BUILD (the project does).
+	// d3d.dsp defines LT_RENDER_BUILD: the renderer uses the structures of
+	// the engine, but no engine function.
+	#if !defined(LT_CLIENT_BUILD) && !defined(LT_SERVER_BUILD) && !defined(LT_RENDER_BUILD)
+		#error Define LT_CLIENT_BUILD, LT_SERVER_BUILD or LT_RENDER_BUILD (the project does).
 	#endif
 
 

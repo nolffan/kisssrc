@@ -23,78 +23,28 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <string.h>
 #include "d3d_state.h"
-#ifndef ASSERT
-	#define ASSERT(x)
-#endif
-#include "../lib/StdLith/struct_bank.h"
 
-
-// Defined in other files (to headers at integration)
 
 #include "common_draw.h"
 
-struct TLVec
-{
-	float	x, y, z;
-};
 
 // The 32-byte TL vertex (D3DTLVERTEX, FVF 0x1c4) as the clippers see it
 // (d3d_draw.cpp).
 // This file keeps its own copy of ClipVert (clipvert.h has the shared
 // one). With clipvert.h (the SDK DVector, which has a constructor)
 // d3d_XFormClipView is not identical. The layout is the same.
-struct ClipVert
-{
-	TLVec			m_vPos;				// +0x00
-	float			m_fRHW;				// +0x0c
-	DWORD			m_Diffuse;			// +0x10
-	DWORD			m_Specular;			// +0x14
-	float			m_fU;				// +0x18
-	float			m_fV;				// +0x1c
-};
 
-struct TLMatrix
-{
-	float	m[4][4];
-};
 
 // The view of the frame (common_draw.cpp). Only the fields that this file
 // uses.
-struct ViewParams
-{
-	char		m_Pad00[0x11c];
-	TLMatrix	m_mWorldToCamera;		// +0x11c (0x10045638)
-	TLMatrix	m_m15C;					// +0x15c
-	TLMatrix	m_m19C;					// +0x19c
-	TLMatrix	m_mFullTransform;		// +0x1dc (0x100456f8)
-	float		m_fProjScaleX;			// +0x21c (0x10045738)
-	float		m_fProjCenterX;			// +0x220
-	float		m_fProjScaleY;			// +0x224
-	float		m_fProjCenterY;			// +0x228
-	float		m_fProjScaleZ;			// +0x22c
-	float		m_fProjOffsetZ;			// +0x230
-};
 
-struct PolyGroup;
 
 // The render data of a texture (only the group of the two-pass draw).
-struct SharedTexture
-{
-	BYTE			m_Pad00[0x18];
-	PolyGroup		*m_pGroup;				// +0x18
-};
 
 // A surface of the world.
-struct WorldSurface
-{
-	BYTE			m_Pad00[0x24];
-	DVector			m_LMP;					// +0x24: the lightmap U vector
-	DVector			m_LMQ;					// +0x30: the lightmap V vector
-	BYTE			m_Pad3C[0x48 - 0x3c];
-	SharedTexture	*m_pTexture;			// +0x48
-};
 
 // The lightmap texture of a polygon (d3d_texture.cpp).
 struct LMTexture
@@ -107,47 +57,11 @@ struct LMTexture
 };
 
 // The vertex of a world polygon (0x18 bytes).
-struct SPolyVertex
-{
-	float			*m_pVec;				// +0x00 (x, y, z)
-	float			m_TexU, m_TexV;			// +0x04: the texture coordinates
-	float			m_LMU, m_LMV;			// +0x0c: the lightmap coordinates
-	float			m_Unknown14;			// +0x14
-};
 
-struct WorldPoly
-{
-	BYTE			m_Pad00[0x10];
-	WorldSurface	*m_pSurface;			// +0x10
-	BYTE			m_Pad14[0x18 - 0x14];
-	void			*m_pLightmapData;		// +0x18
-	BYTE			m_Pad1C[0x20 - 0x1c];
-	DVector			m_LMOrigin;				// +0x20
-	LMTexture		*m_pLMTexture;			// +0x2c
-	BYTE			m_Pad30[0x40 - 0x30];
-	WORD			m_nVertices;			// +0x40
-	WORD			m_nExtraVertices;		// +0x42
-	SPolyVertex		m_Vertices[1];			// +0x44
-};
 
 // A polygon of the texture pass (bank g_DeferredPolyBank, 0x18 bytes).
-struct DeferredPoly
-{
-	WorldPoly		*m_pPoly;				// +0x00
-	DWORD			m_iVert;				// +0x04: the first vertex in g_TLVertPool
-	DWORD			m_nVerts;				// +0x08
-	DWORD			m_bTransform;			// +0x0c: 0: the vertices in g_TLVertPool are good
-	DWORD			m_ClipFlags;			// +0x10
-	DeferredPoly		*m_pNext;				// +0x14
-};
 
 // The polygons of one texture (bank g_PolyGroupBank, 0x0c bytes).
-struct PolyGroup
-{
-	SharedTexture	*m_pTexture;			// +0x00
-	DeferredPoly		*m_pPolies;				// +0x04
-	PolyGroup		*m_pNext;				// +0x08
-};
 
 // common_draw.cpp
 
@@ -163,8 +77,7 @@ extern ClipVert		*g_TLVertPool;				// 0x10046018
 BOOL	d3d_ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts);	// 0x100104b0 (d3d_draw.cpp)
 BOOL	d3d_GrowTLVertPool(DWORD nWanted);								// 0x10010890 (d3d_draw.cpp)
 void	d3d_DeferPoly(WorldPoly *pPoly);								// 0x10010900 (d3d_draw.cpp)
-struct LMWorldPoly;
-int		d3d_UpdateLightmap(LMWorldPoly *pPoly);						// 0x10019730 (d3d_texture.cpp)
+int		d3d_UpdateLightmap(WorldPoly *pPoly);						// 0x10019730 (d3d_texture.cpp)
 void	d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVerts, DWORD *pnVerts);	// 0x10027640 (drawworldmodel.cpp)
 
 // drawmodel_tri.cpp: the six clippers.
@@ -192,9 +105,9 @@ int ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	
 // Inlines...
 
 // Non-homogenous matrix multiply (matrix_ops.h MatVMul_InPlace).
-inline void TL_MatVMul_InPlace(TLMatrix *pMat, TLVec *pSrc)
+inline void TL_MatVMul_InPlace(DMatrix *pMat, DVector *pSrc)
 {
-	TLVec temp;
+	DVector temp;
 
 	temp.x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
 	temp.y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
@@ -205,7 +118,7 @@ inline void TL_MatVMul_InPlace(TLMatrix *pMat, TLVec *pSrc)
 // Matrix multiply with the homogenous divide (MatVMul_InPlace_H). The
 // temp is a DVector (a class): icl keeps it in the frame, and copies y
 // and z with integer moves, as the retail code does.
-inline float TL_MatVMul_InPlace_H(TLMatrix *pMat, TLVec *pSrc)
+inline float TL_MatVMul_InPlace_H(DMatrix *pMat, DVector *pSrc)
 {
 	float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
 	DVector temp;
@@ -225,9 +138,9 @@ inline void d3d_ProjectView(ViewParams *pParams, ClipVert *pVert)
 
 	rhw = 1.0f / pVert->m_vPos.z;
 	pVert->m_fRHW = rhw;
-	pVert->m_vPos.x = (pVert->m_vPos.x*pParams->m_fProjScaleX + pVert->m_vPos.z*pParams->m_fProjCenterX) * rhw;
-	pVert->m_vPos.y = (pVert->m_vPos.y*pParams->m_fProjScaleY + pVert->m_vPos.z*pParams->m_fProjCenterY) * rhw;
-	pVert->m_vPos.z = (pVert->m_vPos.z*pParams->m_fProjScaleZ + pParams->m_fProjOffsetZ) * rhw;
+	pVert->m_vPos.x = (pVert->m_vPos.x*pParams->m_fProjX + pVert->m_vPos.z*pParams->m_fProjXZ) * rhw;
+	pVert->m_vPos.y = (pVert->m_vPos.y*pParams->m_fProjY + pVert->m_vPos.z*pParams->m_fProjYZ) * rhw;
+	pVert->m_vPos.z = (pVert->m_vPos.z*pParams->m_fProjZ + pParams->m_fProjZW) * rhw;
 }
 
 // Clips a polygon against the planes in nClipFlags, into the clip scratch
@@ -355,11 +268,11 @@ inline void d3d_SetLMCoords(WorldPoly *pPoly, SPolyVertex *pVert, ClipVert *pOut
 	DVector d;
 	float u, v;
 
-	d.x = pVert->m_pVec[0] - pPoly->m_LMOrigin.x;
-	d.y = pVert->m_pVec[1] - pPoly->m_LMOrigin.y;
-	d.z = pVert->m_pVec[2] - pPoly->m_LMOrigin.z;
-	u = pPoly->m_pSurface->m_LMP.x*d.x + pPoly->m_pSurface->m_LMP.y*d.y + pPoly->m_pSurface->m_LMP.z*d.z;
-	v = pPoly->m_pSurface->m_LMQ.x*d.x + pPoly->m_pSurface->m_LMQ.y*d.y + pPoly->m_pSurface->m_LMQ.z*d.z;
+	d.x = pVert->m_Vertex->m_Vec.x - pPoly->m_LMOrigin[0];
+	d.y = pVert->m_Vertex->m_Vec.y - pPoly->m_LMOrigin[1];
+	d.z = pVert->m_Vertex->m_Vec.z - pPoly->m_LMOrigin[2];
+	u = pPoly->m_pSurface->m_Vectors[3].x*d.x + pPoly->m_pSurface->m_Vectors[3].y*d.y + pPoly->m_pSurface->m_Vectors[3].z*d.z;
+	v = pPoly->m_pSurface->m_Vectors[4].x*d.x + pPoly->m_pSurface->m_Vectors[4].y*d.y + pPoly->m_pSurface->m_Vectors[4].z*d.z;
 	// Calculate u and v before the stores: the retail code reads both
 	// texture scales before it writes pOut.
 	u = (u * 0.05f + 0.5f) * g_TextureScale[0][0];
@@ -498,9 +411,9 @@ void d3d_QueueLightmapPoly(WorldPoly *pPoly)
 		pVert = pPolyVerts;
 		for (i=nVerts; i > 0; i--)
 		{
-			pOut->m_vPos.x = pVert->m_pVec[0];
-			pOut->m_vPos.y = pVert->m_pVec[1];
-			pOut->m_vPos.z = pVert->m_pVec[2];
+			pOut->m_vPos.x = pVert->m_Vertex->m_Vec.x;
+			pOut->m_vPos.y = pVert->m_Vertex->m_Vec.y;
+			pOut->m_vPos.z = pVert->m_Vertex->m_Vec.z;
 			pOut->m_Diffuse = g_LMColor;
 			u = pVert->m_LMU;
 			v = pVert->m_LMV;
@@ -513,9 +426,9 @@ void d3d_QueueLightmapPoly(WorldPoly *pPoly)
 		if (!d3d_XFormClipView(&pVerts, &nVerts, &g_ViewParams, 0))
 			return;
 
-		if (pPoly->m_pLightmapData)
+		if (pPoly->m_pLMData)
 		{
-		if (d3d_UpdateLightmap((LMWorldPoly*)pPoly))
+		if (d3d_UpdateLightmap((WorldPoly*)pPoly))
 		{
 		if (pVerts == pBase)
 		{
@@ -538,9 +451,9 @@ void d3d_QueueLightmapPoly(WorldPoly *pPoly)
 			pVert = pPolyVerts;
 			for (i=nVerts; i > 0; i--)
 			{
-				pOut->m_vPos.x = pVert->m_pVec[0];
-				pOut->m_vPos.y = pVert->m_pVec[1];
-				pOut->m_vPos.z = pVert->m_pVec[2];
+				pOut->m_vPos.x = pVert->m_Vertex->m_Vec.x;
+				pOut->m_vPos.y = pVert->m_Vertex->m_Vec.y;
+				pOut->m_vPos.z = pVert->m_Vertex->m_Vec.z;
 				pOut->m_Diffuse = g_LMColor;
 				d3d_SetLMCoords(pPoly, pVert, pOut);
 				pVert++;
@@ -599,9 +512,9 @@ void d3d_QueueLightmapPoly(WorldPoly *pPoly)
 		pVert = pPolyVerts;
 		for (i=nVerts; i > 0; i--)
 		{
-			pOut->m_vPos.x = pVert->m_pVec[0];
-			pOut->m_vPos.y = pVert->m_pVec[1];
-			pOut->m_vPos.z = pVert->m_pVec[2];
+			pOut->m_vPos.x = pVert->m_Vertex->m_Vec.x;
+			pOut->m_vPos.y = pVert->m_Vertex->m_Vec.y;
+			pOut->m_vPos.z = pVert->m_Vertex->m_Vec.z;
 			pOut->m_Diffuse = g_LMColor;
 			u = pVert->m_LMU;
 			v = pVert->m_LMV;
@@ -611,9 +524,9 @@ void d3d_QueueLightmapPoly(WorldPoly *pPoly)
 			pOut++;
 		}
 
-		if (pPoly->m_pLightmapData)
+		if (pPoly->m_pLMData)
 		{
-			if (d3d_UpdateLightmap((LMWorldPoly*)pPoly))
+			if (d3d_UpdateLightmap((WorldPoly*)pPoly))
 			{
 				pOut = pVerts;
 				pVert = pPolyVerts;

@@ -32,6 +32,7 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <windows.h>
 #include <mmsystem.h>
 #include <string.h>
@@ -39,113 +40,17 @@
 #include "common_stuff.h"
 
 
-// Defined in other files (to headers at integration)
-
 // The pixel format of the lightmap pages (d3d_texture.cpp).
-struct TextureFormat
-{
-	BYTE			m_Unknown0[0xc];
-	DDPIXELFORMAT	m_PF;				// 0x0c
-	BYTE			m_Unknown2C[0x5c-0x2c];
-	DWORD			m_RShiftR;			// 0x5c (565 to this format: >> then <<)
-	DWORD			m_RShiftL;			// 0x60
-	DWORD			m_GShiftR;			// 0x64
-	DWORD			m_GShiftL;			// 0x68
-	DWORD			m_BShiftR;			// 0x6c
-	DWORD			m_BShiftL;			// 0x70
-	BYTE			m_Unknown74[0x8c-0x74];
-	WORD			m_RMask;			// 0x8c
-	WORD			m_GMask;			// 0x8e
-	WORD			m_BMask;			// 0x90
-	WORD			m_Pad92;
-	BYTE			m_Unknown94[4];
-	DWORD			m_bIs565;			// 0x98 (copy the 565 data as it is)
-};
 
 
 // The world tree walk (worldtree.cpp).
 #include "worldtree.h"
 
 
-// The world as the lightmap code sees it.
-
-struct LMSurface
-{
-	BYTE			m_Unknown0[0x24];
-	DVector			P;					// 0x24 (the lightmap X axis)
-	DVector			Q;					// 0x30 (the lightmap Y axis)
-	BYTE			m_Unknown3C[0x50-0x3c];
-	DWORD			m_Flags;			// 0x50
-};
+// Defines...
 
 #define SURF_LIGHTMAP		0x80
 #define SURF_NOLIGHTMAP		0x1000
-
-struct LMPolyVertex
-{
-	DVector			*m_Vec;				// 0x00
-	BYTE			m_Unknown4[8];
-	float			m_LMU, m_LMV;		// 0x0c
-	BYTE			m_Unknown14[4];
-};
-
-struct LMPage;
-
-struct LMPoly
-{
-	BYTE			m_Unknown0[0x10];
-	LMSurface		*m_pSurface;		// 0x10
-	BYTE			m_Unknown14[0xc];
-	DVector			m_LMOrigin;			// 0x20
-	LMPage			*m_pLMPage;			// 0x2c
-	BYTE			m_LMPageX;			// 0x30
-	BYTE			m_LMPageY;			// 0x31
-	BYTE			m_LMWidth;			// 0x32
-	BYTE			m_LMHeight;			// 0x33
-	BYTE			*m_pLMData;			// 0x34 (width, height, then 565 pixels)
-	BYTE			m_Unknown38[4];
-	DWORD			m_bPaged;			// 0x3c
-	WORD			m_nVertices;		// 0x40
-	WORD			m_nExtraVertices;	// 0x42
-	LMPolyVertex	m_Vertices[1];		// 0x44
-};
-
-struct Leaf
-{
-	BYTE			m_Unknown0[0x20];
-	LMPoly			**m_Polies;			// 0x20
-	WORD			m_nPolies;			// 0x24
-	WORD			m_FrameCode;		// 0x26
-	BYTE			m_Unknown28[8];
-};
-
-struct WorldBsp
-{
-	BYTE			m_Unknown0[0x2c];
-	DWORD			m_nLeafLists;		// 0x2c
-	Leaf			*m_Leafs;			// 0x30
-	DWORD			m_nLeafs;			// 0x34
-	BYTE			m_Unknown38[0x4c-0x38];
-	LMPoly			**m_Polies;			// 0x4c
-	DWORD			m_nPolies;			// 0x50
-};
-
-struct LMWorldData
-{
-	WorldBsp		*m_pOriginalBsp;	// 0x00
-	WorldBsp		*m_pWorldBsp;		// 0x04
-};
-
-struct LMMainWorld
-{
-	BYTE			m_Unknown0[4];
-	WorldBsp		*m_pWorldBsp;		// 0x04
-	BYTE			m_Unknown8[0xac-0x8];
-	DLink			m_WorldModels;		// 0xac (the m_pData of a link is a LMWorldData)
-};
-
-
-// Defines...
 
 #define LMPAGE_SIZE			64
 
@@ -157,16 +62,17 @@ struct LMMainWorld
 
 // Structures...
 
-// One lightmap page (0x1c bytes).
+// One lightmap page (0x24 bytes).
 struct LMPage
 {
-	BYTE					*m_pBits;		// 0x00 (the 4x4 blocks in use)
-	DWORD					m_nUsed;		// 0x04 (pixels in use)
-	DWORD					m_TextureSize;	// 0x08 (bytes of texture memory)
-	DWORD					m_Unknown0C;	// 0x0c
-	LPDIRECTDRAWSURFACE4	m_pSurface;		// 0x10
-	LPDIRECT3DTEXTURE2		m_pTexture;		// 0x14
-	LMPage					*m_pNext;		// 0x18
+	DWORD					m_Unknown00[2];	// 0x00 KISS: new, not known
+	BYTE					*m_pBits;		// 0x08 (the 4x4 blocks in use)
+	DWORD					m_nUsed;		// 0x0c (pixels in use)
+	DWORD					m_TextureSize;	// 0x10 (bytes of texture memory)
+	DWORD					m_Unknown14;	// 0x14
+	LPDIRECTDRAWSURFACE4	m_pSurface;		// 0x18
+	LPDIRECT3DTEXTURE2		m_pTexture;		// 0x1c
+	LMPage					*m_pNext;		// 0x20
 };
 
 // The lightmap part of the render context.
@@ -174,7 +80,7 @@ struct LMContext
 {
 	LMPage			*m_pPages;			// 0x00
 	DWORD			m_nPages;			// 0x04
-	LMMainWorld		*m_pWorld;			// 0x08
+	MainWorld		*m_pWorld;			// 0x08
 };
 
 
@@ -193,7 +99,7 @@ DWORD		*g_pPageDummy;									// 0x10047ef0
 
 // Functions...
 
-BOOL d3d_PageInPolyLM(LMContext *pContext, DWORD *pDummy, LMPoly *pPoly);
+BOOL d3d_PageInPolyLM(LMContext *pContext, DWORD *pDummy, WorldPoly *pPoly);
 void d3d_FreeContextLightmaps(void *pContext);
 
 
@@ -309,7 +215,7 @@ __inline void d3d_ResetLMPaging(WorldBsp *pBsp)
 		pBsp->m_Leafs[i].m_FrameCode = 0;
 
 	for (i=0; i < pBsp->m_nPolies; i++)
-		pBsp->m_Polies[i]->m_bPaged = 0;
+		pBsp->m_Polies[i]->m_ClipFlags = 0;
 }
 
 
@@ -336,7 +242,7 @@ int d3d_CreateLightmapPages(void *pContextIn)
 	LMContext *pContext = (LMContext*)pContextIn;
 	WorldBsp *pBsp;
 	DLink *pCur, *pHead;
-	LMWorldData *pData;
+	WorldData *pData;
 	DWORD i, startTime;
 
 	dummy = 0;
@@ -377,10 +283,10 @@ int d3d_CreateLightmapPages(void *pContextIn)
 		}
 	}
 
-	pHead = &pContext->m_pWorld->m_WorldModels;
+	pHead = &pContext->m_pWorld->m_WorldDataList.m_Head;
 	for (pCur=pHead->m_pNext; pCur != pHead; pCur=pCur->m_pNext)
 	{
-		pData = (LMWorldData*)pCur->m_pData;
+		pData = (WorldData*)pCur->m_pData;
 
 		d3d_ResetLMPaging(pData->m_pWorldBsp);
 
@@ -493,7 +399,7 @@ __inline BOOL d3d_FindLMSpace(LMPage **ppPages, DWORD width, DWORD height,
 //				index loop.
 // ----------------------------------------------------------------------- //
 
-BOOL d3d_PageInPolyLM(LMContext *pContext, DWORD *pDummy, LMPoly *pPoly)
+BOOL d3d_PageInPolyLM(LMContext *pContext, DWORD *pDummy, WorldPoly *pPoly)
 {
 	TextureFormat *pFormat;
 	BYTE *pData;
@@ -503,16 +409,16 @@ BOOL d3d_PageInPolyLM(LMContext *pContext, DWORD *pDummy, LMPoly *pPoly)
 	DDSURFACEDESC2 ddsd;
 	WORD *pDest, *pSrc, *pSrcEnd, *pLine;
 	WORD pixel;
-	LMPolyVertex *pVert, *pEnd;
+	SPolyVertex *pVert, *pEnd;
 	DVector vec;
 
 	if (!(pPoly->m_pSurface->m_Flags & SURF_LIGHTMAP))
 		return(TRUE);
 
-	if (pPoly->m_bPaged)
+	if (pPoly->m_ClipFlags)
 		return(TRUE);
 
-	pPoly->m_bPaged = TRUE;
+	pPoly->m_ClipFlags = TRUE;
 
 	pFormat = g_TextureFormats[TF_LIGHTMAP];
 
@@ -543,7 +449,7 @@ BOOL d3d_PageInPolyLM(LMContext *pContext, DWORD *pDummy, LMPoly *pPoly)
 	pSrc = (WORD*)&pData[2];
 	pSrcEnd = (WORD*)&pData[2] + pData[0] * pData[1];
 
-	if (pFormat->m_bIs565)
+	if (pFormat->m_b565)
 	{
 		while (pSrc < pSrcEnd)
 		{
@@ -566,9 +472,9 @@ BOOL d3d_PageInPolyLM(LMContext *pContext, DWORD *pDummy, LMPoly *pPoly)
 			while (count--)
 			{
 				pixel = *pSrc;
-				*pDest = (WORD)(((pixel >> pFormat->m_RShiftR) << pFormat->m_RShiftL) & pFormat->m_RMask) |
-					(WORD)(((pixel >> pFormat->m_GShiftR) << pFormat->m_GShiftL) & pFormat->m_GMask) |
-					(WORD)(((pixel >> pFormat->m_BShiftR) << pFormat->m_BShiftL) & pFormat->m_BMask);
+				*pDest = (WORD)(((pixel >> pFormat->m_8888Shifts[0][0]) << pFormat->m_8888Shifts[0][1]) & pFormat->m_Masks[0]) |
+					(WORD)(((pixel >> pFormat->m_8888Shifts[1][0]) << pFormat->m_8888Shifts[1][1]) & pFormat->m_Masks[1]) |
+					(WORD)(((pixel >> pFormat->m_8888Shifts[2][0]) << pFormat->m_8888Shifts[2][1]) & pFormat->m_Masks[2]);
 				pDest++;
 				pSrc++;
 			}
@@ -593,25 +499,25 @@ BOOL d3d_PageInPolyLM(LMContext *pContext, DWORD *pDummy, LMPoly *pPoly)
 	pEnd = &pPoly->m_Vertices[pPoly->m_nVertices] + pPoly->m_nExtraVertices;
 	for (pVert=pPoly->m_Vertices; pVert != pEnd; pVert++)
 	{
-		VEC_SUB(vec, *pVert->m_Vec, pPoly->m_LMOrigin);
+		VEC_SUB(vec, pVert->m_Vertex->m_Vec, *(DVector*)pPoly->m_LMOrigin);
 
-		pVert->m_LMU = VEC_DOT(pPoly->m_pSurface->P, vec) * (1.0f / 20.0f) + 0.5f;
-		pVert->m_LMV = VEC_DOT(pPoly->m_pSurface->Q, vec) * (1.0f / 20.0f) + 0.5f;
+		pVert->m_LMU = VEC_DOT(pPoly->m_pSurface->m_Vectors[3], vec) * (1.0f / 20.0f) + 0.5f;
+		pVert->m_LMV = VEC_DOT(pPoly->m_pSurface->m_Vectors[4], vec) * (1.0f / 20.0f) + 0.5f;
 		pVert->m_LMU += x;
 		pVert->m_LMV += y;
 		pVert->m_LMU *= (1.0f / LMPAGE_SIZE);
 		pVert->m_LMV *= (1.0f / LMPAGE_SIZE);
 	}
 
-	pPoly->m_LMPageX = (BYTE)x;
-	pPoly->m_LMPageY = (BYTE)y;
+	pPoly->m_LMX = (BYTE)x;
+	pPoly->m_LMY = (BYTE)y;
 	pPoly->m_LMWidth = pPoly->m_pLMData[0];
 	pPoly->m_LMHeight = pPoly->m_pLMData[1];
 
 	g_LMTexelMemory += pData[0] * pData[1] * 2;
 	g_LMTextureMemory += d3d_GetLMTextureSize(pData[0]) * d3d_GetLMTextureSize(pData[1]) * 2;
 
-	pPoly->m_pLMPage = pPage;
+	pPoly->m_pLMTexture = (LMTexture*)pPage;
 	return(TRUE);
 }
 
@@ -625,7 +531,7 @@ __inline void d3d_ClearLMPages(WorldBsp *pBsp)
 	DWORD i;
 
 	for (i=0; i < pBsp->m_nPolies; i++)
-		pBsp->m_Polies[i]->m_pLMPage = NULL;
+		pBsp->m_Polies[i]->m_pLMTexture = NULL;
 }
 
 
@@ -663,7 +569,7 @@ void d3d_FreeContextLightmaps(void *pContextIn)
 
 	d3d_ClearLMPages(pContext->m_pWorld->m_pWorldBsp);
 
-	pHead = &pContext->m_pWorld->m_WorldModels;
+	pHead = &pContext->m_pWorld->m_WorldDataList.m_Head;
 	for (pCur=pHead->m_pNext; pCur != pHead; pCur=pCur->m_pNext)
-		d3d_ClearLMPages(((LMWorldData*)pCur->m_pData)->m_pWorldBsp);
+		d3d_ClearLMPages(((WorldData*)pCur->m_pData)->m_pWorldBsp);
 }

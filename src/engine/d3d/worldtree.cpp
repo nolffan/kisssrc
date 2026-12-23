@@ -35,80 +35,9 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <windows.h>
 
-
-// Defined in other files (to headers at integration)
-
-template<class T> class _CVector
-{
-public:
-	float		x, y, z;
-};
-
-#define DVector _CVector<float>
-
-typedef struct DPlane_t
-{
-	DVector		m_Normal;
-	float		m_Dist;
-} DPlane;
-
-struct DLink
-{
-	DLink		*m_pPrev, *m_pNext;
-	void		*m_pData;
-};
-
-// The engine's object (de_objects.h), as this file reads it.
-struct LTObject
-{
-	BYTE		m_Pad00[0x38];
-	DVector		m_Pos;				// +0x38
-	BYTE		m_Pad44[0x60 - 0x44];
-	float		m_Radius;			// +0x60
-	BYTE		m_Pad64[0x6c - 0x64];
-	WORD		m_FrameCode;		// +0x6c
-	char		m_ObjectType;		// +0x6e
-	BYTE		m_Pad6F[0x124 - 0x6f];
-	void		*sd;				// +0x124 (the server data: 0 on the client)
-};
-
-// The world (de_world.h), as this file reads it.
-struct LeafList
-{
-	WORD		m_iPortal;			// +0x00
-	WORD		m_nBytes;			// +0x02
-	BYTE		*m_pData;			// +0x04 one bit for each node of the walk
-};
-
-struct Leaf
-{
-	BYTE		m_Pad00[0x10];
-	LeafList	*m_LeafLists;		// +0x10
-	BYTE		m_Pad14[0x2c - 0x14];
-	WORD		m_nLeafLists;		// +0x2c
-	WORD		m_Pad2E;
-};
-
-struct Node
-{
-	DWORD		m_Flags;			// +0x00
-	void		*m_pPoly;			// +0x04
-	DPlane		*m_pPlane;			// +0x08
-	WORD		m_PlaneType;		// +0x0c
-	WORD		m_Pad0E;
-	Leaf		*m_pLeaf;			// +0x10
-};
-
-#define NF_UNKNOWN8		8
-
-struct ObjectTreeNode
-{
-	DLink			m_Objects;		// +0x00
-	Node			*m_pNode;		// +0x0c
-	ObjectTreeNode	*m_Sides[2];	// +0x10
-};
 
 // The portals of the world (0x24 bytes) (?).
 struct WorldPortal
@@ -119,19 +48,8 @@ struct WorldPortal
 	BYTE		m_Pad07[0x24 - 0x07];
 };
 
-struct WorldBsp
-{
-	BYTE			m_Pad00[0x18];
-	ObjectTreeNode	*m_ObjNodes;	// +0x18
-	DWORD			m_nObjNodes;	// +0x1c
-	BYTE			m_Pad20[0x48 - 0x20];
-	ObjectTreeNode	*m_ObjRootNode;	// +0x48
-	BYTE			m_Pad4C[0x5c - 0x4c];
-	WorldPortal		*m_Portals;		// +0x5c
-};
 
 #include "worldtree.h"
-
 
 
 // Defines...
@@ -416,7 +334,7 @@ void wt_FindObjectsInVisibleArea(FindObjInfo *pInfo)
 
 			if (i != 0)
 			{
-				pPortal = &pInfo->m_pWorld->m_Portals[pLeafList[i].m_iPortal];
+				pPortal = &((WorldPortal*)pInfo->m_pWorld->m_Unknown_0x5c)[pLeafList[i].m_Unknown_0x0];
 				if (!(pPortal->m_Flags & 1))
 					continue;
 

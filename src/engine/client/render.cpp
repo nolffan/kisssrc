@@ -291,7 +291,7 @@ void r_InitRenderStruct(BOOL bFullClear)
 	else
 		memset(&g_RenderStruct, 0, 0xfc);
 
-	g_RenderStruct.GetSharedTexture = (void* (*)(void*))r_ProcessAttachment;
+	g_RenderStruct.ProcessAttachment = r_ProcessAttachment;
 	g_RenderStruct.GetTexture = (void* (*)(void*, DBOOL))r_GetTexture;
 	g_RenderStruct.FreeTexture = (void (*)(void*))r_FreeTexture;
 	g_RenderStruct.GetTextureData = r_GetTextureData08;

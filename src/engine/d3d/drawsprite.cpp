@@ -29,57 +29,22 @@
 
 // Includes...
 
+#include "r_types.h"
+#include "visibleset.h"
 #include <windows.h>
 #include <math.h>
 #include <ddraw.h>
 #include <d3d.h>
 
 
-// The SDK types (basetypes_de.h, dlink.h, matrix_ops.h), as d3d.ren uses them.
-
 // The SDK class has an empty constructor. With it, the compiler keeps
 // the vector locals in memory (retail stores them with "fsts").
-template<class T> class _CVector
-{
-public:
-	_CVector() {}
-	float x, y, z;
-};
 
-#define DVector _CVector<float>
-
-typedef struct
-{
-	float m[4][4];
-} DMatrix;
 
 // The tag is not the SDK's DPlane_t: with the empty constructor of
 // DVector, icl makes an unused DPlane_t constructor here, and the one of
 // drawmodel.cpp (0x1000a810) is not a COMDAT. The layout is the SDK's.
-typedef struct DPlaneSprite_t
-{
-	DVector		m_Normal;
-	float		m_Dist;
-} DPlane;
 
-class DLink
-{
-public:
-	DLink	*m_pPrev, *m_pNext;
-	void	*m_pData;
-};
-
-inline void dl_TieOff(DLink *pLink)
-{
-	pLink->m_pNext = pLink->m_pPrev = pLink;
-}
-
-inline void dl_Insert(DLink *pAfter, DLink *pLink)
-{
-	pLink->m_pPrev = pAfter;
-	pLink->m_pNext = pAfter->m_pNext;
-	pLink->m_pPrev->m_pNext = pLink->m_pNext->m_pPrev = pLink;
-}
 
 #define VEC_DOT(v1, v2) ( (v1).x*(v2).x + (v1).y*(v2).y + (v1).z*(v2).z )
 
@@ -109,45 +74,6 @@ inline void dl_Insert(DLink *pAfter, DLink *pLink)
 		(v).z *= __temp_normalizer_____;\
 	}
 
-__inline void MatVMul(DVector *pDest, DMatrix *pMat, DVector *pSrc)
-{
-	pDest->x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
-	pDest->y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
-	pDest->z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
-}
-
-__inline void MatVMul_InPlace(DMatrix *pMat, DVector *pSrc)
-{
-	DVector temp;
-
-	MatVMul(&temp, pMat, pSrc);
-	pSrc->x = temp.x;
-	pSrc->y = temp.y;
-	pSrc->z = temp.z;
-}
-
-__inline float MatVMul_H(DVector *pDest, DMatrix *pMat, DVector *pSrc)
-{
-	float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
-
-	pDest->x = one_over_w * (pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3]);
-	pDest->y = one_over_w * (pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3]);
-	pDest->z = one_over_w * (pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3]);
-
-	return one_over_w;
-}
-
-__inline float MatVMul_InPlace_H(DMatrix *pMat, DVector *pSrc)
-{
-	DVector temp;
-	float ret;
-
-	ret = MatVMul_H(&temp, pMat, pSrc);
-	pSrc->x = temp.x;
-	pSrc->y = temp.y;
-	pSrc->z = temp.z;
-	return ret;
-}
 
 __inline float d3d_Floor(float val)
 {
@@ -172,6 +98,8 @@ inline long RoundFloatToLong(float val)
 
 #define FLAG_ROTATEABLESPRITE	(1<<3)
 #define FLAG_GLOWSPRITE			(1<<5)
+#define FLAG_SATURATE			(1<<4)		// KISS
+#define FLAG_REALLYCLOSE		(1<<6)
 #define FLAG_SPRITEBIAS			(1<<6)
 #define FLAG_SPRITE_NOZ			(1<<7)
 #define FLAG_NOLIGHT			(1<<9)
@@ -197,59 +125,16 @@ inline long RoundFloatToLong(float val)
 // Structures...
 
 // The engine's texture (only the render data is used here).
-struct SharedTexture
-{
-	char		m_Pad00[8];
-	struct RTexture	*m_pRenderData;	// +0x08
-};
 
 // A frame of a sprite animation.
-struct SpriteEntry
-{
-	SharedTexture	*m_pTex;		// +0x00
-};
 
-// The engine object (de_objects.h), as this file uses it.
-struct LTObject
-{
-	char		m_Pad00[0x28];
-	DWORD		m_Flags;			// +0x28
-	DWORD		m_UserFlags;		// +0x2c
-	BYTE		m_ColorR;			// +0x30
-	BYTE		m_ColorG;			// +0x31
-	BYTE		m_ColorB;			// +0x32
-	BYTE		m_ColorA;			// +0x33
-	void		*m_Attachments;		// +0x34
-	DVector		m_Pos;				// +0x38
-	float		m_Rotation[4];		// +0x44
-	DVector		m_Scale;			// +0x54
-	char		m_Pad60[0x128 - 0x60];
-};
 
 // OT_SPRITE (de_objects.h SpriteInstance).
-struct SpriteInstance : public LTObject
-{
-	void		*m_pSprite;			// +0x128 (SpriteTracker)
-	void		*m_pCurAnim;		// +0x12c
-	SpriteEntry	*m_pCurFrame;		// +0x130
-	DWORD		m_MsFrameRate;		// +0x134
-	DWORD		m_CurTime;			// +0x138
-	DWORD		m_ClipperPoly;		// +0x13c (HPOLY)
-};
 
 // The 32-byte TL vertex (D3DTLVERTEX, FVF 0x1c4) as the clippers see it.
 // This file keeps its own copy of ClipVert (clipvert.h has the shared
 // one). With clipvert.h (its color union) d3d_DrawRotatableSprite and
 // d3d_DrawSprite change. The layout is the same.
-struct ClipVert
-{
-	DVector			m_vPos;				// +0x00
-	float			m_fRHW;				// +0x0c
-	DWORD			m_Diffuse;			// +0x10 (b, g, r, a)
-	DWORD			m_Specular;			// +0x14
-	float			m_fU;				// +0x18
-	float			m_fV;				// +0x1c
-};
 
 // A fixed array of clip vertices. Its constructor is not inline: the
 // calls go to 0x1001b190 (an empty function that ICF shares with
@@ -271,197 +156,29 @@ struct SpriteColor
 };
 
 // A texture in video memory (d3d_state.h, range B).
-struct RTexture
-{
-	float					m_fInvWidth;		// 0x00
-	float					m_fInvHeight;		// 0x04
-	LPDIRECT3DTEXTURE2		m_pD3DTexture;		// 0x08
-	LPDIRECTDRAWSURFACE4	m_pSurface;			// 0x0c
-	DWORD					m_MemoryUse;		// 0x10
-	WORD					m_FrameCode;		// 0x14
-	WORD					m_Pad16;			// 0x16
-	RTexture				*m_pSelf;			// 0x18
-	DLink					m_Link;				// 0x1c
-	WORD					m_Width;			// 0x28
-	WORD					m_Height;			// 0x2a
-	void					*m_pSharedTexture;	// 0x2c
-	BYTE					m_bFullbrite;		// 0x30
-	BYTE					m_Stage;			// 0x31
-	WORD					m_bMasterPalette;	// 0x32
-	DWORD					m_Flags;			// 0x34
-	RTexture				*m_pNext;			// 0x38
-};
 
-// The engine's RenderStruct (renderstruct.h): only +0x40 here.
-struct RenderStruct
-{
-	char		m_Pad00[0x40];
-	DWORD		m_nTrisDrawn;		// 0x40 (the texture memory used this frame)
-};
+// The engine's RenderStruct (render.h): only +0x40 here.
 
 // common_draw.cpp: the view state (only the fields used here).
-struct ViewParams
-{
-	char		m_Pad00[0x94];
-	float		m_fFovXScale;		// +0x94
-	float		m_fFovYScale;		// +0x98
-	char		m_Pad9c[0x11c - 0x9c];
-	DMatrix		m_mWorldToCamera;	// +0x11c
-	DMatrix		m_mProjection;		// +0x15c (camera space to the screen)
-	char		m_Pad19c[0x1dc - 0x19c];
-	DMatrix		m_mFullTransform;	// +0x1dc (world space to the screen)
-	float		m_ProjX;			// +0x21c
-	float		m_ProjXZ;			// +0x220
-	float		m_ProjY;			// +0x224
-	float		m_ProjYZ;			// +0x228
-	float		m_ProjZZ;			// +0x22c
-	float		m_ProjZ;			// +0x230
-	char		m_Pad234[0x2d0 - 0x234];
-	DPlane		m_ClipPlanes[6];	// +0x2d0
-	char		m_Pad330[0x3b4 - 0x330];
-	DVector		m_Pos;				// +0x3b4
-};
 
 // The world's light grid (one sample of 4 bytes per cell: b, g, r, a).
-struct LightGridInfo
-{
-	BYTE			*m_pData;		// +0x00
-	unsigned long	m_n04;			// +0x04
-	int				m_nYStride;		// +0x08
-	unsigned long	m_n0c;			// +0x0c
-	unsigned long	m_n10;			// +0x10
-	int				m_nMaxX;		// +0x14
-	int				m_nMaxY;		// +0x18
-	int				m_nMaxZ;		// +0x1c
-	int				m_nZStride;		// +0x20
-	DVector			m_vCellSize;	// +0x24
-	DVector			m_vScale;		// +0x30
-	DVector			m_vBase;		// +0x3c
-};
 
-// A world polygon (only the fields used here).
-struct SpritePolyVert
-{
-	DVector		*m_pVec;			// +0x00
-	char		m_Pad04[0x18 - 0x04];
-};
-
-struct SpritePolySurface
-{
-	char		m_Pad00[0x4c];
-	DPlane		*m_pPlane;			// +0x4c
-};
-
-struct SpriteWorldPoly
-{
-	char				m_Pad00[0x10];
-	SpritePolySurface	*m_pSurface;	// +0x10
-	char				m_Pad14[0x40 - 0x14];
-	WORD				m_nVerts;		// +0x40
-	WORD				m_Pad42;
-	SpritePolyVert		m_Verts[1];		// +0x44
-};
-
-struct SpritePolyRef
-{
-	char				m_Pad00[4];
-	SpriteWorldPoly		*m_pPoly;		// +0x04
-	char				m_Pad08[0x34 - 0x08];
-};
-
-struct SpriteBsp
-{
-	char				m_Pad00[0x10];
-	SpritePolyRef		*m_Polies;		// +0x10
-	DWORD				m_nPolies;		// +0x14
-};
 
 // The world of the scene (common_draw.cpp g_pRenderWorld).
-struct RenderWorld
-{
-	char				m_Pad00[4];
-	SpriteBsp			*m_pMainBsp;	// +0x04
-	char				m_Pad08[0x2c - 0x08];
-	LightGridInfo		m_LightGrid;	// +0x2c
-	char				m_Pad74[0xa0 - 0x74];
-	SpriteBsp			***m_WorldModels;	// +0xa0
-	DWORD				m_nWorldModels;	// +0xa4
-};
 
 // The scene description of the engine (only +0x0c here).
-struct SceneDesc
-{
-	char		m_Pad00[0x0c];
-	DWORD		*m_pTicks_Render_Sprites;	// +0x0c
-};
 
 // A link of an object queue (0x10 bytes, from g_ObjectLinkBank).
-struct ObjectLink
-{
-	DLink		m_Link;
-	LTObject	*m_pObject;
-};
 
 // StdLith struct_bank.h.
-typedef struct StructLink_t
-{
-	struct StructLink_t *m_pSLNext;
-} StructLink;
 
-typedef struct StructBank_t
-{
-	unsigned long	m_StructSize;
-	unsigned long	m_AlignedStructSize;
-	unsigned long	m_CacheSize;
-	unsigned long	m_nPages;
-	unsigned long	m_nTotalObjects;
-	void			*m_PageHead;
-	StructLink		*m_FreeListHead;
-} StructBank;
-
-int sb_AllocateNewStructPage(StructBank *pBank, unsigned long nAllocations);	// 0x100339b0 (StdLith)
-
-inline void* sb_Allocate(StructBank *pBank)
-{
-	StructLink *pRet;
-
-	pRet = pBank->m_FreeListHead;
-	if(!pRet)
-	{
-		sb_AllocateNewStructPage(pBank, pBank->m_CacheSize);
-		pRet = pBank->m_FreeListHead;
-		if(!pRet)
-			return 0;
-	}
-
-	pBank->m_FreeListHead = pRet->m_pSLNext;
-	return pRet;
-}
-
-inline void sb_Free(StructBank *pBank, void *pObj)
-{
-	((StructLink*)pObj)->m_pSLNext = pBank->m_FreeListHead;
-	pBank->m_FreeListHead = (StructLink*)pObj;
-}
 
 // The counters (counter.h).
-class CBaseCounter
-{
-public:
-					CBaseCounter(DWORD startMode=0);	// 0x10010440
-	DWORD			m_Data[2];		// LARGE_INTEGER
-};
-
-void	cnt_StartCounter(CBaseCounter *pCounter);		// 0x10010410
-DWORD	cnt_EndCounter(CBaseCounter *pCounter);			// 0x10010430
 
 
-// Defined in other files (to headers at integration)
-
+#include "counter.h"
 #include "common_draw.h"
 
-extern long				g_CV_DrawSprites;			// 0x1004115c (common_stuff.cpp)
-extern RenderStruct		*g_pStruct;					// 0x10045c84 (common_stuff.cpp)
 extern StructBank		g_ObjectLinkBank;			// 0x10045a98 (common_init.cpp)
 extern DLink			g_TextureList;				// 0x10041958 (d3d_texture.cpp)
 extern DWORD			g_CurTextureStage;			// 0x1004603c (d3d_init.cpp)
@@ -473,7 +190,6 @@ extern RTexture			*g_pCurTexture[2];			// 0x10046520 (d3d_texture.cpp)
 int		d3d_SetTexture(void *pTexture, DWORD stage, DWORD flags);			// 0x10019690 (d3d_texture.cpp)
 int		d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage);			// 0x10007d10 (drawpsys_tri.cpp)
 void	d3d_SetupTransform(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat);	// 0x10007b20 (drawpsys_tri.cpp)
-void	MatVMul_InPlace_3x3(DMatrix *pMat, DVector *pSrc);					// 0x10009ef0 (d3d_matrix.cpp)
 
 // drawmodel_tri.cpp: the six clippers.
 int ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);		// 0x10005f20
@@ -492,8 +208,6 @@ DWORD		g_SpriteFrontOrder[4] = {0, 1, 2, 3};	// 0x10041a70
 DWORD		g_SpriteBackOrder[4] = {3, 2, 1, 0};	// 0x10041a80
 
 // The sprite queues (.bss is in the reverse order of definition).
-DLink		g_NoZSprites;		// 0x1004779c (FLAG_SPRITE_NOZ)
-DLink		g_Sprites;			// 0x10047790
 
 
 // Inline functions...
@@ -578,7 +292,7 @@ inline int d3d_SetTextureStageInline(SharedTexture *pTexture, DWORD iStage)
 
 // The light of the world's light grid at a point (the eight cells around
 // it). pColor gets b, g, r. (d3d_matrix.cpp 0x10009670 is the same code.)
-inline void d3d_GetLightGridColorInline(LightGridInfo *pGrid, DVector *pPos, BYTE *pColor)
+inline void d3d_GetLightGridColorInline(LightTable *pGrid, DVector *pPos, BYTE *pColor)
 {
 	int iCell[3];
 	DVector v;
@@ -588,20 +302,20 @@ inline void d3d_GetLightGridColorInline(LightGridInfo *pGrid, DVector *pPos, BYT
 	DVector vColor;
 	BYTE *pCell;
 
-	v.x = pPos->x - pGrid->m_vBase.x;
-	v.y = pPos->y - pGrid->m_vBase.y;
-	v.z = pPos->z - pGrid->m_vBase.z;
-	v.x *= pGrid->m_vScale.x;
-	v.y *= pGrid->m_vScale.y;
-	v.z *= pGrid->m_vScale.z;
+	v.x = pPos->x - pGrid->m_Origin.x;
+	v.y = pPos->y - pGrid->m_Origin.y;
+	v.z = pPos->z - pGrid->m_Origin.z;
+	v.x *= pGrid->m_InvCellSize.x;
+	v.y *= pGrid->m_InvCellSize.y;
+	v.z *= pGrid->m_InvCellSize.z;
 
 	iCell[0] = (int)v.x;
 	iCell[1] = (int)v.y;
 	iCell[2] = (int)v.z;
 
-	iCell[0] = (iCell[0] < 0) ? 0 : ((iCell[0] > pGrid->m_nMaxX) ? pGrid->m_nMaxX : iCell[0]);
-	iCell[1] = (iCell[1] < 0) ? 0 : ((iCell[1] > pGrid->m_nMaxY) ? pGrid->m_nMaxY : iCell[1]);
-	iCell[2] = (iCell[2] < 0) ? 0 : ((iCell[2] > pGrid->m_nMaxZ) ? pGrid->m_nMaxZ : iCell[2]);
+	iCell[0] = (iCell[0] < 0) ? 0 : ((iCell[0] > pGrid->m_MaxX) ? pGrid->m_MaxX : iCell[0]);
+	iCell[1] = (iCell[1] < 0) ? 0 : ((iCell[1] > pGrid->m_MaxY) ? pGrid->m_MaxY : iCell[1]);
+	iCell[2] = (iCell[2] < 0) ? 0 : ((iCell[2] > pGrid->m_MaxZ) ? pGrid->m_MaxZ : iCell[2]);
 
 	v.x -= d3d_Floor(v.x);
 	v.y -= d3d_Floor(v.y);
@@ -611,14 +325,14 @@ inline void d3d_GetLightGridColorInline(LightGridInfo *pGrid, DVector *pPos, BYT
 	vInv.x = 1.0f - v.x;
 	vInv.z = 1.0f - v.z;
 
-	pCell = pGrid->m_pData + (iCell[0] + pGrid->m_nYStride * iCell[1] + pGrid->m_nZStride * iCell[2]) * 4;
+	pCell = pGrid->m_pData + (iCell[0] + pGrid->m_YStride * iCell[1] + pGrid->m_ZStride * iCell[2]) * 4;
 
-	vSample[0].x = pCell[pGrid->m_nYStride*4 + 2];
-	vSample[0].y = pCell[pGrid->m_nYStride*4 + 1];
-	vSample[0].z = pCell[pGrid->m_nYStride*4 + 0];
-	vSample[1].x = pCell[pGrid->m_nYStride*4 + 6];
-	vSample[1].y = pCell[pGrid->m_nYStride*4 + 5];
-	vSample[1].z = pCell[pGrid->m_nYStride*4 + 4];
+	vSample[0].x = pCell[pGrid->m_YStride*4 + 2];
+	vSample[0].y = pCell[pGrid->m_YStride*4 + 1];
+	vSample[0].z = pCell[pGrid->m_YStride*4 + 0];
+	vSample[1].x = pCell[pGrid->m_YStride*4 + 6];
+	vSample[1].y = pCell[pGrid->m_YStride*4 + 5];
+	vSample[1].z = pCell[pGrid->m_YStride*4 + 4];
 	vSample[2].x = pCell[2];
 	vSample[2].y = pCell[1];
 	vSample[2].z = pCell[0];
@@ -626,14 +340,14 @@ inline void d3d_GetLightGridColorInline(LightGridInfo *pGrid, DVector *pPos, BYT
 	vSample[3].y = pCell[5];
 	vSample[3].z = pCell[4];
 
-	pCell += pGrid->m_nZStride * 4;
+	pCell += pGrid->m_ZStride * 4;
 
-	vSample[4].x = pCell[pGrid->m_nYStride*4 + 2];
-	vSample[4].y = pCell[pGrid->m_nYStride*4 + 1];
-	vSample[4].z = pCell[pGrid->m_nYStride*4 + 0];
-	vSample[5].x = pCell[pGrid->m_nYStride*4 + 6];
-	vSample[5].y = pCell[pGrid->m_nYStride*4 + 5];
-	vSample[5].z = pCell[pGrid->m_nYStride*4 + 4];
+	vSample[4].x = pCell[pGrid->m_YStride*4 + 2];
+	vSample[4].y = pCell[pGrid->m_YStride*4 + 1];
+	vSample[4].z = pCell[pGrid->m_YStride*4 + 0];
+	vSample[5].x = pCell[pGrid->m_YStride*4 + 6];
+	vSample[5].y = pCell[pGrid->m_YStride*4 + 5];
+	vSample[5].z = pCell[pGrid->m_YStride*4 + 4];
 	vSample[6].x = pCell[2];
 	vSample[6].y = pCell[1];
 	vSample[6].z = pCell[0];
@@ -685,7 +399,7 @@ inline void d3d_GetSpriteColor(LTObject *pObject, SpriteColor *pColor)
 	pColor->a = pObject->m_ColorA;
 	if(!(pObject->m_Flags & FLAG_NOLIGHT))
 	{
-		d3d_GetLightGridColorInline(&g_pRenderWorld->m_LightGrid, &pObject->m_Pos, lightColor);
+		d3d_GetLightGridColorInline(&g_pRenderWorld->m_LightTable, &pObject->m_Pos, lightColor);
 		d3d_GetDynamicLightColor(pObject, &vAdd);
 
 		r = (float)lightColor[2] + (float)pObject->m_ColorR * g_vLightScale.x + vAdd.x;
@@ -774,9 +488,9 @@ inline void d3d_ProjectVert(ClipVert *pVert)
 
 	rhw = 1.0f / pVert->m_vPos.z;
 	pVert->m_fRHW = rhw;
-	pVert->m_vPos.x = (pVert->m_vPos.x*g_ViewParams.m_ProjX + pVert->m_vPos.z*g_ViewParams.m_ProjXZ) * rhw;
-	pVert->m_vPos.y = (pVert->m_vPos.y*g_ViewParams.m_ProjY + pVert->m_vPos.z*g_ViewParams.m_ProjYZ) * rhw;
-	pVert->m_vPos.z = rhw * (pVert->m_vPos.z*g_ViewParams.m_ProjZZ + g_ViewParams.m_ProjZ);
+	pVert->m_vPos.x = (pVert->m_vPos.x*g_ViewParams.m_fProjX + pVert->m_vPos.z*g_ViewParams.m_fProjXZ) * rhw;
+	pVert->m_vPos.y = (pVert->m_vPos.y*g_ViewParams.m_fProjY + pVert->m_vPos.z*g_ViewParams.m_fProjYZ) * rhw;
+	pVert->m_vPos.z = rhw * (pVert->m_vPos.z*g_ViewParams.m_fProjZW + g_ViewParams.m_fProjZ);
 }
 
 // A camera-space vertex to the screen, its z (and its 1/w) moved by
@@ -804,12 +518,12 @@ inline BOOL d3d_ClipSprite(DWORD hPoly, ClipVert **ppPoints, int *pnPoints, Clip
 {
 	DPlane thePlane;
 	float dot, d1, d2, t;
-	SpritePolyVert *pPrevPoint, *pCurPoint, *pEndPoint;
+	SPolyVertex *pPrevPoint, *pCurPoint, *pEndPoint;
 	DVector vecTo;
 	ClipVert *pVerts;
 	int nVerts;
-	SpriteBsp *pBsp;
-	SpriteWorldPoly *pPoly;
+	WorldBsp *pBsp;
+	WorldPoly *pPoly;
 	DWORD iWorld, iPoly;
 	int bInside[50], *pInside;
 	int nInside, iPrev, iCur;
@@ -823,20 +537,20 @@ inline BOOL d3d_ClipSprite(DWORD hPoly, ClipVert **ppPoints, int *pnPoints, Clip
 	iPoly = hPoly & 0xFFFF;
 	if(iWorld == 0xFFFF)
 	{
-		pBsp = g_pRenderWorld->m_pMainBsp;
+		pBsp = g_pRenderWorld->m_pWorldBsp;
 	}
 	else
 	{
 		if(iWorld >= g_pRenderWorld->m_nWorldModels)
 			return(FALSE);
 
-		pBsp = *g_pRenderWorld->m_WorldModels[iWorld];
+		pBsp = g_pRenderWorld->m_WorldModels[iWorld]->m_pOriginalBsp;
 	}
 
-	if(iPoly >= pBsp->m_nPolies)
+	if(iPoly >= pBsp->m_nNodes)
 		return(FALSE);
 
-	pPoly = pBsp->m_Polies[iPoly].m_pPoly;
+	pPoly = pBsp->m_Nodes[iPoly].m_pPoly;
 	if(!pPoly)
 		return(FALSE);
 
@@ -849,14 +563,14 @@ inline BOOL d3d_ClipSprite(DWORD hPoly, ClipVert **ppPoints, int *pnPoints, Clip
 	nVerts = *pnPoints;
 
 	// Clip on each edge plane.
-	pEndPoint = &pPoly->m_Verts[pPoly->m_nVerts];
+	pEndPoint = &pPoly->m_Vertices[pPoly->m_nVertices];
 	pPrevPoint = pEndPoint - 1;
-	for(pCurPoint=pPoly->m_Verts; pCurPoint != pEndPoint; )
+	for(pCurPoint=pPoly->m_Vertices; pCurPoint != pEndPoint; )
 	{
-		VEC_SUB(vecTo, *pCurPoint->m_pVec, *pPrevPoint->m_pVec);
+		VEC_SUB(vecTo, *(&pCurPoint->m_Vertex->m_Vec), *(&pPrevPoint->m_Vertex->m_Vec));
 		VEC_CROSS(thePlane.m_Normal, vecTo, pPoly->m_pSurface->m_pPlane->m_Normal);
 		VEC_NORM(thePlane.m_Normal);
-		thePlane.m_Dist = VEC_DOT(thePlane.m_Normal, *pCurPoint->m_pVec);
+		thePlane.m_Dist = VEC_DOT(thePlane.m_Normal, *(&pCurPoint->m_Vertex->m_Vec));
 
 		g_nClipTests++;
 
@@ -975,7 +689,7 @@ static void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVec
 	vMin = 2.0f * g_TextureScale[0][1];
 	vMax = (fHeight - 2.0f) * g_TextureScale[0][1];
 
-	d3d_SetupTransform(&pObject->m_Pos, pObject->m_Rotation, &pObject->m_Scale, &mTransform);
+	d3d_SetupTransform(&pObject->m_Pos, (float*)&pObject->m_Rotation, &pObject->m_Scale, &mTransform);
 
 	vForward.x = 0.0f;
 	vForward.y = 0.0f;
@@ -1082,103 +796,206 @@ static void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVec
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_SpritePreFrame   [0x10025e70]
+//	ROUTINE:	d3d_ProcessSprite   [0x1002fb90]
 //
-//	NEAR (data only): the bytes are the same as retail, but the scorer
-//	maps the operands. Retail puts the higher list (g_NoZSprites,
-//	0x1004779c) in eax. icl 2.4 always puts the list at the lower
-//	address in eax (tests: the order of the calls, of the definitions,
-//	extern declarations before, static, the dl_TieOff forms). The same
-//	is true for drawpolygrid and drawworldmodel. Thus the retail .bss
-//	order of these lists is not the reverse of the definition order,
-//	or retail has another source form.
-// ----------------------------------------------------------------------- //
-
-void d3d_SpritePreFrame()
-{
-	dl_TieOff(&g_NoZSprites);
-	dl_TieOff(&g_Sprites);
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_ProcessSprite   [0x10025ea0]
-//
-//	PURPOSE:	Puts a visible sprite in one of the two sprite queues.
+//	PURPOSE:	Puts a visible sprite in a set.
 // ----------------------------------------------------------------------- //
 
 void d3d_ProcessSprite(LTObject *pObject)
 {
-	DLink *pList;
-	ObjectLink *pLink;
+	if(!g_CV_DrawSprites)
+		return;
 
-	if(g_CV_DrawSprites)
+	if(pObject->m_Flags & FLAG_SATURATE)
+	{
+		if(pObject->m_Flags & FLAG_REALLYCLOSE)
+			d3d_GetVisibleSet()->m_CloseSaturationSprites.Add(pObject);
+		else if(pObject->m_Flags & FLAG_SPRITE_NOZ)
+			d3d_GetVisibleSet()->m_NoZSaturationSprites.Add(pObject);
+		else
+			d3d_GetVisibleSet()->m_SaturationSprites.Add(pObject);
+	}
+	else if(pObject->m_Flags & FLAG_REALLYCLOSE)
 	{
 		if(pObject->m_Flags & FLAG_SPRITE_NOZ)
-			pList = &g_NoZSprites;
+			d3d_GetVisibleSet()->m_CloseNoZSprites.Add(pObject);
 		else
-			pList = &g_Sprites;
-
-		pLink = (ObjectLink*)sb_Allocate(&g_ObjectLinkBank);
-		pLink->m_pObject = pObject;
-		pLink->m_Link.m_pData = pLink;
-		dl_Insert(pList, &pLink->m_Link);
+			d3d_GetVisibleSet()->m_CloseSprites.Add(pObject);
 	}
+	else if(!(pObject->m_Flags & FLAG_SPRITE_NOZ))
+		d3d_GetVisibleSet()->m_TranslucentSprites.Add(pObject);
+	else
+		d3d_GetVisibleSet()->m_NoZSprites.Add(pObject);
 }
 
 
 void d3d_DrawSprite(ViewParams *pParams, LTObject *pObject);
+static void d3d_SortSprites(BaseObjectSet *pSet);
 
-// Draws the sprites of a queue and empties it. The time goes into the
-// sprite counter of the scene.
-inline void d3d_DrawSpriteList(DLink *pList)
-{
-	DLink *pCur, *pNext;
-	ObjectLink *pLink;
-	CBaseCounter cnt;
-
-	cnt_StartCounter(&cnt);
-
-	pCur = pList->m_pNext;
-	while(pCur != pList)
-	{
-		pLink = (ObjectLink*)pCur->m_pData;
-		pNext = pCur->m_pNext;
-		d3d_DrawSprite(&g_ViewParams, pLink->m_pObject);
-		sb_Free(&g_ObjectLinkBank, pLink);
-		pCur = pNext;
-	}
-
-	dl_TieOff(pList);
-
-	*g_pSceneDesc->m_pTicks_Render_Sprites += cnt_EndCounter(&cnt);
-}
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawSprites   [0x10025f30]
+//	ROUTINE:	d3d_DrawSprites   [0x1002fd00]
 //
-//	PURPOSE:	Draws the two sprite queues. The FLAG_SPRITE_NOZ sprites
-//				are drawn last, with the Z buffer off.
-//
-// NEAR: the same size. Retail gets the address of each counter with
-// "lea edi,[esp+X]" before the argument push; ours uses "mov edi,esp;
-// add edi,X" after it. Tried: a pointer to the counter, a ticks local,
-// the member types of the counter, the code written out in this
-// function, static and not inline list functions.
+//	PURPOSE:	Draws the sprite sets, the far sprites first. The sprites
+//				with FLAG_SPRITE_NOZ are last, with the Z buffer off.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawSprites()
 {
-	if(g_Sprites.m_pNext == &g_Sprites && g_NoZSprites.m_pNext == &g_NoZSprites)
-		return;
+	BaseObjectSet *pSprites, *pSaturation, *pNoZ, *pNoZSaturation;
+	VisibleSet *pVisibleSet;
+	BOOL bNoZSaturation;
 
-	d3d_DrawSpriteList(&g_Sprites);
+	pNoZSaturation = NULL;
+	pVisibleSet = d3d_GetVisibleSet();
+	bNoZSaturation = FALSE;
 
-	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, FALSE);
+	if(g_bReallyClose == 1)
+	{
+		pSprites = &pVisibleSet->m_CloseSprites;
+		pSaturation = &pVisibleSet->m_CloseSaturationSprites;
+		pNoZ = &pVisibleSet->m_CloseNoZSprites;
+		g_ViewParams.m_NearZ = 0.01f;
+		g_ClipFlags |= 1;
+	}
+	else
+	{
+		pNoZSaturation = &pVisibleSet->m_NoZSaturationSprites;
+		pSprites = &pVisibleSet->m_TranslucentSprites;
+		pSaturation = &pVisibleSet->m_SaturationSprites;
+		pNoZ = &pVisibleSet->m_NoZSprites;
+		if(pNoZSaturation->m_nObjects > 0)
+			bNoZSaturation = TRUE;
+	}
 
-	d3d_DrawSpriteList(&g_NoZSprites);
+	if(pSprites->m_nObjects > 0)
+	{
+		d3d_SortSprites(pSprites);
+		pSprites->Draw(&g_ViewParams, d3d_DrawSprite);
+	}
 
-	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, g_bZBufferEnable);
+	if(pSaturation->m_nObjects > 0 || bNoZSaturation == TRUE)
+	{
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
+		if(g_bSaturateCapable == 1)
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE);
+
+		if(pSaturation->m_nObjects > 0)
+		{
+			d3d_SortSprites(pSaturation);
+			pSaturation->Draw(&g_ViewParams, d3d_DrawSprite);
+		}
+
+		if(bNoZSaturation == TRUE)
+		{
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, FALSE);
+			d3d_SortSprites(pNoZSaturation);
+			pNoZSaturation->Draw(&g_ViewParams, d3d_DrawSprite);
+		}
+
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
+		if(g_bSaturateCapable == 1)
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
+	}
+
+	if(pNoZ->m_nObjects > 0)
+	{
+		if(!bNoZSaturation)
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, FALSE);
+
+		d3d_SortSprites(pNoZ);
+		pNoZ->Draw(&g_ViewParams, d3d_DrawSprite);
+	}
+
+	if(bNoZSaturation == TRUE || pNoZ->m_nObjects > 0)
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, g_bZBufferEnable);
+}
+
+
+// The sort of the sprites: a bucket for each range of the squared distance.
+#define NUM_SPRITE_BUCKETS		11
+#define MAX_BUCKET_SPRITES		1024
+
+struct SpriteBucket
+{
+				SpriteBucket()	{m_nObjects = 0;}
+
+	void		Add(LTObject *pObject)
+	{
+		if(m_nObjects < MAX_BUCKET_SPRITES)
+			m_Objects[m_nObjects++] = pObject;
+	}
+
+	LTObject	*m_Objects[MAX_BUCKET_SPRITES];		// +0x0000
+	int			m_nObjects;							// +0x1000
+};
+
+static SpriteBucket		g_SpriteBuckets[NUM_SPRITE_BUCKETS];	// 0x1016a678
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_SortSprites   [0x1002fed0]
+//
+//	PURPOSE:	Sorts the sprites of a set by their distance (roughly).
+// ----------------------------------------------------------------------- //
+
+static void d3d_SortSprites(BaseObjectSet *pSet)
+{
+	DWORD i;
+	int iBucket, iObject;
+	LTObject *pObject;
+	float dx, dy, dz, distSqr;
+
+	for(iBucket=0; iBucket < NUM_SPRITE_BUCKETS; iBucket++)
+		g_SpriteBuckets[iBucket].m_nObjects = 0;
+
+	for(i=0; i < pSet->m_nObjects; i++)
+	{
+		pObject = pSet->m_pObjects[i];
+		dx = pObject->m_Pos.x - g_ViewParams.m_Pos.x;
+		dy = pObject->m_Pos.y - g_ViewParams.m_Pos.y;
+		dz = pObject->m_Pos.z - g_ViewParams.m_Pos.z;
+		distSqr = dx*dx + dy*dy + dz*dz;
+
+		if(distSqr < 16384.0f)
+		{
+			if(distSqr < 1024.0f)
+			{
+				if(distSqr < 64.0f)
+					g_SpriteBuckets[0].Add(pObject);
+				else if(distSqr < 256.0f)
+					g_SpriteBuckets[1].Add(pObject);
+				else
+					g_SpriteBuckets[2].Add(pObject);
+			}
+			else if(distSqr < 4096.0f)
+				g_SpriteBuckets[3].Add(pObject);
+			else
+				g_SpriteBuckets[4].Add(pObject);
+		}
+		else if(distSqr < 1048576.0f)
+		{
+			if(distSqr < 65536.0f)
+				g_SpriteBuckets[5].Add(pObject);
+			else if(distSqr < 262144.0f)
+				g_SpriteBuckets[6].Add(pObject);
+			else
+				g_SpriteBuckets[7].Add(pObject);
+		}
+		else if(distSqr < 4194304.0f)
+			g_SpriteBuckets[8].Add(pObject);
+		else if(distSqr < 16777216.0f)
+			g_SpriteBuckets[9].Add(pObject);
+		else
+			g_SpriteBuckets[10].Add(pObject);
+	}
+
+	pSet->m_nObjects = 0;
+	for(iBucket=0; iBucket < NUM_SPRITE_BUCKETS; iBucket++)
+	{
+		for(iObject=0; iObject < g_SpriteBuckets[iBucket].m_nObjects; iObject++)
+			pSet->Add(g_SpriteBuckets[iBucket].m_Objects[iObject]);
+	}
 }
 
 
@@ -1215,8 +1032,8 @@ void d3d_DrawSprite(ViewParams *pParams, LTObject *pObject)
 	pVerts = verts;
 	pSprite = (SpriteInstance*)pObject;
 
-	pFrame = pSprite->m_pCurFrame;
-	if(!pSprite->m_pCurAnim || !pFrame || !pFrame->m_pTex)
+	pFrame = ((SpriteTrackerFields*)&pSprite->m_SpriteTracker)->m_pCurFrame;
+	if(!((SpriteTrackerFields*)&pSprite->m_SpriteTracker)->m_pCurAnim || !pFrame || !pFrame->m_pTex)
 		goto Done;
 
 	// Is it in the view frustum?

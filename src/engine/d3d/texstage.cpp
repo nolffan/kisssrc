@@ -29,81 +29,21 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <windows.h>
 #include <ddraw.h>
 #include <d3d.h>
 
 
-// The SDK types (basetypes_de.h, dlink.h), as d3d.ren uses them.
-
-template<class T> class _CVector
-{
-public:
-	float x, y, z;
-};
-
-#define DVector _CVector<float>
-
-typedef struct
-{
-	float m[4][4];
-} DMatrix;
-
-class DLink
-{
-public:
-	DLink		*m_pPrev, *m_pNext;
-	void		*m_pData;
-};
-
-__inline void dl_Remove(DLink *pLink)
-{
-	pLink->m_pPrev->m_pNext = pLink->m_pNext;
-	pLink->m_pNext->m_pPrev = pLink->m_pPrev;
-}
-
 // The engine's texture (only the render data is used here).
-struct SharedTexture
-{
-	char		m_Pad00[8];
-	struct RTexture	*m_pRenderData;	// +0x08
-};
 
-
-// Defined in other files (to headers at integration)
 
 #include "common_draw.h"
 
 // A texture in video memory (d3d_state.h, range B).
-struct RTexture
-{
-	float					m_fInvWidth;		// 0x00
-	float					m_fInvHeight;		// 0x04
-	LPDIRECT3DTEXTURE2		m_pD3DTexture;		// 0x08
-	LPDIRECTDRAWSURFACE4	m_pSurface;			// 0x0c
-	DWORD					m_MemoryUse;		// 0x10
-	WORD					m_FrameCode;		// 0x14
-	WORD					m_Pad16;			// 0x16
-	RTexture				*m_pSelf;			// 0x18
-	DLink					m_Link;				// 0x1c
-	WORD					m_Width;			// 0x28
-	WORD					m_Height;			// 0x2a
-	void					*m_pSharedTexture;	// 0x2c
-	BYTE					m_bFullbrite;		// 0x30
-	BYTE					m_Stage;			// 0x31
-	WORD					m_bMasterPalette;	// 0x32
-	DWORD					m_Flags;			// 0x34
-	RTexture				*m_pNext;			// 0x38
-};
 
-// The engine's RenderStruct (renderstruct.h): only +0x40 here.
-struct RenderStruct
-{
-	char		m_Pad00[0x40];
-	DWORD		m_nTrisDrawn;		// 0x40 (the texture memory used this frame)
-};
+// The engine's RenderStruct (render.h): only +0x40 here.
 
-extern RenderStruct			*g_pStruct;					// 0x10045c84 (common_stuff.cpp)
 extern LPDIRECT3DDEVICE3	g_pD3DDevice;				// 0x100461f8 (d3d_init.cpp)
 extern RTexture				*g_pCurTexture[2];			// 0x10046520 (d3d_texture.cpp)
 extern float				g_TextureScale[2][2];		// 0x10046510 (d3d_texture.cpp)
@@ -111,8 +51,6 @@ extern DLink				g_TextureList;				// 0x10041958 (d3d_texture.cpp)
 
 int		d3d_SetTexture(void *pTexture, DWORD stage, DWORD flags);	// 0x10019690 (d3d_texture.cpp):
 																	// makes the RTexture of a texture
-
-void dl_Insert(DLink *pAfter, DLink *pLink);		// 0x10007a00 (the SDK's dlink.h; the copy at the end of drawmodel_tri.obj)
 
 
 // Functions...

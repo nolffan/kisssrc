@@ -49,152 +49,50 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <string.h>
 #include "d3d_state.h"
-#ifndef ASSERT
-	#define ASSERT(x)
-#endif
-#include "../lib/StdLith/struct_bank.h"
 
 
 // Types...
 
-struct TLVec
-{
-	float	x, y, z;
-};
 
 // The 32-byte TL vertex (D3DTLVERTEX, FVF 0x1c4) as the clippers see it.
 // This file keeps its own copy of ClipVert (clipvert.h has the shared
 // one). With clipvert.h (the SDK DVector, which has a constructor)
 // d3d_DrawPolyFillInfo and d3d_DrawPolyFlat change. The layout is the
 // same.
-struct ClipVert
-{
-	TLVec			m_vPos;				// +0x00
-	float			m_fRHW;				// +0x0c
-	DWORD			m_Diffuse;			// +0x10 (b, g, r, a)
-	DWORD			m_Specular;			// +0x14
-	float			m_fU;				// +0x18
-	float			m_fV;				// +0x1c
-};
 
-struct TLMatrix
-{
-	float	m[4][4];
-};
 
 // The view of the frame (common_draw.cpp). Only the fields that this file
 // uses.
-struct ViewParams
-{
-	char		m_Pad00[0x1c];
-	int			m_Left;					// +0x1c (0x10045538)
-	int			m_Top;					// +0x20
-	int			m_Right;				// +0x24
-	int			m_Bottom;				// +0x28
-	char		m_Pad2C[0x88 - 0x2c];
-	float		m_NearZ;				// +0x88 (0x100455a4)
-	char		m_Pad8C[0xdc - 0x8c];
-	TLMatrix	m_mProjection;			// +0xdc (0x100455f8)
-	TLMatrix	m_mWorldToCamera;		// +0x11c (0x10045638)
-	TLMatrix	m_m15C;					// +0x15c
-	TLMatrix	m_m19C;					// +0x19c
-	TLMatrix	m_mFullTransform;		// +0x1dc (0x100456f8)
-	float		m_fProjScaleX;			// +0x21c (0x10045738)
-	float		m_fProjCenterX;			// +0x220
-	float		m_fProjScaleY;			// +0x224
-	float		m_fProjCenterY;			// +0x228
-	float		m_fProjScaleZ;			// +0x22c
-	float		m_fProjOffsetZ;			// +0x230
-};
 
-// One vertex of a world polygon (0x18 bytes).
-struct WorldPolyVert
-{
-	TLVec		*m_pVert;				// +0x00
-	DWORD		m_Data[5];
-};
 
 // A surface of the world (the parts that this file uses).
-struct WorldSurface
-{
-	char		m_Pad00[0x50];
-	DWORD		m_Flags;				// +0x50
-};
 
 #define SURF_DOUBLESIDED	0x80
 
 // A world polygon (the parts that this file uses).
-struct WorldPoly
-{
-	char			m_Pad00[0x10];
-	WorldSurface	*m_pSurface;		// +0x10
-	char			m_Pad14[0x40 - 0x14];
-	WORD			m_nVerts;			// +0x40
-	WORD			m_nTJuncVerts;		// +0x42
-	WorldPolyVert	m_Verts[1];			// +0x44 (then the T-junction vertices)
-};
 
 // A polygon that is drawn after the world (0x18 bytes, StructBank).
-struct DeferredPoly
-{
-	WorldPoly		*m_pPoly;			// +0x00
-	DWORD			m_Reserved[3];
-	DWORD			m_ClipFlags;		// +0x10
-	DeferredPoly	*m_pNext;			// +0x14
-};
 
 typedef void (*DrawPolyFn)(WorldPoly *pPoly);
 
-// The engine's object, as this file uses it.
-struct LTObject
-{
-	BYTE			m_Unknown00[0x6e];
-	char			m_ObjectType;			// 0x6e
-};
 
 // The scene description (the argument of RenderScene), as this file uses
 // it.
 #define DRAWMODE_OBJECTLIST		2
 
-struct SceneDesc
-{
-	long			m_DrawMode;				// 0x00
-	DWORD			*m_pTicks_Render_Objects;	// 0x04
-	BYTE			m_Unknown08[0x5c - 0x08];
-	DVector			m_GlobalLightAdd;		// 0x5c
-	float			m_FrameTime;			// 0x68
-	BYTE			m_Unknown6C[0xc4 - 0x6c];
-	DVector			m_Pos;					// 0xc4 (?)
-	BYTE			m_UnknownD0[0xe0 - 0xd0];
-	LTObject		**m_pObjectList;		// 0xe0
-	long			m_ObjectListSize;		// 0xe4
-};
 
 // The clip scratch buffer of a frame (0x2580 bytes on the stack).
 // d3d_InitFrame keeps its address in g_pClipScratch.
-struct FrameInfo
-{
-	BYTE			m_Data[0x2580];
-};
 
 // The queues of the texture pass (drawoverlays.cpp, lmsurfaces.cpp,
 // lmworld.cpp) and of the gouraud pass (drawgouraud.cpp).
-struct PolyGroup;
-struct GouraudGroup;
 
 // The functions of each object type (drawobjects.cpp).
 #define NUM_OBJECTTYPES		11		// KISS (1.0: 10)
 
-struct ObjectHandler
-{
-	void			(*m_ModuleInit)();
-	void			(*m_ModuleTerm)();
-	DWORD			m_bModuleInitted;
-	void			(*m_PreFrameFn)();
-	void			(*m_ProcessObjectFn)(LTObject *pObject);
-};
 
 // One color of the palette of a texture (?).
 struct TexColor
@@ -211,25 +109,9 @@ struct TexPalette
 	TexColor		m_Colors[256];			// 0x18
 };
 
-// One mipmap of the engine's texture data (0x14 bytes).
-struct TexMip
-{
-	DWORD			m_Width;				// 0x00
-	DWORD			m_Height;				// 0x04
-	long			m_Pitch;				// 0x08
-	BYTE			*m_Data;				// 0x0c
-	BYTE			*m_AlphaData;			// 0x10 (?)
-};
 
 // The engine's texture data (RenderStruct GetTexture returns it), as this
 // file uses it.
-struct TextureData
-{
-	BYTE			m_Unknown00[0x38];
-	TexPalette		*m_pPalette;			// 0x38 (?)
-	BYTE			m_Unknown3C[0x48 - 0x3c];
-	TexMip			m_Mips[1];				// 0x48
-};
 
 // RenderStruct GetTexture: the second argument is a pointer (the header
 // gives DBOOL).
@@ -245,8 +127,6 @@ typedef TextureData* (*GetTextureFn)(void *pTexture, DBOOL *pbFlag);
 #define CLEARSCREEN_SCREEN	1
 #define CLEARSCREEN_RENDER	2
 
-
-// Defined in other files (to headers at integration)
 
 #include "common_draw.h"
 
@@ -274,7 +154,7 @@ void	d3d_InitSkyPortals();							// 0x100243e0 (drawsky.cpp)
 
 // lightmap.cpp, tagnodes.cpp
 void	lm_SetLightSaturate(float saturate);			// 0x1002abb0
-void	d3d_DrawWorld();								// 0x10032d00 (?)
+void	d3d_DrawWorld(BOOL bDraw);						// 0x10036db0 (tagnodes.cpp)
 
 // The math library.
 extern "C" double floor(double x);						// 0x10033a10
@@ -294,7 +174,7 @@ int ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	
 void	d3d_QueueGouraudPoly(WorldPoly *pPoly);			// 0x1001a0c0 (drawgouraud.cpp)
 void	d3d_QueueTexturedPoly(WorldPoly *pPoly);		// 0x100217b0 (drawoverlays.cpp) (?)
 void	d3d_QueueLightmapPoly(WorldPoly *pPoly);		// 0x1002bc20 (lmsurfaces.cpp) (?)
-void	d3d_QueueLMPoly(struct LMWorldPoly *pPoly);		// 0x10030640 (drawlightmaps.cpp)
+void	d3d_QueueLMPoly(WorldPoly *pPoly);		// 0x10030640 (drawlightmaps.cpp)
 
 void	d3d_SetLightmapTextureStages();					// 0x10030700 (drawlightmaps.cpp)
 void	d3d_ResetTextureStages();						// 0x10030800 (drawlightmaps.cpp)
@@ -313,7 +193,8 @@ void	d3d_UnsetGouraudBlend();						// 0x1001abc0 (drawgouraud.cpp) (?)
 // definition: the first global here has the highest address.
 
 DVector			g_vLastLightScale(5.0f, 5.0f, 5.0f);	// 0x1004601c
-ClipVert		*g_TLVertPool;							// 0x10046018
+ClipVert		*g_TLVertPool;							// 0x10166fe0
+DBOOL			g_bUnknown166FAC;						// KISS 0x10166fac (RenderStruct 0xf8 sets it)
 DWORD			g_nTLVertPool14;						// 0x10046014 (?) (RenderScene sets it to 0)
 DWORD			g_nTLVertPool;							// 0x10046010
 StructBank		g_ClipVertBank;							// 0x10045ff4
@@ -326,6 +207,9 @@ BYTE			g_LightTableB[256];						// 0x10045eb0 (?)
 BYTE			g_LightTableG[256];						// 0x10045db0 (?)
 BYTE			g_LightTableR[256];						// 0x10045cb0 (?)
 DWORD			g_bDrawGouraudFullbrites;						// 0x10045cac (?)
+DrawPolyFn		g_pfnDrawWarblePoly;					// KISS 0x10167004
+DWORD			g_bDrawPortals;							// KISS 0x10167220
+DeferredPoly	*g_pWarblePolies;						// KISS 0x10166fb0
 DrawPolyFn		g_pfnDrawTexturedPoly;					// 0x10045ca8
 DrawPolyFn		g_pfnDrawLightmapPoly;					// 0x10045ca4
 DrawPolyFn		g_pfnDrawDeferredPoly;					// 0x10045ca0
@@ -408,9 +292,9 @@ inline BOOL ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
 }
 
 // Non-homogenous matrix multiply (matrix_ops.h MatVMul_InPlace).
-inline void TL_MatVMul_InPlace(TLMatrix *pMat, TLVec *pSrc)
+inline void TL_MatVMul_InPlace(DMatrix *pMat, DVector *pSrc)
 {
-	TLVec temp;
+	DVector temp;
 
 	temp.x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
 	temp.y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
@@ -419,10 +303,10 @@ inline void TL_MatVMul_InPlace(TLMatrix *pMat, TLVec *pSrc)
 }
 
 // Matrix multiply with the homogenous divide (MatVMul_InPlace_H).
-inline float TL_MatVMul_InPlace_H(TLMatrix *pMat, TLVec *pSrc)
+inline float TL_MatVMul_InPlace_H(DMatrix *pMat, DVector *pSrc)
 {
 	float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
-	TLVec temp;
+	DVector temp;
 
 	temp.x = one_over_w * (pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3]);
 	temp.y = one_over_w * (pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3]);
@@ -439,9 +323,9 @@ inline void d3d_ProjectTLVert(ClipVert *pVert)
 
 	rhw = 1.0f / pVert->m_vPos.z;
 	pVert->m_fRHW = rhw;
-	pVert->m_vPos.x = (pVert->m_vPos.x*g_ViewParams.m_fProjScaleX + pVert->m_vPos.z*g_ViewParams.m_fProjCenterX) * rhw;
-	pVert->m_vPos.y = (pVert->m_vPos.y*g_ViewParams.m_fProjScaleY + pVert->m_vPos.z*g_ViewParams.m_fProjCenterY) * rhw;
-	pVert->m_vPos.z = (pVert->m_vPos.z*g_ViewParams.m_fProjScaleZ + g_ViewParams.m_fProjOffsetZ) * rhw;
+	pVert->m_vPos.x = (pVert->m_vPos.x*g_ViewParams.m_fProjX + pVert->m_vPos.z*g_ViewParams.m_fProjXZ) * rhw;
+	pVert->m_vPos.y = (pVert->m_vPos.y*g_ViewParams.m_fProjY + pVert->m_vPos.z*g_ViewParams.m_fProjYZ) * rhw;
+	pVert->m_vPos.z = (pVert->m_vPos.z*g_ViewParams.m_fProjZ + g_ViewParams.m_fProjZW) * rhw;
 }
 
 // Transforms the vertices to the screen. Clips them first if g_ClipFlags
@@ -584,6 +468,34 @@ void d3d_SetTextureModulate()
 
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_SetSaturateStates   [0x1001ad60]
+//
+//	PURPOSE:	Adds the source color to the frame.
+// ----------------------------------------------------------------------- //
+
+void d3d_SetSaturateStates()
+{
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_UnsetSaturateStates   [0x1001ada0]
+// ----------------------------------------------------------------------- //
+
+void d3d_UnsetSaturateStates(int bZWrite)
+{
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
+	if(bZWrite)
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_SetTranslucentStates   [0x100107a0]
 // ----------------------------------------------------------------------- //
 
@@ -640,6 +552,24 @@ BOOL d3d_GrowTLVertPool(DWORD nWanted)
 
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_QueueWarblePoly   [0x1001aec0]
+//
+//	PURPOSE:	Puts a polygon on the list of the warble polygons.
+// ----------------------------------------------------------------------- //
+
+void d3d_QueueWarblePoly(WorldPoly *pPoly)
+{
+	DeferredPoly *pDeferred;
+
+	pDeferred = (DeferredPoly*)sb_Allocate(&g_DeferredPolyBank);
+	pDeferred->m_pPoly = pPoly;
+	pDeferred->m_pNext = g_pWarblePolies;
+	pDeferred->m_ClipFlags = g_ClipFlags;
+	g_pWarblePolies = pDeferred;
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_DeferPoly   [0x10010900]
 //
 //	PURPOSE:	Puts a polygon on the deferred list (it is drawn flat
@@ -673,13 +603,13 @@ void d3d_DrawPolyFillInfo(WorldPoly *pPoly)
 	WORD i, iTri;
 	float fArea;
 
-	nVerts = pPoly->m_nVerts;
+	nVerts = pPoly->m_nVertices;
 	pVerts = verts;
-	for(i=0; i < pPoly->m_nVerts; i++)
+	for(i=0; i < pPoly->m_nVertices; i++)
 	{
-		verts[i].m_vPos.x = pPoly->m_Verts[i].m_pVert->x;
-		verts[i].m_vPos.y = pPoly->m_Verts[i].m_pVert->y;
-		verts[i].m_vPos.z = pPoly->m_Verts[i].m_pVert->z;
+		verts[i].m_vPos.x = pPoly->m_Vertices[i].m_Vertex->m_Vec.x;
+		verts[i].m_vPos.y = pPoly->m_Vertices[i].m_Vertex->m_Vec.y;
+		verts[i].m_vPos.z = pPoly->m_Vertices[i].m_Vertex->m_Vec.z;
 	}
 
 	if(!d3d_XFormClip(&pVerts, &nVerts))
@@ -713,7 +643,7 @@ void d3d_DrawPolyFlat(WorldPoly *pPoly)
 	ClipVert verts[40];
 	ClipVert *pVerts;
 	int nVerts, i;
-	WorldPolyVert *pPolyVerts;
+	SPolyVertex *pPolyVerts;
 	DWORD color;
 
 	if(!g_CV_ShowSplits)
@@ -725,21 +655,21 @@ void d3d_DrawPolyFlat(WorldPoly *pPoly)
 
 	if(!g_CV_FixTJunc)
 	{
-		pPolyVerts = pPoly->m_Verts;
-		nVerts = pPoly->m_nVerts;
+		pPolyVerts = pPoly->m_Vertices;
+		nVerts = pPoly->m_nVertices;
 	}
 	else
 	{
-		pPolyVerts = &pPoly->m_Verts[pPoly->m_nVerts];
-		nVerts = pPoly->m_nTJuncVerts;
+		pPolyVerts = &pPoly->m_Vertices[pPoly->m_nVertices];
+		nVerts = pPoly->m_nExtraVertices;
 	}
 
 	pVerts = verts;
 	for(i=0; i < nVerts; i++)
 	{
-		pVerts->m_vPos.x = pPolyVerts->m_pVert->x;
-		pVerts->m_vPos.y = pPolyVerts->m_pVert->y;
-		pVerts->m_vPos.z = pPolyVerts->m_pVert->z;
+		pVerts->m_vPos.x = pPolyVerts->m_Vertex->m_Vec.x;
+		pVerts->m_vPos.y = pPolyVerts->m_Vertex->m_Vec.y;
+		pVerts->m_vPos.z = pPolyVerts->m_Vertex->m_Vec.z;
 		pVerts->m_Diffuse = color;
 		pPolyVerts++;
 		pVerts++;
@@ -788,6 +718,7 @@ static void d3d_SetDrawFunctions(int mode)
 	g_pfnDrawGouraudPoly = d3d_QueueGouraudPoly;
 	g_pfnDrawDeferredPoly = d3d_DeferPoly;
 	g_pfnDrawTexturedPoly = d3d_QueueTexturedPoly;
+	g_pfnDrawWarblePoly = d3d_QueueWarblePoly;
 
 	if(g_bForce1Pass)
 	{
@@ -849,11 +780,10 @@ void d3d_DisableTexture()
 //	ROUTINE:	d3d_DrawDeferredPolies   [0x10011520]
 // ----------------------------------------------------------------------- //
 
-void d3d_DrawDeferredPolies()
+void d3d_DrawDeferredPolies(DeferredPoly *pCur)
 {
-	DeferredPoly *pCur, *pNext;
+	DeferredPoly *pNext;
 
-	pCur = g_pDeferredPolies;
 	while(pCur)
 	{
 		pNext = pCur->m_pNext;
@@ -862,8 +792,6 @@ void d3d_DrawDeferredPolies()
 		sb_Free(&g_DeferredPolyBank, pCur);
 		pCur = pNext;
 	}
-
-	g_pDeferredPolies = NULL;
 }
 
 
@@ -1047,7 +975,8 @@ void d3d_DrawWorldPolies(int bAdditive)
 	if(g_pDeferredPolies)
 	{
 		d3d_DisableTexture();
-		d3d_DrawDeferredPolies();
+		d3d_DrawDeferredPolies(g_pDeferredPolies);
+		g_pDeferredPolies = NULL;
 	}
 }
 
@@ -1058,7 +987,7 @@ void d3d_DrawWorldPolies(int bAdditive)
 //	PURPOSE:	Gives a D3D matrix (transposed) from an engine matrix.
 // ----------------------------------------------------------------------- //
 
-void d3d_SetD3DMat(TLMatrix *pSrc, D3DMATRIX *pDest)
+void d3d_SetD3DMat(DMatrix *pSrc, D3DMATRIX *pDest)
 {
 	D3DMATRIX mat;
 
@@ -1118,9 +1047,8 @@ int d3d_RenderScene(void *pContext)
 {
 	SceneDesc *pDesc = (SceneDesc*)pContext;
 	CBaseCounter counter;
-	FrameInfo frame;
 	TextureData *pTex;
-	TexMip *pMip;
+	TextureMipData *pMip;
 	DBOOL bFlag;
 	BYTE *pDest, *pDestLine, *pSrc, *pSrcLine;
 	DWORD x, y;
@@ -1160,7 +1088,7 @@ int d3d_RenderScene(void *pContext)
 	g_100454f4 = g_CV_EnvPanSpeed * pDesc->m_Pos.z + 0.5f;
 	g_100454ec = g_100454f0 = (1.0f / 254.0f) / g_CV_EnvScale;
 
-	if(d3d_InitFrame(pDesc, &frame))
+	if(d3d_InitFrame(pDesc))
 	{
 		// Make the model light table from the texture of the world.
 		if(g_pModelLightTableTexture != *(void**)g_pGlobalPan)
@@ -1191,7 +1119,7 @@ int d3d_RenderScene(void *pContext)
 							x = pMip->m_Width;
 							while(x--)
 							{
-								pColor = &pTex->m_pPalette->m_Colors[*pSrc++];
+								pColor = &((TexColor*)pTex->m_pPalette)[*pSrc++];
 								*pDest++ = (BYTE)(((int)pColor->m_R + pColor->m_G + pColor->m_B) / 3);
 							}
 
@@ -1257,7 +1185,7 @@ int d3d_RenderScene(void *pContext)
 			else
 			{
 				d3d_SetDrawMode(0);
-				d3d_DrawWorld();
+				d3d_DrawWorld(TRUE);
 				d3d_DrawWorldPolies(0);
 			}
 
@@ -1352,4 +1280,5 @@ void d3d_InitDraw()
 	sb_Init(&g_PolyGroupBank, 0xc, 0x64);
 	sb_Init2(&g_DeferredPolyBank, sizeof(DeferredPoly), 0x80, 0x300);
 	g_TLVertPool = NULL;
+	g_bUnknown166FAC = FALSE;
 }

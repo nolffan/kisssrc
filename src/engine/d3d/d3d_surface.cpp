@@ -30,6 +30,7 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <stdio.h>
 #include <string.h>
 #include "d3d_state.h"
@@ -171,7 +172,7 @@ void d3d_UnlockSurface(void *hSurface)
 //	ROUTINE:	d3d_LockScreen   [0x10016530]
 // ----------------------------------------------------------------------- //
 
-int d3d_LockScreen(int left, int top, int right, int bottom, void **pData, long *pPitch)
+DBOOL d3d_LockScreen(int left, int top, int right, int bottom, void **pData, long *pPitch)
 {
 	DDSURFACEDESC2 desc;
 
@@ -489,6 +490,22 @@ void d3d_GetNumBackBuffers(DWORD *pNumBackBuffers)
 
 	memset(&ddsd, 0, sizeof(ddsd));
 	ddsd.dwSize = sizeof(ddsd);
-	IDirectDrawSurface4_GetSurfaceDesc(g_pBackBuffer, &ddsd);
+	IDirectDrawSurface4_GetSurfaceDesc(g_pFrontBuffer, &ddsd);
 	*pNumBackBuffers = ddsd.dwBackBufferCount;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_WriteScreenPCX   [KISS 0x10021c36]
+//
+//	PURPOSE:	Writes a small copy of the back buffer to a PCX file with
+//				256 colors. pWidth and pHeight are its size.
+//
+//	NOT WRITTEN: retail uses classes that we do not have at this time (the
+//				16-bit images at 0x10021f2a..0x10022371, the color quantizer
+//				at 0x10015320 and the PCX writer at 0x10015c10..0x10015e20).
+// ----------------------------------------------------------------------- //
+
+void d3d_WriteScreenPCX(void *pFilename, void *pWidth, void *pHeight)
+{
 }

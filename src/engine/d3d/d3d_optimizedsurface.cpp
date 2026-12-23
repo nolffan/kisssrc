@@ -26,29 +26,13 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <string.h>
 #include "d3d_state.h"
 
 
-// Defined in other files (to headers at integration)
-
 // d3d_texture.cpp: a texture format (0x9c bytes). A copy of the
 // declaration in d3d_texture.cpp (to d3d_state.h at integration).
-struct TextureFormat
-{
-	DLink			m_Link;				// 0x00 (in g_TextureFormatList)
-	DDPIXELFORMAT	m_PF;				// 0x0c
-	DWORD			m_nRBits;			// 0x2c
-	DWORD			m_nGBits;			// 0x30
-	DWORD			m_nBBits;			// 0x34
-	DWORD			m_nABits;			// 0x38
-	DWORD			m_8888Shifts[4][2];	// 0x3c (right, left)
-	DWORD			m_565Shifts[3][2];	// 0x5c
-	DWORD			m_555Shifts[3][2];	// 0x74
-	WORD			m_Masks[4];			// 0x8c
-	DWORD			m_b1555;			// 0x94
-	DWORD			m_b565;				// 0x98
-};
 
 
 void	d3d_SetTextureModulate();						// 0x10010660 (d3d_common.cpp)
@@ -270,9 +254,27 @@ BOOL d3d_FillOptimizedSurface(D3DSurface *pSurface, TextureFormat *pFormat, DWOR
 void d3d_UnoptimizeSurface(void *hSurface)
 {
 	D3DSurface *pSurface = (D3DSurface*)hSurface;
+	OptimizedTile *pTile;
+	DWORD i, nTiles;
 
-	if(pSurface)
-		d3d_FreeOptimizedSurface(pSurface);
+	// The same code as d3d_FreeOptimizedSurface.
+	if(pSurface && pSurface->m_pOptimized)
+	{
+		nTiles = pSurface->m_pOptimized->m_nTilesX * pSurface->m_pOptimized->m_nTilesY;
+		for(i=0; i < nTiles; i++)
+		{
+			pTile = &pSurface->m_pOptimized->m_Tiles[i];
+
+			if(pTile->m_pTexture)
+				pTile->m_pTexture->Release();
+
+			if(pTile->m_pSurface)
+				pTile->m_pSurface->Release();
+		}
+
+		dfree(pSurface->m_pOptimized);
+		pSurface->m_pOptimized = NULL;
+	}
 }
 
 
@@ -283,7 +285,7 @@ void d3d_UnoptimizeSurface(void *hSurface)
 //				the pixels to them.
 // ----------------------------------------------------------------------- //
 
-int d3d_OptimizeSurface(void *hSurface, DWORD transparentColor)
+DBOOL d3d_OptimizeSurface(void *hSurface, DWORD transparentColor)
 {
 	D3DSurface *pSurface = (D3DSurface*)hSurface;
 	TextureFormat *pFormat;
@@ -376,7 +378,7 @@ int d3d_OptimizeSurface(void *hSurface, DWORD transparentColor)
 //	ROUTINE:	d3d_StartOptimized2D   [0x10015e10]
 // ----------------------------------------------------------------------- //
 
-int d3d_StartOptimized2D()
+DBOOL d3d_StartOptimized2D()
 {
 	if(!g_pD3DDevice || !g_bIn3D)
 		return(FALSE);
@@ -431,7 +433,7 @@ void d3d_EndOptimized2D()
 //	ROUTINE:	d3d_IsInOptimized2D   [0x10015fb0]
 // ----------------------------------------------------------------------- //
 
-int d3d_IsInOptimized2D()
+DBOOL d3d_IsInOptimized2D()
 {
 	return((DBOOL)g_bInOptimized2D);
 }

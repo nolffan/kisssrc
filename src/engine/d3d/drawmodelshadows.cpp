@@ -42,82 +42,25 @@
 
 // Includes...
 
+#include "r_types.h"
 #include "d3d_state.h"
 
-
-// Defined in other files (to headers at integration)
 
 #include "common_draw.h"
 
 // The view parameters of the frame (.bss 0x1004551c (?)).
-struct ViewParams
-{
-	BYTE		m_Pad000[0x88];
-	float		m_NearZ;				// 0x088 (0x100455a4)
-	float		m_Unknown08c;			// 0x08c
-	float		m_FarZ;					// 0x090 (0x100455ac)
-	BYTE		m_Pad094[0x11c - 0x94];
-	DMatrix		m_FullTransform;		// 0x11c (0x10045638)
-	BYTE		m_Pad15c[0x21c - 0x15c];
-	float		m_fProjScaleX;			// 0x21c (0x10045738)
-	float		m_fProjCenterX;			// 0x220
-	float		m_fProjScaleY;			// 0x224
-	float		m_fProjCenterY;			// 0x228
-	float		m_fProjScaleZ;			// 0x22c
-	float		m_fProjOffsetZ;			// 0x230
-	BYTE		m_Pad234[0x2d0 - 0x234];
-	DPlane		m_ClipPlanes[6];		// 0x2d0 (0x100457ec)
-};
 
 
 // The model draw data of drawmodel.cpp (the names of drawmodel.cpp).
-struct ModelAnim
-{
-	BYTE		m_Pad00[8];
-	DVector		m_vDims;				// 0x08
-};
 
-struct ModelInstance
-{
-	BYTE		m_Pad000[0x38];
-	DVector		m_Pos;					// 0x038
-	BYTE		m_Pad044[0x128 - 0x44];
-	void		*m_pSkin;				// 0x128 (a SharedTexture)
-	BYTE		m_Pad12c[0x15c - 0x12c];
-	ModelAnim	*m_pCurAnim;			// 0x15c (m_AnimTracker + 0x30)
-};
-
-struct Model
-{
-	BYTE		m_Pad000[0xb0];
-	long		m_nLODs;				// 0x0b0
-	BYTE		m_Pad0b4[0xc8 - 0xb4];
-	DMatrix		*m_Nodes;				// 0x0c8
-};
-
-struct ModelAnimTracker
-{
-	BYTE		m_Pad00[0x20];
-	ModelAnim	*m_pFromAnim;			// 0x20
-	BYTE		m_Pad24[0x2c - 0x24];
-	DWORD		m_iFromKey;				// 0x2c
-	BYTE		m_Pad30[0x3c - 0x30];
-	DWORD		m_iToKey;				// 0x3c
-	float		m_fPercent;				// 0x40
-};
 
 // The engine's texture (only the pointer to its RTexture).
-struct SharedTexture
-{
-	BYTE		m_Pad00[8];
-	RTexture	*m_pRenderData;			// 0x08
-};
 
 extern "C"
 {
 	extern ModelInstance	*g_100453d8;		// 0x100453d8 (drawmodel.cpp) the model instance
 	extern Model			*g_100453dc;		// 0x100453dc (drawmodel.cpp) the model
-	extern ModelAnimTracker	*g_100453d4;		// 0x100453d4 (drawmodel.cpp) its anim tracker
+	extern LTAnimTracker	*g_100453d4;		// 0x100453d4 (drawmodel.cpp) its anim tracker
 	extern long				g_100453d0;			// 0x100453d0 (drawmodel.cpp) the LOD
 }
 extern float		g_fModelDist;				// 0x100453cc (drawmodel.cpp)
@@ -515,11 +458,11 @@ void d3d_DrawModelBox()
 
 	d3d_UnsetTexture();
 
-	if(!g_100453d8->m_pCurAnim)
+	if(!g_100453d8->m_AnimTracker.m_pModel)
 		return;
 
 	pPos = &g_100453d8->m_Pos;
-	pDims = &g_100453d8->m_pCurAnim->m_vDims;
+	pDims = &trk_ToAnim(&g_100453d8->m_AnimTracker)->m_vDims;
 
 	corners[0].x = pPos->x - pDims->x;
 	corners[0].y = pPos->y + pDims->y;
@@ -590,8 +533,8 @@ static void d3d_DrawLine(DVector *pPt1, DVector *pPt2, DWORD color)
 	verts[1].y = pPt2->y;
 	verts[1].z = pPt2->z;
 
-	MatVMul_InPlace_H(&g_ViewParams.m_FullTransform, (DVector*)&verts[0]);
-	MatVMul_InPlace_H(&g_ViewParams.m_FullTransform, (DVector*)&verts[1]);
+	MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, (DVector*)&verts[0]);
+	MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, (DVector*)&verts[1]);
 
 	if(d3d_ClipLine(verts, CLIP_ALL))
 	{
@@ -713,15 +656,15 @@ void d3d_DrawModelShadows(DMatrix *pMat)
 	{
 		d3d_SetupShadowMatrix(&mShadow, &planes[i], &vLightPos[i], &g_ModelLightDirs[i]);
 
-		MatMul(&mTemp, &g_ViewParams.m_FullTransform, &mShadow);
+		MatMul(&mTemp, &g_ViewParams.m_mFullTransform, &mShadow);
 		MatMul(&mFinal, &mTemp, pMat);
 
 		// RETAIL BUG: the from animation is also given as the to
 		// animation (tracker +0x20 twice, not +0x20 and +0x30). The
 		// shadow thus does not blend into the next animation as the
 		// model does.
-		d3d_SetupModelTransforms(g_100453dc, g_100453d4->m_pFromAnim, g_100453d4->m_pFromAnim,
-			g_100453d4->m_iFromKey, g_100453d4->m_iToKey, g_100453d4->m_fPercent, &mFinal, g_100453dc->m_Nodes);
+		d3d_SetupModelTransforms(g_100453dc, trk_FromAnim(g_100453d4), trk_FromAnim(g_100453d4),
+			g_100453d4->m_Prev.m_iFrame, g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent, &mFinal, g_100453dc->m_Transforms);
 
 		// Clip the shadow sphere against the view planes.
 		MatVMul_H(&vCenter, &mShadow, &g_100453d8->m_Pos);
@@ -772,7 +715,7 @@ inline void d3d_SetupModelTexture(BOOL *pbFullbrite)
 	DWORD bAlphaBlend;
 	BOOL bFullbrite;
 
-	pSkin = (SharedTexture*)g_100453d8->m_pSkin;
+	pSkin = (SharedTexture*)g_100453d8->m_Unknown_0x128;
 	if(pSkin && g_CV_TextureModels && (g_ModelHookData.m_Flags & MHF_USETEXTURE))
 	{
 		if(!d3d_SetStageTexture(pSkin, g_CurTextureStage))

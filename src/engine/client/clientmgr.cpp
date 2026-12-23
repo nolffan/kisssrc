@@ -237,7 +237,7 @@
 
 	// shellnet.cpp: CSkyDef (clientmgr.h).
 
-	// The scene description of RenderStruct::RenderScene (renderstruct.h
+	// The scene description of RenderStruct::RenderScene (render.h
 	// +0x90). The layout is from cm_Render (Client 0x40f440); names
 	// from the 3.x SceneDesc where it has them.
 	struct SceneDesc

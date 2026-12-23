@@ -28,132 +28,31 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <math.h>
 #include "d3d_state.h"
-#ifndef ASSERT
-	#define ASSERT(x)
-#endif
-#include "../lib/StdLith/struct_bank.h"
 
-
-// Defined in other files (to headers at integration)
 
 #include "common_draw.h"
 
 // The vectors are the SDK's DVector (its assignment copies x, y, z).
 
 // The 32-byte TL vertex (D3DTLVERTEX, FVF 0x1c4) as the clippers see it.
-#include "clipvert.h"
 
-struct TLMatrix
-{
-	float	m[4][4];
-};
-
-// The view of the frame (common_draw.cpp), as this file uses it.
-struct ViewParams
-{
-	char		m_Pad00[0x11c];
-	TLMatrix	m_mWorldToCamera;		// +0x11c (0x10045638)
-	TLMatrix	m_m15C;					// +0x15c
-	TLMatrix	m_m19C;					// +0x19c
-	TLMatrix	m_mFullTransform;		// +0x1dc (0x100456f8)
-	float		m_fProjScaleX;			// +0x21c (0x10045738)
-	float		m_fProjCenterX;			// +0x220
-	float		m_fProjScaleY;			// +0x224
-	float		m_fProjCenterY;			// +0x228
-	float		m_fProjScaleZ;			// +0x22c
-	float		m_fProjOffsetZ;			// +0x230
-};
-
-// The engine's world (src/engine/inc/de_world.h), as this file uses it.
-struct SPolyVertex
-{
-	DVector			*m_pVert;			// +0x00
-	float			m_U;				// +0x04
-	float			m_V;				// +0x08
-	BYTE			m_Pad0C[8];			// +0x0c
-	BYTE			m_ColorB;			// +0x14
-	BYTE			m_ColorG;			// +0x15
-	BYTE			m_ColorR;			// +0x16
-	BYTE			m_ColorA;			// +0x17
-};
-
-// The engine's SharedTexture, as this file uses it.
-struct SharedTexture
-{
-	BYTE			m_Pad00[0x08];
-	RTexture		*m_pRenderData;		// +0x08
-	BYTE			m_Pad0C[0x1c - 0x0c];
-	struct GouraudGroup	*m_pGouraudGroup;	// +0x1c (d3d_QueueGouraudPoly)
-};
-
-struct Surface
-{
-	BYTE			m_Pad00[0x48];
-	SharedTexture	*m_pTexture;		// +0x48
-	DPlane			*m_pPlane;			// +0x4c
-};
-
-// An object of the engine (de_objects.h), as this file uses it.
-struct LTObject
-{
-	BYTE			m_Pad00[0x30];
-	BYTE			m_ColorR;			// +0x30
-	BYTE			m_ColorG;			// +0x31
-	BYTE			m_ColorB;			// +0x32
-	BYTE			m_ColorA;			// +0x33
-	BYTE			m_Pad34[0x38 - 0x34];
-	DVector			m_Pos;				// +0x38
-	BYTE			m_Pad44[0x128 - 0x44];
-	float			m_LightRadius;		// +0x128 (DynamicLight)
-};
 
 // A dynamic light that touches a polygon (a singly linked list).
-struct LightLink
-{
-	LightLink		*m_pNext;			// +0x00
-	LTObject		*m_pLight;			// +0x04
-};
 
-struct WorldPoly
-{
-	BYTE			m_Pad00[0x10];
-	Surface			*m_pSurface;		// +0x10
-	BYTE			m_Pad14[0x18 - 0x14];
-	LightLink		*m_pLights;			// +0x18
-	BYTE			m_Pad1C[0x40 - 0x1c];
-	WORD			m_nVertices;		// +0x40
-	WORD			m_nExtraVertices;	// +0x42 (the T-junction fixed vertices)
-	SPolyVertex		m_Vertices[1];		// +0x44
-};
 
 // A polygon in a list (bank g_DeferredPolyBank, 0x18 bytes).
-struct GouraudPolyRef
-{
-	WorldPoly		*m_pPoly;			// +0x00
-	DWORD			m_Reserved[3];
-	DWORD			m_ClipFlags;		// +0x10
-	GouraudPolyRef	*m_pNext;			// +0x14
-};
 
 // The polygons of one texture (bank g_PolyGroupBank, 0x0c bytes).
-struct GouraudGroup
-{
-	SharedTexture	*m_pTexture;		// +0x00
-	GouraudPolyRef	*m_pPolies;			// +0x04
-	GouraudGroup	*m_pNext;			// +0x08
-};
 
 // common_draw.cpp
 
 // d3d_draw.cpp
 extern GouraudGroup	*g_pGouraudPolies;			// 0x10045fb4
 extern StructBank	g_PolyGroupBank;			// 0x10045fbc: the GouraudGroup bank
-extern StructBank	g_DeferredPolyBank;			// 0x10045fd8: the GouraudPolyRef bank
-extern BYTE			g_LightTableB[256];			// 0x10045eb0
-extern BYTE			g_LightTableG[256];			// 0x10045db0
-extern BYTE			g_LightTableR[256];			// 0x10045cb0
+extern StructBank	g_DeferredPolyBank;			// 0x10045fd8: the DeferredPoly bank
 extern DWORD		g_bDrawGouraudFullbrites;	// 0x10045cac
 
 void	d3d_DrawPolyFlat(WorldPoly *pPoly);		// 0x10010e20 (d3d_draw.cpp)
@@ -234,7 +133,7 @@ inline void d3d_LightGouraudPoly(WorldPoly *pPoly, ClipVert *pVerts)
 		if(0.0f > dist)
 			dist = -dist;
 
-		radius = pLight->m_LightRadius;
+		radius = ((DynamicLight*)pLight)->m_LightRadius;
 		if(dist < radius)
 		{
 			oneOverRadius = 1.0f / radius;
@@ -319,7 +218,7 @@ inline BOOL ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
 }
 
 // Non-homogenous matrix multiply (matrix_ops.h MatVMul_InPlace).
-inline void TL_MatVMul_InPlace(TLMatrix *pMat, DVector *pSrc)
+inline void TL_MatVMul_InPlace(DMatrix *pMat, DVector *pSrc)
 {
 	DVector temp;
 
@@ -330,7 +229,7 @@ inline void TL_MatVMul_InPlace(TLMatrix *pMat, DVector *pSrc)
 }
 
 // Matrix multiply with the homogenous divide (MatVMul_InPlace_H).
-inline float TL_MatVMul_InPlace_H(TLMatrix *pMat, DVector *pSrc)
+inline float TL_MatVMul_InPlace_H(DMatrix *pMat, DVector *pSrc)
 {
 	float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
 	DVector temp;
@@ -350,9 +249,9 @@ inline void d3d_ProjectTLVert(ClipVert *pVert)
 
 	rhw = 1.0f / pVert->m_vPos.z;
 	pVert->m_fRHW = rhw;
-	pVert->m_vPos.x = (pVert->m_vPos.x*g_ViewParams.m_fProjScaleX + pVert->m_vPos.z*g_ViewParams.m_fProjCenterX) * rhw;
-	pVert->m_vPos.y = (pVert->m_vPos.y*g_ViewParams.m_fProjScaleY + pVert->m_vPos.z*g_ViewParams.m_fProjCenterY) * rhw;
-	pVert->m_vPos.z = (pVert->m_vPos.z*g_ViewParams.m_fProjScaleZ + g_ViewParams.m_fProjOffsetZ) * rhw;
+	pVert->m_vPos.x = (pVert->m_vPos.x*g_ViewParams.m_fProjX + pVert->m_vPos.z*g_ViewParams.m_fProjXZ) * rhw;
+	pVert->m_vPos.y = (pVert->m_vPos.y*g_ViewParams.m_fProjY + pVert->m_vPos.z*g_ViewParams.m_fProjYZ) * rhw;
+	pVert->m_vPos.z = (pVert->m_vPos.z*g_ViewParams.m_fProjZ + g_ViewParams.m_fProjZW) * rhw;
 }
 
 // Transforms the vertices to the screen. Clips them first if g_ClipFlags
@@ -467,11 +366,11 @@ void d3d_QueueGouraudPoly(WorldPoly *pPoly)
 {
 	SharedTexture *pTexture;
 	GouraudGroup *pGroup;
-	GouraudPolyRef *pRef;
+	DeferredPoly *pRef;
 
 	pTexture = pPoly->m_pSurface->m_pTexture;
-	pGroup = pTexture->m_pGouraudGroup;
-	if(!pGroup)
+	pGroup = (GouraudGroup*)pTexture->m_pGouraudGroup;
+	if(!pGroup || !g_pGouraudPolies)
 	{
 		pGroup = (GouraudGroup*)sb_Allocate(&g_PolyGroupBank);
 		pGroup->m_pTexture = pTexture;
@@ -481,7 +380,7 @@ void d3d_QueueGouraudPoly(WorldPoly *pPoly)
 		g_pGouraudPolies = pGroup;
 	}
 
-	pRef = (GouraudPolyRef*)sb_Allocate(&g_DeferredPolyBank);
+	pRef = (DeferredPoly*)sb_Allocate(&g_DeferredPolyBank);
 	pRef->m_pNext = pGroup->m_pPolies;
 	pGroup->m_pPolies = pRef;
 	pRef->m_pPoly = pPoly;
@@ -527,7 +426,7 @@ void d3d_DrawGouraudPoly(WorldPoly *pPoly)
 	pOut = verts;
 	for(i=nVerts; i > 0; i--)
 	{
-		d3d_CopyVec(&pOut->m_vPos, pSrc->m_pVert);
+		d3d_CopyVec(&pOut->m_vPos, &pSrc->m_Vertex->m_Vec);
 		pOut->m_Color[2] = g_LightTableR[pSrc->m_ColorR];
 		pOut->m_Color[1] = g_LightTableG[pSrc->m_ColorG];
 		pOut->m_Color[0] = g_LightTableB[pSrc->m_ColorB];
@@ -634,7 +533,7 @@ void d3d_UnsetGouraudBlend()
 void d3d_FlushGouraudPolies()
 {
 	GouraudGroup *pGroup, *pNextGroup;
-	GouraudPolyRef *pRef, *pNextRef;
+	DeferredPoly *pRef, *pNextRef;
 
 	for(pGroup=g_pGouraudPolies; pGroup; pGroup=pNextGroup)
 	{

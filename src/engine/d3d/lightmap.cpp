@@ -19,12 +19,11 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <math.h>
 #include <string.h>
 #include "common_stuff.h"
 
-
-// Defined in other files (to headers at integration)
 
 // A dynamic light object (the engine's DynamicLight object).
 struct LMLight
@@ -48,17 +47,11 @@ struct LMLightLink
 	LMLight			*m_pLight;			// 0x04
 };
 
-struct LMSurface
-{
-	unsigned char	m_Unknown0[0x24];
-	DVector		P;					// 0x24 (the lightmap X axis)
-	DVector		Q;					// 0x30 (the lightmap Y axis)
-};
 
 struct LMPoly
 {
 	unsigned char	m_Unknown0[0x10];
-	LMSurface		*m_pSurface;		// 0x10
+	Surface		*m_pSurface;		// 0x10
 	unsigned char	m_Unknown14[4];
 	LMLightLink		*m_pLights;			// 0x18
 	unsigned char	m_Unknown1C[4];
@@ -171,15 +164,15 @@ BOOL lm_AddDynamicLights(LMPoly *pPoly, WORD *pSrc, long srcPitch,
 		return(bChanged);
 	}
 
-	mag = LM_PIXELSIZE / pPoly->m_pSurface->P.Mag() / pPoly->m_pSurface->P.Mag();
-	vRight.x = pPoly->m_pSurface->P.x * mag;
-	vRight.y = pPoly->m_pSurface->P.y * mag;
-	vRight.z = pPoly->m_pSurface->P.z * mag;
+	mag = LM_PIXELSIZE / pPoly->m_pSurface->m_Vectors[3].Mag() / pPoly->m_pSurface->m_Vectors[3].Mag();
+	vRight.x = pPoly->m_pSurface->m_Vectors[3].x * mag;
+	vRight.y = pPoly->m_pSurface->m_Vectors[3].y * mag;
+	vRight.z = pPoly->m_pSurface->m_Vectors[3].z * mag;
 
-	mag = LM_PIXELSIZE / pPoly->m_pSurface->Q.Mag() / pPoly->m_pSurface->Q.Mag();
-	vUp.x = pPoly->m_pSurface->Q.x * mag;
-	vUp.y = pPoly->m_pSurface->Q.y * mag;
-	vUp.z = pPoly->m_pSurface->Q.z * mag;
+	mag = LM_PIXELSIZE / pPoly->m_pSurface->m_Vectors[4].Mag() / pPoly->m_pSurface->m_Vectors[4].Mag();
+	vUp.x = pPoly->m_pSurface->m_Vectors[4].x * mag;
+	vUp.y = pPoly->m_pSurface->m_Vectors[4].y * mag;
+	vUp.z = pPoly->m_pSurface->m_Vectors[4].z * mag;
 
 	for (pLink=pPoly->m_pLights; pLink; pLink=pLink->m_pNext)
 	{
@@ -189,8 +182,8 @@ BOOL lm_AddDynamicLights(LMPoly *pPoly, WORD *pSrc, long srcPitch,
 		g = pLight->m_ColorG;
 		b = pLight->m_ColorB;
 
-		invRadiusSqr = 1.0f / (pLight->m_LightRadius * pLight->m_LightRadius);
-		radiusSqr = pLight->m_LightRadius * pLight->m_LightRadius;
+		invRadiusSqr = 1.0f / (((DynamicLight*)pLight)->m_LightRadius * ((DynamicLight*)pLight)->m_LightRadius);
+		radiusSqr = ((DynamicLight*)pLight)->m_LightRadius * ((DynamicLight*)pLight)->m_LightRadius;
 
 		vDelta = pPoly->m_LMOrigin;
 		vDelta.x -= pLight->m_Pos.x;
@@ -342,7 +335,8 @@ void lm_SetLightSaturate(float saturate)
 
 	for (i=0; i < 64; i++)
 	{
-		val = (float)i * (1.0f / 63.0f) * saturate;
+		val = (float)i * (1.0f / 63.0f);
+		val *= saturate;
 		if (val > 1.0f)
 			val = 1.0f;
 

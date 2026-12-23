@@ -18,37 +18,8 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <windows.h>
-
-
-// Defined in other files (to headers at integration)
-
-template<class T> class _CVector
-{
-public:
-	float		x, y, z;
-};
-
-#define DVector _CVector<float>
-
-typedef struct DPlane_t
-{
-	DVector		m_Normal;
-	float		m_Dist;
-} DPlane;
-
-// A BSP node (de_world.h), as this file reads it.
-struct Node
-{
-	DWORD		m_Flags;			// +0x00
-	void		*m_pPoly;			// +0x04
-	DPlane		*m_pPlane;			// +0x08
-	BYTE		m_Pad0C[0x2c - 0x0c];
-	Node		*m_Sides[2];		// +0x2c
-};
-
-#define NF_IN		1
-#define NF_OUT		2
 
 
 // Defines...

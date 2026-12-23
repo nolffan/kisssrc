@@ -46,7 +46,7 @@ RSC=rc.exe
 # PROP Ignore_Export_Lib 0
 # PROP Target_Dir ""
 # ADD BASE CPP /nologo /MD /W3 /GX /O2 /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_AFXDLL" /Yu"stdafx.h" /FD /c
-# ADD CPP /nologo /MT /W3 /O2 /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /c
+# ADD CPP /nologo /MT /W3 /O2 /I "..\inc" /I "..\..\AppHeaders" /I "..\lib\StdLith" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "LT_RENDER_BUILD" /c
 # ADD BASE MTL /nologo /D "NDEBUG" /mktyplib203 /o NUL /win32
 # ADD MTL /nologo /D "NDEBUG" /mktyplib203 /o NUL /win32
 # ADD BASE RSC /l 0x409 /d "NDEBUG" /d "_AFXDLL"
@@ -131,6 +131,14 @@ SOURCE=.\common_stuff.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\portals.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\surfsprites.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\conparse.cpp
 # End Source File
 # Begin Source File
@@ -156,6 +164,15 @@ SOURCE=.\d3d_optimizedsurface.cpp
 # Begin Source File
 
 SOURCE=.\d3d_surface.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /O1
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -267,7 +284,23 @@ SOURCE=.\d3d_state.h
 # End Source File
 # Begin Source File
 
-SOURCE=.\renderstruct.h
+SOURCE=.\r_types.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\drawpoly.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\portals.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\surfsprites.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\visibleset.h
 # End Source File
 # End Group
 # End Target

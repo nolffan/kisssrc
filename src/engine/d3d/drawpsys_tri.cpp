@@ -24,234 +24,39 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <windows.h>
 #include <ddraw.h>
 #include <d3d.h>
 #include "counter.h"
-#include "../lib/StdLith/Dynarray.h"
-
-
-// The SDK types (basetypes_de.h, dlink.h, matrix_ops.h), as d3d.ren uses
-// them. The empty constructor of DVector gives the empty initializer.
-
-template<class T> class _CVector
-{
-public:
-	_CVector() {}
-
-	float x, y, z;
-};
-
-#define DVector _CVector<float>
-
-typedef struct
-{
-	float m[4][4];
-} DMatrix;
-
-typedef struct DPlane_t
-{
-	DVector		m_Normal;
-	float		m_Dist;
-} DPlane;
-
-class DLink
-{
-public:
-	DLink		*m_pPrev, *m_pNext;
-	void		*m_pData;
-};
-
-static __inline void MatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2)
-{
-	pDest->m[0][0] = pMat1->m[0][0]*pMat2->m[0][0] + pMat1->m[0][1]*pMat2->m[1][0] + pMat1->m[0][2]*pMat2->m[2][0] + pMat1->m[0][3]*pMat2->m[3][0];
-	pDest->m[1][0] = pMat1->m[1][0]*pMat2->m[0][0] + pMat1->m[1][1]*pMat2->m[1][0] + pMat1->m[1][2]*pMat2->m[2][0] + pMat1->m[1][3]*pMat2->m[3][0];
-	pDest->m[2][0] = pMat1->m[2][0]*pMat2->m[0][0] + pMat1->m[2][1]*pMat2->m[1][0] + pMat1->m[2][2]*pMat2->m[2][0] + pMat1->m[2][3]*pMat2->m[3][0];
-	pDest->m[3][0] = pMat1->m[3][0]*pMat2->m[0][0] + pMat1->m[3][1]*pMat2->m[1][0] + pMat1->m[3][2]*pMat2->m[2][0] + pMat1->m[3][3]*pMat2->m[3][0];
-
-	pDest->m[0][1] = pMat1->m[0][0]*pMat2->m[0][1] + pMat1->m[0][1]*pMat2->m[1][1] + pMat1->m[0][2]*pMat2->m[2][1] + pMat1->m[0][3]*pMat2->m[3][1];
-	pDest->m[1][1] = pMat1->m[1][0]*pMat2->m[0][1] + pMat1->m[1][1]*pMat2->m[1][1] + pMat1->m[1][2]*pMat2->m[2][1] + pMat1->m[1][3]*pMat2->m[3][1];
-	pDest->m[2][1] = pMat1->m[2][0]*pMat2->m[0][1] + pMat1->m[2][1]*pMat2->m[1][1] + pMat1->m[2][2]*pMat2->m[2][1] + pMat1->m[2][3]*pMat2->m[3][1];
-	pDest->m[3][1] = pMat1->m[3][0]*pMat2->m[0][1] + pMat1->m[3][1]*pMat2->m[1][1] + pMat1->m[3][2]*pMat2->m[2][1] + pMat1->m[3][3]*pMat2->m[3][1];
-
-	pDest->m[0][2] = pMat1->m[0][0]*pMat2->m[0][2] + pMat1->m[0][1]*pMat2->m[1][2] + pMat1->m[0][2]*pMat2->m[2][2] + pMat1->m[0][3]*pMat2->m[3][2];
-	pDest->m[1][2] = pMat1->m[1][0]*pMat2->m[0][2] + pMat1->m[1][1]*pMat2->m[1][2] + pMat1->m[1][2]*pMat2->m[2][2] + pMat1->m[1][3]*pMat2->m[3][2];
-	pDest->m[2][2] = pMat1->m[2][0]*pMat2->m[0][2] + pMat1->m[2][1]*pMat2->m[1][2] + pMat1->m[2][2]*pMat2->m[2][2] + pMat1->m[2][3]*pMat2->m[3][2];
-	pDest->m[3][2] = pMat1->m[3][0]*pMat2->m[0][2] + pMat1->m[3][1]*pMat2->m[1][2] + pMat1->m[3][2]*pMat2->m[2][2] + pMat1->m[3][3]*pMat2->m[3][2];
-
-	pDest->m[0][3] = pMat1->m[0][0]*pMat2->m[0][3] + pMat1->m[0][1]*pMat2->m[1][3] + pMat1->m[0][2]*pMat2->m[2][3] + pMat1->m[0][3]*pMat2->m[3][3];
-	pDest->m[1][3] = pMat1->m[1][0]*pMat2->m[0][3] + pMat1->m[1][1]*pMat2->m[1][3] + pMat1->m[1][2]*pMat2->m[2][3] + pMat1->m[1][3]*pMat2->m[3][3];
-	pDest->m[2][3] = pMat1->m[2][0]*pMat2->m[0][3] + pMat1->m[2][1]*pMat2->m[1][3] + pMat1->m[2][2]*pMat2->m[2][3] + pMat1->m[2][3]*pMat2->m[3][3];
-	pDest->m[3][3] = pMat1->m[3][0]*pMat2->m[0][3] + pMat1->m[3][1]*pMat2->m[1][3] + pMat1->m[3][2]*pMat2->m[2][3] + pMat1->m[3][3]*pMat2->m[3][3];
-}
-
-__inline float MatVMul_H(DVector *pDest, DMatrix *pMat, DVector *pSrc)
-{
-	float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
-
-	pDest->x = one_over_w * (pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3]);
-	pDest->y = one_over_w * (pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3]);
-	pDest->z = one_over_w * (pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3]);
-
-	return one_over_w;
-}
-
-__inline float MatVMul_InPlace_H(DMatrix *pMat, DVector *pSrc)
-{
-	float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
-	DVector temp;
-
-	temp.x = one_over_w * (pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3]);
-	temp.y = one_over_w * (pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3]);
-	temp.z = one_over_w * (pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3]);
-
-	pSrc->x = temp.x;
-	pSrc->y = temp.y;
-	pSrc->z = temp.z;
-	return one_over_w;
-}
 
 
 // The engine structures that this file reads (de_objects.h).
 
-struct PSParticle
-{
-	DVector		m_Velocity;			// +0x00
-	DVector		m_Color;			// +0x0c 0-255
-	PSParticle	*m_pNext;			// +0x18
-	DVector		m_Pos;				// +0x1c
-	float		m_Unknown28;		// +0x28
-	PSParticle	*m_pPrev;			// +0x2c
-};
-
-struct LTParticleSystem
-{
-	char		m_Pad00[0x30];
-	BYTE		m_ColorR;			// +0x30
-	BYTE		m_ColorG;			// +0x31
-	BYTE		m_ColorB;			// +0x32
-	BYTE		m_ColorA;			// +0x33
-	void		*m_Attachments;		// +0x34
-	DVector		m_Pos;				// +0x38
-	float		m_Rotation[4];		// +0x44 (a quaternion)
-	DVector		m_Scale;			// +0x54
-	char		m_Pad60[0x128 - 0x60];
-	PSParticle	m_ParticleHead;		// +0x128 (m_pNext at +0x140)
-	void		*m_pParticleBank;	// +0x158
-	void		*m_pCurTexture;		// +0x15c (a SharedTexture)
-	char		m_Pad160[0x19c - 0x160];
-	int			m_nParticles;		// +0x19c
-	char		m_Pad1a0[0x1c0 - 0x1a0];
-	float		m_ParticleRadius;	// +0x1c0
-	DWORD		m_psFlags;			// +0x1c4
-};
 
 // PS_ flags (m_psFlags).
 #define PS_SHADOWS			2
 
 // The engine's texture (only the render data is used here).
-struct SharedTexture
-{
-	char		m_Pad00[8];
-	struct RTexture	*m_pRenderData;	// +0x08
-};
 
 // The BSP node (de_world.h): only a pointer here.
-struct Node;
 
-
-// A counter that adds its time to a DWORD at the end of its scope.
-class CountAdder : public CBaseCounter
-{
-public:
-				CountAdder(DWORD *pCount)
-				{
-					m_pCount = pCount;
-					cnt_StartCounter(this);
-				}
-
-				~CountAdder()
-				{
-					*m_pCount += cnt_EndCounter(this);
-				}
-
-	DWORD		*m_pCount;
-};
-
-
-// Defined in other files (to headers at integration)
 
 #include "common_draw.h"
 
 // A texture in video memory (d3d_state.h, range B).
-struct RTexture
-{
-	float					m_fInvWidth;		// 0x00
-	float					m_fInvHeight;		// 0x04
-	LPDIRECT3DTEXTURE2		m_pD3DTexture;		// 0x08
-	LPDIRECTDRAWSURFACE4	m_pSurface;			// 0x0c
-	DWORD					m_MemoryUse;		// 0x10
-	WORD					m_FrameCode;		// 0x14
-	WORD					m_Pad16;			// 0x16
-	RTexture				*m_pSelf;			// 0x18
-	DLink					m_Link;				// 0x1c
-	WORD					m_Width;			// 0x28
-	WORD					m_Height;			// 0x2a
-	void					*m_pSharedTexture;	// 0x2c
-	BYTE					m_bFullbrite;		// 0x30
-	BYTE					m_Stage;			// 0x31
-	WORD					m_bMasterPalette;	// 0x32
-	DWORD					m_Flags;			// 0x34
-	RTexture				*m_pNext;			// 0x38
-};
 
-// The engine's RenderStruct (renderstruct.h): only +0x40 here.
-struct RenderStruct
-{
-	char		m_Pad00[0x40];
-	DWORD		m_nTrisDrawn;		// 0x40 (the texture memory used this frame)
-};
+// The engine's RenderStruct (render.h): only +0x40 here.
 
 // common_draw.cpp: the view state (only the fields used here).
-struct ViewParams
-{
-	char		m_Pad00[0x1c];
-	int			m_Left;				// +0x1c
-	int			m_Top;				// +0x20
-	int			m_Right;			// +0x24
-	int			m_Bottom;			// +0x28
-	float		m_fScreenMinX;		// +0x2c
-	float		m_fScreenMaxX;		// +0x30
-	float		m_fScreenMinY;		// +0x34
-	float		m_fScreenMaxY;		// +0x38
-	char		m_Pad3c[0x88 - 0x3c];
-	float		m_NearZ;			// +0x88
-	float		m_FarZ;				// +0x8c
-	float		m_Unknown90;		// +0x90
-	float		m_fFovXScale;		// +0x94
-	char		m_Pad98[0x11c - 0x98];
-	DMatrix		m_mProjection;		// +0x11c (camera to clip space)
-	DMatrix		m_mDevice;			// +0x15c (clip space to the screen)
-};
 
 // common_draw.cpp: the scene description (only +0x14 here).
-struct SceneDesc
-{
-	char		m_Pad00[0x14];
-	DWORD		*m_pTicks_Render_Particles;	// +0x14
-};
 
-struct WorldBsp
-{
-	char		m_Pad00[0x44];
-	Node		*m_pRootNode;		// +0x44
-};
 
 extern "C" float		g_100459dc;						// common_draw.cpp: the light scale (r)
 extern "C" float		g_100459e0;						// common_draw.cpp: (g)
 extern "C" float		g_100459e4;						// common_draw.cpp: (b)
 
-extern RenderStruct			*g_pStruct;					// 0x10045c84 (common_stuff.cpp)
 extern LPDIRECT3DDEVICE3	g_pD3DDevice;				// 0x100461f8 (d3d_init.cpp)
 extern DWORD				g_CurTextureStage;			// 0x1004603c (d3d_init.cpp)
 extern RTexture				*g_pCurTexture[2];			// 0x10046520 (d3d_texture.cpp)
@@ -318,7 +123,7 @@ static PSParticle* d3d_DrawParticleBatch(LTParticleSystem *pSystem, PSParticle *
 
 void d3d_DrawParticleSystem(LTParticleSystem *pSystem)
 {
-	CountAdder cntAdd(g_pSceneDesc->m_pTicks_Render_Particles);
+	CountAdder cntAdd(g_pSceneDesc->m_pTicks_Render_ParticleSystems);
 	DMatrix mObj, mShadow, mTemp, mFull;
 	DMatrix *pShadow;
 	DVector vFrom, vTo, vIPos;
@@ -346,7 +151,7 @@ void d3d_DrawParticleSystem(LTParticleSystem *pSystem)
 		}
 	}
 
-	d3d_SetupTransform(&pSystem->m_Pos, pSystem->m_Rotation, &pSystem->m_Scale, &mObj);
+	d3d_SetupTransform(&pSystem->m_Pos, (float*)&pSystem->m_Rotation, &pSystem->m_Scale, &mObj);
 	MatMul(&mFull, &g_ViewParams.m_mProjection, &mObj);
 
 	vFrom = pSystem->m_Pos;
@@ -378,7 +183,7 @@ void d3d_DrawParticleSystem(LTParticleSystem *pSystem)
 		vTo.y = vFrom.y - 200.0f;
 		vTo.z = vFrom.z;
 
-		if(i_IntersectLine(g_pWorldBsp->m_pRootNode, &vFrom, &vTo, &vIPos, &iPlane, NULL))
+		if(i_IntersectLine(g_pWorldBsp->m_RootNode, &vFrom, &vTo, &vIPos, &iPlane, NULL))
 		{
 			pShadow = &mShadow;
 			pShadow->m[0][0] = iPlane.m_Normal.y;
@@ -474,7 +279,7 @@ static PSParticle* d3d_DrawParticleBatch(LTParticleSystem *pSystem, PSParticle *
 			if(vPt.z > g_ViewParams.m_NearZ && vPt.z < g_ViewParams.m_FarZ &&
 				vPt.x > -vPt.z && vPt.x < vPt.z && vPt.y < vPt.z && vPt.y > -vPt.z)
 			{
-				fRHW = MatVMul_InPlace_H(&g_ViewParams.m_mDevice, &vPt);
+				fRHW = MatVMul_InPlace_H(&g_ViewParams.m_DeviceTimesProjection, &vPt);
 				fSize = fSizeScale * fRHW;
 
 				r = RoundFloatToLong(vColor.x * pParticle->m_Color.x);
@@ -589,7 +394,6 @@ static PSParticle* d3d_DrawParticleBatch(LTParticleSystem *pSystem, PSParticle *
 //	this function with the initializer.
 // ----------------------------------------------------------------------- //
 
-struct ClipVert;
 
 void __fastcall NullVertFn(ClipVert *pDest, ClipVert *pSrc)
 {

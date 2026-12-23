@@ -1,0 +1,69 @@
+// surfsprites.h -- the surface sprites (surfsprites.cpp): small sprites on
+// the world polygons, for example the bullet marks.
+//
+// They are new in KISS. The console variable SurfSprites gives the maximum.
+
+#ifndef __SURFSPRITES_H__
+#define __SURFSPRITES_H__
+
+	#include "r_types.h"
+
+
+	#define MAX_SURFSPRITES		1024
+
+	struct SurfSprite
+	{
+		BYTE		m_Unknown00[0x104];		// +0x000 not known
+		HPOLY		m_hPoly;				// +0x104
+		DWORD		m_Unknown108;			// +0x108 not known
+		SurfSprite	*m_pNext;				// +0x10c in the list of the polygon
+	};
+	typedef char __check_SurfSprite[(sizeof(SurfSprite) == 0x110) ? 1 : -1];
+
+	// The list of the surface sprites of a polygon: WorldPoly::m_pData
+	// points to it.
+	class SurfSpriteList
+	{
+	public:
+
+		void		AddTail(SurfSprite *pSprite);		// 0x10016130
+
+		SurfSprite	*m_pHead;				// +0x00
+	};
+
+	// All the surface sprites. When the array is full, a new sprite uses
+	// the memory of the oldest sprite.
+	class SurfSpriteMgr
+	{
+	public:
+
+					SurfSpriteMgr() {}
+
+		SurfSprite*	Allocate();							// 0x10015ff0
+
+		void		Reset()
+		{
+			int i;
+
+			for(i=0; i < MAX_SURFSPRITES; i++)
+				m_Sprites[i].m_pNext = NULL;
+
+			m_nSprites = 0;
+			m_iCur = 0;
+			m_iOldest = 0;
+			m_nMax = g_CV_SurfSprites;
+			if(m_nMax > MAX_SURFSPRITES || m_nMax < 0)
+				m_nMax = MAX_SURFSPRITES;
+		}
+
+		SurfSprite	m_Sprites[MAX_SURFSPRITES];	// +0x00000
+		int			m_iCur;						// +0x44000 (-1: the array is full)
+		int			m_nSprites;					// +0x44004
+		int			m_iOldest;					// +0x44008
+		int			m_nMax;						// +0x4400c
+	};
+
+	void	d3d_ResetSurfSprites();						// 0x10016170
+	void	d3d_CheckSurfSprites();						// 0x100161c0
+
+#endif  // __SURFSPRITES_H__

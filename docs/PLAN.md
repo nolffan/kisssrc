@@ -215,7 +215,7 @@ measurement that led to this. Next:
   `CloseWorlds`, `ReadObjectSubPacket`, `OnLightGridPacket` and
   `RelightWorld`. Each has a small difference in the registers or in the
   order of the instructions.
-  Next: the renderer's own views of the engine structures.
+  Next: the rest of the renderer.
 - **The packet functions.** In `client.exe`, the form of the bodies of
   `CPacket::DoReadType` and `DoWriteType` (`packet.h`) sets which calls the
   compiler expands. Some functions that write packets are still near, for
@@ -235,7 +235,14 @@ measurement that led to this. Next:
   different register for one value.
   The link of our images does not put the functions at the retail
   addresses yet.
-- **`d3d.ren`** is the furthest from Shogo's.
+- **`d3d.ren`** is the furthest from Shogo's. The renderer now uses the
+  engine's own structures (`de_world.h`, `de_objects.h`, `render.h`), and
+  the object queues of Shogo are replaced by the visible sets of KISS
+  (`visibleset.h`, `tagnodes.cpp`). Not written: the canvases (retail
+  0x10026760 to 0x10026b40), the draw functions of the portals
+  (`portals.cpp`), and the parts of the texture code, the model code and
+  `RenderScene` that KISS changed. `src/engine/d3d/SPLIT.md` gives the
+  files.
 - `DE_Msg.dll` has no project yet.
 
 ### 9. modern

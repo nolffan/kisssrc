@@ -23,149 +23,29 @@
 
 // Includes...
 
+#include "r_types.h"
+#include "visibleset.h"
 #include "d3d_state.h"
 #include "counter.h"
 
-
-// Defined in other files (to headers at integration)
 
 #include "common_draw.h"
 
 // The engine types (src/engine/inc/de_objects.h, de_world.h), as the
 // renderer uses them.
-struct LTObject
-{
-	BYTE		m_Pad00[0x28];
-	DWORD		m_Flags;			// +0x28
-	BYTE		m_Pad2C[0x38 - 0x2c];
-	DVector		m_Pos;				// +0x38
-	BYTE		m_Pad44[0x128 - 0x44];
-};
 
-struct DynamicLight : public LTObject
-{
-	float		m_LightRadius;		// +0x128
-};
-
-struct Vertex
-{
-	DVector		m_Vec;				// +0x00
-	DWORD		m_Unknown_0xc;
-};
-
-struct SPolyVertex
-{
-	Vertex		*m_Vertex;			// +0x00
-	BYTE		m_Unknown_0x4[0x14];
-};
-
-struct LightLink;
-
-struct WorldPoly
-{
-	BYTE		m_Unknown_0x0[0x18];
-	LightLink	*m_pLights;			// +0x18 the dynamic lights that touch the polygon
-	BYTE		m_Unknown_0x1c[0x40 - 0x1c];
-	WORD		m_nVertices;		// +0x40
-	WORD		m_nExtraVertices;	// +0x42
-	SPolyVertex	m_Vertices[1];		// +0x44
-};
-
-#define NF_IN		1
-#define NF_OUT		2
-
-struct Node
-{
-	DWORD		m_Flags;			// +0x00
-	WorldPoly	*m_pPoly;			// +0x04
-	DPlane		*m_pPlane;			// +0x08
-	BYTE		m_Unknown_0xc[0x2c - 0xc];
-	Node		*m_Sides[2];		// +0x2c
-};
-
-struct WorldBsp
-{
-	BYTE		m_Unknown_0x0[0x44];
-	Node		*m_RootNode;		// +0x44
-};
 
 // The frame information of the engine (?). The light code adds its
-// time to *m_pLightTicks.
-struct SceneDesc
-{
-	BYTE		m_Unknown_0x0[0x18];
-	DWORD		*m_pLightTicks;		// +0x18 (?)
-};
+// time to *m_pTicks_Lighting.
 
 // A dynamic light that touches a polygon (8 bytes, g_LightLinkBank).
-struct LightLink
-{
-	LightLink	*m_pNext;			// +0x00
-	LTObject	*m_pLight;			// +0x04
-};
 
 // A polygon that has dynamic lights (8 bytes, g_LitPolyBank).
-struct LitPolyLink
-{
-	WorldPoly	*m_pPoly;			// +0x00
-	LitPolyLink	*m_pNext;			// +0x04
-};
 
 // StdLith struct_bank.h.
-typedef struct StructLink_t
-{
-	struct StructLink_t *m_pSLNext;
-} StructLink;
 
-typedef struct StructBank_t
-{
-	unsigned long	m_StructSize;
-	unsigned long	m_AlignedStructSize;
-	unsigned long	m_CacheSize;
-	unsigned long	m_nPages;
-	unsigned long	m_nTotalObjects;
-	void			*m_PageHead;
-	StructLink		*m_FreeListHead;
-} StructBank;
-
-int sb_AllocateNewStructPage(StructBank *pBank, unsigned long nAllocations);	// 0x100339b0 (StdLith)
-
-inline void* sb_Allocate(StructBank *pBank)
-{
-	StructLink *pRet;
-
-	pRet = pBank->m_FreeListHead;
-	if(!pRet)
-	{
-		sb_AllocateNewStructPage(pBank, pBank->m_CacheSize);
-		pRet = pBank->m_FreeListHead;
-		if(!pRet)
-			return 0;
-	}
-
-	pBank->m_FreeListHead = pRet->m_pSLNext;
-	return pRet;
-}
 
 // The time counter of a block (PH drawobjects.cpp).
-class CountAdder
-{
-public:
-	CountAdder(DWORD *pNum)
-	{
-		m_pNum = pNum;
-		cnt_StartCounter(&m_Counter);
-	}
-	~CountAdder()
-	{
-		*m_pNum += cnt_EndCounter(&m_Counter);
-	}
-
-	CBaseCounter	m_Counter;
-	DWORD			*m_pNum;
-};
-
-extern long			g_CV_DynamicLight;			// 0x10041164 (common_stuff.cpp)
 
 
 // Defines...
@@ -177,22 +57,25 @@ extern long			g_CV_DynamicLight;			// 0x10041164 (common_stuff.cpp)
 // Functions...
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_ProcessLight   [0x1001ac60]
-//
-//	PURPOSE:	Adds a visible light to the dynamic light list (for the
-//				models), and finds the world polygons that it lights.
-//
-//	NEAR:		1216 bytes, the same size. The retail stack frame is 8 bytes
-//				larger (0x100c, here 0x1004): the inline sb_Allocate has a
-//				second temporary, and pPoly is on the stack. Retail reads
-//				pObject from the stack each time; here it is in ebp. Thus
-//				the registers of the box loop are different. The counter
-//				address: retail "lea ebx,[esp+8]", here "mov ebx,esp; add".
+//	ROUTINE:	d3d_ProcessLight   [0x10027410]
 // ----------------------------------------------------------------------- //
 
 void d3d_ProcessLight(LTObject *pObject)
 {
-	CountAdder cntAdd(g_pSceneDesc->m_pLightTicks);
+	d3d_GetVisibleSet()->m_Lights.Add(pObject);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawLight   [0x10027460]
+//
+//	PURPOSE:	Adds a visible light to the dynamic light list (for the
+//				models), and finds the world polygons that it lights.
+// ----------------------------------------------------------------------- //
+
+static void d3d_DrawLight(ViewParams *pParams, LTObject *pObject)
+{
+	CountAdder cntAdd(g_pSceneDesc->m_pTicks_Lighting);
 	DVector vMax, vMin;
 	Node *nodeStack[LIGHT_NODESTACK_SIZE];
 	Node **pStackPos;
@@ -207,16 +90,13 @@ void d3d_ProcessLight(LTObject *pObject)
 	float dist;
 	DWORD nVerts;
 
-	if(!g_CV_DynamicLight)
-		return;
-
-	if(pObject->m_Flags & FLAG_FOGLIGHT)
-		return;
-
 	if(!(pObject->m_Flags & FLAG_ONLYLIGHTWORLD) && g_nDynamicLights < MAX_DYNAMIC_LIGHTS)
 	{
 		g_DynamicLights[g_nDynamicLights++] = pObject;
 	}
+
+	if(!g_pWorldBsp)
+		return;
 
 	pStackPos = nodeStack;
 	pNode = g_pWorldBsp->m_RootNode;
@@ -300,4 +180,17 @@ void d3d_ProcessLight(LTObject *pObject)
 		*pStackPos++ = pNode->m_Sides[1];
 		pNode = pNode->m_Sides[0];
 	}
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_ProcessLights   [0x10027790]
+//
+//	PURPOSE:	Finds what the visible lights light.
+// ----------------------------------------------------------------------- //
+
+void d3d_ProcessLights()
+{
+	if(g_CV_DynamicLight)
+		d3d_GetVisibleSet()->m_Lights.Draw(&g_ViewParams, d3d_DrawLight);
 }

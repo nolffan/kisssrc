@@ -33,50 +33,10 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <windows.h>
 #include <math.h>
 
-
-// Defined in other files (to headers at integration)
-
-typedef struct
-{
-	float m[4][4];
-} DMatrix;
-
-template<class T> class _CVector
-{
-public:
-	_CVector() {}
-
-	float x, y, z;
-};
-
-#define DVector _CVector<float>
-
-// matrix_ops.h
-__inline void MatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2)
-{
-	pDest->m[0][0] = pMat1->m[0][0]*pMat2->m[0][0] + pMat1->m[0][1]*pMat2->m[1][0] + pMat1->m[0][2]*pMat2->m[2][0] + pMat1->m[0][3]*pMat2->m[3][0];
-	pDest->m[1][0] = pMat1->m[1][0]*pMat2->m[0][0] + pMat1->m[1][1]*pMat2->m[1][0] + pMat1->m[1][2]*pMat2->m[2][0] + pMat1->m[1][3]*pMat2->m[3][0];
-	pDest->m[2][0] = pMat1->m[2][0]*pMat2->m[0][0] + pMat1->m[2][1]*pMat2->m[1][0] + pMat1->m[2][2]*pMat2->m[2][0] + pMat1->m[2][3]*pMat2->m[3][0];
-	pDest->m[3][0] = pMat1->m[3][0]*pMat2->m[0][0] + pMat1->m[3][1]*pMat2->m[1][0] + pMat1->m[3][2]*pMat2->m[2][0] + pMat1->m[3][3]*pMat2->m[3][0];
-
-	pDest->m[0][1] = pMat1->m[0][0]*pMat2->m[0][1] + pMat1->m[0][1]*pMat2->m[1][1] + pMat1->m[0][2]*pMat2->m[2][1] + pMat1->m[0][3]*pMat2->m[3][1];
-	pDest->m[1][1] = pMat1->m[1][0]*pMat2->m[0][1] + pMat1->m[1][1]*pMat2->m[1][1] + pMat1->m[1][2]*pMat2->m[2][1] + pMat1->m[1][3]*pMat2->m[3][1];
-	pDest->m[2][1] = pMat1->m[2][0]*pMat2->m[0][1] + pMat1->m[2][1]*pMat2->m[1][1] + pMat1->m[2][2]*pMat2->m[2][1] + pMat1->m[2][3]*pMat2->m[3][1];
-	pDest->m[3][1] = pMat1->m[3][0]*pMat2->m[0][1] + pMat1->m[3][1]*pMat2->m[1][1] + pMat1->m[3][2]*pMat2->m[2][1] + pMat1->m[3][3]*pMat2->m[3][1];
-
-	pDest->m[0][2] = pMat1->m[0][0]*pMat2->m[0][2] + pMat1->m[0][1]*pMat2->m[1][2] + pMat1->m[0][2]*pMat2->m[2][2] + pMat1->m[0][3]*pMat2->m[3][2];
-	pDest->m[1][2] = pMat1->m[1][0]*pMat2->m[0][2] + pMat1->m[1][1]*pMat2->m[1][2] + pMat1->m[1][2]*pMat2->m[2][2] + pMat1->m[1][3]*pMat2->m[3][2];
-	pDest->m[2][2] = pMat1->m[2][0]*pMat2->m[0][2] + pMat1->m[2][1]*pMat2->m[1][2] + pMat1->m[2][2]*pMat2->m[2][2] + pMat1->m[2][3]*pMat2->m[3][2];
-	pDest->m[3][2] = pMat1->m[3][0]*pMat2->m[0][2] + pMat1->m[3][1]*pMat2->m[1][2] + pMat1->m[3][2]*pMat2->m[2][2] + pMat1->m[3][3]*pMat2->m[3][2];
-
-	pDest->m[0][3] = pMat1->m[0][0]*pMat2->m[0][3] + pMat1->m[0][1]*pMat2->m[1][3] + pMat1->m[0][2]*pMat2->m[2][3] + pMat1->m[0][3]*pMat2->m[3][3];
-	pDest->m[1][3] = pMat1->m[1][0]*pMat2->m[0][3] + pMat1->m[1][1]*pMat2->m[1][3] + pMat1->m[1][2]*pMat2->m[2][3] + pMat1->m[1][3]*pMat2->m[3][3];
-	pDest->m[2][3] = pMat1->m[2][0]*pMat2->m[0][3] + pMat1->m[2][1]*pMat2->m[1][3] + pMat1->m[2][2]*pMat2->m[2][3] + pMat1->m[2][3]*pMat2->m[3][3];
-	pDest->m[3][3] = pMat1->m[3][0]*pMat2->m[0][3] + pMat1->m[3][1]*pMat2->m[1][3] + pMat1->m[3][2]*pMat2->m[2][3] + pMat1->m[3][3]*pMat2->m[3][3];
-}
 
 // The float overloads of acos and sin (retail 0x10030840, 0x10030860).
 // Without /Qip, icl makes out-of-line copies of these two functions that
@@ -87,74 +47,13 @@ __inline void MatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2)
 __inline float acos(float x) {return acosf(x);}
 __inline float sin(float x) {return sinf(x);}
 
-// The model file data (model.h), as this file reads it.
 
 // A key frame of a node (0x1c bytes).
-struct NodeKeyFrame
-{
-	DVector			m_Translation;			// +0x00
-	float			m_Quaternion[4];		// +0x0c
-};
 
 #define MNODE_SCALE		4
 
-struct ModelNode
-{
-	BYTE			m_Pad00[0x2e];
-	BYTE			m_Flags;				// +0x2e
-	BYTE			m_Pad2F[0x34 - 0x2f];
-	DWORD			m_nChildren;			// +0x34
-};
 
 // The animation of a node (0x34 bytes).
-struct AnimNode
-{
-	ModelNode		*m_pNode;				// +0x00
-	BYTE			m_Pad04[0x10 - 0x04];
-	DVector			m_Scale;				// +0x10
-	DVector			m_Translation;			// +0x1c
-	NodeKeyFrame	*m_KeyFrames;			// +0x28
-	DWORD			m_Pad2C;
-	AnimNode		*m_Children;			// +0x30
-};
-
-// The vertices of a node.
-struct NodeVerts
-{
-	BYTE			m_Pad00[0x20];
-	WORD			*m_Indices;				// +0x20
-	DWORD			m_nVerts;				// +0x24
-};
-
-// The vertex animation of a node.
-struct NodeVertAnim
-{
-	NodeVerts		*m_pVerts;				// +0x00
-	DWORD			m_Pad04;
-	BYTE			*m_Positions;			// +0x08 (3 bytes for each vertex, for each frame)
-};
-
-struct ModelAnim
-{
-	BYTE			m_Pad00[0x14];
-	NodeVertAnim	**m_VertAnims;			// +0x14
-	BYTE			m_Pad18[0x40 - 0x18];
-	AnimNode		m_RootNode;				// +0x40
-};
-
-struct ModelVert
-{
-	DVector			m_Vec;					// +0x00
-	BYTE			m_Pad0C[0x1c - 0x0c];
-};
-
-struct Model
-{
-	BYTE			m_Pad00[0x8c];
-	DWORD			m_nVertAnimNodes;		// +0x8c
-	BYTE			m_Pad90[0x98 - 0x90];
-	ModelVert		*m_Verts;				// +0x98
-};
 
 
 // Globals... (.bss is in the reverse order of definition)
@@ -304,12 +203,12 @@ static __inline DMatrix* d3d_TransformNode(AnimNode *pFrom, AnimNode *pTo, DMatr
 
 	if (pFrom->m_pNode->m_Flags & MNODE_SCALE)
 	{
-		vScale.x = pFrom->m_Scale.x + (pTo->m_Scale.x - pFrom->m_Scale.x) * g_fPercent;
-		vScale.y = pFrom->m_Scale.y + (pTo->m_Scale.y - pFrom->m_Scale.y) * g_fPercent;
-		vScale.z = pFrom->m_Scale.z + (pTo->m_Scale.z - pFrom->m_Scale.z) * g_fPercent;
-		vTranslation.x = pFrom->m_Translation.x + (pTo->m_Translation.x - pFrom->m_Translation.x) * g_fPercent;
-		vTranslation.y = pFrom->m_Translation.y + (pTo->m_Translation.y - pFrom->m_Translation.y) * g_fPercent;
-		vTranslation.z = pFrom->m_Translation.z + (pTo->m_Translation.z - pFrom->m_Translation.z) * g_fPercent;
+		vScale.x = pFrom->m_DefScale.x + (pTo->m_DefScale.x - pFrom->m_DefScale.x) * g_fPercent;
+		vScale.y = pFrom->m_DefScale.y + (pTo->m_DefScale.y - pFrom->m_DefScale.y) * g_fPercent;
+		vScale.z = pFrom->m_DefScale.z + (pTo->m_DefScale.z - pFrom->m_DefScale.z) * g_fPercent;
+		vTranslation.x = pFrom->m_DefTranslation.x + (pTo->m_DefTranslation.x - pFrom->m_DefTranslation.x) * g_fPercent;
+		vTranslation.y = pFrom->m_DefTranslation.y + (pTo->m_DefTranslation.y - pFrom->m_DefTranslation.y) * g_fPercent;
+		vTranslation.z = pFrom->m_DefTranslation.z + (pTo->m_DefTranslation.z - pFrom->m_DefTranslation.z) * g_fPercent;
 
 		mat.m[0][0] = vScale.x;		mat.m[0][1] = 0.0f;			mat.m[0][2] = 0.0f;			mat.m[0][3] = vTranslation.x;
 		mat.m[1][0] = 0.0f;			mat.m[1][1] = vScale.y;		mat.m[1][2] = 0.0f;			mat.m[1][3] = vTranslation.y;
@@ -372,7 +271,7 @@ void d3d_SetupModelTransforms(Model *pModel, ModelAnim *pFromAnim, ModelAnim *pT
 void d3d_SetupNodeTransforms(Model *pModel, ModelAnim *pFromAnim, ModelAnim *pToAnim,
 	DWORD iFromFrame, DWORD iToFrame, float fPercent)
 {
-	NodeVertAnim *pFrom, *pTo;
+	AnimNode *pFrom, *pTo;
 	BYTE *pFromPos, *pToPos;
 	WORD *pIndex;
 	DWORD nVerts;
@@ -381,17 +280,17 @@ void d3d_SetupNodeTransforms(Model *pModel, ModelAnim *pFromAnim, ModelAnim *pTo
 	DWORD i;
 	ModelVert *pVert;
 
-	for (i=0; i < pModel->m_nVertAnimNodes; i++)
+	for (i=0; i < pModel->m_nDefNodes; i++)
 	{
 		percent = (long)(fPercent * 16384.0f);
 
-		pFrom = pFromAnim->m_VertAnims[i];
-		pTo = pToAnim->m_VertAnims[i];
+		pFrom = pFromAnim->m_DefAnimNodes[i];
+		pTo = pToAnim->m_DefAnimNodes[i];
 
-		pFromPos = &pFrom->m_Positions[iFromFrame * pFrom->m_pVerts->m_nVerts * 3];
-		nVerts = pFrom->m_pVerts->m_nVerts;
-		pIndex = pFrom->m_pVerts->m_Indices;
-		pToPos = &pTo->m_Positions[iToFrame * pTo->m_pVerts->m_nVerts * 3];
+		pFromPos = &pFrom->m_pDefVertexData[iFromFrame * pFrom->m_pNode->m_nDefVertices * 3];
+		nVerts = pFrom->m_pNode->m_nDefVertices;
+		pIndex = pFrom->m_pNode->m_DefVertices;
+		pToPos = &pTo->m_pDefVertexData[iToFrame * pTo->m_pNode->m_nDefVertices * 3];
 
 		while (nVerts--)
 		{

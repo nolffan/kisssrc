@@ -113,7 +113,7 @@ void FilterPolyGridIntoLeaves(Node *pNode, DVector *pPoints, int nPoints,
 			g_pCurLeafLink->m_LeafLink.m_pData = g_pCurLeafLink;
 			g_pCurLeafLink->m_pObject = pObject;
 			g_pCurLeafLink->m_pLeaf = pNode->m_pLeaf;
-			dl_Insert(&pNode->m_pLeaf->m_Unknown_0x14, &g_pCurLeafLink->m_LeafLink);
+			dl_Insert(&pNode->m_pLeaf->m_Objects, &g_pCurLeafLink->m_LeafLink);
 			dl_Insert(pGridList, &g_pCurLeafLink->m_GridLink);
 			return;
 		}

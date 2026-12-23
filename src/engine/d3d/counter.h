@@ -21,7 +21,13 @@
 
 		void			StartMicro()	{QueryPerformanceCounter(&m_Data);}
 		void			StartMilli()	{QueryPerformanceCounter(&m_Data);}
-		LONGLONG		CountTicks();								// 0x10010470
+		LONGLONG		CountTicks()
+		{
+			LARGE_INTEGER curTime;
+
+			QueryPerformanceCounter(&curTime);
+			return(curTime.QuadPart - m_Data.QuadPart);
+		}
 
 		LARGE_INTEGER	m_Data;
 	};
@@ -29,5 +35,26 @@
 
 	void	cnt_StartCounter(CBaseCounter *pCounter);		// 0x10010410
 	DWORD	cnt_EndCounter(CBaseCounter *pCounter);			// 0x10010430
+
+
+	// Adds the ticks of its life to a total.
+	class CountAdder
+	{
+	public:
+
+						CountAdder(DWORD *pNum)
+						{
+							m_pNum = pNum;
+							cnt_StartCounter(&m_Counter);
+						}
+
+						~CountAdder()
+						{
+							*m_pNum += cnt_EndCounter(&m_Counter);
+						}
+
+		CBaseCounter	m_Counter;
+		DWORD			*m_pNum;
+	};
 
 #endif  // __COUNTER_H__

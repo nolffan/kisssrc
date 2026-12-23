@@ -14,10 +14,6 @@
 #ifndef __WORLDTREE_H__
 #define __WORLDTREE_H__
 
-	struct Leaf;
-	struct WorldBsp;
-	struct LTObject;
-	struct ObjectTreeNode;
 	struct WorldPortal;
 
 

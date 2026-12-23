@@ -62,6 +62,7 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <windows.h>
 #include <math.h>
 #include <string.h>
@@ -72,96 +73,15 @@
 
 // Types (local until integration).
 
-typedef struct
-{
-	float m[4][4];
-} DMatrix;
-
-template<class T> class _CVector
-{
-public:
-	_CVector() {}
-	_CVector(float a, float b, float c) {x=a; y=b; z=c;}
-
-	float	Dot(_CVector &v) {return x*v.x + y*v.y + z*v.z;}
-
-	void	Norm()
-	{
-		float f = 1.0f / (float)sqrt(x*x + y*y + z*z);
-		x *= f;
-		y *= f;
-		z *= f;
-	}
-
-	float x, y, z;
-};
-
-#define DVector _CVector<float>
-
-typedef struct DPlane_t
-{
-	DPlane_t();
-
-	float	DistTo(DVector &vec) {return m_Normal.Dot(vec) - m_Dist;}
-
-	DVector	m_Normal;
-	float	m_Dist;
-} DPlane;
-
-struct LTObject;
-struct LightGridInfo;
 
 // A list link (the SDK's dlink.h DLink).
-class DLink
-{
-public:
-	DLink	*m_pPrev;
-	DLink	*m_pNext;
-	void	*m_pData;
-};
 
-// The world surface, poly and BSP node (de_world.h), as this file reads them.
-struct Surface
-{
-	char	m_Pad00[0x50];
-	DWORD	m_Flags;			// 0x50
-};
-
-struct WorldPoly
-{
-	char	m_Pad00[0x10];
-	Surface	*m_pSurface;		// 0x10
-};
-
-struct Node
-{
-	DWORD		m_Flags;		// 0x00
-	WorldPoly	*m_pPoly;		// 0x04
-};
 
 // The render world (common_draw 0x10045a20).
-struct RenderWorld
-{
-	char	m_Pad00[0x2c];
-	char	m_LightGrid[0x14];	// 0x2c (LightGridInfo)
-};
 
 // The cloud map placement (the RenderStruct +0xe0).
-struct PanInfo
-{
-	DWORD	m_00;
-	float	m_OffsetX;			// 0x04
-	float	m_OffsetZ;			// 0x08
-	float	m_ScaleX;			// 0x0c
-	float	m_ScaleZ;			// 0x10
-};
 
 // The world bsp (only the root node).
-struct WorldBsp
-{
-	char	m_Pad00[0x44];
-	Node	*m_pRootNode;		// 0x44
-};
 
 // The 32-byte transformed vertex (D3DTLVERTEX).
 struct TLVertex
@@ -173,15 +93,6 @@ struct TLVertex
 };
 
 // A model vertex (0x1c bytes).
-struct ModelVert
-{
-	DVector			m_Vec;			// 0x00
-	float			m_tu, m_tv;		// 0x0c
-	signed char		m_Normal[3];	// 0x14
-	unsigned char	m_iNode;		// 0x17
-	WORD			m_Index1;		// 0x18
-	WORD			m_Index2;		// 0x1a
-};
 
 // A model node transform (0x40 bytes).
 struct ModelNodeXForm
@@ -190,119 +101,22 @@ struct ModelNodeXForm
 };
 
 // The model (Model*, the instance +0x140).
-struct Model
-{
-	char			m_Pad00[0x90];
-	DWORD			m_nTris;				// 0x90
-	DWORD			m_nVerts;				// 0x94
-	ModelVert		*m_Verts;				// 0x98
-	DWORD			m_nLODVerts;			// 0x9c
-	long			m_A0;					// 0xa0 (compared with the LOD * 2)
-	char			m_PadA4[0xb0-0xa4];
-	long			m_nLODs;				// 0xb0
-	float			m_LODDist[3];			// 0xb4
-	char			m_PadC0[0xc4-0xc0];
-	WORD			*m_LODStarts;			// 0xc4
-	ModelNodeXForm	*m_Nodes;				// 0xc8
-	unsigned int	m_nNodes;				// 0xcc
-	char			m_PadD0[0xd8-0xd0];
-	float			m_D8;					// 0xd8
-};
 
 // A model animation.
-struct ModelAnim
-{
-	char			m_Pad00[0x30];
-	float			m_Radius;				// 0x30
-};
 
 // The anim tracker (the instance +0x12c).
-struct ModelAnimTracker
-{
-	char			m_Pad00[0x14];
-	Model			*m_pModel;				// 0x14 (the instance +0x140)
-	char			m_Pad18[0x20-0x18];
-	ModelAnim		*m_pFromAnim;			// 0x20 (the instance +0x14c)
-	char			m_Pad24[0x2c-0x24];
-	DWORD			m_iFromKey;				// 0x2c
-	ModelAnim		*m_pToAnim;				// 0x30 (the instance +0x15c)
-	char			m_Pad34[0x3c-0x34];
-	DWORD			m_iToKey;				// 0x3c
-	float			m_fPercent;				// 0x40
-};
 
-struct ModelInstance
-{
-	char			m_Pad00[0x28];
-	DWORD			m_Flags;				// 0x28
-	char			m_Pad2C[0x30-0x2c];
-	unsigned char	m_ColorR;				// 0x30
-	unsigned char	m_ColorG;				// 0x31
-	unsigned char	m_ColorB;				// 0x32
-	unsigned char	m_ColorA;				// 0x33
-	char			m_Pad34[0x38-0x34];
-	DVector			m_Pos;					// 0x38
-	float			m_Rot[4];				// 0x44
-	DVector			m_Scale;				// 0x54
-	char			m_Pad60[0x12c-0x60];
-	ModelAnimTracker m_Tracker;				// 0x12c .. 0x16f
-	char			m_Pad170[0x17c-0x170];
-	unsigned char	*m_pHiddenPieces;		// 0x17c (the list ends with 0xff)
-};
 
 typedef void (*ModelHookFn)(struct ModelHookData_t *pData, void *pUser);
 
-typedef struct ModelHookData_t
-{
-	ModelInstance	*m_hObject;
-	unsigned long	m_Flags;
-	unsigned long	m_ObjectFlags;
-	DVector			*m_LightAdd;
-} ModelHookData;
 
 #define MHF_USETEXTURE	1
 
-struct SceneDesc
-{
-	int				m_DrawMode;				// 0x00
-	DWORD			*m_pTicks[6];			// 0x04
-	DVector			m_ModelAdd;				// 0x1c
-	DVector			m_ModelDirAdd;			// 0x28
-	char			m_Pad34[0xe8-0x34];
-	ModelHookFn		m_ModelHookFn;			// 0xe8
-	void			*m_ModelHookUser;		// 0xec
-};
-
-struct ViewParams
-{
-	char			m_Pad000[0x88];
-	float			m_NearZ;				// 0x088 (0x100455a4)
-	char			m_Pad08C[0x9c-0x8c];
-	DMatrix			m_mView;				// 0x09c (0x100455b8)
-	char			m_Pad0DC[0x11c-0xdc];
-	DMatrix			m_mWorldToCamera;		// 0x11c (0x10045638)
-	char			m_Pad15C[0x1dc-0x15c];
-	DMatrix			m_mFullTransform;		// 0x1dc (0x100456f8)
-	char			m_Pad21C[0x2d0-0x21c];
-	DPlane			m_ClipPlanes[6];		// 0x2d0 (0x100457ec)
-	DPlane			m_ClipPlanes2[6];		// 0x330 (0x1004584c)
-	char			m_Pad390[0x3b4-0x390];
-	DVector			m_Pos;					// 0x3b4 (0x100458d0)
-};
-
-// The render struct (renderstruct.h), as this file reads it.
-struct RenderStruct
-{
-	char			m_Pad000[0xdc];
-	DWORD			m_pEnvMap;				// 0xdc (the env map texture)
-};
 
 typedef void (__fastcall *TransformFn)(ModelVert *pSrc, TLVertex *pDest, ModelNodeXForm *pNode);
 typedef void (__fastcall *PostFn)(ModelVert *pSrc, TLVertex *pDest);
 typedef void (*PreFn)();
 
-
-// Defined in other files (to headers at integration)
 
 #include "common_draw.h"
 
@@ -312,25 +126,12 @@ extern DWORD g_ModelLightTableMaxY;								// 0x10045c68 (common_stuff) cloud ma
 extern DWORD g_ModelLightTableWidth;							// 0x10045c6c (common_stuff) cloud map pitch
 extern BYTE *g_pModelLightTable;								// 0x10045c74 (common_stuff) cloud map data
 
-extern long		g_CV_CloudMapLight;								// 0x1004110c (common_stuff)
-extern float	g_CV_LodScale;									// 0x10041178 (common_stuff)
-extern long		g_CV_DrawModels;								// 0x10041180 (common_stuff)
-extern long		g_CV_TintModels;								// 0x10041190 (common_stuff)
-extern long		g_CV_LodOffset;									// 0x10045b3c (common_stuff)
-extern long		g_CV_CoolFog;									// 0x10045bac (common_stuff)
-extern long		g_CV_ModelWarble;								// 0x10045bb0 (common_stuff)
-extern long		g_CV_EnvMapEnable;								// 0x10045bf4 (common_stuff)
-extern long		g_CV_EnvMapAll;									// 0x10045bf8 (common_stuff)
-extern float	g_CV_WarbleScale;								// 0x10045c10 (common_stuff)
-extern long		g_CV_DrawGuns;									// 0x10045c7c (common_stuff)
-extern RenderStruct	*g_pStruct;									// 0x10045c84 (common_stuff)
 extern BYTE		g_10045510;										// 0x10045510 (common_draw) the fog value at the eye
 
 void*	dalloc(unsigned long size);										// 0x10010150 (common_stuff.h: includes the SDK DVector)
 void	dfree(void *ptr);												// 0x100101e0
 void d3d_ReleaseModelVB();										// 0x10007530 (drawmodel_tri)
-void d3d_GetLightGridColor(LightGridInfo *pGrid, DVector *pPos, DVector *pColor);	// 0x10009670 (d3d_matrix)
-void MatMul(DMatrix *pDest, DMatrix *pM1, DMatrix *pM2);			// 0x100093b0 (d3d_matrix)
+void d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, DVector *pColor);	// 0x10009670 (d3d_matrix)
 void d3d_SetupModelTransforms(Model *pModel, ModelAnim *pFromAnim, ModelAnim *pToAnim,
 	DWORD iFromKey, DWORD iToKey, float fPercent, DMatrix *pMat, DMatrix *pNodes);	// 0x10030dd0 (modelanim)
 void d3d_SetupNodeTransforms(Model *pModel, ModelAnim *pFromAnim, ModelAnim *pToAnim,
@@ -368,7 +169,7 @@ extern "C"
 	float		g_100454f0;										// 0x100454f0 env map scale U
 	float		g_100454ec;										// 0x100454ec env map scale V
 }
-float			g_WarbleTable[32];								// 0x1004546c
+float			g_ModelWarbleTable[32];								// 0x1004546c
 float			g_WarbleDelta[32];								// 0x100453ec
 float			g_fWarbleSpeed;									// 0x100453e8
 float			g_fWarbleScale;									// 0x100453e4
@@ -377,7 +178,7 @@ extern "C"
 {
 	Model				*g_100453dc;							// 0x100453dc
 	ModelInstance		*g_100453d8;							// 0x100453d8
-	ModelAnimTracker	*g_100453d4;							// 0x100453d4
+	LTAnimTracker	*g_100453d4;							// 0x100453d4
 	long				g_100453d0;								// 0x100453d0
 }
 float			g_fModelDist;									// 0x100453cc
@@ -564,7 +365,7 @@ void d3d_ApplyCloudShadow()
 		vEnd.z = pInstance->m_Pos.z;
 		vEnd.y -= 200.0f;
 
-		pNode = i_IntersectLine(g_pWorldBsp->m_pRootNode, &pInstance->m_Pos, &vEnd, &vHit, &plane, NULL);
+		pNode = i_IntersectLine(g_pWorldBsp->m_RootNode, &pInstance->m_Pos, &vEnd, &vHit, &plane, NULL);
 		if (pNode && pNode->m_pPoly && pNode->m_pPoly->m_pSurface &&
 			(pNode->m_pPoly->m_pSurface->m_Flags & 0x8000))
 		{
@@ -655,7 +456,7 @@ void d3d_LightModel()
 
 		if (g_pRenderWorld)
 		{
-			d3d_GetLightGridColor((LightGridInfo*)&g_pRenderWorld->m_LightGrid, &g_100453d8->m_Pos, (DVector*)color);
+			d3d_GetLightGridColor((LightTable*)&g_pRenderWorld->m_LightTable, &g_100453d8->m_Pos, (DVector*)color);
 			g_ModelAmbient.x = (float)(DWORD)color[2];
 			g_ModelAmbient.y = (float)(DWORD)color[1];
 			g_ModelAmbient.z = (float)(DWORD)color[0];
@@ -680,18 +481,6 @@ void d3d_LightModel()
 
 		d3d_ApplyCloudShadow();
 	}
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	DPlane::DPlane   [0x1000a810]
-//
-//	PURPOSE:	The empty constructor. It is defined after its first user
-//				(d3d_ApplyCloudShadow), thus it is not inlined there.
-// ----------------------------------------------------------------------- //
-
-DPlane_t::DPlane_t()
-{
 }
 
 
@@ -736,7 +525,7 @@ void __fastcall d3d_WarbleTransformVert(ModelVert *pSrc, TLVertex *pDest, ModelN
 	long i;
 
 	i = g_iWarble & 31;
-	scale = g_WarbleDelta[i] * g_fWarbleScale + g_WarbleTable[i];
+	scale = g_WarbleDelta[i] * g_fWarbleScale + g_ModelWarbleTable[i];
 	g_iWarble++;
 
 	x = pSrc->m_Vec.x * scale;
@@ -811,14 +600,14 @@ void d3d_TransformModelVerts(PreFn fnPre, TransformFn fnTransform, PostFn fnPost
 	DVector vColor, vStep;
 	DWORD i, iStart;
 
-	d3d_SetupNodeTransforms(g_100453dc, g_100453d4->m_pFromAnim, g_100453d4->m_pToAnim,
-		g_100453d4->m_iFromKey, g_100453d4->m_iToKey, g_100453d4->m_fPercent);
+	d3d_SetupNodeTransforms(g_100453dc, trk_FromAnim(g_100453d4), trk_ToAnim(g_100453d4),
+		g_100453d4->m_Prev.m_iFrame, g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent);
 
-	iStart = g_100453dc->m_LODStarts[g_100453d0];
+	iStart = g_100453dc->m_VertexStartNum[g_100453d0];
 	pStart = &g_100453dc->m_Verts[iStart];
-	pEnd = &g_100453dc->m_Verts[g_100453dc->m_nLODVerts];
+	pEnd = &g_100453dc->m_Verts[g_100453dc->m_nVerts];
 	ppList = g_10045334;
-	ppLODEnd = &g_10045334[g_100453dc->m_nLODVerts];
+	ppLODEnd = &g_10045334[g_100453dc->m_nVerts];
 
 	vStep.x = g_ModelAmbient.x * 0.0625f;
 	vStep.y = g_ModelAmbient.y * 0.0625f;
@@ -849,18 +638,18 @@ void d3d_TransformModelVerts(PreFn fnPre, TransformFn fnTransform, PostFn fnPost
 	for (pVert=pStart; pVert < pEnd; pVert++)
 	{
 		*ppVert++ = pTL;
-		fnTransform(pVert, pTL, &g_100453dc->m_Nodes[pVert->m_iNode]);
+		fnTransform(pVert, pTL, (ModelNodeXForm*)&g_100453dc->m_Transforms[pVert->m_iNode]);
 		pNormal = ((long (*)[3])g_NodeNormals[0])[pVert->m_iNode];
 		pTL->color = colors[(pVert->m_Normal[0]*pNormal[0] + pVert->m_Normal[1]*pNormal[1] +
 			pVert->m_Normal[2]*pNormal[2] + 0x20000) >> 14];
-		pTL->tu = pVert->m_tu;
-		pTL->tv = pVert->m_tv;
+		pTL->tu = pVert->m_u;
+		pTL->tv = pVert->m_v;
 		fnPost(pVert, pTL);
 		pTL++;
 	}
 
 	// The extra vertices start as their own vertices.
-	pTL = &g_10045354[g_100453dc->m_nLODVerts - iStart];
+	pTL = &g_10045354[g_100453dc->m_nVerts - iStart];
 	ppStop = &ppLODEnd[g_100453d0];
 	for (ppVert=ppLODEnd; ppVert < ppStop; ppVert++)
 	{
@@ -870,24 +659,24 @@ void d3d_TransformModelVerts(PreFn fnPre, TransformFn fnTransform, PostFn fnPost
 
 	// Go back over them: transform the ones that are used, and give
 	// each one to its two parents.
-	pTL = &g_10045354[g_100453dc->m_nLODVerts + g_100453d0 - 1 - iStart];
+	pTL = &g_10045354[g_100453dc->m_nVerts + g_100453d0 - 1 - iStart];
 	pDest = pTL;
 	ppVert = &ppLODEnd[g_100453d0 - 1];
 	for (pVert=&pEnd[g_100453d0 - 1]; pVert >= pEnd; pVert--)
 	{
 		if (*ppVert == pTL)
 		{
-			fnTransform(pVert, pDest, &g_100453dc->m_Nodes[pVert->m_iNode]);
+			fnTransform(pVert, pDest, (ModelNodeXForm*)&g_100453dc->m_Transforms[pVert->m_iNode]);
 			pNormal = ((long (*)[3])g_NodeNormals[0])[pVert->m_iNode];
 			pTL->color = colors[(pVert->m_Normal[0]*pNormal[0] + pVert->m_Normal[1]*pNormal[1] +
 				pVert->m_Normal[2]*pNormal[2] + 0x20000) >> 14];
-			pTL->tu = pVert->m_tu;
-			pTL->tv = pVert->m_tv;
+			pTL->tu = pVert->m_u;
+			pTL->tv = pVert->m_v;
 			fnPost(pVert, pTL);
 		}
 
-		ppList[pVert->m_Index1] = *ppVert;
-		ppList[pVert->m_Index2] = *ppVert;
+		ppList[pVert->m_Replacements[0]] = *ppVert;
+		ppList[pVert->m_Replacements[1]] = *ppVert;
 		ppVert--;
 		pTL--;
 		pDest--;
@@ -960,12 +749,6 @@ __inline void MatVMul_InPlace_3x3_Inline(DMatrix *pMat, DVector *pSrc)
 	pSrc->z = temp.z;
 }
 
-__inline void MatVMul_Transposed3x3(DVector *pDest, DMatrix *pMat, DVector *pSrc)
-{
-	pDest->x = pMat->m[0][0]*pSrc->x + pMat->m[1][0]*pSrc->y + pMat->m[2][0]*pSrc->z;
-	pDest->y = pMat->m[0][1]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[2][1]*pSrc->z;
-	pDest->z = pMat->m[0][2]*pSrc->x + pMat->m[1][2]*pSrc->y + pMat->m[2][2]*pSrc->z;
-}
 
 __inline void quat_ConvertToMatrix_Inline(float *pQuat, float mat[4][4])
 {
@@ -1065,8 +848,8 @@ static void d3d_DrawModelInstance(ModelInstance *pInstance)
 	BYTE nAlpha, nFog;
 	DWORD i;
 
-	g_100453d4 = &pInstance->m_Tracker;
-	g_100453dc = pInstance->m_Tracker.m_pModel;
+	g_100453d4 = &pInstance->m_AnimTracker;
+	g_100453dc = pInstance->m_AnimTracker.m_pModel;
 	g_100453d8 = pInstance;
 
 	if ((g_CV_EnvMapAll || (pInstance->m_Flags & 0x20)) && g_CV_EnvMapEnable && g_pStruct->m_pEnvMap)
@@ -1077,8 +860,8 @@ static void d3d_DrawModelInstance(ModelInstance *pInstance)
 	if (!g_CV_DrawGuns && (pInstance->m_Flags & 0x40))
 		return;
 
-	pFromAnim = g_100453d4->m_pFromAnim;
-	pToAnim = g_100453d4->m_pToAnim;
+	pFromAnim = trk_FromAnim(g_100453d4);
+	pToAnim = trk_ToAnim(g_100453d4);
 
 	// Select the LOD from the distance to the eye.
 	vDist.x = g_100453d8->m_Pos.x - g_ViewParams.m_Pos.x;
@@ -1086,9 +869,9 @@ static void d3d_DrawModelInstance(ModelInstance *pInstance)
 	vDist.z = g_100453d8->m_Pos.z - g_ViewParams.m_Pos.z;
 	g_fModelDist = VEC_MAG(vDist);
 
-	fMinDist = g_100453dc->m_LODDist[0] * g_CV_LodScale;
-	fMaxDist = g_CV_LodScale * g_100453dc->m_LODDist[2];
-	fLODStep = g_CV_LodScale * g_100453dc->m_LODDist[1];
+	fMinDist = g_100453dc->m_LODStartDist * g_CV_LodScale;
+	fMaxDist = g_CV_LodScale * g_100453dc->m_LODMaxDist;
+	fLODStep = g_CV_LodScale * g_100453dc->m_LODIncrement;
 
 	if (g_CV_TintModels && (pInstance->m_Flags & 4) && pInstance->m_ColorA == 0xff)
 		g_100453bc = 1;
@@ -1113,14 +896,14 @@ static void d3d_DrawModelInstance(ModelInstance *pInstance)
 	if (g_100453d0 < 0)
 		g_100453d0 = 0;
 
-	if (g_fModelDist < g_100453dc->m_D8)
+	if (g_fModelDist < g_100453dc->m_DrawIndexedDist)
 		g_100453c0 = 0;
 	else
 		g_100453c0 = 1;
 
 	d3d_LightModel();
 
-	if (g_100453d0 * 2 >= g_100453dc->m_A0)
+	if (g_100453d0 * 2 >= (long)g_100453dc->m_nTris)
 		return;
 
 	if (!d3d_InitModelBuffers())
@@ -1133,7 +916,7 @@ static void d3d_DrawModelInstance(ModelInstance *pInstance)
 	}
 
 	// The model transform. The z column is negated.
-	d3d_SetupTransform_Inline(&g_100453d8->m_Pos, g_100453d8->m_Rot, &g_100453d8->m_Scale, &mTransform);
+	d3d_SetupTransform_Inline(&g_100453d8->m_Pos, (float*)&g_100453d8->m_Rotation, &g_100453d8->m_Scale, &mTransform);
 	mTransform.m[0][2] = -mTransform.m[0][2];
 	mTransform.m[1][2] = -mTransform.m[1][2];
 	mTransform.m[2][2] = -mTransform.m[2][2];
@@ -1141,8 +924,8 @@ static void d3d_DrawModelInstance(ModelInstance *pInstance)
 
 	if (g_bModelEnvMap)
 	{
-		d3d_SetupModelTransforms(g_100453dc, pFromAnim, pToAnim, g_100453d4->m_iFromKey,
-			g_100453d4->m_iToKey, g_100453d4->m_fPercent, &mTransform, (DMatrix*)g_pNodeXForms);
+		d3d_SetupModelTransforms(g_100453dc, pFromAnim, pToAnim, g_100453d4->m_Prev.m_iFrame,
+			g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent, &mTransform, (DMatrix*)g_pNodeXForms);
 	}
 
 	if (g_CV_CoolFog)
@@ -1158,26 +941,26 @@ static void d3d_DrawModelInstance(ModelInstance *pInstance)
 
 	if (g_ClipFlags & 0x3f)
 	{
-		g_pNodeXFormsCur = (DMatrix*)g_100453dc->m_Nodes;
+		g_pNodeXFormsCur = (DMatrix*)g_100453dc->m_Transforms;
 		MatMul_Inline(&mNodes, &g_ViewParams.m_mWorldToCamera, &mTransform);
 	}
 	else
 	{
-		MatMul(&mView, &g_ViewParams.m_mView, &mTransform);
-		d3d_SetupModelTransforms(g_100453dc, pFromAnim, pToAnim, g_100453d4->m_iFromKey,
-			g_100453d4->m_iToKey, g_100453d4->m_fPercent, &mView, g_pNodeMats);
+		MatMul(&mView, &g_ViewParams.m_mWorldToCamera, &mTransform);
+		d3d_SetupModelTransforms(g_100453dc, pFromAnim, pToAnim, g_100453d4->m_Prev.m_iFrame,
+			g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent, &mView, g_pNodeMats);
 		g_pNodeXFormsCur = g_pNodeMats;
 		MatMul_Inline(&mNodes, &g_ViewParams.m_mFullTransform, &mTransform);
 	}
 
-	d3d_SetupModelTransforms(g_100453dc, pFromAnim, pToAnim, g_100453d4->m_iFromKey,
-		g_100453d4->m_iToKey, g_100453d4->m_fPercent, &mNodes, (DMatrix*)g_100453dc->m_Nodes);
+	d3d_SetupModelTransforms(g_100453dc, pFromAnim, pToAnim, g_100453d4->m_Prev.m_iFrame,
+		g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent, &mNodes, (DMatrix*)g_100453dc->m_Transforms);
 
 	// The light direction in the space of each node (x 1024).
 	vLight.x = -g_ModelLightDirs[3].x;
 	vLight.y = -g_ModelLightDirs[3].y;
 	vLight.z = -g_ModelLightDirs[3].z;
-	MatVMul_InPlace_3x3_Inline(&g_ViewParams.m_mView, &vLight);
+	MatVMul_InPlace_3x3_Inline(&g_ViewParams.m_mWorldToCamera, &vLight);
 
 	pXForm = g_pNodeXFormsCur;
 	pNormal = g_NodeNormals[0];
@@ -1210,9 +993,9 @@ static void d3d_DrawModelInstance(ModelInstance *pInstance)
 
 	// Show all the pieces, then hide the pieces of the instance.
 	d3d_FillDWords(g_10045364, 0x01010101, g_100453dc->m_nTris);
-	if (g_100453d8->m_pHiddenPieces)
+	if (g_100453d8->m_pHiddenNodes)
 	{
-		pPiece = g_100453d8->m_pHiddenPieces;
+		pPiece = g_100453d8->m_pHiddenNodes;
 		while (*pPiece != 0xff)
 		{
 			((unsigned char*)g_10045364)[*pPiece] = 0;
@@ -1268,7 +1051,7 @@ static int d3d_ClipToPlanes(DPlane *pPlane, DVector *pPos, float radius, DWORD *
 	*pClipFlags = 0x3f;
 	for (i=0; i < 6; i++)
 	{
-		dist = pPlane->DistTo(*pPos);
+		dist = VEC_DOT(pPlane->m_Normal, *pPos) - pPlane->m_Dist;
 
 		if (dist < -radius)
 			return(0);
@@ -1287,12 +1070,12 @@ static int d3d_ClipModel(ModelInstance *pInstance, DWORD *pClipFlags)
 	float radius, scale;
 	DPlane *pPlane;
 
-	radius = MAX(pInstance->m_Tracker.m_pFromAnim->m_Radius, pInstance->m_Tracker.m_pToAnim->m_Radius);
+	radius = MAX(trk_FromAnim(&pInstance->m_AnimTracker)->m_Radius, trk_ToAnim(&pInstance->m_AnimTracker)->m_Radius);
 	scale = MAX(pInstance->m_Scale.x, MAX(pInstance->m_Scale.y, pInstance->m_Scale.z));
 	g_fModelRadius = radius * scale;
 
 	if (pInstance->m_Flags & 0x40)
-		pPlane = g_ViewParams.m_ClipPlanes2;
+		pPlane = g_ViewParams.m_ReallyClosePlanes;
 	else
 		pPlane = g_ViewParams.m_ClipPlanes;
 
@@ -1308,8 +1091,9 @@ static int d3d_ClipModel(ModelInstance *pInstance, DWORD *pClipFlags)
 // counter address with mov and add; retail has 0x0c bytes, `lea` and a
 // push for the argument slot (soft.ren has the same difference). Tried: a
 // pointer local for the counter, a local for the ticks.
-void d3d_DrawModel(ModelInstance *pInstance)
+void d3d_DrawModel(ViewParams *pParams, LTObject *pObject)
 {
+	ModelInstance *pInstance = (ModelInstance*)pObject;
 	CBaseCounter cnt;
 
 	if (g_CV_DrawModels)
@@ -1318,7 +1102,7 @@ void d3d_DrawModel(ModelInstance *pInstance)
 		{
 			cnt_StartCounter(&cnt);
 			d3d_DrawModelInstance(pInstance);
-			*g_pSceneDesc->m_pTicks[1] += cnt_EndCounter(&cnt);
+			*g_pSceneDesc->m_pTicks_Render_Models += cnt_EndCounter(&cnt);
 		}
 	}
 }
@@ -1341,7 +1125,7 @@ int d3d_ModelLineTest(DVector *pPos, DPlane *pPlane)
 	vEnd.x = pPos->x;
 	vEnd.y = pPos->y - 3000.0f;
 	vEnd.z = pPos->z;
-	return(i_IntersectLine(g_pWorldBsp->m_pRootNode, pPos, &vEnd, &vHit, pPlane, NULL) != NULL);
+	return(i_IntersectLine(g_pWorldBsp->m_RootNode, pPos, &vEnd, &vHit, pPlane, NULL) != NULL);
 }
 
 
@@ -1427,11 +1211,11 @@ void d3d_RebuildWarbleTable()
 		// RETAIL BUG: the clamped scale sets the wave size, but the
 		// unclamped scale is added as the base.
 		k = (1.0f - (fScale < 0.0f ? 0.0f : (fScale > 1.0f ? 1.0f : fScale))) * 0.5f;
-		g_WarbleTable[i] = fSin * k + (fScale + k);
+		g_ModelWarbleTable[i] = fSin * k + (fScale + k);
 	}
 
 	for (i=0; i < 32; i++)
-		g_WarbleDelta[i] = g_WarbleTable[(i+1) & 31] - g_WarbleTable[i];
+		g_WarbleDelta[i] = g_ModelWarbleTable[(i+1) & 31] - g_ModelWarbleTable[i];
 }
 
 

@@ -41,38 +41,23 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <windows.h>
 #include <ddraw.h>
 #include <d3d.h>
 
 
-// Defined in other files (to headers at integration)
-
 #include "common_draw.h"
 
 // The view state (common_draw.cpp). Only the fields that this file uses.
-struct ViewParams
-{
-	char		m_Pad00[0x88];
-	float		m_NearZ;				// +0x88 (0x100455a4)
-	float		m_Unknown8C;			// +0x8c
-	float		m_FarZ;					// +0x90 (0x100455ac)
-	char		m_Pad94[0x15c - 0x94];
-	float		m_mTransform[4][4];		// +0x15c (0x10045678): world to screen (?)
-};
-
 
 
 extern LPDIRECT3DDEVICE3	g_pD3DDevice;	// 0x100461f8 (d3d_init.cpp (?))
-extern long		g_CV_FogEnable;			// 0x10045b98 (common_stuff.cpp)
-extern float	g_CV_ShadowZRange;		// 0x10041108 (common_stuff.cpp)
 
 void*	dalloc(unsigned long size);		// 0x10010150 (common_stuff.cpp)
 void	dfree(void *ptr);				// 0x100101e0 (common_stuff.cpp)
 
 // The model draw state (drawmodel.cpp).
-struct ClipVert;
-struct ModelTri;
 struct ModelPiece;
 struct ModelInstanceData;
 
@@ -88,12 +73,6 @@ extern "C" ModelInstanceData	*g_100453d8;	// the model instance
 extern "C" ModelPiece		*g_100453dc;	// the model piece (?)
 // The model hook data (drawmodel.cpp, .data 0x100410c0). Only the fields
 // that this file uses.
-typedef struct ModelHookData_t
-{
-	void			*m_hObject;			// +0x00
-	unsigned long	m_Flags;			// +0x04
-	unsigned long	m_ObjectFlags;		// +0x08 (0x100410c8; 0x40: ...)
-} ModelHookData;
 
 extern ModelHookData	g_ModelHookData;	// 0x100410c0 (drawmodel.cpp)
 
@@ -111,42 +90,15 @@ inline long RoundF(float f)
 
 // The SDK's _CVector (DVector.h). Only its default constructor is here:
 // with it, icl keeps the vector locals in memory (as retail).
-template<class T> class _CVector
-{
-public:
-	_CVector() {}
 
-	float x, y, z;
-};
-
-#define DVector _CVector<float>
 
 #define CLR(p, i)	(((unsigned char*)&(p)->m_Diffuse)[i])
 
 // The 32-byte TL vertex (D3DTLVERTEX) as the clippers see it.
-struct ClipVert
-{
-	DVector			m_vPos;				// +0x00
-	float			m_fRHW;				// +0x0c
-	DWORD			m_Diffuse;			// +0x10 (b, g, r, a)
-	DWORD			m_Specular;			// +0x14
-	float			m_fU;				// +0x18
-	float			m_fV;				// +0x1c
-};
 
 
 // A model triangle (10 bytes).
-struct ModelTri
-{
-	WORD			m_Indices[3];		// +0x00
-	unsigned char	m_Pad06[3];
-	unsigned char	m_iNode;			// +0x09
-};
 
-struct UVPair
-{
-	float			u, v;
-};
 
 struct ModelPiece
 {
@@ -195,7 +147,6 @@ struct ClipVertHead
 	float			m_fRHW;
 	DWORD			m_Diffuse;
 };
-
 
 
 // Retail has no /Qip register entry for the functions of this file that
@@ -333,7 +284,7 @@ inline int ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
 // for the depth gets an offset (fZOffset).
 inline void ProjectShadowVert(ClipVert *pDest, DVector *pPos, double fZOffset, DWORD color)
 {
-	float (*m)[4] = g_ViewParams.m_mTransform;
+	float (*m)[4] = g_ViewParams.m_mFullTransform.m;
 	float z, rhw;
 
 	rhw = 1.0f / (m[3][0]*pPos->x + pPos->y*m[3][1] + pPos->z*m[3][2] + m[3][3]);
@@ -348,11 +299,10 @@ inline void ProjectShadowVert(ClipVert *pDest, DVector *pPos, double fZOffset, D
 }
 
 
-
 // Projects a clipped shadow vertex where it is (as ProjectShadowVert).
 inline void ProjectShadowVertInPlace(ClipVert *p, double fZOffset, DWORD color)
 {
-	float (*m)[4] = g_ViewParams.m_mTransform;
+	float (*m)[4] = g_ViewParams.m_mFullTransform.m;
 	DVector vPos;
 	float rhw;
 
@@ -370,6 +320,11 @@ inline void ProjectShadowVertInPlace(ClipVert *p, double fZOffset, DWORD color)
 }
 
 
+// The pan of the model texture (KISS). The drawers add it to u and v.
+float	g_ModelPanU;			// 0x1011f7c0
+float	g_ModelPanV;			// 0x1011f7c4
+
+
 // Functions...
 
 // ----------------------------------------------------------------------- //
@@ -380,8 +335,8 @@ void __fastcall SetUV_FromPair(ClipVert *pDest, ClipVert *pSrc, UVPair *pUV)
 {
 	float u, v;
 
-	u = pUV->u;
-	v = pUV->v;
+	u = pUV->u + g_ModelPanU;
+	v = pUV->v + g_ModelPanV;
 	pDest->m_fU = u;
 	pDest->m_fV = v;
 }
@@ -414,8 +369,8 @@ void __fastcall SetUV2_FromPair(ClipVert *pDest, ClipVert *pSrc, UVPair *pUV)
 {
 	float u, v;
 
-	u = pUV->u;
-	v = pUV->v;
+	u = pUV->u + g_ModelPanU;
+	v = pUV->v + g_ModelPanV;
 	pDest->m_fU = u;
 	pDest->m_fV = v;
 }
@@ -558,7 +513,7 @@ inline void DrawModelBatch(ClipVert *pVerts, long nVerts, int bFullbright)
 // Projects a view space vertex into a draw vertex (PH PROJECT_VERT).
 inline void ProjectVert(ClipVert *pOut, ClipVert *pIn)
 {
-	float (*m)[4] = g_ViewParams.m_mTransform;
+	float (*m)[4] = g_ViewParams.m_mFullTransform.m;
 	float rhw;
 
 	rhw = 1.0f / (m[3][0]*pIn->m_vPos.x + m[3][1]*pIn->m_vPos.y + m[3][2]*pIn->m_vPos.z + m[3][3]);
@@ -571,7 +526,7 @@ inline void ProjectVert(ClipVert *pOut, ClipVert *pIn)
 // Projects a clipped vertex where it is.
 inline void ProjectVertInPlace(ClipVert *pVert)
 {
-	float (*m)[4] = g_ViewParams.m_mTransform;
+	float (*m)[4] = g_ViewParams.m_mFullTransform.m;
 	DVector vPos;
 	float rhw;
 
@@ -590,7 +545,7 @@ inline void ProjectVertInPlace(ClipVert *pVert)
 // close to the view, such as the weapon of the player).
 inline void ProjectVertPushed(ClipVert *pOut, DVector *pIn, float fPushZ)
 {
-	float (*m)[4] = g_ViewParams.m_mTransform;
+	float (*m)[4] = g_ViewParams.m_mFullTransform.m;
 	DVector vPos;
 	float rhw, fZ;
 
@@ -1452,16 +1407,4 @@ int DrawModelIndexed(int bFullbright, ClipVert *pScratch)
 //				not certain.
 // ----------------------------------------------------------------------- //
 
-class DLink
-{
-public:
-	DLink		*m_pPrev, *m_pNext;
-	void		*m_pData;
-};
 
-extern __inline void dl_Insert(DLink *pAfter, DLink *pLink)
-{
-	pLink->m_pPrev = pAfter;
-	pLink->m_pNext = pAfter->m_pNext;
-	pLink->m_pPrev->m_pNext = pLink->m_pNext->m_pPrev = pLink;
-}

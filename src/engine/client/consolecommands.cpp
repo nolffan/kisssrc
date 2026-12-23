@@ -40,7 +40,7 @@
 	void* operator new(size_t size);							// Client 0x446510
 	void operator delete(void *ptr);							// Client 0x446520
 
-	// The render struct (renderstruct.h). m_bInitted is the "initialized"
+	// The render struct (render.h). m_bInitted is the "initialized"
 	// flag, m_pEnvMap is the environment map.
 	extern RenderStruct g_RenderStruct;							// Client 0x48c0d8
 

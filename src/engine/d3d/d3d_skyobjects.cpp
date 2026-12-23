@@ -22,153 +22,27 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <math.h>
 #include "d3d_state.h"
 
 
-// Defined in other files (to headers at integration)
-
 #include "common_draw.h"
 
-// The engine's world (src/engine/inc/de_world.h), as this file uses it.
-struct Vertex
-{
-	DVector			m_Vec;				// +0x00
-	DWORD			m_Unknown0C;		// +0x0c
-};
-
-struct SPolyVertex
-{
-	Vertex			*m_Vertex;			// +0x00
-	float			m_U;				// +0x04
-	float			m_V;				// +0x08
-	BYTE			m_Pad0C[8];			// +0x0c
-	BYTE			m_ColorB;			// +0x14
-	BYTE			m_ColorG;			// +0x15
-	BYTE			m_ColorR;			// +0x16
-	BYTE			m_ColorA;			// +0x17
-};
-
-struct Surface
-{
-	BYTE			m_Pad00[0x48];
-	void			*m_pTexture;		// +0x48 (the engine's SharedTexture)
-	DPlane			*m_pPlane;			// +0x4c
-	DWORD			m_Flags;			// +0x50
-};
 
 // A dynamic light that touches a polygon (a singly linked list).
-struct LightLink
-{
-	LightLink		*m_pNext;			// +0x00
-	struct LTObject	*m_pLight;			// +0x04
-};
 
-struct WorldPoly
-{
-	BYTE			m_Pad00[0x10];
-	Surface			*m_pSurface;		// +0x10
-	BYTE			m_Pad14[0x18 - 0x14];
-	LightLink		*m_pLights;			// +0x18
-	BYTE			m_Pad1C[0x40 - 0x1c];
-	WORD			m_nVertices;		// +0x40
-	WORD			m_nExtraVertices;	// +0x42 (the T-junction fixed vertices)
-	SPolyVertex		m_Vertices[1];		// +0x44
-};
-
-struct Node
-{
-	DWORD			m_Flags;			// +0x00 (NF_IN, NF_OUT)
-	WorldPoly		*m_pPoly;			// +0x04
-	DPlane			*m_pPlane;			// +0x08
-	BYTE			m_Pad0C[0x2c - 0x0c];
-	Node			*m_Sides[2];		// +0x2c
-};
-
-struct WorldBsp
-{
-	BYTE			m_Pad00[0x44];
-	Node			*m_RootNode;		// +0x44
-	BYTE			m_Pad48[0x4c - 0x48];
-	WorldPoly		**m_Polies;			// +0x4c
-	DWORD			m_nPolies;			// +0x50
-};
-
-struct WorldData
-{
-	WorldBsp		*m_pOriginalBsp;	// +0x00
-	WorldBsp		*m_pWorldBsp;		// +0x04
-};
-
-// An object of the engine (de_objects.h), as this file uses it.
-struct LTObject
-{
-	BYTE			m_Pad00[0x28];
-	DWORD			m_Flags;			// +0x28
-	BYTE			m_Pad2C[0x30 - 0x2c];
-	BYTE			m_ColorR;			// +0x30
-	BYTE			m_ColorG;			// +0x31
-	BYTE			m_ColorB;			// +0x32
-	BYTE			m_ColorA;			// +0x33
-	BYTE			m_Pad34[0x38 - 0x34];
-	DVector			m_Pos;				// +0x38
-	BYTE			m_Pad44[0x6e - 0x44];
-	BYTE			m_ObjectType;		// +0x6e
-	BYTE			m_Pad6F[0x128 - 0x6f];
-	float			m_LightRadius;		// +0x128 (DynamicLight)
-};
-
-struct WorldModelInstance
-{
-	BYTE			m_Pad00[0x128];
-	WorldData		*m_pWorldData;		// +0x128
-	DMatrix			m_Transform;		// +0x12c
-};
-
-// The engine's SharedTexture, as this file uses it.
-struct SharedTexture
-{
-	BYTE			m_Pad00[0x08];
-	RTexture		*m_pRenderData;		// +0x08
-};
-
-// The scene description of the engine, as this file uses it.
-struct SceneDesc
-{
-	BYTE			m_Pad00[0xa0];
-	LTObject		**m_SkyObjects;		// +0xa0
-	long			m_nSkyObjects;		// +0xa4
-};
 
 // The view state (common_draw.cpp, 0x3cc bytes).
-struct ViewParams
-{
-	BYTE			m_Pad000[0x11c];
-	DMatrix			m_mView;			// +0x11c
-	BYTE			m_Pad15C[0x21c - 0x15c];
-	float			m_ProjXScale;		// +0x21c
-	float			m_ProjXAdd;			// +0x220
-	float			m_ProjYScale;		// +0x224
-	float			m_ProjYAdd;			// +0x228
-	float			m_ProjZScale;		// +0x22c
-	float			m_ProjZAdd;			// +0x230
-	BYTE			m_Pad234[0x3b4 - 0x234];
-	DVector			m_Pos;				// +0x3b4
-	DVector			m_SkyViewPos;		// +0x3c0
-};
 
 extern ViewParams	g_SkyViewParams;		// 0x10046730 (drawsky.cpp (?)) the sky view
-extern BYTE			g_LightTableR[256];		// 0x10045cb0 (d3d_draw.cpp (?))
-extern BYTE			g_LightTableG[256];		// 0x10045db0 (d3d_draw.cpp (?))
-extern BYTE			g_LightTableB[256];		// 0x10045eb0 (d3d_draw.cpp (?))
 
 void	d3d_SetTranslucentStates();				// 0x100107a0 (d3d_draw.cpp)
 void	d3d_UnsetTranslucentStates(int bZWrite);	// 0x10010830 (d3d_draw.cpp)
-void	d3d_DrawPolyGrid(LTObject *pObject, ViewParams *pParams, DWORD flags);	// 0x10021d50 (drawpolygrid.cpp)
+void	d3d_DrawPolyGrid(ViewParams *pParams, LTObject *pObject);	// 0x1002c1f0 (drawpolygrid.cpp)
 void	d3d_DrawSprite(ViewParams *pParams, LTObject *pObject);	// 0x100260a0 (drawsprite.cpp)
 
 // The six clippers (drawmodel_tri.cpp). The first argument is not used.
-struct ClipVert;
 int		ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppBuf);	// 0x10005f20
 int		ClipLeft(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppBuf);	// 0x100061f0
 int		ClipTop(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppBuf);		// 0x100064c0
@@ -179,12 +53,6 @@ int		ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppBuf);
 
 // Defines...
 
-#define NF_IN				1
-#define NF_OUT				2
-
-#define OT_WORLDMODEL		2
-#define OT_SPRITE			3
-#define OT_POLYGRID			7
 
 #define SURF_INVISIBLE		4
 #define SURF_TRANSLUCENT	8
@@ -341,7 +209,7 @@ inline void d3d_LightSkyPoly(WorldPoly *pPoly, D3DTLVERTEX *pVerts)
 		if (dist < 0.0f)
 			dist = -dist;
 
-		radius = pLight->m_LightRadius;
+		radius = ((DynamicLight*)pLight)->m_LightRadius;
 		if (dist < radius)
 		{
 			oneOverRadius = 1.0f / radius;
@@ -498,9 +366,9 @@ void d3d_DrawSkyPoly(WorldPoly *pPoly, DMatrix *pTransform)
 	{
 		rhw = 1.0f / pOut->sz;
 		pOut->rhw = rhw;
-		pOut->sx = (pOut->sx*g_SkyViewParams.m_ProjXScale + pOut->sz*g_SkyViewParams.m_ProjXAdd) * rhw;
-		pOut->sy = (pOut->sy*g_SkyViewParams.m_ProjYScale + pOut->sz*g_SkyViewParams.m_ProjYAdd) * rhw;
-		pOut->sz = (pOut->sz*g_SkyViewParams.m_ProjZScale + g_SkyViewParams.m_ProjZAdd) * rhw;
+		pOut->sx = (pOut->sx*g_SkyViewParams.m_fProjX + pOut->sz*g_SkyViewParams.m_fProjXZ) * rhw;
+		pOut->sy = (pOut->sy*g_SkyViewParams.m_fProjY + pOut->sz*g_SkyViewParams.m_fProjYZ) * rhw;
+		pOut->sz = (pOut->sz*g_SkyViewParams.m_fProjZ + g_SkyViewParams.m_fProjZW) * rhw;
 		pOut->tv *= g_TextureScale[0][1];
 		pOut->tu *= g_TextureScale[0][0];
 		pOut++;
@@ -644,7 +512,7 @@ Done:;
 					}
 				}
 
-				d3d_DrawPolyGrid(pObj, &g_SkyViewParams, 1);
+				d3d_DrawPolyGrid(&g_SkyViewParams, pObj);
 			}
 		}
 		else if (pObj->m_ObjectType == OT_SPRITE)

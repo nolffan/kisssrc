@@ -32,25 +32,8 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <math.h>
-
-
-// The SDK types (basetypes_de.h, matrix_ops.h), as d3d.ren uses them.
-
-typedef struct
-{
-	float m[4][4];
-} DMatrix;
-
-template<class T> class _CVector
-{
-public:
-	_CVector() {}
-
-	float x, y, z;
-};
-
-#define DVector _CVector<float>
 
 
 // The world's light grid (one sample of 4 bytes per cell: b, g, r, a).
@@ -60,22 +43,6 @@ struct LightGridSample
 	unsigned char	m_g;
 	unsigned char	m_r;
 	unsigned char	m_a;
-};
-
-struct LightGridInfo
-{
-	LightGridSample	*m_pData;		// +0x00
-	unsigned long	m_n04;			// +0x04
-	int				m_nYStride;		// +0x08
-	unsigned long	m_n0c;			// +0x0c
-	unsigned long	m_n10;			// +0x10
-	int				m_nMaxX;		// +0x14
-	int				m_nMaxY;		// +0x18
-	int				m_nMaxZ;		// +0x1c
-	int				m_nZStride;		// +0x20
-	DVector			m_vCellSize;	// +0x24
-	DVector			m_vScale;		// +0x30
-	DVector			m_vBase;		// +0x3c
 };
 
 
@@ -88,22 +55,11 @@ struct LightGridInfo
 // reverse order of the retail addresses.
 
 float	d3d_Floor(float val);											// 0x10009390
-void	MatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2);		// 0x100093b0
-void	MatVMul_3x3(DVector *pDest, DMatrix *pMat, DVector *pSrc);		// 0x10009610
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	MatVMul_InPlace_3x3   [0x10009ef0]
 // ----------------------------------------------------------------------- //
 
-extern __inline void MatVMul_InPlace_3x3(DMatrix *pMat, DVector *pSrc)
-{
-	DVector temp;
-
-	MatVMul_3x3(&temp, pMat, pSrc);
-	pSrc->x = temp.x;
-	pSrc->y = temp.y;
-	pSrc->z = temp.z;
-}
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_GetLightGridColor   [0x10009670]
@@ -120,7 +76,7 @@ extern __inline void MatVMul_InPlace_3x3(DMatrix *pMat, DVector *pSrc)
 //				(z, y, x) makes the index code as retail.
 // ----------------------------------------------------------------------- //
 
-extern __inline void d3d_GetLightGridColor(LightGridInfo *pGrid, DVector *pPos, DVector *pColorOut)
+extern __inline void d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, DVector *pColorOut)
 {
 	int iCell[3];
 	DVector v;
@@ -133,20 +89,20 @@ extern __inline void d3d_GetLightGridColor(LightGridInfo *pGrid, DVector *pPos, 
 
 	pColor = (unsigned char*)pColorOut;
 
-	v.x = pPos->x - pGrid->m_vBase.x;
-	v.y = pPos->y - pGrid->m_vBase.y;
-	v.z = pPos->z - pGrid->m_vBase.z;
-	v.x *= pGrid->m_vScale.x;
-	v.y *= pGrid->m_vScale.y;
-	v.z *= pGrid->m_vScale.z;
+	v.x = pPos->x - pGrid->m_Origin.x;
+	v.y = pPos->y - pGrid->m_Origin.y;
+	v.z = pPos->z - pGrid->m_Origin.z;
+	v.x *= pGrid->m_InvCellSize.x;
+	v.y *= pGrid->m_InvCellSize.y;
+	v.z *= pGrid->m_InvCellSize.z;
 
 	iCell[0] = (int)v.x;
 	iCell[1] = (int)v.y;
 	iCell[2] = (int)v.z;
 
-	iCell[0] = (iCell[0] < 0) ? 0 : ((iCell[0] > pGrid->m_nMaxX) ? pGrid->m_nMaxX : iCell[0]);
-	iCell[1] = (iCell[1] < 0) ? 0 : ((iCell[1] > pGrid->m_nMaxY) ? pGrid->m_nMaxY : iCell[1]);
-	iCell[2] = (iCell[2] < 0) ? 0 : ((iCell[2] > pGrid->m_nMaxZ) ? pGrid->m_nMaxZ : iCell[2]);
+	iCell[0] = (iCell[0] < 0) ? 0 : ((iCell[0] > pGrid->m_MaxX) ? pGrid->m_MaxX : iCell[0]);
+	iCell[1] = (iCell[1] < 0) ? 0 : ((iCell[1] > pGrid->m_MaxY) ? pGrid->m_MaxY : iCell[1]);
+	iCell[2] = (iCell[2] < 0) ? 0 : ((iCell[2] > pGrid->m_MaxZ) ? pGrid->m_MaxZ : iCell[2]);
 
 	v.x -= d3d_Floor(v.x);
 	v.y -= d3d_Floor(v.y);
@@ -156,14 +112,14 @@ extern __inline void d3d_GetLightGridColor(LightGridInfo *pGrid, DVector *pPos, 
 	vInv.x = 1.0f - v.x;
 	vInv.z = 1.0f - v.z;
 
-	pCell = pGrid->m_pData + (pGrid->m_nZStride * iCell[2] + pGrid->m_nYStride * iCell[1] + iCell[0]);
+	pCell = (LightGridSample*)pGrid->m_pData + (pGrid->m_ZStride * iCell[2] + pGrid->m_YStride * iCell[1] + iCell[0]);
 
-	vSample[0].x = pCell[pGrid->m_nYStride].m_r;
-	vSample[0].y = pCell[pGrid->m_nYStride].m_g;
-	vSample[0].z = pCell[pGrid->m_nYStride].m_b;
-	vSample[1].x = pCell[pGrid->m_nYStride + 1].m_r;
-	vSample[1].y = pCell[pGrid->m_nYStride + 1].m_g;
-	vSample[1].z = pCell[pGrid->m_nYStride + 1].m_b;
+	vSample[0].x = pCell[pGrid->m_YStride].m_r;
+	vSample[0].y = pCell[pGrid->m_YStride].m_g;
+	vSample[0].z = pCell[pGrid->m_YStride].m_b;
+	vSample[1].x = pCell[pGrid->m_YStride + 1].m_r;
+	vSample[1].y = pCell[pGrid->m_YStride + 1].m_g;
+	vSample[1].z = pCell[pGrid->m_YStride + 1].m_b;
 	vSample[2].x = pCell[0].m_r;
 	vSample[2].y = pCell[0].m_g;
 	vSample[2].z = pCell[0].m_b;
@@ -171,14 +127,14 @@ extern __inline void d3d_GetLightGridColor(LightGridInfo *pGrid, DVector *pPos, 
 	vSample[3].y = pCell[1].m_g;
 	vSample[3].z = pCell[1].m_b;
 
-	pCell += pGrid->m_nZStride;
+	pCell += pGrid->m_ZStride;
 
-	vSample[4].x = pCell[pGrid->m_nYStride].m_r;
-	vSample[4].y = pCell[pGrid->m_nYStride].m_g;
-	vSample[4].z = pCell[pGrid->m_nYStride].m_b;
-	vSample[5].x = pCell[pGrid->m_nYStride + 1].m_r;
-	vSample[5].y = pCell[pGrid->m_nYStride + 1].m_g;
-	vSample[5].z = pCell[pGrid->m_nYStride + 1].m_b;
+	vSample[4].x = pCell[pGrid->m_YStride].m_r;
+	vSample[4].y = pCell[pGrid->m_YStride].m_g;
+	vSample[4].z = pCell[pGrid->m_YStride].m_b;
+	vSample[5].x = pCell[pGrid->m_YStride + 1].m_r;
+	vSample[5].y = pCell[pGrid->m_YStride + 1].m_g;
+	vSample[5].z = pCell[pGrid->m_YStride + 1].m_b;
 	vSample[6].x = pCell[0].m_r;
 	vSample[6].y = pCell[0].m_g;
 	vSample[6].z = pCell[0].m_b;
@@ -225,12 +181,6 @@ extern __inline void d3d_GetLightGridColor(LightGridInfo *pGrid, DVector *pPos, 
 //	PURPOSE:	Matrix multiply with the upper left 3x3.
 // ----------------------------------------------------------------------- //
 
-extern __inline void MatVMul_3x3(DVector *pDest, DMatrix *pMat, DVector *pSrc)
-{
-	pDest->x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z;
-	pDest->y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z;
-	pDest->z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z;
-}
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	MatMul   [0x100093b0]
@@ -238,28 +188,6 @@ extern __inline void MatVMul_3x3(DVector *pDest, DMatrix *pMat, DVector *pSrc)
 //	PURPOSE:	pDest = pMat1 * pMat2.
 // ----------------------------------------------------------------------- //
 
-extern __inline void MatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2)
-{
-	pDest->m[0][0] = pMat1->m[0][0]*pMat2->m[0][0] + pMat1->m[0][1]*pMat2->m[1][0] + pMat1->m[0][2]*pMat2->m[2][0] + pMat1->m[0][3]*pMat2->m[3][0];
-	pDest->m[1][0] = pMat1->m[1][0]*pMat2->m[0][0] + pMat1->m[1][1]*pMat2->m[1][0] + pMat1->m[1][2]*pMat2->m[2][0] + pMat1->m[1][3]*pMat2->m[3][0];
-	pDest->m[2][0] = pMat1->m[2][0]*pMat2->m[0][0] + pMat1->m[2][1]*pMat2->m[1][0] + pMat1->m[2][2]*pMat2->m[2][0] + pMat1->m[2][3]*pMat2->m[3][0];
-	pDest->m[3][0] = pMat1->m[3][0]*pMat2->m[0][0] + pMat1->m[3][1]*pMat2->m[1][0] + pMat1->m[3][2]*pMat2->m[2][0] + pMat1->m[3][3]*pMat2->m[3][0];
-
-	pDest->m[0][1] = pMat1->m[0][0]*pMat2->m[0][1] + pMat1->m[0][1]*pMat2->m[1][1] + pMat1->m[0][2]*pMat2->m[2][1] + pMat1->m[0][3]*pMat2->m[3][1];
-	pDest->m[1][1] = pMat1->m[1][0]*pMat2->m[0][1] + pMat1->m[1][1]*pMat2->m[1][1] + pMat1->m[1][2]*pMat2->m[2][1] + pMat1->m[1][3]*pMat2->m[3][1];
-	pDest->m[2][1] = pMat1->m[2][0]*pMat2->m[0][1] + pMat1->m[2][1]*pMat2->m[1][1] + pMat1->m[2][2]*pMat2->m[2][1] + pMat1->m[2][3]*pMat2->m[3][1];
-	pDest->m[3][1] = pMat1->m[3][0]*pMat2->m[0][1] + pMat1->m[3][1]*pMat2->m[1][1] + pMat1->m[3][2]*pMat2->m[2][1] + pMat1->m[3][3]*pMat2->m[3][1];
-
-	pDest->m[0][2] = pMat1->m[0][0]*pMat2->m[0][2] + pMat1->m[0][1]*pMat2->m[1][2] + pMat1->m[0][2]*pMat2->m[2][2] + pMat1->m[0][3]*pMat2->m[3][2];
-	pDest->m[1][2] = pMat1->m[1][0]*pMat2->m[0][2] + pMat1->m[1][1]*pMat2->m[1][2] + pMat1->m[1][2]*pMat2->m[2][2] + pMat1->m[1][3]*pMat2->m[3][2];
-	pDest->m[2][2] = pMat1->m[2][0]*pMat2->m[0][2] + pMat1->m[2][1]*pMat2->m[1][2] + pMat1->m[2][2]*pMat2->m[2][2] + pMat1->m[2][3]*pMat2->m[3][2];
-	pDest->m[3][2] = pMat1->m[3][0]*pMat2->m[0][2] + pMat1->m[3][1]*pMat2->m[1][2] + pMat1->m[3][2]*pMat2->m[2][2] + pMat1->m[3][3]*pMat2->m[3][2];
-
-	pDest->m[0][3] = pMat1->m[0][0]*pMat2->m[0][3] + pMat1->m[0][1]*pMat2->m[1][3] + pMat1->m[0][2]*pMat2->m[2][3] + pMat1->m[0][3]*pMat2->m[3][3];
-	pDest->m[1][3] = pMat1->m[1][0]*pMat2->m[0][3] + pMat1->m[1][1]*pMat2->m[1][3] + pMat1->m[1][2]*pMat2->m[2][3] + pMat1->m[1][3]*pMat2->m[3][3];
-	pDest->m[2][3] = pMat1->m[2][0]*pMat2->m[0][3] + pMat1->m[2][1]*pMat2->m[1][3] + pMat1->m[2][2]*pMat2->m[2][3] + pMat1->m[2][3]*pMat2->m[3][3];
-	pDest->m[3][3] = pMat1->m[3][0]*pMat2->m[0][3] + pMat1->m[3][1]*pMat2->m[1][3] + pMat1->m[3][2]*pMat2->m[2][3] + pMat1->m[3][3]*pMat2->m[3][3];
-}
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_Floor   [0x10009390]

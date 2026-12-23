@@ -28,136 +28,28 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <math.h>
 #include <string.h>
 #include "d3d_state.h"
-#ifndef ASSERT
-	#define ASSERT(x)
-#endif
-#include "../lib/StdLith/struct_bank.h"
 
-
-// Defined in other files (to headers at integration)
 
 #include "common_draw.h"
 
 // The vectors are the SDK's DVector (its assignment copies x, y, z).
 
 // The 32-byte TL vertex (D3DTLVERTEX, FVF 0x1c4) as the clippers see it.
-#include "clipvert.h"
 
-struct TLMatrix
-{
-	float	m[4][4];
-};
-
-// The view of the frame (common_draw.cpp), as this file uses it.
-struct ViewParams
-{
-	char		m_Pad00[0x11c];
-	TLMatrix	m_mWorldToCamera;		// +0x11c (0x10045638)
-	TLMatrix	m_m15C;					// +0x15c
-	TLMatrix	m_m19C;					// +0x19c
-	TLMatrix	m_mFullTransform;		// +0x1dc (0x100456f8)
-	float		m_fProjScaleX;			// +0x21c (0x10045738)
-	float		m_fProjCenterX;			// +0x220
-	float		m_fProjScaleY;			// +0x224
-	float		m_fProjCenterY;			// +0x228
-	float		m_fProjScaleZ;			// +0x22c
-	float		m_fProjOffsetZ;			// +0x230
-};
-
-// The engine's world (src/engine/inc/de_world.h), as this file uses it.
-struct SPolyVertex
-{
-	DVector			*m_pVert;			// +0x00
-	float			m_U;				// +0x04
-	float			m_V;				// +0x08
-	BYTE			m_Pad0C[8];			// +0x0c
-	BYTE			m_ColorB;			// +0x14
-	BYTE			m_ColorG;			// +0x15
-	BYTE			m_ColorR;			// +0x16
-	BYTE			m_ColorA;			// +0x17
-};
-
-// The engine's SharedTexture, as this file uses it.
-struct SharedTexture
-{
-	BYTE			m_Pad00[0x08];
-	RTexture		*m_pRenderData;		// +0x08
-	BYTE			m_Pad0C[0x18 - 0x0c];
-	struct PolyGroup	*m_pGroup;		// +0x18 (the texture pass)
-};
-
-struct Surface
-{
-	BYTE			m_Pad00[0x48];
-	SharedTexture	*m_pTexture;		// +0x48
-	DPlane			*m_pPlane;			// +0x4c
-};
-
-// An object of the engine (de_objects.h), as this file uses it.
-struct LTObject
-{
-	BYTE			m_Pad00[0x30];
-	BYTE			m_ColorR;			// +0x30
-	BYTE			m_ColorG;			// +0x31
-	BYTE			m_ColorB;			// +0x32
-	BYTE			m_ColorA;			// +0x33
-	BYTE			m_Pad34[0x38 - 0x34];
-	DVector			m_Pos;				// +0x38
-	BYTE			m_Pad44[0x128 - 0x44];
-	float			m_LightRadius;		// +0x128 (DynamicLight)
-};
 
 // A dynamic light that touches a polygon (a singly linked list).
-struct LightLink
-{
-	LightLink		*m_pNext;			// +0x00
-	LTObject		*m_pLight;			// +0x04
-};
 
-struct WorldPoly
-{
-	BYTE			m_Pad00[0x10];
-	Surface			*m_pSurface;		// +0x10
-	BYTE			m_Pad14[0x18 - 0x14];
-	LightLink		*m_pLights;			// +0x18
-	BYTE			m_Pad1C[0x40 - 0x1c];
-	WORD			m_nVertices;		// +0x40
-	WORD			m_nExtraVertices;	// +0x42 (the T-junction fixed vertices)
-	SPolyVertex		m_Vertices[1];		// +0x44
-};
 
 // A polygon in a list (bank g_DeferredPolyBank, 0x18 bytes).
-struct PolyRef
-{
-	WorldPoly		*m_pPoly;			// +0x00
-	DWORD			m_iVert;			// +0x04: the first vertex in g_TLVertPool
-	DWORD			m_nVerts;			// +0x08
-	DWORD			m_bTransform;		// +0x0c: 0: the vertices in g_TLVertPool are good
-	DWORD			m_ClipFlags;		// +0x10
-	PolyRef			*m_pNext;			// +0x14
-};
 
 // The polygons of one texture (bank g_PolyGroupBank, 0x0c bytes).
-struct PolyGroup
-{
-	SharedTexture	*m_pTexture;		// +0x00
-	PolyRef			*m_pPolies;			// +0x04
-	PolyGroup		*m_pNext;			// +0x08
-};
 
 // The global pan texture (RenderStruct +0xe0 (?)): a texture that is
 // mapped on the world in the X and Z directions.
-struct PanInfo
-{
-	SharedTexture	*m_pTexture;		// +0x00
-	float			m_OffsetX;			// +0x04
-	float			m_OffsetZ;			// +0x08
-	float			m_ScaleX;			// +0x0c
-	float			m_ScaleZ;			// +0x10
-};
 
 // common_draw.cpp
 
@@ -165,10 +57,7 @@ struct PanInfo
 // d3d_draw.cpp
 extern PolyGroup	*g_pPolyGroups;			// 0x10045fb8: the texture groups of the texture pass
 extern StructBank	g_PolyGroupBank;			// 0x10045fbc: the PolyGroup bank
-extern StructBank	g_DeferredPolyBank;			// 0x10045fd8: the PolyRef bank
-extern BYTE			g_LightTableB[256];			// 0x10045eb0
-extern BYTE			g_LightTableG[256];			// 0x10045db0
-extern BYTE			g_LightTableR[256];			// 0x10045cb0
+extern StructBank	g_DeferredPolyBank;			// 0x10045fd8: the DeferredPoly bank
 extern DWORD		g_nTLVertPool;				// 0x10046010
 extern DWORD		g_nTLVertPool14;			// 0x10046014: the vertices used in g_TLVertPool
 extern ClipVert		*g_TLVertPool;				// 0x10046018
@@ -201,11 +90,11 @@ int ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	
 
 // Puts a polygon on the texture group of its texture, for the texture
 // pass (as lmsurfaces.cpp).
-inline PolyRef* d3d_QueueTexturePass(WorldPoly *pPoly, int nVerts)
+inline DeferredPoly* d3d_QueueTexturePass(WorldPoly *pPoly, int nVerts)
 {
 	SharedTexture *pTexture;
 	PolyGroup *pGroup;
-	PolyRef *pRef;
+	DeferredPoly *pRef;
 
 	pTexture = pPoly->m_pSurface->m_pTexture;
 	pGroup = pTexture->m_pGroup;
@@ -219,7 +108,7 @@ inline PolyRef* d3d_QueueTexturePass(WorldPoly *pPoly, int nVerts)
 		g_pPolyGroups = pGroup;
 	}
 
-	pRef = (PolyRef*)sb_Allocate(&g_DeferredPolyBank);
+	pRef = (DeferredPoly*)sb_Allocate(&g_DeferredPolyBank);
 	pRef->m_pNext = pGroup->m_pPolies;
 	pGroup->m_pPolies = pRef;
 	pRef->m_pPoly = pPoly;
@@ -281,7 +170,7 @@ inline void d3d_LightPanPoly(WorldPoly *pPoly, ClipVert *pVerts)
 		if(0.0f > dist)
 			dist = -dist;
 
-		radius = pLight->m_LightRadius;
+		radius = ((DynamicLight*)pLight)->m_LightRadius;
 		if(dist < radius)
 		{
 			oneOverRadius = 1.0f / radius;
@@ -366,7 +255,7 @@ inline BOOL ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
 }
 
 // Non-homogenous matrix multiply (matrix_ops.h MatVMul_InPlace).
-inline void TL_MatVMul_InPlace(TLMatrix *pMat, DVector *pSrc)
+inline void TL_MatVMul_InPlace(DMatrix *pMat, DVector *pSrc)
 {
 	DVector temp;
 
@@ -377,7 +266,7 @@ inline void TL_MatVMul_InPlace(TLMatrix *pMat, DVector *pSrc)
 }
 
 // Matrix multiply with the homogenous divide (MatVMul_InPlace_H).
-inline float TL_MatVMul_InPlace_H(TLMatrix *pMat, DVector *pSrc)
+inline float TL_MatVMul_InPlace_H(DMatrix *pMat, DVector *pSrc)
 {
 	float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
 	DVector temp;
@@ -397,9 +286,9 @@ inline void d3d_ProjectTLVert(ClipVert *pVert)
 
 	rhw = 1.0f / pVert->m_vPos.z;
 	pVert->m_fRHW = rhw;
-	pVert->m_vPos.x = (pVert->m_vPos.x*g_ViewParams.m_fProjScaleX + pVert->m_vPos.z*g_ViewParams.m_fProjCenterX) * rhw;
-	pVert->m_vPos.y = (pVert->m_vPos.y*g_ViewParams.m_fProjScaleY + pVert->m_vPos.z*g_ViewParams.m_fProjCenterY) * rhw;
-	pVert->m_vPos.z = (pVert->m_vPos.z*g_ViewParams.m_fProjScaleZ + g_ViewParams.m_fProjOffsetZ) * rhw;
+	pVert->m_vPos.x = (pVert->m_vPos.x*g_ViewParams.m_fProjX + pVert->m_vPos.z*g_ViewParams.m_fProjXZ) * rhw;
+	pVert->m_vPos.y = (pVert->m_vPos.y*g_ViewParams.m_fProjY + pVert->m_vPos.z*g_ViewParams.m_fProjYZ) * rhw;
+	pVert->m_vPos.z = (pVert->m_vPos.z*g_ViewParams.m_fProjZ + g_ViewParams.m_fProjZW) * rhw;
 }
 
 // Transforms the vertices to the screen. Clips them first if g_ClipFlags
@@ -538,7 +427,7 @@ float		g_fPanOffsetZ;					// 0x100466b0
 float		g_fPanOffsetX;					// 0x100466ac
 float		g_fPanScaleZ;					// 0x100466a8
 float		g_fPanScaleX;					// 0x100466a4
-PolyRef		*g_pPanPolies;					// 0x100466a0
+DeferredPoly		*g_pPanPolies;					// 0x100466a0
 
 
 // Functions...
@@ -556,7 +445,7 @@ static void d3d_DrawPanPoly(WorldPoly *pPoly);
 
 void d3d_DrawOverlays()
 {
-	PolyRef *pRef, *pNext;
+	DeferredPoly *pRef, *pNext;
 
 	if(g_pPanPolies)
 	{
@@ -596,7 +485,7 @@ static void d3d_DrawPanPoly(WorldPoly *pPoly)
 	DVector *pVec;
 	DWORD nPolyVerts;
 	int nVerts, i;
-	PolyRef *pRef;
+	DeferredPoly *pRef;
 
 	pStart = verts;
 	d3d_GetPanPolyVertices(pPoly, &pSrc, &nPolyVerts);
@@ -605,7 +494,7 @@ static void d3d_DrawPanPoly(WorldPoly *pPoly)
 	pOut = verts;
 	for(i=nVerts; i > 0; i--)
 	{
-		pVec = pSrc->m_pVert;
+		pVec = &pSrc->m_Vertex->m_Vec;
 		pOut->m_vPos.x = pVec->x;
 		pOut->m_vPos.y = pVec->y;
 		pOut->m_vPos.z = pVec->z;
@@ -657,16 +546,15 @@ static void d3d_DrawPanPoly(WorldPoly *pPoly)
 
 void d3d_QueueTexturedPoly(WorldPoly *pPoly)
 {
-	PolyRef *pRef, *pOld;
+	DeferredPoly *pRef;
 
-	pRef = (PolyRef*)sb_Allocate(&g_DeferredPolyBank);
+	pRef = (DeferredPoly*)sb_Allocate(&g_DeferredPolyBank);
 	if(pRef)
 	{
-		pOld = g_pPanPolies;
 		pRef->m_ClipFlags = g_ClipFlags;
+		pRef->m_pNext = g_pPanPolies;
 		g_pPanPolies = pRef;
 		pRef->m_pPoly = pPoly;
-		pRef->m_pNext = pOld;
 	}
 }
 

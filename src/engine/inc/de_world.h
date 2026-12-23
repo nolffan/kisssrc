@@ -58,7 +58,10 @@
 	struct Vertex
 	{
 		DVector		m_Vec;				// +0x00 (wb_Load 0x10006aee)
+		union {
 		DDWORD		m_Unknown_0xc;		// +0x0c not known
+		D_WORD		m_FrameCode;		// +0x0c d3d.ren (name ours)
+		};
 	};
 	typedef char __check_Vertex[(sizeof(Vertex) == 0x10) ? 1 : -1];
 
@@ -69,9 +72,14 @@
 	{
 		Vertex		*m_Vertex;			// +0x00 (wb_Load 0x100067ce: m_Points + index*16)
 		float		m_U, m_V;			// +0x04 in texels (KISS client 0x1cae2ec). Names ours.
-		DBYTE		m_Unknown_0xc[8];	// +0x0c not known
+		float		m_LMU, m_LMV;		// +0x0c the light map coordinates (d3d.ren; name ours)
+		union {
+		struct {
+		DBYTE		m_ColorB, m_ColorG, m_ColorR, m_ColorA;	// the renderer's names
+		};
 		DBYTE		m_Color[4];			// +0x14 wb_Load reads +0x16, +0x15, +0x14 from the
 										//       file and sets +0x17 to 0xFF (0x100067d4..0x10006808)
+		};
 	};
 	typedef char __check_SPolyVertex[(sizeof(SPolyVertex) == 0x18) ? 1 : -1];
 
@@ -99,7 +107,10 @@
 		// that KISS does not keep (KISS server 0x1000791f).
 		DVector		m_Vectors[5];		// +0x00
 		ObjRefList	m_Refs;				// +0x3c KISS: new. Name ours.
+		union {
 		DDWORD		m_Unknown_0x44;		// +0x44 the client's texture
+		class SharedTexture *m_pTexture;	// the renderer's name
+		};
 		DPlane		*m_pPlane;			// +0x48 (KISS server 0x1000795f)
 		DDWORD		m_Flags;			// +0x4c read as 4 bytes. Name ours.
 		D_WORD		m_Unknown_0x50;		// +0x50 read as 2 bytes: the texture flags (KISS server 0x10007a94)
@@ -138,7 +149,23 @@
 		DVector		m_Center;			// +0x04 (KISS server 0x10008256) name ours
 		float		m_Radius;			// +0x10 (KISS server 0x100082c1) name ours
 		Surface		*m_pSurface;		// +0x14 (KISS server 0x10007b49)
-		DBYTE		m_Unknown_0x18[0x2c];// +0x18 not known
+		union {
+		DBYTE		m_Unknown_0x18[0x2c];// +0x18
+		// The fields that the renderer uses (d3d.ren; names ours).
+		struct {
+		DDWORD		m_nUnknown_0x18;	// +0x18 not known
+		struct LightLink *m_pLights;	// +0x1c the dynamic lights that touch the polygon
+		DDWORD		m_nUnknown_0x20;	// +0x20 not known
+		float		m_LMOrigin[3];		// +0x24 a point of the light map plane
+		struct LMTexture *m_pLMTexture;	// +0x30 the light map texture
+		DBYTE		m_LMX, m_LMY;		// +0x34 the rectangle in m_pLMTexture
+		DBYTE		m_LMWidth, m_LMHeight;	// +0x36
+		DBYTE		*m_pLMData;			// +0x38
+		D_WORD		m_iNextPoly;		// +0x3c the next polygon of the surface
+		D_WORD		m_FrameCode;		// +0x3e
+		DDWORD		m_ClipFlags;		// +0x40 the frustum planes that the polygon touches
+		};
+		};
 		D_WORD		m_nVertices;		// +0x44 (KISS server 0x100076a6)
 		D_WORD		m_nExtraVertices;	// +0x46 (KISS server 0x100076b2) name ours
 		SPolyVertex	m_Vertices[1];		// +0x48 (KISS server 0x10007b82)
@@ -165,12 +192,13 @@
 	class Leaf
 	{
 	public:
-		DBYTE		m_Unknown_0x0[0x10];// +0x00 not known
+		DVector		m_Center;			// +0x00 (d3d.ren; name ours)
+		float		m_Radius;			// +0x0c (d3d.ren; name ours)
 		LeafList	*m_LeafLists;		// +0x10 (wb_Load 0x100063c7, 0x10006417)
-		DLink		m_Unknown_0x14;		// +0x14 a list head; wb_Load ties it off (0x100063c1).
+		DLink		m_Objects;			// +0x14 the head of the poly grid links; wb_Load ties it off (0x100063c1).
 		WorldPoly	**m_Polies;			// +0x20 (wb_Load 0x100064b5: into m_LeafPolyRefs)
 		D_WORD		m_nPolies;			// +0x24 (wb_Load 0x100064a7)
-		D_WORD		m_Unknown_0x26;		// +0x26 not known
+		D_WORD		m_FrameCode;		// +0x26 (d3d.ren; name ours)
 		DDWORD		m_Unknown_0x28;		// +0x28 read as 4 bytes (wb_Load 0x100064f0)
 		D_WORD		m_nLeafLists;		// +0x2c (wb_Load 0x10006410; 0xFFFF in the file:
 										//       copy the lists of another leaf)

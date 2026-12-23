@@ -44,61 +44,25 @@
 
 // Includes...
 
+#include "r_types.h"
 #include "d3d_state.h"
 
-
-// Defined in other files (to headers at integration)
 
 #include "common_draw.h"
 
 // The view state (common_draw.cpp, 0x3c0 bytes). Only the fields that
 // this file uses.
-struct ViewParams
-{
-	BYTE			m_Pad000[0x88];
-	float			m_NearZ;			// +0x88 (0x100455a4)
-	float			m_Unknown8C;		// +0x8c
-	float			m_FarZ;				// +0x90 (0x100455ac)
-	BYTE			m_Pad094[0x11c - 0x94];
-	DMatrix			m_mView;			// +0x11c (0x10045638)
-	DMatrix			m_mProjection;		// +0x15c (0x10045678)
-	BYTE			m_Pad19C[0x1dc - 0x19c];
-	DMatrix			m_FullTransform;	// +0x1dc (0x100456f8)
-	float			m_ProjXScale;		// +0x21c (0x10045738)
-	float			m_ProjXAdd;			// +0x220
-	float			m_ProjYScale;		// +0x224
-	float			m_ProjYAdd;			// +0x228
-	float			m_ProjZScale;		// +0x22c
-	float			m_ProjZAdd;			// +0x230
-	BYTE			m_Pad234[0x3c0 - 0x234];
-};
 
 // The vertex of a world polygon (0x18 bytes).
-struct LMPolyVert
-{
-	float			*m_pVec;				// +0x00 (x, y, z)
-	float			m_TexU, m_TexV;			// +0x04: the texture coordinates
-	float			m_LMU, m_LMV;			// +0x0c: the lightmap coordinates (?)
-	DWORD			m_Color;				// +0x14
-};
 
-struct LMWorldPoly
-{
-	BYTE			m_Pad00[0x40];
-	WORD			m_nVertices;			// +0x40
-	WORD			m_nExtraVertices;		// +0x42
-	LMPolyVert		m_Vertices[1];			// +0x44
-};
 
 // The model clippers (drawmodel_tri.cpp): 32-byte vertices.
-struct ClipVert;
 int		ClipNear(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10005f20
 int		ClipLeft(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x100061f0
 int		ClipTop(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x100064c0
 int		ClipRight(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006780
 int		ClipBottom(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006a40
 int		ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	// 0x10006d10
-
 
 
 // Types...
@@ -675,7 +639,7 @@ inline BOOL d3d_XFormClipTL(D3DTLVERTEX **ppVerts, DWORD *pnVerts)
 		pVert = *ppVerts;
 		for (i=*pnVerts; i; i--)
 		{
-			pVert->rhw = MatVMul_InPlace_H(&g_ViewParams.m_FullTransform, (DVector*)&pVert->sx);
+			pVert->rhw = MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, (DVector*)&pVert->sx);
 			pVert++;
 		}
 	}
@@ -686,9 +650,9 @@ inline BOOL d3d_XFormClipTL(D3DTLVERTEX **ppVerts, DWORD *pnVerts)
 		{
 			float tx, ty, tz;
 
-			tx = g_ViewParams.m_mView.m[0][0]*pVert->sx + g_ViewParams.m_mView.m[0][1]*pVert->sy + g_ViewParams.m_mView.m[0][2]*pVert->sz + g_ViewParams.m_mView.m[0][3];
-			ty = g_ViewParams.m_mView.m[1][0]*pVert->sx + g_ViewParams.m_mView.m[1][1]*pVert->sy + g_ViewParams.m_mView.m[1][2]*pVert->sz + g_ViewParams.m_mView.m[1][3];
-			tz = g_ViewParams.m_mView.m[2][0]*pVert->sx + g_ViewParams.m_mView.m[2][1]*pVert->sy + g_ViewParams.m_mView.m[2][2]*pVert->sz + g_ViewParams.m_mView.m[2][3];
+			tx = g_ViewParams.m_mWorldToCamera.m[0][0]*pVert->sx + g_ViewParams.m_mWorldToCamera.m[0][1]*pVert->sy + g_ViewParams.m_mWorldToCamera.m[0][2]*pVert->sz + g_ViewParams.m_mWorldToCamera.m[0][3];
+			ty = g_ViewParams.m_mWorldToCamera.m[1][0]*pVert->sx + g_ViewParams.m_mWorldToCamera.m[1][1]*pVert->sy + g_ViewParams.m_mWorldToCamera.m[1][2]*pVert->sz + g_ViewParams.m_mWorldToCamera.m[1][3];
+			tz = g_ViewParams.m_mWorldToCamera.m[2][0]*pVert->sx + g_ViewParams.m_mWorldToCamera.m[2][1]*pVert->sy + g_ViewParams.m_mWorldToCamera.m[2][2]*pVert->sz + g_ViewParams.m_mWorldToCamera.m[2][3];
 			pVert->sx = tx;
 			pVert->sy = ty;
 			pVert->sz = tz;
@@ -705,9 +669,9 @@ inline BOOL d3d_XFormClipTL(D3DTLVERTEX **ppVerts, DWORD *pnVerts)
 
 			rhw = 1.0f / pVert->sz;
 			pVert->rhw = rhw;
-			pVert->sx = (pVert->sx*g_ViewParams.m_ProjXScale + pVert->sz*g_ViewParams.m_ProjXAdd) * rhw;
-			pVert->sy = (pVert->sy*g_ViewParams.m_ProjYScale + pVert->sz*g_ViewParams.m_ProjYAdd) * rhw;
-			pVert->sz = (pVert->sz*g_ViewParams.m_ProjZScale + g_ViewParams.m_ProjZAdd) * rhw;
+			pVert->sx = (pVert->sx*g_ViewParams.m_fProjX + pVert->sz*g_ViewParams.m_fProjXZ) * rhw;
+			pVert->sy = (pVert->sy*g_ViewParams.m_fProjY + pVert->sz*g_ViewParams.m_fProjYZ) * rhw;
+			pVert->sz = (pVert->sz*g_ViewParams.m_fProjZ + g_ViewParams.m_fProjZW) * rhw;
 			pVert++;
 		}
 	}
@@ -727,10 +691,10 @@ inline BOOL d3d_XFormClipTL(D3DTLVERTEX **ppVerts, DWORD *pnVerts)
 //				of the vertex count.
 // ----------------------------------------------------------------------- //
 
-BOOL d3d_DrawLMOnlyPoly(LMWorldPoly *pPoly)
+BOOL d3d_DrawLMOnlyPoly(WorldPoly *pPoly)
 {
 	D3DTLVERTEX verts[64], *pVerts, *pOut;
-	LMPolyVert *pVert;
+	SPolyVertex *pVert;
 	DWORD i, nVerts;
 	float tu, tv;
 
@@ -738,14 +702,14 @@ BOOL d3d_DrawLMOnlyPoly(LMWorldPoly *pPoly)
 	pOut = verts;
 	for (i=pPoly->m_nVertices; i; i--)
 	{
-		float *pVec = pVert->m_pVec;
+		float *pVec = (float*)pVert->m_Vertex;
 
 		pOut->sx = pVec[0];
 		pOut->sy = pVec[1];
 		pOut->sz = pVec[2];
 		pOut->color = g_LMColor;
-		tu = g_TextureScale[0][0] * pVert->m_TexU;
-		tv = g_TextureScale[0][1] * pVert->m_TexV;
+		tu = g_TextureScale[0][0] * pVert->m_U;
+		tv = g_TextureScale[0][1] * pVert->m_V;
 		pOut->tu = tu;
 		pOut->tv = tv;
 		pVert++;

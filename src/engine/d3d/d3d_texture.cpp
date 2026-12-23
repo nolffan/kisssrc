@@ -48,10 +48,10 @@
 
 // Includes...
 
+#include "r_types.h"
 #include <string.h>
 #include "d3d_state.h"
 #define ASSERT(x)		// struct_bank.h needs it.
-#include "../lib/StdLith/struct_bank.h"
 
 
 // Defines...
@@ -65,21 +65,6 @@
 // Structures...
 
 // A texture format that the device can use (0x9c bytes).
-struct TextureFormat
-{
-	DLink			m_Link;				// 0x00 (in g_TextureFormatList)
-	DDPIXELFORMAT	m_PF;				// 0x0c
-	DWORD			m_nRBits;			// 0x2c
-	DWORD			m_nGBits;			// 0x30
-	DWORD			m_nBBits;			// 0x34
-	DWORD			m_nABits;			// 0x38
-	DWORD			m_8888Shifts[4][2];	// 0x3c (right, left)
-	DWORD			m_565Shifts[3][2];	// 0x5c
-	DWORD			m_555Shifts[3][2];	// 0x74
-	WORD			m_Masks[4];			// 0x8c
-	DWORD			m_b1555;			// 0x94
-	DWORD			m_b565;				// 0x98
-};
 
 // What a texture format must have to be selected (0x18 bytes).
 struct FormatSpec
@@ -103,40 +88,8 @@ struct PaletteData
 };
 
 
-// The engine's texture (SharedTexture), as this file uses it.
-struct SharedTexture
-{
-	DWORD			m_Unknown00[2];		// 0x00
-	RTexture		*m_pRTexture;		// 0x08
-	PaletteData		*m_pPaletteData;	// 0x0c (GetTextureRenderData)
-};
-
 // One mipmap of the engine's texture data (0x14 bytes).
-struct TextureMip
-{
-	DWORD			m_Width;			// 0x00
-	DWORD			m_Height;			// 0x04
-	long			m_Pitch;			// 0x08 (?)
-	BYTE			*m_Data;			// 0x0c
-	BYTE			*m_AlphaData;		// 0x10 (?)
-};
 
-// The engine's texture data (GetTexture returns it), as this file uses it.
-struct TextureData
-{
-	BYTE			m_Unknown00[0x10];	// 0x00
-	WORD			m_nMipmaps;			// 0x10
-	WORD			m_Pad12;			// 0x12
-	DWORD			m_Flags;			// 0x14 (TD_ flags)
-	DWORD			m_Unknown18;		// 0x18
-	BYTE			m_Group;			// 0x1c (index of the GroupOffset console variables)
-	BYTE			m_nMipsWanted;		// 0x1d (0: 4)
-	BYTE			m_Unknown1E[0x38 - 0x1e];
-	void			*m_pSharedTexture;	// 0x38
-	DWORD			m_Unknown3C[2];		// 0x3c
-	DWORD			m_Flags44;			// 0x44 (?)
-	TextureMip		m_Mips[4];			// 0x48
-};
 
 // TextureData m_Flags.
 #define TD_FULLBRITE	1		// The texture has fullbrite colors.
@@ -163,51 +116,14 @@ struct LMTexture
 	LPDIRECTDRAWSURFACE4	m_pSurface;			// 0x10 (the lightmap with the static lights)
 };
 
-// A world polygon with a lightmap (lmworld.cpp), as this file uses it.
-struct LMWorldPoly
-{
-	BYTE					m_Pad00[0x2c];
-	LMTexture				*m_pLMTexture;		// 0x2c
-	BYTE					m_LMX;				// 0x30 (the rectangle in m_pLMTexture)
-	BYTE					m_LMY;				// 0x31
-	BYTE					m_LMWidth;			// 0x32
-	BYTE					m_LMHeight;			// 0x33
-};
-
-// The scene description of the engine, as this file uses it.
-struct SceneDesc
-{
-	long					m_DrawMode;			// 0x00
-	DWORD					*m_pTicks[6];		// 0x04
-};
 
 // Adds the ticks from its construction to its destruction to a count.
-class CountAdder
-{
-public:
-					CountAdder(DWORD *pCount)
-					{
-						m_pCount = pCount;
-						cnt_StartCounter(&m_Counter);
-					}
-
-					~CountAdder()
-					{
-						*m_pCount += cnt_EndCounter(&m_Counter);
-					}
-
-	CBaseCounter	m_Counter;
-	DWORD			*m_pCount;
-};
 
 // RenderStruct GetTexture, as d3d_SetTexture calls it.
 typedef void* (*GetTextureFn)(void *pTexture, DWORD *pUnknown);
 
 // RTexture m_Flags.
-#define RT_KEEP			1		// UnbindTexture does not free it.
 
-
-// Defined in other files (to headers at integration)
 
 #include "common_draw.h"
 
@@ -413,6 +329,15 @@ HRESULT CALLBACK d3d_EnumTextureFormatsCB(LPDDPIXELFORMAT pPF, LPVOID pUser)
 	if(pFormat)
 	{
 		pFormat->m_PF = *pPF;
+
+		if(pFormat->m_PF.dwFlags & DDPF_PALETTEINDEXED8)
+			pFormat->m_PixelShift = 0;
+		else if(pFormat->m_PF.dwRGBBitCount == 16)
+			pFormat->m_PixelShift = 1;
+		else if(pFormat->m_PF.dwRGBBitCount == 32)
+			pFormat->m_PixelShift = 2;
+
+		pFormat->m_nPixelBytes = 1 << pFormat->m_PixelShift;
 
 		pFormat->m_nRBits = (WORD)CountBits(pPF->dwRBitMask);
 		pFormat->m_nGBits = (WORD)CountBits(pPF->dwGBitMask);
@@ -845,7 +770,7 @@ static BOOL d3d_UploadTexture(TextureData *pData, LPDIRECTDRAWSURFACE4 pSurface,
 	DDSURFACEDESC2 desc, *pDesc;
 	DDSCAPS2 caps;
 	LPDIRECTDRAWSURFACE4 pCur;
-	TextureMip *pMip;
+	TextureMipData *pMip;
 	DWORD width, height, mipWidth, mipHeight;
 	DWORD iMip, i, nTiles, count;
 	DWORD sizeIndexX, sizeIndexY;
@@ -859,7 +784,7 @@ static BOOL d3d_UploadTexture(TextureData *pData, LPDIRECTDRAWSURFACE4 pSurface,
 	pPalData = NULL;
 	pFormat = g_TextureFormats[iFormat];
 
-	if(pData->m_Flags44 & 2)
+	if(pData->m_Unknown_0xc4 & 2)
 	{
 		if(g_pMasterPalette && g_bUseMasterPalette)
 		{
@@ -947,7 +872,7 @@ static BOOL d3d_UploadTexture(TextureData *pData, LPDIRECTDRAWSURFACE4 pSurface,
 				}
 			}
 		}
-		else if(pData->m_Flags44 & 2)
+		else if(pData->m_Unknown_0xc4 & 2)
 		{
 			// 8-bit to 16-bit.
 			pDest = (WORD*)desc.lpSurface;
@@ -956,7 +881,7 @@ static BOOL d3d_UploadTexture(TextureData *pData, LPDIRECTDRAWSURFACE4 pSurface,
 			d3d_Convert8To16(mipWidth, mipHeight, pDest, pitch, pSrc, pPalData->m_Colors[iFormat]);
 
 			// Add the 4-bit alpha (two pixels in each byte).
-			if(pData->m_Flags & TD_ALPHA)
+			if(pData->m_Header.m_IFlags & TD_ALPHA)
 			{
 				pDest = (WORD*)desc.lpSurface;
 				pDestEnd = pDest + pitch * mipHeight;
@@ -1144,11 +1069,11 @@ static RTexture* d3d_CreateRTexture(void *pSharedTexture, TextureData *pData,
 	g_bRemapPalette = FALSE;
 	g_bUseMasterPalette = FALSE;
 
-	if(pData->m_Flags & TD_ALPHA)
+	if(pData->m_Header.m_IFlags & TD_ALPHA)
 	{
 		iFormat = TF_ALPHA;
 	}
-	else if(pData->m_Flags & TD_FULLBRITE)
+	else if(pData->m_Header.m_IFlags & TD_FULLBRITE)
 	{
 		if(g_bPowerVR)
 			iFormat = TF_NORMAL;
@@ -1157,7 +1082,7 @@ static RTexture* d3d_CreateRTexture(void *pSharedTexture, TextureData *pData,
 		else
 			iFormat = TF_ALPHA;
 	}
-	else if(pData->m_Flags & TD_NOPALETTE)
+	else if(pData->m_Header.m_IFlags & TD_NOPALETTE)
 	{
 		iFormat = TF_NORMAL;
 	}
@@ -1217,7 +1142,7 @@ static RTexture* d3d_CreateRTexture(void *pSharedTexture, TextureData *pData,
 	memset(&info, 0, sizeof(info));
 
 	// The first mipmap to use.
-	group = pData->m_Group;
+	group = ((BYTE*)pData->m_Header.m_Extra)[0];
 	if(group > 9)
 		group = 9;
 
@@ -1231,14 +1156,14 @@ static RTexture* d3d_CreateRTexture(void *pSharedTexture, TextureData *pData,
 
 	if(startMip < 0)
 		startMip = 0;
-	else if(startMip > pData->m_nMipmaps - 1)
-		startMip = pData->m_nMipmaps - 1;
+	else if(startMip > pData->m_Header.m_nMipmaps - 1)
+		startMip = pData->m_Header.m_nMipmaps - 1;
 
-	nMips = pData->m_nMipsWanted;
+	nMips = ((BYTE*)pData->m_Header.m_Extra)[1];
 	if(!nMips)
 		nMips = 4;
 
-	nMipsLeft = pData->m_nMipmaps - startMip;
+	nMipsLeft = pData->m_Header.m_nMipmaps - startMip;
 	if(!nMipsLeft)
 		return(NULL);
 
@@ -1268,7 +1193,6 @@ static RTexture* d3d_CreateRTexture(void *pSharedTexture, TextureData *pData,
 	pTexture->m_MemoryUse = info.m_MemoryUse;
 	pTexture->m_FrameCode = info.m_FrameCode;
 	pTexture->m_pSelf = pTexture;
-	pTexture->m_bMasterPalette = (WORD)g_bUseMasterPalette;
 
 	// 16-bit formats use two bytes for each pixel.
 	pTexture->m_MemoryUse = 0;
@@ -1280,11 +1204,11 @@ static RTexture* d3d_CreateRTexture(void *pSharedTexture, TextureData *pData,
 		pTexture->m_MemoryUse += (pData->m_Mips[i].m_Width * pData->m_Mips[i].m_Height) << shift;
 	}
 
-	pTexture->m_pSharedTexture = pSharedTexture;
+	pTexture->m_pSharedTexture = (SharedTexture*)pSharedTexture;
 	if(!(flags & RT_KEEP))
-		((SharedTexture*)pSharedTexture)->m_pRTexture = pTexture;
+		((SharedTexture*)pSharedTexture)->m_pRenderData = pTexture;
 
-	pTexture->m_bFullbrite = (pData->m_Flags & TD_FULLBRITE) != 0;
+	pTexture->m_bFullbrite = (pData->m_Header.m_IFlags & TD_FULLBRITE) != 0;
 	pTexture->m_Width = (WORD)*pWidth;
 	pTexture->m_Height = (WORD)*pHeight;
 
@@ -1292,7 +1216,7 @@ static RTexture* d3d_CreateRTexture(void *pSharedTexture, TextureData *pData,
 	dl_Insert(&g_TextureList, &pTexture->m_Link);
 
 	g_pStruct->m_Data54 += pTexture->m_MemoryUse;
-	if(pTexture->m_bMasterPalette)
+	if((pTexture->m_Flags & RT_MASTERPALETTE))
 		g_pStruct->m_Data58 += pTexture->m_MemoryUse;
 
 	return(pTexture);
@@ -1509,13 +1433,13 @@ static void d3d_FreeTexture(RTexture *pTexture, BOOL bForce)
 
 	if(pTexture->m_pSharedTexture)
 	{
-		((SharedTexture*)pTexture->m_pSharedTexture)->m_pRTexture = NULL;
+		((SharedTexture*)pTexture->m_pSharedTexture)->m_pRenderData = NULL;
 		pTexture->m_pSharedTexture = NULL;
 	}
 
 	memUse = pTexture->m_MemoryUse;
 	g_pStruct->m_Data54 -= memUse;
-	if(pTexture->m_bMasterPalette)
+	if((pTexture->m_Flags & RT_MASTERPALETTE))
 		g_pStruct->m_Data58 -= memUse;
 
 	for(i=0; i < 2; i++)
@@ -1619,7 +1543,7 @@ int d3d_SetTexture(void *pTexture, DWORD stage, DWORD flags)
 
 	cnt_StartCounter(&counter);
 
-	// The second argument of GetTexture is a pointer (renderstruct.h says
+	// The second argument of GetTexture is a pointer (render.h says
 	// DBOOL).
 	pData = (TextureData*)((GetTextureFn)g_pStruct->GetTexture)(pTexture, &dummy);
 	if(!pData)
@@ -1631,7 +1555,6 @@ int d3d_SetTexture(void *pTexture, DWORD stage, DWORD flags)
 	g_pStruct->FreeTexture(pTexture);
 	return((int)pRet);
 }
-
 
 
 // ----------------------------------------------------------------------- //
@@ -1646,7 +1569,7 @@ int d3d_SetTexture(void *pTexture, DWORD stage, DWORD flags)
 
 // NEAR: 32 bytes smaller; the order of the rectangle code and the
 // CountAdder frame differ.
-int d3d_UpdateLightmap(LMWorldPoly *pPoly)
+int d3d_UpdateLightmap(WorldPoly *pPoly)
 {
 	DWORD i;
 	DLink *pList;
@@ -1674,7 +1597,7 @@ int d3d_UpdateLightmap(LMWorldPoly *pPoly)
 		return(FALSE);
 
 	{
-		CountAdder counter(g_pSceneDesc->m_pTicks[5]);
+		CountAdder counter(g_pSceneDesc->m_pTicks_Lighting);
 
 		bRet = FALSE;
 
@@ -1752,13 +1675,13 @@ DWORD d3d_GetTextureFullbrite(void *pTexture, DWORD stage)
 {
 	SharedTexture *pShared = (SharedTexture*)pTexture;
 
-	if(!pShared->m_pRTexture)
+	if(!pShared->m_pRenderData)
 	{
 		if(!d3d_SetTexture(pTexture, stage, 0))
 			return(0);
 	}
 
-	return(pShared->m_pRTexture->m_bFullbrite);
+	return(pShared->m_pRenderData->m_bFullbrite);
 }
 
 
@@ -1768,7 +1691,7 @@ DWORD d3d_GetTextureFullbrite(void *pTexture, DWORD stage)
 
 void d3d_BindTexture(void *pTexture, DBOOL bChanged)
 {
-	if(!((SharedTexture*)pTexture)->m_pRTexture)
+	if(!((SharedTexture*)pTexture)->m_pRenderData)
 		d3d_SetTexture(pTexture, g_CurTextureStage, 0);
 }
 
@@ -1781,7 +1704,7 @@ void d3d_UnbindTexture(void *pTexture)
 {
 	RTexture *pRTexture;
 
-	pRTexture = ((SharedTexture*)pTexture)->m_pRTexture;
+	pRTexture = ((SharedTexture*)pTexture)->m_pRenderData;
 	if(pRTexture)
 		d3d_FreeTexture(pRTexture, FALSE);
 }
@@ -1794,7 +1717,7 @@ void d3d_UnbindTexture(void *pTexture)
 //				is the master palette.
 // ----------------------------------------------------------------------- //
 
-int d3d_ReleaseTexture(void *pTexture)
+DBOOL d3d_ReleaseTexture(void *pTexture)
 {
 	PaletteData *pData;
 
@@ -1818,7 +1741,7 @@ int d3d_ReleaseTexture(void *pTexture)
 //				use.
 // ----------------------------------------------------------------------- //
 
-int d3d_SetMasterTexture(void *pTexture)
+DBOOL d3d_SetMasterTexture(void *pTexture)
 {
 	TextureData *pData;
 
@@ -1829,7 +1752,7 @@ int d3d_SetMasterTexture(void *pTexture)
 		pData = (TextureData*)g_pStruct->GetTexture(pTexture, FALSE);
 		if(pData)
 		{
-			g_pMasterPalette = d3d_GetPaletteData(pData->m_pSharedTexture, TRUE);
+			g_pMasterPalette = d3d_GetPaletteData(pData->m_pPalette, TRUE);
 			if(g_pMasterPalette)
 				return(TRUE);
 
