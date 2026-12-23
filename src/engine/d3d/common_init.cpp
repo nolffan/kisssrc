@@ -58,7 +58,7 @@ DBOOL		d3d_End3D();											// 0x100146a0 (d3d_init.cpp)
 void		d3d_SetShadowTexture(void *pTexture);					// KISS 0x100209f0 (d3d_init.cpp)
 void		d3d_SetSkyBoxTextures(DWORD *pTextures);				// KISS 0x10020a00 (d3d_init.cpp)
 void		d3d_UnknownF8(DBYTE val);								// KISS 0x10020a20 (d3d_init.cpp)
-void		d3d_WriteScreenPCX(void *pFilename, void *pWidth, void *pHeight);	// KISS 0x10021c36 (d3d_surface.cpp)
+void		d3d_WriteScreenPCX(char *pFilename, DWORD width, DWORD height);	// KISS 0x10021c36 (d3d_surface.cpp)
 void		d3d_GetNumBackBuffers(DWORD *pNumBackBuffers);			// KISS 0x1002278e (d3d_surface.cpp)
 DBOOL		d3d_IsIn3D();											// 0x100146e0 (d3d_init.cpp)
 DBOOL		d3d_StartOptimized2D();									// 0x10015e10 (d3d_optimizedsurface.cpp)
@@ -408,7 +408,7 @@ extern "C" void RenderDLLSetup(RenderStruct *pStruct)
 	pStruct->BlitToScreen = d3d_BlitToScreen;
 	pStruct->UnknownE4 = d3d_GetNumBackBuffers;
 	pStruct->UnknownE8 = d3d_UnknownE8;
-	pStruct->UnknownEC = d3d_WriteScreenPCX;
+	pStruct->UnknownEC = (void (*)(void*, void*, void*))d3d_WriteScreenPCX;
 	pStruct->SetShadowTexture = d3d_SetShadowTexture;
 	pStruct->SetSkyBoxTextures = d3d_SetSkyBoxTextures;
 	pStruct->UnknownF8 = d3d_UnknownF8;

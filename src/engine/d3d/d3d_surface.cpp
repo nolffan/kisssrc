@@ -34,12 +34,16 @@
 #include <stdio.h>
 #include <string.h>
 #include "d3d_state.h"
+#include "rgbimage.h"
 
 
 // Globals...
 
 long	g_bScreenLocked = 0;			// 0x10046200
 RECT	g_ScreenLockRect;				// 0x10046204
+
+
+void	d3d_UpdateGammaRamp();			// KISS 0x1001f0e0 (d3d_gamma.cpp)
 
 
 // Functions...
@@ -318,7 +322,7 @@ void d3d_MakeScreenShot(char *pFilename)
 	BITMAPINFOHEADER infoHeader;
 	long pitch;
 	WORD *pBits, *pLine;
-	int color;
+	WORD color;
 	unsigned char r, g, b;
 
 	if(!g_pBackBuffer)
@@ -371,11 +375,10 @@ void d3d_MakeScreenShot(char *pFilename)
 				// 565
 				for(x=0; x < width; x++)
 				{
-					color = *pLine;
+					color = *pLine++;
 					r = (unsigned char)((color >> 11) << 3);
 					g = (unsigned char)(((color >> 5) & 0x3F) << 2);
 					b = (unsigned char)((color & 0x1F) << 3);
-					++pLine;
 
 					fwrite(&b, 1, 1, fp);
 					fwrite(&g, 1, 1, fp);
@@ -387,11 +390,10 @@ void d3d_MakeScreenShot(char *pFilename)
 				// 555
 				for(x=0; x < width; x++)
 				{
-					color = *pLine;
+					color = *pLine++;
 					r = (unsigned char)((color >> 10) << 3);
 					g = (unsigned char)(((color >> 5) & 0x1F) << 3);
 					b = (unsigned char)((color & 0x1F) << 3);
-					++pLine;
 
 					fwrite(&b, 1, 1, fp);
 					fwrite(&g, 1, 1, fp);
@@ -436,9 +438,12 @@ void d3d_SwapBuffers()
 	RECT rect, srcRect, destRect;
 	POINT pt;
 	DDBLTFX fx;
+	HWND hWnd;
 
 	if(!g_pFrontBuffer)
 		return;
+
+	d3d_UpdateGammaRamp();
 
 	if(g_pWindowPrimary)
 	{
@@ -451,7 +456,8 @@ void d3d_SwapBuffers()
 		}
 		else
 		{
-			GetWindowRect(GetDesktopWindow(), &rect);
+			hWnd = GetDesktopWindow();
+			GetWindowRect(hWnd, &rect);
 			pt.x = rect.left;
 			pt.y = rect.top;
 		}
@@ -460,21 +466,14 @@ void d3d_SwapBuffers()
 		srcRect.right = g_ScreenWidth;
 		srcRect.bottom = g_ScreenHeight;
 
-		if(g_ScreenScaleX != 1 || g_ScreenScaleY != 1)
-		{
-			destRect.left = pt.x;
-			destRect.top = pt.y;
-			destRect.right = pt.x + g_ScreenWidth*g_ScreenScaleX;
-			destRect.bottom = pt.y + g_ScreenHeight*g_ScreenScaleY;
+		destRect.left = pt.x;
+		destRect.top = pt.y;
+		destRect.right = pt.x + g_ScreenWidth*g_ScreenScaleX;
+		destRect.bottom = pt.y + g_ScreenHeight*g_ScreenScaleY;
 
-			memset(&fx, 0, sizeof(fx));
-			fx.dwSize = sizeof(fx);
-			g_pWindowPrimary->Blt(&destRect, g_pFrontBuffer, &srcRect, DDBLT_WAIT, &fx);
-		}
-		else
-		{
-			g_pWindowPrimary->BltFast(pt.x, pt.y, g_pFrontBuffer, &srcRect, DDBLTFAST_WAIT);
-		}
+		memset(&fx, 0, sizeof(fx));
+		fx.dwSize = sizeof(fx);
+		g_pWindowPrimary->Blt(&destRect, g_pFrontBuffer, &srcRect, DDBLT_WAIT, &fx);
 	}
 	else
 	{
@@ -496,16 +495,137 @@ void d3d_GetNumBackBuffers(DWORD *pNumBackBuffers)
 
 
 // ----------------------------------------------------------------------- //
+//	CLASS:		CImageScaler   (name ours)
+//
+//	PURPOSE:	Copies an image to an image of a different size.
+// ----------------------------------------------------------------------- //
+
+class CImageScaler
+{
+public:
+
+	void	Scale(CRGBImage *pSrc, CRGBImage *pDest);		// 0x10022371
+};
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_WriteScreenPCX   [KISS 0x10021c36]
 //
 //	PURPOSE:	Writes a small copy of the back buffer to a PCX file with
-//				256 colors. pWidth and pHeight are its size.
+//				256 colors.
 //
-//	NOT WRITTEN: retail uses classes that we do not have at this time (the
-//				16-bit images at 0x10021f2a..0x10022371, the color quantizer
-//				at 0x10015320 and the PCX writer at 0x10015c10..0x10015e20).
+//	RETAIL BUG: the function reads the pixels after it unlocks the surface.
 // ----------------------------------------------------------------------- //
 
-void d3d_WriteScreenPCX(void *pFilename, void *pWidth, void *pHeight)
+void d3d_WriteScreenPCX(char *pFilename, DWORD width, DWORD height)
 {
+	DDSURFACEDESC2 desc;
+	DWORD screenWidth, screenHeight, nPixels, i;
+	long pitch;
+	void *pBits;
+	WORD *pMap, *pDest;
+	BYTE *pOut;
+	WORD rShift, gBits;
+	BYTE r, g, b, gScale;
+	BYTE palette[256*3];
+
+	if(!g_pBackBuffer)
+		return;
+
+	memset(&desc, 0, sizeof(desc));
+	desc.dwSize = sizeof(desc);
+	g_pBackBuffer->GetSurfaceDesc(&desc);
+	screenWidth = desc.dwWidth;
+	screenHeight = desc.dwHeight;
+
+	desc.dwSize = sizeof(desc);
+	if(g_pBackBuffer->Lock(NULL, &desc, DDLOCK_WAIT, NULL) != DD_OK)
+		return;
+
+	g_pBackBuffer->Unlock(NULL);
+
+	nPixels = width * height;
+	pBits = desc.lpSurface;
+	pitch = desc.lPitch >> 1;
+	pDest = (WORD*)dalloc(nPixels * sizeof(WORD));
+
+	rShift = 10;
+	gBits = 5;
+	if(!g_ScreenFormat)
+	{
+		rShift = 11;
+		gBits = 6;
+	}
+
+	// Make the small image.
+	CRGBImage src;
+	src.Init(pBits, pitch * screenHeight, screenWidth, screenHeight, desc.lPitch, 5, gBits, 5, rShift, 5, 0, 2);
+
+	CRGBImage dest;
+	dest.Init(pDest, nPixels, width, height, width * 2, 5, gBits, 5, rShift, 5, 0, 2);
+
+	CImageScaler scaler;
+	scaler.Scale(&src, &dest);
+
+	// Find its colors.
+	CColorHistogram histogram;
+	histogram.Create(pDest, nPixels, width, height, width * 2, 5, gBits, 5, rShift, 5, 0, 2);
+
+	memset(palette, 0, sizeof(palette));
+	CColorQuantizer quantizer;
+	if(quantizer.Quantize(&histogram, palette, 256) > 256)
+		AddMessage("The world has broken.  Could not save PCX.");
+
+	pOut = (BYTE*)dalloc(nPixels);
+	pMap = histogram.m_pCounts;
+	for(i=0; i < nPixels; i++)
+	{
+		dest.GetRGB(i, r, g, b);
+		pOut[i] = (BYTE)pMap[(WORD)(r << rShift) | (WORD)(g << 5) | b];
+	}
+
+	// The palette has 8 bits for each part.
+	gScale = g_ScreenFormat ? 8 : 4;
+	for(i=0; i < 256; i++)
+	{
+		palette[i*3] *= 8;
+		palette[i*3+1] *= gScale;
+		palette[i*3+2] *= 8;
+	}
+
+	CPCXFile pcx;
+	pcx.Save(pFilename, pOut, width, height, width, palette);
+
+	if(pDest)
+		dfree(pDest);
+
+	if(pOut)
+		dfree(pOut);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CImageScaler::Scale   [KISS 0x10022371]
+// ----------------------------------------------------------------------- //
+
+void CImageScaler::Scale(CRGBImage *pSrc, CRGBImage *pDest)
+{
+	DWORD x, y, srcX, srcY;
+	float scaleX, scaleY;
+	BYTE r, g, b;
+
+	scaleY = (float)pSrc->m_Height / (float)pDest->m_Height;
+	scaleX = (float)pSrc->m_Width / (float)pDest->m_Width;
+
+	for(y=0; y < pDest->m_Height; y++)
+	{
+		srcY = (DWORD)floor(y * scaleY);
+
+		for(x=0; x < pDest->m_Width; x++)
+		{
+			srcX = (DWORD)floor(x * scaleX);
+			pSrc->GetRGB(srcX, srcY, r, g, b);
+			pDest->SetRGB(x, y, r, g, b);
+		}
+	}
 }

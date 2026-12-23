@@ -57,6 +57,7 @@ void	d3d_SetDetailTextureStage();							// KISS 0x1000c6b0 (texstage.cpp)
 void	d3d_UnsetDetailTextureStage();							// KISS 0x1000c6d0 (texstage.cpp)
 void	d3d_ResetTextureStages();						// KISS 0x10033a00 (drawlightmaps.cpp)
 void	d3d_GetNumBackBuffers(DWORD *pNumBackBuffers);			// KISS 0x1002278e (d3d_surface.cpp)
+void	d3d_UpdateGammaRamp();									// KISS 0x1001f0e0 (d3d_gamma.cpp)
 void	Unknown58();											// 0x10032fa0 (worldtree.cpp: an empty function; ICF folds the empty functions)
 
 
@@ -92,57 +93,7 @@ DWORD					g_bInOptimized2D;		// 0x10046030
 // Functions...
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_UpdateGammaRamp   [KISS 0x1001f0e0] (name ours)
-//
-//	PURPOSE:	Sets the gamma ramp of the primary surface when the console
-//				variable "Gamma" changed (full screen only).
-// ----------------------------------------------------------------------- //
-
-static inline void d3d_CalcRamp(DDGAMMARAMP *pRamp, float b, float g, float r)
-{
-	for(int i=0; i < 256; i++)
-	{
-					pRamp->red[i] = (WORD)((BYTE)(pow(i * (1.0 / 255.0), r) * 255.0) << 8);
-					pRamp->green[i] = (WORD)((BYTE)(pow(i * (1.0 / 255.0), g) * 255.0) << 8);
-					pRamp->blue[i] = (WORD)((BYTE)(pow(i * (1.0 / 255.0), b) * 255.0) << 8);
-	}
-}
-
-void d3d_UpdateGammaRamp()
-{
-	HRENDERVAR hVar;
-	LPDIRECTDRAWGAMMACONTROL pGammaControl;
-	DDGAMMARAMP ramp;
-	float r, g, b;
-	int i;
-
-	hVar = g_pStruct->GetParameter("Gamma");
-	g_CV_Gamma = g_pStruct->GetParameterValueFloat(hVar);
-
-	if(g_CV_Gamma != g_LastGamma || !g_bGammaSet)
-	{
-		if(!g_bWindowed && g_D3DCaps.m_bPrimaryGamma == TRUE)
-		{
-			// RETAIL BUG: the gamma control is not released.
-			if(g_pFrontBuffer->QueryInterface(IID_IDirectDrawGammaControl, (void**)&pGammaControl) == DD_OK)
-			{
-
-				d3d_CalcRamp(&ramp, g_CV_Gamma, g_CV_Gamma, g_CV_Gamma);
-
-				if(pGammaControl->SetGammaRamp(0, &ramp) == DD_OK)
-				{
-					g_bGammaSet = TRUE;
-					g_LastGamma = g_CV_Gamma;
-				}
-			}
-		}
-	}
-}
-
-
-// ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_SetGamma   [0x10013240]
-//	NEAR: same size; the float compares (fcom/fcomps) and the order of the COM argument stores are different.
 //
 //	PURPOSE:	Sets the render states that the console variables control
 //				(gamma, fog, mipmap bias, dither, bilinear), when they

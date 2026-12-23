@@ -140,7 +140,19 @@ SOURCE=.\common_stuff.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\histogram.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\portals.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\quantize.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\pcxfile.cpp
 # End Source File
 # Begin Source File
 
@@ -165,6 +177,10 @@ SOURCE=.\d3d_draw.cpp
 # Begin Source File
 
 SOURCE=.\d3d_skyobjects.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\d3d_gamma.cpp
 # End Source File
 # Begin Source File
 

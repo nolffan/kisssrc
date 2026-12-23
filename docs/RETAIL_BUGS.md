@@ -246,6 +246,25 @@ function must stop at the maximum length.
 
 Not fixed, because there is no modern build yet.
 
+### The gamma control is not released
+
+`d3d.ren` 0x1001f0e0 (`d3d_UpdateGammaRamp`, `src/engine/d3d/d3d_gamma.cpp`).
+When the "Gamma" console variable changes, the renderer gets the gamma
+control of the primary surface with `QueryInterface`, but it does not release
+it. Thus the primary surface has one reference too many for each change.
+
+Not fixed, because there is no modern build yet.
+
+### The small screen picture does not use the order of the blue colors
+
+`d3d.ren` 0x10015a80 (`CompareColors`, `src/engine/d3d/quantize.cpp`). The
+renderer can write a small picture of the screen with 256 colors. To find the
+colors, it sorts the colors of the picture by their red, green or blue part.
+For blue, the function compares the second color with itself. Thus the colors
+are not sorted, and the palette is not as good as it can be.
+
+Not fixed, because there is no modern build yet.
+
 ### The detail textures do not turn
 
 `d3d.ren` 0x10025010 (`d3d_CreateRTexture`, `src/engine/d3d/d3d_texture.cpp`).
