@@ -140,9 +140,11 @@ TARGETS = [
          # single-threaded one, /ML) from crt0dat.obj's __cinit
          # (0x4054b4). Our link puts each of them at the retail address.
          # 0x4043f0..0x405455 is GameSpy's Query & Reporting SDK
-         # (gqueryreporting.obj, nonport.obj), third-party code in C,
-         # compiled with the project's compiler: counted for now
-         app=[(0x00401000, 0x00405455)]),
+         # (gqueryreporting.obj, nonport.obj): third-party code in C,
+         # compiled with the project's compiler
+         app=[(0x00401000, 0x00405455)],
+         middleware=[(0x004043f0, 0x00405455)],
+         third_party=["gqueryreporting.obj", "nonport.obj"]),
     # ---- the game ------------------------------------------------------
     dict(label="cshell.dll", what="the game: client", kind="image",
          shipped=REFERENCE + "/cshell.dll", stem="cshell",
