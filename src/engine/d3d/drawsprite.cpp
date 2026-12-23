@@ -1,30 +1,16 @@
 // drawsprite.cpp -- sprites: the queues and the draw.
 //
-// d3d.ren 0x100243f0 .. 0x10027640: 6 functions, 12880 bytes.
+// d3d.ren 0x1002dfd0 .. 0x100305c3 (Shogo 0x100243f0 .. 0x10027640).
 //
-// Sprites (the module table type 3: 0x10025e70, 0x10025ea0) and their
-// draw: the two sprite queues (normal, and FLAG_SPRITE_NOZ), the flat
-// sprite draw 0x100260a0 and the rotatable sprite draw 0x10024460.
-//
-// Evidence: Register entry 0x100260a8 is called in 0x10025f30 ..
-// 0x100260a0. 0x10024460 is static: it has only a register entry (eax,
-// edx, ecx, st0 and two stack arguments), and only 0x100260a0 calls it.
-// 0x100243f0 is the SDK's __inline MatVMul (matrix_ops.h). icl did not
-// inline it in the large 0x10024460 (it inlined it in 0x100260a0), so it
-// is a COMDAT copy of this file. Its only caller is 0x10024460. The .data
-// 0x10041a70 and 0x10041a80 (the vertex orders) and the .bss 0x10047790 ..
-// 0x100477a7 (the two queues) are used only here.
-//
-// Related source: PH drawsprite.cpp (d3d_DrawFlatSprite,
-// d3d_DrawRotatableSprite, d3d_ClipSprite, d3d_ClipPoly)
-//
-// Functions (retail address, size, name):
-//   0x100243f0   112  MatVMul (SDK matrix_ops.h, COMDAT)
-//   0x10024460  6672  d3d_DrawRotatableSprite (static)
-//   0x10025e70    48  d3d_SpritePreFrame (module table type 3)
-//   0x10025ea0   144  d3d_ProcessSprite (module table type 3)
-//   0x10025f30   368  d3d_DrawSprites
-//   0x100260a0  5536  d3d_DrawSprite
+// Functions (retail address, name):
+//   0x1002dfd0  d3d_DrawSprite
+//   0x1002e110  d3d_DrawViewSprite (name ours)
+//   0x1002ec00  d3d_DrawFlatSprite
+//   0x1002f350  d3d_DrawRotatableSprite
+//   0x1002fb90  d3d_ProcessSprite
+//   0x1002fd00  d3d_DrawSprites
+//   0x1002fed0  d3d_SortSprites
+//   0x100301d0  d3d_ClipSprite
 
 
 // Includes...
@@ -35,15 +21,6 @@
 #include <math.h>
 #include <ddraw.h>
 #include <d3d.h>
-
-
-// The SDK class has an empty constructor. With it, the compiler keeps
-// the vector locals in memory (retail stores them with "fsts").
-
-
-// The tag is not the SDK's DPlane_t: with the empty constructor of
-// DVector, icl makes an unused DPlane_t constructor here, and the one of
-// drawmodel.cpp (0x1000a810) is not a COMDAT. The layout is the SDK's.
 
 
 #define VEC_DOT(v1, v2) ( (v1).x*(v2).x + (v1).y*(v2).y + (v1).z*(v2).z )
@@ -75,11 +52,6 @@
 	}
 
 
-__inline float d3d_Floor(float val)
-{
-	return((float)floor(val));
-}
-
 inline long RoundFloatToLong(float val)
 {
 	long ret;
@@ -96,6 +68,8 @@ inline long RoundFloatToLong(float val)
 
 // Defines...
 
+#define FLAG_VIEWSPRITE			(1<<1)		// KISS (name ours)
+#define FLAG_SURFSPRITE			(1<<2)		// KISS (name ours)
 #define FLAG_ROTATEABLESPRITE	(1<<3)
 #define FLAG_GLOWSPRITE			(1<<5)
 #define FLAG_SATURATE			(1<<4)		// KISS
@@ -111,36 +85,10 @@ inline long RoundFloatToLong(float val)
 
 #define SPRITE_RADIUS_SCALE		362.03867f		// 256 * sqrt(2)
 #define SPRITE_MINZ				7.0f
-#define SPRITE_POSITION_ZBIAS	-20.0f
+#define SPRITE_BIAS				7.0f
+#define SPRITE_PI				3.1415927f
 
 #define MAX_SPRITE_CLIPVERTS	300
-
-
-// Structures...
-
-// The engine's texture (only the render data is used here).
-
-// A frame of a sprite animation.
-
-
-// OT_SPRITE (de_objects.h SpriteInstance).
-
-// The 32-byte TL vertex (D3DTLVERTEX, FVF 0x1c4) as the clippers see it.
-// This file keeps its own copy of ClipVert (clipvert.h has the shared
-// one). With clipvert.h (its color union) d3d_DrawRotatableSprite and
-// d3d_DrawSprite change. The layout is the same.
-
-// A fixed array of clip vertices. Its constructor is not inline: the
-// calls go to 0x1001b190 (an empty function that ICF shares with
-// drawlight.cpp).
-template<class T, int N>
-class CFixedArray
-{
-public:
-				CFixedArray(int nElements);
-
-	T			m_Array[N];
-};
 
 
 // A color as the vertices use it.
@@ -149,31 +97,14 @@ struct SpriteColor
 	BYTE		b, g, r, a;
 };
 
-// A texture in video memory (d3d_state.h, range B).
-
-// The engine's RenderStruct (render.h): only +0x40 here.
-
-// common_draw.cpp: the view state (only the fields used here).
-
-// The world's light grid (one sample of 4 bytes per cell: b, g, r, a).
-
-
-// The world of the scene (common_draw.cpp g_pRenderWorld).
-
-// The scene description of the engine (only +0x0c here).
-
-// A link of an object queue (0x10 bytes, from g_ObjectLinkBank).
-
-// StdLith struct_bank.h.
-
-
-// The counters (counter.h).
-
 
 #include "counter.h"
 #include "common_draw.h"
 #include "d3d_clip.h"
 #include "texbind.h"
+#include "objtransform.h"
+#include "surfsprites.h"
+#include "common_stuff.h"
 
 extern StructBank		g_ObjectLinkBank;			// 0x10045a98 (common_init.cpp)
 extern DLink			g_TextureList;				// 0x10041958 (d3d_texture.cpp)
@@ -184,175 +115,69 @@ extern float			g_TextureScale[2][2];		// 0x10046510 (d3d_texture.cpp)
 extern RTexture			*g_pCurTexture[2];			// 0x10046520 (d3d_texture.cpp)
 
 RTexture*	d3d_SetTexture(SharedTexture *pTexture, DWORD stage, DWORD flags);	// 0x10023f30 (d3d_texture.cpp)
-int		d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage);			// 0x10007d10 (drawpsys_tri.cpp)
-void	d3d_SetupTransform(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat);	// 0x10007b20 (drawpsys_tri.cpp)
-
+void	d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, BYTE *pColor);	// 0x10010af0 (drawmodel.cpp)
 
 
 // Globals...
 
-// The corners of the rotatable sprite in the order that the view sees
-// them, from the front and from the back.
-DWORD		g_SpriteFrontOrder[4] = {0, 1, 2, 3};	// 0x10041a70
-DWORD		g_SpriteBackOrder[4] = {3, 2, 1, 0};	// 0x10041a80
-
-// The sprite queues (.bss is in the reverse order of definition).
+// The corners of the rotatable sprite.
+DWORD		g_SpriteFrontOrder[4] = {0, 1, 2, 3};	// 0x10046130
 
 
 // Inline functions...
-
-// The light of the world's light grid at a point (the eight cells around
-// it). pColor gets b, g, r. (d3d_matrix.cpp 0x10009670 is the same code.)
-inline void d3d_GetLightGridColorInline(LightTable *pGrid, DVector *pPos, BYTE *pColor)
-{
-	int iCell[3];
-	DVector v;
-	DVector vSample[8];
-	DVector vLeft, vRight, vNear, vFar;
-	DVector vInv;
-	DVector vColor;
-	BYTE *pCell;
-
-	v.x = pPos->x - pGrid->m_Origin.x;
-	v.y = pPos->y - pGrid->m_Origin.y;
-	v.z = pPos->z - pGrid->m_Origin.z;
-	v.x *= pGrid->m_InvCellSize.x;
-	v.y *= pGrid->m_InvCellSize.y;
-	v.z *= pGrid->m_InvCellSize.z;
-
-	iCell[0] = (int)v.x;
-	iCell[1] = (int)v.y;
-	iCell[2] = (int)v.z;
-
-	iCell[0] = (iCell[0] < 0) ? 0 : ((iCell[0] > pGrid->m_MaxX) ? pGrid->m_MaxX : iCell[0]);
-	iCell[1] = (iCell[1] < 0) ? 0 : ((iCell[1] > pGrid->m_MaxY) ? pGrid->m_MaxY : iCell[1]);
-	iCell[2] = (iCell[2] < 0) ? 0 : ((iCell[2] > pGrid->m_MaxZ) ? pGrid->m_MaxZ : iCell[2]);
-
-	v.x -= d3d_Floor(v.x);
-	v.y -= d3d_Floor(v.y);
-	v.z -= d3d_Floor(v.z);
-
-	vInv.y = 1.0f - v.y;
-	vInv.x = 1.0f - v.x;
-	vInv.z = 1.0f - v.z;
-
-	pCell = pGrid->m_pData + (iCell[0] + pGrid->m_YStride * iCell[1] + pGrid->m_ZStride * iCell[2]) * 4;
-
-	vSample[0].x = pCell[pGrid->m_YStride*4 + 2];
-	vSample[0].y = pCell[pGrid->m_YStride*4 + 1];
-	vSample[0].z = pCell[pGrid->m_YStride*4 + 0];
-	vSample[1].x = pCell[pGrid->m_YStride*4 + 6];
-	vSample[1].y = pCell[pGrid->m_YStride*4 + 5];
-	vSample[1].z = pCell[pGrid->m_YStride*4 + 4];
-	vSample[2].x = pCell[2];
-	vSample[2].y = pCell[1];
-	vSample[2].z = pCell[0];
-	vSample[3].x = pCell[6];
-	vSample[3].y = pCell[5];
-	vSample[3].z = pCell[4];
-
-	pCell += pGrid->m_ZStride * 4;
-
-	vSample[4].x = pCell[pGrid->m_YStride*4 + 2];
-	vSample[4].y = pCell[pGrid->m_YStride*4 + 1];
-	vSample[4].z = pCell[pGrid->m_YStride*4 + 0];
-	vSample[5].x = pCell[pGrid->m_YStride*4 + 6];
-	vSample[5].y = pCell[pGrid->m_YStride*4 + 5];
-	vSample[5].z = pCell[pGrid->m_YStride*4 + 4];
-	vSample[6].x = pCell[2];
-	vSample[6].y = pCell[1];
-	vSample[6].z = pCell[0];
-	vSample[7].x = pCell[6];
-	vSample[7].y = pCell[5];
-	vSample[7].z = pCell[4];
-
-	vLeft.x = v.y * vSample[0].x + vInv.y * vSample[2].x;
-	vLeft.y = v.y * vSample[0].y + vInv.y * vSample[2].y;
-	vLeft.z = v.y * vSample[0].z + vInv.y * vSample[2].z;
-
-	vRight.x = v.y * vSample[1].x + vInv.y * vSample[3].x;
-	vRight.y = v.y * vSample[1].y + vInv.y * vSample[3].y;
-	vRight.z = v.y * vSample[1].z + vInv.y * vSample[3].z;
-
-	vNear.x = v.x * vRight.x + vInv.x * vLeft.x;
-	vNear.y = v.x * vRight.y + vInv.x * vLeft.y;
-	vNear.z = v.x * vRight.z + vInv.x * vLeft.z;
-
-	vLeft.x = v.y * vSample[4].x + vInv.y * vSample[6].x;
-	vLeft.y = v.y * vSample[4].y + vInv.y * vSample[6].y;
-	vLeft.z = v.y * vSample[4].z + vInv.y * vSample[6].z;
-
-	vRight.x = v.y * vSample[5].x + vInv.y * vSample[7].x;
-	vRight.y = v.y * vSample[5].y + vInv.y * vSample[7].y;
-	vRight.z = v.y * vSample[5].z + vInv.y * vSample[7].z;
-
-	vFar.x = v.x * vRight.x + vInv.x * vLeft.x;
-	vFar.y = v.x * vRight.y + vInv.x * vLeft.y;
-	vFar.z = v.x * vRight.z + vInv.x * vLeft.z;
-
-	vColor.x = v.z * vFar.x + vInv.z * vNear.x;
-	vColor.y = v.z * vFar.y + vInv.z * vNear.y;
-	vColor.z = v.z * vFar.z + vInv.z * vNear.z;
-
-	pColor[2] = (BYTE)vColor.x;
-	pColor[1] = (BYTE)vColor.y;
-	pColor[0] = (BYTE)vColor.z;
-}
 
 // The light of a sprite: the light grid, the object's color and the
 // dynamic lights, or (FLAG_NOLIGHT) only the object's color.
 inline void d3d_GetSpriteColor(LTObject *pObject, SpriteColor *pColor)
 {
-	BYTE lightColor[3];
-	DVector vAdd;
-	float r, g, b;
+	SpriteColor lightColor;
+	DVector vAdd, vColor;
 
 	pColor->a = pObject->m_ColorA;
-	if(!(pObject->m_Flags & FLAG_NOLIGHT))
-	{
-		d3d_GetLightGridColorInline(&g_pRenderWorld->m_LightTable, &pObject->m_Pos, lightColor);
-		d3d_GetDynamicLightColor(pObject, &vAdd);
-
-		r = (float)lightColor[2] + (float)pObject->m_ColorR * g_vLightScale.x + vAdd.x;
-		if(r < 0.0f)
-			r = 0.0f;
-		else if(r > 255.0f)
-			r = 255.0f;
-
-		g = (float)lightColor[1] + (float)pObject->m_ColorG * g_vLightScale.y + vAdd.y;
-		if(g < 0.0f)
-			g = 0.0f;
-		else if(g > 255.0f)
-			g = 255.0f;
-
-		b = (float)lightColor[0] + (float)pObject->m_ColorB * g_vLightScale.z + vAdd.z;
-		if(b < 0.0f)
-			b = 0.0f;
-		else if(b > 255.0f)
-			b = 255.0f;
-
-		pColor->r = (BYTE)RoundFloatToLong(r);
-		pColor->g = (BYTE)RoundFloatToLong(g);
-		pColor->b = (BYTE)RoundFloatToLong(b);
-	}
-	else
+	if(pObject->m_Flags & FLAG_NOLIGHT)
 	{
 		pColor->r = (BYTE)RoundFloatToLong((float)pObject->m_ColorR * g_vLightScale.x);
 		pColor->g = (BYTE)RoundFloatToLong((float)pObject->m_ColorG * g_vLightScale.y);
 		pColor->b = (BYTE)RoundFloatToLong((float)pObject->m_ColorB * g_vLightScale.z);
 	}
-}
+	else
+	{
+		if(g_pRenderWorld)
+		{
+			d3d_GetLightGridColor(&g_pRenderWorld->m_LightTable, &pObject->m_Pos, (BYTE*)&lightColor);
+		}
+		else
+		{
+			lightColor.r = 0;
+			lightColor.g = 0;
+			lightColor.b = 0;
+			lightColor.a = 0;
+		}
 
-// A camera-space vertex to the screen.
-inline void d3d_ProjectVert(ClipVert *pVert)
-{
-	float rhw;
+		d3d_GetDynamicLightColor(pObject, &vAdd);
 
-	rhw = 1.0f / pVert->m_vPos.z;
-	pVert->m_fRHW = rhw;
-	pVert->m_vPos.x = (pVert->m_vPos.x*g_ViewParams.m_fProjX + pVert->m_vPos.z*g_ViewParams.m_fProjXZ) * rhw;
-	pVert->m_vPos.y = (pVert->m_vPos.y*g_ViewParams.m_fProjY + pVert->m_vPos.z*g_ViewParams.m_fProjYZ) * rhw;
-	pVert->m_vPos.z = rhw * (pVert->m_vPos.z*g_ViewParams.m_fProjZW + g_ViewParams.m_fProjZ);
+		vColor.x = (float)pObject->m_ColorR * g_vLightScale.x + (float)lightColor.r + vAdd.x;
+		if(vColor.x < 0.0f)
+			vColor.x = 0.0f;
+		else if(vColor.x > 255.0f)
+			vColor.x = 255.0f;
+
+		vColor.y = (float)pObject->m_ColorG * g_vLightScale.y + (float)lightColor.g + vAdd.y;
+		if(vColor.y < 0.0f)
+			vColor.y = 0.0f;
+		else if(vColor.y > 255.0f)
+			vColor.y = 255.0f;
+
+		vColor.z = (float)pObject->m_ColorB * g_vLightScale.z + (float)lightColor.b + vAdd.z;
+		if(vColor.z < 0.0f)
+			vColor.z = 0.0f;
+		else if(vColor.z > 255.0f)
+			vColor.z = 255.0f;
+
+		pColor->r = (BYTE)RoundFloatToLong(vColor.x);
+		pColor->g = (BYTE)RoundFloatToLong(vColor.y);
+		pColor->b = (BYTE)RoundFloatToLong(vColor.z);
+	}
 }
 
 // A camera-space vertex to the screen, its z (and its 1/w) moved by
@@ -373,172 +198,400 @@ inline void d3d_ProjectBiasedVert(ClipVert *pVert, float fZBias)
 	pVert->m_vPos.z = vBiasedOut.z;
 }
 
-// Clips the vertices of a sprite to the edges of the world polygon that
-// it is clipped to (its ClipperPoly), when the viewer is in front of it.
-// The vertices go into pOut.
-inline BOOL d3d_ClipSprite(DWORD hPoly, ClipVert **ppPoints, int *pnPoints, ClipVert *pOut)
+static void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
+	float scaleX, float scaleY, SharedTexture *pTex);
+static void d3d_DrawViewSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
+	float scaleX, float scaleY, SharedTexture *pTex);
+static void d3d_DrawFlatSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
+	float scaleX, float scaleY, SharedTexture *pTex);
+static BOOL d3d_ClipSprite(LTObject *pObject, HPOLY hPoly, ClipVert **ppPoints, int *pnPoints, ClipVert *pOut);
+
+
+// Transforms the vertices of a sprite (name ours).
+inline void d3d_TransformSpriteVerts(DMatrix *pMat, ClipVert *pVert, int nVerts)
 {
-	DPlane thePlane;
-	float dot, d1, d2, t;
-	SPolyVertex *pPrevPoint, *pCurPoint, *pEndPoint;
-	DVector vecTo;
-	ClipVert *pVerts;
-	int nVerts;
-	WorldBsp *pBsp;
-	WorldPoly *pPoly;
-	DWORD iWorld, iPoly;
-	int bInside[50], *pInside;
-	int nInside, iPrev, iCur;
-	ClipVert *pPrev, *pCur, *pEnd, *pOldOut;
+	int i;
 
-	if(!g_pRenderWorld)
-		return(FALSE);
-
-	// Get the poly.
-	iWorld = hPoly >> 16;
-	iPoly = hPoly & 0xFFFF;
-	if(iWorld == 0xFFFF)
+	for(i=nVerts; i; i--)
 	{
-		pBsp = g_pRenderWorld->m_pWorldBsp;
+		MatVMul_InPlace_H(pMat, &pVert->m_vPos);
+		pVert++;
 	}
-	else
+}
+
+
+// Projects the vertices of a sprite (name ours).
+inline void d3d_ProjectSpriteVerts(ClipVert *pVert, int nVerts)
+{
+	int i;
+
+	for(i=nVerts; i; i--)
 	{
-		if(iWorld >= g_pRenderWorld->m_nWorldModels)
-			return(FALSE);
-
-		pBsp = g_pRenderWorld->m_WorldModels[iWorld]->m_pOriginalBsp;
+		d3d_ProjectVert(pVert, &g_ViewParams);
+		pVert++;
 	}
-
-	if(iPoly >= pBsp->m_nNodes)
-		return(FALSE);
-
-	pPoly = pBsp->m_Nodes[iPoly].m_pPoly;
-	if(!pPoly)
-		return(FALSE);
-
-	// First see if the viewer is on the front side of the poly.
-	dot = VEC_DOT(g_ViewParams.m_Pos, pPoly->m_pSurface->m_pPlane->m_Normal) - pPoly->m_pSurface->m_pPlane->m_Dist;
-	if(dot <= 0.01f)
-		return(FALSE);
-
-	pVerts = *ppPoints;
-	nVerts = *pnPoints;
-
-	// Clip on each edge plane.
-	pEndPoint = &pPoly->m_Vertices[pPoly->m_nVertices];
-	pPrevPoint = pEndPoint - 1;
-	for(pCurPoint=pPoly->m_Vertices; pCurPoint != pEndPoint; )
-	{
-		VEC_SUB(vecTo, *(&pCurPoint->m_Vertex->m_Vec), *(&pPrevPoint->m_Vertex->m_Vec));
-		VEC_CROSS(thePlane.m_Normal, vecTo, pPoly->m_pSurface->m_pPlane->m_Normal);
-		VEC_NORM(thePlane.m_Normal);
-		thePlane.m_Dist = VEC_DOT(thePlane.m_Normal, *(&pCurPoint->m_Vertex->m_Vec));
-
-		g_nClipTests++;
-
-		nInside = 0;
-		pCur = pVerts;
-		pEnd = pCur + nVerts;
-		pInside = bInside;
-		while(pCur != pEnd)
-		{
-			*pInside = (VEC_DOT(thePlane.m_Normal, pCur->m_vPos) - thePlane.m_Dist > 0.0f);
-			nInside += *pInside;
-			++pInside;
-			++pCur;
-		}
-
-		if(nInside == 0)
-		{
-			return(FALSE);
-		}
-		else if(nInside != nVerts)
-		{
-			pOldOut = pOut;
-
-			iPrev = nVerts - 1;
-			pPrev = pVerts + iPrev;
-			for(iCur=0; iCur < nVerts; iCur++)
-			{
-				pCur = pVerts + iCur;
-
-				if(bInside[iPrev])
-					*pOut++ = *pPrev;
-
-				if(bInside[iPrev] != bInside[iCur])
-				{
-					d1 = VEC_DOT(thePlane.m_Normal, pPrev->m_vPos) - thePlane.m_Dist;
-					d2 = VEC_DOT(thePlane.m_Normal, pCur->m_vPos) - thePlane.m_Dist;
-					t = -d1 / (d2 - d1);
-					pOut->m_vPos.x = pPrev->m_vPos.x + ((pCur->m_vPos.x - pPrev->m_vPos.x) * t);
-					pOut->m_vPos.y = pPrev->m_vPos.y + ((pCur->m_vPos.y - pPrev->m_vPos.y) * t);
-					pOut->m_vPos.z = pPrev->m_vPos.z + ((pCur->m_vPos.z - pPrev->m_vPos.z) * t);
-					pOut->m_fU = pPrev->m_fU + ((pCur->m_fU - pPrev->m_fU) * t);
-					pOut->m_fV = pPrev->m_fV + ((pCur->m_fV - pPrev->m_fV) * t);
-					((BYTE*)&pOut->m_Diffuse)[2] = (BYTE)RoundFloatToLong((float)(((BYTE*)&pPrev->m_Diffuse)[2]) + (float)(((BYTE*)&pCur->m_Diffuse)[2] - ((BYTE*)&pPrev->m_Diffuse)[2]) * t);
-					((BYTE*)&pOut->m_Diffuse)[1] = (BYTE)RoundFloatToLong((float)(((BYTE*)&pPrev->m_Diffuse)[1]) + (float)(((BYTE*)&pCur->m_Diffuse)[1] - ((BYTE*)&pPrev->m_Diffuse)[1]) * t);
-					((BYTE*)&pOut->m_Diffuse)[0] = (BYTE)RoundFloatToLong((float)(((BYTE*)&pPrev->m_Diffuse)[0]) + (float)(((BYTE*)&pCur->m_Diffuse)[0] - ((BYTE*)&pPrev->m_Diffuse)[0]) * t);
-					((BYTE*)&pOut->m_Diffuse)[3] = (BYTE)RoundFloatToLong((float)(((BYTE*)&pPrev->m_Diffuse)[3]) + (float)(((BYTE*)&pCur->m_Diffuse)[3] - ((BYTE*)&pPrev->m_Diffuse)[3]) * t);
-					++pOut;
-				}
-
-				iPrev = iCur;
-				pPrev = pCur;
-			}
-
-			nVerts = pOut - pOldOut;
-			pVerts = pOldOut;
-			pOut += nVerts;
-		}
-
-		pPrevPoint = pCurPoint;
-		++pCurPoint;
-	}
-
-	*ppPoints = pVerts;
-	*pnPoints = nVerts;
-	return(TRUE);
 }
 
 
 // Functions...
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawRotatableSprite   [0x10024460]
+//	ROUTINE:	d3d_DrawSprite   [0x1002dfd0]
+//
+//	PURPOSE:	Draws one sprite, if it is in the view frustum. The flags of
+//				the sprite select the function that draws it.
+// ----------------------------------------------------------------------- //
+
+void d3d_DrawSprite(ViewParams *pParams, LTObject *pObject)
+{
+	SpriteInstance *pSprite;
+	SpriteEntry *pFrame;
+	DVector *pPos;
+	DPlane *pPlane;
+	float fRadius, fDist;
+	int i;
+
+	pSprite = (SpriteInstance*)pObject;
+	pFrame = ((SpriteTrackerFields*)&pSprite->m_SpriteTracker)->m_pCurFrame;
+	if(!((SpriteTrackerFields*)&pSprite->m_SpriteTracker)->m_pCurAnim || !pFrame || !pFrame->m_pTex)
+		return;
+
+	fRadius = __max(pObject->m_Scale.x, pObject->m_Scale.y) * SPRITE_RADIUS_SCALE;
+	pPos = &pObject->m_Pos;
+
+	g_ClipFlags = CPLANE_ALL;
+	pPlane = pParams->m_ClipPlanes;
+	for(i=0; i < 6; i++)
+	{
+		fDist = VEC_DOT(pPlane->m_Normal, *pPos) - pPlane->m_Dist;
+		if(fDist < -fRadius)
+			return;
+
+		if(fDist > fRadius)
+			g_ClipFlags &= ~(1 << i);
+
+		pPlane++;
+	}
+
+	if(pObject->m_Flags & FLAG_ROTATEABLESPRITE)
+		d3d_DrawRotatableSprite(pParams, pObject, pPos, pObject->m_Scale.x, pObject->m_Scale.y, pFrame->m_pTex);
+	else if(pObject->m_Flags & FLAG_VIEWSPRITE)
+		d3d_DrawViewSprite(pParams, pObject, pPos, pObject->m_Scale.x, pObject->m_Scale.y, pFrame->m_pTex);
+	else
+		d3d_DrawFlatSprite(pParams, pObject, pPos, pObject->m_Scale.x, pObject->m_Scale.y, pFrame->m_pTex);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawViewSprite   [0x1002e110]
+//
+//	PURPOSE:	Draws a sprite (FLAG_VIEWSPRITE) that is parallel to the
+//				screen of the main view, and turned by its angle around the
+//				view direction. In a portal view it does not face the camera
+//				of that view.
+//
+// NEAR: the values are the same. Different: the order of the FPU
+// instructions in the rotation and in the corners, the two loads of each
+// light color, and the projection with SPRITE_BIAS.
+// ----------------------------------------------------------------------- //
+
+static void d3d_DrawViewSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
+	float scaleX, float scaleY, SharedTexture *pTex)
+{
+	ClipVert verts[4], *pVerts;
+	DMatrix mRot;
+	DVector vCamPos, vUp, vRight, vAxis;
+	SpriteColor color;
+	DWORD specular;
+	ClipVert *pVert;
+	int i;
+	float fWidth, fHeight, fSizeX, fSizeY, fFactor, fAngle;
+	float uMin, uMax, vMin, vMax;
+	int nVerts;
+
+	if(!d3d_SetPolyTexture(pTex, g_CurTextureStage))
+		return;
+
+	MatVMul(&vCamPos, &pParams->m_mWorldToCamera, pPos);
+	d3d_GetFogColor(&pObject->m_Pos, (BYTE*)&specular);
+	d3d_GetSpriteColor(pObject, &color);
+
+	fWidth = (float)g_pCurTexture[g_CurTextureStage]->m_pSelf->m_Width;
+	fHeight = (float)g_pCurTexture[g_CurTextureStage]->m_pSelf->m_Height;
+
+	uMin = g_TextureScale[0][0];
+	vMin = g_TextureScale[0][1];
+	uMax = (fWidth - 1.0f) * g_TextureScale[0][0];
+	vMax = (fHeight - 1.0f) * g_TextureScale[0][1];
+
+	fSizeX = fWidth * scaleX;
+	fSizeY = fHeight * scaleY;
+	fAngle = ((SpriteInstance*)pObject)->m_Unknown_0x160;
+
+	if(pObject->m_Flags & FLAG_GLOWSPRITE)
+	{
+		static DVector vDir;			// 0x101756a8
+
+		// The size on the screen does not change with the distance.
+		fFactor = vCamPos.z * (1.0f / 256.0f);
+		fSizeX *= fFactor;
+		fSizeY *= fFactor;
+
+		// RETAIL BUG: the factor goes to 3, and the color has only 8 bits.
+		fFactor = vCamPos.z * (1.0f / 768.0f);
+		if(fFactor < 0.0f)
+			fFactor = 0.0f;
+		else if(fFactor > 3.0f)
+			fFactor = 3.0f;
+
+		color.a = (BYTE)((float)color.a * fFactor);
+
+		// The glow turns when the view moves. RETAIL BUG: vCamPos is in
+		// camera space, but m_Pos is in world space.
+		fAngle = vCamPos.z * (SPRITE_PI / 128.0f);
+		VEC_SUB(vDir, vCamPos, pParams->m_Pos);
+		VEC_NORM(vDir);
+		fAngle += VEC_DOT(vDir, pParams->m_vRight) * SPRITE_PI;
+	}
+
+	vAxis = pParams->m_vForward;
+	Mat_SetupRot(&mRot, &vAxis, fAngle);
+	MatVMul_3x3(&vUp, &mRot, &pParams->m_vUp);
+	MatVMul_3x3(&vRight, &mRot, &pParams->m_vRight);
+	d3d_MatVMul_InPlace_3x3(&pParams->m_mView, &vUp);
+	d3d_MatVMul_InPlace_3x3(&pParams->m_mView, &vRight);
+
+	VEC_MULSCALAR(vRight, vRight, fSizeX);
+	VEC_MULSCALAR(vUp, vUp, fSizeY);
+
+	VEC_SUB(verts[0].m_vPos, vCamPos, vRight);
+	VEC_ADD(verts[0].m_vPos, verts[0].m_vPos, vUp);
+	verts[0].m_fU = uMin;
+	verts[0].m_fV = vMin;
+	verts[0].m_Diffuse = *(DWORD*)&color;
+	verts[0].m_Specular = specular;
+
+	VEC_ADD(verts[1].m_vPos, vCamPos, vRight);
+	VEC_ADD(verts[1].m_vPos, verts[1].m_vPos, vUp);
+	verts[1].m_fU = uMax;
+	verts[1].m_fV = vMin;
+	verts[1].m_Diffuse = *(DWORD*)&color;
+	verts[1].m_Specular = specular;
+
+	VEC_ADD(verts[2].m_vPos, vCamPos, vRight);
+	VEC_SUB(verts[2].m_vPos, verts[2].m_vPos, vUp);
+	verts[2].m_fU = uMax;
+	verts[2].m_fV = vMax;
+	verts[2].m_Diffuse = *(DWORD*)&color;
+	verts[2].m_Specular = specular;
+
+	VEC_SUB(verts[3].m_vPos, vCamPos, vRight);
+	VEC_SUB(verts[3].m_vPos, verts[3].m_vPos, vUp);
+	verts[3].m_fU = uMin;
+	verts[3].m_fV = vMax;
+	verts[3].m_Diffuse = *(DWORD*)&color;
+	verts[3].m_Specular = specular;
+
+	pVerts = verts;
+	nVerts = 4;
+	if(!ClipPoly(g_ClipFlags, &pVerts, &nVerts))
+		return;
+
+	if(pObject->m_Flags & FLAG_SPRITEBIAS)
+	{
+		for(i=0; i < nVerts; i++)
+		{
+			DVector vTemp;
+			float rhw;
+
+			pVert = &pVerts[i];
+			MatVMul_H(&vTemp, &g_ViewParams.m_DeviceTimesProjection, &pVert->m_vPos);
+			pVert->m_vPos.z += SPRITE_BIAS;
+			pVert->m_fRHW = MatVMul_InPlace_H(&g_ViewParams.m_DeviceTimesProjection, &pVert->m_vPos);
+			pVert->m_vPos.x = vTemp.x;
+			pVert->m_vPos.y = vTemp.y;
+		}
+	}
+	else
+	{
+		d3d_ProjectSpriteVerts(pVerts, nVerts);
+	}
+
+	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,
+		D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawFlatSprite   [0x1002ec00]
+//
+//	PURPOSE:	Draws a sprite that is parallel to the screen. A sprite nearer
+//				than SPRITE_MINZ is not drawn, but FLAG_REALLYCLOSE and the
+//				console variable ReallyClose together allow it.
+//
+// NEAR: the values are the same. Different: the order of the stores of the
+// corners, the two loads of each light color, some FPU instructions in the
+// projection with SPRITE_BIAS, and the stack slots.
+// ----------------------------------------------------------------------- //
+
+static void d3d_DrawFlatSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
+	float scaleX, float scaleY, SharedTexture *pTex)
+{
+	ClipVert verts[4], *pVerts;
+	DVector vCamPos;
+	SpriteColor color;
+	DWORD specular;
+	ClipVert *pVert;
+	int i;
+	float fWidth, fHeight, fSizeX, fSizeY, fFactor;
+	float uMin, uMax, vMin, vMax;
+	int nVerts;
+
+	MatVMul(&vCamPos, &pParams->m_mWorldToCamera, pPos);
+	d3d_GetFogColor(&pObject->m_Pos, (BYTE*)&specular);
+
+	if(vCamPos.z <= SPRITE_MINZ && (!(pObject->m_Flags & FLAG_REALLYCLOSE) || !g_CV_ReallyClose))
+		return;
+
+	if(!d3d_SetPolyTexture(pTex, g_CurTextureStage))
+		return;
+
+	fWidth = (float)g_pCurTexture[g_CurTextureStage]->m_pSelf->m_Width;
+	fHeight = (float)g_pCurTexture[g_CurTextureStage]->m_pSelf->m_Height;
+
+	uMin = g_TextureScale[0][0] * 2.0f;
+	uMax = (fWidth - 2.0f) * g_TextureScale[0][0];
+	vMin = g_TextureScale[0][1] * 2.0f;
+	vMax = (fHeight - 2.0f) * g_TextureScale[0][1];
+
+	fSizeX = fWidth * scaleX;
+	fSizeY = fHeight * scaleY;
+
+	d3d_GetSpriteColor(pObject, &color);
+
+	if(pObject->m_Flags & FLAG_GLOWSPRITE)
+	{
+		// The size on the screen does not change with the distance.
+		fFactor = vCamPos.z * (3.0f / 1024.0f);
+		fSizeX *= fFactor;
+		fSizeY *= fFactor;
+
+		// RETAIL BUG: the factor goes to 3, and the color has only 8 bits.
+		fFactor = vCamPos.z * (1.0f / 768.0f);
+		if(fFactor < 0.0f)
+			fFactor = 0.0f;
+		else if(fFactor > 3.0f)
+			fFactor = 3.0f;
+
+		color.a = (BYTE)((float)color.a * fFactor);
+	}
+
+	verts[0].m_vPos.x = vCamPos.x - fSizeX;
+	verts[0].m_vPos.y = vCamPos.y + fSizeY;
+	verts[0].m_vPos.z = vCamPos.z;
+	verts[0].m_fU = uMin;
+	verts[0].m_fV = vMin;
+	verts[0].m_Diffuse = *(DWORD*)&color;
+	verts[0].m_Specular = specular;
+
+	verts[1].m_vPos.x = vCamPos.x + fSizeX;
+	verts[1].m_vPos.y = vCamPos.y + fSizeY;
+	verts[1].m_vPos.z = vCamPos.z;
+	verts[1].m_fU = uMax;
+	verts[1].m_fV = vMin;
+	verts[1].m_Diffuse = *(DWORD*)&color;
+	verts[1].m_Specular = specular;
+
+	verts[2].m_vPos.x = vCamPos.x + fSizeX;
+	verts[2].m_vPos.y = vCamPos.y - fSizeY;
+	verts[2].m_vPos.z = vCamPos.z;
+	verts[2].m_fU = uMax;
+	verts[2].m_fV = vMax;
+	verts[2].m_Diffuse = *(DWORD*)&color;
+	verts[2].m_Specular = specular;
+
+	verts[3].m_vPos.x = vCamPos.x - fSizeX;
+	verts[3].m_vPos.y = vCamPos.y - fSizeY;
+	verts[3].m_vPos.z = vCamPos.z;
+	verts[3].m_fU = uMin;
+	verts[3].m_fV = vMax;
+	verts[3].m_Diffuse = *(DWORD*)&color;
+	verts[3].m_Specular = specular;
+
+	pVerts = verts;
+	nVerts = 4;
+	if(!ClipPoly(g_ClipFlags, &pVerts, &nVerts))
+		return;
+
+	if(pObject->m_Flags & FLAG_SPRITEBIAS)
+	{
+		for(i=0; i < nVerts; i++)
+		{
+			DVector vTemp, vBiased, vBiasedOut;
+
+			pVert = &pVerts[i];
+			MatVMul_H(&vTemp, &g_ViewParams.m_DeviceTimesProjection, &pVert->m_vPos);
+			vBiased.x = pVert->m_vPos.x;
+			vBiased.y = pVert->m_vPos.y;
+			vBiased.z = pVert->m_vPos.z + SPRITE_BIAS;
+			pVert->m_fRHW = MatVMul_H(&vBiasedOut, &g_ViewParams.m_DeviceTimesProjection, &vBiased);
+			pVert->m_vPos.x = vTemp.x;
+			pVert->m_vPos.y = vTemp.y;
+			pVert->m_vPos.z = vBiasedOut.z;
+		}
+	}
+	else
+	{
+		pVert = pVerts;
+		for(i=nVerts; i; i--)
+		{
+			d3d_ProjectVert(pVert, &g_ViewParams);
+			pVert++;
+		}
+	}
+
+	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,
+		D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawRotatableSprite   [0x1002f350]
 //
 //	PURPOSE:	Draws a sprite as a quad in the object's rotation and
-//				scale, facing the way that the view sees it, clipped to its
-//				ClipperPoly.
+//				scale, clipped to its ClipperPoly. A sprite with
+//				FLAG_SURFSPRITE also goes in the list of the surface sprites
+//				of that polygon.
 //
-//	NOTE:		scaleX and scaleY are not used. vCamPos is calculated but
-//				not used.
+//	NOTE:		scaleX, scaleY and pPos are not used. vForward is calculated
+//				but not used.
 //
-// NEAR: the same size (6672 bytes). Retail has an inline fsqrt in the
-// normal of the clip plane; ours calls _sqrt (this file needs /Oi for
-// fsqrt). The FPU schedule of the light grid and the clip is different.
-// Tried: one exit label for some or all of the returns.
+// NEAR: retail calls d3d_XFormVert, and ours expands it. The order of the
+// loads in the transform (as in d3d_XFormClip) and the two loads of each
+// light color are different.
 // ----------------------------------------------------------------------- //
 
 static void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
 	float scaleX, float scaleY, SharedTexture *pTex)
 {
-	CFixedArray<ClipVert, 4> verts(4);
-	CFixedArray<ClipVert, MAX_SPRITE_CLIPVERTS> clippedVerts(MAX_SPRITE_CLIPVERTS);
-	DMatrix mTransform;
-	DVector vForward, vToView, vCamPos;
+	ClipVert verts[4], clippedVerts[MAX_SPRITE_CLIPVERTS];
 	ClipVert *pVerts, *pVert;
-	int nVerts, i;
-	DWORD *pOrder;
+	DMatrix mTransform;
+	DVector vForward;
 	SpriteColor color;
 	DWORD specular;
+	SpriteInstance *pSprite;
+	WorldPoly *pPoly;
+	SurfSpriteList *pList;
+	SurfSprite *pSurfSprite;
 	float fWidth, fHeight;
 	float uMin, uMax, vMin, vMax;
-	float fBias;
-	SpriteInstance *pSprite;
+	int nVerts, i;
+	float z, minZ;
 
 	pSprite = (SpriteInstance*)pObject;
 
-	if(!d3d_SetTextureStage(pTex, g_CurTextureStage))
+	if(!d3d_SetPolyTexture(pTex, g_CurTextureStage))
 		return;
 
 	fWidth = (float)g_pCurTexture[g_CurTextureStage]->m_pSelf->m_Width;
@@ -546,9 +599,9 @@ static void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVec
 
 	d3d_GetFogColor(&pObject->m_Pos, (BYTE*)&specular);
 
+	uMin = g_TextureScale[0][0] * 2.0f;
 	uMax = (fWidth - 2.0f) * g_TextureScale[0][0];
-	uMin = 2.0f * g_TextureScale[0][0];
-	vMin = 2.0f * g_TextureScale[0][1];
+	vMin = g_TextureScale[0][1] * 2.0f;
 	vMax = (fHeight - 2.0f) * g_TextureScale[0][1];
 
 	d3d_SetupTransform(&pObject->m_Pos, (float*)&pObject->m_Rotation, &pObject->m_Scale, &mTransform);
@@ -558,86 +611,110 @@ static void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVec
 	vForward.z = -1.0f;
 	d3d_MatVMul_InPlace_3x3(&mTransform, &vForward);
 
-	VEC_SUB(vToView, pParams->m_Pos, *pPos);
-	if(VEC_DOT(vToView, vForward) < 0.0f)
-		pOrder = g_SpriteBackOrder;
-	else
-		pOrder = g_SpriteFrontOrder;
-
-	MatVMul(&vCamPos, &pParams->m_mWorldToCamera, &pObject->m_Pos);
-
 	d3d_GetSpriteColor(pObject, &color);
 
 	// The quad, in the sprite's own space.
-	pVert = &verts.m_Array[pOrder[0]];
-	pVert->m_Specular = specular;
-	pVert->m_Diffuse = *(DWORD*)&color;
-	pVert->m_fV = (float)vMin;
+	pVert = &verts[g_SpriteFrontOrder[0]];
+	pVert->m_vPos.x = -fWidth;
+	pVert->m_vPos.y = fHeight;
 	pVert->m_vPos.z = 0.0f;
-	pVert->m_fU = (float)uMin;
-	pVert->m_vPos.y = (float)fHeight;
-	pVert->m_vPos.x = -(float)fWidth;
+	pVert->m_fU = uMin;
+	pVert->m_fV = vMin;
+	pVert->m_Diffuse = *(DWORD*)&color;
+	pVert->m_Specular = specular;
 
-	pVert = &verts.m_Array[pOrder[1]];
-	pVert->m_Specular = specular;
-	pVert->m_Diffuse = *(DWORD*)&color;
-	pVert->m_fU = (float)uMax;
+	pVert = &verts[g_SpriteFrontOrder[1]];
+	pVert->m_vPos.x = fWidth;
+	pVert->m_vPos.y = fHeight;
 	pVert->m_vPos.z = 0.0f;
-	pVert->m_fV = (float)vMin;
-	pVert->m_vPos.y = (float)fHeight;
-	pVert->m_vPos.x = (float)fWidth;
+	pVert->m_fU = uMax;
+	pVert->m_fV = vMin;
+	pVert->m_Diffuse = *(DWORD*)&color;
+	pVert->m_Specular = specular;
 
-	pVert = &verts.m_Array[pOrder[2]];
-	pVert->m_Specular = specular;
-	pVert->m_Diffuse = *(DWORD*)&color;
-	pVert->m_fU = (float)uMax;
-	pVert->m_vPos.x = (float)fWidth;
+	pVert = &verts[g_SpriteFrontOrder[2]];
+	pVert->m_vPos.x = fWidth;
+	pVert->m_vPos.y = -fHeight;
 	pVert->m_vPos.z = 0.0f;
-	pVert->m_vPos.y = -(float)fHeight;
-	pVert->m_fV = (float)vMax;
+	pVert->m_fU = uMax;
+	pVert->m_fV = vMax;
+	pVert->m_Diffuse = *(DWORD*)&color;
+	pVert->m_Specular = specular;
 
-	pVert = &verts.m_Array[pOrder[3]];
-	pVert->m_fV = (float)vMax;
-	pVert->m_fU = (float)uMin;
-	pVert->m_vPos.y = -(float)fHeight;
-	pVert->m_vPos.x = -(float)fWidth;
-	pVert->m_Specular = specular;
-	pVert->m_Diffuse = *(DWORD*)&color;
+	pVert = &verts[g_SpriteFrontOrder[3]];
+	pVert->m_vPos.x = -fWidth;
+	pVert->m_vPos.y = -fHeight;
 	pVert->m_vPos.z = 0.0f;
+	pVert->m_fU = uMin;
+	pVert->m_fV = vMax;
+	pVert->m_Diffuse = *(DWORD*)&color;
+	pVert->m_Specular = specular;
+
 
 	// Into world space.
-	pVert = verts.m_Array;
-	for(i=4; i; i--)
-	{
-		MatVMul_InPlace_H(&mTransform, &pVert->m_vPos);
-		pVert++;
-	}
+	d3d_TransformSpriteVerts(&mTransform, verts, 4);
 
+	pVerts = verts;
 	nVerts = 4;
-	pVerts = verts.m_Array;
 	if(pSprite->m_ClipperPoly != INVALID_HPOLY)
 	{
-		if(!d3d_ClipSprite(pSprite->m_ClipperPoly, &pVerts, &nVerts, clippedVerts.m_Array))
-			return;
+		if(pObject->m_Flags & FLAG_SURFSPRITE)
+		{
+			if(!d3d_ClipSprite(pObject, pSprite->m_ClipperPoly, &pVerts, &nVerts, clippedVerts))
+				return;
+
+			pPoly = d3d_GetPolyFromHandle(pSprite->m_ClipperPoly);
+			if(pPoly)
+			{
+				pList = (SurfSpriteList*)pPoly->m_pData;
+				if(!pList)
+				{
+					pList = (SurfSpriteList*)g_pStruct->AllocDword();
+					pPoly->m_pData = (PolyData*)pList;
+				}
+
+				if(pList)
+				{
+					pSurfSprite = g_SurfSpriteMgr.Allocate();
+					if(!pSurfSprite)
+						return;
+
+					// RETAIL BUG: no test for more than 8 vertices.
+					memcpy(pSurfSprite->m_Verts, pVerts, nVerts * sizeof(ClipVert));
+					pSurfSprite->m_nVerts = nVerts;
+					pSurfSprite->m_pTexture = pTex;
+					pSurfSprite->m_hPoly = pSprite->m_ClipperPoly;
+					pList->AddTail(pSurfSprite);
+				}
+			}
+		}
+		else
+		{
+			if(!d3d_ClipSprite(pObject, pSprite->m_ClipperPoly, &pVerts, &nVerts, clippedVerts))
+				return;
+		}
 	}
 
+	minZ = 100000.0f;
 	if(!g_ClipFlags)
 	{
-		// Directly to the screen.
 		pVert = pVerts;
 		for(i=nVerts; i; i--)
 		{
 			pVert->m_fRHW = MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, &pVert->m_vPos);
+			z = 1.0f / pVert->m_fRHW;
+			if(z < minZ)
+				minZ = z;
+
 			pVert++;
 		}
 	}
 	else
 	{
-		// To camera space, clip, and project.
 		pVert = pVerts;
 		for(i=nVerts; i; i--)
 		{
-			MatVMul_InPlace(&g_ViewParams.m_mWorldToCamera, &pVert->m_vPos);
+			d3d_XFormVert(pVert, &g_ViewParams);
 			pVert++;
 		}
 
@@ -647,7 +724,10 @@ static void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVec
 		pVert = pVerts;
 		for(i=nVerts; i; i--)
 		{
-			d3d_ProjectVert(pVert);
+			if(pVert->m_vPos.z < minZ)
+				minZ = pVert->m_vPos.z;
+
+			d3d_ProjectVert(pVert, &g_ViewParams);
 			pVert++;
 		}
 	}
@@ -691,7 +771,6 @@ void d3d_ProcessSprite(LTObject *pObject)
 }
 
 
-void d3d_DrawSprite(ViewParams *pParams, LTObject *pObject);
 static void d3d_SortSprites(BaseObjectSet *pSet);
 
 
@@ -862,172 +941,118 @@ static void d3d_SortSprites(BaseObjectSet *pSet)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawSprite   [0x100260a0]
+//	ROUTINE:	d3d_ClipSprite   [0x100301d0]
 //
-//	PURPOSE:	Draws one sprite: a flat quad that faces the view, or (with
-//				FLAG_ROTATEABLESPRITE) d3d_DrawRotatableSprite.
+//	PURPOSE:	Clips the vertices of a sprite to the edges of the world
+//				polygon that it is clipped to (its ClipperPoly). FALSE: the
+//				viewer is behind the polygon, or nothing is left. The
+//				vertices go into pOut. pObject is not used.
 //
-//	All the exits go to one label: retail has one epilogue only.
-//
-// NEAR: 5816 of 5528 bytes. The flow is the same. The FPU schedule and
-// the spills (doubles) of the inline light grid code are different, and
-// retail compares the constants of the clamps with "fld; fcomp st(1)".
-// Tried: float or double sizes, the clamp forms of the glow factor.
+// NEAR: one "add" is two instructions later.
 // ----------------------------------------------------------------------- //
 
-void d3d_DrawSprite(ViewParams *pParams, LTObject *pObject)
+static BOOL d3d_ClipSprite(LTObject *pObject, HPOLY hPoly, ClipVert **ppPoints, int *pnPoints, ClipVert *pOut)
 {
-	ClipVert verts[4], *pVerts, *pVert;
-	SpriteInstance *pSprite;
-	SpriteEntry *pFrame;
-	SharedTexture *pTex;
-	RTexture *pTexture;
-	DVector vCamPos, *pPos;
-	SpriteColor color;
-	DWORD specular;
-	float fRadius, fDist, fFactor, fBias, scaleX, scaleY;
-	float fWidth, fHeight, fSizeX, fSizeY;
-	float uMin, uMax, vMin, vMax;
-	DPlane *pPlane;
-	int nVerts, i;
+	DPlane thePlane;
+	float dot, d1, d2, t;
+	SPolyVertex *pPrevPoint, *pCurPoint, *pEndPoint;
+	DVector vecTo;
+	ClipVert *pVerts;
+	int nVerts;
+	WorldPoly *pPoly;
+	int bInside[50], *pInside;
+	int nInside, iPrev, iCur;
+	ClipVert *pPrev, *pCur, *pEnd, *pOldOut;
 
-	pVerts = verts;
-	pSprite = (SpriteInstance*)pObject;
+	if(!g_pRenderWorld)
+		return(FALSE);
 
-	pFrame = ((SpriteTrackerFields*)&pSprite->m_SpriteTracker)->m_pCurFrame;
-	if(!((SpriteTrackerFields*)&pSprite->m_SpriteTracker)->m_pCurAnim || !pFrame || !pFrame->m_pTex)
-		goto Done;
+	pPoly = d3d_GetPolyFromHandle(hPoly);
+	if(!pPoly)
+		return(FALSE);
 
-	// Is it in the view frustum?
-	fRadius = ((pObject->m_Scale.y < pObject->m_Scale.x) ? pObject->m_Scale.x : pObject->m_Scale.y) * SPRITE_RADIUS_SCALE;
-	pPos = &pObject->m_Pos;
+	// First see if the viewer is on the front side of the poly.
+	dot = VEC_DOT(g_ViewParams.m_Pos, pPoly->m_pSurface->m_pPlane->m_Normal) - pPoly->m_pSurface->m_pPlane->m_Dist;
+	if(dot <= 0.01f)
+		return(FALSE);
 
-	g_ClipFlags = CPLANE_ALL;
-	pPlane = pParams->m_ClipPlanes;
-	for(i=0; i < 6; i++)
+	pVerts = *ppPoints;
+	nVerts = *pnPoints;
+
+	// Clip on each edge plane.
+	pEndPoint = &pPoly->m_Vertices[pPoly->m_nVertices];
+	pPrevPoint = pEndPoint - 1;
+	for(pCurPoint=pPoly->m_Vertices; pCurPoint != pEndPoint; )
 	{
-		fDist = VEC_DOT(pPlane->m_Normal, pObject->m_Pos) - pPlane->m_Dist;
-		if(fDist < -fRadius)
-			goto Done;
+		VEC_SUB(vecTo, *(&pCurPoint->m_Vertex->m_Vec), *(&pPrevPoint->m_Vertex->m_Vec));
+		VEC_CROSS(thePlane.m_Normal, vecTo, pPoly->m_pSurface->m_pPlane->m_Normal);
+		VEC_NORM(thePlane.m_Normal);
+		thePlane.m_Dist = VEC_DOT(thePlane.m_Normal, *(&pCurPoint->m_Vertex->m_Vec));
 
-		if(fDist > fRadius)
-			g_ClipFlags &= ~(1 << i);
+		g_nClipTests++;
 
-		pPlane++;
-	}
-
-	if(pObject->m_Flags & FLAG_ROTATEABLESPRITE)
-	{
-		d3d_DrawRotatableSprite(pParams, pObject, pPos, pObject->m_Scale.x, pObject->m_Scale.y, pFrame->m_pTex);
-		goto Done;
-	}
-
-	pTex = pFrame->m_pTex;
-	scaleY = pObject->m_Scale.y;
-	scaleX = pObject->m_Scale.x;
-
-	MatVMul(&vCamPos, &pParams->m_mWorldToCamera, &pObject->m_Pos);
-	d3d_GetFogColor(pPos, (BYTE*)&specular);
-
-	if(vCamPos.z <= SPRITE_MINZ)
-		goto Done;
-
-	if(!d3d_SetPolyTexture(pTex, g_CurTextureStage))
-		goto Done;
-
-	pTexture = g_pCurTexture[g_CurTextureStage];
-	fWidth = (float)pTexture->m_pSelf->m_Width;
-	fHeight = (float)pTexture->m_pSelf->m_Height;
-
-	fSizeY = scaleY * fHeight * pParams->m_fFovYScale;
-	uMin = g_TextureScale[0][0] * 2.0f;
-	vMax = (fHeight - 2.0f) * g_TextureScale[0][1];
-	fSizeX = scaleX * fWidth * pParams->m_fFovXScale;
-	vMin = 2.0f * g_TextureScale[0][1];
-	uMax = (fWidth - 2.0f) * g_TextureScale[0][0];
-
-	// A glow sprite gets smaller when the view comes near.
-	if(pObject->m_Flags & FLAG_GLOWSPRITE)
-	{
-		fFactor = (vCamPos.z - 10.0f) * (1.0f / 490.0f);
-		if(fFactor < 0.0f)
-			fFactor = 0.0f;
-		else if(fFactor > 1.0f)
-			fFactor = 1.0f;
-
-		fFactor = fFactor * 1.9f + 0.1f;
-		fSizeX *= fFactor;
-		fSizeY *= fFactor;
-	}
-
-	d3d_GetSpriteColor(pObject, &color);
-
-	pVerts[0].m_vPos.x = vCamPos.x - (float)fSizeX;
-	pVerts[0].m_vPos.y = vCamPos.y + (float)fSizeY;
-	pVerts[0].m_vPos.z = vCamPos.z;
-	pVerts[0].m_Diffuse = *(DWORD*)&color;
-	pVerts[0].m_Specular = specular;
-	pVerts[0].m_fU = (float)uMin;
-	pVerts[0].m_fV = (float)vMin;
-
-	pVerts[1].m_vPos.x = vCamPos.x + (float)fSizeX;
-	pVerts[1].m_vPos.y = vCamPos.y + (float)fSizeY;
-	pVerts[1].m_vPos.z = vCamPos.z;
-	pVerts[1].m_Diffuse = *(DWORD*)&color;
-	pVerts[1].m_Specular = specular;
-	pVerts[1].m_fU = (float)uMax;
-	pVerts[1].m_fV = (float)vMin;
-
-	pVerts[2].m_vPos.x = vCamPos.x + (float)fSizeX;
-	pVerts[2].m_vPos.y = vCamPos.y - (float)fSizeY;
-	pVerts[2].m_vPos.z = vCamPos.z;
-	pVerts[2].m_Diffuse = *(DWORD*)&color;
-	pVerts[2].m_Specular = specular;
-	pVerts[2].m_fU = (float)uMax;
-	pVerts[2].m_fV = (float)vMax;
-
-	pVerts[3].m_vPos.x = vCamPos.x - (float)fSizeX;
-	pVerts[3].m_vPos.y = vCamPos.y - (float)fSizeY;
-	pVerts[3].m_vPos.z = vCamPos.z;
-	pVerts[3].m_Diffuse = *(DWORD*)&color;
-	pVerts[3].m_Specular = specular;
-	pVerts[3].m_fU = (float)uMin;
-	pVerts[3].m_fV = (float)vMax;
-
-	nVerts = 4;
-	if(!ClipPoly(g_ClipFlags, &pVerts, &nVerts))
-		goto Done;
-
-	if(pObject->m_Flags & FLAG_SPRITEBIAS)
-	{
-		// Move it to the view, but not past the near Z.
-		fBias = SPRITE_POSITION_ZBIAS;
-		if(fBias + vCamPos.z < SPRITE_MINZ)
-			fBias = SPRITE_MINZ - vCamPos.z;
-
-		for(i=0; i < nVerts; i++)
-			d3d_ProjectBiasedVert(&pVerts[i], fBias);
-	}
-	else
-	{
-		pVert = pVerts;
-		for(i=nVerts; i; i--)
+		nInside = 0;
+		pCur = pVerts;
+		pEnd = pCur + nVerts;
+		pInside = bInside;
+		while(pCur != pEnd)
 		{
-			d3d_ProjectVert(pVert);
-			pVert++;
+			*pInside = (VEC_DOT(thePlane.m_Normal, pCur->m_vPos) - thePlane.m_Dist > 0.0f);
+			nInside += *pInside;
+			++pInside;
+			++pCur;
 		}
+
+		if(nInside == 0)
+		{
+			return(FALSE);
+		}
+		else if(nInside != nVerts)
+		{
+			pOldOut = pOut;
+
+			iPrev = nVerts - 1;
+			pPrev = pVerts + iPrev;
+			pCur = pVerts;
+			iCur = 0;
+			while(iCur < nVerts)
+			{
+				if(bInside[iPrev])
+					*pOut++ = *pPrev;
+
+				if(bInside[iPrev] != bInside[iCur])
+				{
+					d1 = VEC_DOT(thePlane.m_Normal, pPrev->m_vPos) - thePlane.m_Dist;
+					d2 = VEC_DOT(thePlane.m_Normal, pCur->m_vPos) - thePlane.m_Dist;
+					t = -d1 / (d2 - d1);
+					pOut->m_vPos.x = pPrev->m_vPos.x + ((pCur->m_vPos.x - pPrev->m_vPos.x) * t);
+					pOut->m_vPos.y = pPrev->m_vPos.y + ((pCur->m_vPos.y - pPrev->m_vPos.y) * t);
+					pOut->m_vPos.z = pPrev->m_vPos.z + ((pCur->m_vPos.z - pPrev->m_vPos.z) * t);
+					pOut->m_fU = pPrev->m_fU + ((pCur->m_fU - pPrev->m_fU) * t);
+					pOut->m_fV = pPrev->m_fV + ((pCur->m_fV - pPrev->m_fV) * t);
+					((BYTE*)&pOut->m_Diffuse)[2] = (BYTE)RoundFloatToLong((float)(((BYTE*)&pPrev->m_Diffuse)[2]) + (float)(((BYTE*)&pCur->m_Diffuse)[2] - ((BYTE*)&pPrev->m_Diffuse)[2]) * t);
+					((BYTE*)&pOut->m_Diffuse)[1] = (BYTE)RoundFloatToLong((float)(((BYTE*)&pPrev->m_Diffuse)[1]) + (float)(((BYTE*)&pCur->m_Diffuse)[1] - ((BYTE*)&pPrev->m_Diffuse)[1]) * t);
+					((BYTE*)&pOut->m_Diffuse)[0] = (BYTE)RoundFloatToLong((float)(((BYTE*)&pPrev->m_Diffuse)[0]) + (float)(((BYTE*)&pCur->m_Diffuse)[0] - ((BYTE*)&pPrev->m_Diffuse)[0]) * t);
+					((BYTE*)&pOut->m_Diffuse)[3] = (BYTE)RoundFloatToLong((float)(((BYTE*)&pPrev->m_Diffuse)[3]) + (float)(((BYTE*)&pCur->m_Diffuse)[3] - ((BYTE*)&pPrev->m_Diffuse)[3]) * t);
+					++pOut;
+				}
+
+				iPrev = iCur;
+				pPrev = pCur;
+				iCur++;
+				pCur++;
+			}
+
+			nVerts = pOut - pOldOut;
+			pVerts = pOldOut;
+			pOut += nVerts;
+		}
+
+		pPrevPoint = pCurPoint;
+		++pCurPoint;
 	}
 
-	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,
-		D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
-Done:
-	;
-}
-
-
-// The constructor of the fixed array is at the end of the file: the
-// compiler does not inline it (retail calls it).
-template<class T, int N>
-CFixedArray<T, N>::CFixedArray(int nElements)
-{
+	*ppPoints = pVerts;
+	*pnPoints = nVerts;
+	return(TRUE);
 }

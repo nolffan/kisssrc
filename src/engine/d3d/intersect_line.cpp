@@ -88,11 +88,12 @@ static UnusedQuery	g_UnusedQuery;			// 0x1011f808
 //				to pPoint2 touches. It returns the node whose plane the
 //				segment crosses there (or NULL), the point and the plane
 //				that faces pPoint1. The callback (can be NULL) gets each
-//				node that the walk goes through.
+//				node that the walk goes through. KISS: the callers
+//				give a last argument (1) that is not used.
 // ----------------------------------------------------------------------- //
 
 Node* i_IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
-	DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode))
+	DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode), BOOL bUnused)
 {
 	IntersectStackEntry stack[INTERSECT_STACK_SIZE];
 	IntersectStackEntry *pStackPos;

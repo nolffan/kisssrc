@@ -162,7 +162,7 @@ inline long RoundFloatToLong(float val)
 	return(ret);
 }
 Node* i_IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
-	DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode));		// 0x1002a0a0 (intersect_line)
+	DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode), BOOL bUnused);		// 0x1002a0a0 (intersect_line)
 
 
 // Globals...
@@ -377,7 +377,7 @@ void d3d_ApplyCloudShadow()
 		vEnd.z = pInstance->m_Pos.z;
 		vEnd.y -= 200.0f;
 
-		pNode = i_IntersectLine(g_pWorldBsp->m_RootNode, &pInstance->m_Pos, &vEnd, &vHit, &plane, NULL);
+		pNode = i_IntersectLine(g_pWorldBsp->m_RootNode, &pInstance->m_Pos, &vEnd, &vHit, &plane, NULL, 1);
 		if (pNode && pNode->m_pPoly && pNode->m_pPoly->m_pSurface &&
 			(pNode->m_pPoly->m_pSurface->m_Flags & 0x8000))
 		{
