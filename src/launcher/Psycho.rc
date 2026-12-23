@@ -1,0 +1,176 @@
+// Microsoft Visual C++ generated resource script.
+//
+#include "Resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+#include "afxres.h"
+#undef APSTUDIO_READONLY_SYMBOLS
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+IDR_MAINFRAME           ICON DISCARDABLE     "res\\Psycho.ico"
+
+IDD_PSYCHO_DIALOG DIALOGEX 0, 0, 640, 479
+STYLE WS_POPUP | WS_VISIBLE | WS_BORDER | DS_SETFONT
+EXSTYLE WS_EX_APPWINDOW
+FONT 8, "MS Sans Serif", 0, 0, 0x1
+BEGIN
+END
+
+IDD_ADVANCED DIALOG 0, 0, 291, 258
+STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU | DS_SETFONT | DS_MODALFRAME
+CAPTION "Advanced Options"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "&OK", IDOK, 176, 237, 50, 14
+    PUSHBUTTON      "&Cancel", IDCANCEL, 233, 237, 50, 14
+    GROUPBOX        "Enable Options", IDC_OPTIONS_GROUP, 7, 6, 139, 168
+    AUTOCHECKBOX    "Disable Sound", IDC_NO_SOUND, 15, 19, 62, 10
+    AUTOCHECKBOX    "Disable Music", IDC_NO_MUSIC, 15, 30, 60, 10
+    AUTOCHECKBOX    "Disable Movies", IDC_NO_MOVIES, 15, 41, 64, 10
+    AUTOCHECKBOX    "Disable Light Maps", IDC_NO_LIGHTMAP, 15, 52, 76, 10
+    AUTOCHECKBOX    "Disable Fog", IDC_NO_FOG, 15, 63, 53, 10
+    AUTOCHECKBOX    "Disable Beams", IDC_NO_LINES, 15, 74, 63, 10
+    AUTOCHECKBOX    "Disable Skin Fullbrights", IDC_NO_MODELFB, 15, 85, 89, 10
+    AUTOCHECKBOX    "Disable Joysticks", IDC_NO_JOYSTICK, 15, 96, 70, 10
+    GROUPBOX        "Command Line Options", IDC_CMDLINE_GROUP, 7, 178, 276, 52
+    AUTOCHECKBOX    "Disable Optimized Surfaces", IDC_NO_OPTSURF, 15, 107, 102, 10
+    AUTOCHECKBOX    "Disable Poly Gap Fixing", IDC_NO_TJUNCS, 15, 118, 102, 10
+    AUTOCHECKBOX    "Disable Triple Buffering", IDC_NO_TRIPBUFF, 15, 129, 102, 10
+    EDITTEXT        IDC_CMDLINE, 15, 194, 258, 13, ES_AUTOHSCROLL
+    AUTOCHECKBOX    "Use These Command Line Options", IDC_USE_CMDLINE, 15, 214, 125, 10
+    PUSHBUTTON      "Restore &Defaults", IDABORT, 188, 149, 72, 14, BS_MULTILINE
+    LTEXT           "Warning: Changing some of these options may result in The Nightmare Child running poorly or not at all on your system.  If you would like more information, click the help button below.", IDC_WARNING, 166, 12, 117, 50
+    PUSHBUTTON      "&Help", IDRETRY, 188, 66, 72, 14, BS_MULTILINE
+    AUTOCHECKBOX    "Disable Multi Texturing", IDC_NO_MULTITEX, 15, 140, 102, 10
+    AUTOCHECKBOX    "Disable Environment Mapping", IDC_NO_ENVMAP, 15, 151, 108, 10
+    AUTOCHECKBOX    "Disable Direct X 7 Commands", IDC_NO_DX7CMDS, 15, 161, 108, 10
+END
+
+IDD_DISPLAY DIALOG 0, 0, 240, 170
+STYLE WS_POPUP | WS_CAPTION | DS_SETFONT | DS_CENTER
+CAPTION "Psycho Circus Display Settings"
+FONT 8, "MS Sans Serif"
+BEGIN
+    LISTBOX         IDC_RENDERERS, 7, 18, 226, 50, WS_VSCROLL | WS_TABSTOP | LBS_NOINTEGRALHEIGHT
+    LISTBOX         IDC_DISPLAYS, 7, 85, 150, 50, WS_VSCROLL | WS_TABSTOP | LBS_NOINTEGRALHEIGHT
+    LISTBOX         IDC_RESOLUTIONS, 163, 85, 70, 50, WS_VSCROLL | WS_TABSTOP | LBS_NOINTEGRALHEIGHT
+    DEFPUSHBUTTON   "&OK", IDOK, 62, 149, 50, 14
+    PUSHBUTTON      "&Cancel", IDCANCEL, 128, 149, 50, 14
+    LTEXT           "Displays:", IDC_STATIC, 7, 74, 140, 8
+    LTEXT           "Resolutions:", IDC_STATIC, 163, 74, 70, 8
+    LTEXT           "Renderers:", IDC_STATIC, 7, 7, 140, 8
+END
+
+IDD_TEXT DIALOGEX 0, 0, 318, 233
+STYLE WS_POPUP | WS_CAPTION | WS_SYSMENU | DS_SETFONT | DS_MODALFRAME
+EXSTYLE WS_EX_TOOLWINDOW
+CAPTION "Help"
+FONT 8, "MS Sans Serif", 0, 0, 0x1
+BEGIN
+    EDITTEXT        IDC_TEXT, 7, 7, 304, 219, WS_VSCROLL | ES_MULTILINE | ES_AUTOHSCROLL | ES_READONLY
+END
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,1
+ PRODUCTVERSION 1,0,0,1
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x4L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", ""
+            VALUE "FileDescription", "Psycho MFC Application\0"
+            VALUE "FileVersion", "1, 0, 0, 1\0"
+            VALUE "InternalName", "Psycho\0"
+            VALUE "LegalCopyright", "Copyright (C) 1999\0"
+            VALUE "LegalTrademarks", ""
+            VALUE "OriginalFilename", "Psycho.EXE\0"
+            VALUE "ProductName", "Psycho Application\0"
+            VALUE "ProductVersion", "1, 0, 0, 1\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 0x4b0
+    END
+END
+
+BACKGROUND_BMP          BITMAP  DISCARDABLE     "res\\Background.bmp"
+
+ADVANCED_N              BITMAP  DISCARDABLE     "res\\ADVANCED_N.bmp"
+
+ADVANCED_MO             BITMAP  DISCARDABLE     "res\\ADVANCED_MO.bmp"
+
+HELP_N                  BITMAP  DISCARDABLE     "res\\HELP_N.bmp"
+
+HELP_MO                 BITMAP  DISCARDABLE     "res\\HELP_MO.bmp"
+
+QUIT_N                  BITMAP  DISCARDABLE     "res\\QUIT_N.bmp"
+
+QUIT_MO                 BITMAP  DISCARDABLE     "res\\QUIT_MO.bmp"
+
+GETLATEST_N             BITMAP  DISCARDABLE     "res\\GETLATEST_N.bmp"
+
+GETLATEST_MO            BITMAP  DISCARDABLE     "res\\GETLATEST_MO.bmp"
+
+PLAY_N                  BITMAP  DISCARDABLE     "res\\PLAY_N.bmp"
+
+PLAY_MO                 BITMAP  DISCARDABLE     "res\\PLAY_MO.bmp"
+
+DISPLAY_N               BITMAP  DISCARDABLE     "res\\DISPLAY_N.bmp"
+
+DISPLAY_MO              BITMAP  DISCARDABLE     "res\\DISPLAY_MO.bmp"
+
+UPDATES_N               BITMAP  DISCARDABLE     "res\\UPDATES_N.bmp"
+
+UPDATES_MO              BITMAP  DISCARDABLE     "res\\UPDATES_MO.bmp"
+
+BACKGROUND_ACT          RAW_PALETTE DISCARDABLE "res\\Background.act"
+
+MOUSEOVER_WAV           WAVE DISCARDABLE "res\\MOUSEOVER.wav"
+
+LAUNCH_WAV              WAVE DISCARDABLE "res\\LAUNCH.wav"
+
+CLICK_WAV               WAVE DISCARDABLE "res\\CLICK.wav"
+
+HORN_WAV                WAVE DISCARDABLE "res\\HORN.wav"
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_ENUM_DISPLAYS               "The available display options on your system will now be enumerated.  This may take some time depending on what hardware is installed.\n\nIf nothing shows up in the display dialog, please verify that DirectX 7 is installed properly on your system."
+    IDS_NO_RENDERERS                "No renderers were found.  This problem is usually due to DirectX 7 not being properly installed.  Please verify that DirectX 7 is installed and re-run the installer if necessary."
+    IDS_DISPLAYMGR_FAILED           "Failed to initialize display manager!"
+    IDS_APP_TITLE                   "KISS Psycho Circus"
+    IDS_INSERT_CD                   "Please insert the game CD-ROM into the drive."
+    IDS_NO_CURRENT_DIR              "Failed to find current working directory."
+    IDS_NO_CLIENT_EXE               "Could not launch client.exe."
+    IDS_NO_SETUP_EXE                "Could not launch setup.exe from the Psycho CD!!"
+    IDS_CHOOSE_DISPLAY              "Before running the game for the first time, please choose the ""Display"" button so that your video devices can be enumerated."
+    IDS_CHOOSE_DISPLAY_TITLE        "Choose Video Settings Before Running"
+    IDS_NO_BROWSER                  "Failed to launch default browser!"
+    IDS_NO_README                   "Failed to open Readme.txt!"
+    IDS_ADVANCED_HELP               "Advanced Help"
+    IDS_HELP                        "Help"
+END
+
+#endif    // English (U.S.) resources
+
+// MFC's own resources (static link): the cursor, the bitmaps, the "New"
+// dialog and the strings from 61440 up
+#ifndef APSTUDIO_INVOKED
+#define _AFX_NO_SPLITTER_RESOURCES
+#define _AFX_NO_OLE_RESOURCES
+#define _AFX_NO_TRACKER_RESOURCES
+#define _AFX_NO_PROPERTY_RESOURCES
+#include "afxres.rc"         // Standard components
+#endif

@@ -116,6 +116,7 @@ $(eval $(call project,server,$(SP3),$(DX6),$(DX6)))
 $(eval $(call project,d3d,$(SP3),$(DX6),$(DX6)))
 $(eval $(call project,cdaudio,$(RTM),$(DX6),$(DX6)))
 $(eval $(call project,ima,$(SP3),$(DX6),$(DX6)))
+$(eval $(call project,launcher,$(SP3),$(DX6),$(DX6)))
 # What a project that is not named above would get
 CL       := $(CL_server)
 ENV_GAME := $(ENV_server)
@@ -219,7 +220,7 @@ endef
 DEPDIR := $(ROOT)/out/build
 $(shell mkdir -p $(DEPDIR)/engine)
 PROJECTS :=
-WANTED := StdLith RezMgr Lith RedMgr IMAMgr client server d3d cdaudio ima
+WANTED := StdLith RezMgr Lith RedMgr IMAMgr client server d3d cdaudio ima launcher
 DSP_OK := $(shell python3 ext/tools/dsp2mk.py --drive s=src build/Kiss.dsw Release $(DEPDIR)/Kiss.mk $(WANTED) 2>$(DEPDIR)/dsp2mk.log && echo ok)
 ifneq ($(DSP_OK),ok)
 $(error ext/tools/dsp2mk.py failed: $(file <$(DEPDIR)/dsp2mk.log))
