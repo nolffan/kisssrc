@@ -61,14 +61,14 @@ typedef struct NetGame_t
 		if (m_nNumLevels >= MAX_GAME_LEVELS)
 			return;
 
-		if (pLevel)
+		if (!pLevel)
 		{
-			strncpy(m_sLevels[m_nNumLevels], pLevel, NML_LEVEL - 1);
-			m_sLevels[m_nNumLevels][NML_LEVEL - 1] = 0;
+			m_sLevels[m_nNumLevels][0] = 0;
 		}
 		else
 		{
-			m_sLevels[m_nNumLevels][0] = 0;
+			strncpy(m_sLevels[m_nNumLevels], pLevel, NML_LEVEL - 1);
+			m_sLevels[m_nNumLevels][NML_LEVEL - 1] = 0;
 		}
 
 		m_nNumLevels++;

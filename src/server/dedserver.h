@@ -90,6 +90,8 @@ public:
 
 	void	Load(char *sFile);
 
+	char*	GetFirst()	{ return m_pHead ? m_pHead->m_sName : NULL; }
+
 	int		GetNumMaps()
 	{
 		int nMaps = 0;

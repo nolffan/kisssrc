@@ -334,13 +334,14 @@ BOOL CDedServer::Start(char *sWorld)
 	if (sMapList)
 		m_MapList.Load(sMapList);
 
-	if (m_MapList.GetNumMaps() == 0 && !sWorld)
+	if ((!sMapList || m_MapList.GetNumMaps() == 0) && !sWorld)
 	{
 		printf("Could not start server.  \"maplist\" is not set and no world was specified.\n");
 		return FALSE;
 	}
 
-	m_MapList.AddHead(sWorld);
+	if (sWorld)
+		m_MapList.AddHead(sWorld);
 
 	// The settings of the game
 	CheckVars();
@@ -389,7 +390,9 @@ BOOL CDedServer::Start(char *sWorld)
 	if (GetVar("password"))
 		_snprintf(host.m_sPassword, sizeof(host.m_sPassword) - 1, "%s", GetVar("password"));
 
-	NetUtil_MakeSessionName(host.m_sName, sizeof(host.m_sName), GetVar("hostname"), "Dedicated", m_MapList.m_pHead->m_sName, (int)GetVarFloat("gametype"), 0, (int)GetVarFloat("maxclients"));
+	CMapEntry *pFirstMap = m_MapList.m_pHead;
+
+	NetUtil_MakeSessionName(host.m_sName, sizeof(host.m_sName), GetVar("hostname"), "Dedicated", pFirstMap->m_sName, (int)GetVarFloat("gametype"), 0, (int)GetVarFloat("maxclients"));
 
 	if (m_pServer->HostGame(&host) != TRUE)
 	{
@@ -408,7 +411,7 @@ BOOL CDedServer::Start(char *sWorld)
 
 	if (m_pServer->StartWorld(&request) != TRUE)
 	{
-		printf("Could not start world %s.\n", m_MapList.m_pHead);
+		printf("Could not start world %s.\n", m_MapList.GetFirst());
 		Stop();
 		return FALSE;
 	}

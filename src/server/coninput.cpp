@@ -112,13 +112,8 @@ BOOL CConInput::Update()
 
 			case KEY_UP:
 			{
-				if (m_History.m_nCurLine < m_History.m_nLines - 1)
-				{
-					m_History.m_nCurLine++;
-
-					if (m_History.GetLine(m_History.m_nCurLine))
-						SetText(m_History.GetLine(m_History.m_nCurLine)->m_sText);
-				}
+				if (m_History.Older())
+					SetText(m_History.GetCurLine()->m_sText);
 				break;
 			}
 
@@ -128,8 +123,8 @@ BOOL CConInput::Update()
 				{
 					m_History.m_nCurLine--;
 
-					if (m_History.GetLine(m_History.m_nCurLine))
-						SetText(m_History.GetLine(m_History.m_nCurLine)->m_sText);
+					if (m_History.ScanCurLine())
+						SetText(m_History.ScanCurLine()->m_sText);
 				}
 				break;
 			}
@@ -146,11 +141,119 @@ BOOL CConInput::Update()
 	for (i = 0; i < nOldLen - m_nLen; i++)
 		printf("%c", 8);
 
-	if (m_nCursor < m_nLen)
+	int nLen = m_nLen;
+
+	if (m_nCursor < nLen)
 	{
 		for (i = 0; i < m_nLen - m_nCursor; i++)
 			printf("%c", 8);
 	}
 
 	return FALSE;
+}
+
+
+CConLine* CConHistory::Add(char *sText)
+{
+	m_nCurLine = -1;
+
+	if (m_pHead && stricmp(sText, m_pHead->m_sText) == 0)
+		return m_pHead;
+
+	if (!sText || strlen(sText) == 0)
+		return m_pHead;
+
+	CConLine *pLine;
+
+	m_nLines++;
+
+	if (m_nLines >= m_nMaxLines)
+	{
+		// Use the oldest line again.
+		CConLine *pPrev = NULL;
+		pLine = m_pHead;
+
+		while (pLine)
+		{
+			if (!pLine->m_pNext)
+			{
+				pPrev->m_pNext = NULL;
+				m_nLines--;
+				pLine->Clear();
+				break;
+			}
+
+			pPrev = pLine;
+			pLine = pLine->m_pNext;
+		}
+	}
+	else
+	{
+		pLine = new CConLine;
+	}
+
+	if (!pLine)
+		return NULL;
+
+	pLine->m_pNext = m_pHead;
+	m_pHead = pLine;
+	pLine->SetText(sText);
+
+	return pLine;
+}
+
+
+CConLine* CConHistory::GetLine(int nLine)
+{
+	int i = 0;
+
+	for (CConLine *pLine = m_pHead; pLine; pLine = pLine->m_pNext, i++)
+	{
+		if (i == nLine)
+			return pLine;
+	}
+
+	return NULL;
+}
+
+
+BOOL CConInput::InsertChar(char c)
+{
+	if (m_nLen + 1 >= MAX_CONLINE_LEN)
+		return FALSE;
+
+	for (int i = m_nLen; i >= m_nCursor; i--)
+		m_sText[i + 1] = m_sText[i];
+
+	m_sText[m_nCursor] = c;
+	m_nCursor++;
+	m_nLen++;
+
+	return TRUE;
+}
+
+
+BOOL CConInput::OverwriteChar(char c)
+{
+	if (m_nLen + 1 >= m_nMaxLen)
+		return FALSE;
+
+	if (m_nLen == m_nCursor)
+	{
+		if (m_nLen + 1 < MAX_CONLINE_LEN)
+		{
+			m_sText[m_nLen] = c;
+			m_nLen++;
+			m_sText[m_nLen] = 0;
+			m_nCursor++;
+
+			return TRUE;
+		}
+
+		return FALSE;
+	}
+
+	m_sText[m_nCursor] = c;
+
+	return TRUE;
 }

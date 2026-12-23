@@ -48,8 +48,14 @@ class CConHistory
 {
 public:
 
-	CConHistory()	{ m_pHead = NULL; m_nLines = 0; m_nMaxLines = MAX_HISTORY_LINES; }
 	~CConHistory()	{ Term(); }
+
+	void		Init()
+	{
+		m_pHead = NULL;
+		m_nLines = 0;
+		m_nMaxLines = MAX_HISTORY_LINES;
+	}
 
 	void		Term()
 	{
@@ -66,70 +72,37 @@ public:
 		m_nLines = 0;
 	}
 
-	CConLine* Add(char *sText)
+	CConLine* Add(char *sText);
+
+	CConLine* GetLine(int nLine);
+
+	CConLine*	GetCurLine()	{ return GetLine(m_nCurLine); }
+
+	// The same search, not through GetLine: retail has it inline.
+	CConLine*	ScanCurLine()
 	{
-		m_nCurLine = -1;
-
-		if (m_pHead && stricmp(sText, m_pHead->m_sText) == 0)
-			return m_pHead;
-
-		if (!sText || strlen(sText) == 0)
-			return m_pHead;
-
-		CConLine *pLine;
-
-		m_nLines++;
-
-		if (m_nLines >= m_nMaxLines)
-		{
-			// Use the oldest line again.
-			CConLine *pPrev = NULL;
-			pLine = m_pHead;
-
-			while (pLine)
-			{
-				if (!pLine->m_pNext)
-				{
-					pPrev->m_pNext = NULL;
-					m_nLines--;
-					pLine->Clear();
-					break;
-				}
-
-				pPrev = pLine;
-				pLine = pLine->m_pNext;
-			}
-		}
-		else
-		{
-			pLine = new CConLine;
-		}
-
-		if (!pLine)
-			return NULL;
-
-		pLine->m_pNext = m_pHead;
-		m_pHead = pLine;
-		pLine->SetText(sText);
-
-		return pLine;
-	}
-
-	CConLine* GetLine(int nLine)
-	{
-		CConLine *pLine = m_pHead;
 		int i = 0;
 
-		while (pLine)
+		for (CConLine *pLine = m_pHead; pLine; pLine = pLine->m_pNext, i++)
 		{
-			if (i == nLine)
+			if (i == m_nCurLine)
 				return pLine;
-
-			pLine = pLine->m_pNext;
-			i++;
 		}
 
 		return NULL;
+	}
+
+	BOOL		Older()
+	{
+		if (m_nCurLine < m_nLines - 1)
+		{
+			m_nCurLine++;
+
+			if (GetLine(m_nCurLine))
+				return TRUE;
+		}
+
+		return FALSE;
 	}
 
 	CConLine	*m_pHead;		// 0x00
@@ -147,6 +120,7 @@ public:
 	{
 		Clear();
 		m_bInsert = TRUE;
+		m_History.Init();
 		m_bRedraw = TRUE;
 	}
 
@@ -169,8 +143,8 @@ public:
 		}
 
 		CConLine::SetText(sText);
-		m_nLen = strlen(sText);
-		m_nCursor = m_nLen;
+		m_nCursor = strlen(sText);
+		m_nLen = m_nCursor;
 	}
 
 	// Reads a key. Returns TRUE when the user completed a line.
@@ -193,43 +167,9 @@ public:
 
 protected:
 
-	BOOL InsertChar(char c)
-	{
-		if (m_nLen + 1 >= MAX_CONLINE_LEN)
-			return FALSE;
+	BOOL InsertChar(char c);
 
-		for (int i = m_nLen; i >= m_nCursor; i--)
-			m_sText[i + 1] = m_sText[i];
-
-		m_sText[m_nCursor] = c;
-		m_nCursor++;
-		m_nLen++;
-
-		return TRUE;
-	}
-
-	BOOL OverwriteChar(char c)
-	{
-		if (m_nLen + 1 >= m_nMaxLen)
-			return FALSE;
-
-		if (m_nLen == m_nCursor)
-		{
-			if (m_nLen + 1 >= MAX_CONLINE_LEN)
-				return FALSE;
-
-			m_sText[m_nLen] = c;
-			m_nLen++;
-			m_sText[m_nLen] = 0;
-			m_nCursor++;
-		}
-		else
-		{
-			m_sText[m_nCursor] = c;
-		}
-
-		return TRUE;
-	}
+	BOOL OverwriteChar(char c);
 
 	int			m_nCursor;						// 0x058
 	int			m_nLen;							// 0x05c
