@@ -152,6 +152,6 @@
 
 	// conparse.cpp
 	void			MyStrUpr(char *pStr);						// 0x10010390
-	unsigned long	CountBits(DWORD val);						// 0x100103e0
+	WORD	CountBits(DWORD val);						// 0x100103e0
 
 #endif  // __COMMON_STUFF_H__

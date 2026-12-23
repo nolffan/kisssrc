@@ -739,7 +739,7 @@ void d3d_DrawSprites()
 	if(pSaturation->m_nObjects > 0 || bNoZSaturation == TRUE)
 	{
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
-		if(g_bSaturateCapable == 1)
+		if(g_D3DCaps.m_bSaturate == 1)
 			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE);
 
 		if(pSaturation->m_nObjects > 0)
@@ -756,7 +756,7 @@ void d3d_DrawSprites()
 		}
 
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
-		if(g_bSaturateCapable == 1)
+		if(g_D3DCaps.m_bSaturate == 1)
 			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
 	}
 
