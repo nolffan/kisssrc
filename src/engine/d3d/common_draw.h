@@ -118,6 +118,18 @@
 	// KISS (names ours). The box for a part of the screen in pParams.
 	void	d3d_InitViewBox(ViewBox *pBox, float nearZ, float farZ, ViewParams *pParams,
 				float minX, float minY, float maxX, float maxY);	// 0x10016a30
+	// MatVMul_3x3 with a real body. 0x10010a30 (name ours).
+	void	d3d_MatVMul_3x3(DVector *pDest, DMatrix *pMat, DVector *pSrc);
+
+	// MatVMul_InPlace_3x3 that calls it (name ours).
+	inline void d3d_MatVMul_InPlace_3x3(DMatrix *pMat, DVector *pSrc)
+	{
+		DVector temp;
+
+		d3d_MatVMul_3x3(&temp, pMat, pSrc);
+		VEC_COPY(*pSrc, temp);
+	}
+
 	void	d3d_NextFrameCode(struct D3DRenderContext *pContext);	// 0x10016800
 	void	d3d_ResetBspFrameCodes(WorldBsp *pBsp);					// 0x10016860
 	int		d3d_NodeFilter(struct VisNode *pNode);					// 0x10016920

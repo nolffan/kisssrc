@@ -128,6 +128,16 @@
 	// (not "DE_INVALIDPARAMS"). The two strings then also stop the tail
 	// merge of the error blocks (CommonLT::GetModelAnimUserDims, server
 	// 0x1000ea23).
+	//
+	// The renderer links lthread.cpp, but it has no dsi functions. Retail
+	// d3d.ren keeps none of the functions that use this macro, so this form
+	// of the macro is ours.
+#ifdef LT_RENDER_BUILD
+	#define RETURN_ERROR(debugLevel, fnName, err) \
+	{ \
+		return (err); \
+	}
+#else
 	#define RETURN_ERROR(debugLevel, fnName, err) \
 	{ \
 		dsi_OnReturnError(err); \
@@ -135,6 +145,7 @@
 			dsi_PrintToConsole(g_ReturnErrString, #fnName, #err, " "); \
 		return (err); \
 	}
+#endif
 
 	// The same, for a function that does not return the code.
 	#define GENERATE_ERROR(debugLevel, fnName, err, errorString) \
