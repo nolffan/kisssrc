@@ -98,9 +98,9 @@ ModelHookData g_ModelHookData = {NULL, 0, 0, &g_ModelLightAdd};	// 0x100410c0 (m
 
 // .bss (in the reverse order of the addresses)
 DVector			g_vModelPos;									// 0x1011fa88 the position of the model with its draw offset (name ours)
-float			g_EnvMapScrollU;								// 0x10167048 the offset of the environment map that moves (names ours; the frame code 0x1001d51c adds to them)
-float			g_EnvMapScrollV;								// 0x1016704c
-float			g_fTexelOffset = 0.5f;								// 0x10167050 (.bss; the device init sets it)
+// The frame code (d3d_draw.cpp) adds the frame time to these offsets.
+extern float	g_fEnvPanTimeX;									// 0x10167048
+extern float	g_fEnvPanTimeZ;									// 0x1016704c
 
 extern "C"
 {
@@ -208,8 +208,8 @@ void __fastcall d3d_EnvMapVertScrollUV(ModelVert *pSrc, TLVertex *pDest)
 	ny = (float)pSrc->m_Normal[1];
 	nx = (float)pSrc->m_Normal[0];
 
-	u = g_EnvMapScrollU + (pNode->m[0]*nx + pNode->m[1]*ny + pNode->m[2]*nz) * g_100454f0 + g_100454f8;
-	v = g_EnvMapScrollV + (pNode->m[4]*nx + pNode->m[5]*ny + pNode->m[6]*nz) * g_100454ec + g_100454f4;
+	u = g_fEnvPanTimeX + (pNode->m[0]*nx + pNode->m[1]*ny + pNode->m[2]*nz) * g_100454f0 + g_100454f8;
+	v = g_fEnvPanTimeZ + (pNode->m[4]*nx + pNode->m[5]*ny + pNode->m[6]*nz) * g_100454ec + g_100454f4;
 	pDest->tu = u;
 	pDest->tv = v;
 }
@@ -226,7 +226,7 @@ void __fastcall d3d_EnvMapVertScrollU(ModelVert *pSrc, TLVertex *pDest)
 	ny = (float)pSrc->m_Normal[1];
 	nx = (float)pSrc->m_Normal[0];
 
-	u = g_EnvMapScrollU + (pNode->m[0]*nx + pNode->m[1]*ny + pNode->m[2]*nz) * g_100454f0 + g_100454f8;
+	u = g_fEnvPanTimeX + (pNode->m[0]*nx + pNode->m[1]*ny + pNode->m[2]*nz) * g_100454f0 + g_100454f8;
 	v = g_100454f4 + (pNode->m[4]*nx + pNode->m[5]*ny + pNode->m[6]*nz) * g_100454ec;
 	pDest->tu = u;
 	pDest->tv = v;
@@ -245,7 +245,7 @@ void __fastcall d3d_EnvMapVertScrollV(ModelVert *pSrc, TLVertex *pDest)
 	nx = (float)pSrc->m_Normal[0];
 
 	u = g_100454f8 + (pNode->m[0]*nx + pNode->m[1]*ny + pNode->m[2]*nz) * g_100454f0;
-	v = g_EnvMapScrollV + (pNode->m[4]*nx + pNode->m[5]*ny + pNode->m[6]*nz) * g_100454ec + g_100454f4;
+	v = g_fEnvPanTimeZ + (pNode->m[4]*nx + pNode->m[5]*ny + pNode->m[6]*nz) * g_100454ec + g_100454f4;
 	pDest->tu = u;
 	pDest->tv = v;
 }

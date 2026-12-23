@@ -253,8 +253,9 @@ void d3d_DrawLineSystem(ViewParams *pParams, LTObject *pObject)
 
 	for(pLine=pSystem->m_LineHead.m_pNext; pLine != &pSystem->m_LineHead; )
 	{
-		pMat = &pParams->m_mWorldToCamera;
-		if(pLine->m_Unknown_0x00 & LINEFLAG_LOCAL)
+		if(!(pLine->m_Unknown_0x00 & LINEFLAG_LOCAL))
+			pMat = &pParams->m_mWorldToCamera;
+		else
 			pMat = &mFull;
 
 		if(pLine->m_Unknown_0x00 & LINEFLAG_TEXTURED)
