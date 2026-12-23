@@ -161,6 +161,17 @@ inline void d3d_SetSkyUV(ClipVert *pVert, float u, float v)
 }
 
 
+inline float d3d_GetSkyU(ClipVert *pVert)
+{
+	return(pVert->m_fU);
+}
+
+inline float d3d_GetSkyV(ClipVert *pVert)
+{
+	return(pVert->m_fV);
+}
+
+
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_DrawSkyPoly   [0x1001ea40]
 //
@@ -223,7 +234,7 @@ void d3d_DrawSkyPoly(WorldPoly *pPoly, DMatrix *pTransform)
 	for (i=nVerts; i; i--)
 	{
 		d3d_ProjectVert(pOut, &g_SkyViewParams);
-		d3d_SetSkyUV(pOut, pOut->m_fU * g_TextureScale[0][0], pOut->m_fV * g_TextureScale[0][1]);
+		d3d_SetSkyUV(pOut, d3d_GetSkyU(pOut) * g_TextureScale[0][0], d3d_GetSkyV(pOut) * g_TextureScale[0][1]);
 		pOut++;
 	}
 

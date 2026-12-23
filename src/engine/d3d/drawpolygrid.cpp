@@ -174,6 +174,25 @@ inline void d3d_ProjectVert(ClipVert *pVert)
 
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_ProjectVerts   [0x1002da20]   (name ours)
+//
+//	PURPOSE:	Projects vertices in camera space to the screen, with the
+//				global view. The last parameter is not used.
+// ----------------------------------------------------------------------- //
+
+void d3d_ProjectVerts(ClipVert *pVerts, DWORD nVerts, DWORD unused)
+{
+	ViewParams *pParams = &g_ViewParams;
+
+	for(; nVerts; nVerts--)
+	{
+		pVerts->m_fRHW = MatVMul_InPlace_H(&pParams->m_DeviceTimesProjection, &pVerts->m_vPos);
+		pVerts++;
+	}
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_ProcessPolyGrid   [0x1002d890]
 //
 //	PURPOSE:	Puts a poly grid in the visible set. d3d_DrawPolyGrids
@@ -530,12 +549,7 @@ void d3d_DrawPolyGrid(ViewParams *pParams, LTObject *pObject)
 				// one of the clipped triangles use g_ViewParams, not pParams.
 				if(pOut - g_pPolyGridIndices > 0)
 				{
-					pVert = g_pPolyGridVerts;
-					for(i=nVerts; i; i--)
-					{
-						pVert->m_fRHW = MatVMul_InPlace_H(&g_ViewParams.m_mProjection, &pVert->m_vPos);
-						pVert++;
-					}
+					d3d_ProjectVerts(g_pPolyGridVerts, nVerts, 0);
 
 					g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST,
 						D3DFVF_XYZRHW|D3DFVF_DIFFUSE|D3DFVF_SPECULAR|D3DFVF_TEX1,

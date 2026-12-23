@@ -172,6 +172,7 @@ void d3d_ProcessWorldModel(LTObject *pObject)
 	WorldModelInstance *pObj;
 	DMatrix mSavedView, mSavedFull;
 	DVector vCamPos;
+	ViewParams *pParams;
 	BOOL bDraw;
 
 	pObj = (WorldModelInstance*)pObject;
@@ -183,7 +184,8 @@ void d3d_ProcessWorldModel(LTObject *pObject)
 		MatMul(&g_ViewParams.m_mFullTransform, &g_ViewParams.m_DeviceTimesProjection, &g_ViewParams.m_mWorldToCamera);
 
 		// The camera position in the space of the world model.
-		MatVMul_H(&vCamPos, &pObj->m_BackTransform, &g_ViewParams.m_Pos);
+		pParams = &g_ViewParams;
+		MatVMul_H(&vCamPos, &pObj->m_BackTransform, &pParams->m_Pos);
 
 		bDraw = d3d_FindWorldModelPortals(pObject, pObj->m_pWorldData->m_pWorldBsp, &vCamPos, CLIP_ALL);
 
@@ -197,84 +199,6 @@ void d3d_ProcessWorldModel(LTObject *pObject)
 	{
 		d3d_GetVisibleSet()->m_SolidWorldModels.Add(pObject);
 	}
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_SetPolyTexture
-//
-//	PURPOSE:	Binds a texture to the current texture stage. It gives
-//				FALSE when the texture cannot be loaded. (Inline: 0x100282f0
-//				has the only copy.)
-// ----------------------------------------------------------------------- //
-
-inline BOOL d3d_SetPolyTexture(SharedTexture *pTexture)
-{
-	DWORD stage;
-	RTexture *pData, *pFirst;
-
-	if (!pTexture)
-	{
-		if (g_pCurTexture[g_CurTextureStage])
-		{
-			// RETAIL BUG: this clears stage 0, not g_CurTextureStage.
-			g_pD3DDevice->SetTexture(0, NULL);
-			g_pCurTexture[g_CurTextureStage] = NULL;
-		}
-
-		return(TRUE);
-	}
-
-	stage = g_CurTextureStage;
-	if (pTexture->m_pRenderData)
-	{
-		for (pData=pTexture->m_pRenderData; pData; pData=pData->m_pNext)
-		{
-			if (pData->m_Stage == (BYTE)stage)
-				break;
-		}
-
-		if (pData)
-		{
-			if (pData == g_pCurTexture[stage])
-				return(TRUE);
-
-			goto Bind;
-		}
-	}
-
-	pFirst = pTexture->m_pRenderData;
-	if (!pFirst)
-	{
-		pData = d3d_SetTexture(pTexture, stage, 0);
-		if (!pData)
-			return(FALSE);
-	}
-	else
-	{
-		pData = d3d_SetTexture(pTexture, stage, 1);
-		if (!pData)
-			return(FALSE);
-
-		pData->m_pNext = pFirst->m_pNext;
-		pFirst->m_pNext = pData;
-	}
-
-Bind:
-	g_pCurTexture[pData->m_Stage] = pData;
-	if (pData->m_FrameCode != g_CurFrameCode)
-	{
-		dl_Remove(&pData->m_Link);
-		dl_Insert(g_TextureList.m_pPrev, &pData->m_Link);
-		g_pStruct->m_nTrisDrawn += pData->m_MemoryUse;
-		pData->m_FrameCode = g_CurFrameCode;
-	}
-
-	g_pD3DDevice->SetTexture(pData->m_Stage, pData->m_pD3DTexture);
-	g_nTextureBinds++;
-	g_TextureScale[pData->m_Stage][0] = pData->m_fInvWidth;
-	g_TextureScale[pData->m_Stage][1] = pData->m_fInvHeight;
-	return(TRUE);
 }
 
 
@@ -483,6 +407,9 @@ static void d3d_DrawWorldModelPolies(LTObject *pObject, WorldBsp *pBsp, DVector 
 //	PURPOSE:	Draws the solid world models with the polygon functions of
 //				the world. A model with a translucent surface goes to
 //				the translucent set.
+//
+// NEAR: 4 lines. Retail loads pObj->m_pWorldData before the last FPU
+// operations of the camera position.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawWorldModels()
@@ -492,6 +419,7 @@ void d3d_DrawWorldModels()
 	WorldBsp *pBsp;
 	DMatrix mSavedView, mSavedFull;
 	DVector vCamPos;
+	ViewParams *pParams;
 	DWORD i;
 
 	pVisibleSet = d3d_GetVisibleSet();
@@ -522,7 +450,8 @@ void d3d_DrawWorldModels()
 		d3d_SetDrawMode(0);
 
 		// The camera position in the space of the world model.
-		MatVMul_H(&vCamPos, &pObj->m_BackTransform, &g_ViewParams.m_Pos);
+		pParams = &g_ViewParams;
+		MatVMul_H(&vCamPos, &pObj->m_BackTransform, &pParams->m_Pos);
 
 		d3d_DrawWorldModelPolies(pObj, pObj->m_pWorldData->m_pWorldBsp, &vCamPos, CLIP_ALL);
 		d3d_DrawWorldPolies(0);
