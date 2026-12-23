@@ -978,7 +978,6 @@ int d3d_RenderScene(void *pContext)
 		d3d_ObjectsPreFrame();
 		d3d_ClearWorldBankList();
 		d3d_InitSkyPortals();
-		d3d_ClearUploadCounts();
 
 		if(g_CV_DrawEnable)
 		{
@@ -1013,7 +1012,6 @@ int d3d_RenderScene(void *pContext)
 
 		d3d_FreeSkyPortals();
 		d3d_FreeWorldBankList();
-		d3d_PrintUploadCounts();
 
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FILLMODE, D3DFILL_SOLID);
 

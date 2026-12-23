@@ -81,7 +81,6 @@
 	extern DWORD					g_bWarbleScaleSet;		// 0x10045b10
 
 	void	d3d_FreeDeviceList();								// 0x1000f6c0 (called by gdenum)
-	BOOL	d3d_IsNullRender();									// 0x1000f710
 	void	d3d_ListDevices();									// 0x1000f750
 	void	d3d_TermDirectDraw();								// 0x1000f7f0
 	void	d3d_Term();											// 0x1000f8f0
@@ -145,22 +144,27 @@
 		BOOL			m_bDestBlendSrcAlpha;	// 0x004
 		BOOL			m_bTBlendAdd;			// 0x008
 		BOOL			m_bTBlendModulate;		// 0x00c
-		BOOL			m_bDither;				// 0x010
-		BOOL			m_bDrawPrim;			// 0x014
-		BOOL			m_bVidMemTextures;		// 0x018
-		BOOL			m_bSysMemTextures;		// 0x01c
-		BOOL			m_bAGPTextures;			// 0x020
-		long			m_nZBufferBits;			// 0x024 (-1: not known)
-		long			m_nDeviceBits;			// 0x028 (-1: not known)
-		DWORD			m_dwTextureMem;			// 0x02c
-		DWORD			m_dwVideoMem;			// 0x030
-		D3DDEVICEDESC	m_Desc;					// 0x034 0x10046098
-		D3DPRIMCAPS		m_TriCaps;				// 0x130 0x10046194
+		BOOL			m_bTBlendModulate2X;	// 0x010 KISS: new (name ours)
+		BOOL			m_bCalibrateGamma;		// 0x014 KISS: new (name ours)
+		BOOL			m_bPrimaryGamma;		// 0x018 KISS: new (name ours)
+		BOOL			m_bSaturate;			// 0x01c KISS: new (name ours): the device can add to the frame
+		BOOL			m_bDither;				// 0x020
+		BOOL			m_bDrawPrim;			// 0x024
+		BOOL			m_bVidMemTextures;		// 0x028
+		BOOL			m_bSysMemTextures;		// 0x02c
+		BOOL			m_bAGPTextures;			// 0x030
+		long			m_nZBufferBits;			// 0x034 (-1: not known)
+		long			m_nDeviceBits;			// 0x038 (-1: not known)
+		DWORD			m_dwTextureMem;			// 0x03c
+		DWORD			m_dwVideoMem;			// 0x040
+		BOOL			m_bWideSurfaces;		// 0x044 KISS: new (name ours)
+		D3DDEVICEDESC	m_Desc;					// 0x048
+		D3DPRIMCAPS		m_TriCaps;				// 0x144
 	};
 
 	extern DDPIXELFORMAT			g_ZFormat;				// 0x10046040 (the z-buffer format)
 	extern BOOL						g_bFindZFormat;			// 0x10046060
-	extern D3DCaps					g_D3DCaps;				// 0x10046064 .. 0x100461cb
+	extern D3DCaps					g_D3DCaps;				// KISS 0x10167080 .. 0x101671fb
 	extern BOOL						g_bPowerVR;				// 0x100461cc (no shadows, no fullbrites)
 	extern BOOL						g_bCanDoShadows;		// 0x100461d0
 	extern BOOL						g_bModelFullbrites;		// 0x100461d4
@@ -170,7 +174,9 @@
 	extern BOOL						g_bLightmapCapable;		// 0x100461e4
 	void	d3d_SetSaturateStates();				// 0x1001ad60 (d3d_draw.cpp)
 	void	d3d_UnsetSaturateStates(int bZWrite);	// 0x1001ada0 (d3d_draw.cpp)
-	extern DWORD					g_bSaturateCapable;		// 0x1016709c (name ours) the device can add to the frame
+	extern LPDIRECTDRAWCLIPPER		g_pClipper;				// KISS 0x10167230
+	extern BOOL						g_bDetailCapable;		// KISS 0x10167054 (name ours) the device can multiply two textures
+	extern float					g_Unknown10167050;		// KISS 0x10167050 not known (0.5)
 	extern DWORD					g_bReallyClose;			// 0x1016672c (drawobjects.cpp)
 	extern BOOL						g_bZBufferEnable;		// 0x1016721c (D3DRENDERSTATE_ZENABLE value)
 
@@ -332,14 +338,12 @@
 	// d3d_texture.cpp
 	// Makes the RTexture of a texture (the engine's SharedTexture) and
 	// returns it (NULL if it cannot). flags goes to RTexture m_Flags.
-	int		d3d_SetTexture(void *pTexture, DWORD stage, DWORD flags);	// 0x10019690 (register entry 0x1001969c)
+	RTexture*	d3d_SetTexture(SharedTexture *pTexture, DWORD stage, DWORD flags);	// 0x10023f30
 	void	d3d_TermTextureData();								// 0x10018f10
 	void	d3d_FreeTextures();									// 0x10019080
-	void	d3d_ClearUploadCounts();							// 0x100194c0
-	void	d3d_PrintUploadCounts();							// 0x100194e0
 	void	d3d_ListTextureFormats();							// 0x10019580
 	int		d3d_UpdateLightmap(WorldPoly *pPoly);		// 0x10019730 (lmworld)
-	DWORD	d3d_GetTextureFullbrite(void *pTexture, DWORD stage);	// 0x10019a90
+	DWORD	d3d_GetTextureFullbrite(SharedTexture *pTexture, DWORD stage);	// 0x10024f60
 	int		d3d_SelectTextureFormats();							// 0x10019c80
 
 	// ------------------------------------------------------------------ //

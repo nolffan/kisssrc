@@ -39,7 +39,7 @@ void MyStrUpr(char *pStr)
 //	ROUTINE:	CountBits   [0x100103e0]
 // ----------------------------------------------------------------------- //
 
-unsigned long CountBits(DWORD val)
+WORD CountBits(DWORD val)
 {
 	int i;
 	unsigned long count;

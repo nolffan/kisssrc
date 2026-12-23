@@ -1,7 +1,8 @@
 Microsoft Developer Studio Workspace File, Format Version 6.00
 # WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
 
-# The workspace of the engine (src/engine/) and the libraries it links.
+# The workspace of the engine (src/engine/), the libraries it links, and
+# the resources of the game (src/game/).
 # Monolith's is not public: this one is ours. build/build.mk reads it with
 # ext/tools/dsp2mk.py.
 
@@ -155,6 +156,42 @@ Package=<4>
 ###############################################################################
 
 Project: "dedicated"=..\src\server\dedicated.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "DE_Msg"=..\src\engine\DE_Msg\DE_Msg.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "ClientRes"=..\src\game\ClientRes\ClientRes.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "ServerRes"=..\src\game\ServerRes\ServerRes.dsp - Package Owner=<4>
 
 Package=<5>
 {{{

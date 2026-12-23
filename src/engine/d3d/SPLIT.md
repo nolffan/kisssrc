@@ -8,6 +8,8 @@ not say "KISS" or "retail", are Shogo's.
 ## 1. KISS
 
 - Compiler: Visual C++ 6.0 SP3 (8447), `/O2`. `d3d_surface.cpp` has `/O1`.
+  `d3d_texture.cpp` and `d3d_init.cpp` also have `/Ob2`: retail expands
+  functions there that are not `inline`.
 - The table gives the first and the last byte-identical function of each
   file, and the number of these functions. `make progress` makes the full
   list (`out/progress/pairs.csv`).
@@ -25,10 +27,10 @@ not say "KISS" or "retail", are Shogo's.
 | File | First | Last | Identical |
 |---|---|---|---|
 | draw_canvas.cpp | 0x10004170 | 0x10026a90 | 24 |
-| lmworld.cpp | 0x100042d0 | 0x100042d0 | 1 |
+| d3d_texture.cpp | 0x100042d0 | 0x10025930 | 27 |
 | drawmodel_tri.cpp | 0x100066e0 | 0x10009d90 | 10 |
 | drawworldmodel.cpp | 0x1000a6d0 | 0x10030d00 | 5 |
-| drawoverlays.cpp | 0x1000a880 | 0x10024280 | 2 |
+| drawoverlays.cpp | 0x1000a880 | 0x1000a880 | 1 |
 | drawpsys_tri.cpp | 0x1000b040 | 0x100305d0 | 2 |
 | texstage.cpp | 0x1000b740 | 0x1000b740 | 1 |
 | drawmodelshadows.cpp | 0x1000c480 | 0x1001c7c0 | 2 |
@@ -42,10 +44,9 @@ not say "KISS" or "retail", are Shogo's.
 | conparse.cpp | 0x1001ac00 | 0x1001ac40 | 2 |
 | counter.cpp | 0x1001ac60 | 0x1001ac90 | 3 |
 | d3d_draw.cpp | 0x1001acb0 | 0x1001dc00 | 14 |
-| d3d_init.cpp | 0x1001f5a0 | 0x10020a00 | 12 |
+| d3d_init.cpp | 0x1001f5a0 | 0x10020a00 | 13 |
 | d3d_optimizedsurface.cpp | 0x10020a30 | 0x100213e0 | 5 |
 | d3d_surface.cpp | 0x100219cb | 0x1002278e | 10 |
-| d3d_texture.cpp | 0x10023700 | 0x10025930 | 7 |
 | drawgouraud.cpp | 0x10026d90 | 0x100273a0 | 5 |
 | drawlight.cpp | 0x10027410 | 0x10027790 | 2 |
 | drawsprite.cpp | 0x10029dc0 | 0x1002fed0 | 5 |

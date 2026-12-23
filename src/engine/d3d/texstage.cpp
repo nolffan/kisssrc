@@ -49,7 +49,7 @@ extern RTexture				*g_pCurTexture[2];			// 0x10046520 (d3d_texture.cpp)
 extern float				g_TextureScale[2][2];		// 0x10046510 (d3d_texture.cpp)
 extern DLink				g_TextureList;				// 0x10041958 (d3d_texture.cpp)
 
-int		d3d_SetTexture(void *pTexture, DWORD stage, DWORD flags);	// 0x10019690 (d3d_texture.cpp):
+RTexture*	d3d_SetTexture(SharedTexture *pTexture, DWORD stage, DWORD flags);	// 0x10023f30 (d3d_texture.cpp)
 																	// makes the RTexture of a texture
 
 
@@ -219,7 +219,7 @@ int d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage)
 	}
 	else if(pRenderData)
 	{
-		pCur = (RTexture*)d3d_SetTexture(pTexture, iStage, TRUE);
+		pCur = d3d_SetTexture(pTexture, iStage, TRUE);
 		if(!pCur)
 			return(FALSE);
 
@@ -228,11 +228,33 @@ int d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage)
 	}
 	else
 	{
-		pCur = (RTexture*)d3d_SetTexture(pTexture, iStage, FALSE);
+		pCur = d3d_SetTexture(pTexture, iStage, FALSE);
 		if(!pCur)
 			return(FALSE);
 	}
 
 	d3d_SetTextureDirect(pCur);
 	return(TRUE);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_SetDetailTextureStage   [KISS 0x1000c6b0] (name ours)
+//
+//	PURPOSE:	Texture stage 1 multiplies its texture with stage 0.
+// ----------------------------------------------------------------------- //
+
+void d3d_SetDetailTextureStage()
+{
+	g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MODULATE);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_UnsetDetailTextureStage   [KISS 0x1000c6d0] (name ours)
+// ----------------------------------------------------------------------- //
+
+void d3d_UnsetDetailTextureStage()
+{
+	g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
 }

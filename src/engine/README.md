@@ -22,4 +22,5 @@ Not imported from shogosrc:
 - `soft` (the software renderer), `softsnd` and `launch`: KISS does not
   have these binaries.
 
-Not here yet: `DE_Msg.dll`.
+`DE_Msg/` is the source of `DE_Msg.dll`, the messages of the engine. It is
+not in shogosrc: it comes from the retail file (`docs/PLAN.md`).

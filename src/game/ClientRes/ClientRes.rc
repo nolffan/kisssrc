@@ -1,0 +1,863 @@
+//Microsoft Developer Studio generated resource script.
+//
+// cres.dll: the strings of the game's client (cshell.dll). The strings
+// are from the retail file (1.12), by ext/tools/rsrc2rc.py.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+// The compiler writes a block of 16 strings when it first sees a string of
+// that block. The blocks here have the order of the data in the retail file.
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_VERSION             "v 0.0, PreRelease Client"
+    IDS_GAMENAME            "The Nightmare Child"
+    IDS_DPLAY_TCPIP         "Internet TCP/IP"
+    IDS_DPLAY_SERIAL        "Serial Connection For DirectPlay"
+    IDS_DPLAY_MODEM         "Modem Connection For DirectPlay"
+    IDS_DPLAY_IPX           "IPX Connection For DirectPlay"
+    IDS_NET_TCPIP           "Internet TCP/IP"
+    IDS_NET_SERIAL          "Serial Connection"
+    IDS_NET_MODEM           "Modem Connection"
+    IDS_NET_IPX             "IPX Connection"
+    IDS_LOADING_TUTORIAL    "\n\nLoading Tutorial..."
+    IDS_LOADING_LEVEL       "\n\nLoading Level..."
+    IDS_LOADING_FAILED      "\nLoading Failed.\n"
+    IDS_SWITCHWORLDS_FAILED "\nFailed to switch worlds.\n"
+    IDS_SWITCHWORLDS_BADNAME "\nFailed to switch\nworlds due to an invalid\nworld name."
+    IDS_UNKNOWN_SERVER_ERROR "\nAn unknown server error\noccurred.\n"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_SOUND_MUSIC         "Enable Music"
+    IDS_SOUND_MUSIC_HELP    "Enable or disable music."
+    IDS_SOUND_MUSICVOL      "Music Volume"
+    IDS_SOUND_MUSICVOL_HELP "Set the volume level of the game music."
+    IDS_SOUND_MUSICTYPE     "Music Type"
+    IDS_SOUND_IMA           "Direct Music"
+    IDS_SOUND_CDAUDIO       "Redbook Audio (CD)"
+    IDS_SOUND_MUSICTYPE_HELP "Select the type of music."
+    IDS_SOUND_FX            "Enable Sound FX"
+    IDS_SOUND_FX_HELP       "Enable or disable sound effects."
+    IDS_SOUND_FXVOL         "Sound Volume"
+    IDS_SOUND_FXVOL_HELP    "Set the volume level of the sound effects."
+    IDS_SOUND_3D            "3D Sound"
+    IDS_SOUND_STEREO        "Stereo"
+    IDS_SOUND_D3DHARDWARE   "Direct 3D Hardware"
+    IDS_SOUND_A3D           "Aureal 3D"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_SOUND_EAX           "EAX"
+    IDS_SOUND_FXTYPE_HELP   "Select the type of sound FX."
+    IDS_SOUND_QUALITY       "Sound Quality"
+    IDS_SOUND_QUALITY_8BIT  "8 Bit"
+    IDS_SOUND_QUALITY_16BIT "16 Bit"
+    IDS_SOUND_QUALITY_HELP  "Select the sound quality."
+    IDS_BACK_HELP           "Go back to the previous menu."
+    IDS_AVATAR_START_HELP   "Start with the selected avatar."
+    IDS_AVATAR_PREVREALM_HELP "Go to the previous Realm."
+    IDS_AVATAR_NEXTREALM_HELP "Go to the next Realm."
+    IDS_DEFAULTCFG_MISSING  "\nThe file DEFAULT.CFG is\nmissing from the install\ndirectory. Please reinstall\nthe game."
+    IDS_SAVEDIR_ERROR       "\nError creating save\ndirectory.\n"
+    IDS_PROFILEDIR_ERROR    "\nError creating profile\nsave directory.\n"
+    IDS_LOADWORLD_ERROR     "\nAn error occurred while\nloading the world.\n"
+    IDS_HOST_HELP           "Start a new multiplayer server."
+    IDS_JOIN_HELP           "Join a multiplayer game already in progress."
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_PLAYERSETUP_HELP    "Setup your deathmatch player character."
+    IDS_GLOBALDETAIL        "Global Detail"
+    IDS_LOW                 "Low"
+    IDS_MEDIUM              "Medium"
+    IDS_HIGH                "High"
+    IDS_CUSTOM              "Custom"
+    IDS_GLOBALDETAIL_HELP   "Select the global detail setting."
+    IDS_PARTICLEDETAIL      "Particle Detail"
+    IDS_PARTICLEDETAIL_HELP "Set the detail level for particle effects."
+    IDS_POLYGRIDS           "Polygrids On"
+    IDS_POLYGRIDS_HELP      "Toggle rippling water effects on or off."
+    IDS_HEADBOB             "Head Bobbing On"
+    IDS_HEADBOB_HELP        "Toggle head bobbing while walking on or off."
+    IDS_WEAPONEFFECTS       "Weapon Effects On"
+    IDS_WEAPONEFFECTS_HELP  "Toggle first person weapon effects on or off."
+    IDS_TJUNCTIONS          "Enable T Junctions"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_TJUNCTIONS_HELP     "This fixes mis-matched polygon vertices which cause 'sparkles'."
+    IDS_FOG                 "Enable Fog"
+    IDS_FOG_HELP            "Check this to enable fog."
+    IDS_TRIPLEBUFFER        "Triple Buffering"
+    IDS_TRIPLEBUFFER_HELP   "Check this to enable triple buffering."
+    IDS_MULTITEXTURE        "Multi Texturing"
+    IDS_MULTITEXTURE_HELP   "Check this to enable multi texture support if your card has it."
+    IDS_OPTIMIZEDSURFACES   "Optimized Surfaces"
+    IDS_OPTIMIZEDSURFACES_HELP "Check this to enable optimized surfaces."
+    IDS_LIGHTMAPS           "Light Maps"
+    IDS_LIGHTMAPS_HELP      "Check this to enable light maps."
+    IDS_SUBDET_ENVMAPPING   "Environment Mapping"
+    IDS_SUBDET_ENVMAPPING_HELP "Check this to enable environment mapping."
+    IDS_SKILL_EASIEST_HELP  "Start game on easiest difficulty."
+    IDS_SKILL_EASY_HELP     "Start game on a somewhat easy difficulty."
+    IDS_SKILL_NORMAL_HELP   "Start game on normal difficulty."
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_SKILL_HARD_HELP     "Start game on hard difficulty."
+    IDS_SKILL_HARDEST_HELP  "Start game on highest difficulty."
+    IDS_NEWGAME_HELP        "Start a new Nightmare."
+    IDS_LOADGAME_HELP       "Continue your recurring Nightmare."
+    IDS_SAVEGAME_HELP       "Remember this Nightmare for later."
+    IDS_MULTIPLAYER_HELP    "Multiplayer game."
+    IDS_TUTORIAL_HELP       "Practice course."
+    IDS_CUSTOMLEVELS_HELP   "Load custom levels."
+    IDS_HINTBOXTIME         "Hint Box Time"
+    IDS_HINTBOXTIME_HELP    "Set the amount of time hint boxes remain."
+    IDS_SPEECH              "Speech On"
+    IDS_SPEECH_HELP         "Toggle speech on and off."
+    IDS_SUBTITLES           "Subtitles On"
+    IDS_SUBTITLES_HELP      "Toggle subtitles on and off."
+    IDS_HOSTNAME            "Host Name"
+    IDS_HOSTNAME_HELP       "The name of your server."
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_GAMETYPE            "Game Type"
+    IDS_GAMETYPE_DM_KILLS   "Deathmatch-Kills"
+    IDS_GAMETYPE_DM_ARTIST  "Deathmatch-Artist"
+    IDS_GAMETYPE_DM_SURGEON "Deathmatch-Surgeon"
+    IDS_GAMETYPE_DM_CONQUERER "Deathmatch-Conquerer"
+    IDS_GAMETYPE_DEATHTAG   "Death Tag"
+    IDS_GAMETYPE_HELP       "Type of game."
+    IDS_TEAMPLAY            "Teamplay"
+    IDS_OFF                 "Off"
+    IDS_ON                  "On"
+    IDS_TEAMPLAY_FRIENDLYFIRE "Friendly Fire"
+    IDS_TEAMPLAY_HELP       "Teamplay rules."
+    IDS_MAXPLAYERS          "Max Players"
+    IDS_MAXPLAYERS_HELP     "Number of players allowed to join."
+    IDS_FRAGLIMIT           "Frag Limit"
+    IDS_FRAGLIMIT_HELP      "Number of frags to win."
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_TIMELIMIT           "Time Limit"
+    IDS_TIMELIMIT_HELP      "Time game will last."
+    IDS_SUICIDEPENALTY      "Suicide Penalty"
+    IDS_SUICIDEPENALTY_HELP "Number of frags subtracted for suicides."
+    IDS_FRIENDLYPENALTY     "Friendly Kill Penalty"
+    IDS_FRIENDLYPENALTY_HELP "Number of frags subtracted for teammate kills."
+    IDS_STARTMAP            "Starting Map"
+    IDS_STARTMAP_HELP       "Choose the map you wish to begin on."
+    IDS_MAPLIST             "Map List File"
+    IDS_MAPLIST_HELP        "Choose the text file which specifies order of maps."
+    IDS_HOST_CONNECTION     "Connection"
+    IDS_HOST_CONNECTION_HELP "Mode of players after respawning."
+    IDS_RESPAWNAS           "Respawn As"
+    IDS_RESPAWNAS_PLAYER    "Player"
+    IDS_RESPAWNAS_SPECTATOR "Spectator"
+    IDS_RESPAWNAS_HELP      "Mode of players after respawning."
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_RESPAWNMETHOD       "Respawn Method"
+    IDS_STARTING_SERVER     "\n\nStarting Server..."
+    IDS_CONNECTING          "\n\nConnecting..."
+    IDS_RESPAWN_RANDOM      "Random"
+    IDS_RESPAWN_FARTHEST    "Farthest"
+    IDS_RESPAWN_FEWEST      "Fewest Players"
+    IDS_RESPAWN_FARTHESTFEWEST "Farthest \\ Fewest"
+    IDS_RESPAWN_SEQUENTIAL  "Sequential"
+    IDS_RESPAWNMETHOD_HELP  "Method for determining respawn location."
+    IDS_CHARSELECT          "Character Selection"
+    IDS_CHARSELECT_FREE     "Free"
+    IDS_CHARSELECT_RANDOM   "Random"
+    IDS_CHARSELECT_CYCLE    "Cycle"
+    IDS_CHARSELECT_HELP     "How players change characters."
+    IDS_CHARCHANGE          "Character Changing"
+    IDS_CHARCHANGE_ANYTIME  "Anytime"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_ERR_NOMAPS          "\n\nNo Multiplayer Maps Found!"
+    IDS_SURFACEDECALS       "Number of surface decals"
+    IDS_SURFACEDECALS_HELP  "Set the number of surface decals."
+    IDS_STATS_TIME          "Time"
+    IDS_STATS_SCORE         "Score"
+    IDS_STATS_STAGE         "Stage Stats"
+    IDS_STATS_GAME          "Game Stats"
+    IDS_PREDICTION          "Prediction"
+    IDS_PREDICTION_HELP     "Toggles movement prediction for objects."
+    IDS_CONNECTION          "Connection"
+    IDS_CONNECTION_HELP     "Choose the speed of your connection."
+    IDS_MSG_NOSAVE_DEAD     "You cannot save while dead."
+    IDS_CHOOSEELDER_HELP    "Choose the Elder who will face the Nightmare Realm."
+    IDS_ERR_DEMOREALM       "\nThis realm is not available\nin the demo."
+    IDS_ERR_DEMOOPTION      "\nThis option is not available\nin the demo."
+    IDS_STARTBELT           "Start with belt"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_CHARCHANGE_MAPCHANGE "Map Changes"
+    IDS_CHARCHANGE_DEATH    "Death"
+    IDS_CHARCHANGE_HELP     "When players change characters."
+    IDS_ALLOWFOV            "Allow FOV Changes"
+    IDS_ALLOWFOV_HELP       "Allow field-of-view changes."
+    IDS_STARTGAUNTLETS      "Start With Gauntlets"
+    IDS_STARTGAUNTLETS_HELP "Toggle players starting with gauntlets vs. bare fists."
+    IDS_HOST_START_HELP     "Start the Deathmatch."
+    IDS_HUD_INVMODE         "Inventory Mode"
+    IDS_HUD_INVMODE_ALWAYS  "Always Visible"
+    IDS_HUD_INVMODE_USING   "Visible When Using"
+    IDS_HUD_INVMODE_NEVER   "Never Visible"
+    IDS_HUD_INVMODE_HELP    "Change the mode of the HUD inventory display."
+    IDS_CROSSHAIR           "Crosshair Type"
+    IDS_CROSSHAIR_NONE      "No Crosshair"
+    IDS_CROSSHAIR_DEFAULT   "Default"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_CROSSHAIR_HELP      "Choose the type of crosshair you wish to see."
+    IDS_HUD_WEAPONS         "Weapons Display"
+    IDS_HUD_WEAPONS_HELP    "Toggle the HUD weapons display on or off."
+    IDS_HUD_ARMOR           "Armor Display"
+    IDS_HUD_ARMOR_HELP      "Toggle the HUD armor display on or off."
+    IDS_HUD_AMMO            "Ammo Display"
+    IDS_HUD_AMMO_HELP       "Toggle the HUD ammo display on or off."
+    IDS_HUD_STATE           "Player State Display"
+    IDS_HUD_STATE_HELP      "Toggle the HUD player state display on or off."
+    IDS_HUD_CLUE            "Clue Display"
+    IDS_HUD_CLUE_HELP       "Toggle the HUD clue display on or off."
+    IDS_HUD_SCORE           "Score Display"
+    IDS_HUD_SCORE_HELP      "Toggle the HUD score display on or off."
+    IDS_HUD_HEALTH          "Health Display"
+    IDS_HUD_HEALTH_HELP     "Toggle the HUD health display on or off."
+    IDS_HUD_STATS           "Stats Display"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_HUD_STATS_HELP      "Toggle the HUD stats display on or off."
+    IDS_FOV                 "Field of View"
+    IDS_FOV_HELP            "Change the default field of view."
+    IDS_HUD_TIME            "Time Display"
+    IDS_HUD_TIME_HELP       "Toggle the HUD time display on or off."
+    IDS_JOIN_TCPIP_HELP     "Join an internet TCP/IP game."
+    IDS_JOIN_IPX_HELP       "Join an IPX network game."
+    IDS_JOIN_MODEM_HELP     "Join a modem game."
+    IDS_JOIN_SERIAL_HELP    "Join a serial game."
+    IDS_JOIN_PORT           "Port"
+    IDS_JOIN_PORT_HELP      "Search for servers on this port."
+    IDS_JOIN_IPADDRESS      "IP Address"
+    IDS_JOIN_IPADDRESS_HELP "Specify an IP address to add to the server list."
+    IDS_JOIN_ADD_HELP       "Add the server at IP Address to the list."
+    IDS_JOIN_REMOVE_HELP    "Remove the current server from the list."
+    IDS_JOIN_START_HELP     "Start the Deathmatch."
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_SERVERS_FOUND       "Servers Found"
+    IDS_SERVERS_NAME        "Name"
+    IDS_SERVERS_IPADDRESS   "IP Address"
+    IDS_SERVERS_PING        "Ping"
+    IDS_GAMEINFO            "Game Info"
+    IDS_GAMEINFO_NAME       "Name:"
+    IDS_GAMEINFO_TYPE       "Type:"
+    IDS_GAMEINFO_PLAYERS    "Players:"
+    IDS_GAMEINFO_LEVEL      "Level:"
+    IDS_UNKNOWN             "Unknown"
+    IDS_CONTROL_UNASSIGNED  "Unassigned"
+    IDS_DEVICE_BUTTON0      "Button 0"
+    IDS_DEVICE_BUTTON1      "Button 1"
+    IDS_DEVICE_BUTTON2      "Button 2"
+    IDS_DEVICE_LEFTMOUSE    "Left Mouse"
+    IDS_DEVICE_RIGHTMOUSE   "Right Mouse"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_DEVICE_MIDDLEMOUSE  "Middle Mouse"
+    IDS_DEVICE_Y            "Y"
+    IDS_DEVICE_X            "X"
+    IDS_DEVICE_RZ           "Rz"
+    IDS_DEVICE_JOYY         "Joy Y-Axis"
+    IDS_DEVICE_JOYX         "Joy X-Axis"
+    IDS_DEVICE_JOYZ         "Joy Z-Axis"
+    IDS_KEYS_COMMAND        "Command"
+    IDS_KEYS_KEYS           "Keys"
+    IDS_KEYS_BIND_HELP      "Double-click or hit Enter to bind a key."
+    IDS_KEYS_CLEAR_HELP1    "To clear a command, select it and press"
+    IDS_KEYS_CLEAR_HELP2    "the delete key."
+    IDS_LOADGAME_LOAD_HELP  "Load the currently selected save game."
+    IDS_LOADGAME_DELETE_HELP "Delete the game in the current save game slot."
+    IDS_LOADGAME_NOPICTURE  "No Picture Available"
+    IDS_LOADGAME_SCORE      "Score"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_LOADGAME_HEALTH     "Health"
+    IDS_LOADGAME_TIME       "Time"
+    IDS_LOADGAME_ARMOR      "Armor"
+    IDS_FLASHBLEND          "Enable Flash Blending"
+    IDS_FLASHBLEND_HELP     "Turn screen flashing on or off."
+    IDS_SINGLEPLAYER_HELP   "Start a Single Player game."
+    IDS_OPTIONS_HELP        "Configure the game for your system."
+    IDS_CINEMATICS_HELP     "View cinematics and credits."
+    IDS_RESUME_HELP         "Go back to the current game."
+    IDS_EXIT_HELP           "Quit The Nightmare Child."
+    IDS_MOUSE_SENSITIVITY   "Mouse Sensitivity"
+    IDS_MOUSE_SENSITIVITY_HELP "Fine tune the mouse movement rate."
+    IDS_MOUSE_INPUTRATE     "Mouse Input Rate"
+    IDS_MOUSE_INPUTRATE_HELP "Fine tune the mouse sampling rate."
+    IDS_MOUSE_INVERTYAXIS   "Invert Mouse Y-Axis"
+    IDS_MOUSE_INVERTYAXIS_HELP "Flip-flop the effect of mouse up-down movement."
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_MOUSE_LOOK          "Mouse Look"
+    IDS_MOUSE_LOOK_HELP     "Allow looking up and down via mouse movement."
+    IDS_PLAYER_NAME_HELP    "Change your player name."
+    IDS_PLAYER_TITLE_HELP   "Change your player's title."
+    IDS_PLAYER_COLOR_HELP   "Change your players colors."
+    IDS_PLAYER_BRIGHTNESS_HELP "Change the brightness of the player color."
+    IDS_PLAYER_CLASS_HELP   "The type of elder you will play in deathmatch."
+    IDS_PLAYER_TEAM_HELP    "The name of the team you wish to join."
+    IDS_PLAYER_ROTATE_HELP  "Toggle model rotation on and off."
+    IDS_PLAYER_LOCKLIGHT_HELP "Stops the light from rotating with the camera."
+    IDS_PLAYER_NAME         "Name"
+    IDS_PLAYER_TITLE        "Title"
+    IDS_PLAYER_COLOR        "Player Color"
+    IDS_PLAYER_BRIGHTNESS   "Color Brightness"
+    IDS_PLAYER_CLASS        "Player Class"
+    IDS_PLAYER_TEAM         "Team"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_PLAYER_ROTATE       "Rotate Model"
+    IDS_PLAYER_LOCKLIGHT    "Lock Light Position"
+    IDS_OPTIONS_DETAIL_HELP "Change graphics detail options."
+    IDS_OPTIONS_GAMEPLAY_HELP "Configure gameplay specific options."
+    IDS_OPTIONS_INTERFACE_HELP "Configure interface specific options."
+    IDS_OPTIONS_WEAPONS_HELP "Configure weapons preferences."
+    IDS_OPTIONS_GORE_HELP   "Change the gory details."
+    IDS_EXITMSG_1           "\nYou left me.\nI am a broken boy.\n"
+    IDS_EXITMSG_2           "\nIf you leave me again\nI'm gonna have to smash\nthe gubs out of you!\n"
+    IDS_EXITMSG_3           "\nYou can't leave me!\nI am a god!"
+    IDS_EXITMSG_4           "\nWait! Don't leave me alone\nto be mobbed by these\nJapanese chicks!\n"
+    IDS_EXITMSG_5           "\nThat's right! Go ahead\nand leave, you\ninternet hire!\n"
+    IDS_EXITMSG_6           "\nYou just don't know what\nit takes to make a game!"
+    IDS_EXITMSG_7           "\nThankfully, you have\ndecided to leave at\nan opportune time.\nThanks for everything,\nguys!"
+    IDS_EXITMSG_8           "\nExit The Nightmare Child?\n"
+    IDS_CONFIRM_SETTINGS    "\n\nDo these settings\nappear correct?\n"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_CONFIRM_NEWGAME     "\nThere is already a game\nin progress. Are you sure\nyou want to start\na new game?\n"
+    IDS_CONFIRM_OVERWRITE   "\nAre you sure you wish\nto save over this game?\n"
+    IDS_CONFIRM_DELETE      "\nAre you sure you wish\nto delete this game?\n"
+    IDS_CONFIRM_LOADGAME    "\nAre you sure you wish\nto load a new game?\n"
+    IDS_SAVEGAME_SAVED      "\nGame saved.\n"
+    IDS_CONFIRM_CHARACTER   "\n\nThe Nightmare Child was designed for\nthe realms to be played in a specific\norder. If you choose a character\nother than the Starbearer, you will not\nexperience the game as it was intended.\n\nDo you wish to start with this realm?"
+    IDS_EXITMSG_9           "\nIf you leave me I'll just\nfind an incredibly talented,\nprofessional replacement!\n"
+    IDS_SAVEGAME_NAME       "Save Game Name"
+    IDS_SAVEGAME_NAME_HELP  "The name the game will be saved as."
+    IDS_SAVEGAME_SAVE_HELP  "Save a game in the current save game slot."
+    IDS_SAVEGAME_DELETE_HELP "Delete the game in the current save game slot."
+    IDS_SAVEGAME_NOPICTURE  "No Picture Available"
+    IDS_SAVEGAME_SCORE      "Score"
+    IDS_SAVEGAME_HEALTH     "Health"
+    IDS_SAVEGAME_TIME       "Time"
+    IDS_SAVEGAME_ARMOR      "Armor"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_OPTIONS_KEYS_HELP   "Assign buttons and keys to actions."
+    IDS_OPTIONS_MOUSE_HELP  "Configure mouse specific options."
+    IDS_OPTIONS_JOYSTICK_HELP "Configure joystick specific options."
+    IDS_OPTIONS_ADVANCED_HELP "Configure advanced preferences."
+    IDS_OPTIONS_VIDEO_HELP  "Change video modes."
+    IDS_OPTIONS_SOUND_HELP  "Change sound settings."
+    IDS_NONAME              "No Name"
+    IDS_STAGE_CONTINUE_HELP "Continue to the next stage."
+    IDS_STAGE_COMPLETE      "Stage Complete"
+    IDS_STAGE_KILLS         "Kills"
+    IDS_STAGE_ITEMS         "Items"
+    IDS_STAGE_SECRETS       "Secrets"
+    IDS_STAGE_ACCURACY      "Accuracy"
+    IDS_STAGE_DEATHS        "Deaths"
+    IDS_STAGE_DISTANCE      "Distance"
+    IDS_STAGE_TIME          "Stage Time"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_STAGE_SCORE         "Stage Score"
+    IDS_PROFILE_CHOOSE      "Choose A User Profile"
+    IDS_PROFILE_CHOOSE_HELP "Select an existing profile or create a new one."
+    IDS_PROFILE_DEFAULTNAME "Player"
+    IDS_PROFILE_NAME_HELP   "Enter a name for the new user profile."
+    IDS_PROFILE_SELECT_HELP "Select the current profile"
+    IDS_BACK                "[BACK]"
+    IDS_DMODE_RENDERER      "Renderer"
+    IDS_DMODE_RENDERER_HELP "Select the renderer to use."
+    IDS_DMODE_DEVICE        "Video Device"
+    IDS_DMODE_DEVICE_HELP   "Choose the video device to use for rendering."
+    IDS_DMODE_RESOLUTION    "Resolution"
+    IDS_DMODE_RESOLUTION_HELP "Select the resolution of the video device."
+    IDS_DMODE_WINDOWED      "Windowed"
+    IDS_DMODE_WINDOWED_HELP "Toggle between windowed and fullscreen mode."
+    IDS_DMODE_TEST_HELP     "Test the current settings for 10 seconds."
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_DMODE_APPLY_HELP    "Apply the current settings."
+    IDS_NONE                "None"
+    IDS_DMODE_DEPTH         "Bit Depth"
+    IDS_DMODE_DEPTH_HELP    "Select the bit depth of the video device."
+    IDS_DMODE_DEPTH8        "8 Bit"
+    IDS_DMODE_DEPTH16       "16 Bit"
+    IDS_DMODE_DEPTH32       "32 Bit"
+    IDS_CINEMATICS_VIEW_HELP "View rendered cinematics."
+    IDS_CREDITS_HELP        "Give all your love to the developers."
+    IDS_BLOOD               "Allow Blood"
+    IDS_BLOOD_HELP          "Toggle blood effects on and off."
+    IDS_LIMBLOSS            "Allow Limb Loss"
+    IDS_LIMBLOSS_HELP       "Toggle gibbage on or off."
+    IDS_PRIORITY_ULTIMATE   "Ultimate Weapon Priority"
+    IDS_PRIORITY_ULTIMATE_HELP "Set the priority for ultimate weapons."
+    IDS_PRIORITY_WINDBLADE  "Windblade Priority"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_PRIORITY_WINDBLADE_HELP "Set the priority for the Windblade."
+    IDS_PRIORITY_MAGMACANNON "Magma Cannon Priority"
+    IDS_PRIORITY_MAGMACANNON_HELP "Set the priority for the Magma Cannon."
+    IDS_PRIORITY_ZEROCANNON "Zero Cannon Priority"
+    IDS_PRIORITY_ZEROCANNON_HELP "Set the priority for the Zero Cannon."
+    IDS_PRIORITY_SCOURGE    "Scourge Priority"
+    IDS_PRIORITY_SCOURGE_HELP "Set the priority for the Scourge."
+    IDS_PRIORITY_MELEE      "Melee Weapon Priority"
+    IDS_PRIORITY_MELEE_HELP "Set the priority for melee weapons."
+    IDS_PRIORITY_1          "1 (Highest)"
+    IDS_PRIORITY_2          "2"
+    IDS_PRIORITY_3          "3"
+    IDS_PRIORITY_4          "4"
+    IDS_PRIORITY_5          "5"
+    IDS_PRIORITY_6          "6 (Lowest)"
+    IDS_AUTOAIM             "Auto Aim Weapons"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_AUTOAIM_HELP        "Toggle automatic aiming of weapons."
+    IDS_PRIORITY_INFO1      "  Use the scrollers to"
+    IDS_PRIORITY_INFO2      "set the priority for"
+    IDS_PRIORITY_INFO3      "each weapon.\n"
+    IDS_PRIORITY_INFO4      "  When a new weapon is"
+    IDS_PRIORITY_INFO5      "found it will be selected"
+    IDS_PRIORITY_INFO6      "as the current weapon"
+    IDS_PRIORITY_INFO7      "only if it has a higher"
+    IDS_PRIORITY_INFO8      "priority than the weapon"
+    IDS_PRIORITY_INFO9      "being held.\n"
+    IDS_PRIORITY_INFO10     "  When you run out of ammo"
+    IDS_PRIORITY_INFO11     "the weapon you have with"
+    IDS_PRIORITY_INFO12     "the highest priority will"
+    IDS_PRIORITY_INFO13     "be selected as the"
+    IDS_PRIORITY_INFO14     "current weapon.\n"
+    IDS_AUTOSWITCH          "Auto-Switch Weapons"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_AUTOSWITCH_HELP     "Toggle automatic switching of weapons based on priorities."
+    IDS_QUEST_START_HELP    "Start the selected Quest."
+    IDS_QUEST_PREVREALM_HELP "Go to the previous Realm."
+    IDS_QUEST_NEXTREALM_HELP "Go to the next Realm."
+    IDS_SKILL               "Difficulty Level"
+    IDS_SKILL_LULLABY       "Lullaby"
+    IDS_SKILL_DAYDREAM      "Daydream"
+    IDS_SKILL_SLEEPLESS     "Sleepless"
+    IDS_SKILL_COLDSWEAT     "Cold Sweat"
+    IDS_SKILL_NIGHTMARE     "Nightmare"
+    IDS_SKILL_HELP          "Choose the skill level you wish to play on."
+    IDS_MAINMENU_HELP       "Go to the main menu."
+    IDS_BUMPER_LOADING      "LOADING..."
+    IDS_QUEST_TOTALSCORE    "Total Score"
+    IDS_QUEST_NOTCOMPLETED  "Not Completed"
+    IDS_QUEST_NONE          "None"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_WEAPON_START        "Weapon Start"
+    IDS_WEAPON_FISTS        "Fists"
+    IDS_WEAPON_BEASTCLAWS   "Beast Claws"
+    IDS_WEAPON_PUNISHER     "Punisher"
+    IDS_WEAPON_THORNBLADE   "Thornblade"
+    IDS_WEAPON_TWISTER      "Twister"
+    IDS_WEAPON_SCOURGE      "Scourge"
+    IDS_WEAPON_MAGMACANNON  "Magma Cannon"
+    IDS_WEAPON_ZEROCANNON   "Zero Cannon"
+    IDS_WEAPON_WINDBLADE    "Windblade"
+    IDS_WEAPON_DRACO        "Draco"
+    IDS_WEAPON_GALAXION     "Galaxion"
+    IDS_WEAPON_SPIRITLANCE  "Spirit Lance"
+    IDS_WEAPON_STARGAZE     "Stargaze"
+    IDS_WEAPON_END          "Weapon End"
+    IDS_AMMO_START          "Ammo Start"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_AMMO_MAGMA          "Magma Ammo"
+    IDS_AMMO_WATER          "Water Ammo"
+    IDS_AMMO_AIR            "Air Ammo"
+    IDS_AMMO_EARTH          "Earth Ammo"
+    IDS_AMMO_END            "Ammo End"
+    IDS_PICKUP_START        "Pickup Start"
+    IDS_PICKUP_HEALTH       "Health"
+    IDS_PICKUP_ANGELCHARM   "Angel Charm"
+    IDS_PICKUP_PAMPHLET     "Pamphlet"
+    IDS_PICKUP_BLOODROSE    "Blood Rose"
+    IDS_PICKUP_JACKINTHEBOX "Jack In The Box"
+    IDS_PICKUP_TRIGGER      "Trigger"
+    IDS_PICKUP_RAGEORB      "Rage Orb"
+    IDS_PICKUP_BLACKDIAMOND "Black Diamond"
+    IDS_PICKUP_PURIFIER     "Purifier"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_PICKUP_CHAOSHEART   "Chaos Heart"
+    IDS_PICKUP_HAWKEYES     "Hawk Eyes"
+    IDS_PICKUP_CRYSTALBALL  "Crystal Ball"
+    IDS_PICKUP_ULTIMATEWEAPON "Ultimate Weapon"
+    IDS_PICKUP_KEY          "Key"
+    IDS_ARMOR_START         "Armor Start"
+    IDS_ARMOR_GAUNTLETS     "Elder Gauntlets"
+    IDS_ARMOR_BOOTS         "Elder Boots"
+    IDS_ARMOR_BELT          "Elder Belt"
+    IDS_ARMOR_BREASTPLATE   "Elder Breastplate"
+    IDS_ARMOR_SHOULDERPLATES "Elder Shoulderplates"
+    IDS_ARMOR_MASK          "Elder Mask"
+    IDS_ARMOR_END           "Armor End"
+    IDS_PICKUP_END          "Pickup End"
+    IDS_CONTROL_FORWARD     "Forward"
+    IDS_CONTROL_BACKWARD    "Backward"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_CONTROL_JUMP        "Jump"
+    IDS_CONTROL_STRAFELEFT  "Strafe Left"
+    IDS_CONTROL_STRAFERIGHT "Strafe Right"
+    IDS_CONTROL_SPECIALMOVE "Special Move"
+    IDS_CONTROL_NONE        "NONE"
+    IDS_CONTROL_SLOW        "Slow"
+    IDS_CONTROL_STRAFE      "Strafe"
+    IDS_CONTROL_CROUCH      "Move Down or Crouch"
+    IDS_CONTROL_RUN         "Run"
+    IDS_CONTROL_MOVEUP      "Move Up"
+    IDS_CONTROL_LEFT        "Left"
+    IDS_CONTROL_RIGHT       "Right"
+    IDS_CONTROL_LOOKUP      "Look Up"
+    IDS_CONTROL_LOOKDOWN    "Look Down"
+    IDS_CONTROL_QUIT        "Quit"
+    IDS_CONTROL_FIRE        "Fire"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_CONTROL_USE         "Use"
+    IDS_CONTROL_POSE        "Pose"
+    IDS_CONTROL_RUNTOGGLE   "Walk\\Run Toggle"
+    IDS_CONTROL_SCOREBOARD  "Scoreboard"
+    IDS_CONTROL_WEAPON1     "Weapon 1"
+    IDS_CONTROL_WEAPON2     "Weapon 2"
+    IDS_CONTROL_WEAPON3     "Weapon 3"
+    IDS_CONTROL_WEAPON4     "Weapon 4"
+    IDS_CONTROL_WEAPON5     "Weapon 5"
+    IDS_CONTROL_WEAPON6     "Weapon 6"
+    IDS_CONTROL_NEXTWEAPON  "Next Weapon"
+    IDS_CONTROL_PREVIOUSWEAPON "Prev Weapon"
+    IDS_CONTROL_JACKINTHEBOX "Use Jack-In-The-Box"
+    IDS_CONTROL_HAWKEYES    "Use Hawk Eyes"
+    IDS_CONTROL_SAVEGAME    "Save Game"
+    IDS_CONTROL_LOADGAME    "Load Game"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_CONTROL_QUICKSAVE   "Quick Save"
+    IDS_CONTROL_QUICKLOAD   "Quick Load"
+    IDS_CONTROL_HELP        "Help"
+    IDS_CONTROL_HUD_HEALTH  "Toggle Health Display"
+    IDS_CONTROL_HUD_AMMO    "Toggle Ammo Display"
+    IDS_CONTROL_HUD_INVENTORY "Toggle Inventory Display"
+    IDS_CONTROL_NEXTITEM    "Next Inventory Item"
+    IDS_CONTROL_PREVIOUSITEM "Previous Inventory Item"
+    IDS_CONTROL_USEITEM     "Use Inventory Item"
+    IDS_CONTROL_HUD_STATE   "Toggle State Display"
+    IDS_CONTROL_HUD_WEAPONS "Toggle Weapons Display"
+    IDS_CONTROL_HUD_ARMOR   "Toggle Armor Display"
+    IDS_CONTROL_HUD_CLUE    "Toggle Clue Display"
+    IDS_CONTROL_HUD_SCORE   "Toggle Score Display"
+    IDS_CONTROL_HUD_TIME    "Toggle Time Display"
+    IDS_CONTROL_HUD_STATS   "Toggle Stats Display"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_CONTROL_HUD_INCREASE "Increase HUD Level"
+    IDS_CONTROL_HUD_DECREASE "Decrease HUD Level"
+    IDS_CONTROL_CLIPPING    "Clipping Mode"
+    IDS_CONTROL_MONSTERTARGET "Monster Targetting"
+    IDS_CONTROL_SPECTATOR   "Spectator Mode"
+    IDS_CONTROL_INVULNERABLE "Invulnerability"
+    IDS_CONTROL_CHASECAMERA "Chase Camera"
+    IDS_CONTROL_DEBUG1      "Debug Key 1"
+    IDS_CONTROL_DEBUG2      "Debug Key 2"
+    IDS_CONTROL_CYCLECLASS  "Cycle Player Class"
+    IDS_CONTROL_GIMMIE      "Gimmie Gimmie Gimmie"
+    IDS_CONTROL_CAMERALOCK  "Camera Lock"
+    IDS_CONTROL_NEXTARMOR   "Next Armor"
+    IDS_CONTROL_PREVIOUSARMOR "Previous Armor"
+    IDS_KEYS_MOVEMENT       "Movement"
+    IDS_KEYS_ACTIONS        "Actions"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_KEYS_WEAPONS        "Weapons"
+    IDS_KEYS_MISC           "Miscellaneous"
+    IDS_KEYS_HUD            "Heads Up Display"
+    IDS_KEYS_CHEATS         "Cheats"
+    IDS_ERR_RUNWORLD        "\nRunworld failed.\nCheck server DLL version\nand make sure they are\nin the Psycho directory.\n"
+    IDS_ERR_PLAYDEMO        "\nPlaydemo failed.\nCheck server DLL versions\nand make sure they are\nin the Psycho directory.\n"
+    IDS_ERR_NETVERSION      "Network protocol\nmismatch. Check\nfor patches or updates."
+    IDS_ERR_DISCONNECTED    "\nYou were disconnected\nfrom the server.\n"
+    IDS_ERR_UNKNOWN         "\nAn unknown error occurred.\n"
+    IDS_ERR_DEFAULTCFG      "\nThe file ""DEFAULT.CFG"" is\nmissing from the install\ndirectory. Please reinstall\nthe game.\n"
+    IDS_ERR_NEEDCUSTOMDETAIL "\nYou must select ""Custom""\nfor the Global Detail\noption if you wish\nto change this.\n"
+    IDS_MSG_RESTARTNEEDED   "\nSome of the options you\nchanged will not take\neffect until you exit the \ngame and restart.\n"
+    IDS_ERR_NOGAMETOSAVE    "\nYou must start a new game\nor load a saved game\nbefore you can save one.\n"
+    IDS_ERR_SAVEDIR         "\nError creating save\ndirectory.\n"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_ERR_PROFILEDIR      "\nError creating profile\nsave directory.\n"
+    IDS_ERR_LOADWORLD       "\nAn error occurred while\nloading the world.\n"
+    IDS_ERR_DEMOMENU        "\nThis menu option is not\navailable in the demo.\n"
+    IDS_ERR_INITNET         "\nUnable to initialize\nnetworking system.\n"
+    IDS_ERR_STARTSERVER     "\nFailed to Start Server.\n"
+    IDS_ERR_BADFOV          "\nValid values for the\nField of View are\n10 thru 170.\n"
+    IDS_ERR_INITTCPIP       "\nUnable to initialize\nTCP/IP driver.\n"
+    IDS_ERR_SERVERLISTFULL  "\nThe server list\ncontains the maximum\nnumber of servers."
+    IDS_ERR_SERVEREXISTS    "\nA server with the specified\naddress is already\nin the list."
+    IDS_ERR_NOSERVERTOREMOVE "\nNo servers to remove.\n"
+    IDS_ERR_CANTREMOVESERVER "\nYou can only remove\nservers that were\nadded manually."
+    IDS_ERR_REMOVESERVER    "\nError removing server\nfrom list.\n"
+    IDS_SERVERS_NORESPONSE  "No Response"
+    IDS_ERR_NETNOTINIT      "\nNetworking did not\ninitialize.\n"
+    IDS_ERR_NOSERVERS       "\nNo servers have been found.\nYou may add one by entering\nthe IP Address and choosing\n""ADD"".\n"
+    IDS_ERR_SELECTSERVER    "\nYou must select a server\nto join before starting\n"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_ERR_NOSERVERATADDRESS "\nNo server was found\nat that address.\n"
+    IDS_ERR_CONNECT         "\nFailed to connect\nto server.\n"
+    IDS_ERR_DELETEAUTOSAVE  "\n\nAutoSave games cannot\nbe deleted.\n"
+    IDS_ERR_DELETESAVE      "\nCould not delete save game.\n"
+    IDS_MSG_SAVEDELETED     "\nSave game deleted.\n"
+    IDS_ERR_SAVEGAME        "\nAn error occurred while\nsaving the game.\nThe game was not saved.\n"
+    IDS_MSG_GAMESAVED       "\nGame saved.\n"
+    IDS_ERR_LOADGAME        "\nAn error occurred while\nloading the game.\n"
+    IDS_ERR_BADSAVENAME     "\nPlease enter a valid name\nfor the save game.\n"
+    IDS_ERR_PROFILEEXISTS   "\nA user profile with\nthat name already\nexists. You must choose\nanother name.\n"
+    IDS_ERR_LOADINGFAILED   "\nLoading failed.\nCheck server DLL versions\nand make sure they are\nin the Psycho directory.\n"
+    IDS_ERR_RENDERERNOTFOUND "\nThe specified renderer\ncould not be found.\nUsing default renderer."
+    IDS_ERR_RENDERERSELECT  "\nThe specified renderer\ncould not be selected.\nUsing default renderer."
+    IDS_ERR_DEVICENOTFOUND  "\nThe specified device\ncould not be found.\nUsing default device."
+    IDS_ERR_DEVICESELECT    "\nAn error occurred\nwhile selecting.\nthe specified device."
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_ERR_MODESELECT      "\nThe specified video mode\ncould not be selected.\nUsing default mode."
+    IDS_ERR_MODENOTFOUND    "\nThe specified video mode\ncould not be found.\nAnother mode was selected."
+    IDS_ERR_MODEERROR       "An error occurred\nwhile selecting.\nthe specified mode."
+    IDS_ERR_AUTOSAVEOPEN    "Could not open AUTOSAVE.NMC"
+    IDS_TEXTUREQUALITY      "Texture Quality"
+    IDS_TEXTUREQUALITY_HELP "Set lower for video cards with less memory."
+    IDS_CONTROL_NEXTMONSTER "Next Monster"
+    IDS_CONTROL_PREVIOUSMONSTER "Previous Monster"
+    IDS_CONTROL_RESTARTLEVEL "Restart Level"
+    IDS_JOY_DEADZONE        "Dead Zone"
+    IDS_JOY_DEADZONE_HELP   "Adjusts the play in the joystick."
+    IDS_JOY_INVERTYAXIS     "Invert Y Axis"
+    IDS_JOY_INVERTYAXIS_HELP "Flip the Y axis behaviour."
+    IDS_JOY_LOOK            "Joy Look"
+    IDS_JOY_LOOK_HELP       "Check this to enable looking with the joystick."
+    IDS_JOY_UP              "Joystick Up"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_JOY_UP_HELP         "Set the action for moving the joystick up."
+    IDS_JOY_DOWN            "Joystick Down"
+    IDS_JOY_DOWN_HELP       "Set the action for moving the joystick down."
+    IDS_JOY_LEFT            "Joystick Left"
+    IDS_JOY_LEFT_HELP       "Set the action for moving the joystick left."
+    IDS_JOY_RIGHT           "Joystick Right"
+    IDS_JOY_RIGHT_HELP      "Set the action for moving the joystick right."
+    IDS_JOY_BUTTON0         "Button 0"
+    IDS_JOY_BUTTON_HELP     "Set the action for pressing this button."
+    IDS_JOY_BUTTON1         "Button 1"
+    IDS_JOY_BUTTON2         "Button 2"
+    IDS_JOY_BUTTON3         "Button 3"
+    IDS_JOY_BUTTON4         "Button 4"
+    IDS_JOY_BUTTON5         "Button 5"
+    IDS_JOY_SLIDER0         "Slider 0"
+    IDS_JOY_SLIDER0_HELP    "Set the action for moving slider 0."
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_JOY_SLIDER1         "Slider 1"
+    IDS_JOY_SLIDER1_HELP    "Set the action for moving slider 1."
+    IDS_JOY_POVUP           "POV Hat Up"
+    IDS_JOY_POVUP_HELP      "Set the action for pressing the POV hat up."
+    IDS_JOY_POVDOWN         "POV Hat Down"
+    IDS_JOY_POVDOWN_HELP    "Set the action for pressing the POV hat down."
+    IDS_JOY_POVLEFT         "POV Hat Left"
+    IDS_JOY_POVLEFT_HELP    "Set the action for pressing the POV hat left."
+    IDS_JOY_POVRIGHT        "POV Hat Right"
+    IDS_JOY_POVRIGHT_HELP   "Set the action for pressing the POV hat right."
+    IDS_PICKUP_TICKET       "Ticket"
+    IDS_GAMMA               "Gamma Correction"
+    IDS_GAMMA_HELP          "Adjust this if the game appears too bright or too dark."
+    IDS_LOADING_GAME        "\n\nLoading Game..."
+    IDS_ERR_QUICKSAVEREAD   "Error reading from QuickSave file."
+    IDS_ERR_SAVEINBOSS      "\nYou cannot save the game\nduring boss encounters."
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_MSG_NOSAVE_BOSS     "You cannot save in a boss encounter."
+    IDS_ERR_SAVEINCINEMATIC "You cannot save\nin an intro cinematic."
+    IDS_MSG_NOSAVE_CINEMATIC "You cannot save in an intro cinematic."
+    IDS_CONTROL_CRYSTALBALL "Use Crystal Ball"
+    IDS_DAMAGEBAR           "Damage Bar Setting"
+    IDS_DAMAGEBAR_ALL       "Show All"
+    IDS_DAMAGEBAR_NOHORDE   "No Horde"
+    IDS_DAMAGEBAR_BOSSES    "Bosses Only"
+    IDS_DAMAGEBAR_NONE      "Show None"
+    IDS_DAMAGEBAR_HELP      "Choose the damage bar level you wish to see."
+    IDS_MSG_PLAYERJOINED    "%1!s!, %2!s!, joined the game."
+    IDS_MSG_PLAYERLEFT      "%1!s!, %2!s!, left the game."
+    IDS_MIRRORS             "Draw Mirrors"
+    IDS_MIRRORS_HELP        "Turn drawing of mirrors on and off."
+    IDS_KEYS_HUDTOGGLES     "Hud Toggles"
+    IDS_CONTROL_MESSAGE     "Multiplayer Message"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_STARTBELT_HELP      "Toggle players starting with belt."
+    IDS_MSG_PROMPT          "MSG:"
+    IDS_KEYS_NOKEY          "No key assigned."
+    IDS_CONFIRM_EXIT        "\nExit The Nightmare Child?\n"
+    IDS_JOY_SENSITIVITY     "Joystick Sensitivity"
+    IDS_WHEEL_UP            "Mouse Wheel Up"
+    IDS_WHEEL_UP_HELP       "Set the action for moving the mouse wheel up."
+    IDS_WHEEL_DOWN          "Mouse Wheel Down"
+    IDS_WHEEL_DOWN_HELP     "Set the action for moving the mouse wheel down."
+    IDS_HEKILLEDHIM         "%1!s! killed %2!s!."
+    IDS_DEATH_FALL          "%1!s! fell and died."
+    IDS_DEATH_CRUSH         "%1!s! was crushed."
+    IDS_DEATH_DROWN         "%1!s! drowned."
+    IDS_DEATH_TELEFRAG      "%1!s! was telefragged by %2!s!."
+    IDS_DEATH_LAVA          "%1!s! melted in the lava."
+    IDS_DEATH_SUICIDE       "%1!s! killed himself."
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_DEATH_FALL2         "%1!s! can't fly."
+    IDS_DEATH_FALL3         "%1!s! broke too many bones."
+    IDS_DEATH_FALL4         "%1!s! can't get back up."
+    IDS_DEATH_CRUSH2        "%1!s! was in a tight spot."
+    IDS_DEATH_CRUSH3        "%1!s! couldn't quite fit."
+    IDS_DEATH_LAVA2         "%1!s! took a dive in lava."
+    IDS_DEATH_DROWN2        "%1!s! sleeps with the fishes."
+    IDS_DEATH_DROWN3        "%1!s! never resurfaced."
+    IDS_DEATH_DROWN4        "%1!s! went for a long swim."
+    IDS_DEATH_STARGAZE      "%1!s! was in %2!s!'s spotlight."
+    IDS_DEATH_COMESOUTOF    "%1!s! comes out of %2!s!."
+    IDS_DEATH_BLOODHAZE     "%1!s! appears in a haze of %2!s!'s blood."
+    IDS_DEATH_SUICIDE2      "%1!s! doesn't know his own strength."
+    IDS_DEATH_SUICIDE3      "%1!s! made a mess."
+    IDS_YOUDIED             "You have died."
+    IDS_CONTROL_RAGEORB     "Use Rage Orb / Black Diamonds"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_SOUND_D3DSOFTWARE   "Direct 3D Software"
+    IDS_BIGHEAD_POPPED      "%1!s! popped the Big Head."
+    IDS_BIGHEAD_BEATING     "Big Head got a beating from %1!s!."
+    IDS_BIGHEAD_BROKE       "%1!s! broke the Big Head."
+    IDS_LITTLEHEAD_CHILDREN "%1!s! likes picking on children."
+    IDS_LITTLEHEAD_FRAGGED  "%1!s! fragged the Little Head."
+    IDS_LITTLEHEAD_TOOK     "%1!s! took a Little Head."
+END
+
+#endif    // English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////

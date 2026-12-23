@@ -1,0 +1,3 @@
+addr,reason
+0x10020600,"NOT A FUNCTION: interior block of 0x10020450: decoded from that start, 0x100205fa is `mov edx,dword ptr ds:0x10166894` and 0x10020600 is the `push eax` after it, one of the arguments of the call at 0x10020607; nothing calls or jumps to 0x10020600 from outside it"
+0x100206b8,"NOT A FUNCTION: interior block of 0x10020450: decoded from that start, 0x100206b4 is `mov eax,ds:0x10166894` (a1 94 68 16 10), so 0x100206b8 is inside it; nothing calls or jumps to 0x100206b8"

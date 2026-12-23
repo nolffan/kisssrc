@@ -149,7 +149,7 @@ void d3d_FreeDeviceList()
 //	PURPOSE:	Returns TRUE if the console variable "nullrender" is set.
 // ----------------------------------------------------------------------- //
 
-BOOL d3d_IsNullRender()
+static inline BOOL d3d_IsNullRender()
 {
 	return(g_pStruct->GetParameterValueFloat(g_pStruct->GetParameter("nullrender")) != 0.0f);
 }
@@ -454,18 +454,18 @@ static inline D3DDeviceInfo* d3d_FindDevice(char *pName)
 //				formats. It is inline in d3d_Init: it has no address.
 // ----------------------------------------------------------------------- //
 
-static inline BOOL d3d_InitScreenFormat()
+static inline BOOL d3d_InitScreenFormat(LPDIRECTDRAWSURFACE4 pSurface)
 {
 	DDPIXELFORMAT pf;
 	DWORD rBits, gBits, bBits;
 
 	memset(&pf, 0, sizeof(pf));
 	pf.dwSize = sizeof(pf);
-	g_pFrontBuffer->GetPixelFormat(&pf);
+	pSurface->GetPixelFormat(&pf);
 
-	rBits = (WORD)CountBits(pf.dwRBitMask);
-	gBits = (WORD)CountBits(pf.dwGBitMask);
-	bBits = (WORD)CountBits(pf.dwBBitMask);
+	rBits = CountBits(pf.dwRBitMask);
+	gBits = CountBits(pf.dwGBitMask);
+	bBits = CountBits(pf.dwBBitMask);
 
 	if(rBits == 5 && gBits == 5 && bBits == 5)
 	{
@@ -525,13 +525,14 @@ int d3d_Init(RenderStructInit *pInit)
 	pDevice = NULL;
 	if(pInit->m_Mode.m_InternalName[0] != 0)
 	{
-		pTest = d3d_FindDevice(pInit->m_Mode.m_InternalName);
-		if(pTest)
+		pDevice = d3d_FindDevice(pInit->m_Mode.m_InternalName);
+		if(pDevice)
 		{
-			if(d3d_InitDevice(pTest, pInit))
-				pDevice = pTest;
-			else
+			if(!d3d_InitDevice(pDevice, pInit))
+			{
 				AddDebugMessage(1, "Can't initialize hardware device: %s", pInit->m_Mode.m_InternalName);
+				pDevice = NULL;
+			}
 		}
 		else
 		{
@@ -593,7 +594,7 @@ int d3d_Init(RenderStructInit *pInit)
 		SetWindowPos(g_hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE);
 	}
 
-	if(!d3d_InitScreenFormat())
+	if(!d3d_InitScreenFormat(g_pFrontBuffer))
 	{
 		d3d_Term();
 		AddDebugMessage(0, "Unknown DirectDraw surface format.");

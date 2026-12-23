@@ -53,6 +53,10 @@ void	d3d_InitObjectModules();								// 0x10020cd0 (drawobjects.cpp)
 int		d3d_CreateLightmapPages(void *pContext);				// 0x1002ae30 (lmpaging.cpp)
 void	d3d_FreeContextLightmaps(void *pContext);				// 0x1002b900 (lmsurfaces.cpp)
 void	d3d_SetLightmapTextureStages();							// 0x10030700 (lmworld.cpp)
+void	d3d_SetDetailTextureStage();							// KISS 0x1000c6b0 (texstage.cpp)
+void	d3d_UnsetDetailTextureStage();							// KISS 0x1000c6d0 (texstage.cpp)
+void	d3d_ResetTextureStages();						// KISS 0x10033a00 (drawlightmaps.cpp)
+void	d3d_GetNumBackBuffers(DWORD *pNumBackBuffers);			// KISS 0x1002278e (d3d_surface.cpp)
 void	Unknown58();											// 0x10032fa0 (worldtree.cpp: an empty function; ICF folds the empty functions)
 
 
@@ -65,7 +69,9 @@ LPDIRECT3DDEVICE3		g_pD3DDevice;			// 0x100461f8
 BOOL					g_bZBufferEnable;		// 0x100461f4 (D3DRENDERSTATE_ZENABLE)
 LPDIRECT3D3				g_pD3D;					// 0x100461f0
 LPDIRECT3DMATERIAL3		g_pBackgroundMaterial;	// 0x100461ec
-DWORD					g_bSaturateCapable;		// 0x1016709c
+LPDIRECTDRAWCLIPPER		g_pClipper;				// KISS 0x10167230
+BOOL					g_bDetailCapable;		// KISS 0x10167054 (name ours) the device can multiply two textures
+float					g_Unknown10167050;		// KISS 0x10167050 not known (0.5)
 LPDIRECT3DVIEWPORT3		g_pD3DViewport;			// 0x1016723c
 BOOL					g_bLightmapCapable;		// 0x100461e4
 BOOL					g_bGouraudFullbrites;	// 0x100461e0
@@ -86,6 +92,55 @@ DWORD					g_bInOptimized2D;		// 0x10046030
 // Functions...
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_UpdateGammaRamp   [KISS 0x1001f0e0] (name ours)
+//
+//	PURPOSE:	Sets the gamma ramp of the primary surface when the console
+//				variable "Gamma" changed (full screen only).
+// ----------------------------------------------------------------------- //
+
+static inline void d3d_CalcRamp(DDGAMMARAMP *pRamp, float b, float g, float r)
+{
+	for(int i=0; i < 256; i++)
+	{
+					pRamp->red[i] = (WORD)((BYTE)(pow(i * (1.0 / 255.0), r) * 255.0) << 8);
+					pRamp->green[i] = (WORD)((BYTE)(pow(i * (1.0 / 255.0), g) * 255.0) << 8);
+					pRamp->blue[i] = (WORD)((BYTE)(pow(i * (1.0 / 255.0), b) * 255.0) << 8);
+	}
+}
+
+void d3d_UpdateGammaRamp()
+{
+	HRENDERVAR hVar;
+	LPDIRECTDRAWGAMMACONTROL pGammaControl;
+	DDGAMMARAMP ramp;
+	float r, g, b;
+	int i;
+
+	hVar = g_pStruct->GetParameter("Gamma");
+	g_CV_Gamma = g_pStruct->GetParameterValueFloat(hVar);
+
+	if(g_CV_Gamma != g_LastGamma || !g_bGammaSet)
+	{
+		if(!g_bWindowed && g_D3DCaps.m_bPrimaryGamma == TRUE)
+		{
+			// RETAIL BUG: the gamma control is not released.
+			if(g_pFrontBuffer->QueryInterface(IID_IDirectDrawGammaControl, (void**)&pGammaControl) == DD_OK)
+			{
+
+				d3d_CalcRamp(&ramp, g_CV_Gamma, g_CV_Gamma, g_CV_Gamma);
+
+				if(pGammaControl->SetGammaRamp(0, &ramp) == DD_OK)
+				{
+					g_bGammaSet = TRUE;
+					g_LastGamma = g_CV_Gamma;
+				}
+			}
+		}
+	}
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_SetGamma   [0x10013240]
 //	NEAR: same size; the float compares (fcom/fcomps) and the order of the COM argument stores are different.
 //
@@ -96,49 +151,16 @@ DWORD					g_bInOptimized2D;		// 0x10046030
 
 void d3d_SetGamma()
 {
-	DDCOLORCONTROL cc;
-	HRESULT hResult;
-	float gamma, fogNearZ, fogFarZ;
-
 	if(!g_pD3DDevice)
 		return;
 
-	if(g_CV_Gamma == 1.0f)
-		g_CV_Gamma = 100.0f;
-
-	// Gamma.
-	if(!g_bGammaSet || g_CV_Gamma != g_LastGamma)
-	{
-		if(g_pColorControl)
-		{
-			memset(&cc, 0, sizeof(cc));
-			cc.dwSize = sizeof(cc);
-			cc.dwFlags = DDCOLOR_GAMMA;
-
-			gamma = g_CV_Gamma;
-			if(g_CV_Gamma < 40.0f)
-				gamma = 40.0f;
-			else if(g_CV_Gamma > 100.0f)
-				gamma = 100.0f;
-
-			cc.lGamma = (long)gamma;
-
-			hResult = IDirectDrawColorControl_SetColorControls(g_pColorControl, &cc);
-			if(hResult != DD_OK)
-				g_pStruct->ConsolePrint("Error changing gamma (0x%x)", hResult & 0xFFFF);
-		}
-
-		g_bGammaSet = TRUE;
-		g_LastGamma = g_CV_Gamma;
-	}
+	d3d_UpdateGammaRamp();
 
 	// Fog.
 	if(!(g_D3DCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_FOGTABLE))
 		g_CV_FogEnable = 0;
 
-	fogNearZ = g_CV_FogNearZ;
-	fogFarZ = g_CV_FogFarZ;
-	if(fogFarZ == fogNearZ)
+	if(g_CV_FogNearZ == g_CV_FogFarZ)
 		g_CV_FogEnable = 0;
 
 	if(!g_bFogSet ||
@@ -146,42 +168,42 @@ void d3d_SetGamma()
 		g_LastFogR != g_CV_FogR ||
 		g_LastFogG != g_CV_FogG ||
 		g_LastFogB != g_CV_FogB ||
-		fabs(g_LastFogNearZ - fogNearZ) > 0.001f ||
-		fabs(g_LastFogFarZ - fogFarZ) > 0.001f)
+		fabs(g_LastFogNearZ - g_CV_FogNearZ) > 0.001f ||
+		fabs(g_LastFogFarZ - g_CV_FogFarZ) > 0.001f)
 	{
 		g_FogValues[4] = (float)g_CV_FogR * (1.0f / 255.0f);
 		g_FogValues[5] = (float)g_CV_FogG * (1.0f / 255.0f);
 		g_FogValues[6] = (float)g_CV_FogB * (1.0f / 255.0f);
 
-		if(!g_CV_CoolFog)
-			IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_FOGTABLEMODE, D3DFOG_LINEAR);
+		if(g_CV_CoolFog)
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEMODE, D3DFOG_NONE);
 		else
-			IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_FOGTABLEMODE, D3DFOG_NONE);
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEMODE, D3DFOG_LINEAR);
 
-		IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_FOGCOLOR,
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGCOLOR,
 			RGBA_MAKE((long)(g_FogValues[4] * 255.0f), (long)(g_FogValues[5] * 255.0f), (long)(g_FogValues[6] * 255.0f), 255));
-		IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_FOGTABLESTART, *((DWORD*)&g_CV_FogNearZ));
-		IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_FOGTABLEEND, *((DWORD*)&g_CV_FogFarZ));
-		IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_FOGENABLE, g_CV_FogEnable);
-
-		g_FogValues[0] = (g_FogValues[4] - 0.5f) * 2.0f * 255.0f;
-		g_FogValues[1] = (g_FogValues[5] - 0.5f) * 2.0f * 255.0f;
-		g_FogValues[2] = (g_FogValues[6] - 0.5f) * 2.0f * 255.0f;
-		g_FogValues[3] = g_CV_FogFarZ - g_CV_FogNearZ;
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLESTART, *((DWORD*)&g_CV_FogNearZ));
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEEND, *((DWORD*)&g_CV_FogFarZ));
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, g_CV_FogEnable);
 
 		g_LastFogEnable = g_CV_FogEnable;
+		g_FogValues[3] = g_CV_FogFarZ - g_CV_FogNearZ;
 		g_LastFogR = g_CV_FogR;
 		g_LastFogG = g_CV_FogG;
 		g_LastFogB = g_CV_FogB;
 		g_LastFogNearZ = g_CV_FogNearZ;
 		g_LastFogFarZ = g_CV_FogFarZ;
 		g_bFogSet = TRUE;
+
+		g_FogValues[0] = (g_FogValues[4] - 0.5f) * (2.0f * 255.0f);
+		g_FogValues[1] = (g_FogValues[5] - 0.5f) * (2.0f * 255.0f);
+		g_FogValues[2] = (g_FogValues[6] - 0.5f) * (2.0f * 255.0f);
 	}
 
 	// Mipmap bias.
 	if(!g_bMipmapBiasSet || g_LastMipmapBias != g_CV_MipmapBias)
 	{
-		IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 0, D3DTSS_MIPMAPLODBIAS, *((DWORD*)&g_CV_MipmapBias));
+		g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPMAPLODBIAS, *((DWORD*)&g_CV_MipmapBias));
 		g_bMipmapBiasSet = TRUE;
 		g_LastMipmapBias = g_CV_MipmapBias;
 	}
@@ -191,7 +213,7 @@ void d3d_SetGamma()
 	{
 		if(g_pD3DDevice)
 		{
-			IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_DITHERENABLE, g_CV_Dither);
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DITHERENABLE, g_CV_Dither);
 			g_bDitherSet = TRUE;
 			g_LastDither = g_CV_Dither;
 		}
@@ -202,9 +224,9 @@ void d3d_SetGamma()
 	{
 		if(g_pD3DDevice)
 		{
-			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 0, D3DTSS_MAGFILTER, g_CV_Bilinear ? D3DTFG_LINEAR : D3DTFG_POINT);
-			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 0, D3DTSS_MINFILTER, g_CV_Bilinear ? D3DTFN_LINEAR : D3DTFN_POINT);
-			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 0, D3DTSS_MIPFILTER, D3DTFP_POINT);
+			g_pD3DDevice->SetTextureStageState(0, D3DTSS_MINFILTER, g_CV_Bilinear ? D3DTFN_LINEAR : D3DTFN_POINT);
+			g_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, g_CV_Bilinear ? D3DTFG_LINEAR : D3DTFG_POINT);
+			g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_POINT);
 			g_bBilinearSet = TRUE;
 			g_LastBilinear = g_CV_Bilinear;
 		}
@@ -223,9 +245,10 @@ void d3d_SetGamma()
 
 #define YESNO(x)	((x) ? "Yes" : "No")
 
-void d3d_ListDeviceCaps()
+static inline void d3d_ListDeviceCaps()
 {
 	DDDEVICEIDENTIFIER id;
+	DWORD nBackBuffers;
 
 	if(g_pDirectDraw)
 	{
@@ -254,6 +277,8 @@ void d3d_ListDeviceCaps()
 		YESNO(g_D3DCaps.m_bSrcBlendSrcColor), YESNO(g_D3DCaps.m_bDestBlendSrcAlpha));
 	g_pStruct->ConsolePrint("TBlend Add: %s, TBlend Modulate (gouraud): %s",
 		YESNO(g_D3DCaps.m_bTBlendAdd), YESNO(g_D3DCaps.m_bTBlendModulate));
+	g_pStruct->ConsolePrint("TBlend Modulate2X: %s, Saturation Blending: %s",
+		YESNO(g_D3DCaps.m_bTBlendModulate2X), YESNO(g_D3DCaps.m_bSaturate));
 	g_pStruct->ConsolePrint("LINEARMIPNEAREST supported: %s",
 		YESNO(g_D3DCaps.m_TriCaps.dwTextureFilterCaps & D3DPTFILTERCAPS_LINEARMIPNEAREST));
 	g_pStruct->ConsolePrint("Square textures only: %s, Vid mem textures: %s",
@@ -268,6 +293,36 @@ void d3d_ListDeviceCaps()
 		YESNO(g_D3DCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_ZTEST),
 		YESNO(g_D3DCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_FOGTABLE),
 		YESNO(g_D3DCaps.m_TriCaps.dwTextureCaps & D3DPTEXTURECAPS_ALPHAPALETTE));
+	g_pStruct->ConsolePrint("Max texture size: (%d x %d)",
+		g_D3DCaps.m_Desc.dwMaxTextureWidth, g_D3DCaps.m_Desc.dwMaxTextureHeight);
+	g_pStruct->ConsolePrint("Surfaces larger than screen: %s",
+		YESNO(g_D3DCaps.m_bWideSurfaces));
+	g_pStruct->ConsolePrint("Primary Gamma: %s, Gamma Calibration: %s",
+		YESNO(g_D3DCaps.m_bPrimaryGamma), YESNO(g_D3DCaps.m_bCalibrateGamma));
+
+	d3d_GetNumBackBuffers(&nBackBuffers);
+	g_pStruct->ConsolePrint("Num Back Buffers: %i", nBackBuffers);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_GetBitDepth   (inline; name ours)
+//
+//	PURPOSE:	The number of bits of a DDBD_ flag, or -1.
+// ----------------------------------------------------------------------- //
+
+static inline long d3d_GetBitDepth(DWORD flag)
+{
+	if(flag == DDBD_8)
+		return(8);
+	else if(flag == DDBD_16)
+		return(16);
+	else if(flag == DDBD_24)
+		return(24);
+	else if(flag == DDBD_32)
+		return(32);
+	else
+		return(-1);
 }
 
 
@@ -279,17 +334,26 @@ void d3d_ListDeviceCaps()
 //				d3d_InitDevice calls it (a register entry only).
 // ----------------------------------------------------------------------- //
 
-static void d3d_GetDeviceCaps(LPDIRECT3DDEVICE3 pDevice, D3DCaps *pCaps)
+static inline void d3d_GetDeviceCaps(LPDIRECT3DDEVICE3 pDevice, D3DCaps *pCaps)
 {
 	D3DDEVICEDESC halDesc, helDesc;
 	D3DDEVICEDESC *pDesc;
 	D3DPRIMCAPS *pTriCaps;
 	DDSCAPS2 ddsCaps;
 	DWORD texTotal, texFree, vidTotal, vidFree;
+	DDCAPS driverCaps, helCaps;
+
+	memset(&helCaps, 0, sizeof(helCaps));
+	memset(&driverCaps, 0, sizeof(driverCaps));
+	helCaps.dwSize = driverCaps.dwSize = sizeof(DDCAPS);
+	IDirectDraw4_GetCaps(g_pDirectDraw, &driverCaps, &helCaps);
+	pCaps->m_bWideSurfaces = !!(driverCaps.ddsCaps.dwCaps2 & DDCAPS2_WIDESURFACES);
+	pCaps->m_bCalibrateGamma = !!(driverCaps.dwCaps2 & DDCAPS2_CANCALIBRATEGAMMA);
+	pCaps->m_bPrimaryGamma = !!(driverCaps.dwCaps2 & DDCAPS2_PRIMARYGAMMA);
 
 	memset(&halDesc, 0, sizeof(halDesc));
 	memset(&helDesc, 0, sizeof(helDesc));
-	halDesc.dwSize = helDesc.dwSize = sizeof(D3DDEVICEDESC);
+	helDesc.dwSize = halDesc.dwSize = sizeof(D3DDEVICEDESC);
 	IDirect3DDevice3_GetCaps(pDevice, &halDesc, &helDesc);
 
 	pDesc = &halDesc;
@@ -306,23 +370,28 @@ static void d3d_GetDeviceCaps(LPDIRECT3DDEVICE3 pDevice, D3DCaps *pCaps)
 	pCaps->m_bSysMemTextures = !!(pDesc->dwDevCaps & D3DDEVCAPS_TEXTURESYSTEMMEMORY);
 	pCaps->m_bAGPTextures = !!(pDesc->dwDevCaps & D3DDEVCAPS_TEXTURENONLOCALVIDMEM);
 
-	switch(pDesc->dwDeviceZBufferBitDepth)
-	{
-		case DDBD_8:	pCaps->m_nZBufferBits = 8; break;
-		case DDBD_16:	pCaps->m_nZBufferBits = 16; break;
-		case DDBD_24:	pCaps->m_nZBufferBits = 24; break;
-		case DDBD_32:	pCaps->m_nZBufferBits = 32; break;
-		default:		pCaps->m_nZBufferBits = -1; break;
-	}
+	if(pDesc->dwDeviceZBufferBitDepth == DDBD_8)
+		pCaps->m_nZBufferBits = 8;
+	else if(pDesc->dwDeviceZBufferBitDepth == DDBD_16)
+		pCaps->m_nZBufferBits = 16;
+	else if(pDesc->dwDeviceZBufferBitDepth == DDBD_24)
+		pCaps->m_nZBufferBits = 24;
+	else if(pDesc->dwDeviceZBufferBitDepth == DDBD_32)
+		pCaps->m_nZBufferBits = 32;
+	else
+		pCaps->m_nZBufferBits = -1;
 
-	switch(pDesc->dwDeviceRenderBitDepth)
-	{
-		case DDBD_8:	pCaps->m_nDeviceBits = 8; break;
-		case DDBD_16:	pCaps->m_nDeviceBits = 16; break;
-		case DDBD_24:	pCaps->m_nDeviceBits = 24; break;
-		case DDBD_32:	pCaps->m_nDeviceBits = 32; break;
-		default:		pCaps->m_nDeviceBits = -1; break;
-	}
+	if(pDesc->dwDeviceRenderBitDepth == DDBD_8)
+		pCaps->m_nDeviceBits = 8;
+	else if(pDesc->dwDeviceRenderBitDepth == DDBD_16)
+		pCaps->m_nDeviceBits = 16;
+	else if(pDesc->dwDeviceRenderBitDepth == DDBD_24)
+		pCaps->m_nDeviceBits = 24;
+	else if(pDesc->dwDeviceRenderBitDepth == DDBD_32)
+		pCaps->m_nDeviceBits = 32;
+	else
+		pCaps->m_nDeviceBits = -1;
+
 
 	pTriCaps = &pDesc->dpcTriCaps;
 	pCaps->m_bDither = !!(pTriCaps->dwRasterCaps & D3DPRASTERCAPS_DITHER);
@@ -330,8 +399,9 @@ static void d3d_GetDeviceCaps(LPDIRECT3DDEVICE3 pDevice, D3DCaps *pCaps)
 	pCaps->m_bDestBlendSrcAlpha = !!(pTriCaps->dwDestBlendCaps & D3DPBLENDCAPS_SRCALPHA);
 	pCaps->m_bTBlendAdd = !!(pTriCaps->dwTextureBlendCaps & D3DPTBLENDCAPS_ADD);
 	pCaps->m_bTBlendModulate = !!(pTriCaps->dwTextureBlendCaps & D3DPTBLENDCAPS_MODULATE);
-	pCaps->m_dwTextureMem = texTotal;
+	pCaps->m_bTBlendModulate2X = !!(pDesc->dwTextureOpCaps & D3DTEXOPCAPS_MODULATE2X);
 	pCaps->m_dwVideoMem = vidTotal;
+	pCaps->m_dwTextureMem = texTotal;
 	pCaps->m_Desc = *pDesc;
 	pCaps->m_TriCaps = *pTriCaps;
 
@@ -356,7 +426,7 @@ HRESULT WINAPI d3d_EnumAttachedCallback(LPDIRECTDRAWSURFACE4 pSurface, LPDDSURFA
 //	ROUTINE:	d3d_SetDefaultStates   [0x10013f40]
 // ----------------------------------------------------------------------- //
 
-void d3d_SetDefaultStates()
+static inline void d3d_SetDefaultStates()
 {
 	IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 0, D3DTSS_TEXCOORDINDEX, 0);
 	IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 1, D3DTSS_TEXCOORDINDEX, 1);
@@ -380,6 +450,8 @@ void d3d_SetDefaultStates()
 	IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_WRAPV, FALSE);
 	IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_FILLMODE, D3DFILL_SOLID);
 	IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_MIPMAPLODBIAS, *((DWORD*)&g_CV_MipmapBias));
+	IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
+	IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
 }
 
 
@@ -512,6 +584,12 @@ void d3d_TermD3D()
 	{
 		IDirectDrawColorControl_Release(g_pColorControl);
 		g_pColorControl = NULL;
+	}
+
+	if(g_pClipper)
+	{
+		g_pClipper->Release();
+		g_pClipper = NULL;
 	}
 
 	if(g_pD3DViewport)
@@ -732,6 +810,14 @@ void* d3d_CreateContext(void *pParams)
 		return(FALSE);\
 	}
 
+static inline BOOL d3d_ValidateStates()
+{
+	DWORD nPasses;
+
+	return(g_pD3DDevice->ValidateDevice(&nPasses) == D3D_OK);
+}
+
+
 BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 {
 	GUID deviceGUID;
@@ -739,28 +825,27 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 	DDSURFACEDESC2 ddsd;
 	DDBLTFX fx;
 	D3DVIEWPORT2 vp;
-	D3DMATERIAL mat;
-	D3DMATERIALHANDLE hMat;
-	DWORD nPasses, i;
+	DWORD nPasses, i, dwFlags;
 	HRESULT hResult;
+	HRENDERVAR hVar;
 
 	ShowCursor(FALSE);
 
 	if(g_CV_RefRast)
 	{
 		g_pStruct->ConsolePrint("USING DIRECT3D REFERENCE RASTERIZER (SLOOOOOOOW!)");
-		deviceGUID = IID_IDirect3DRefDevice;
 		g_SurfaceMemFlag = DDSCAPS_SYSTEMMEMORY;
+		deviceGUID = IID_IDirect3DRefDevice;
 	}
 	else if(g_CV_RGBRast)
 	{
-		deviceGUID = IID_IDirect3DRGBDevice;
 		g_SurfaceMemFlag = DDSCAPS_SYSTEMMEMORY;
+		deviceGUID = IID_IDirect3DRGBDevice;
 	}
 	else if(g_CV_MMXRast)
 	{
-		deviceGUID = IID_IDirect3DMMXDevice;
 		g_SurfaceMemFlag = DDSCAPS_SYSTEMMEMORY;
+		deviceGUID = IID_IDirect3DMMXDevice;
 	}
 	else
 	{
@@ -777,8 +862,16 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 	if(hResult != DD_OK)
 		INITDEVICE_ERROR("Unable to get IDirectDraw4 interface.");
 
-	if(IDirectDraw4_SetCooperativeLevel(g_pDirectDraw, pInit->m_hWnd,
-		g_bWindowed ? DDSCL_NORMAL : (DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN)) != DD_OK)
+	dwFlags = g_bWindowed ? DDSCL_NORMAL : (DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN);
+
+	hVar = g_pStruct->GetParameter("NullRender");
+	if(hVar)
+	{
+		if(g_pStruct->GetParameterValueFloat(hVar) != 0.0f)
+			dwFlags |= DDSCL_NOWINDOWCHANGES;
+	}
+
+	if(IDirectDraw4_SetCooperativeLevel(g_pDirectDraw, pInit->m_hWnd, dwFlags) != DD_OK)
 		INITDEVICE_ERROR("SetCooperativeLevel failed.");
 
 	if(!g_bWindowed)
@@ -838,6 +931,12 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 			INITDEVICE_ERROR("Failed to make rendering surface.");
 
 		g_pBackBuffer = g_pFrontBuffer;
+
+		if(g_pDirectDraw->CreateClipper(0, &g_pClipper, NULL) == DD_OK)
+		{
+			g_pClipper->SetHWnd(0, pInit->m_hWnd);
+			g_pWindowPrimary->SetClipper(g_pClipper);
+		}
 	}
 
 	if(FAILED(IDirectDrawSurface4_QueryInterface(g_pFrontBuffer, IID_IDirectDrawColorControl, (void**)&g_pColorControl)))
@@ -897,32 +996,18 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 	if(IDirect3DDevice3_SetCurrentViewport(g_pD3DDevice, g_pD3DViewport) != D3D_OK)
 		INITDEVICE_ERROR("IDirect3DDevice2::SetCurrentViewport failed.");
 
-	// The background material.
-	if(IDirect3D3_CreateMaterial(g_pD3D, &g_pBackgroundMaterial, NULL) != D3D_OK)
-		INITDEVICE_ERROR("IDirect3D2::CreateMaterial failed.");
-
-	memset(&mat, 0, sizeof(mat));
-	mat.dwSize = sizeof(mat);
-	mat.diffuse.r = 0.0f;
-	mat.diffuse.g = 0.0f;
-	mat.diffuse.b = 0.0f;
-	mat.ambient.r = 0.0f;
-	mat.ambient.g = 0.0f;
-	mat.ambient.b = 0.0f;
-	IDirect3DMaterial3_SetMaterial(g_pBackgroundMaterial, &mat);
-
-	if(IDirect3DMaterial3_GetHandle(g_pBackgroundMaterial, g_pD3DDevice, &hMat) != D3D_OK)
-		INITDEVICE_ERROR("IDirect3DMaterial::GetHandle failed.");
-
-	IDirect3DViewport3_SetBackground(g_pD3DViewport, hMat);
-
 	// What the device can do.
 	d3d_GetDeviceCaps(g_pD3DDevice, &g_D3DCaps);
 	d3d_SetDefaultStates();
 
+	// Two texture stages that multiply.
+	d3d_SetDetailTextureStage();
+	g_bDetailCapable = d3d_ValidateStates();
+	d3d_UnsetDetailTextureStage();
+
 	// The blend that adds a source with an alpha.
 	d3d_SetSaturateStates();
-	g_bSaturateCapable = (IDirect3DDevice3_ValidateDevice(g_pD3DDevice, &nPasses) == D3D_OK);
+	g_D3DCaps.m_bSaturate = d3d_ValidateStates();
 	d3d_UnsetSaturateStates(TRUE);
 
 	g_bModelFullbrites = !(g_D3DCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_ZBUFFERLESSHSR);
@@ -943,8 +1028,9 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 		g_bLightAddPoly = FALSE;
 
 	// One or two passes for the lightmaps.
+	g_b1PassLightmaps = 0;
+	g_CurTextureStage = 0;
 	g_bForce1Pass = g_CV_Force1Pass;
-	g_CurTextureStage = g_b1PassLightmaps = 0;
 	if(!g_bForce1Pass)
 	{
 		AddDebugMessage(0, "Using 2 pass lightmapping.");
@@ -961,11 +1047,12 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 		}
 		else
 		{
-			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 1, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
 			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 1, D3DTSS_MINFILTER, D3DTFN_LINEAR);
+			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 1, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
 			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 1, D3DTSS_MIPFILTER, D3DTFP_POINT);
 			g_b1PassLightmaps = 1;
 			AddDebugMessage(0, "Using 1 pass lightmapping!");
+			d3d_ResetTextureStages();
 		}
 	}
 
@@ -977,5 +1064,6 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 		return(FALSE);
 	}
 
+	g_Unknown10167050 = 0.5f;
 	return(TRUE);
 }
