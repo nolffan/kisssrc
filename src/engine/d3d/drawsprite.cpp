@@ -361,12 +361,12 @@ inline void d3d_ProjectBiasedVert(ClipVert *pVert, float fZBias)
 {
 	DVector vTemp, vBiased, vBiasedOut;
 
-	MatVMul_H(&vTemp, &g_ViewParams.m_mProjection, &pVert->m_vPos);
+	MatVMul_H(&vTemp, &g_ViewParams.m_DeviceTimesProjection, &pVert->m_vPos);
 
 	vBiased.x = pVert->m_vPos.x;
 	vBiased.y = pVert->m_vPos.y;
 	vBiased.z = pVert->m_vPos.z + fZBias;
-	pVert->m_fRHW = MatVMul_H(&vBiasedOut, &g_ViewParams.m_mProjection, &vBiased);
+	pVert->m_fRHW = MatVMul_H(&vBiasedOut, &g_ViewParams.m_DeviceTimesProjection, &vBiased);
 
 	pVert->m_vPos.x = vTemp.x;
 	pVert->m_vPos.y = vTemp.y;

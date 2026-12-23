@@ -254,6 +254,7 @@ void VisibleSet::ClearSet()
 //
 //	PURPOSE:	Tests a sphere against the view frustum. FALSE if it is
 //				outside. *pClipFlags gets the planes that it touches.
+//				Retail uses the planes of the really close view here.
 // ----------------------------------------------------------------------- //
 
 static __inline BOOL d3d_ClipSphere(DVector *pCenter, float radius, DWORD *pClipFlags)
@@ -263,7 +264,7 @@ static __inline BOOL d3d_ClipSphere(DVector *pCenter, float radius, DWORD *pClip
 	float dist;
 
 	*pClipFlags = 0x3f;
-	pPlane = g_ClipPlanes;
+	pPlane = g_ClipPlanes2;
 	for (i=0; i < 6; i++)
 	{
 		dist = pPlane->m_Normal.x*pCenter->x + pPlane->m_Normal.y*pCenter->y + pPlane->m_Normal.z*pCenter->z - pPlane->m_Dist;

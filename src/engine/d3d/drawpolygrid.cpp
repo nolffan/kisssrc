@@ -140,7 +140,7 @@ inline BOOL d3d_ClipSphere(DVector *pPos, float radius, DPlane *pPlanes, DWORD *
 #define INSIDE_TOP(v)		((v)->m_vPos.y < (v)->m_vPos.z)
 #define INSIDE_RIGHT(v)		((v)->m_vPos.x < (v)->m_vPos.z)
 #define INSIDE_BOTTOM(v)	(-(v)->m_vPos.z < (v)->m_vPos.y)
-#define INSIDE_FAR(v)		((v)->m_vPos.z <= g_ViewParams.m_FarZ)
+#define INSIDE_FAR(v)		((v)->m_vPos.z <= g_ViewParams.m_FarZ2)
 
 inline BYTE d3d_ClassifyTriangle(DWORD nClipMask, DWORD *pOutMask,
 	ClipVert *pV0, ClipVert *pV1, ClipVert *pV2)
