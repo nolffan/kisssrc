@@ -124,7 +124,7 @@ the Aphex installer that the 1.12 patch adds.
 | 3 | `build`: `build/env.sh`, `build/build.mk` and `build/compile.sh` (nolfsrc's, with each binary's revision), `build/all.sh` to assemble a game directory, `build/variant.sh` (debug, modern) | 2 | `make compile` done; no game directory and no variants yet (below) |
 | 4 | `game`: `cshell.dll` and `object.lto` (8799), `cres.dll` and `sres.dll` (resource scripts from the retail resources; `ext/tools/rsrcdiff.py`), from the disassembly, with the Shogo game code as a pattern | 3 | |
 | 5 | `engine`: `client.exe` (8799), `server.dll` and `d3d.ren` (8447), `cdaudio.dll`, `ima.dll` and `DE_Msg.dll`, with shogosrc's and blood2src's LithTech 1.0 engine | 3 | started: shogosrc's engine is imported (below) |
-| 6 | `launcher`: `psycho.exe` (MFC) and the dedicated server `dedicated.exe` | 3 | `psycho.exe` is written (`src/launcher/`); `dedicated.exe` is not started |
+| 6 | `launcher`: `psycho.exe` (MFC) and the dedicated server `dedicated.exe` | 3 | `psycho.exe` is written (`src/launcher/`); `dedicated.exe` is written (below) |
 | 7 | `boot`: the built binaries in the game under Wine, to the menu, a level, saving and loading (`make test`, `ext/tools/playtest.sh`) | 4-6 | |
 | 8 | `match`: byte-matching, module by module, held by `make progress` | 4-6 | |
 | 9 | `modern`: the modern build (`KISSSRC_MODERN`, `MODERN.md`) | 7 | |
@@ -179,7 +179,8 @@ The headers are those of Shogo 2.2 (LithTech 1.0). The changes of LithTech
 
 ### 3. build
 
-`make compile` builds the five engine binaries (`docs/BUILDING.md`).
+`make compile` builds the engine binaries and the three resource DLLs
+(`docs/BUILDING.md`).
 Still to do: `build/all.sh` (the game directory), `build/variant.sh`
 (debug, modern), and the projects of packages 4 and 6.
 
@@ -239,11 +240,42 @@ measurement that led to this. Next:
   engine's own structures (`de_world.h`, `de_objects.h`, `render.h`), and
   the object queues of Shogo are replaced by the visible sets of KISS
   (`visibleset.h`, `tagnodes.cpp`). The canvases are written
-  (`draw_canvas.cpp`). Not written: the draw functions of the portals
-  (`portals.cpp`), and the parts of the texture code, the model code and
-  `RenderScene` that KISS changed. `src/engine/d3d/SPLIT.md` gives the
+  (`draw_canvas.cpp`), and also the textures (`d3d_texture.cpp`). Not
+  written: the draw functions of the portals (`portals.cpp`), and the parts
+  of the lightmap code, the model code and `RenderScene` that KISS changed. `src/engine/d3d/SPLIT.md` gives the
   files.
-- `DE_Msg.dll` has no project yet.
+- `DE_Msg.dll` (`src/engine/DE_Msg/`) is complete: refer to "Resource
+  DLLs" below.
+
+### Resource DLLs
+
+`cres.dll` (`src/game/ClientRes/`), `sres.dll` (`src/game/ServerRes/`) and
+`DE_Msg.dll` (`src/engine/DE_Msg/`) are complete. All 53 resources are
+identical. Each file is the same as the retail file, but for the four bytes
+of the link time in the PE header.
+
+- The three DLLs contain only strings, and `DE_Msg.dll` also has three
+  dialogs. There are no bitmaps, icons or version resources.
+- `cres.dll` and `sres.dll` have one function of their own, a `DllMain`
+  that returns 1. `DE_Msg.dll` has none: the C runtime supplies it.
+- The sequence of the string tables in the scripts is the sequence of the
+  data in the retail file. If you add a string, do not change this
+  sequence.
+- The names of the string ids are ours, but for those that Shogo also has.
+  When `cshell.dll` and `object.lto` are written, they must use these names
+  (`resource.h`, `ServerRes.h`). Correct a name if the code shows a
+  different use.
+
+### 6. launcher
+
+- **`dedicated.exe`** (`src/server/`): each function is written, and one
+  is not byte-identical: `CConInput::Update` (0x402530, the keys of the
+  console). It has the same size as retail, but it uses a different
+  register for the argument of one call. The names of the files and of the
+  classes are ours: the binary has no names of its source.
+- GameSpy's Query & Reporting SDK (0x4043f0 to 0x405455) is third-party
+  code in that range. All of its functions are byte-identical. It is
+  counted for now (`progress/targets.py`).
 
 ### 9. modern
 
@@ -275,8 +307,9 @@ What the modern build is to have, in addition to the fixes in
   `dxguid.lib` and `dplayx.lib` (`ext/toolchains/dxsdk-8.0`,
   `progress/COMPILERS.md`). The objects without a `@comp.id` in most
   binaries are not identified yet.
-- **Third-party code inside `app`.** None is placed yet. Candidates:
-  GameSpy's SDK in `dedicated.exe` (and possibly in `cshell.dll`), the
+- **Third-party code inside `app`.** GameSpy's SDK is in
+  `dedicated.exe` (0x4043f0 to 0x405455). Other candidates: the same SDK
+  in `cshell.dll` (possibly), the
   DirectX 8.0 SDK's `dinput.lib` and `dxguid.lib` data in `client.exe`,
   the Smacker and Miles import thunks.
 - **The layout of `psycho.exe`.** Our image has the same size as the

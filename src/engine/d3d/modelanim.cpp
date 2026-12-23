@@ -1,271 +1,322 @@
-// modelanim.cpp -- the model animation: node transforms and vertex
+// modelanim.cpp -- the model animation: the node transforms and the vertex
 // animation.
 //
-// d3d.ren 0x10030840 .. 0x10031a70: 6 functions, 4656 bytes.
-//
-// The node transforms of a model: for each node, a slerp between the
-// rotations of two key frames and a lerp between their positions, then
-// the parent's transform. The vertex animation: a lerp between the
-// packed vertex positions of two frames.
-//
-// Evidence: The .bss 0x10047f20 .. 0x10047f9c is used only here. The name
-// is not certain.
-//
-// FLAGS: This file needs /Qip /O2 (not /O1). /Qip: the recursive node
-// function has a register entry (eax, edx, ecx), and the root function
-// has an inline copy of it (with acos, sin, quat_ConvertToMatrix and
-// MatMul inline). /O2: the alignment padding inside the functions.
-//
-// Related source: NOLF ltquatbase.cpp (quat_ConvertToMatrix, quat_Slerp).
+// KISS: d3d.ren 0x10034610 .. 0x100356d0. The node transforms are the
+// functions of the engine (src/engine/shared/model.cpp,
+// model_SetupNodeTransforms and model_GetNodeTransform; server
+// 0x1001703d and 0x100173dc) with the rotation matrix of the renderer.
 //
 // Functions (retail address, size, name):
-//   0x10030840    32  acos(float) (math.h, inline, out-of-line copy) NOT IN OUR OBJECT
-//   0x10030860    16  sin(float) (math.h, inline, out-of-line copy) NOT IN OUR OBJECT
-//   0x10030870   256  quat_ConvertToMatrix (inline, out-of-line copy) NEAR
-//   0x10030970  1120  d3d_TransformNode (register entry, no stack entry)
-//   0x10030dd0  2832  d3d_SetupModelTransforms
-//   0x100318e0   400  d3d_SetupNodeTransforms (the vertex animation)
-//
-// MatMul is inline here (matrix_ops.h). The calls that icl does not
-// inline go to the copy of d3d_matrix.cpp (0x100093b0): the linker keeps
-// one copy of the COMDAT.
+//   0x10016230   274  quat_Slerp (inline, one copy of the linker)
+//   0x10034610  2120  d3d_TransformNode
+//   0x10034e90    90  d3d_SetupModelTransforms
+//   0x10034ef0  1313  d3d_GetNodeTransform
+//   0x10035430   673  d3d_SetupNodeTransforms (the vertex animation)
 
 
 // Includes...
 
 #include "r_types.h"
-#include <windows.h>
+#include "d3d_state.h"
+#include "common_draw.h"
+#include "geomroutines.h"
+
 #include <math.h>
 
 
-// The float overloads of acos and sin (retail 0x10030840, 0x10030860).
-// Without /Qip, icl makes out-of-line copies of these two functions that
-// are the same as retail. With /Qip, icl puts them inline in
-// d3d_TransformNode, thus our object does not have these copies. The
-// form through acosf and sinf (math.h) gives a TransformNode that is
-// nearer to retail than the form with (double) casts.
-__inline float acos(float x) {return acosf(x);}
-__inline float sin(float x) {return sinf(x);}
+// Defines...
+
+#define VEC_LERP(d, v1, v2, t) \
+	{\
+		(d).x = (v1).x + ((v2).x - (v1).x) * (t);\
+		(d).y = (v1).y + ((v2).y - (v1).y) * (t);\
+		(d).z = (v1).z + ((v2).z - (v1).z) * (t);\
+	}
 
 
-// A key frame of a node (0x1c bytes).
+// Globals...
 
-#define MNODE_SCALE		4
+static DWORD	g_iTransformKey1;		// 0x101768e8 (names of model.cpp)
+static DWORD	g_iTransformKey2;		// 0x101768ec
+static float	g_TransformPercent;		// 0x10176904
+static Model	*g_pTransformModel;		// 0x1017685c
+static DWORD	g_bFlipRoot;			// 0x101768e0 0 after the root node
 
-
-// The animation of a node (0x34 bytes).
-
-
-// Globals... (.bss is in the reverse order of definition)
-
-static NodeKeyFrame	*g_pFromKey;			// 0x10047f34
-static DWORD		g_iToKey;				// 0x10047f30
-static DWORD		g_iFromKey;				// 0x10047f2c
-static NodeKeyFrame	*g_pToKey;				// 0x10047f28
-static float		g_fPercent;				// 0x10047f24
+// A static rotation with a destructor (name ours): retail registers one
+// empty destructor with atexit for each of the statics below.
+struct SlerpQuat
+{
+				~SlerpQuat()	{}
+	float		q[4];
+};
 
 
 // Functions...
 
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	quat_ConvertToMatrix   [0x10030870]
-//
-//	The NOLF form (ltquatbase.cpp: a float[4][4] argument, not a
-//	DMatrix pointer), but the matrix is the transpose of the NOLF
-//	matrix (mat[1][0] = xy - wz), as in soft.ren. With it, the inline copy in
-//	d3d_SetupModelTransforms has the retail x87 order (733 of 838
-//	instructions match; with a DMatrix pointer 435).
-//
-//	NEAR: same size (256 bytes). The FPU schedule differs in 4 places
-//	(retail spills a double and loads it again with fldl).
-// ----------------------------------------------------------------------- //
-
-__inline void quat_ConvertToMatrix(const float *pQuat, float mat[4][4])
+// Mirrors the transform of the root node (Model::FlipRoot of the engine).
+static inline void FlipRoot(DMatrix *pMat)
 {
-	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
-
-	s = 2.0f / ((pQuat[0]*pQuat[0]) + (pQuat[1]*pQuat[1]) + (pQuat[2]*pQuat[2]) + (pQuat[3]*pQuat[3]));
-
-	xs = pQuat[0] * s;
-	ys = pQuat[1] * s;
-	zs = pQuat[2] * s;
-
-	wx = pQuat[3] * xs;
-	wy = pQuat[3] * ys;
-	wz = pQuat[3] * zs;
-
-	xx = pQuat[0] * xs;
-	xy = pQuat[0] * ys;
-	xz = pQuat[0] * zs;
-
-	yy = pQuat[1] * ys;
-	yz = pQuat[1] * zs;
-
-	zz = pQuat[2] * zs;
-
-	mat[0][0] = 1.0f - (yy + zz);
-	mat[1][0] = xy - wz;
-	mat[2][0] = xz + wy;
-
-	mat[0][1] = xy + wz;
-	mat[1][1] = 1.0f - (xx + zz);
-	mat[2][1] = yz - wx;
-
-	mat[0][2] = xz - wy;
-	mat[1][2] = yz + wx;
-	mat[2][2] = 1.0f - (xx + yy);
-
-	mat[0][3] = mat[1][3] = mat[2][3] = mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
-	mat[3][3] = 1.0f;
+	pMat->m[2][0] = -pMat->m[2][0];
+	pMat->m[2][1] = -pMat->m[2][1];
+	pMat->m[2][2] = -pMat->m[2][2];
+	pMat->m[2][3] = -pMat->m[2][3];
 }
 
 
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_TransformNode   [0x10030970]
-//
-//	PURPOSE:	Makes the transform of a node and of its children.
-//				Returns the next free matrix.
-//
-//	NEAR: 1136 vs 1120. Here and in retail, acos(float) and sin(float)
-//		are calls (0x10030840, 0x10030860): mcpcom -mIPOPT_trace=8 says
-//		"stmt(8) + expr(12) > inline_min_stats(15)" once _sinf is inline
-//		in them. Retail also keeps
-//		g_pToKey in a register in the loops, and compares cosom with a
-//		0.0 that it loads early. Tried: static, not static, __inline
-//		(__inline gives the retail shape: the root function gets the
-//		inline copy), float/double omega, sinom and cosom, int loop
-//		counters, the NOLF quat_Slerp shape, acos/sin through
-//		acosf/sinf, the overloads before or after this function, and
-//		the flags /Oi-, /Ob2, /Op.
-// ----------------------------------------------------------------------- //
-
-static __inline DMatrix* d3d_TransformNode(AnimNode *pFrom, AnimNode *pTo, DMatrix *pParent, DMatrix *pOut)
+// Interpolates between two rotations (the SDK's quat_Slerp; the engine has
+// the same inline function).
+inline void quat_Slerp(DRotation *pDest, DRotation *pQ1, DRotation *pQ2, float t)
 {
-	static DVector vScale;					// 0x10047f94
-	static DVector vTranslation;			// 0x10047f88
-	static DMatrix tempMat;					// 0x10047f48
-	static float quat[4];					// 0x10047f38
-	DMatrix mat;
-	float rot1q[4];
-	float cosom;
-	double omega, sinom, scale0, scale1;
-	DMatrix *pNext;
+	DRotation rot1;
+	float omega, cosom, sinom;
+	float scale0, scale1;
 	int i;
 
-	g_pFromKey = &pFrom->m_KeyFrames[g_iFromKey];
-	g_pToKey = &pTo->m_KeyFrames[g_iToKey];
+	cosom = pQ1->m_Spin*pQ2->m_Spin + pQ1->m_Vec.z*pQ2->m_Vec.z +
+		pQ1->m_Vec.y*pQ2->m_Vec.y + pQ1->m_Vec.x*pQ2->m_Vec.x;
 
-	// The slerp (quat_Slerp).
-	cosom = g_pFromKey->m_Quaternion[0]*g_pToKey->m_Quaternion[0] +
-		g_pFromKey->m_Quaternion[1]*g_pToKey->m_Quaternion[1] +
-		g_pFromKey->m_Quaternion[2]*g_pToKey->m_Quaternion[2] +
-		g_pFromKey->m_Quaternion[3]*g_pToKey->m_Quaternion[3];
-
+	// Use the shortest path.
 	if (cosom < 0.0f)
 	{
 		cosom = -cosom;
 		for (i=0; i < 4; i++)
-			rot1q[i] = -g_pToKey->m_Quaternion[i];
+			((float*)&rot1)[i] = -((float*)pQ2)[i];
 	}
 	else
 	{
-		for (i=0; i < 4; i++)
-			rot1q[i] = g_pToKey->m_Quaternion[i];
+		rot1 = *pQ2;
 	}
 
 	if ((1.0 - cosom) > 0.00001f)
 	{
-		omega = acos(cosom);
-		sinom = sin((float)omega);
-		scale0 = sin((1.0 - g_fPercent) * omega) / sinom;
-		scale1 = sin((float)(g_fPercent * omega)) / sinom;
+		omega = (float)acos(cosom);
+		sinom = (float)sin(omega);
+		scale0 = (float)(sin((1.0 - t) * omega) / sinom);
+		scale1 = (float)(sin(t * omega) / sinom);
 	}
 	else
 	{
-		scale0 = 1.0f - g_fPercent;
-		scale1 = g_fPercent;
+		// The rotations are almost the same: use a linear interpolation.
+		scale0 = 1.0f - t;
+		scale1 = t;
 	}
 
 	for (i=0; i < 4; i++)
-		quat[i] = (float)(scale0 * g_pFromKey->m_Quaternion[i] + scale1 * rot1q[i]);
+		((float*)pDest)[i] = scale0*((float*)pQ1)[i] + scale1*((float*)&rot1)[i];
+}
 
-	quat_ConvertToMatrix(quat, mat.m);
+// The rotation between two key frames (name ours).
+static inline void Slerp(float *q, NodeKeyFrame *pKey1, NodeKeyFrame *pKey2, float t)
+{
+	quat_Slerp((DRotation*)q, (DRotation*)pKey1->m_Quaternion, (DRotation*)pKey2->m_Quaternion, t);
+}
 
-	mat.m[0][3] = g_pFromKey->m_Translation.x + (g_pToKey->m_Translation.x - g_pFromKey->m_Translation.x) * g_fPercent;
-	mat.m[1][3] = g_pFromKey->m_Translation.y + (g_pToKey->m_Translation.y - g_pFromKey->m_Translation.y) * g_fPercent;
-	mat.m[2][3] = g_pFromKey->m_Translation.z + (g_pToKey->m_Translation.z - g_pFromKey->m_Translation.z) * g_fPercent;
 
-	MatMul(pOut, pParent, &mat);
-
-	pNext = pOut + 1;
-	for (i=0; i < pFrom->m_pNode->m_nChildren; i++)
-		pNext = d3d_TransformNode(&pFrom->m_Children[i], &pTo->m_Children[i], pOut, pNext);
-
-	if (pFrom->m_pNode->m_Flags & MNODE_SCALE)
-	{
-		vScale.x = pFrom->m_DefScale.x + (pTo->m_DefScale.x - pFrom->m_DefScale.x) * g_fPercent;
-		vScale.y = pFrom->m_DefScale.y + (pTo->m_DefScale.y - pFrom->m_DefScale.y) * g_fPercent;
-		vScale.z = pFrom->m_DefScale.z + (pTo->m_DefScale.z - pFrom->m_DefScale.z) * g_fPercent;
-		vTranslation.x = pFrom->m_DefTranslation.x + (pTo->m_DefTranslation.x - pFrom->m_DefTranslation.x) * g_fPercent;
-		vTranslation.y = pFrom->m_DefTranslation.y + (pTo->m_DefTranslation.y - pFrom->m_DefTranslation.y) * g_fPercent;
-		vTranslation.z = pFrom->m_DefTranslation.z + (pTo->m_DefTranslation.z - pFrom->m_DefTranslation.z) * g_fPercent;
-
-		mat.m[0][0] = vScale.x;		mat.m[0][1] = 0.0f;			mat.m[0][2] = 0.0f;			mat.m[0][3] = vTranslation.x;
-		mat.m[1][0] = 0.0f;			mat.m[1][1] = vScale.y;		mat.m[1][2] = 0.0f;			mat.m[1][3] = vTranslation.y;
-		mat.m[2][0] = 0.0f;			mat.m[2][1] = 0.0f;			mat.m[2][2] = vScale.z;		mat.m[2][3] = vTranslation.z;
-		mat.m[3][0] = 0.0f;			mat.m[3][1] = 0.0f;			mat.m[3][2] = 0.0f;			mat.m[3][3] = 1.0f;
-
-		tempMat = *pOut;
-		MatMul(pOut, &tempMat, &mat);
-	}
-
-	return(pNext);
+// The rotation matrix between two key frames (name ours).
+static inline void SlerpMat(float *q, NodeKeyFrame *pKey1, NodeKeyFrame *pKey2, float t, DMatrix *pMat)
+{
+	quat_Slerp((DRotation*)q, (DRotation*)pKey1->m_Quaternion, (DRotation*)pKey2->m_Quaternion, t);
+	quat_ConvertToMatrix(q, pMat->m);
 }
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_SetupModelTransforms   [0x10030dd0]
+//	ROUTINE:	d3d_TransformNode   [0x10034610]
+//
+//	PURPOSE:	Makes the transform of a node and of its children. Returns
+//				the next free matrix. pDefInfo can be NULL: it gets the
+//				scale and the translation of each deformation node.
+// ----------------------------------------------------------------------- //
+
+// NEAR (0x10034610): 584 instructions, retail 583. The operands of the sums
+// in the first MatMul have another order, and a register in the loop of the
+// children is different. The calls that the compiler expands are the same.
+static DMatrix* d3d_TransformNode(AnimNode *pNode1, AnimNode *pNode2, DMatrix *pParent, DMatrix *pNext, NodeDefInfo *pDefInfo)
+{
+	static NodeKeyFrame *pKey1, *pKey2;		// 0x10176860, 0x10176888
+	static SlerpQuat unused1, unused2;		// retail has two more statics with a destructor
+	static SlerpQuat quat;					// 0x101768d0
+	static DMatrix tempMat;					// 0x10176890
+	DMatrix mat;
+	NodeDefInfo tempInfo, *pInfo;
+	DMatrix *pMat;
+	DWORD i;
+
+	pKey1 = &pNode1->m_KeyFrames[g_iTransformKey1];
+	pKey2 = &pNode2->m_KeyFrames[g_iTransformKey2];
+
+	SlerpMat(quat.q, pKey1, pKey2, g_TransformPercent, &mat);
+
+	mat.m[0][3] = pKey1->m_Translation.x + (pKey2->m_Translation.x - pKey1->m_Translation.x) * g_TransformPercent;
+	mat.m[1][3] = pKey1->m_Translation.y + (pKey2->m_Translation.y - pKey1->m_Translation.y) * g_TransformPercent;
+	mat.m[2][3] = pKey1->m_Translation.z + (pKey2->m_Translation.z - pKey1->m_Translation.z) * g_TransformPercent;
+
+	if(g_bFlipRoot)
+	{
+		mat.m[2][0] = -mat.m[2][0];
+		mat.m[2][1] = -mat.m[2][1];
+		mat.m[2][2] = -mat.m[2][2];
+		mat.m[2][3] = -mat.m[2][3];
+		g_bFlipRoot = FALSE;
+	}
+
+	pMat = pNext;
+	MatMul(pMat, pParent, &mat);
+
+	pNext++;
+
+	// The vertices of a deformation node are bytes: scale and
+	// translate them first.
+	pInfo = &tempInfo;
+	if(pDefInfo)
+		pInfo = pDefInfo;
+
+	if(pNode1->m_pNode->m_Flags & MNODE_DEFORMATION)
+	{
+		VEC_LERP(pInfo->m_Scale, pNode1->m_DefScale, pNode2->m_DefScale, g_TransformPercent);
+		VEC_LERP(pInfo->m_Translation, pNode1->m_DefTranslation, pNode2->m_DefTranslation, g_TransformPercent);
+		pInfo->m_bDeformation = TRUE;
+	}
+	else
+	{
+		pInfo->m_bDeformation = FALSE;
+	}
+
+	if(pDefInfo)
+		pDefInfo++;
+
+	for(i=0; i < pNode1->m_pNode->m_nChildren; i++)
+	{
+		pNext = d3d_TransformNode(&pNode1->m_Children[i], &pNode2->m_Children[i], pMat, pNext, pDefInfo);
+		if(pDefInfo)
+			pDefInfo++;
+	}
+
+	if(pNode1->m_pNode->m_Flags & MNODE_DEFORMATION)
+	{
+		// KISS: the vertices have the scale only if the animations are
+		// the same.
+		if(pNode1 == pNode2)
+		{
+			MAT_SET(mat,
+				pInfo->m_Scale.x, 0.0f, 0.0f, pInfo->m_Translation.x,
+				0.0f, pInfo->m_Scale.y, 0.0f, pInfo->m_Translation.y,
+				0.0f, 0.0f, pInfo->m_Scale.z, pInfo->m_Translation.z,
+				0.0f, 0.0f, 0.0f, 1.0f);
+		}
+		else
+		{
+			Mat_Identity(&mat);
+		}
+
+		MAT_COPY(tempMat, *pMat);
+		MatMul(pMat, &tempMat, &mat);
+	}
+
+	return pNext;
+}
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_SetupModelTransforms   [0x10034e90]
 //
 //	PURPOSE:	Makes the transforms of all the nodes of a model, between
 //				key frame iFromKey of pFromAnim and key frame iToKey of
 //				pToAnim.
-//
-//	The callers (drawmodel.cpp, drawmodelshadows.cpp) give
-//	ModelInstance +0x20 (pFromAnim), +0x30 (pToAnim), +0x2c (iFromKey),
-//	+0x3c (iToKey) and +0x40 (fPercent).
-//
-//	NEAR: 2848 vs 2816. It has the inline copy of d3d_TransformNode (with
-//		acos, sin, quat_ConvertToMatrix and MatMul inline), as in retail.
-//		Retail compares cosom with "fcomp st(1)" (a 0.0 that it loads
-//		early); the register of pAnimNode and some stack slots differ.
 // ----------------------------------------------------------------------- //
 
 void d3d_SetupModelTransforms(Model *pModel, ModelAnim *pFromAnim, ModelAnim *pToAnim,
-	DWORD iFromKey, DWORD iToKey, float fPercent, DMatrix *pMat, DMatrix *pNodes)
+	DWORD iFromKey, DWORD iToKey, float fPercent, DMatrix *pMat, DMatrix *pNodes, NodeDefInfo *pDefInfo)
 {
-	g_iFromKey = iFromKey;
-	g_iToKey = iToKey;
-	g_fPercent = fPercent;
+	g_iTransformKey1 = iFromKey;
+	g_iTransformKey2 = iToKey;
+	g_TransformPercent = fPercent;
+	g_bFlipRoot = pModel->m_bFlipRoot;
+	g_pTransformModel = pModel;
 
-	d3d_TransformNode(&pFromAnim->m_RootNode, &pToAnim->m_RootNode, pMat, pNodes);
+	d3d_TransformNode(&pFromAnim->m_RootNode, &pToAnim->m_RootNode, pMat, pNodes, pDefInfo);
 }
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_SetupNodeTransforms   [0x100318e0]
+//	ROUTINE:	d3d_GetNodeTransform   [0x10034ef0]
+//
+//	PURPOSE:	Makes the transform of one node (name ours).
+// ----------------------------------------------------------------------- //
+
+// NEAR: 279 instructions as retail. At the end of the loop, retail loads
+// g_iTransformKey2 before g_iTransformKey1 (server 0x100173dc has the same).
+void d3d_GetNodeTransform(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
+	DWORD iKey1, DWORD iKey2, float t, DWORD iNode, DMatrix *pMat, DMatrix *pOut)
+{
+	static NodeKeyFrame *pKey1, *pKey2;		// 0x10176858, 0x101768f0
+	static SlerpQuat quat;					// 0x10176878
+	AnimNode *pNode1, *pNode2;
+	DMatrix mat, nodeMat, temp;
+
+	g_iTransformKey1 = iKey1;
+	g_iTransformKey2 = iKey2;
+	g_TransformPercent = t;
+
+	pNode1 = pAnim1->m_AnimNodes[iNode];
+	pNode2 = pAnim2->m_AnimNodes[iNode];
+
+	// The vertices of a deformation node are bytes.
+	if(pNode1->m_pNode->m_Flags & MNODE_DEFORMATION)
+	{
+		MAT_SET(mat,
+			pNode2->m_DefScale.x, 0.0f, 0.0f, pNode2->m_DefTranslation.x,
+			0.0f, pNode2->m_DefScale.y, 0.0f, pNode2->m_DefTranslation.y,
+			0.0f, 0.0f, pNode2->m_DefScale.z, pNode2->m_DefTranslation.z,
+			0.0f, 0.0f, 0.0f, 1.0f);
+	}
+	else
+	{
+		Mat_Identity(&mat);
+	}
+
+	while(pNode1 && pNode2)
+	{
+		if((pNode1->m_pNode->m_Flags & MNODE_DEFORMATION) && pNode1 != pNode2)
+		{
+			pKey1 = pKey2 = &pNode1->m_KeyFrames[g_iTransformKey1];
+		}
+		else
+		{
+			pKey1 = &pNode1->m_KeyFrames[g_iTransformKey1];
+			pKey2 = &pNode2->m_KeyFrames[g_iTransformKey2];
+		}
+
+		Slerp(quat.q, pKey1, pKey2, g_TransformPercent);
+		quat_ConvertToMatrix(quat.q, nodeMat.m);
+
+		nodeMat.m[0][3] = pKey1->m_Translation.x + (pKey2->m_Translation.x - pKey1->m_Translation.x) * g_TransformPercent;
+		nodeMat.m[1][3] = pKey1->m_Translation.y + (pKey2->m_Translation.y - pKey1->m_Translation.y) * g_TransformPercent;
+		nodeMat.m[2][3] = pKey1->m_Translation.z + (pKey2->m_Translation.z - pKey1->m_Translation.z) * g_TransformPercent;
+
+		if(pModel->m_bFlipRoot && pNode1->m_pNode == &pModel->m_RootNode)
+			{
+			FlipRoot(&nodeMat);
+		}
+
+		MatMul(&temp, &nodeMat, &mat);
+		MAT_COPY(mat, temp);
+
+		pNode1 = pNode1->m_pParent;
+		pNode2 = pNode2->m_pParent;
+	}
+
+	MatMul(pOut, pMat, &mat);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_SetupNodeTransforms   [0x10035430]
 //
 //	PURPOSE:	The vertex animation: puts the positions of each vertex,
 //				between frame iFromFrame of pFromAnim and frame iToFrame of
-//				pToAnim, into the model's vertices.
-//
-//	The callers give the same ModelInstance fields as for
-//	d3d_SetupModelTransforms.
-//
-//	NEAR: same size (400 bytes), 3 blocks of 5 instructions. Retail
-//		stores pos[2] (mov [esi+8], edx) before the fild of the
-//		temporary. Tried: the percent outside the loop, the order of
-//		the vertex stores, interleaved stores, other expression forms,
-//		the order of the declarations, a scale local.
+//				pToAnim, into the vertices of the model. If the animations
+//				are the same, the positions stay packed (the node transform
+//				has the scale). If not, KISS unpacks them here.
 // ----------------------------------------------------------------------- //
 
 void d3d_SetupNodeTransforms(Model *pModel, ModelAnim *pFromAnim, ModelAnim *pToAnim,
@@ -275,6 +326,7 @@ void d3d_SetupNodeTransforms(Model *pModel, ModelAnim *pFromAnim, ModelAnim *pTo
 	BYTE *pFromPos, *pToPos;
 	WORD *pIndex;
 	DWORD nVerts;
+	DVector vFrom, vTo;
 	long pos[3];
 	long percent;
 	DWORD i;
@@ -287,25 +339,48 @@ void d3d_SetupNodeTransforms(Model *pModel, ModelAnim *pFromAnim, ModelAnim *pTo
 		pFrom = pFromAnim->m_DefAnimNodes[i];
 		pTo = pToAnim->m_DefAnimNodes[i];
 
-		pFromPos = &pFrom->m_pDefVertexData[iFromFrame * pFrom->m_pNode->m_nDefVertices * 3];
 		nVerts = pFrom->m_pNode->m_nDefVertices;
-		pIndex = pFrom->m_pNode->m_DefVertices;
+		pFromPos = &pFrom->m_pDefVertexData[iFromFrame * pFrom->m_pNode->m_nDefVertices * 3];
 		pToPos = &pTo->m_pDefVertexData[iToFrame * pTo->m_pNode->m_nDefVertices * 3];
+		pIndex = pFrom->m_pNode->m_DefVertices;
 
-		while (nVerts--)
+		if (pFromAnim == pToAnim)
 		{
-			pos[0] = (pFromPos[0] << 14) + (pToPos[0] - pFromPos[0]) * percent;
-			pos[2] = (pFromPos[2] << 14) + (pToPos[2] - pFromPos[2]) * percent;
-			pos[1] = (pFromPos[1] << 14) + (pToPos[1] - pFromPos[1]) * percent;
+			while (nVerts--)
+			{
+				pVert = &pModel->m_Verts[*pIndex++];
 
-			pVert = &pModel->m_Verts[*pIndex];
-			pVert->m_Vec.x = (float)pos[0] * (1.0f / 16384.0f);
-			pVert->m_Vec.y = (float)pos[1] * (1.0f / 16384.0f);
-			pVert->m_Vec.z = (float)pos[2] * (1.0f / 16384.0f);
+				pos[0] = (pFromPos[0] << 14) + (pToPos[0] - pFromPos[0]) * percent;
+				pos[1] = (pFromPos[1] << 14) + (pToPos[1] - pFromPos[1]) * percent;
+				pos[2] = (pFromPos[2] << 14) + (pToPos[2] - pFromPos[2]) * percent;
 
-			pFromPos += 3;
-			pToPos += 3;
-			pIndex++;
+				pVert->m_Vec.x = (float)pos[0] * (1.0f / 16384.0f);
+				pVert->m_Vec.y = (float)pos[1] * (1.0f / 16384.0f);
+				pVert->m_Vec.z = (float)pos[2] * (1.0f / 16384.0f);
+
+				pFromPos += 3;
+				pToPos += 3;
+			}
+		}
+		else
+		{
+			while (nVerts--)
+			{
+				pVert = &pModel->m_Verts[*pIndex++];
+
+				vFrom.x = (float)pFromPos[0] * pFrom->m_DefScale.x + pFrom->m_DefTranslation.x;
+				vFrom.y = (float)pFromPos[1] * pFrom->m_DefScale.y + pFrom->m_DefTranslation.y;
+				vFrom.z = (float)pFromPos[2] * pFrom->m_DefScale.z + pFrom->m_DefTranslation.z;
+
+				vTo.x = (float)pToPos[0] * pTo->m_DefScale.x + pTo->m_DefTranslation.x;
+				vTo.y = (float)pToPos[1] * pTo->m_DefScale.y + pTo->m_DefTranslation.y;
+				vTo.z = (float)pToPos[2] * pTo->m_DefScale.z + pTo->m_DefTranslation.z;
+
+				pVert->m_Vec = vFrom + (vTo - vFrom) * fPercent;
+
+				pFromPos += 3;
+				pToPos += 3;
+			}
 		}
 	}
 }

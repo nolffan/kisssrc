@@ -58,8 +58,8 @@ make progress   # how much of the build matches the retail binaries
 The build makes five engine binaries: `client.exe`, `server.dll`,
 `d3d.ren`, `cdaudio.dll` and `ima.dll`. Their source is still mostly that
 of Shogo's older engine, so they do not run the game yet. It also makes the
-launcher, `psycho.exe`. The game code and the dedicated server have no
-source yet. `make help` lists the other
+launcher, `psycho.exe`, the dedicated server, `dedicated.exe`, and the
+resource DLLs. The game code has no source yet. `make help` lists the other
 targets. [`docs/BUILDING.md`](docs/BUILDING.md) explains the
 build in detail.
 

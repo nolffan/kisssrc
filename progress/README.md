@@ -17,8 +17,9 @@ make progress-update       # record the score here, and write the table below ag
 make progress-ci           # the check without the retail game (CI)
 ```
 
-The build makes the five engine binaries (`docs/BUILDING.md`). Each other
-binary has no build yet, and scores as all unwritten.
+The build makes the engine binaries and the three resource DLLs
+(`docs/BUILDING.md`). Each other binary has no build yet, and scores as all
+unwritten.
 
 The tools are in `ext/tools/` (`progress.py`, `ratchet.py`, ...). The
 walk-through is `ext/tools/guides/14_progress.md`.
@@ -38,17 +39,17 @@ size, that these functions make.
 |---|---|--:|--:|---|--:|--:|
 | `client.exe` | the engine | 2,319 / 2,956 | 308,197 / 499,157 bytes | `████████████░░░░░░░░` 61.7% | 265 | 10 |
 | `server.dll` | the engine's server | 1,450 / 1,603 | 143,521 / 200,088 bytes | `██████████████░░░░░░` 71.7% | 19 | 5 |
-| `d3d.ren` | the Direct3D renderer | 190 / 491 | 25,527 / 221,649 bytes | `██░░░░░░░░░░░░░░░░░░` 11.5% | 122 | 51 |
+| `d3d.ren` | the Direct3D renderer | 339 / 488 | 72,784 / 221,634 bytes | `██████░░░░░░░░░░░░░░` 32.8% | 31 | 31 |
 | `cdaudio.dll` | the engine's CD-audio music driver | 49 / 54 | 4,227 / 4,272 bytes | `███████████████████░` 98.9% | 0 | 0 |
 | `ima.dll` | the engine's DirectMusic (IMA) music driver | 79 / 89 | 6,485 / 6,813 bytes | `███████████████████░` 95.1% | 0 | 0 |
 | `psycho.exe` | the launcher | 0 / 208 | 0 / 24,223 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 208 | 0 |
-| `dedicated.exe` | the dedicated server | 0 / 160 | 0 / 16,647 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 160 | 0 |
+| `dedicated.exe` | the dedicated server | 103 / 112 | 11,659 / 12,459 bytes | `██████████████████░░` 93.5% | 0 | 0 |
 | `cshell.dll` | the game: client | 0 / 5,666 | 0 / 892,498 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 5,666 | 0 |
-| `object.lto` | the game: server objects | 0 / 6,911 | 0 / 1,015,566 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 6,911 | 0 |
-| `DE_Msg.dll` | the engine's messages, not in the total | 0 / 8 resources | 0 / 3,322 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 8 | -- |
-| `cres.dll` | the game's client resources, not in the total | 0 / 42 resources | 0 / 31,706 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 42 | -- |
-| `sres.dll` | the game's server resources, not in the total | 0 / 3 resources | 0 / 2,448 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 3 | -- |
-| **All** | | **4,087 / 18,138** | **487,957 / 2,880,913 bytes** | `███░░░░░░░░░░░░░░░░░` **16.9%** | **13,351** | **66** |
+| `object.lto` | the game: server objects | 0 / 6,912 | 0 / 1,015,560 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 6,912 | 0 |
+| `DE_Msg.dll` | the engine's messages, not in the total | 8 / 8 resources | 3,322 / 3,322 bytes | `████████████████████` 100.0% | 0 | -- |
+| `cres.dll` | the game's client resources, not in the total | 42 / 42 resources | 31,706 / 31,706 bytes | `████████████████████` 100.0% | 0 | -- |
+| `sres.dll` | the game's server resources, not in the total | 3 / 3 resources | 2,448 / 2,448 bytes | `████████████████████` 100.0% | 0 | -- |
+| **All** | | **4,339 / 18,088** | **546,873 / 2,876,704 bytes** | `███░░░░░░░░░░░░░░░░░` **19.0%** | **13,101** | **46** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `identical.txt`. `make

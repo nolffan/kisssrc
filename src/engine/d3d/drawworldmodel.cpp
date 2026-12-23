@@ -1,35 +1,14 @@
 // drawworldmodel.cpp -- world models (the BSP objects that move).
 //
-// d3d.ren 0x10027640 .. 0x10029e50: 7 functions, 10256 bytes.
+// d3d.ren (KISS) 0x100305e0 .. 0x100310f0.
 //
-// The world models: the module table types 2 and 9 (0x10027690,
-// 0x100276c0) put each visible world model in one of two lists. The
-// opaque list is drawn with the lightmap polygon drawers of d3d_draw
-// (0x10028f40). The translucent list is drawn with gouraud polygons, lit
-// by the dynamic lights, clipped and projected here (0x10027770,
-// 0x100282f0).
-//
-// Evidence: The module table; .bss 0x100477b0 .. 0x100477c8 (the two
-// lists) is used only here. 0x10027770 and 0x100282f0 have only a
-// register entry (static functions under /Qip).
-//
-// Flags: this file needs "/Qip /O2" (not the /O1 of the .dsp). /O1 gives
-// an ebp frame to the loops with double spills, calls _sqrt (retail has
-// an inline fsqrt) and copies a DMatrix with "rep movs" (retail copies it
-// with mov pairs). Without /Qip, 0x10027770 and 0x100282f0 get no
-// register entry.
+// The visibility pass gives each world model to d3d_ProcessWorldModel, which
+// puts it in the visible set. The solid models use the polygon functions of
+// the world (d3d_draw.cpp) with a view matrix for the model. The translucent
+// models are drawn from back to front with gouraud polygons, lit by the
+// dynamic lights.
 //
 // Related source: PH drawworldmodel.cpp
-//
-// Functions (retail address, size, name):
-//   0x10027640    80  d3d_GetPolyVertices
-//   0x10027690    48  d3d_WorldModelPreFrame (module table type 2)
-//   0x100276c0   176  d3d_ProcessWorldModel (module table types 2 and 9)
-//   0x10027770  2944  d3d_DrawTranslucentWMList (static, register entry)
-//   0x100282f0  3152  d3d_DrawGouraudWMTree (static, register entry)
-//   0x10028f40  3824  d3d_DrawWorldModels (the csv row 0x10029bcc is a
-//                     label in it)
-//   0x10029e30    32  d3d_DrawTranslucentWorldModels
 
 
 // Includes...
@@ -44,21 +23,11 @@
 #include "common_draw.h"
 #include "d3d_clip.h"
 #include "drawpoly.h"
-
-// StdLith struct_bank.h.
-
-
-// A dynamic light that touches a polygon (a singly linked list).
+#include "texbind.h"
 
 
-// A link of an object queue (0x10 bytes, from g_ObjectLinkBank).
-
-
-// The view state (common_draw.cpp, 0x3c0 bytes).
-
-
-// d3d_SetDrawMode (0x100119c0) and d3d_DrawWorldPolies (0x10011a40) are in d3d_state.h.
-void	d3d_DrawPolyFlat(WorldPoly *pPoly);	// 0x10010e20 (d3d_draw.cpp)
+void	d3d_DrawPolyFlat(WorldPoly *pPoly);								// 0x1001bc80 (d3d_draw.cpp)
+void	d3d_LightPoly(WorldPoly *pPoly, ClipVert *pVerts, int nVerts);	// 0x1000a8d0 (drawoverlays.cpp)
 
 // Defines...
 
@@ -80,21 +49,35 @@ void	d3d_DrawPolyFlat(WorldPoly *pPoly);	// 0x10010e20 (d3d_draw.cpp)
 #define MAX_WMPOLY_VERTS	40
 
 
-// Globals... (static: .bss is in the order of definition)
-
-
 // Functions...
 
 static void d3d_DrawGouraudWMTree(LTObject *pObject, Node *pRoot, DWORD clipFlags);
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_GetPolyVertices   [0x10027640]
+//	ROUTINE:	d3d_GetWMPolyVertices   (name ours)
 //
 //	PURPOSE:	Gives the vertices of a polygon to draw: the T-junction
 //				fixed vertices when FixTJunc is set.
 // ----------------------------------------------------------------------- //
 
+inline void d3d_GetWMPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVerts, DWORD *pnVerts)
+{
+	if (g_CV_FixTJunc)
+	{
+		*ppVerts = &pPoly->m_Vertices[pPoly->m_nVertices];
+		*pnVerts = pPoly->m_nExtraVertices;
+	}
+	else
+	{
+		*ppVerts = pPoly->m_Vertices;
+		*pnVerts = pPoly->m_nVertices;
+	}
+}
+
+
+// The same for lmsurfaces.cpp, which calls it. Retail has no copy of this
+// function: remove it when lmsurfaces.cpp does not use it.
 void d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVerts, DWORD *pnVerts)
 {
 	if (g_CV_FixTJunc)
@@ -154,10 +137,10 @@ static BOOL d3d_FindWorldModelPortals(LTObject *pObject, WorldBsp *pBsp, DVector
 						pPortal = g_PortalMgr.m_Portals[g_PortalMgr.m_nPortals];
 						pPortal->m_pPoly = pPoly;
 						pPortal->m_pTransform = &((WorldModelInstance*)pObject)->m_Transform;
-						pPortal->m_UnknownAC0 = 0;
-						pPortal->m_UnknownAB0 = 0;
+						pPortal->m_bDistSet = 0;
+						pPortal->m_bCenterSet = 0;
 						pPortal->m_SurfaceFlags = pPoly->m_pSurface->m_Flags;
-						pPortal->m_UnknownACC = pPoly->m_pSurface->m_Unknown_0x5a;
+						pPortal->m_Flags = pPoly->m_pSurface->m_Unknown_0x5a;
 						g_PortalMgr.m_nPortals++;
 					}
 				}
@@ -189,6 +172,7 @@ void d3d_ProcessWorldModel(LTObject *pObject)
 	WorldModelInstance *pObj;
 	DMatrix mSavedView, mSavedFull;
 	DVector vCamPos;
+	ViewParams *pParams;
 	BOOL bDraw;
 
 	pObj = (WorldModelInstance*)pObject;
@@ -200,7 +184,8 @@ void d3d_ProcessWorldModel(LTObject *pObject)
 		MatMul(&g_ViewParams.m_mFullTransform, &g_ViewParams.m_DeviceTimesProjection, &g_ViewParams.m_mWorldToCamera);
 
 		// The camera position in the space of the world model.
-		MatVMul_H(&vCamPos, &pObj->m_BackTransform, &g_ViewParams.m_Pos);
+		pParams = &g_ViewParams;
+		MatVMul_H(&vCamPos, &pObj->m_BackTransform, &pParams->m_Pos);
 
 		bDraw = d3d_FindWorldModelPortals(pObject, pObj->m_pWorldData->m_pWorldBsp, &vCamPos, CLIP_ALL);
 
@@ -214,133 +199,6 @@ void d3d_ProcessWorldModel(LTObject *pObject)
 	{
 		d3d_GetVisibleSet()->m_SolidWorldModels.Add(pObject);
 	}
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_TransformClipProject
-//
-//	PURPOSE:	Transforms the vertices to the view, clips them and
-//				projects them to the screen. It gives FALSE when nothing is
-//				left. (Inline: 0x100282f0 has the only copy.)
-// ----------------------------------------------------------------------- //
-
-inline BOOL d3d_TransformClipProject(D3DTLVERTEX **ppVerts, DWORD *pnVerts, DWORD clipFlags)
-{
-	D3DTLVERTEX *pOut;
-	DWORD i;
-	float x, y, z, rhw;
-
-	g_ClipFlags = clipFlags;
-
-	// The transform.
-	pOut = *ppVerts;
-	for (i=*pnVerts; i; i--)
-	{
-		x = pOut->sx;
-		y = pOut->sy;
-		z = pOut->sz;
-		pOut->sz = g_ViewParams.m_mWorldToCamera.m[2][0]*x + g_ViewParams.m_mWorldToCamera.m[2][1]*y + g_ViewParams.m_mWorldToCamera.m[2][2]*z + g_ViewParams.m_mWorldToCamera.m[2][3];
-		pOut->sy = g_ViewParams.m_mWorldToCamera.m[1][0]*x + g_ViewParams.m_mWorldToCamera.m[1][1]*y + g_ViewParams.m_mWorldToCamera.m[1][2]*z + g_ViewParams.m_mWorldToCamera.m[1][3];
-		pOut->sx = g_ViewParams.m_mWorldToCamera.m[0][0]*x + g_ViewParams.m_mWorldToCamera.m[0][1]*y + g_ViewParams.m_mWorldToCamera.m[0][2]*z + g_ViewParams.m_mWorldToCamera.m[0][3];
-		pOut++;
-	}
-
-	// The clip.
-	if (!ClipPoly(g_ClipFlags, (ClipVert**)ppVerts, (int*)pnVerts))
-		return(FALSE);
-
-	// The projection.
-	pOut = *ppVerts;
-	for (i=*pnVerts; i; i--)
-	{
-		rhw = 1.0f / pOut->sz;
-		pOut->rhw = rhw;
-		pOut->sx = (pOut->sx*g_ViewParams.m_fProjX + pOut->sz*g_ViewParams.m_fProjXZ) * rhw;
-		pOut->sy = (pOut->sy*g_ViewParams.m_fProjY + pOut->sz*g_ViewParams.m_fProjYZ) * rhw;
-		pOut->sz = (pOut->sz*g_ViewParams.m_fProjZ + g_ViewParams.m_fProjZW) * rhw;
-		pOut++;
-	}
-
-	return(TRUE);
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_SetPolyTexture
-//
-//	PURPOSE:	Binds a texture to the current texture stage. It gives
-//				FALSE when the texture cannot be loaded. (Inline: 0x100282f0
-//				has the only copy.)
-// ----------------------------------------------------------------------- //
-
-inline BOOL d3d_SetPolyTexture(SharedTexture *pTexture)
-{
-	DWORD stage;
-	RTexture *pData, *pFirst;
-
-	if (!pTexture)
-	{
-		if (g_pCurTexture[g_CurTextureStage])
-		{
-			// RETAIL BUG: this clears stage 0, not g_CurTextureStage.
-			g_pD3DDevice->SetTexture(0, NULL);
-			g_pCurTexture[g_CurTextureStage] = NULL;
-		}
-
-		return(TRUE);
-	}
-
-	stage = g_CurTextureStage;
-	if (pTexture->m_pRenderData)
-	{
-		for (pData=pTexture->m_pRenderData; pData; pData=pData->m_pNext)
-		{
-			if (pData->m_Stage == (BYTE)stage)
-				break;
-		}
-
-		if (pData)
-		{
-			if (pData == g_pCurTexture[stage])
-				return(TRUE);
-
-			goto Bind;
-		}
-	}
-
-	pFirst = pTexture->m_pRenderData;
-	if (!pFirst)
-	{
-		pData = (RTexture*)d3d_SetTexture(pTexture, stage, 0);
-		if (!pData)
-			return(FALSE);
-	}
-	else
-	{
-		pData = (RTexture*)d3d_SetTexture(pTexture, stage, 1);
-		if (!pData)
-			return(FALSE);
-
-		pData->m_pNext = pFirst->m_pNext;
-		pFirst->m_pNext = pData;
-	}
-
-Bind:
-	g_pCurTexture[pData->m_Stage] = pData;
-	if (pData->m_FrameCode != g_CurFrameCode)
-	{
-		dl_Remove(&pData->m_Link);
-		dl_Insert(g_TextureList.m_pPrev, &pData->m_Link);
-		g_pStruct->m_nTrisDrawn += pData->m_MemoryUse;
-		pData->m_FrameCode = g_CurFrameCode;
-	}
-
-	g_pD3DDevice->SetTexture(pData->m_Stage, pData->m_pD3DTexture);
-	g_nTextureBinds++;
-	g_TextureScale[pData->m_Stage][0] = pData->m_fInvWidth;
-	g_TextureScale[pData->m_Stage][1] = pData->m_fInvHeight;
-	return(TRUE);
 }
 
 
@@ -368,148 +226,111 @@ static void d3d_DrawTranslucentWorldModel(ViewParams *pParams, LTObject *pObject
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawGouraudWMTree   [0x100282f0]
+// Small inline parts of the vertex copy (names ours).
+// ----------------------------------------------------------------------- //
+
+inline void d3d_SetWMVertPos(ClipVert *pVert, DVector *pPos)
+{
+	pVert->m_vPos.x = pPos->x;
+	pVert->m_vPos.y = pPos->y;
+	pVert->m_vPos.z = pPos->z;
+}
+
+inline void d3d_SetWMVertColor(ClipVert *pVert, SPolyVertex *pSrc)
+{
+	pVert->m_Color[2] = g_LightTableR[pSrc->m_ColorR];
+	pVert->m_Color[1] = g_LightTableG[pSrc->m_ColorG];
+	pVert->m_Color[0] = g_LightTableB[pSrc->m_ColorB];
+	pVert->m_Color[3] = g_CurObjectAlpha;
+}
+
+inline void d3d_SetWMVertUV(ClipVert *pVert, float u, float v)
+{
+	pVert->m_fU = u;
+	pVert->m_fV = v;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawGouraudWMTree   [0x10030db0]
 //
 //	PURPOSE:	Draws the polygons of a world model BSP as gouraud
-//				polygons: the vertex colors, the dynamic lights, the
-//				transform, the clip and the projection.
+//				polygons, with the dynamic lights. A polygon that is a
+//				portal goes to the visible set.
 //
-// NEAR: 3056 of 3152 bytes. The flow is the same. The register and
-// slot allocation differs: retail keeps pPoly, the light position and
-// the light colors (as doubles) in stack slots, and its vertex loop
-// counts down in ebp. The transform, clip and projection are an inline
-// function with pointers to pVerts and nVerts (retail uses esi and edi
-// for these pointers).
+// NEAR: the flow is the same. Retail calls d3d_FindStageTexture, and our
+// copy is expanded. The registers and the stack slots differ.
 // ----------------------------------------------------------------------- //
 
 static void d3d_DrawGouraudWMTree(LTObject *pObject, Node *pRoot, DWORD clipFlags)
 {
 	Node *stack[NODESTACK_SIZE], **pStack;
-	Node *pNode;
 	WorldPoly *pPoly;
-	D3DTLVERTEX verts[MAX_WMPOLY_VERTS], *pVerts, *pOut;
+	ClipVert verts[MAX_WMPOLY_VERTS], *pVerts, *pOut;
 	SPolyVertex *pSrc;
-	DWORD nVerts, i;
-	LightLink *pLightLink;
-	LTObject *pLight;
-	DPlane *pPlane;
-	float dist, radius, distSqr, scale, oneOverRadius, radiusSqr;
-	float lx, ly, lz, dx, dy, dz;
-	float fR, fG, fB;
-	DWORD r, g, b;
-	long newR, newG, newB;
+	int nVerts, i;
 
 	g_ClipFlags = clipFlags;
 	pStack = stack;
-	pNode = pRoot;
 
 	for (;;)
 	{
-		while (pNode->m_Flags & (NF_IN|NF_OUT))
+		while (pRoot->m_Flags & (NF_IN|NF_OUT))
 		{
 			if (pStack == stack)
 				return;
 
-			pNode = *--pStack;
+			pRoot = *--pStack;
 		}
 
-		pPoly = pNode->m_pPoly;
+		pPoly = pRoot->m_pPoly;
 		if (pPoly && !(pPoly->m_pSurface->m_Flags & SURF_INVISIBLE))
 		{
-			// The vertices.
-			pOut = verts;
-			d3d_GetPolyVertices(pPoly, &pSrc, &nVerts);
-			for (i=nVerts; i > 0; i--)
+			if (g_bDrawPortals && pPoly->m_pSurface->m_Unknown_0x58 != PORTAL_NONE)
 			{
-				pOut->sx = pSrc->m_Vertex->m_Vec.x;
-				pOut->sy = pSrc->m_Vertex->m_Vec.y;
-				pOut->sz = pSrc->m_Vertex->m_Vec.z;
-				((BYTE*)&pOut->color)[2] = g_LightTableR[pSrc->m_ColorR];
-				((BYTE*)&pOut->color)[1] = g_LightTableG[pSrc->m_ColorG];
-				((BYTE*)&pOut->color)[0] = g_LightTableB[pSrc->m_ColorB];
-				((BYTE*)&pOut->color)[3] = pObject->m_ColorA;
-				pOut->tu = pSrc->m_U;
-				pOut->tv = pSrc->m_V;
+				d3d_GetVisibleSet()->AddPortalPoly(pPoly, &((WorldModelInstance*)pObject)->m_Transform);
+				goto NextNode;
+			}
+
+			// The vertices.
+			d3d_GetWMPolyVertices(pPoly, &pSrc, (DWORD*)&nVerts);
+
+			pOut = verts;
+			for (i=nVerts; (DWORD)i > 0; i--)
+			{
+				d3d_SetWMVertPos(pOut, &pSrc->m_Vertex->m_Vec);
+				d3d_SetWMVertColor(pOut, pSrc);
+				d3d_SetWMVertUV(pOut, pSrc->m_U, pSrc->m_V);
 				pOut++;
 				pSrc++;
 			}
 
-			pVerts = verts;
-
 			// The dynamic lights.
-			for (pLightLink=pPoly->m_pLights; pLightLink; pLightLink=pLightLink->m_pNext)
-			{
-				pLight = pLightLink->m_pLight;
-				lx = pLight->m_Pos.x;
-				ly = pLight->m_Pos.y;
-				lz = pLight->m_Pos.z;
-				b = pLight->m_ColorB;
-				g = pLight->m_ColorG;
-				r = pLight->m_ColorR;
-				g_nLightTests++;
+			pVerts = verts;
+			d3d_LightPoly(pPoly, verts, nVerts);
 
-				pPlane = pPoly->m_pSurface->m_pPlane;
-				dist = pPlane->m_Normal.x*pLight->m_Pos.x + pPlane->m_Normal.y*pLight->m_Pos.y + pPlane->m_Normal.z*pLight->m_Pos.z - pPlane->m_Dist;
-				fR = (float)r - (255.0f - (float)r);
-				fG = (float)g - (255.0f - (float)g);
-				fB = (float)b - (255.0f - (float)b);
-				if (dist < 0.0f)
-					dist = -dist;
-
-				radius = ((DynamicLight*)pLight)->m_LightRadius;
-				if (dist < radius)
-				{
-					oneOverRadius = 1.0f / radius;
-					radiusSqr = radius * radius;
-
-					// RETAIL BUG: this loop uses m_nVertices, not the vertex
-					// count that d3d_GetPolyVertices gave. With FixTJunc the
-					// two counts are different.
-					pOut = verts;
-					for (i=pPoly->m_nVertices; i; i--)
-					{
-						dx = pOut->sx - lx;
-						dy = pOut->sy - ly;
-						dz = pOut->sz - lz;
-						distSqr = dz*dz + dy*dy + dx*dx;
-						if (distSqr < radiusSqr)
-						{
-							scale = 1.0f - (float)sqrt(distSqr) * oneOverRadius;
-							newR = ((BYTE*)&pOut->color)[2] + (long)(fR * scale);
-							newG = ((BYTE*)&pOut->color)[1] + (long)(fG * scale);
-							newB = ((BYTE*)&pOut->color)[0] + (long)(fB * scale);
-
-							if (newR > 255) newR = 255; else if (newR < 0) newR = 0;
-							if (newG > 255) newG = 255; else if (newG < 0) newG = 0;
-							if (newB > 255) newB = 255; else if (newB < 0) newB = 0;
-
-							((BYTE*)&pOut->color)[1] = (BYTE)newG;
-							((BYTE*)&pOut->color)[0] = (BYTE)newB;
-							((BYTE*)&pOut->color)[2] = (BYTE)newR;
-						}
-
-						pOut++;
-					}
-				}
-			}
-
-			// The transform, the clip and the projection.
-			if (!d3d_TransformClipProject(&pVerts, &nVerts, clipFlags))
+			g_ClipFlags = CLIP_ALL;
+			if (!d3d_XFormClipPoly(&pVerts, &nVerts, &g_ViewParams, 0))
 				goto NextNode;
 
 			// The texture.
-			if (!d3d_SetPolyTexture((SharedTexture*)pPoly->m_pSurface->m_pTexture))
+			if (pPoly->m_pSurface->m_pTexture)
 			{
-				d3d_DrawPolyFlat(pPoly);
-				goto NextNode;
+				if (!d3d_SetPolyTexture(pPoly->m_pSurface->m_pTexture, g_CurTextureStage))
+				{
+					d3d_DrawPolyFlat(pPoly);
+					goto NextNode;
+				}
+			}
+			else
+			{
+				d3d_DisableStageTexture();
 			}
 
 			pOut = pVerts;
-			i = nVerts;
-			while (i--)
+			for (i=nVerts; i; i--)
 			{
-				pOut->tv *= g_TextureScale[0][1];
-				pOut->tu = g_TextureScale[0][0] * pOut->tu;
+				d3d_SetWMVertUV(pOut, pOut->m_fU * g_TextureScale[0][0], pOut->m_fV * g_TextureScale[0][1]);
 				pOut++;
 			}
 
@@ -518,10 +339,10 @@ static void d3d_DrawGouraudWMTree(LTObject *pObject, Node *pRoot, DWORD clipFlag
 		}
 
 NextNode:
-		if (!(pNode->m_Sides[0]->m_Flags & (NF_IN|NF_OUT)))
-			*pStack++ = pNode->m_Sides[0];
+		if (!(pRoot->m_Sides[0]->m_Flags & (NF_IN|NF_OUT)))
+			*pStack++ = pRoot->m_Sides[0];
 
-		pNode = pNode->m_Sides[1];
+		pRoot = pRoot->m_Sides[1];
 	}
 }
 
@@ -586,6 +407,9 @@ static void d3d_DrawWorldModelPolies(LTObject *pObject, WorldBsp *pBsp, DVector 
 //	PURPOSE:	Draws the solid world models with the polygon functions of
 //				the world. A model with a translucent surface goes to
 //				the translucent set.
+//
+// NEAR: 4 lines. Retail loads pObj->m_pWorldData before the last FPU
+// operations of the camera position.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawWorldModels()
@@ -595,6 +419,7 @@ void d3d_DrawWorldModels()
 	WorldBsp *pBsp;
 	DMatrix mSavedView, mSavedFull;
 	DVector vCamPos;
+	ViewParams *pParams;
 	DWORD i;
 
 	pVisibleSet = d3d_GetVisibleSet();
@@ -625,7 +450,8 @@ void d3d_DrawWorldModels()
 		d3d_SetDrawMode(0);
 
 		// The camera position in the space of the world model.
-		MatVMul_H(&vCamPos, &pObj->m_BackTransform, &g_ViewParams.m_Pos);
+		pParams = &g_ViewParams;
+		MatVMul_H(&vCamPos, &pObj->m_BackTransform, &pParams->m_Pos);
 
 		d3d_DrawWorldModelPolies(pObj, pObj->m_pWorldData->m_pWorldBsp, &vCamPos, CLIP_ALL);
 		d3d_DrawWorldPolies(0);

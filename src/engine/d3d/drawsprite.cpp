@@ -183,7 +183,7 @@ extern LPDIRECT3DDEVICE3	g_pD3DDevice;			// 0x100461f8 (d3d_init.cpp)
 extern float			g_TextureScale[2][2];		// 0x10046510 (d3d_texture.cpp)
 extern RTexture			*g_pCurTexture[2];			// 0x10046520 (d3d_texture.cpp)
 
-int		d3d_SetTexture(void *pTexture, DWORD stage, DWORD flags);			// 0x10019690 (d3d_texture.cpp)
+RTexture*	d3d_SetTexture(SharedTexture *pTexture, DWORD stage, DWORD flags);	// 0x10023f30 (d3d_texture.cpp)
 int		d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage);			// 0x10007d10 (drawpsys_tri.cpp)
 void	d3d_SetupTransform(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat);	// 0x10007b20 (drawpsys_tri.cpp)
 
@@ -361,12 +361,12 @@ inline void d3d_ProjectBiasedVert(ClipVert *pVert, float fZBias)
 {
 	DVector vTemp, vBiased, vBiasedOut;
 
-	MatVMul_H(&vTemp, &g_ViewParams.m_mProjection, &pVert->m_vPos);
+	MatVMul_H(&vTemp, &g_ViewParams.m_DeviceTimesProjection, &pVert->m_vPos);
 
 	vBiased.x = pVert->m_vPos.x;
 	vBiased.y = pVert->m_vPos.y;
 	vBiased.z = pVert->m_vPos.z + fZBias;
-	pVert->m_fRHW = MatVMul_H(&vBiasedOut, &g_ViewParams.m_mProjection, &vBiased);
+	pVert->m_fRHW = MatVMul_H(&vBiasedOut, &g_ViewParams.m_DeviceTimesProjection, &vBiased);
 
 	pVert->m_vPos.x = vTemp.x;
 	pVert->m_vPos.y = vTemp.y;
@@ -556,7 +556,7 @@ static void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVec
 	vForward.x = 0.0f;
 	vForward.y = 0.0f;
 	vForward.z = -1.0f;
-	MatVMul_InPlace_3x3(&mTransform, &vForward);
+	d3d_MatVMul_InPlace_3x3(&mTransform, &vForward);
 
 	VEC_SUB(vToView, pParams->m_Pos, *pPos);
 	if(VEC_DOT(vToView, vForward) < 0.0f)
@@ -739,7 +739,7 @@ void d3d_DrawSprites()
 	if(pSaturation->m_nObjects > 0 || bNoZSaturation == TRUE)
 	{
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
-		if(g_bSaturateCapable == 1)
+		if(g_D3DCaps.m_bSaturate == 1)
 			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_ONE);
 
 		if(pSaturation->m_nObjects > 0)
@@ -756,7 +756,7 @@ void d3d_DrawSprites()
 		}
 
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
-		if(g_bSaturateCapable == 1)
+		if(g_D3DCaps.m_bSaturate == 1)
 			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
 	}
 

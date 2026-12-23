@@ -76,6 +76,7 @@
 	extern DWORD			g_nLightTests;				// 0x100459bc
 	extern DWORD			g_nClipTests;				// 0x100459b8
 	extern DWORD			g_nLeavesVisible;			// 0x100459b4
+	extern DWORD			g_nLeafPolies;				// 0x10166634 KISS (name ours)
 	extern DWORD			g_nSkyPortals;				// 0x100459b0
 	extern DWORD			g_nSkyPolies;				// 0x100459ac
 	extern DWORD			g_nTrianglesDrawn;			// 0x100459a8
@@ -110,9 +111,28 @@
 	void	d3d_TermWorldBanks();													// 0x1000d190
 	void	d3d_InitWorldBanks();													// 0x1000d1d0
 	void	d3d_ClearWorldBankList();												// 0x1000d220
-	int		d3d_InitFrame(SceneDesc *pDesc);					// 0x1000d230
+	int		d3d_InitFrame(SceneDesc *pDesc, ClipVert *pScratch);	// 0x100198c0
 	int		d3d_InitViewParams(ViewParams *pParams, ViewBox *pBox,
-				float xFov, float yFov, float nearZ, float farZ,
-				_CVector<float> *pPos, DRotation_t *pRot, _CVector<float> *pScale);	// 0x1000daf0
+				float screenMinX, float screenMinY, float screenMaxX, float screenMaxY,
+				DMatrix *pMat, _CVector<float> vScale);				// 0x10016c90
+	// KISS (names ours). The box for a part of the screen in pParams.
+	void	d3d_InitViewBox(ViewBox *pBox, float nearZ, float farZ, ViewParams *pParams,
+				float minX, float minY, float maxX, float maxY);	// 0x10016a30
+	// MatVMul_3x3 with a real body. 0x10010a30 (name ours).
+	void	d3d_MatVMul_3x3(DVector *pDest, DMatrix *pMat, DVector *pSrc);
+
+	// MatVMul_InPlace_3x3 that calls it (name ours).
+	inline void d3d_MatVMul_InPlace_3x3(DMatrix *pMat, DVector *pSrc)
+	{
+		DVector temp;
+
+		d3d_MatVMul_3x3(&temp, pMat, pSrc);
+		VEC_COPY(*pSrc, temp);
+	}
+
+	void	d3d_NextFrameCode(struct D3DRenderContext *pContext);	// 0x10016800
+	void	d3d_ResetBspFrameCodes(WorldBsp *pBsp);					// 0x10016860
+	int		d3d_NodeFilter(struct VisNode *pNode);					// 0x10016920
+	void	d3d_SetupSkyStuff();									// 0x100197d0
 
 #endif  // __COMMON_DRAW_H__

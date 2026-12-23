@@ -66,7 +66,7 @@ extern CMoArray<WORD>		g_ParticleIndices;			// 0x100466c0 (drawparticles.cpp): t
 void	d3d_SetupTransform(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat);	// 0x10007b20 (texstage.cpp)
 int		d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage);	// 0x10007d10 (texstage.cpp)
 Node*	i_IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
-			DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode));	// 0x1002a0a0 (intersect_line.cpp)
+			DVector *pIPos, DPlane *pIPlane, void (*fn)(Node *pNode), DDWORD clipToFlags);	// 0x1000b870 (intersect_line.cpp)
 
 
 // Globals...
@@ -183,7 +183,7 @@ void d3d_DrawParticleSystem(LTParticleSystem *pSystem)
 		vTo.y = vFrom.y - 200.0f;
 		vTo.z = vFrom.z;
 
-		if(i_IntersectLine(g_pWorldBsp->m_RootNode, &vFrom, &vTo, &vIPos, &iPlane, NULL))
+		if(i_IntersectLine(g_pWorldBsp->m_RootNode, &vFrom, &vTo, &vIPos, &iPlane, NULL, 1))
 		{
 			pShadow = &mShadow;
 			pShadow->m[0][0] = iPlane.m_Normal.y;

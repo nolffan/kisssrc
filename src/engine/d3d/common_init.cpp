@@ -52,13 +52,13 @@ DBOOL		d3d_ReleaseTexture(void *pTexture);						// 0x10019bd0 (d3d_texture.cpp)
 DBOOL		d3d_SetMasterTexture(void *pTexture);					// 0x10019c10 (d3d_texture.cpp)
 void*		d3d_CreateContext(void *pParams);						// 0x10014710 (d3d_init.cpp)
 void		d3d_DeleteContext(void *pContext);						// 0x10014420 (d3d_init.cpp)
-void		d3d_Clear(RECT *pRect, DWORD flags, DWORD color);					// 0x10011930 (d3d_draw.cpp)
+void		d3d_Clear(RECT *pRect, DWORD flags, DVector *pColor);					// 0x10011930 (d3d_draw.cpp)
 DBOOL		d3d_Start3D();											// 0x10014660 (d3d_init.cpp)
 DBOOL		d3d_End3D();											// 0x100146a0 (d3d_init.cpp)
 void		d3d_SetShadowTexture(void *pTexture);					// KISS 0x100209f0 (d3d_init.cpp)
 void		d3d_SetSkyBoxTextures(DWORD *pTextures);				// KISS 0x10020a00 (d3d_init.cpp)
 void		d3d_UnknownF8(DBYTE val);								// KISS 0x10020a20 (d3d_init.cpp)
-void		d3d_WriteScreenPCX(void *pFilename, void *pWidth, void *pHeight);	// KISS 0x10021c36 (d3d_surface.cpp)
+void		d3d_WriteScreenPCX(char *pFilename, DWORD width, DWORD height);	// KISS 0x10021c36 (d3d_surface.cpp)
 void		d3d_GetNumBackBuffers(DWORD *pNumBackBuffers);			// KISS 0x1002278e (d3d_surface.cpp)
 DBOOL		d3d_IsIn3D();											// 0x100146e0 (d3d_init.cpp)
 DBOOL		d3d_StartOptimized2D();									// 0x10015e10 (d3d_optimizedsurface.cpp)
@@ -149,7 +149,7 @@ void d3d_FreeDeviceList()
 //	PURPOSE:	Returns TRUE if the console variable "nullrender" is set.
 // ----------------------------------------------------------------------- //
 
-BOOL d3d_IsNullRender()
+static inline BOOL d3d_IsNullRender()
 {
 	return(g_pStruct->GetParameterValueFloat(g_pStruct->GetParameter("nullrender")) != 0.0f);
 }
@@ -292,6 +292,7 @@ static HRESULT WINAPI d3d_EnumModesCallback(LPDDSURFACEDESC2 pDesc, LPVOID pUser
 		if(pMode)
 		{
 			pMode->m_bHardware = TRUE;
+			OutputDebugString("*** glup ***");
 			strncpy(pMode->m_InternalName, g_pEnumDevice->m_Name, sizeof(pMode->m_InternalName)-1);
 			strncpy(pMode->m_Description, g_pEnumDevice->m_Desc, sizeof(pMode->m_Description)-1);
 			pMode->m_Width = pDesc->dwWidth;
@@ -408,7 +409,7 @@ extern "C" void RenderDLLSetup(RenderStruct *pStruct)
 	pStruct->BlitToScreen = d3d_BlitToScreen;
 	pStruct->UnknownE4 = d3d_GetNumBackBuffers;
 	pStruct->UnknownE8 = d3d_UnknownE8;
-	pStruct->UnknownEC = d3d_WriteScreenPCX;
+	pStruct->UnknownEC = (void (*)(void*, void*, void*))d3d_WriteScreenPCX;
 	pStruct->SetShadowTexture = d3d_SetShadowTexture;
 	pStruct->SetSkyBoxTextures = d3d_SetSkyBoxTextures;
 	pStruct->UnknownF8 = d3d_UnknownF8;
@@ -454,18 +455,18 @@ static inline D3DDeviceInfo* d3d_FindDevice(char *pName)
 //				formats. It is inline in d3d_Init: it has no address.
 // ----------------------------------------------------------------------- //
 
-static inline BOOL d3d_InitScreenFormat()
+static inline BOOL d3d_InitScreenFormat(LPDIRECTDRAWSURFACE4 pSurface)
 {
 	DDPIXELFORMAT pf;
 	DWORD rBits, gBits, bBits;
 
 	memset(&pf, 0, sizeof(pf));
 	pf.dwSize = sizeof(pf);
-	g_pFrontBuffer->GetPixelFormat(&pf);
+	pSurface->GetPixelFormat(&pf);
 
-	rBits = (WORD)CountBits(pf.dwRBitMask);
-	gBits = (WORD)CountBits(pf.dwGBitMask);
-	bBits = (WORD)CountBits(pf.dwBBitMask);
+	rBits = CountBits(pf.dwRBitMask);
+	gBits = CountBits(pf.dwGBitMask);
+	bBits = CountBits(pf.dwBBitMask);
 
 	if(rBits == 5 && gBits == 5 && bBits == 5)
 	{
@@ -525,13 +526,14 @@ int d3d_Init(RenderStructInit *pInit)
 	pDevice = NULL;
 	if(pInit->m_Mode.m_InternalName[0] != 0)
 	{
-		pTest = d3d_FindDevice(pInit->m_Mode.m_InternalName);
-		if(pTest)
+		pDevice = d3d_FindDevice(pInit->m_Mode.m_InternalName);
+		if(pDevice)
 		{
-			if(d3d_InitDevice(pTest, pInit))
-				pDevice = pTest;
-			else
+			if(!d3d_InitDevice(pDevice, pInit))
+			{
 				AddDebugMessage(1, "Can't initialize hardware device: %s", pInit->m_Mode.m_InternalName);
+				pDevice = NULL;
+			}
 		}
 		else
 		{
@@ -593,7 +595,7 @@ int d3d_Init(RenderStructInit *pInit)
 		SetWindowPos(g_hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE);
 	}
 
-	if(!d3d_InitScreenFormat())
+	if(!d3d_InitScreenFormat(g_pFrontBuffer))
 	{
 		d3d_Term();
 		AddDebugMessage(0, "Unknown DirectDraw surface format.");

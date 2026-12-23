@@ -107,11 +107,20 @@ SOURCE=.\drawpsys_tri.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\d3d_matrix.cpp
+SOURCE=.\drawmodel.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\drawmodel.cpp
+SOURCE=.\modellight.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -124,6 +133,15 @@ SOURCE=.\common_draw.cpp
 # Begin Source File
 
 SOURCE=.\common_init.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -131,11 +149,41 @@ SOURCE=.\common_stuff.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\histogram.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\portals.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
+# End Source File
+# Begin Source File
+
+SOURCE=.\quantize.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\pcxfile.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\surfsprites.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -152,6 +200,15 @@ SOURCE=.\counter.cpp
 # Begin Source File
 
 SOURCE=.\d3d_draw.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -159,11 +216,33 @@ SOURCE=.\d3d_skyobjects.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\d3d_gamma.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\d3d_init.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
 SOURCE=.\d3d_optimizedsurface.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -181,6 +260,15 @@ SOURCE=.\d3d_surface.cpp
 # Begin Source File
 
 SOURCE=.\d3d_texture.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -209,6 +297,15 @@ SOURCE=.\drawoverlays.cpp
 # Begin Source File
 
 SOURCE=.\drawparticles.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -229,6 +326,10 @@ SOURCE=.\drawworldmodel.cpp
 # Begin Source File
 
 SOURCE=.\gdenum.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\shared\geomroutines.cpp
 # End Source File
 # Begin Source File
 
@@ -260,11 +361,33 @@ SOURCE=.\drawlightmaps.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\shared\lthread.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
+# End Source File
+# Begin Source File
+
 SOURCE=.\modelanim.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\tagnodes.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob2
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 

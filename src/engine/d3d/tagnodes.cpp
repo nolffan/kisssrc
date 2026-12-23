@@ -53,11 +53,11 @@ extern DWORD			g_CurTextureStage;			// 0x1004603c (d3d_init.cpp)
 extern RTexture*		g_pCurTexture[2];			// 0x10046520 (d3d_texture.cpp)
 
 void	d3d_ProcessLights();						// KISS 0x10027790 (drawlight.cpp)
-void	d3d_DrawSky();								// 0x10024210 (drawsky.cpp)
-void	d3d_DrawPolyFlat(WorldPoly *pPoly);			// 0x10010e20 (d3d_draw.cpp)
+void	d3d_DrawSky();								// 0x1002deb0 (drawsky.cpp)
+void	d3d_DrawPolyFlat(WorldPoly *pPoly);			// 0x1001bc80 (d3d_draw.cpp)
 void	d3d_DrawGouraudPoly(WorldPoly *pPoly);		// 0x1001a180 (drawgouraud.cpp)
 struct VisNode;
-int		d3d_NodeFilter(VisNode *pNode);				// 0x1000cf80 (common_draw.cpp)
+int		d3d_NodeFilter(VisNode *pNode);				// 0x10016920 (common_draw.cpp)
 
 // The world tree walk (worldtree.cpp).
 #include "worldtree.h"
@@ -84,12 +84,12 @@ static WorldPoly		*g_pTagPoly;			// 0x10176908
 
 // Functions...
 
-BOOL	d3d_AllInFront(DPlane *pPlane);
-BOOL	d3d_AllBehind(DPlane *pPlane);
+inline BOOL	d3d_AllInFront(DPlane *pPlane);
+inline BOOL	d3d_AllBehind(DPlane *pPlane);
 void	d3d_ProcessObjectCB(LTObject *pObject, void *pUser);
 void	d3d_AddNodeObjects(ObjectTreeNode *pNode, LTObject ***pppList, int *pnObjects);
 void	d3d_ProcessLeafCB(Leaf *pLeaf, void *pUser);
-static void	d3d_TagAndDrawWorld(BOOL bNoPVS, BOOL bDraw);
+void	d3d_TagAndDrawWorld(BOOL bNoPVS, BOOL bDraw);
 
 
 // ----------------------------------------------------------------------- //
@@ -156,8 +156,8 @@ VisibleSet::VisibleSet()
 {
 	dl_TieOff(&m_Sets);
 	m_Flags = VSFLAG_REBUILD;
-	m_SolidPolies.m_Polies.SetCacheSize(512);
-	m_SkyPortalPolies.m_Polies.SetCacheSize(32);
+	m_SolidPolies.SetCacheSize(512);
+	m_SkyPortalPolies.SetCacheSize(32);
 	ClearSet();
 }
 
@@ -173,6 +173,8 @@ AllocSet::AllocSet()
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	VisibleSet::Init   [0x10035d00]
+//
+// NEAR: ours expands VisibleSet::Term, and retail calls it.
 // ----------------------------------------------------------------------- //
 
 BOOL VisibleSet::Init()
@@ -240,8 +242,8 @@ void VisibleSet::ClearSet()
 	DLink *pCur;
 
 	m_pViewLeaf = NULL;
-	m_SolidPolies.m_nUsed = 0;
-	m_SkyPortalPolies.m_nUsed = 0;
+	m_nSolidPolies = 0;
+	m_nSkyPortalPolies = 0;
 	m_nPortalPolies = 0;
 
 	for (pCur=m_Sets.m_pNext; pCur != &m_Sets; pCur=pCur->m_pNext)
@@ -254,6 +256,7 @@ void VisibleSet::ClearSet()
 //
 //	PURPOSE:	Tests a sphere against the view frustum. FALSE if it is
 //				outside. *pClipFlags gets the planes that it touches.
+//				Retail uses the planes of the really close view here.
 // ----------------------------------------------------------------------- //
 
 static __inline BOOL d3d_ClipSphere(DVector *pCenter, float radius, DWORD *pClipFlags)
@@ -263,7 +266,7 @@ static __inline BOOL d3d_ClipSphere(DVector *pCenter, float radius, DWORD *pClip
 	float dist;
 
 	*pClipFlags = 0x3f;
-	pPlane = g_ClipPlanes;
+	pPlane = g_ClipPlanes2;
 	for (i=0; i < 6; i++)
 	{
 		dist = pPlane->m_Normal.x*pCenter->x + pPlane->m_Normal.y*pCenter->y + pPlane->m_Normal.z*pCenter->z - pPlane->m_Dist;
@@ -338,6 +341,8 @@ static __inline void d3d_QueuePoly(WorldPoly *pPoly)
 //	PURPOSE:	Walks the BSP without a PVS: it gives the objects of each
 //				node to the object modules and queues the polygons in
 //				the view frustum.
+//
+// NEAR: ours expands d3d_ProcessObjectCB, and retail calls it.
 // ----------------------------------------------------------------------- //
 
 void d3d_TagNodes(Node *pNode)
@@ -428,13 +433,16 @@ void d3d_ProcessObjectCB(LTObject *pObject, void *pUser)
 //				corners) are behind a plane.
 // ----------------------------------------------------------------------- //
 
-BOOL d3d_AllBehind(DPlane *pPlane)
+inline BOOL d3d_AllBehind(DPlane *pPlane)
 {
-	return(d3d_PlaneDist(pPlane, g_ViewPoints[0]) < 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[1]) < 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[2]) < 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[3]) < 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[4]) < 0.0f);
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[0]) < 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[1]) < 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[2]) < 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[3]) < 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[4]) < 0.0f)
+		return(TRUE);
+
+	return(FALSE);
 }
 
 
@@ -443,6 +451,9 @@ BOOL d3d_AllBehind(DPlane *pPlane)
 //
 //	PURPOSE:	Draws the polygons of the BSP from back to front (the
 //				polygons that d3d_TagNodes tagged in this frame).
+//
+// NEAR: the FPU order in the expanded copies of d3d_AllBehind and
+// d3d_AllInFront.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawNodes(Node *pNode)
@@ -497,13 +508,16 @@ void d3d_DrawNodes(Node *pNode)
 //	PURPOSE:	TRUE if all the points of the view are in front of a plane.
 // ----------------------------------------------------------------------- //
 
-BOOL d3d_AllInFront(DPlane *pPlane)
+inline BOOL d3d_AllInFront(DPlane *pPlane)
 {
-	return(d3d_PlaneDist(pPlane, g_ViewPoints[0]) > 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[1]) > 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[2]) > 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[3]) > 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[4]) > 0.0f);
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[0]) > 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[1]) > 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[2]) > 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[3]) > 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[4]) > 0.0f)
+		return(TRUE);
+
+	return(FALSE);
 }
 
 
@@ -549,9 +563,11 @@ static __inline void d3d_ProcessLeafObjects(Leaf *pLeaf)
 //
 //	PURPOSE:	Fills the visible set (if it is too old), then draws the
 //				sky, the lights and the polygons.
+//
+// NEAR: 2 lines. The order of two increments in the loop of the polygons.
 // ----------------------------------------------------------------------- //
 
-static void d3d_TagAndDrawWorld(BOOL bNoPVS, BOOL bDraw)
+void d3d_TagAndDrawWorld(BOOL bNoPVS, BOOL bDraw)
 {
 	FindObjInfo info;
 	DWORD i, nPolies;
@@ -614,8 +630,8 @@ static void d3d_TagAndDrawWorld(BOOL bNoPVS, BOOL bDraw)
 		return;
 	}
 
-	ppPoly = g_VisibleSet.m_SolidPolies.m_Polies.GetArray();
-	for (nPolies=g_VisibleSet.m_SolidPolies.m_nUsed; nPolies; nPolies--, ppPoly++)
+	ppPoly = g_VisibleSet.m_SolidPolies.GetArray();
+	for (nPolies=g_VisibleSet.m_nSolidPolies; nPolies; nPolies--, ppPoly++)
 	{
 		pPoly = *ppPoly;
 
@@ -693,7 +709,7 @@ void d3d_ProcessLeafCB(Leaf *pLeaf, void *pUser)
 		{
 			d3d_QueuePoly(pPoly);
 			pPoly->m_FrameCode = g_CurFrameCode;
-			g_nWorldPoliesDrawn++;
+			g_nLeafPolies++;
 		}
 
 		ppPoly++;

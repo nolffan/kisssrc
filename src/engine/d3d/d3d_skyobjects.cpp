@@ -1,23 +1,15 @@
 // d3d_skyobjects.cpp -- the objects of the sky (the sky world models, the
 // sky sprites and the sky polygrids).
 //
-// d3d.ren 0x100126a0 .. 0x10013240: 2 functions, 2976 bytes.
+// d3d.ren (KISS) 0x1001ea40 .. 0x1001f0e0.
 //
 // The engine gives a list of the objects of the sky in the scene
-// description (+0xa0, +0xa4). 0x10012f00 draws them with the sky view
-// (0x10046730) and the sky fog. The sky world models are drawn here as
-// gouraud polygons (0x100126a0); the sprites and the polygrids are drawn
-// with the functions of drawsprite and drawpolygrid.
-//
-// Evidence: Register entry 0x100126a8 is called from 0x10012f00. A new
-// pool starts at 0x100126a0. 0x10012f00 is called from drawsky
-// (0x10024210).
+// description (+0xa0, +0xa4). d3d_DrawSkyObjects draws them with the sky
+// view and the sky fog. The sky world models are drawn here as gouraud
+// polygons; the sprites and the polygrids are drawn with the functions of
+// drawsprite and drawpolygrid.
 //
 // Related source: PH d3d_skyobjects.cpp
-//
-// Functions (retail address, size, name):
-//   0x100126a0  2144  d3d_DrawSkyPoly (?) (register entry 0x100126a8)
-//   0x10012f00   832  d3d_DrawSkyObjects (?)
 
 
 // Includes...
@@ -39,6 +31,7 @@
 
 extern ViewParams	g_SkyViewParams;		// 0x10046730 (drawsky.cpp (?)) the sky view
 
+void	d3d_LightPoly(WorldPoly *pPoly, ClipVert *pVerts, int nVerts);	// 0x1000a8d0 (drawoverlays.cpp)
 void	d3d_SetTranslucentStates();				// 0x100107a0 (d3d_draw.cpp)
 void	d3d_UnsetTranslucentStates(int bZWrite);	// 0x10010830 (d3d_draw.cpp)
 void	d3d_DrawPolyGrid(ViewParams *pParams, LTObject *pObject);	// 0x1002c1f0 (drawpolygrid.cpp)
@@ -55,6 +48,73 @@ void	d3d_DrawSprite(ViewParams *pParams, LTObject *pObject);	// 0x100260a0 (draw
 
 
 // Functions...
+
+// Transforms a vertex of the world to the screen. Name ours.
+inline void d3d_ProjectWorldVert(ClipVert *pVert, ViewParams *pParams)
+{
+	pVert->m_fRHW = MatVMul_InPlace_H(&pParams->m_mFullTransform, &pVert->m_vPos);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_XFormClipPoly   [0x1001e6a0]
+//
+//	PURPOSE:	d3d_XFormClip (d3d_clip.h) for the callers that do not
+//				expand it.
+//
+// NEAR: only the order of two FPU loads is different, in two places.
+// ----------------------------------------------------------------------- //
+
+BOOL d3d_XFormClipPoly(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused)
+{
+	ClipVert *pVert;
+	float x, y, z, minZ;
+	int i;
+
+	minZ = 100000.0f;
+	if(!g_ClipFlags)
+	{
+		pVert = *ppVerts;
+		for(i=*pnVerts; i; i--)
+		{
+			d3d_ProjectWorldVert(pVert, pParams);
+			z = 1.0f / pVert->m_fRHW;
+			if(z < minZ)
+				minZ = z;
+
+			pVert++;
+		}
+	}
+	else
+	{
+		pVert = *ppVerts;
+		for(i=*pnVerts; i; i--)
+		{
+			x = pParams->m_mWorldToCamera.m[0][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[0][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[0][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[0][3];
+			y = pParams->m_mWorldToCamera.m[1][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[1][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[1][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[1][3];
+			pVert->m_vPos.z = pParams->m_mWorldToCamera.m[2][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[2][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[2][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[2][3];
+			pVert->m_vPos.x = x;
+			pVert->m_vPos.y = y;
+			pVert++;
+		}
+
+		if(!ClipPoly(g_ClipFlags, ppVerts, pnVerts))
+			return(FALSE);
+
+		pVert = *ppVerts;
+		for(i=*pnVerts; i; i--)
+		{
+			if(pVert->m_vPos.z < minZ)
+				minZ = pVert->m_vPos.z;
+
+			d3d_ProjectVert(pVert, pParams);
+			pVert++;
+		}
+	}
+
+	return(TRUE);
+}
+
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_GetSkyPolyVertices
@@ -94,109 +154,39 @@ inline void d3d_DisableSkyTexture()
 }
 
 
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_LightSkyPoly
-//
-//	PURPOSE:	Adds the dynamic lights that touch a polygon to the colors
-//				of its vertices.
-//
-//	NOTE:		RETAIL BUG: the loop uses m_nVertices, not the vertex count
-//				of d3d_GetSkyPolyVertices. With FixTJunc the two counts are
-//				different.
-// ----------------------------------------------------------------------- //
-
-inline void d3d_LightSkyPoly(WorldPoly *pPoly, D3DTLVERTEX *pVerts)
+inline void d3d_SetSkyUV(ClipVert *pVert, float u, float v)
 {
-	D3DTLVERTEX *pOut;
-	DWORD i;
-	LightLink *pLightLink;
-	LTObject *pLight;
-	DPlane *pPlane;
-	DVector vLightPos, vDelta;
-	float dist, radius, distSqr, scale, oneOverRadius, radiusSqr;
-	float fR, fG, fB;
-	DWORD r, g, b;
-	long newR, newG, newB;
+	pVert->m_fU = u;
+	pVert->m_fV = v;
+}
 
-	for (pLightLink=pPoly->m_pLights; pLightLink; pLightLink=pLightLink->m_pNext)
-	{
-		pLight = pLightLink->m_pLight;
-		vLightPos.x = pLight->m_Pos.x;
-		vLightPos.y = pLight->m_Pos.y;
-		vLightPos.z = pLight->m_Pos.z;
-		b = pLight->m_ColorB;
-		g = pLight->m_ColorG;
-		r = pLight->m_ColorR;
-		g_nLightTests++;
 
-		pPlane = pPoly->m_pSurface->m_pPlane;
-		dist = pPlane->m_Normal.x*pLight->m_Pos.x + pPlane->m_Normal.y*pLight->m_Pos.y + pPlane->m_Normal.z*pLight->m_Pos.z - pPlane->m_Dist;
-		fR = (float)r - (255.0f - (float)r);
-		fG = (float)g - (255.0f - (float)g);
-		fB = (float)b - (255.0f - (float)b);
-		if (dist < 0.0f)
-			dist = -dist;
+inline float d3d_GetSkyU(ClipVert *pVert)
+{
+	return(pVert->m_fU);
+}
 
-		radius = ((DynamicLight*)pLight)->m_LightRadius;
-		if (dist < radius)
-		{
-			oneOverRadius = 1.0f / radius;
-			radiusSqr = radius * radius;
-
-			pOut = pVerts;
-			for (i=pPoly->m_nVertices; i; i--)
-			{
-				vDelta.x = pOut->sx - vLightPos.x;
-				vDelta.y = pOut->sy - vLightPos.y;
-				vDelta.z = pOut->sz - vLightPos.z;
-				distSqr = vDelta.x*vDelta.x + vDelta.y*vDelta.y + vDelta.z*vDelta.z;
-				if (distSqr < radiusSqr)
-				{
-					scale = 1.0f - (float)sqrt(distSqr) * oneOverRadius;
-					newR = ((BYTE*)&pOut->color)[2] + (long)(fR * scale);
-					newG = ((BYTE*)&pOut->color)[1] + (long)(fG * scale);
-					newB = ((BYTE*)&pOut->color)[0] + (long)(fB * scale);
-
-					if (newR > 255) newR = 255; else if (newR < 0) newR = 0;
-					if (newG > 255) newG = 255; else if (newG < 0) newG = 0;
-					if (newB > 255) newB = 255; else if (newB < 0) newB = 0;
-
-					((BYTE*)&pOut->color)[1] = (BYTE)newG;
-					((BYTE*)&pOut->color)[2] = (BYTE)newR;
-					((BYTE*)&pOut->color)[0] = (BYTE)newB;
-				}
-
-				pOut++;
-			}
-		}
-	}
-
+inline float d3d_GetSkyV(ClipVert *pVert)
+{
+	return(pVert->m_fV);
 }
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawSkyPoly   [0x100126a0]
+//	ROUTINE:	d3d_DrawSkyPoly   [0x1001ea40]
 //
 //	PURPOSE:	Draws one polygon of a sky world model as a gouraud
 //				polygon: the transform of the object, the dynamic lights,
 //				the sky view, the clip and the projection.
 //
-// NEAR: 2152 bytes, retail 2136. The structure and the order of the code
-// are the same. The registers and the frame are not: retail keeps the
-// vertex count in esi and pOut in edi in the first loop (ours keeps them
-// in the frame, because ours keeps the address of verts in ebx for the
-// light loop), and the x87 order of the light code is not the same.
-// Tried: the light code inline or not, the loop forms (i=0..n, n..0),
-// the compare forms (dist < 0, 0 > dist), the order of the declarations.
+// NEAR: 16 lines. The order of some FPU loads in the transform.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawSkyPoly(WorldPoly *pPoly, DMatrix *pTransform)
 {
-	D3DTLVERTEX verts[MAX_SKYPOLY_VERTS], *pVerts, *pOut;
+	ClipVert verts[MAX_SKYPOLY_VERTS], *pVerts, *pOut;
 	DWORD nVerts, i;
 	SPolyVertex *pSrc;
-	DVector *pVec;
-	float rhw, x, y, z;
 
 	// The vertices, in the space of the sky.
 	d3d_GetSkyPolyVertices(pPoly, &pSrc, &nVerts);
@@ -204,47 +194,36 @@ void d3d_DrawSkyPoly(WorldPoly *pPoly, DMatrix *pTransform)
 	pOut = verts;
 	for (i=nVerts; i > 0; i--)
 	{
-		pVec = &pSrc->m_Vertex->m_Vec;
-		rhw = 1.0f / (pTransform->m[3][0]*pVec->x + pTransform->m[3][1]*pVec->y + pTransform->m[3][2]*pVec->z + pTransform->m[3][3]);
-		pOut->sx = (pTransform->m[0][0]*pVec->x + pTransform->m[0][1]*pVec->y + pTransform->m[0][2]*pVec->z + pTransform->m[0][3]) * rhw;
-		pOut->sy = (pTransform->m[1][0]*pVec->x + pTransform->m[1][1]*pVec->y + pTransform->m[1][2]*pVec->z + pTransform->m[1][3]) * rhw;
-		pOut->sz = (pTransform->m[2][0]*pVec->x + pTransform->m[2][1]*pVec->y + pTransform->m[2][2]*pVec->z + pTransform->m[2][3]) * rhw;
-		((BYTE*)&pOut->color)[2] = g_LightTableR[pSrc->m_ColorR];
-		((BYTE*)&pOut->color)[1] = g_LightTableG[pSrc->m_ColorG];
-		((BYTE*)&pOut->color)[0] = g_LightTableB[pSrc->m_ColorB];
-		((BYTE*)&pOut->color)[3] = g_CurObjectAlpha;
-		pOut->tv = pSrc->m_V;
-		pOut->tu = pSrc->m_U;
+		MatVMul_H(&pOut->m_vPos, pTransform, &pSrc->m_Vertex->m_Vec);
+		pOut->m_Color[2] = g_LightTableR[pSrc->m_ColorR];
+		pOut->m_Color[1] = g_LightTableG[pSrc->m_ColorG];
+		pOut->m_Color[0] = g_LightTableB[pSrc->m_ColorB];
+		pOut->m_Color[3] = g_CurObjectAlpha;
+		d3d_SetSkyUV(pOut, pSrc->m_U, pSrc->m_V);
 		pOut++;
 		pSrc++;
 	}
 
-	pVerts = verts;
-
 	// The dynamic lights.
-	d3d_LightSkyPoly(pPoly, verts);
+	d3d_LightPoly(pPoly, verts, nVerts);
 
 	// The sky view.
-	pOut = pVerts;
+	pOut = verts;
 	for (i=nVerts; i; i--)
 	{
-		x = pOut->sx;
-		y = pOut->sy;
-		z = pOut->sz;
-		pOut->sz = g_SkyViewParams.m_mView.m[2][0]*x + g_SkyViewParams.m_mView.m[2][1]*y + g_SkyViewParams.m_mView.m[2][2]*z + g_SkyViewParams.m_mView.m[2][3];
-		pOut->sy = g_SkyViewParams.m_mView.m[1][0]*x + g_SkyViewParams.m_mView.m[1][1]*y + g_SkyViewParams.m_mView.m[1][2]*z + g_SkyViewParams.m_mView.m[1][3];
-		pOut->sx = g_SkyViewParams.m_mView.m[0][0]*x + g_SkyViewParams.m_mView.m[0][1]*y + g_SkyViewParams.m_mView.m[0][2]*z + g_SkyViewParams.m_mView.m[0][3];
+		d3d_XFormVert(pOut, &g_SkyViewParams);
 		pOut++;
 	}
 
 	// The clip (all the planes).
-	if (!ClipPoly(0x3f, (ClipVert**)&pVerts, (int*)&nVerts))
+	pVerts = verts;
+	if (!ClipPoly(0x3f, &pVerts, (int*)&nVerts))
 		return;
 
 	// The texture.
 	if (!g_CV_ShowSkySplits && pPoly->m_pSurface->m_pTexture)
 	{
-		if (!d3d_SetPolyTexture((SharedTexture*)pPoly->m_pSurface->m_pTexture, g_CurTextureStage))
+		if (!d3d_SetPolyTexture(pPoly->m_pSurface->m_pTexture, g_CurTextureStage))
 			d3d_DisableSkyTexture();
 	}
 	else
@@ -256,13 +235,8 @@ void d3d_DrawSkyPoly(WorldPoly *pPoly, DMatrix *pTransform)
 	pOut = pVerts;
 	for (i=nVerts; i; i--)
 	{
-		rhw = 1.0f / pOut->sz;
-		pOut->rhw = rhw;
-		pOut->sx = (pOut->sx*g_SkyViewParams.m_fProjX + pOut->sz*g_SkyViewParams.m_fProjXZ) * rhw;
-		pOut->sy = (pOut->sy*g_SkyViewParams.m_fProjY + pOut->sz*g_SkyViewParams.m_fProjYZ) * rhw;
-		pOut->sz = (pOut->sz*g_SkyViewParams.m_fProjZ + g_SkyViewParams.m_fProjZW) * rhw;
-		pOut->tv *= g_TextureScale[0][1];
-		pOut->tu *= g_TextureScale[0][0];
+		d3d_ProjectVert(pOut, &g_SkyViewParams);
+		d3d_SetSkyUV(pOut, d3d_GetSkyU(pOut) * g_TextureScale[0][0], d3d_GetSkyV(pOut) * g_TextureScale[0][1]);
 		pOut++;
 	}
 
@@ -288,25 +262,69 @@ inline BOOL d3d_IsTranslucentBsp(WorldBsp *pBsp)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawSkyObjects   [0x10012f00]
+//	ROUTINE:	d3d_DrawSkyWorldModel   [0x1001ee00]
+//
+//	PURPOSE:	Draws the polygons of a sky world model from back to front
+//				(name ours).
+//
+// NEAR: 8 lines. The order of two blocks: retail puts the code of the back
+// side last.
+// ----------------------------------------------------------------------- //
+
+void d3d_DrawSkyWorldModel(WorldModelInstance *pInstance)
+{
+	Node *stack[SKY_NODESTACK_SIZE], **pStack;
+	Node *pNode;
+	WorldBsp *pBsp;
+	int side;
+
+	pBsp = pInstance->m_pWorldData->m_pWorldBsp;
+	if (pBsp->m_nPolies <= 0)
+		return;
+
+	pStack = stack;
+	pNode = pBsp->m_RootNode;
+	for (;;)
+	{
+		while (pNode->m_Flags & (NF_IN|NF_OUT))
+		{
+			if (pStack == stack)
+				return;
+
+			pStack--;
+			pNode = *pStack;
+		}
+
+		if (VEC_DOT(g_SkyViewParams.m_Pos, pNode->m_pPlane->m_Normal) - pNode->m_pPlane->m_Dist > 0.0f)
+		{
+			side = 1;
+			if (!(pNode->m_pPoly->m_pSurface->m_Flags & SURF_INVISIBLE))
+				d3d_DrawSkyPoly(pNode->m_pPoly, &pInstance->m_Transform);
+		}
+		else
+		{
+			side = 0;
+		}
+
+		*pStack = pNode->m_Sides[side];
+		pStack++;
+		pNode = pNode->m_Sides[!side];
+	}
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawSkyObjects   [0x1001eed0]
 //
 //	PURPOSE:	Draws the objects of the sky with the sky view, without
 //				the Z buffer and with the sky fog.
-//
-// NEAR: the same 832 bytes. Only the last call is not the same: retail
-// loads the SetTextureStageState pointer into ecx and calls ecx; ours
-// calls through memory (call *0xa0(%ecx)).
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawSkyObjects()
 {
-	Node *stack[SKY_NODESTACK_SIZE], **pStack;
-	Node *pNode;
 	DWORD oldColorOp;
 	LTObject *pObj;
-	WorldBsp *pBsp;
-	long side;
-	char bTranslucent;
+	BOOL bTranslucent;
 	long i;
 
 	bTranslucent = FALSE;
@@ -320,7 +338,7 @@ void d3d_DrawSkyObjects()
 
 	for (i=0; i < g_pSceneDesc->m_nSkyObjects; i++)
 	{
-		pObj = g_pSceneDesc->m_SkyObjects[i];
+		pObj = g_pSceneDesc->m_pSkyObjects[i];
 		if (!(pObj->m_Flags & FLAG_VISIBLE))
 			continue;
 
@@ -346,42 +364,7 @@ void d3d_DrawSkyObjects()
 					}
 				}
 
-				pBsp = ((WorldModelInstance*)pObj)->m_pWorldData->m_pWorldBsp;
-				if (pBsp->m_nPolies > 0)
-				{
-					pStack = stack;
-					pNode = pBsp->m_RootNode;
-					for (;;)
-					{
-						if (pNode->m_Flags & (NF_IN|NF_OUT))
-						{
-							do
-							{
-								if (pStack == stack)
-									goto Done;
-
-								pNode = *--pStack;
-							}
-							while (pNode->m_Flags & (NF_IN|NF_OUT));
-						}
-
-						if (pNode->m_pPlane->m_Normal.x*g_SkyViewParams.m_Pos.x + pNode->m_pPlane->m_Normal.y*g_SkyViewParams.m_Pos.y +
-							pNode->m_pPlane->m_Normal.z*g_SkyViewParams.m_Pos.z - pNode->m_pPlane->m_Dist > 0.0f)
-						{
-							side = 1;
-							if (!(pNode->m_pPoly->m_pSurface->m_Flags & SURF_INVISIBLE))
-								d3d_DrawSkyPoly(pNode->m_pPoly, &((WorldModelInstance*)pObj)->m_Transform);
-						}
-						else
-						{
-							side = 0;
-						}
-
-						*pStack++ = pNode->m_Sides[side];
-						pNode = pNode->m_Sides[!side];
-					}
-Done:;
-				}
+				d3d_DrawSkyWorldModel((WorldModelInstance*)pObj);
 			}
 		}
 		else if (pObj->m_ObjectType == OT_POLYGRID)

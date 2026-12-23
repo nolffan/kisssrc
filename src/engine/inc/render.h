@@ -99,7 +99,7 @@
 		DBOOL			(*SetMasterTexture)(void *pTexture);						// 0x74 0x10019c10 (?)
 		void*		(*CreateContext)(void *pParams);							// 0x78 0x10014710
 		void		(*DeleteContext)(void *pContext);							// 0x7c 0x10014420
-		void		(*Clear)(RECT *pRect, DWORD flags, DWORD color);						// 0x80 0x10011930
+		void		(*Clear)(RECT *pRect, DWORD flags, DVector *pColor);					// 0x80 0x10011930
 		DBOOL			(*Start3D)();											// 0x84 0x10014660
 		DBOOL			(*End3D)();												// 0x88 0x100146a0
 		// Returns a byte (Client 0x407676: test al,al).

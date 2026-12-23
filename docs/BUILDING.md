@@ -107,8 +107,8 @@ that the patch adds.
 ### The binaries: `make compile`
 
 `make compile` compiles and links each binary that has source: now the
-engine's `client.exe`, `server.dll`, `d3d.ren`, `cdaudio.dll` and
-`ima.dll`. Each output goes into the `Release/` directory of its project
+engine's `client.exe`, `server.dll`, `d3d.ren`, `cdaudio.dll`,
+`ima.dll` and `DE_Msg.dll`, and the game's `cres.dll` and `sres.dll`. Each output goes into the `Release/` directory of its project
 (`src/engine/client/Release/client.exe`), where `make progress` finds it.
 Most of the source is still that of Shogo's engine
 (`src/engine/README.md`), so these binaries do not run the game yet.

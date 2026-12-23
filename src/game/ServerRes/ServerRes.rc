@@ -1,0 +1,90 @@
+//Microsoft Developer Studio generated resource script.
+//
+// sres.dll: the strings of the game's server (object.lto). The strings
+// are from the retail file (1.12), by ext/tools/rsrc2rc.py.
+//
+#include "ServerRes.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+// The compiler writes a block of 16 strings when it first sees a string of
+// that block. The blocks here have the order of the data in the retail file.
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_VERSION             "v 0.0, PreRelease Server"
+    IDS_GAMENAME            "The Nightmare Child"
+    IDS_SECRETFOUND         "You have found a secret."
+    IDS_FRAGLIMITHIT        "%1!s! hit the frag limit."
+    IDS_TIMELIMITHIT        "Time limit hit."
+    IDS_NEWLEVEL            "Starting new level."
+    IDS_QUICKSAVED          "Game quicksaved."
+    IDS_ERR_SAVEOBJECTLIST  "Save Game Failed: could not save object list."
+    IDS_ERR_CREATEOBJECTLIST "Save Game Error: Could not create save object list."
+    IDS_ERR_SAVETRANSITION  "Load Game Error: could not save level transition info."
+    IDS_ERR_LOADWORLD       "Load Game Error: Could not load world %1!s!%!"
+    IDS_ERR_RESTOREOBJECTS  "Load Game Error: Couldn't restore objects from ""%1!s!""."
+    IDS_ERR_RUNWORLD        "Load Game Error: Could not run the world%!"
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_HEKILLEDHIM         "%1!s! killed %2!s!."
+    IDS_DEATH_FALL          "%1!s! fell and died."
+    IDS_DEATH_CRUSH         "%1!s! was crushed."
+    IDS_DEATH_DROWN         "%1!s! drowned."
+    IDS_DEATH_TELEFRAG      "%1!s! was telefragged by %2!s!."
+    IDS_DEATH_LAVA          "%1!s! melted in the lava."
+    IDS_DEATH_SUICIDE       "%1!s! killed himself."
+    IDS_DEATH_FALL2         "%1!s! can't fly."
+    IDS_DEATH_FALL3         "%1!s! broke too many bones."
+    IDS_DEATH_FALL4         "%1!s! can't get back up."
+    IDS_DEATH_CRUSH2        "%1!s! was in a tight spot."
+    IDS_DEATH_CRUSH3        "%1!s! couldn't quite fit."
+    IDS_DEATH_LAVA2         "%1!s! took a dive in lava."
+    IDS_DEATH_DROWN2        "%1!s! sleeps with the fishes."
+    IDS_DEATH_DROWN3        "%1!s! never resurfaced."
+    IDS_DEATH_DROWN4        "%1!s! went for a long swim."
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_DEATH_STARGAZE      "%1!s! was in %2!s!'s spotlight."
+    IDS_DEATH_COMESOUTOF    "%1!s! comes out of %2!s!."
+    IDS_DEATH_BLOODHAZE     "%1!s! appears in a haze of %2!s!'s blood."
+    IDS_DEATH_SUICIDE2      "%1!s! doesn't know his own strength."
+    IDS_DEATH_SUICIDE3      "%1!s! made a mess."
+    IDS_YOUDIED             "You have died."
+    IDS_NOSAVE_DEAD         "You cannot save when you are dead."
+    IDS_BIGHEAD_POPPED      "%1!s! popped the Big Head."
+    IDS_BIGHEAD_BEATING     "Big Head got a beating from %1!s!."
+    IDS_BIGHEAD_BROKE       "%1!s! broke the Big Head."
+    IDS_LITTLEHEAD_CHILDREN "%1!s! likes picking on children."
+    IDS_LITTLEHEAD_FRAGGED  "%1!s! fragged the Little Head."
+    IDS_LITTLEHEAD_TOOK     "%1!s! took a Little Head."
+END
+
+#endif    // English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////

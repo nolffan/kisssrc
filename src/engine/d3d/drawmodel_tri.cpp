@@ -1,155 +1,100 @@
-// drawmodel_tri.cpp -- model triangle setup, draw and clip.
+// drawmodel_tri.cpp -- the draw and the clip of the triangles of a model.
 //
-// COMPILER FLAGS: this file needs icl 2.4 /O2 /Qip (not /O1). /O2 gives the
-// load/inc/store of the globals and the code of the clippers; /Qip gives
-// the register entry of GetTextureLOD (0x10001034). The .dsp has /O1.
+// d3d.ren (KISS) 0x10001000 .. 0x1000a390. Compiler: VC6 (8447), /O2.
 //
-// d3d.ren 0x10001000 .. 0x10007a20: 18 functions, 27168 bytes.
+// There are three draw functions: for a model that is really close to the
+// view (the weapon of the player), for a model that must be clipped, and
+// for a model that is fully visible (its vertices are already projected).
+// KISS has each one two times. The second set is for a model with nodes
+// that have an environment map (MNODE_ENVMAP): it puts the triangles into
+// two lists, and draws the list of the environment map first.
 //
-// Draws the model triangles: the big triangle setup and draw functions,
-// and six near-plane/side clippers (0x10005f20 .. 0x10006d10) that 17
-// functions use. 0x10001000 and 0x10001020 are small __fastcall helpers
-// that the draw code passes as callbacks (they set the texture
-// coordinates of a vertex).
+// The clippers are in d3d_clip.h. This object gives the copies that the
+// linker keeps (0x10009250 to 0x10009fd0).
 //
-// Evidence: One TU (the register entry 0x10001034 is called from all over
-// the range; the .data1 pool 0x1004a000 is in function order). It ends
-// with 0x10007530 (releases a COM object) and 0x10007560.
-//
-// Related source: PH d3d_modelvb.cpp, drawmodel_clip.cpp, d3d_clip.h
-//
-// Functions (retail address, size, probable name):
-//   0x10001000    32  SetUV_FromPair (__fastcall callback; ICF with SetUV2_FromPair)
-//   0x10001020    16  SetUV_FromVert (__fastcall callback; ICF with SetUV2_FromVert)
-//   0x10001030    64  GetTextureLOD (a color shift; register entry 0x10001034)
-//   0x10001070   336  d3d_DrawModelTris
-//   0x100011c0  6816  DrawModelTrisReallyClose (NEAR; FLAG_REALLYCLOSE models)
-//   0x10002c60  6288  DrawModelTrisClip (NEAR; with clipping)
-//   0x100044f0  2112  DrawModelTrisNoClip (NEAR; no clipping)
-//   0x10004d30  4592  d3d_DrawModelShadowClip (NEAR; with clipping)
-//   0x10005f20   720  ClipNear
-//   0x100061f0   720  ClipLeft
-//   0x100064c0   704  ClipTop
-//   0x10006780   704  ClipRight
-//   0x10006a40   720  ClipBottom
-//   0x10006d10   720  ClipFar
-//   0x10006fe0  1360  d3d_DrawModelShadow (NEAR)
-//   0x10007530    48  d3d_ReleaseModelVB
-//   0x10007560  1184  DrawModelIndexed (NEAR)
-//   0x10007a00    32  dl_Insert (the SDK's dlink.h: the extern __inline copy)
+// Functions (KISS address, size, name; the names are from Shogo's
+// reconstruction or ours):
+//   0x10001000   382  ScaleModelColors
+//   0x10001180  3065  DrawModelTrisNoClipEnv
+//   0x10001d80  9187  DrawModelTrisClipEnv
+//   0x100042f0  9199  DrawModelTrisReallyCloseEnv
+//   0x10006710   553  d3d_DrawModelTris
+//   0x10006940    30  SetUV_FromPair (__fastcall callback)
+//   0x10006960    15  SetUV_FromVert (__fastcall callback)
+//   0x10006970     1  NullVertFn (__fastcall callback)
+//   0x10006980    36  d3d_ReleaseModelVB
+//   0x100069b0  4308  DrawModelTrisReallyClose
+//   0x10007a90  4268  DrawModelTrisClip
+//   0x10008b40  1796  DrawModelTrisNoClip (with DrawModelIndexed inline)
+//   0x1000a280   264  ProjectVertPushed (inline)
 
-
-// Includes...
 
 #include "r_types.h"
 #include <windows.h>
 #include <ddraw.h>
 #include <d3d.h>
 
-
 #include "common_draw.h"
 #include "d3d_clip.h"
+#include "texbind.h"
 
-// The view state (common_draw.cpp). Only the fields that this file uses.
-
-
-extern LPDIRECT3DDEVICE3	g_pD3DDevice;	// 0x100461f8 (d3d_init.cpp (?))
-
-void*	dalloc(unsigned long size);		// 0x10010150 (common_stuff.cpp)
-void	dfree(void *ptr);				// 0x100101e0 (common_stuff.cpp)
 
 // The model draw state (drawmodel.cpp).
-struct ModelPiece;
-struct ModelInstanceData;
-
-extern "C" ClipVert			**g_10045334;	// the transformed vertex of each model vertex (?)
+extern "C" ClipVert			**g_10045334;	// the transformed vertex of each model vertex
 extern "C" ClipVert			*g_10045354;	// the transformed vertices
 extern "C" DWORD			g_10045358;		// the size of the index buffer (in indices)
 extern "C" WORD				*g_1004535c;	// the index buffer
 extern "C" unsigned char	*g_10045364;	// a flag for each node: draw its triangles
-extern "C" long				g_100453bc;		// draw a second (added light) pass (?)
+extern "C" long				g_100453bc;		// draw a second (added light) pass
 extern "C" long				g_100453c0;		// use DrawIndexedPrimitive
-extern "C" long				g_100453d0;		// the first triangle pair (the LOD (?))
-extern "C" ModelInstanceData	*g_100453d8;	// the model instance
-extern "C" ModelPiece		*g_100453dc;	// the model piece (?)
-// The model hook data (drawmodel.cpp, .data 0x100410c0). Only the fields
-// that this file uses.
+extern "C" long				g_100453d0;		// the LOD
+extern "C" ModelInstance	*g_100453d8;	// the model instance
+extern "C" Model			*g_100453dc;	// the model
 
-extern ModelHookData	g_ModelHookData;	// 0x100410c0 (drawmodel.cpp)
+extern ModelHookData	g_ModelHookData;	// 0x10044118 (drawmodel.cpp)
 
-
-// Types...
-
-// The SDK's _CVector (DVector.h). Only its default constructor is here:
-// with it, icl keeps the vector locals in memory (as retail).
+#define MHF_USETEXTURE		1
 
 
-#define CLR(p, i)	(((unsigned char*)&(p)->m_Diffuse)[i])
-
-// The 32-byte TL vertex (D3DTLVERTEX) as the clippers see it.
-
-
-// A model triangle (10 bytes).
-
-
-struct ModelPiece
-{
-	char			m_Pad00[0x9c];
-	DWORD			m_nVerts;			// +0x9c
-	DWORD			m_nTris;			// +0xa0
-	ModelTri		*m_pTris;			// +0xa4
-	UVPair			*m_pUVs;			// +0xa8 (3 for each triangle)
-	char			m_PadAC[0xc4 - 0xac];
-	WORD			*m_pLODVerts;		// +0xc4
-};
-
-struct ModelInstanceData
-{
-	char			m_Pad00[0x30];
-	unsigned char	m_ColorR;			// +0x30
-	unsigned char	m_ColorG;			// +0x31
-	unsigned char	m_ColorB;			// +0x32
-};
+#define CLR(p, i)	((p)->m_Color[i])
 
 
 // The vertex callbacks of the triangle draw functions.
 typedef void (__fastcall *SetUVFn)(ClipVert *pDest, ClipVert *pSrc, UVPair *pUV);
 typedef void (__fastcall *VertFn)(ClipVert *pDest, ClipVert *pSrc);
 
-void	__fastcall NullVertFn(ClipVert *pDest, ClipVert *pSrc);	// 0x10009380 (drawpsys_tri.cpp)
+void	__fastcall SetUV_FromPair(ClipVert *pDest, ClipVert *pSrc, UVPair *pUV);
+void	__fastcall SetUV_FromVert(ClipVert *pDest, ClipVert *pSrc, UVPair *pUV);
+static void	__fastcall NullVertFn(ClipVert *pDest, ClipVert *pSrc);
 void	DrawModelTrisReallyClose(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch);
 void	DrawModelTrisClip(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch);
 void	DrawModelTrisNoClip(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch);
-// A call through this pointer is a direct call with pushed arguments, and
-// icl /Qip then makes no register entry for DrawModelTrisNoClip.
-static void (* const g_pfnDrawNoClip)(int, SetUVFn, SetUVFn, VertFn, ClipVert*) = DrawModelTrisNoClip;
-int		DrawModelIndexed(int bFullbright, ClipVert *pScratch);
+
+
+// A triangle in the list of the env-mapped triangles or of the others.
+struct ModelTriRef
+{
+	ClipVert	*m_pVerts[3];		// +0x00
+	UVPair		*m_pUVs[3];			// +0x0c
+};
+
+#define MAX_MODELTRIREFS	12288
+#define MODEL_BATCH_VERTS	1500
 
 
 // Globals...
 
-DWORD					g_nModelVBVerts;	// 0x100452d0
-LPDIRECT3DVERTEXBUFFER	g_pModelVB;			// 0x100452d4
+// The pan of the model texture. The drawers add it to u and v.
+float					g_ModelPanU;		// 0x1011f7c0
+float					g_ModelPanV;		// 0x1011f7c4
+LPDIRECT3DVERTEXBUFFER	g_pModelVB;			// 0x1011f7c8
+DWORD					g_nModelVBVerts;	// 0x1011f7cc
 
+static ModelTriRef		g_EnvTris[MAX_MODELTRIREFS];		// 0x100d77c0
+// Retail has 0x48000 bytes here that no code uses.
+static ModelTriRef		g_UnusedTris[MAX_MODELTRIREFS];		// 0x1008f7c0
+static ModelTriRef		g_NormalTris[MAX_MODELTRIREFS];		// 0x100477c0
 
-// The first 0x14 bytes of a ClipVert (the position, rhw and diffuse).
-struct ClipVertHead
-{
-	DVector			m_vPos;
-	float			m_fRHW;
-	DWORD			m_Diffuse;
-};
-
-
-// Retail has no /Qip register entry for the functions of this file that
-// other functions of this file call before their definition (the draw
-// functions, DrawModelIndexed and the clippers): their callers push the
-// arguments. icl /Qip does not make a register entry for a function that
-// takes the address of a parameter. This expression takes the address
-// and makes no code.
-#define STACK_ENTRY_ONLY(param)		if (0) (void)&(param)
-
-// The clip planes (the bits of g_ClipFlags).
 
 // The tests "the vertex is on the inner side of the plane" (view space).
 #define INSIDE_NEAR(v)		((v)->m_vPos.z >= g_ViewParams.m_NearZ)
@@ -157,47 +102,48 @@ struct ClipVertHead
 #define INSIDE_TOP(v)		((v)->m_vPos.y < (v)->m_vPos.z)
 #define INSIDE_RIGHT(v)		((v)->m_vPos.x < (v)->m_vPos.z)
 #define INSIDE_BOTTOM(v)	(-(v)->m_vPos.z < (v)->m_vPos.y)
-#define INSIDE_FAR(v)		((v)->m_vPos.z <= g_ViewParams.m_FarZ)
+#define INSIDE_FAR(v)		((v)->m_vPos.z <= g_ViewParams.m_FarZ2)
 
-#define CLASSIFY_PLANE(PLANE, INSIDE, REST) \
-	if (nFlags & (PLANE)) \
+#define CLASSIFY_PLANE(pV0, pV1, pV2, PLANE, INSIDE, REST, LINE) \
+	if (g_ClipFlags & (PLANE)) \
 	{ \
 		n = INSIDE(pV0) + INSIDE(pV1) + INSIDE(pV2); \
 		if (n == 0) \
-			return(1); \
+		{ \
+			nClass = 1; \
+			goto LINE##Done; \
+		} \
 		if (n != 3) \
 		{ \
-			*pnClip = nFlags & (REST); \
-			return(2); \
+			nClip = g_ClipFlags & (REST); \
+			nClass = 2; \
+			goto LINE##Done; \
 		} \
 	}
 
-// Classifies a view space triangle against the planes in nFlags.
-// Returns 0 when the triangle is fully inside, 1 when it is fully
-// outside one plane, and 2 when it crosses a plane. For 2, *pnClip gets
-// that plane and the planes that are not tested yet.
-inline char ClassifyTri(ClipVert *pV0, ClipVert *pV1, ClipVert *pV2, DWORD nFlags, DWORD *pnClip)
-{
-	long n;
+// Classifies a view space triangle against the planes in g_ClipFlags.
+// nClass: 0 when the triangle is fully inside, 1 when it is fully outside
+// one plane, and 2 when it crosses a plane. For 2, nClip gets that plane
+// and the planes that are not tested yet.
+#define CLASSIFY_TRI(pV0, pV1, pV2, LINE) \
+	CLASSIFY_PLANE(pV0, pV1, pV2, CPLANE_NEAR, INSIDE_NEAR, \
+		CPLANE_NEAR|CPLANE_FAR|CPLANE_LEFT|CPLANE_TOP|CPLANE_RIGHT|CPLANE_BOTTOM, LINE) \
+	CLASSIFY_PLANE(pV0, pV1, pV2, CPLANE_LEFT, INSIDE_LEFT, \
+		CPLANE_FAR|CPLANE_LEFT|CPLANE_TOP|CPLANE_RIGHT|CPLANE_BOTTOM, LINE) \
+	CLASSIFY_PLANE(pV0, pV1, pV2, CPLANE_TOP, INSIDE_TOP, \
+		CPLANE_FAR|CPLANE_TOP|CPLANE_RIGHT|CPLANE_BOTTOM, LINE) \
+	CLASSIFY_PLANE(pV0, pV1, pV2, CPLANE_RIGHT, INSIDE_RIGHT, \
+		CPLANE_FAR|CPLANE_RIGHT|CPLANE_BOTTOM, LINE) \
+	CLASSIFY_PLANE(pV0, pV1, pV2, CPLANE_BOTTOM, INSIDE_BOTTOM, \
+		CPLANE_FAR|CPLANE_BOTTOM, LINE) \
+	CLASSIFY_PLANE(pV0, pV1, pV2, CPLANE_FAR, INSIDE_FAR, \
+		CPLANE_FAR, LINE) \
+	nClass = 0; \
+LINE##Done:
 
-	CLASSIFY_PLANE(CPLANE_NEAR, INSIDE_NEAR,
-		CPLANE_NEAR|CPLANE_FAR|CPLANE_LEFT|CPLANE_TOP|CPLANE_RIGHT|CPLANE_BOTTOM)
-	CLASSIFY_PLANE(CPLANE_LEFT, INSIDE_LEFT,
-		CPLANE_FAR|CPLANE_LEFT|CPLANE_TOP|CPLANE_RIGHT|CPLANE_BOTTOM)
-	CLASSIFY_PLANE(CPLANE_TOP, INSIDE_TOP,
-		CPLANE_FAR|CPLANE_TOP|CPLANE_RIGHT|CPLANE_BOTTOM)
-	CLASSIFY_PLANE(CPLANE_RIGHT, INSIDE_RIGHT,
-		CPLANE_FAR|CPLANE_RIGHT|CPLANE_BOTTOM)
-	CLASSIFY_PLANE(CPLANE_BOTTOM, INSIDE_BOTTOM,
-		CPLANE_FAR|CPLANE_BOTTOM)
-	CLASSIFY_PLANE(CPLANE_FAR, INSIDE_FAR,
-		CPLANE_FAR)
-
-	return(0);
-}
-
-// The facing of a view space triangle after the divide by z. It uses
-// the locals fRHW[3], v0, v1 and v2 of the caller.
+// The facing of a view space triangle after the divide by z. A mirror
+// (ViewParams +0x44c) turns it over. It uses the locals fRHW[3], v0, v1,
+// v2 and fFacing of the caller.
 #define TRI_FACING(pV0, pV1, pV2) \
 	fRHW[0] = 1.0f / (pV0)->m_vPos.z; \
 	fRHW[1] = 1.0f / (pV1)->m_vPos.z; \
@@ -208,129 +154,26 @@ inline char ClassifyTri(ClipVert *pV0, ClipVert *pV1, ClipVert *pV2, DWORD nFlag
 	v1.y = (pV1)->m_vPos.y * fRHW[1] - v0.y; \
 	v2.x = (pV2)->m_vPos.x * fRHW[2] - v0.x; \
 	v2.y = (pV2)->m_vPos.y * fRHW[2] - v0.y; \
-	fFacing = v2.x * v1.y - v2.y * v1.x;
-
-// The clippers (below).
-
-// Transforms a model vertex to the screen for the shadow draw. The z
-// for the depth gets an offset (fZOffset).
-inline void ProjectShadowVert(ClipVert *pDest, DVector *pPos, double fZOffset, DWORD color)
-{
-	float (*m)[4] = g_ViewParams.m_mFullTransform.m;
-	float z, rhw;
-
-	rhw = 1.0f / (m[3][0]*pPos->x + pPos->y*m[3][1] + pPos->z*m[3][2] + m[3][3]);
-	pDest->m_fRHW = rhw;
-	pDest->m_vPos.x = (m[0][0]*pPos->x + m[0][1]*pPos->y + m[0][2]*pPos->z + m[0][3]) * rhw;
-	pDest->m_vPos.y = (m[1][0]*pPos->x + m[1][1]*pPos->y + m[1][2]*pPos->z + m[1][3]) * rhw;
-	z = (float)(pPos->z + fZOffset);
-	rhw = 1.0f / (m[3][0]*pPos->x + m[3][1]*pPos->y + z*m[3][2] + m[3][3]);
-	pDest->m_fRHW = rhw;
-	pDest->m_vPos.z = (m[2][0]*pPos->x + m[2][1]*pPos->y + z*m[2][2] + m[2][3]) * rhw;
-	pDest->m_Diffuse = color;
-}
-
-
-// Projects a clipped shadow vertex where it is (as ProjectShadowVert).
-inline void ProjectShadowVertInPlace(ClipVert *p, double fZOffset, DWORD color)
-{
-	float (*m)[4] = g_ViewParams.m_mFullTransform.m;
-	DVector vPos;
-	float rhw;
-
-	rhw = 1.0f / (m[3][0]*p->m_vPos.x + m[3][1]*p->m_vPos.y + m[3][2]*p->m_vPos.z + m[3][3]);
-	p->m_fRHW = rhw;
-	vPos.x = (m[0][0]*p->m_vPos.x + m[0][1]*p->m_vPos.y + m[0][2]*p->m_vPos.z + m[0][3]) * rhw;
-	vPos.y = (m[1][0]*p->m_vPos.x + m[1][1]*p->m_vPos.y + m[1][2]*p->m_vPos.z + m[1][3]) * rhw;
-	p->m_vPos.z = (float)(p->m_vPos.z + fZOffset);
-	rhw = 1.0f / (m[3][0]*p->m_vPos.x + m[3][1]*p->m_vPos.y + p->m_vPos.z*m[3][2] + m[3][3]);
-	p->m_fRHW = rhw;
-	p->m_vPos.z = (m[2][0]*p->m_vPos.x + m[2][1]*p->m_vPos.y + p->m_vPos.z*m[2][2] + m[2][3]) * rhw;
-	p->m_vPos.x = vPos.x;
-	p->m_vPos.y = vPos.y;
-	p->m_Diffuse = color;
-}
-
-
-// The pan of the model texture (KISS). The drawers add it to u and v.
-float	g_ModelPanU;			// 0x1011f7c0
-float	g_ModelPanV;			// 0x1011f7c4
+	fFacing = v2.x * v1.y - v2.y * v1.x; \
+	if (g_ViewParams.m_Unknown44C) \
+		fFacing = -fFacing;
 
 
 // Functions...
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	SetUV_FromPair   [0x10001000]
+//	ROUTINE:	GetColorShift
 // ----------------------------------------------------------------------- //
 
-void __fastcall SetUV_FromPair(ClipVert *pDest, ClipVert *pSrc, UVPair *pUV)
+inline BYTE GetColorShift(BYTE color)
 {
-	float u, v;
-
-	u = pUV->u + g_ModelPanU;
-	v = pUV->v + g_ModelPanV;
-	pDest->m_fU = u;
-	pDest->m_fV = v;
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	SetUV_FromVert   [0x10001020]
-// ----------------------------------------------------------------------- //
-
-void __fastcall SetUV_FromVert(ClipVert *pDest, ClipVert *pSrc, UVPair *pUV)
-{
-	float u, v;
-
-	u = pSrc->m_fU;
-	v = pSrc->m_fV;
-	pDest->m_fU = u;
-	pDest->m_fV = v;
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	SetUV2_FromPair, SetUV2_FromVert
-//
-//	The second texture coordinate callbacks. Their code is the same as
-//	SetUV_FromPair and SetUV_FromVert: the linker folds them (ICF), and
-//	only 0x10001000 and 0x10001020 stay in the image.
-// ----------------------------------------------------------------------- //
-
-void __fastcall SetUV2_FromPair(ClipVert *pDest, ClipVert *pSrc, UVPair *pUV)
-{
-	float u, v;
-
-	u = pUV->u + g_ModelPanU;
-	v = pUV->v + g_ModelPanV;
-	pDest->m_fU = u;
-	pDest->m_fV = v;
-}
-
-void __fastcall SetUV2_FromVert(ClipVert *pDest, ClipVert *pSrc, UVPair *pUV)
-{
-	float u, v;
-
-	u = pSrc->m_fU;
-	v = pSrc->m_fV;
-	pDest->m_fU = u;
-	pDest->m_fV = v;
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	GetTextureLOD   [0x10001030]
-// ----------------------------------------------------------------------- //
-
-int GetTextureLOD(int size)
-{
-	if (size >= 253)
+	if (color >= 253)
 		return(0);
-	else if (size >= 126)
+	else if (color >= 126)
 		return(1);
-	else if (size >= 62)
+	else if (color >= 62)
 		return(2);
-	else if (size >= 30)
+	else if (color >= 30)
 		return(3);
 	else
 		return(7);
@@ -338,36 +181,64 @@ int GetTextureLOD(int size)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawModelTris   [0x10001070]
+//	ROUTINE:	ScaleModelColors   [0x10001000]
 //
-//	PURPOSE:	Draws the triangles of the model piece with the draw
-//				function for the current flags.
+//	PURPOSE:	Changes the color of the vertices for the added light pass:
+//				scales it with the color of the instance. For an instance
+//				with the flag 8 it subtracts the inverse of the color.
 // ----------------------------------------------------------------------- //
 
-void d3d_DrawModelTris(int bFullbright, int bVertUV)
+void ScaleModelColors(ClipVert *pVerts, DWORD nVerts)
 {
-	ClipVert scratch;
+	ClipVert *pVert;
+	DWORD i;
 
-	if (g_ModelHookData.m_ObjectFlags & 0x40)
+	if (g_100453d8->m_Flags & 8)
 	{
-		if (bVertUV)
-			DrawModelTrisReallyClose(bFullbright, SetUV_FromVert, SetUV2_FromVert, NullVertFn, &scratch);
-		else
-			DrawModelTrisReallyClose(bFullbright, SetUV_FromPair, SetUV2_FromPair, NullVertFn, &scratch);
-	}
-	else if (g_ClipFlags & 0x3f)
-	{
-		if (bVertUV)
-			DrawModelTrisClip(bFullbright, SetUV_FromVert, SetUV2_FromVert, NullVertFn, &scratch);
-		else
-			DrawModelTrisClip(bFullbright, SetUV_FromPair, SetUV2_FromPair, NullVertFn, &scratch);
+		float fSubR, fSubG, fSubB;
+		long color;
+
+		fSubR = (float)(255 - g_100453d8->m_ColorR);
+		fSubG = (float)(255 - g_100453d8->m_ColorG);
+		fSubB = (float)(255 - g_100453d8->m_ColorB);
+
+		pVert = pVerts;
+		for (i=nVerts; i; i--)
+		{
+			color = (long)((float)CLR(pVert, 2) - fSubR);
+			if (color < 0)
+				color = 0;
+			CLR(pVert, 2) = (BYTE)color;
+
+			color = (long)((float)CLR(pVert, 1) - fSubG);
+			if (color < 0)
+				color = 0;
+			CLR(pVert, 1) = (BYTE)color;
+
+			color = (long)((float)CLR(pVert, 0) - fSubB);
+			if (color < 0)
+				color = 0;
+			CLR(pVert, 0) = (BYTE)color;
+
+			pVert++;
+		}
 	}
 	else
 	{
-		if (bVertUV)
-			g_pfnDrawNoClip(bFullbright, SetUV_FromVert, SetUV2_FromVert, NullVertFn, &scratch);
-		else
-			g_pfnDrawNoClip(bFullbright, SetUV_FromPair, SetUV2_FromPair, NullVertFn, &scratch);
+		BYTE shiftR, shiftG, shiftB;
+
+		shiftR = GetColorShift(g_100453d8->m_ColorR);
+		shiftG = GetColorShift(g_100453d8->m_ColorG);
+		shiftB = GetColorShift(g_100453d8->m_ColorB);
+
+		pVert = pVerts;
+		for (i=nVerts; i; i--)
+		{
+			CLR(pVert, 2) >>= shiftR;
+			CLR(pVert, 1) >>= shiftG;
+			CLR(pVert, 0) >>= shiftB;
+			pVert++;
+		}
 	}
 }
 
@@ -378,29 +249,8 @@ void d3d_DrawModelTris(int bFullbright, int bVertUV)
 	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, (pVerts), (nVerts), \
 		D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT)
 
-
-// Copies a model vertex to the draw buffer and sets its texture
-// coordinates. A macro: an inline function makes copies of fnUV and
-// fnVert on the stack, retail calls them through the arguments.
-#define SETUP_MODEL_VERT(pDst, pSrc, pTexUV) \
-	(pDst)->m_vPos.x = (pSrc)->m_vPos.x; \
-	(pDst)->m_vPos.y = (pSrc)->m_vPos.y; \
-	(pDst)->m_vPos.z = (pSrc)->m_vPos.z; \
-	(pDst)->m_fRHW = (pSrc)->m_fRHW; \
-	(pDst)->m_Diffuse = (pSrc)->m_Diffuse; \
-	fnUV((pDst), (pSrc), (pTexUV)); \
-	fnVert((pDst), (pSrc));
-
-// Draws a batch of model triangles: the base pass, then the fullbright
-// pass or the added light pass. The retail code had this as a function
-// that the compiler puts in line: /Qip does not put a function in line
-// in a function that it puts in line, thus GetTextureLOD stays a call.
 inline void DrawModelBatch(ClipVert *pVerts, long nVerts, int bFullbright)
 {
-	ClipVert *pVert;
-	long i;
-	DWORD shiftR, shiftG, shiftB;
-
 	g_nModelTrisDrawn += nVerts / 3;
 	DRAW_MODEL_BATCH(pVerts, nVerts);
 
@@ -418,612 +268,641 @@ inline void DrawModelBatch(ClipVert *pVerts, long nVerts, int bFullbright)
 		if (g_CV_FogEnable)
 			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, TRUE);
 	}
-	else
+	else if (g_100453bc)
 	{
-		if (g_100453bc)
-		{
-			pVert = pVerts;
-			shiftR = (unsigned char)GetTextureLOD(g_100453d8->m_ColorR);
-			shiftG = (unsigned char)GetTextureLOD(g_100453d8->m_ColorG);
-			shiftB = (unsigned char)GetTextureLOD(g_100453d8->m_ColorB);
-			for (i = nVerts; i; i--)
-			{
-				CLR(pVert, 2) = (unsigned char)((DWORD)CLR(pVert, 2) >> shiftR);
-				CLR(pVert, 1) = (unsigned char)((DWORD)CLR(pVert, 1) >> shiftG);
-				CLR(pVert, 0) = (unsigned char)((DWORD)CLR(pVert, 0) >> shiftB);
-				pVert++;
-			}
-
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
-			DRAW_MODEL_BATCH(pVerts, nVerts);
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
-		}
+		ScaleModelColors(pVerts, nVerts);
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
+		DRAW_MODEL_BATCH(pVerts, nVerts);
+		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
 	}
 }
 
 
-// Projects a view space vertex into a draw vertex (PH PROJECT_VERT).
-inline void ProjectVert(ClipVert *pOut, ClipVert *pIn)
-{
-	float (*m)[4] = g_ViewParams.m_mFullTransform.m;
-	float rhw;
-
-	rhw = 1.0f / (m[3][0]*pIn->m_vPos.x + m[3][1]*pIn->m_vPos.y + m[3][2]*pIn->m_vPos.z + m[3][3]);
-	pOut->m_vPos.x = (m[0][0]*pIn->m_vPos.x + m[0][1]*pIn->m_vPos.y + m[0][2]*pIn->m_vPos.z + m[0][3]) * rhw;
-	pOut->m_vPos.y = (m[1][0]*pIn->m_vPos.x + m[1][1]*pIn->m_vPos.y + m[1][2]*pIn->m_vPos.z + m[1][3]) * rhw;
-	pOut->m_vPos.z = (m[2][0]*pIn->m_vPos.x + m[2][1]*pIn->m_vPos.y + m[2][2]*pIn->m_vPos.z + m[2][3]) * rhw;
-	pOut->m_fRHW = rhw;
-}
-
-// Projects a clipped vertex where it is.
-inline void ProjectVertInPlace(ClipVert *pVert)
-{
-	float (*m)[4] = g_ViewParams.m_mFullTransform.m;
-	DVector vPos;
-	float rhw;
-
-	rhw = 1.0f / (m[3][0]*pVert->m_vPos.x + m[3][1]*pVert->m_vPos.y + m[3][2]*pVert->m_vPos.z + m[3][3]);
-	vPos.x = (m[0][0]*pVert->m_vPos.x + m[0][1]*pVert->m_vPos.y + m[0][2]*pVert->m_vPos.z + m[0][3]) * rhw;
-	vPos.y = (m[1][0]*pVert->m_vPos.x + m[1][1]*pVert->m_vPos.y + m[1][2]*pVert->m_vPos.z + m[1][3]) * rhw;
-	vPos.z = (m[2][0]*pVert->m_vPos.x + m[2][1]*pVert->m_vPos.y + m[2][2]*pVert->m_vPos.z + m[2][3]) * rhw;
-	pVert->m_vPos.x = vPos.x;
-	pVert->m_vPos.y = vPos.y;
-	pVert->m_vPos.z = vPos.z;
-	pVert->m_fRHW = rhw;
-}
+#define MPROJ	g_ViewParams.m_DeviceTimesProjection.m
 
 // Projects a view space position. x and y come from the position, z and
 // rhw from the position pushed back by fPushZ (the models that are really
-// close to the view, such as the weapon of the player).
-inline void ProjectVertPushed(ClipVert *pOut, DVector *pIn, float fPushZ)
+// close to the view, such as the weapon of the player). The last
+// parameter is not used. 0x1000a280.
+inline void ProjectVertPushed(ClipVert *pOut, DVector *pIn, float fPushZ, DWORD unused)
 {
-	float (*m)[4] = g_ViewParams.m_mFullTransform.m;
 	DVector vPos;
 	float rhw, fZ;
 
-	rhw = 1.0f / (m[3][0]*pIn->x + m[3][1]*pIn->y + m[3][2]*pIn->z + m[3][3]);
-	vPos.x = (m[0][0]*pIn->x + m[0][1]*pIn->y + m[0][2]*pIn->z + m[0][3]) * rhw;
-	vPos.y = (m[1][0]*pIn->x + m[1][1]*pIn->y + m[1][2]*pIn->z + m[1][3]) * rhw;
+	rhw = 1.0f / (MPROJ[3][0]*pIn->x + MPROJ[3][1]*pIn->y + MPROJ[3][2]*pIn->z + MPROJ[3][3]);
+	vPos.x = (MPROJ[0][0]*pIn->x + MPROJ[0][1]*pIn->y + MPROJ[0][2]*pIn->z + MPROJ[0][3]) * rhw;
+	vPos.y = (MPROJ[1][0]*pIn->x + MPROJ[1][1]*pIn->y + MPROJ[1][2]*pIn->z + MPROJ[1][3]) * rhw;
 	fZ = fPushZ + pIn->z;
-	rhw = 1.0f / (m[3][0]*pIn->x + m[3][1]*pIn->y + m[3][2]*fZ + m[3][3]);
-	vPos.z = (m[2][0]*pIn->x + m[2][1]*pIn->y + m[2][2]*fZ + m[2][3]) * rhw;
+	rhw = 1.0f / (MPROJ[3][0]*pIn->x + MPROJ[3][1]*pIn->y + MPROJ[3][2]*fZ + MPROJ[3][3]);
+	vPos.z = (MPROJ[2][0]*pIn->x + MPROJ[2][1]*pIn->y + MPROJ[2][2]*fZ + MPROJ[2][3]) * rhw;
 	pOut->m_fRHW = rhw;
-	pOut->m_vPos.x = vPos.x;
-	pOut->m_vPos.y = vPos.y;
-	pOut->m_vPos.z = vPos.z;
+	VEC_COPY(pOut->m_vPos, vPos);
+}
+
+// Projects a view space vertex into a draw vertex.
+inline void ProjectVert(ClipVert *pOut, DVector *pIn)
+{
+	pOut->m_fRHW = MatVMul_H(&pOut->m_vPos, &g_ViewParams.m_DeviceTimesProjection, pIn);
+}
+
+inline void ProjectVertInPlace(ClipVert *p)
+{
+	p->m_fRHW = MatVMul_InPlace_H(&g_ViewParams.m_DeviceTimesProjection, &p->m_vPos);
 }
 
 // The z push of the models that are really close to the view.
 #define REALLYCLOSE_ZPUSH	7.0f
 
-// Copies the view space position, the color and the texture coordinates
-// of a model vertex to a clip vertex. The clip vertex gets its texture
-// coordinates from fnUV2.
-#define SETUP_CLIP_VERT(pDst, pSrc, pTexUV) \
-	(pDst)->m_vPos = (pSrc)->m_vPos; \
-	(pDst)->m_Diffuse = (pSrc)->m_Diffuse; \
-	fnUV2((pDst), (pSrc), (pTexUV)); \
-	fnVert((pDst), (pSrc));
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	DrawModelTrisReallyClose   [0x100011c0]
-//
-//	PURPOSE:	Draws the visible front triangles of a model that is really
-//				close to the view (FLAG_REALLYCLOSE, the weapon of the
-//				player). The triangles are clipped against the planes in
-//				g_ClipFlags, and their depth is pushed back by
-//				REALLYCLOSE_ZPUSH.
-//
-//	NEAR: the frame, the calls and the control flow are the same. The
-//	register allocation is different (retail keeps pTri in edi), and
-//	retail loads the matrix again for the second rhw of
-//	ProjectVertPushed (here the compiler uses the loaded values again).
-// ----------------------------------------------------------------------- //
-
-void DrawModelTrisReallyClose(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
+inline void ProjectVertClose(ClipVert *pOut, DVector *pIn)
 {
-	ClipVert verts[1500];
-	ClipVert *pTriVerts[3];
-	ClipVert *pOut, *pEnd, **ppVerts, *pVerts, *p, *pVertsEnd;
+	ProjectVertPushed(pOut, pIn, REALLYCLOSE_ZPUSH, 0);
+}
+
+// The texture coordinates of the environment map are in the vertex.
+inline void CopyVertUV(ClipVert *pDest, ClipVert *pSrc)
+{
+	float u, v;
+
+	u = pSrc->m_fU;
+	v = pSrc->m_fV;
+	pDest->m_fU = u;
+	pDest->m_fV = v;
+}
+
+
+// Copies a model vertex that is already projected to the draw buffer.
+#define COPY_MODEL_VERT(pDst, pSrc) \
+	(pDst)->m_vPos.x = (pSrc)->m_vPos.x; \
+	(pDst)->m_vPos.y = (pSrc)->m_vPos.y; \
+	(pDst)->m_vPos.z = (pSrc)->m_vPos.z; \
+	(pDst)->m_fRHW = (pSrc)->m_fRHW; \
+	(pDst)->m_Diffuse = (pSrc)->m_Diffuse;
+
+// The texture coordinates of a vertex: from the callback, or from the
+// vertex (the environment map).
+#define UV_CALLBACK(pDst, pSrc, pTexUV)	fnUV((pDst), (pSrc), (pTexUV));
+#define UV_VERT(pDst, pSrc, pTexUV)		CopyVertUV((pDst), (pSrc));
+
+
+// Draws the triangle pV0, pV1, pV2 into the batch: tests it against the
+// planes, and clips and projects it.
+#define PROJECT_OUT(pDst, pSrc)			ProjectVert((pDst), &(pSrc)->m_vPos)
+#define PROJECT_OUT_CLOSE(pDst, pSrc)	ProjectVertClose((pDst), &(pSrc)->m_vPos)
+
+#define DRAW_PROJECTED_VERT(PROJECT, SETUV, pSrc, pTexUV) \
+	pSource = pSrc; \
+	PROJECT(pOut, pSource); \
+	pOut->m_Diffuse = pSource->m_Diffuse; \
+	SETUV(pOut, pSource, pTexUV) \
+	fnVert(pOut, pSource); \
+	pOut++;
+
+#define SETUP_CLIP_VERT(SETUV, pDst, pSrc, pTexUV) \
+	pSource = pSrc; \
+	(pDst)->m_vPos = pSource->m_vPos; \
+	(pDst)->m_Diffuse = pSource->m_Diffuse; \
+	SETUV((pDst), pSource, (pTexUV)) \
+	fnVert((pDst), pSource);
+
+#define DRAW_CLIPPED_TRI(LINE, PROJECT, PROJECT_CLIPPED, SETUV, pV0, pV1, pV2, pUV0, pUV1, pUV2) \
+	CLASSIFY_TRI(pV0, pV1, pV2, LINE) \
+	\
+	if (nClass == 0) \
+	{ \
+		TRI_FACING(pV0, pV1, pV2) \
+		if (fFacing > 0.0f) \
+		{ \
+			DRAW_PROJECTED_VERT(PROJECT, SETUV, pV0, pUV0) \
+			DRAW_PROJECTED_VERT(PROJECT, SETUV, pV1, pUV1) \
+			DRAW_PROJECTED_VERT(PROJECT, SETUV, pV2, pUV2) \
+	\
+			if (pOut == &verts[MODEL_BATCH_VERTS]) \
+			{ \
+				DrawModelBatch(verts, MODEL_BATCH_VERTS, bFullbright); \
+				pOut = verts; \
+			} \
+		} \
+	} \
+	else if (nClass == 2) \
+	{ \
+		SETUP_CLIP_VERT(SETUV, &pOut[0], pV0, pUV0) \
+		SETUP_CLIP_VERT(SETUV, &pOut[1], pV1, pUV1) \
+		SETUP_CLIP_VERT(SETUV, &pOut[2], pV2, pUV2) \
+		pVerts = pOut; \
+		nVerts = 3; \
+	\
+		if (ClipPoly(nClip, &pVerts, &nVerts)) \
+		{ \
+			TRI_FACING(&pVerts[0], &pVerts[1], &pVerts[2]) \
+			if (fFacing > 0.0f) \
+			{ \
+				pVertsEnd = pVerts + nVerts; \
+				for (p = pVerts; p < pVertsEnd; p++) \
+				{ \
+					PROJECT_CLIPPED \
+				} \
+	\
+				if (pOut + (nVerts - 2) * 3 >= &verts[MODEL_BATCH_VERTS]) \
+				{ \
+					DrawModelBatch(verts, pOut - verts, bFullbright); \
+					pOut = verts; \
+				} \
+	\
+				nVerts--; \
+				for (j = 1; j < nVerts; ) \
+				{ \
+					*pOut++ = pVerts[0]; \
+					*pOut++ = pVerts[j]; \
+					j++; \
+					*pOut++ = pVerts[j]; \
+				} \
+			} \
+		} \
+	}
+
+#define PROJECT_CLIPPED_CLOSE \
+	VEC_COPY(vPos, p->m_vPos); \
+	ProjectVertClose(p, &vPos);
+
+#define PROJECT_CLIPPED \
+	ProjectVertInPlace(p);
+
+
+// Binds the environment map: the one of the instance, or the one of the
+// world. No texture when there is none, or when it cannot be loaded.
+#define BIND_MODEL_ENVMAP(DISABLE) \
+	if (g_100453d8->m_Unknown_0x19c) \
+	{ \
+		if (!d3d_SetPolyTexture((SharedTexture*)g_100453d8->m_Unknown_0x19c, g_CurTextureStage)) \
+			DISABLE \
+	} \
+	else if (g_pStruct->m_pEnvMap) \
+	{ \
+		if (!d3d_SetPolyTexture((SharedTexture*)g_pStruct->m_pEnvMap, g_CurTextureStage)) \
+			DISABLE \
+	} \
+	else \
+		DISABLE
+
+// Binds the skin of the instance.
+#define BIND_MODEL_SKIN(DISABLE) \
+	if (g_100453d8->m_Unknown_0x128 && g_CV_TextureModels && (g_ModelHookData.m_Flags & MHF_USETEXTURE)) \
+	{ \
+		if (!d3d_SetPolyTexture((SharedTexture*)g_100453d8->m_Unknown_0x128, g_CurTextureStage)) \
+			DISABLE \
+	} \
+	else \
+		DISABLE
+
+#define DISABLE_STAGE	d3d_DisableStageTexture();
+
+// d3d_DisableStageTexture as a macro, which does not use the size limit
+// of the inline functions.
+// RETAIL BUG: this clears stage 0, not g_CurTextureStage.
+#define DISABLE_STAGE_MACRO \
+	{ \
+		if (g_pCurTexture[g_CurTextureStage]) \
+		{ \
+			g_pD3DDevice->SetTexture(0, NULL); \
+			g_pCurTexture[g_CurTextureStage] = NULL; \
+		} \
+	}
+
+
+#define ADD_TRIREF(pRef, n) \
+	(pRef)->m_pVerts[0] = pV0; \
+	(pRef)->m_pVerts[1] = pV1; \
+	(pRef)->m_pVerts[2] = pV2; \
+	(pRef)->m_pUVs[0] = &pUV[0]; \
+	(pRef)->m_pUVs[1] = &pUV[1]; \
+	(pRef)->m_pUVs[2] = &pUV[2]; \
+	(n)++; \
+	(pRef)++;
+
+#define ADD_TRIREF_A(pRef, n) \
+	(pRef)->m_pVerts[0] = pTriVerts[0]; \
+	(pRef)->m_pVerts[1] = pTriVerts[1]; \
+	(pRef)->m_pVerts[2] = pTriVerts[2]; \
+	(pRef)->m_pUVs[0] = &pUV[0]; \
+	(pRef)->m_pUVs[1] = &pUV[1]; \
+	(pRef)->m_pUVs[2] = &pUV[2]; \
+	(n)++; \
+	(pRef)++;
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	DrawModelTrisNoClipEnv   [0x10001180]
+//
+//	PURPOSE:	Draws a model with env-mapped nodes, without clipping: first
+//				the triangles with the environment map, then the others.
+//				(Name ours.)
+// ----------------------------------------------------------------------- //
+
+void DrawModelTrisNoClipEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
+{
+	ClipVert verts[MODEL_BATCH_VERTS];
+	ClipVert *pV0, *pV1, *pV2, *pOut;
+	ModelTriRef *pRef, *pEnvRef, *pNormalRef;
 	ModelTri *pTri;
 	UVPair *pUV;
+	long nTris, nEnv, nNormal, i;
+	float fFacing;
+
+	pEnvRef = g_EnvTris;
+	pNormalRef = g_NormalTris;
+	pUV = g_100453dc->m_TriUVs[g_100453d0 * 2].m_UVs;
+	pTri = &g_100453dc->m_Tris[g_100453d0 * 2];
+	nTris = g_100453dc->m_nTris - (g_100453d0 << 1);
+	nEnv = 0;
+	nNormal = 0;
+	while (nTris--)
+	{
+		if (g_10045364[pTri->m_iNode])
+		{
+			pV0 = g_10045334[pTri->m_Indices[0]];
+			pV1 = g_10045334[pTri->m_Indices[1]];
+			pV2 = g_10045334[pTri->m_Indices[2]];
+
+			fFacing = (pV2->m_vPos.y - pV0->m_vPos.y) * (pV1->m_vPos.x - pV0->m_vPos.x) -
+				(pV1->m_vPos.y - pV0->m_vPos.y) * (pV2->m_vPos.x - pV0->m_vPos.x);
+			if (g_ViewParams.m_Unknown44C)
+				fFacing = -fFacing;
+
+			if (fFacing > 0.1f)
+			{
+				if (g_100453dc->m_FlatNodeList[pTri->m_iNode]->m_Flags & (MNODE_ENVMAP|MNODE_ENVMAPONLY))
+				{
+					ADD_TRIREF(pEnvRef, nEnv)
+				}
+				else
+				{
+					ADD_TRIREF(pNormalRef, nNormal)
+				}
+			}
+		}
+
+		pUV += 3;
+		pTri++;
+	}
+
+	if (nEnv > 0)
+	{
+		BIND_MODEL_ENVMAP(DISABLE_STAGE_MACRO)
+
+		pOut = verts;
+		pRef = g_EnvTris;
+		for (i=nEnv; i; i--)
+		{
+			COPY_MODEL_VERT(&pOut[0], pRef->m_pVerts[0])
+			UV_VERT(&pOut[0], pRef->m_pVerts[0], pRef->m_pUVs[0])
+			fnVert(&pOut[0], pRef->m_pVerts[0]);
+
+			COPY_MODEL_VERT(&pOut[1], pRef->m_pVerts[1])
+			UV_VERT(&pOut[1], pRef->m_pVerts[1], pRef->m_pUVs[1])
+			fnVert(&pOut[1], pRef->m_pVerts[1]);
+
+			COPY_MODEL_VERT(&pOut[2], pRef->m_pVerts[2])
+			UV_VERT(&pOut[2], pRef->m_pVerts[2], pRef->m_pUVs[2])
+			fnVert(&pOut[2], pRef->m_pVerts[2]);
+
+			pOut += 3;
+			if (pOut == &verts[MODEL_BATCH_VERTS])
+			{
+				DrawModelBatch(verts, MODEL_BATCH_VERTS, bFullbright);
+				pOut = verts;
+			}
+
+			pRef++;
+		}
+
+		if (pOut != verts)
+			DrawModelBatch(verts, pOut - verts, bFullbright);
+	}
+
+	if (nNormal > 0)
+	{
+		BIND_MODEL_SKIN(DISABLE_STAGE_MACRO)
+
+		pOut = verts;
+		pRef = g_NormalTris;
+		for (i=nNormal; i; i--)
+		{
+			pV0 = pRef->m_pVerts[0];
+			COPY_MODEL_VERT(&pOut[0], pV0)
+			UV_CALLBACK(&pOut[0], pV0, pRef->m_pUVs[0])
+			fnVert(&pOut[0], pV0);
+
+			pV0 = pRef->m_pVerts[1];
+			COPY_MODEL_VERT(&pOut[1], pV0)
+			UV_CALLBACK(&pOut[1], pV0, pRef->m_pUVs[1])
+			fnVert(&pOut[1], pV0);
+
+			pV0 = pRef->m_pVerts[2];
+			COPY_MODEL_VERT(&pOut[2], pV0)
+			UV_CALLBACK(&pOut[2], pV0, pRef->m_pUVs[2])
+			fnVert(&pOut[2], pV0);
+
+			pOut += 3;
+			if (pOut == &verts[MODEL_BATCH_VERTS])
+			{
+				DrawModelBatch(verts, pOut - verts, bFullbright);
+				pOut = verts;
+			}
+
+			pRef++;
+		}
+
+		if (pOut != verts)
+			DrawModelBatch(verts, pOut - verts, bFullbright);
+	}
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	DrawModelTrisClipEnv   [0x10001d80]
+//
+//	PURPOSE:	Draws a model with env-mapped nodes and
+//				clips it: first the triangles with the environment map, then
+//				the others. (Name ours.)
+//
+//	NEAR:		registers, stack slots and the order of the terms in the matrix
+//				products.
+// ----------------------------------------------------------------------- //
+
+void DrawModelTrisClipEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
+{
+	ClipVert verts[MODEL_BATCH_VERTS];
+	ClipVert *pTriVerts[3];
+	ClipVert *pOut, *pVerts, *p, *pVertsEnd;
+	ModelTriRef *pRef, *pEnvRef, *pNormalRef;
+	ModelTri *pTri;
+	UVPair *pUV;
+	ClipVert *pSource;
 	DWORD nClip;
 	int nVerts, j;
-	long nTris;
+	long nTris, nEnv, nNormal, i;
+	long n;
+	char nClass;
+	float fRHW[3], fFacing;
+	DVector v0, v1, v2;
+
+	pEnvRef = g_EnvTris;
+	pNormalRef = g_NormalTris;
+	pUV = g_100453dc->m_TriUVs[g_100453d0 * 2].m_UVs;
+	pTri = &g_100453dc->m_Tris[g_100453d0 * 2];
+	nTris = g_100453dc->m_nTris - (g_100453d0 << 1);
+	nEnv = 0;
+	nNormal = 0;
+	while (nTris--)
+	{
+		if (g_10045364[pTri->m_iNode])
+		{
+			pTriVerts[0] = g_10045334[pTri->m_Indices[0]];
+			pTriVerts[1] = g_10045334[pTri->m_Indices[1]];
+			pTriVerts[2] = g_10045334[pTri->m_Indices[2]];
+
+			if (g_100453dc->m_FlatNodeList[pTri->m_iNode]->m_Flags & (MNODE_ENVMAP|MNODE_ENVMAPONLY))
+			{
+				ADD_TRIREF_A(pEnvRef, nEnv)
+			}
+			else
+			{
+				ADD_TRIREF_A(pNormalRef, nNormal)
+			}
+		}
+
+		pUV += 3;
+		pTri++;
+	}
+
+	if (nEnv > 0)
+	{
+		BIND_MODEL_ENVMAP(DISABLE_STAGE)
+
+		pOut = verts;
+		pRef = g_EnvTris;
+		for (i=nEnv; i > 0; i--)
+		{
+			DRAW_CLIPPED_TRI(Env, PROJECT_OUT, PROJECT_CLIPPED, UV_VERT, pRef->m_pVerts[0], pRef->m_pVerts[1], pRef->m_pVerts[2],
+				pRef->m_pUVs[0], pRef->m_pUVs[1], pRef->m_pUVs[2])
+			pRef++;
+		}
+
+		if (pOut != verts)
+			DrawModelBatch(verts, pOut - verts, bFullbright);
+	}
+
+	if (nNormal > 0)
+	{
+		BIND_MODEL_SKIN(DISABLE_STAGE)
+
+		pOut = verts;
+		pRef = g_NormalTris;
+		for (i=nNormal; i > 0; i--)
+		{
+			DRAW_CLIPPED_TRI(Tri, PROJECT_OUT, PROJECT_CLIPPED, UV_CALLBACK, pRef->m_pVerts[0], pRef->m_pVerts[1], pRef->m_pVerts[2],
+				pRef->m_pUVs[0], pRef->m_pUVs[1], pRef->m_pUVs[2])
+			pRef++;
+		}
+
+		if (pOut != verts)
+			DrawModelBatch(verts, pOut - verts, bFullbright);
+	}
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	DrawModelTrisReallyCloseEnv   [0x100042f0]
+//
+//	PURPOSE:	Draws a model with env-mapped nodes that is really close, and
+//				clips it: first the triangles with the environment map, then
+//				the others. (Name ours.)
+//
+//	NEAR:		registers, stack slots and the order of the terms in the matrix
+//				products.
+// ----------------------------------------------------------------------- //
+
+void DrawModelTrisReallyCloseEnv(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
+{
+	ClipVert verts[MODEL_BATCH_VERTS];
+	ClipVert *pTriVerts[3];
+	ClipVert *pOut, *pVerts, *p, *pVertsEnd;
+	ModelTriRef *pRef, *pEnvRef, *pNormalRef;
+	ModelTri *pTri;
+	UVPair *pUV;
+	ClipVert *pSource;
+	DWORD nClip;
+	int nVerts, j;
+	long nTris, nEnv, nNormal, i;
+	long n;
 	char nClass;
 	float fRHW[3], fFacing;
 	DVector v0, v1, v2;
 	DVector vPos;
 
-	STACK_ENTRY_ONLY(pScratch);
-
-	pUV = &g_100453dc->m_pUVs[g_100453d0 * 6];
-	pTri = &g_100453dc->m_pTris[g_100453d0 * 2];
-	nTris = g_100453dc->m_nTris - g_100453d0 * 2;
-	pOut = verts;
-	pEnd = &verts[1500];
-	ppVerts = g_10045334;
+	pEnvRef = g_EnvTris;
+	pNormalRef = g_NormalTris;
+	pUV = g_100453dc->m_TriUVs[g_100453d0 * 2].m_UVs;
+	pTri = &g_100453dc->m_Tris[g_100453d0 * 2];
+	nTris = g_100453dc->m_nTris - (g_100453d0 << 1);
+	nEnv = 0;
+	nNormal = 0;
 	while (nTris--)
 	{
 		if (g_10045364[pTri->m_iNode])
 		{
-			pTriVerts[0] = ppVerts[pTri->m_Indices[0]];
-			pTriVerts[1] = ppVerts[pTri->m_Indices[1]];
-			pTriVerts[2] = ppVerts[pTri->m_Indices[2]];
+			pTriVerts[0] = g_10045334[pTri->m_Indices[0]];
+			pTriVerts[1] = g_10045334[pTri->m_Indices[1]];
+			pTriVerts[2] = g_10045334[pTri->m_Indices[2]];
 
-			nClass = ClassifyTri(pTriVerts[0], pTriVerts[1], pTriVerts[2], g_ClipFlags, &nClip);
-			if (nClass == 0)
+			if (g_100453dc->m_FlatNodeList[pTri->m_iNode]->m_Flags & (MNODE_ENVMAP|MNODE_ENVMAPONLY))
 			{
-				TRI_FACING(pTriVerts[0], pTriVerts[1], pTriVerts[2])
-				if (fFacing > 0.0f)
-				{
-					ProjectVertPushed(&pOut[0], &pTriVerts[0]->m_vPos, REALLYCLOSE_ZPUSH);
-					pOut[0].m_Diffuse = pTriVerts[0]->m_Diffuse;
-					fnUV(&pOut[0], pTriVerts[0], &pUV[0]);
-					fnVert(&pOut[0], pTriVerts[0]);
-
-					ProjectVertPushed(&pOut[1], &pTriVerts[1]->m_vPos, REALLYCLOSE_ZPUSH);
-					pOut[1].m_Diffuse = pTriVerts[1]->m_Diffuse;
-					fnUV(&pOut[1], pTriVerts[1], &pUV[1]);
-					fnVert(&pOut[1], pTriVerts[1]);
-
-					ProjectVertPushed(&pOut[2], &pTriVerts[2]->m_vPos, REALLYCLOSE_ZPUSH);
-					pOut[2].m_Diffuse = pTriVerts[2]->m_Diffuse;
-					fnUV(&pOut[2], pTriVerts[2], &pUV[2]);
-					fnVert(&pOut[2], pTriVerts[2]);
-
-					pOut += 3;
-
-					if (pOut == pEnd)
-					{
-						DrawModelBatch(verts, 1500, bFullbright);
-						pOut = verts;
-					}
-				}
+				ADD_TRIREF_A(pEnvRef, nEnv)
 			}
-			else if (nClass == 2)
+			else
 			{
-				SETUP_CLIP_VERT(&pOut[0], pTriVerts[0], &pUV[0])
-				SETUP_CLIP_VERT(&pOut[1], pTriVerts[1], &pUV[1])
-				SETUP_CLIP_VERT(&pOut[2], pTriVerts[2], &pUV[2])
-				pVerts = pOut;
-				nVerts = 3;
-
-				if (ClipPoly(nClip, &pVerts, &nVerts))
-				{
-					TRI_FACING(&pVerts[0], &pVerts[1], &pVerts[2])
-					if (fFacing > 0.0f)
-					{
-						pVertsEnd = pVerts + nVerts;
-						for (p = pVerts; p < pVertsEnd; p++)
-						{
-							vPos = p->m_vPos;
-							ProjectVertPushed(p, &vPos, REALLYCLOSE_ZPUSH);
-						}
-
-						if (pOut + (nVerts - 2) * 3 >= pEnd)
-						{
-							DrawModelBatch(verts, pOut - verts, bFullbright);
-							pOut = verts;
-						}
-
-						nVerts--;
-						for (j = 1; j < nVerts; )
-						{
-							*pOut++ = pVerts[0];
-							*pOut++ = pVerts[j];
-							j++;
-							*pOut++ = pVerts[j];
-						}
-					}
-				}
+				ADD_TRIREF_A(pNormalRef, nNormal)
 			}
 		}
 
-		pTri++;
 		pUV += 3;
-	}
-
-	if (pOut != verts)
-	{
-		DrawModelBatch(verts, pOut - verts, bFullbright);
-	}
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	DrawModelTrisClip   [0x10002c60]
-//
-//	PURPOSE:	Draws the visible front triangles of the model piece and
-//				clips them against the planes in g_ClipFlags.
-//
-//	NEAR: the frame, the calls and the control flow are the same. The
-//	register allocation is different (retail keeps pTri in edi and reads
-//	pTriVerts through its address), and fRHW is at a different stack slot.
-// ----------------------------------------------------------------------- //
-
-void DrawModelTrisClip(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
-{
-	ClipVert verts[1500];
-	ClipVert *pTriVerts[3];
-	ClipVert *pOut, *pEnd, **ppVerts, *pVerts, *p, *pVertsEnd;
-	ModelTri *pTri;
-	UVPair *pUV;
-	DWORD nClip;
-	int nVerts, j;
-	long nTris;
-	char nClass;
-	float fRHW[3], fFacing;
-	DVector v0, v1, v2;
-	STACK_ENTRY_ONLY(pScratch);
-
-	pUV = &g_100453dc->m_pUVs[g_100453d0 * 6];
-	pTri = &g_100453dc->m_pTris[g_100453d0 * 2];
-	nTris = g_100453dc->m_nTris - g_100453d0 * 2;
-	pOut = verts;
-	pEnd = &verts[1500];
-	ppVerts = g_10045334;
-	while (nTris--)
-	{
-		if (g_10045364[pTri->m_iNode])
-		{
-			pTriVerts[0] = ppVerts[pTri->m_Indices[0]];
-			pTriVerts[1] = ppVerts[pTri->m_Indices[1]];
-			pTriVerts[2] = ppVerts[pTri->m_Indices[2]];
-
-			nClass = ClassifyTri(pTriVerts[0], pTriVerts[1], pTriVerts[2], g_ClipFlags, &nClip);
-			if (nClass == 0)
-			{
-				TRI_FACING(pTriVerts[0], pTriVerts[1], pTriVerts[2])
-				if (fFacing > 0.0f)
-				{
-					ProjectVert(&pOut[0], pTriVerts[0]);
-					pOut[0].m_Diffuse = pTriVerts[0]->m_Diffuse;
-					fnUV(&pOut[0], pTriVerts[0], &pUV[0]);
-					fnVert(&pOut[0], pTriVerts[0]);
-
-					ProjectVert(&pOut[1], pTriVerts[1]);
-					pOut[1].m_Diffuse = pTriVerts[1]->m_Diffuse;
-					fnUV(&pOut[1], pTriVerts[1], &pUV[1]);
-					fnVert(&pOut[1], pTriVerts[1]);
-
-					ProjectVert(&pOut[2], pTriVerts[2]);
-					pOut[2].m_Diffuse = pTriVerts[2]->m_Diffuse;
-					fnUV(&pOut[2], pTriVerts[2], &pUV[2]);
-					fnVert(&pOut[2], pTriVerts[2]);
-
-					pOut += 3;
-
-					if (pOut == pEnd)
-					{
-						DrawModelBatch(verts, 1500, bFullbright);
-						pOut = verts;
-					}
-				}
-			}
-			else if (nClass == 2)
-			{
-				SETUP_CLIP_VERT(&pOut[0], pTriVerts[0], &pUV[0])
-				SETUP_CLIP_VERT(&pOut[1], pTriVerts[1], &pUV[1])
-				SETUP_CLIP_VERT(&pOut[2], pTriVerts[2], &pUV[2])
-				pVerts = pOut;
-				nVerts = 3;
-
-				if (ClipPoly(nClip, &pVerts, &nVerts))
-				{
-					TRI_FACING(&pVerts[0], &pVerts[1], &pVerts[2])
-					if (fFacing > 0.0f)
-					{
-						pVertsEnd = pVerts + nVerts;
-						for (p = pVerts; p < pVertsEnd; p++)
-						{
-							ProjectVertInPlace(p);
-						}
-
-						if (pOut + (nVerts - 2) * 3 >= pEnd)
-						{
-							DrawModelBatch(verts, pOut - verts, bFullbright);
-							pOut = verts;
-						}
-
-						nVerts--;
-						for (j = 1; j < nVerts; )
-						{
-							*pOut++ = pVerts[0];
-							*pOut++ = pVerts[j];
-							j++;
-							*pOut++ = pVerts[j];
-						}
-					}
-				}
-			}
-		}
-
-		pTri++;
-		pUV += 3;
-	}
-
-	if (pOut != verts)
-	{
-		DrawModelBatch(verts, pOut - verts, bFullbright);
-	}
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	DrawModelTrisNoClip   [0x100044f0]
-//
-//	PURPOSE:	Draws the visible front triangles of the model piece
-//				without clipping.
-//
-//	NEAR: the same number of instructions (532). d3d_DrawModelTris calls
-//	this function through a static const function pointer: then the call
-//	pushes the arguments and icl makes no register entry (retail has
-//	none), and the parameters are not taken by address. The differences
-//	that remain: the order of the pTri and pUV setup, and retail's "lea"
-//	of the stack address before "add esp" at the DrawPrimitive calls.
-// ----------------------------------------------------------------------- //
-
-void DrawModelTrisNoClip(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
-{
-	ClipVert *pTriVerts[3];
-	ClipVert verts[1500];
-	ClipVert *pOut, *pEnd, **ppVerts;
-	ModelTri *pTri;
-	UVPair *pUV;
-	long nTris;
-
-	if (g_100453c0)
-	{
-		if (DrawModelIndexed(bFullbright, pScratch))
-			return;
-	}
-
-	pUV = &g_100453dc->m_pUVs[g_100453d0 * 6];
-	pTri = &g_100453dc->m_pTris[g_100453d0 * 2];
-	nTris = g_100453dc->m_nTris - g_100453d0 * 2;
-	pOut = verts;
-	pEnd = &verts[1500];
-	ppVerts = g_10045334;
-	while (nTris--)
-	{
-		if (g_10045364[pTri->m_iNode])
-		{
-			pTriVerts[0] = ppVerts[pTri->m_Indices[0]];
-			pTriVerts[1] = ppVerts[pTri->m_Indices[1]];
-			pTriVerts[2] = ppVerts[pTri->m_Indices[2]];
-
-			if ((pTriVerts[1]->m_vPos.x - pTriVerts[0]->m_vPos.x) * (pTriVerts[2]->m_vPos.y - pTriVerts[0]->m_vPos.y) -
-				(pTriVerts[1]->m_vPos.y - pTriVerts[0]->m_vPos.y) * (pTriVerts[2]->m_vPos.x - pTriVerts[0]->m_vPos.x) > 0.7f)
-			{
-				SETUP_MODEL_VERT(&pOut[0], pTriVerts[0], &pUV[0])
-
-				SETUP_MODEL_VERT(&pOut[1], pTriVerts[1], &pUV[1])
-
-				SETUP_MODEL_VERT(&pOut[2], pTriVerts[2], &pUV[2])
-
-				pOut += 3;
-
-				if (pOut == pEnd)
-				{
-					DrawModelBatch(verts, pOut - verts, bFullbright);
-					pOut = verts;
-				}
-			}
-		}
-
-		pTri++;
-		pUV += 3;
-	}
-
-	if (pOut != verts)
-	{
-		DrawModelBatch(verts, pOut - verts, bFullbright);
-	}
-}
-
-
-// The draw of the shadow triangles in verts.
-#define DRAW_SHADOW_BATCH(nVerts) \
-	g_nModelTrisDrawn += (nVerts) / 3; \
-	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, verts, (nVerts), \
-		D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT)
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawModelShadowClip   [0x10004d30]
-//
-//	PURPOSE:	Draws the shadow of the model piece (as d3d_DrawModelShadow)
-//				and clips the triangles against the planes in g_ClipFlags.
-//				The triangles are in view space here.
-//
-//	NEAR: 48 bytes larger. The frame and the registers are the same. The
-//	scheduling of the batch draw when verts is full, of the products of
-//	the projection in place, and of the batch draw before the fan is
-//	different.
-// ----------------------------------------------------------------------- //
-
-void d3d_DrawModelShadowClip(DWORD color)
-{
-	ClipVert verts[1500];
-	ClipVert *pTriVerts[3];
-	ClipVert *pOut, *pEnd, **ppVerts, *pVerts, *p, *pVertsEnd;
-	ModelTri *pTri, *pTriEnd;
-	DWORD nClip;
-	int nVerts, i;
-	long nTris;
-	char nClass;
-	float fRHW[3], fFacing;
-	DVector v0, v1, v2;
-	double fZOffset, fZStep;
-
-	pTri = &g_100453dc->m_pTris[g_100453d0 * 2];
-	pTriEnd = &g_100453dc->m_pTris[g_100453dc->m_nTris];
-	pOut = verts;
-	ppVerts = g_10045334;
-	nTris = pTriEnd - pTri;
-	pEnd = &verts[1500];
-	// For a piece with 1 triangle the divisor is 0 and fZStep is infinite
-	// (the FPU exception is masked). This has no effect: only the first
-	// triangle uses fZOffset before the step is added.
-	fZStep = g_CV_ShadowZRange / (double)((DWORD)(nTris * 3) / 4);
-	fZOffset = -g_CV_ShadowZRange;
-
-	while (nTris--)
-	{
-		if (g_10045364[pTri->m_iNode])
-		{
-			// The view space is left handed: reverse the order.
-			pTriVerts[0] = ppVerts[pTri->m_Indices[2]];
-			pTriVerts[1] = ppVerts[pTri->m_Indices[1]];
-			pTriVerts[2] = ppVerts[pTri->m_Indices[0]];
-
-			nClass = ClassifyTri(pTriVerts[0], pTriVerts[1], pTriVerts[2], g_ClipFlags, &nClip);
-			if (nClass == 0)
-			{
-				TRI_FACING(pTriVerts[0], pTriVerts[1], pTriVerts[2])
-				if (fFacing > 0.0f)
-				{
-					ProjectShadowVert(&pOut[0], &pTriVerts[0]->m_vPos, fZOffset, color);
-					ProjectShadowVert(&pOut[1], &pTriVerts[1]->m_vPos, fZOffset, color);
-					ProjectShadowVert(&pOut[2], &pTriVerts[2]->m_vPos, fZOffset, color);
-					fZOffset += fZStep;
-					pOut += 3;
-
-					if (pOut == pEnd)
-					{
-						g_nModelTrisDrawn += (pOut - verts) / 3;
-						g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, verts, 1500,
-							D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT);
-						pOut = verts;
-					}
-				}
-			}
-			else if (nClass == 2)
-			{
-				pOut[0].m_vPos = pTriVerts[0]->m_vPos;
-				pOut[1].m_vPos = pTriVerts[1]->m_vPos;
-				pOut[2].m_vPos = pTriVerts[2]->m_vPos;
-				pVerts = pOut;
-				nVerts = 3;
-
-				if (ClipPoly(nClip, &pVerts, &nVerts))
-				{
-					TRI_FACING(&pVerts[0], &pVerts[1], &pVerts[2])
-					if (fFacing > 0.0f)
-					{
-						pVertsEnd = pVerts + nVerts;
-						for (p = pVerts; p < pVertsEnd; p++)
-							ProjectShadowVertInPlace(p, fZOffset, color);
-
-						fZOffset += fZStep;
-
-						if (pOut + (nVerts - 2) * 3 >= pEnd)
-						{
-							DRAW_SHADOW_BATCH(pOut - verts);
-							pOut = verts;
-						}
-
-						nVerts--;
-						for (i = 1; i < nVerts; )
-						{
-							*pOut++ = pVerts[0];
-							*pOut++ = pVerts[i];
-							i++;
-							*pOut++ = pVerts[i];
-						}
-					}
-				}
-			}
-		}
-
 		pTri++;
 	}
 
-	if (pOut != verts)
+	if (nEnv > 0)
 	{
-		DRAW_SHADOW_BATCH(pOut - verts);
-	}
-}
+		BIND_MODEL_ENVMAP(DISABLE_STAGE)
 
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_DrawModelShadow   [0x10006fe0]
-//
-//	PURPOSE:	Draws the visible front triangles of the model piece flat in
-//				one color, with a z offset that grows for each triangle.
-//
-//	NEAR: the float code is the same; retail puts pTriVerts after verts
-//	on the stack (ours before) and keeps the triangle count in a stack
-//	slot; the flush arguments are scheduled in a different order.
-// ----------------------------------------------------------------------- //
-
-void d3d_DrawModelShadow(DWORD color)
-{
-	ClipVert verts[1500];
-	ClipVert *pOut, *pEnd, **ppVerts;
-	ModelTri *pTri, *pTriEnd;
-	long nTris, nVerts;
-	double fZOffset, fZStep;
-
-	pTri = &g_100453dc->m_pTris[g_100453d0 * 2];
-	pTriEnd = &g_100453dc->m_pTris[g_100453dc->m_nTris];
-	pEnd = &verts[1500];
-	nTris = pTriEnd - pTri;
-	pOut = verts;
-	ppVerts = g_10045334;
-	// For a piece with 1 triangle the divisor is 0 and fZStep is infinite
-	// (the FPU exception is masked). This has no effect: only the first
-	// triangle uses fZOffset before the step is added.
-	fZStep = g_CV_ShadowZRange / (double)((DWORD)(nTris * 3) / 4);
-	fZOffset = -g_CV_ShadowZRange;
-
-	while (nTris--)
-	{
-		if (g_10045364[pTri->m_iNode])
+		pOut = verts;
+		pRef = g_EnvTris;
+		for (i=nEnv; i > 0; i--)
 		{
-			ClipVert *pTriVerts[3];
-
-			pTriVerts[0] = ppVerts[pTri->m_Indices[0]];
-			pTriVerts[1] = ppVerts[pTri->m_Indices[1]];
-			pTriVerts[2] = ppVerts[pTri->m_Indices[2]];
-
-			if ((pTriVerts[1]->m_vPos.x - pTriVerts[0]->m_vPos.x) * (pTriVerts[2]->m_vPos.y - pTriVerts[0]->m_vPos.y) -
-				(pTriVerts[1]->m_vPos.y - pTriVerts[0]->m_vPos.y) * (pTriVerts[2]->m_vPos.x - pTriVerts[0]->m_vPos.x) > 0.7f)
-			{
-				ProjectShadowVert(&pOut[0], &pTriVerts[0]->m_vPos, fZOffset, color);
-				ProjectShadowVert(&pOut[1], &pTriVerts[1]->m_vPos, fZOffset, color);
-				ProjectShadowVert(&pOut[2], &pTriVerts[2]->m_vPos, fZOffset, color);
-				fZOffset += fZStep;
-				pOut += 3;
-
-				if (pOut == pEnd)
-				{
-					nVerts = pOut - verts;
-					g_nModelTrisDrawn += nVerts / 3;
-					g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, verts, nVerts,
-						D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT);
-					pOut = verts;
-				}
-			}
+			DRAW_CLIPPED_TRI(Env, PROJECT_OUT_CLOSE, PROJECT_CLIPPED_CLOSE, UV_VERT, pRef->m_pVerts[0], pRef->m_pVerts[1], pRef->m_pVerts[2],
+				pRef->m_pUVs[0], pRef->m_pUVs[1], pRef->m_pUVs[2])
+			pRef++;
 		}
 
-		pTri++;
+		if (pOut != verts)
+			DrawModelBatch(verts, pOut - verts, bFullbright);
 	}
 
-	if (pOut != verts)
+	if (nNormal > 0)
 	{
-		nVerts = pOut - verts;
-		g_nModelTrisDrawn += nVerts / 3;
-		g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, verts, nVerts,
-			D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT);
+		BIND_MODEL_SKIN(DISABLE_STAGE)
+
+		pOut = verts;
+		pRef = g_NormalTris;
+		for (i=nNormal; i > 0; i--)
+		{
+			DRAW_CLIPPED_TRI(Tri, PROJECT_OUT_CLOSE, PROJECT_CLIPPED_CLOSE, UV_CALLBACK, pRef->m_pVerts[0], pRef->m_pVerts[1], pRef->m_pVerts[2],
+				pRef->m_pUVs[0], pRef->m_pUVs[1], pRef->m_pUVs[2])
+			pRef++;
+		}
+
+		if (pOut != verts)
+			DrawModelBatch(verts, pOut - verts, bFullbright);
 	}
 }
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_ReleaseModelVB   [0x10007530]
+//	ROUTINE:	d3d_DrawModelTris   [0x10006710]
+//
+//	PURPOSE:	Draws the triangles of the model with the draw function for
+//				the current flags. bVertUV: the texture coordinates come from
+//				the transformed vertices, not from the triangles.
+// ----------------------------------------------------------------------- //
+
+void d3d_DrawModelTris(int bFullbright, int bVertUV, long bCoolFog)
+{
+	ClipVert scratch;
+
+	if (g_100453dc->m_Flags & MODELFLAG_NODEFLAGS)
+	{
+		if ((g_ModelHookData.m_ObjectFlags & FLAG_REALLYCLOSE) && g_CV_ReallyClose)
+		{
+			if (bVertUV)
+				DrawModelTrisReallyCloseEnv(bFullbright, SetUV_FromVert, SetUV_FromVert, NullVertFn, &scratch);
+			else
+				DrawModelTrisReallyCloseEnv(bFullbright, SetUV_FromPair, SetUV_FromPair, NullVertFn, &scratch);
+		}
+		else if (g_ClipFlags & 0x3f)
+		{
+			if (bVertUV)
+				DrawModelTrisClipEnv(bFullbright, SetUV_FromVert, SetUV_FromVert, NullVertFn, &scratch);
+			else
+				DrawModelTrisClipEnv(bFullbright, SetUV_FromPair, SetUV_FromPair, NullVertFn, &scratch);
+		}
+		else
+		{
+			if (bVertUV)
+				DrawModelTrisNoClipEnv(bFullbright, SetUV_FromVert, SetUV_FromVert, NullVertFn, &scratch);
+			else
+				DrawModelTrisNoClipEnv(bFullbright, SetUV_FromPair, SetUV_FromPair, NullVertFn, &scratch);
+		}
+	}
+	else
+	{
+		if ((g_ModelHookData.m_ObjectFlags & FLAG_REALLYCLOSE) && g_CV_ReallyClose)
+		{
+			if (bVertUV)
+				DrawModelTrisReallyClose(bFullbright, SetUV_FromVert, SetUV_FromVert, NullVertFn, &scratch);
+			else
+				DrawModelTrisReallyClose(bFullbright, SetUV_FromPair, SetUV_FromPair, NullVertFn, &scratch);
+		}
+		else if (g_ClipFlags & 0x3f)
+		{
+			if (bVertUV)
+				DrawModelTrisClip(bFullbright, SetUV_FromVert, SetUV_FromVert, NullVertFn, &scratch);
+			else
+				DrawModelTrisClip(bFullbright, SetUV_FromPair, SetUV_FromPair, NullVertFn, &scratch);
+		}
+		else
+		{
+			if (bVertUV)
+				DrawModelTrisNoClip(bFullbright, SetUV_FromVert, SetUV_FromVert, NullVertFn, &scratch);
+			else
+				DrawModelTrisNoClip(bFullbright, SetUV_FromPair, SetUV_FromPair, NullVertFn, &scratch);
+		}
+	}
+}
+
+
+// ----------------------------------------------------------------------- //
+//	The vertex callbacks: the texture coordinates from the triangle or from
+//	the transformed vertex.
+// ----------------------------------------------------------------------- //
+
+// 0x10006940
+void __fastcall SetUV_FromPair(ClipVert *pDest, ClipVert *pSrc, UVPair *pUV)
+{
+	float u, v;
+
+	u = pUV->u + g_ModelPanU;
+	v = pUV->v + g_ModelPanV;
+	pDest->m_fU = u;
+	pDest->m_fV = v;
+}
+
+// 0x10006960
+void __fastcall SetUV_FromVert(ClipVert *pDest, ClipVert *pSrc, UVPair *pUV)
+{
+	float u, v;
+
+	u = pSrc->m_fU;
+	v = pSrc->m_fV;
+	pDest->m_fU = u;
+	pDest->m_fV = v;
+}
+
+// 0x10006970
+static void __fastcall NullVertFn(ClipVert *pDest, ClipVert *pSrc)
+{
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_ReleaseModelVB   [0x10006980]
 // ----------------------------------------------------------------------- //
 
 void d3d_ReleaseModelVB()
@@ -1039,51 +918,152 @@ void d3d_ReleaseModelVB()
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	DrawModelIndexed   [0x10007560]
+//	ROUTINE:	DrawModelTrisReallyClose   [0x100069b0]
 //
-//	PURPOSE:	Draws the visible triangles of the model piece with one
-//				DrawIndexedPrimitive.
+//	PURPOSE:	Draws the visible front triangles of the model that is really
+//				close to the view (FLAG_REALLYCLOSE, the weapon of the player),
+//				and clips them against the planes in g_ClipFlags.
+//				Their depth is pushed back by REALLYCLOSE_ZPUSH.
 //
-//	NEAR: retail stores the arguments nIndices and pVerts of the first
-//	DrawIndexedPrimitive before the idiv of the triangle counter and keeps
-//	g_100453dc in ebp; the rest has the same shape.
+//	NEAR:		stack slots and the order of the terms in the matrix products.
 // ----------------------------------------------------------------------- //
 
-int DrawModelIndexed(int bFullbright, ClipVert *pScratch)
+void DrawModelTrisReallyClose(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
 {
-	DWORD nIndices, nNewSize, nTris, nVerts;
+	ClipVert verts[MODEL_BATCH_VERTS];
+	ClipVert *pV0, *pV1, *pV2;
+	ClipVert *pOut, **ppVerts, *pVerts, *p, *pVertsEnd;
+	ModelTri *pTri;
+	UVPair *pUV;
+	ClipVert *pSource;
+	DWORD nClip;
+	int nVerts, j;
+	long nTris;
+	long n;
+	char nClass;
+	float fRHW[3], fFacing;
+	DVector v0, v1, v2;
+	DVector vPos;
+
+	ppVerts = g_10045334;
+	pOut = verts;
+	pUV = g_100453dc->m_TriUVs[g_100453d0 * 2].m_UVs;
+	pTri = &g_100453dc->m_Tris[g_100453d0 * 2];
+	nTris = g_100453dc->m_nTris - (g_100453d0 << 1);
+	while (nTris--)
+	{
+		if (g_10045364[pTri->m_iNode])
+		{
+			pV0 = ppVerts[pTri->m_Indices[0]];
+			pV1 = ppVerts[pTri->m_Indices[1]];
+			pV2 = ppVerts[pTri->m_Indices[2]];
+
+			DRAW_CLIPPED_TRI(Tri, PROJECT_OUT_CLOSE, PROJECT_CLIPPED_CLOSE, UV_CALLBACK, pV0, pV1, pV2, &pUV[0], &pUV[1], &pUV[2])
+		}
+
+		pUV += 3;
+		pTri++;
+	}
+
+	if (pOut != verts)
+		DrawModelBatch(verts, pOut - verts, bFullbright);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	DrawModelTrisClip   [0x10007a90]
+//
+//	PURPOSE:	Draws the visible front triangles of the model
+//				and clips them against the planes in g_ClipFlags.
+//
+//	NEAR:		stack slots, and the order of the terms in two matrix products.
+// ----------------------------------------------------------------------- //
+
+void DrawModelTrisClip(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
+{
+	ClipVert verts[MODEL_BATCH_VERTS];
+	ClipVert *pV0, *pV1, *pV2;
+	ClipVert *pOut, **ppVerts, *pVerts, *p, *pVertsEnd;
+	ModelTri *pTri;
+	UVPair *pUV;
+	ClipVert *pSource;
+	DWORD nClip;
+	int nVerts, j;
+	long nTris;
+	long n;
+	char nClass;
+	float fRHW[3], fFacing;
+	DVector v0, v1, v2;
+
+	ppVerts = g_10045334;
+	pOut = verts;
+	pUV = g_100453dc->m_TriUVs[g_100453d0 * 2].m_UVs;
+	pTri = &g_100453dc->m_Tris[g_100453d0 * 2];
+	nTris = g_100453dc->m_nTris - (g_100453d0 << 1);
+	while (nTris--)
+	{
+		if (g_10045364[pTri->m_iNode])
+		{
+			pV0 = ppVerts[pTri->m_Indices[0]];
+			pV1 = ppVerts[pTri->m_Indices[1]];
+			pV2 = ppVerts[pTri->m_Indices[2]];
+
+			DRAW_CLIPPED_TRI(Tri, PROJECT_OUT, PROJECT_CLIPPED, UV_CALLBACK, pV0, pV1, pV2, &pUV[0], &pUV[1], &pUV[2])
+		}
+
+		pUV += 3;
+		pTri++;
+	}
+
+	if (pOut != verts)
+		DrawModelBatch(verts, pOut - verts, bFullbright);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	DrawModelIndexed
+//
+//	PURPOSE:	Draws the visible triangles of the model with one
+//				DrawIndexedPrimitive. FALSE: no memory for the indices.
+// ----------------------------------------------------------------------- //
+
+#define DRAW_MODEL_INDEXED() \
+	g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, pVerts, \
+		(g_100453dc->m_nNormalVerts - g_100453dc->m_VertexStartNum[g_100453d0]) + g_100453d0, \
+		g_1004535c, nIndices, D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT)
+
+inline int DrawModelIndexed(int bFullbright)
+{
+	DWORD nIndices, nTris;
 	ModelTri *pTri;
 	WORD *pOut;
-	ClipVert *pVerts, *pVert, **ppVerts;
+	ClipVert *pVerts, **ppVerts;
 	unsigned char *pNodeFlags;
-	DWORD i, shiftR, shiftG, shiftB;
 
-	STACK_ENTRY_ONLY(bFullbright);
 	nIndices = g_100453dc->m_nTris * 3;
 	if (nIndices > g_10045358)
 	{
-		nNewSize = nIndices + 1000;
+		nIndices += 1000;
 
 		dfree(g_1004535c);
-		g_1004535c = (WORD*)dalloc(nNewSize * sizeof(WORD));
+		g_1004535c = (WORD*)dalloc(nIndices * sizeof(WORD));
 		if (!g_1004535c)
 		{
 			g_10045358 = 0;
 			return(FALSE);
 		}
 
-		g_10045358 = nNewSize;
+		g_10045358 = nIndices;
 	}
 
 	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_CULLMODE, D3DCULL_CCW);
 
 	pNodeFlags = g_10045364;
-	pTri = &g_100453dc->m_pTris[g_100453d0 * 2];
-	nTris = g_100453dc->m_nTris - g_100453d0 * 2;
-	pOut = g_1004535c;
 	pVerts = g_10045354;
 	ppVerts = g_10045334;
-	while (nTris)
+	pOut = g_1004535c;
+	pTri = &g_100453dc->m_Tris[g_100453d0 * 2];
+	for (nTris=g_100453dc->m_nTris - (g_100453d0 << 1); nTris; nTris--)
 	{
 		if (pNodeFlags[pTri->m_iNode])
 		{
@@ -1094,7 +1074,6 @@ int DrawModelIndexed(int bFullbright, ClipVert *pScratch)
 		}
 
 		pTri++;
-		nTris--;
 	}
 
 	if (pOut != g_1004535c)
@@ -1102,8 +1081,7 @@ int DrawModelIndexed(int bFullbright, ClipVert *pScratch)
 		nIndices = pOut - g_1004535c;
 		g_nModelTrisDrawn += (long)nIndices / 3;
 
-		g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, pVerts,
-			g_100453d0 + (g_100453dc->m_nVerts - g_100453dc->m_pLODVerts[g_100453d0]), g_1004535c, nIndices, D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT);
+		DRAW_MODEL_INDEXED();
 
 		if (bFullbright)
 		{
@@ -1112,38 +1090,19 @@ int DrawModelIndexed(int bFullbright, ClipVert *pScratch)
 			if (g_CV_FogEnable)
 				g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, FALSE);
 
-			g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, pVerts,
-				g_100453d0 + (g_100453dc->m_nVerts - g_100453dc->m_pLODVerts[g_100453d0]),
-				g_1004535c, nIndices, D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT);
+			DRAW_MODEL_INDEXED();
 
 			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_TEXTUREMAPBLEND, D3DTBLEND_MODULATEALPHA);
 			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
 			if (g_CV_FogEnable)
 				g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, TRUE);
 		}
-		else
+		else if (g_100453bc)
 		{
-			if (g_100453bc)
-			{
-				nVerts = g_100453d0 + (g_100453dc->m_nVerts - g_100453dc->m_pLODVerts[g_100453d0]);
-				pVert = pVerts;
-				shiftR = (unsigned char)GetTextureLOD(g_100453d8->m_ColorR);
-				shiftG = (unsigned char)GetTextureLOD(g_100453d8->m_ColorG);
-				shiftB = (unsigned char)GetTextureLOD(g_100453d8->m_ColorB);
-				for (i = nVerts; i; i--)
-				{
-					CLR(pVert, 2) = (unsigned char)((DWORD)CLR(pVert, 2) >> shiftR);
-					CLR(pVert, 1) = (unsigned char)((DWORD)CLR(pVert, 1) >> shiftG);
-					CLR(pVert, 0) = (unsigned char)((DWORD)CLR(pVert, 0) >> shiftB);
-					pVert++;
-				}
-
-				g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
-				g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, D3DFVF_TLVERTEX, pVerts,
-					g_100453d0 + (g_100453dc->m_nVerts - g_100453dc->m_pLODVerts[g_100453d0]),
-					g_1004535c, nIndices, D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT);
-				g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
-			}
+			ScaleModelColors(pVerts, (g_100453dc->m_nNormalVerts - g_100453dc->m_VertexStartNum[g_100453d0]) + g_100453d0);
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
+			DRAW_MODEL_INDEXED();
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
 		}
 	}
 
@@ -1153,19 +1112,72 @@ int DrawModelIndexed(int bFullbright, ClipVert *pScratch)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	dl_Insert   [0x10007a00]
+//	ROUTINE:	DrawModelTrisNoClip   [0x10008b40]
 //
-//	PURPOSE:	The SDK's dl_Insert (dlink.h, INLINE_FN). Retail has one
-//				out-of-line copy at the end of this object, and only
-//				d3d_SetTextureDirect (texstage.cpp) calls it. This is the
-//				first "extern __inline" copy in link order, thus the linker
-//				keeps it. LAYOUT: icl puts the copy of an unused "extern
-//				__inline" function at the START of the object (here
-//				0x10001000), not at the end as retail has it. A definition
-//				in texstage.cpp gives the start of that object (retail),
-//				but there icl inlines it into d3d_SetTextureDirect, which
-//				retail does not. Which object of retail made this copy is
-//				not certain.
+//	PURPOSE:	Draws the visible front triangles of the model without
+//				clipping. The vertices are already projected.
 // ----------------------------------------------------------------------- //
 
+void DrawModelTrisNoClip(int bFullbright, SetUVFn fnUV, SetUVFn fnUV2, VertFn fnVert, ClipVert *pScratch)
+{
+	ClipVert verts[MODEL_BATCH_VERTS];
+	ClipVert *pV0, *pV1, *pV2, *pOut, **ppVerts;
+	ModelTri *pTri;
+	UVPair *pUV;
+	long nTris;
+	float fFacing;
 
+	if (g_100453c0)
+	{
+		if (DrawModelIndexed(bFullbright))
+			return;
+	}
+
+	ppVerts = g_10045334;
+	pOut = verts;
+	pUV = g_100453dc->m_TriUVs[g_100453d0 * 2].m_UVs;
+	pTri = &g_100453dc->m_Tris[g_100453d0 * 2];
+	nTris = g_100453dc->m_nTris - (g_100453d0 << 1);
+	while (nTris--)
+	{
+		if (g_10045364[pTri->m_iNode])
+		{
+			pV0 = ppVerts[pTri->m_Indices[0]];
+			pV1 = ppVerts[pTri->m_Indices[1]];
+			pV2 = ppVerts[pTri->m_Indices[2]];
+
+			fFacing = (pV2->m_vPos.y - pV0->m_vPos.y) * (pV1->m_vPos.x - pV0->m_vPos.x) -
+				(pV1->m_vPos.y - pV0->m_vPos.y) * (pV2->m_vPos.x - pV0->m_vPos.x);
+			if (g_ViewParams.m_Unknown44C)
+				fFacing = -fFacing;
+
+			if (fFacing > 0.1f)
+			{
+				COPY_MODEL_VERT(&pOut[0], pV0)
+				UV_CALLBACK(&pOut[0], pV0, &pUV[0])
+				fnVert(&pOut[0], pV0);
+
+				COPY_MODEL_VERT(&pOut[1], pV1)
+				UV_CALLBACK(&pOut[1], pV1, &pUV[1])
+				fnVert(&pOut[1], pV1);
+
+				COPY_MODEL_VERT(&pOut[2], pV2)
+				UV_CALLBACK(&pOut[2], pV2, &pUV[2])
+				fnVert(&pOut[2], pV2);
+
+				pOut += 3;
+				if (pOut == &verts[MODEL_BATCH_VERTS])
+				{
+					DrawModelBatch(verts, pOut - verts, bFullbright);
+					pOut = verts;
+				}
+			}
+		}
+
+		pUV += 3;
+		pTri++;
+	}
+
+	if (pOut != verts)
+		DrawModelBatch(verts, pOut - verts, bFullbright);
+}

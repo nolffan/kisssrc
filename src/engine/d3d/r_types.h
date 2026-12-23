@@ -50,6 +50,19 @@
 	// at 0x10166108). The sky has its own one (0x1016a208).
 	struct ViewParams
 	{
+					ViewParams()						// 0x100167f0
+					{
+						m_bClipPlane = FALSE;
+						m_bUnknown46C = FALSE;
+					}
+
+		// Sets the direction of the depth in a mirror. 0x10012fa0 (name ours).
+		void		SetMirror(BOOL bMirror)
+		{
+			m_Unknown44C = bMirror;
+			m_Unknown450 = bMirror ? -1.0f : 1.0f;
+		}
+
 		ViewBox		m_ViewBox;					// +0x000
 		long		m_Left;						// +0x01c
 		long		m_Top;						// +0x020
@@ -106,12 +119,12 @@
 		DVector		m_vForward;					// +0x428
 		DVector		m_Pos;						// +0x434
 		DVector		m_SkyViewPos;				// +0x440
-		DDWORD		m_Unknown44C;				// +0x44c
-		DDWORD		m_Unknown450;				// +0x450
+		DDWORD		m_Unknown44C;				// +0x44c TRUE: the view is a mirror
+		float		m_Unknown450;				// +0x450 -1.0f in a mirror, or 1.0f
 		DDWORD		m_bDrawHidden;				// +0x454 TRUE in a mirror pass (the PH name)
 		DDWORD		m_bClipPlane;				// +0x458 KISS: 1 = clip against m_ClipPlane too (a portal)
 		DPlane		m_ClipPlane;				// +0x45c in camera space
-		DDWORD		m_bUnknown46C;				// +0x46c not known
+		DDWORD		m_bUnknown46C;				// +0x46c 1: the world warbles (WarbleWorld, or a portal)
 	};
 	typedef char __check_ViewParams[(sizeof(ViewParams) == 0x470) ? 1 : -1];
 

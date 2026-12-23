@@ -46,6 +46,32 @@
 			m[3][0] = 0.0f; m[3][1] = 0.0f; m[3][2] = 0.0f; m[3][3] = 1.0f;
 		}
 
+		// KISS: the renderer (d3d.ren 0x10012ef0) has this one, which
+		// writes only the 3x3 part (name ours).
+		inline void SetBasisVectors3x3(DVector *pRight, DVector *pUp, DVector *pForward)
+		{
+			m[0][0] = pRight->x; m[1][0] = pRight->y; m[2][0] = pRight->z;
+			m[0][1] = pUp->x; m[1][1] = pUp->y; m[2][1] = pUp->z;
+			m[0][2] = pForward->x; m[1][2] = pForward->y; m[2][2] = pForward->z;
+		}
+
+		// KISS: d3d.ren 0x10012f40 (names ours).
+		inline void SetTranslation(DVector v)
+		{
+			m[0][3] = v.x;
+			m[1][3] = v.y;
+			m[2][3] = v.z;
+		}
+
+		inline void GetTranslation(DVector *pVec)
+		{
+			pVec->x = m[0][3];
+			pVec->y = m[1][3];
+			pVec->z = m[2][3];
+		}
+
+		inline DMatrix operator*(DMatrix &other);		// d3d.ren 0x10012f60
+
 		float m[4][4];
 	};
 
@@ -120,6 +146,14 @@
 		pDest->m[1][3] = M1[1][0]*M2[0][3] + M1[1][1]*M2[1][3] + M1[1][2]*M2[2][3] + M1[1][3]*M2[3][3];
 		pDest->m[2][3] = M1[2][0]*M2[0][3] + M1[2][1]*M2[1][3] + M1[2][2]*M2[2][3] + M1[2][3]*M2[3][3];
 		pDest->m[3][3] = M1[3][0]*M2[0][3] + M1[3][1]*M2[1][3] + M1[3][2]*M2[2][3] + M1[3][3]*M2[3][3];
+	}
+
+
+	inline DMatrix DMatrix::operator*(DMatrix &other)
+	{
+		DMatrix ret;
+		MatMul(&ret, this, &other);
+		return(ret);
 	}
 
 

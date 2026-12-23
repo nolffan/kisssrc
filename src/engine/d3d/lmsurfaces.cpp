@@ -375,3 +375,16 @@ void d3d_QueueLightmapPoly(WorldPoly *pPoly)
 		g_nWorldPoliesDrawn++;
 	}
 }
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawLightmapGroups   [0x1000d460]
+//
+//	NOTE:		Retail puts the lightmap polygons in groups, and this
+//				function draws the groups. Here d3d_QueueLightmapPoly draws
+//				each polygon at once, so there is nothing to do.
+// ----------------------------------------------------------------------- //
+
+void d3d_DrawLightmapGroups()
+{
+}

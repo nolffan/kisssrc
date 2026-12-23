@@ -263,4 +263,141 @@ again, as one more argument. The array holds 32 arguments, and the
 function does not check for more. It must clear the pointer and check the
 number.
 
+### The dedicated server ignores the variables on its command line
+
+`dedicated.exe` 0x401920 (`Console_ParseCommandLine`,
+`src/server/console.cpp`). `dedicated.txt` tells the user to set a variable
+with a `+` before its name: `+hostname LV-426`. For each argument, the
+function makes the string `+<name>` for each variable of the table, but it
+does not compare the argument with the string. Thus only `-exec` and
+`+gamespy_port` operate (and the switches of 0x401870). The function must
+compare the two, and set the variable to the next argument.
+
+Not fixed, because there is no modern build yet.
+
+### The dedicated server's commands get too many arguments
+
+`dedicated.exe` 0x404180 (`CCmdLine::Parse`, `src/server/cmdline.cpp`).
+The function keeps the start of an argument after it adds the argument.
+Thus a second space, a space at the end of the line, or the end of a quoted
+argument adds one more argument, which starts at the start of the last one.
+The function must clear the start each time it adds an argument.
+
+`CCmdLine::AddArg` (0x404130) also does not examine the number of arguments
+before it writes to the array of pointers. A long line writes after the end
+of the array.
+
+Not fixed, because there is no modern build yet.
+
+### A long line in a map list writes after the end of a buffer
+
+`dedicated.exe` 0x402c40 (`CMapList::ReadLine`, `src/server/dedserver.cpp`).
+The function gets the maximum length of the line, but it does not decrease
+the length when it writes a character. Thus the limit has no effect, and a
+line that is longer than the buffer of the caller writes on the stack. The
+function must stop at the maximum length.
+
+Not fixed, because there is no modern build yet.
+
+### The gamma control is not released
+
+`d3d.ren` 0x1001f0e0 (`d3d_UpdateGammaRamp`, `src/engine/d3d/d3d_gamma.cpp`).
+When the "Gamma" console variable changes, the renderer gets the gamma
+control of the primary surface with `QueryInterface`, but it does not release
+it. Thus the primary surface has one reference too many for each change.
+
+Not fixed, because there is no modern build yet.
+
+### The small screen picture does not use the order of the blue colors
+
+`d3d.ren` 0x10015a80 (`CompareColors`, `src/engine/d3d/quantize.cpp`). The
+renderer can write a small picture of the screen with 256 colors. To find the
+colors, it sorts the colors of the picture by their red, green or blue part.
+For blue, the function compares the second color with itself. Thus the colors
+are not sorted, and the palette is not as good as it can be.
+
+Not fixed, because there is no modern build yet.
+
+### Many objects in one node write after the end of the object list
+
+`d3d.ren` 0x100376d0 (`wt_AddNodeObjects`, `src/engine/d3d/worldtree.cpp`).
+The renderer puts the objects that it can see in a list of 5000 entries.
+Before it adds an object, it compares the start of the list with the end,
+not the next free entry. Thus the test is always correct, and the function
+does not stop when the list is full. The list is on the stack, thus the
+other data on the stack is damaged.
+
+Not fixed, because there is no modern build yet.
+
+### A canvas removes the texture of the wrong stage
+
+`d3d.ren` 0x100264a0 (`CanvasDraw::SetTexture`,
+`src/engine/d3d/draw_canvas.cpp`). To draw without a texture, the function
+sets the record of the current texture stage to zero, but it calls the
+`SetTexture` function of the device for stage 0. If the current stage is not
+0, the device keeps the texture of that stage. The function that disables
+the texture of a stage does the same (it is expanded in `d3d.ren` 0x10001180).
+
+Not fixed, because there is no modern build yet.
+
+### The radius of a light on a model changes for each node
+
+`d3d.ren` 0x10014fb0 (`d3d_TransformModelLights`,
+`src/engine/d3d/modellight.cpp`). For each node of a model that has a
+deformation, the function multiplies the radius of the light by the scale of
+the node. It writes the result to the light, not to a value for that node.
+Thus the next node starts with a radius that already has a scale. A model
+with more than one of these nodes gets incorrect light.
+
+Not fixed, because there is no modern build yet.
+
+### The warble of the models is wrong for a scale outside its limits
+
+`d3d.ren` 0x100114a0 (`d3d_RebuildWarbleTable`,
+`src/engine/d3d/drawmodel.cpp`). The function limits the value of the console
+variable to the range 0 to 1 to calculate the size of the wave. But it adds
+the value without the limit as the base of the wave. Thus the table is not
+correct if the value is less than 0 or more than 1.
+
+Not fixed, because there is no modern build yet.
+
+### The detail textures do not turn
+
+`d3d.ren` 0x10025010 (`d3d_CreateRTexture`, `src/engine/d3d/d3d_texture.cpp`).
+A texture can give a scale and an angle for its detail texture. The
+renderer calculates a cosine where it must calculate the sine. Thus the
+matrix is not a rotation: with an angle that is not zero, the detail
+texture is a line pattern. The angle is also used as radians, but its type
+is a whole number.
+
+Not fixed, because there is no modern build yet.
+
+### The renderer counts 32-bit textures as 16-bit textures
+
+`d3d.ren` 0x10025010 (`d3d_CreateRTexture`, `src/engine/d3d/d3d_texture.cpp`).
+The function calculates the memory that a texture uses. It uses two bytes
+for each pixel if the format does not have a palette. This is not correct
+for the 32-bit formats, which use four. Only the texture memory in the
+statistics is wrong.
+
+Not fixed, because there is no modern build yet.
+
+### The renderer makes too many system-memory lightmap textures
+
+`d3d.ren` 0x10022cd0 (`d3d_CreateLMTextures`,
+`src/engine/d3d/d3d_texture.cpp`). For each size of lightmap, the renderer
+needs one texture in system memory. The function makes one for each
+texture in video memory (125, 72, 24 and 10) and keeps only the last. The
+others stay in memory until the program ends.
+
+Not fixed, because there is no modern build yet.
+
+### A palette that cannot be made stays in the list
+
+`d3d.ren` 0x100227d0 (`d3d_GetPaletteData`,
+`src/engine/d3d/d3d_texture.cpp`). If DirectDraw cannot make the palette, the
+function returns an error, but the palette data stays on the texture. Also,
+0x100237d0 (`d3d_FreePaletteData`) does not decrease the number of
+palettes. Nothing reads that number.
+
 Not fixed, because there is no modern build yet.

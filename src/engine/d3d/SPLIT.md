@@ -8,6 +8,8 @@ not say "KISS" or "retail", are Shogo's.
 ## 1. KISS
 
 - Compiler: Visual C++ 6.0 SP3 (8447), `/O2`. `d3d_surface.cpp` has `/O1`.
+  `d3d_texture.cpp` and `d3d_init.cpp` also have `/Ob2`: retail expands
+  functions there that are not `inline`.
 - The table gives the first and the last byte-identical function of each
   file, and the number of these functions. `make progress` makes the full
   list (`out/progress/pairs.csv`).
@@ -24,39 +26,50 @@ not say "KISS" or "retail", are Shogo's.
 
 | File | First | Last | Identical |
 |---|---|---|---|
-| draw_canvas.cpp | 0x10004170 | 0x10026a90 | 24 |
-| lmworld.cpp | 0x100042d0 | 0x100042d0 | 1 |
-| drawmodel_tri.cpp | 0x100066e0 | 0x10009d90 | 10 |
-| drawworldmodel.cpp | 0x1000a6d0 | 0x10030d00 | 5 |
-| drawoverlays.cpp | 0x1000a880 | 0x10024280 | 2 |
-| drawpsys_tri.cpp | 0x1000b040 | 0x100305d0 | 2 |
-| texstage.cpp | 0x1000b740 | 0x1000b740 | 1 |
-| drawmodelshadows.cpp | 0x1000c480 | 0x1001c7c0 | 2 |
-| drawlinesystem.cpp | 0x1000db70 | 0x10027890 | 3 |
-| drawmodel.cpp | 0x1000edf0 | 0x100116d0 | 3 |
-| common_draw.cpp | 0x10010a30 | 0x10019f40 | 7 |
-| surfsprites.cpp | 0x10015fc0 | 0x10016130 | 2 |
-| objlight.cpp | 0x100164b0 | 0x100164b0 | 1 |
-| common_init.cpp | 0x10019f70 | 0x1001a860 | 7 |
-| common_stuff.cpp | 0x1001a9e0 | 0x1001ab80 | 6 |
+| drawmodel_tri.cpp | 0x10001000 | 0x1000a280 | 19 |
+| drawmodel.cpp | 0x10006970 | 0x100116d0 | 19 |
+| d3d_skyobjects.cpp | 0x10009250 | 0x1001eed0 | 2 |
+| drawworldmodel.cpp | 0x1000a6d0 | 0x10030d00 | 6 |
+| portals.cpp | 0x1000a7e0 | 0x10013c70 | 14 |
+| drawoverlays.cpp | 0x1000a880 | 0x1000a880 | 1 |
+| drawpsys_tri.cpp | 0x1000b040 | 0x1000b040 | 1 |
+| intersect_line.cpp | 0x1000b870 | 0x1000be80 | 4 |
+| drawmodelshadows.cpp | 0x1000c480 | 0x1002b470 | 4 |
+| texstage.cpp | 0x1000c6b0 | 0x1000c6d0 | 2 |
+| d3d_draw.cpp | 0x1000ca50 | 0x1001dc90 | 29 |
+| common_draw.cpp | 0x10010a30 | 0x10019f40 | 12 |
+| histogram.cpp | 0x10011790 | 0x10011790 | 1 |
+| modellight.cpp | 0x10012eb0 | 0x10014fb0 | 8 |
+| quantize.cpp | 0x10015610 | 0x10015a80 | 2 |
+| pcxfile.cpp | 0x10015c10 | 0x10015e20 | 5 |
+| surfsprites.cpp | 0x10015f30 | 0x100161c0 | 7 |
+| modelanim.cpp | 0x10016230 | 0x10035430 | 3 |
+| objlight.cpp | 0x100164b0 | 0x100165b0 | 2 |
+| common_init.cpp | 0x10019f70 | 0x1001a860 | 10 |
+| common_stuff.cpp | 0x1001a9e0 | 0x1001ab80 | 7 |
 | conparse.cpp | 0x1001ac00 | 0x1001ac40 | 2 |
 | counter.cpp | 0x1001ac60 | 0x1001ac90 | 3 |
-| d3d_draw.cpp | 0x1001acb0 | 0x1001dc00 | 14 |
-| d3d_init.cpp | 0x1001f5a0 | 0x10020a00 | 12 |
-| d3d_optimizedsurface.cpp | 0x10020a30 | 0x100213e0 | 5 |
-| d3d_surface.cpp | 0x100219cb | 0x1002278e | 10 |
-| d3d_texture.cpp | 0x10023700 | 0x10025930 | 7 |
-| drawgouraud.cpp | 0x10026d90 | 0x100273a0 | 5 |
+| d3d_gamma.cpp | 0x1001f0e0 | 0x1001f0e0 | 1 |
+| d3d_init.cpp | 0x1001f230 | 0x10020a20 | 17 |
+| d3d_optimizedsurface.cpp | 0x10020a30 | 0x100213e0 | 6 |
+| d3d_surface.cpp | 0x10021900 | 0x1002278e | 24 |
+| d3d_texture.cpp | 0x100227d0 | 0x10025930 | 26 |
+| draw_canvas.cpp | 0x10025980 | 0x10026a90 | 19 |
+| drawgouraud.cpp | 0x10026d90 | 0x100273a0 | 6 |
 | drawlight.cpp | 0x10027410 | 0x10027790 | 2 |
-| drawsprite.cpp | 0x10029dc0 | 0x1002fed0 | 5 |
+| drawlinesystem.cpp | 0x100277c0 | 0x10029e70 | 5 |
 | drawobjects.cpp | 0x1002b6a0 | 0x1002bdc0 | 7 |
-| drawparticles.cpp | 0x1002bf10 | 0x1002c150 | 4 |
-| drawpolygrid.cpp | 0x1002d890 | 0x1002d9e0 | 4 |
+| drawparticles.cpp | 0x1002beb0 | 0x1002c180 | 6 |
+| drawpolygrid.cpp | 0x1002d890 | 0x1002da20 | 5 |
+| drawsky.cpp | 0x1002db10 | 0x1002deb0 | 2 |
+| drawsprite.cpp | 0x1002fb90 | 0x1002fed0 | 4 |
 | gdenum.cpp | 0x100310f0 | 0x100312a0 | 3 |
+| geomroutines.cpp | 0x100312c0 | 0x100314c0 | 2 |
 | lightmap.cpp | 0x100315d0 | 0x10031630 | 2 |
 | lmpaging.cpp | 0x10032280 | 0x10032500 | 2 |
 | drawlightmaps.cpp | 0x100337e0 | 0x10033a00 | 3 |
-| tagnodes.cpp | 0x10035740 | 0x10037640 | 17 |
+| lthread.cpp | 0x100345a0 | 0x10034600 | 4 |
+| tagnodes.cpp | 0x100356e0 | 0x10037640 | 24 |
 | worldtree.cpp | 0x100376d0 | 0x100376d0 | 1 |
 
 ## 2. Shogo: Facts about the image
