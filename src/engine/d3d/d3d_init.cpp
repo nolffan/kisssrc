@@ -747,7 +747,9 @@ void* d3d_CreateContext(void *pParams)
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_InitDevice   [0x10014780]
-//	NEAR: 3359 of 3328 bytes; retail does not keep pInit in ebp, and some COM argument stores are in a different order.
+//	NEAR (KISS 0x1001f710): the same instructions. Only the stack slots of
+//	vidTotal, vidFree, vp and nPasses are different. Tried: the order and
+//	the names of the variables of d3d_GetDeviceCaps.
 //
 //	PURPOSE:	Makes the DirectDraw object, the surfaces, the z-buffer,
 //				the Direct3D device, the viewport and the background
@@ -847,13 +849,17 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 
 		if(IDirectDraw4_CreateSurface(g_pDirectDraw, &ddsd, &g_pFrontBuffer, NULL) != DD_OK)
 		{
-			if(ddsd.dwBackBufferCount != 2)
+			if(ddsd.dwBackBufferCount == 2)
+			{
+				AddDebugMessage(0, "Unable to use triple buffering.");
+				ddsd.dwBackBufferCount = 1;
+				if(IDirectDraw4_CreateSurface(g_pDirectDraw, &ddsd, &g_pFrontBuffer, NULL) != DD_OK)
+					INITDEVICE_ERROR("Unable to create a primary surface.");
+			}
+			else
+			{
 				INITDEVICE_ERROR("Unable to create a primary surface.");
-
-			AddDebugMessage(0, "Unable to use triple buffering.");
-			ddsd.dwBackBufferCount = 1;
-			if(IDirectDraw4_CreateSurface(g_pDirectDraw, &ddsd, &g_pFrontBuffer, NULL) != DD_OK)
-				INITDEVICE_ERROR("Unable to create a primary surface.");
+			}
 		}
 
 		g_pBackBuffer = NULL;
@@ -982,11 +988,7 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 	g_b1PassLightmaps = 0;
 	g_CurTextureStage = 0;
 	g_bForce1Pass = g_CV_Force1Pass;
-	if(!g_bForce1Pass)
-	{
-		AddDebugMessage(0, "Using 2 pass lightmapping.");
-	}
-	else
+	if(g_bForce1Pass)
 	{
 		d3d_SetLightmapTextureStages();
 
@@ -1005,6 +1007,10 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 			AddDebugMessage(0, "Using 1 pass lightmapping!");
 			d3d_ResetTextureStages();
 		}
+	}
+	else
+	{
+		AddDebugMessage(0, "Using 2 pass lightmapping.");
 	}
 
 	d3d_DetectCard();
