@@ -14,6 +14,8 @@ grants nothing.
 | `src/engine/client/libs/mss32.def`, `src/engine/ima/libs/*.def` | lists of the exported names of the retail `mss32.dll` and of IMA's DLLs, to make import libraries | facts of an interface; no code |
 | `src/server/` (all but `gamespy/`) | a reconstruction of `dedicated.exe` from the retail binary. No source of it was released | no licence is declared; the original is Third Law Interactive's |
 | `src/server/gamespy/` | GameSpy's Query & Reporting SDK (2000), as Monolith's `WONAPI` has it (from avp2src's `src/LT2/lithshared/wonapi/WONGameSpy`), changed to match the retail binary | the copyright notice of GameSpy Industries at the start of the files |
+| `src/launcher/` | a reconstruction of `psycho.exe` from the retail binary. No source of it was released. `CRegKey` follows the class of that name in Microsoft's ATL | no licence is declared; the original is Third Law Interactive's |
+| `assets/art/launcher/` | the retail art and sounds that `psycho.exe` is compiled with, as the resources of the retail binary hold them: bitmaps, a palette, an icon and four sounds. About 1.7 MB, not changed. They are committed so that each build makes a complete binary | Third Law Interactive's: the end-user licence of the game |
 | `build/rtpatch.py` | a port of `rtptool` (github.com/bwrsandman/rtptool), with more of the RTPatch format | MIT, as `rtptool` |
 
 The game code is not here yet. It is to follow the *Shogo* game code as a

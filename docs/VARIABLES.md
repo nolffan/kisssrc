@@ -67,11 +67,42 @@ engine yet.
 
 `psycho.exe` keeps its settings in the registry
 (`HKEY_CURRENT_USER\Software\Third Law Interactive\Psycho Circus Launcher\1.0`)
-and gives some of them to the engine on its command line, as
-` ++screenwidth %i ++screenheight %i ++screendepth %i`, ` ++Renderer `
-and ` ++CardDesc ` (its strings). Thus the engine keeps them in
-`autoexec.cfg`. Which other settings the launcher gives is not examined
-yet (`docs/PLAN.md`, package 6).
+and gives them to the engine on its command line
+([`INSTALL.md`](INSTALL.md), "The command line of the engine").
+
+**The display.** `++RenderDll`, `++CardDesc`, `++Renderer`,
+`++screenwidth`, `++screenheight` and `++screendepth`, only when the player
+chose OK in the Display dialog in this run of the launcher. The engine keeps
+them in `autoexec.cfg`, where the launcher reads them the next time. The
+dialog lists only the modes of 640x480 and more, with 16 bits or less.
+
+**The Advanced Options.** `+<name> <value>`, only for an option that is not
+the default (`CSettings`, `src/launcher/Settings.cpp`). The registry value
+has the same name as the variable. All check boxes say "Disable ...". For a
+variable `Enable...`, the registry holds the check box (`1` is "disable"),
+and the engine gets the opposite value.
+
+| Check box | Variable | Registry, default | The engine gets, if checked |
+|---|---|---|---|
+| Disable Sound | `DisableSound` | `0` | `1` |
+| Disable Music | `DisableMusic` | `0` | `1` |
+| Disable Movies | `DisableMovies` | `0` | `1` |
+| Disable Light Maps | `EnableLightMap` | `0` | `0` |
+| Disable Fog | `EnableFog` | `0` | `0` |
+| Disable Beams | `EnableLines` | `0` | `0` |
+| Disable Skin Fullbrights | `EnableModelFB` | `0` | `0` |
+| Disable Joysticks | `DisableJoystick` | `0` | `1` |
+| Disable Optimized Surfaces | `EnableOptSurf` | `0` | `0` |
+| Disable Poly Gap Fixing | `EnableTJuncs` | `0` | `0` |
+| Disable Triple Buffering | `EnableTripBuff` | `0` | `0` |
+| Disable Multi Texturing | `EnableMultiTex` | `0` | `0` |
+| Disable Environment Mapping | `EnableEnvMap` | `0` | `0` |
+| Disable Direct X 7 Commands | `EnableDX7Cmds` | `0` | `0` |
+
+**The launcher's own.** The registry also has `UseCommandLine` and
+`CommandLine` (the player's own arguments), and `DisplayWarned` (`1` after
+the player chose OK in the Display dialog; Play does not work before that).
+The engine does not get these names.
 
 ## The variables of the dedicated server
 

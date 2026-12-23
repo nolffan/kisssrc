@@ -187,11 +187,14 @@ scripts yet (`docs/PLAN.md`, package 10).
 
 This does not exist yet. There is no `NODISCS=1`, no `make ci` and no CI
 workflow. They are planned for the release package (`docs/PLAN.md`,
-package 10), as in the other projects: the retail art that the build
-needs committed in `assets/art/`, a build without the retail game, and a
+package 10), as in the other projects: a build without the retail game, and a
 CI that builds the variants and runs `make progress-ci`.
 
-What exists now: `make progress-ci` checks a build against the hashes
+What exists now: the retail art of the launcher is committed in
+`assets/art/launcher/` (`LICENSE_NOTES.md`). The build copies it to
+`src/launcher/res/`, because the compilers see only `src/`.
+
+`make progress-ci` checks a build against the hashes
 that `make progress-update` records in `progress/hashes/`, without the
 retail binaries (`progress/README.md`, "The check without the retail
 game").

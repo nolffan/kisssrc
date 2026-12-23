@@ -9,7 +9,8 @@ Nothing yet. There is no release, no archive and no install script
 (`docs/PLAN.md`, package 10). The build makes the engine's binaries, but
 they do not run the game yet (`docs/PLAN.md`, package 5).
 
-**This repository contains no game data.** The build is to take the
+**This repository contains no game data**, except the art and the sounds
+that are part of the launcher itself (`docs/LICENSE_NOTES.md`). The build is to take the
 game's data, and the third-party runtime (Miles, Smacker), from your own
 image of the disc and your own copies of the two patches.
 
@@ -35,18 +36,50 @@ image of the disc and your own copies of the two patches.
 
 ## Linux
 
-Not tested yet. The retail launcher, `psycho.exe`, starts the engine with
-`CLIENT.EXE -windowtitle "The Nightmare Child"`, the resource file
-`psycho.rez`, and its settings as `++screenwidth`, `++screenheight`,
-`++screendepth`, `++Renderer` and `++CardDesc` (the strings of
-`psycho.exe`). The 1.12 patch writes the registry value `PatchRez`
-(`KPCPatch.rez`), which the launcher probably adds to the command line.
-The full command line is not examined yet (`docs/PLAN.md`, package 6, and
-"Open questions").
+Not tested yet. "The command line of the engine" (below) tells how the
+retail launcher starts the engine.
 
 ## Windows
 
 Not tested yet.
+
+## The command line of the engine
+
+The launcher, `psycho.exe`, starts `CLIENT.EXE` with these arguments, in
+this order (`LaunchGame`, `src/launcher/Launch.cpp`). `<path>` is the
+registry value `InstallPath`. If the registry does not have it, `<path>` is
+the current directory. `<cd>` is the letter of the CD-ROM drive that holds
+`\Psycho\PSYCHO.EXE`.
+
+| Argument | When |
+|---|---|
+| `-windowtitle "The Nightmare Child"` | always |
+| `-exedir "<path>"` | always |
+| `-rez "<cd>:\Psycho"` | the movies or the music are not installed |
+| `-rez "<cd>:\Psycho\psycho.rez"` | `psycho.rez` is not installed |
+| `-rez "<path>\psycho.rez"` | always |
+| `-rez "<path>"` | always |
+| `-rez "<path>\<PatchRez>"` | the registry value `PatchRez` is not empty. The 1.12 patch sets it to `KPCPatch.rez` |
+| `++RenderDll <file> ++CardDesc <name> ++Renderer "<description>"` | the player chose OK in the Display dialog, in this run of the launcher |
+| `++screenwidth <n> ++screenheight <n> ++screendepth <n>` | the same, and a resolution is selected |
+| the text of the Command Line box | the player set "Use These Command Line Options" |
+| `+<name> <value>` | for each option that is not the default ([`VARIABLES.md`](VARIABLES.md)) |
+| `+connect`, `+name`, `+password`, `+ip`, `+team`, `+host`, each with its value | the launcher itself was started with `+connect` |
+
+The working directory of the engine is `<path>`.
+
+The launcher has three functions that no dialog shows:
+
+- If you hold Shift when you click Play, the launcher shows the command
+  line first. Cancel stops the start.
+- The argument `-nocd` of `psycho.exe` stops the check for the disc. But the
+  launcher still needs the disc if the movies, the music or `psycho.rez` are
+  not installed.
+- The argument `+connect` of `psycho.exe` starts the engine at once, without
+  the main window.
+
+If the launcher starts from the disc and the registry has no `InstallPath`,
+it runs `setup.exe` of that drive.
 
 ## Where things are
 
@@ -61,10 +94,13 @@ retail keeps them.
 | `MapLists/default_map_list.txt` | the dedicated server's list of maps |
 
 The retail launcher writes its settings to the registry, under
-`HKEY_CURRENT_USER\Software\Third Law Interactive\Psycho Circus Launcher\1.0`
-(its strings also name `InstallPath`, `RezInstalled`, `MoviesInstalled`
-and `MusicInstalled`, and the key `Software\Third Law Interactive`; which
-program writes these values is not examined yet). The modern
+`HKEY_CURRENT_USER\Software\Third Law Interactive\Psycho Circus Launcher\1.0`.
+From the same key it reads `InstallPath`, `RezInstalled`, `MoviesInstalled`,
+`MusicInstalled` and `PatchRez`, but it does not write them. For the three
+`...Installed` values, it only looks if the value is there, not what it is.
+The 1.12 patch writes `PatchRez`. The setup program probably writes the
+others (not examined yet). The launcher reads the current display settings
+from `autoexec.cfg`. The modern
 build is to keep all settings and saved games in the game directory
 ([`MODERN.md`](MODERN.md)).
 

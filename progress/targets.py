@@ -123,13 +123,13 @@ TARGETS = [
     dict(label="psycho.exe", what="the launcher", kind="image",
          shipped=REFERENCE + "/psycho.exe", stem="psycho",
          built="src/launcher/Release/psycho.exe", optional=True,
-         # 1.12 (2000-09-27), MFC linked statically. provisional:
-         # nafxcw.lib (8447's) from wincore.obj's InitMultipleMonitorStubs
-         # (0x407404), libcmt.lib from trnsctrl.obj (0x407aad), nafxcw.lib
-         # again from strex.obj (0x414e32). 0x411672..0x414e32, between
-         # the runtime's last unique hit and MFC's second run, is not
-         # placed yet: left outside `app`
-         app=[(0x00401000, 0x00407404)]),
+         # 1.12 (2000-09-27), MFC linked statically: nafxcw.lib (8447's)
+         # from dlgcore.obj's AfxGetMainWnd (0x4073e0) and two vcall thunks,
+         # which our .map gives at the same addresses, then libcmt.lib from
+         # trnsctrl.obj (0x407aad), ctl3d32s.lib's CTL3D.OBJ (0x411690; 58
+         # unique hits: CWinApp::Enable3dControlsStatic) and nafxcw.lib again
+         # from strex.obj (0x414e32)
+         app=[(0x00401000, 0x004073e0)]),
     dict(label="dedicated.exe", what="the dedicated server", kind="image",
          shipped=REFERENCE + "/dedicated.exe", stem="dedicated",
          built="src/server/Release/dedicated.exe", optional=True,
