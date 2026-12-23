@@ -1,33 +1,25 @@
 // lmpaging.cpp -- lightmap paging.
 //
-// d3d.ren 0x1002ac50 .. 0x1002b9f0: 5 functions, 3488 bytes.
+// d3d.ren 0x10031bc0 .. 0x100325cf (Shogo 0x1002ac50 .. 0x1002b9f0).
 //
 // The lightmaps of the world polygons go into 64x64 pages (16-bit
 // textures). Each page keeps a bitmap of its 4x4 blocks that are in use.
 // CreateContext calls d3d_CreateLightmapPages, DeleteContext calls
 // d3d_FreeContextLightmaps.
 //
-// Evidence: Register entries 0x1002ac54 and 0x1002b28c: 0x1002ac50 ..
-// 0x1002b900 is one TU. The strings 0x1004c0a0, 0x1004c0d0 and the pool
-// 0x1004c090. d3d_CreateLightmapPages has two inline copies of
-// d3d_FreeContextLightmaps (0x1002b900), thus 0x1002b900 is the last
-// function of this file and not of lmsurfaces.cpp.
-//
-// This file needs /Qip (the register entries).
+// KISS: d3d_FindLMSpace is out of line, the size of a light map pixel is
+// in the world (MainWorld::m_LMGridSize), and the texture coordinates
+// have a scale of 1/64.
 //
 // Related source: PH lmpaging.cpp
 //
-// Functions (retail address, size, name):
-//   0x1002ac50   400  d3d_AddLMPage (register entry 0x1002ac54)
-//   0x1002ade0    80  d3d_PageLeafPolies (a callback of the tree walk; not
-//                     in the csv)
-//   0x1002ae30  1104  d3d_CreateLightmapPages
-//   0x1002b280  1664  d3d_PageInPolyLM (register entry 0x1002b28c; it
-//                     has the inline d3d_FindLMSpace: retail keeps x, y
-//                     and the page in frame slots next to the surface
-//                     description, because their addresses go to the
-//                     inline)
-//   0x1002b900   240  d3d_FreeContextLightmaps
+// Functions (retail address, name):
+//   0x10031bc0  d3d_FindLMSpace
+//   0x10031d30  d3d_AddLMPage
+//   0x10031ec0  d3d_PageInPolyLM
+//   0x10032280  d3d_PageLeafPolies (a callback of the tree walk)
+//   0x100322c0  d3d_CreateLightmapPages
+//   0x10032500  d3d_FreeContextLightmaps
 
 
 // Includes...
@@ -38,9 +30,6 @@
 #include <string.h>
 #include "d3d_state.h"
 #include "common_stuff.h"
-
-
-// The pixel format of the lightmap pages (d3d_texture.cpp).
 
 
 // The world tree walk (worldtree.cpp).
@@ -54,11 +43,19 @@
 
 #define LMPAGE_SIZE			64
 
-// The bit of the 4x4 block that holds (x, y) of a page.
-#define LMPAGE_BIT(x, y)		((((y) >> 2) << 6) + ((x) >> 2))
-#define LMPAGE_TEST(pBits, x, y)	((pBits)[LMPAGE_BIT(x, y) >> 3] & (1 << (LMPAGE_BIT(x, y) & 7)))
-#define LMPAGE_SET(pBits, x, y)	((pBits)[LMPAGE_BIT(x, y) >> 3] |= (1 << (LMPAGE_BIT(x, y) & 7)))
+#define CAPS2_DONOTPERSIST	0x40000
 
+
+// TRUE: the 4x4 block that holds (x, y) of a page is in use.
+__inline BOOL d3d_TestLMBlock(BYTE *pBits, DWORD x, DWORD y)
+{
+	DWORD bit;
+
+	x >>= 2;
+	y >>= 2;
+	bit = y * 64 + x;
+	return(pBits[bit >> 3] & (1 << (bit & 7)));
+}
 
 // Structures...
 
@@ -75,6 +72,17 @@ struct LMPage
 	LMPage					*m_pNext;		// 0x20
 };
 
+// Marks the 4x4 block that holds (x, y) of a page.
+__inline void d3d_SetLMBlock(LMPage *pPage, DWORD x, DWORD y)
+{
+	DWORD bit;
+
+	x >>= 2;
+	y >>= 2;
+	bit = y * 64 + x;
+	pPage->m_pBits[bit >> 3] |= (1 << (bit & 7));
+}
+
 // The lightmap part of the render context.
 struct LMContext
 {
@@ -85,9 +93,6 @@ struct LMContext
 
 
 // Globals...
-
-// The texture sizes of the lightmaps (for the texture memory count).
-DWORD	g_LMTextureSizes[4] = {2, 4, 8, 16};				// 0x10041a90
 
 DWORD	g_LMTexelMemory;									// 0x10047f00
 DWORD	g_LMPageMemory;										// 0x10047efc
@@ -101,6 +106,68 @@ DWORD		*g_pPageDummy;									// 0x10047ef0
 
 BOOL d3d_PageInPolyLM(LMContext *pContext, DWORD *pDummy, WorldPoly *pPoly);
 void d3d_FreeContextLightmaps(void *pContext);
+
+
+// TRUE: the blocks of a rectangle of a page are free.
+__inline BOOL d3d_IsLMSpaceFree(LMPage *pPage, DWORD x, DWORD y, DWORD width, DWORD height)
+{
+	DWORD testX, testY;
+
+	for (testX=0; testX < width; testX += 4)
+	{
+		for (testY=0; testY < height; testY += 4)
+		{
+			if (d3d_TestLMBlock(pPage->m_pBits, x+testX, y+testY))
+				return(FALSE);
+		}
+	}
+
+	return(TRUE);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_FindLMSpace   [0x10031bc0]
+//
+//	PURPOSE:	Finds room for a width x height lightmap on one of the
+//				pages, in steps of 4 pixels.
+// ----------------------------------------------------------------------- //
+
+BOOL d3d_FindLMSpace(LMPage **ppPages, DWORD width, DWORD height,
+	int *pX, int *pY, LMPage **ppPage)
+{
+	LMPage *pPage;
+	DWORD x, y, testX, testY, size;
+
+	size = width * height;
+	for (pPage=*ppPages; pPage; pPage=pPage->m_pNext)
+	{
+		// RETAIL BUG: this skips a page when its USED pixel count is
+		// less than the size of the lightmap. Thus it does not look at a
+		// new page until something else is on it.
+		if (pPage->m_nUsed < size)
+			continue;
+
+		for (y=0; y < (LMPAGE_SIZE+1) - height; y += 4)
+		{
+			for (x=0; x < (LMPAGE_SIZE+1) - width; x += 4)
+			{
+				if (!d3d_TestLMBlock(pPage->m_pBits, x, y))
+				{
+					if (d3d_IsLMSpaceFree(pPage, x, y, width, height))
+					{
+						*pX = x;
+						*pY = y;
+						*ppPage = pPage;
+						return(TRUE);
+					}
+				}
+			}
+		}
+	}
+
+	return(FALSE);
+}
 
 
 // ----------------------------------------------------------------------- //
@@ -129,13 +196,15 @@ LMPage* d3d_AddLMPage(LMContext *pContext)
 	pPage->m_TextureSize = LMPAGE_SIZE * LMPAGE_SIZE * 2;
 
 	memset(&ddsd, 0, sizeof(ddsd));
-	ddsd.dwWidth = LMPAGE_SIZE;
-	ddsd.dwHeight = LMPAGE_SIZE;
 	ddsd.dwSize = sizeof(ddsd);
-	ddsd.dwTextureStage = g_b1PassLightmaps;
 	ddsd.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_TEXTURESTAGE;
 	ddsd.ddsCaps.dwCaps = DDSCAPS_TEXTURE;
-	ddsd.ddsCaps.dwCaps2 = DDSCAPS2_TEXTUREMANAGE | DDSCAPS2_HINTDYNAMIC;
+	ddsd.ddsCaps.dwCaps2 = g_CV_UseDX7Commands == 1 ?
+		DDSCAPS2_TEXTUREMANAGE | DDSCAPS2_HINTDYNAMIC | CAPS2_DONOTPERSIST :
+		DDSCAPS2_TEXTUREMANAGE | DDSCAPS2_HINTDYNAMIC;
+	ddsd.dwTextureStage = g_b1PassLightmaps;
+	ddsd.dwWidth = LMPAGE_SIZE;
+	ddsd.dwHeight = LMPAGE_SIZE;
 	memcpy(&ddsd.ddpfPixelFormat, &g_TextureFormats[TF_LIGHTMAP]->m_PF, sizeof(DDPIXELFORMAT));
 
 	if (g_pDirectDraw->CreateSurface(&ddsd, &pPage->m_pSurface, NULL) != DD_OK)
@@ -162,6 +231,140 @@ LMPage* d3d_AddLMPage(LMContext *pContext)
 	g_LMPageMemory += LMPAGE_SIZE * LMPAGE_SIZE * 2;
 	g_pStruct->m_Data54 += pPage->m_TextureSize;
 	return(pPage);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_PageInPolyLM   [0x10031ec0]
+//
+//	PURPOSE:	Finds room for the lightmap of a polygon, copies it to the
+//				page and maps the vertices of the polygon into the page.
+//
+//	NEAR:		One load of pPoly->m_pSurface is two instructions later
+//				than in retail.
+// ----------------------------------------------------------------------- //
+
+BOOL d3d_PageInPolyLM(LMContext *pContext, DWORD *pDummy, WorldPoly *pPoly)
+{
+	TextureFormat *pFormat;
+	BYTE *pData;
+	LMPage *pPage;
+	int y, x;
+	DWORD i, j, count;
+	DDSURFACEDESC2 ddsd;
+	WORD *pDest, *pSrc, *pSrcEnd, *pLine;
+	SPolyVertex *pVert, *pEnd;
+	DVector vec;
+	float *pU;
+
+	if (!(pPoly->m_pSurface->m_Flags & SURF_LIGHTMAP))
+		return(TRUE);
+
+	if (pPoly->m_ClipFlags)
+		return(TRUE);
+
+	pPoly->m_ClipFlags = TRUE;
+
+	pFormat = g_TextureFormats[TF_LIGHTMAP];
+
+	pData = pPoly->m_pLMData;
+	if (!pData)
+	{
+		pPoly->m_pSurface->m_Flags &= ~SURF_LIGHTMAP;
+		pPoly->m_pSurface->m_Flags |= SURF_NOLIGHTMAP;
+		return(TRUE);
+	}
+
+	if (!d3d_FindLMSpace(&pContext->m_pPages, pData[0], pData[1], &x, &y, &pPage))
+	{
+		pPage = d3d_AddLMPage(pContext);
+		if (!pPage)
+			return(FALSE);
+
+		y = 0;
+		x = 0;
+	}
+
+	memset(&ddsd, 0, sizeof(ddsd));
+	ddsd.dwSize = sizeof(ddsd);
+	// KISS: the test of the position is new.
+	if (x + pData[0] <= LMPAGE_SIZE && y + pData[1] <= LMPAGE_SIZE &&
+		pPage->m_pSurface->Lock(NULL, &ddsd, DDLOCK_WAIT | DDLOCK_WRITEONLY, NULL) == DD_OK)
+	{
+		pLine = (WORD*)ddsd.lpSurface + ((ddsd.lPitch >> 1) * y + x);
+		pSrc = (WORD*)&pData[2];
+		pSrcEnd = pSrc + pData[0] * pData[1];
+
+		if (pFormat->m_b565)
+		{
+			while (pSrc < pSrcEnd)
+			{
+				pDest = pLine;
+				count = pData[0];
+				while (count--)
+				{
+					*pDest++ = *pSrc++;
+				}
+
+				pLine += ddsd.lPitch >> 1;
+			}
+		}
+		else
+		{
+			while (pSrc < pSrcEnd)
+			{
+				pDest = pLine;
+				count = pData[0];
+				while (count--)
+				{
+					*pDest = (WORD)(((*pSrc >> pFormat->m_565Shifts[0][0]) << pFormat->m_565Shifts[0][1]) & pFormat->m_Masks[0]) |
+					(WORD)(((*pSrc >> pFormat->m_565Shifts[1][0]) << pFormat->m_565Shifts[1][1]) & pFormat->m_Masks[1]) |
+					(WORD)(((*pSrc >> pFormat->m_565Shifts[2][0]) << pFormat->m_565Shifts[2][1]) & pFormat->m_Masks[2]);
+				pDest++;
+				pSrc++;
+				}
+
+				pLine += ddsd.lPitch >> 1;
+			}
+		}
+
+		pPage->m_pSurface->Unlock(NULL);
+
+		// Mark the blocks.
+		for (j=0; j < pData[1]; j++)
+		{
+			for (i=0; i < pData[0]; i++)
+			{
+				d3d_SetLMBlock(pPage, x+i, y+j);
+				pPage->m_nUsed++;
+			}
+		}
+
+		// Map the vertices into the page.
+		pVert = pPoly->m_Vertices;
+		pEnd = pVert + pPoly->m_nExtraVertices + pPoly->m_nVertices;
+		for (; pVert != pEnd; pVert++)
+		{
+			VEC_SUB(vec, pVert->m_Vertex->m_Vec, *(DVector*)pPoly->m_LMOrigin);
+
+			pU = &pVert->m_LMU;
+			*pU = VEC_DOT(pPoly->m_pSurface->m_Vectors[3], vec) / pContext->m_pWorld->m_LMGridSize + 0.5f;
+			pVert->m_LMU = (x + *pU) * (1.0f / LMPAGE_SIZE);
+			pVert->m_LMV = (VEC_DOT(pPoly->m_pSurface->m_Vectors[4], vec) / pContext->m_pWorld->m_LMGridSize + y) * (1.0f / LMPAGE_SIZE) + (0.5f / LMPAGE_SIZE);
+		}
+
+		pPoly->m_LMX = (BYTE)x;
+		pPoly->m_LMY = (BYTE)y;
+		pPoly->m_LMWidth = pPoly->m_pLMData[0];
+		pPoly->m_LMHeight = pPoly->m_pLMData[1];
+
+		g_LMTexelMemory += pData[0] * pData[1] * 2;
+
+		pPoly->m_pLMTexture = (LMTexture*)pPage;
+		return(TRUE);
+	}
+
+	return(FALSE);
 }
 
 
@@ -264,10 +467,10 @@ int d3d_CreateLightmapPages(void *pContextIn)
 
 			info.m_pViewLeaf = pLeaf;
 			g_pPageContext = pContext;
-			info.m_pWorld = pBsp;
 			g_pPageDummy = &dummy;
-			info.m_ObjListCB = wt_AddNodeObjects;
+			info.m_pWorld = pBsp;
 			info.m_LeafCB = d3d_PageLeafPolies;
+			info.m_ObjListCB = wt_AddNodeObjects;
 			wt_FindObjectsInVisibleArea(&info);
 		}
 	}
@@ -303,221 +506,6 @@ int d3d_CreateLightmapPages(void *pContextIn)
 	d3d_FreeLMPageBits(pContext);
 
 	AddDebugMessage(0, "Lightmaps paged in %.1f seconds.", (float)(timeGetTime() - startTime) * 0.001f);
-	return(TRUE);
-}
-
-
-// ----------------------------------------------------------------------- //
-//	The texture size for a lightmap size.
-// ----------------------------------------------------------------------- //
-
-__inline DWORD d3d_GetLMTextureSize(DWORD size)
-{
-	DWORD i;
-
-	for (i=0; i < 4; i++)
-	{
-		if (size <= g_LMTextureSizes[i])
-			return(g_LMTextureSizes[i]);
-	}
-
-	return(g_LMTextureSizes[3]);
-}
-
-
-// ----------------------------------------------------------------------- //
-//	Finds room for a width x height lightmap on one of the pages, in steps
-//	of 4 pixels.
-// ----------------------------------------------------------------------- //
-
-__inline BOOL d3d_FindLMSpace(LMPage **ppPages, DWORD width, DWORD height,
-	int *pX, int *pY, LMPage **ppPage)
-{
-	LMPage *pPage;
-	DWORD x, y, testX, testY, size;
-	char bFits;
-
-	size = width * height;
-	for (pPage=*ppPages; pPage; pPage=pPage->m_pNext)
-	{
-		// RETAIL BUG: this skips a page when its USED pixel count is
-		// less than the size of the lightmap. Thus it does not look at a
-		// new page until something else is on it.
-		if (size > pPage->m_nUsed)
-			continue;
-
-		for (y=0; y < (LMPAGE_SIZE+1) - height; y += 4)
-		{
-			for (x=0; x < (LMPAGE_SIZE+1) - width; x += 4)
-			{
-				if (!LMPAGE_TEST(pPage->m_pBits, x, y))
-				{
-					bFits = TRUE;
-					for (testX=0; testX < width; testX += 4)
-					{
-						for (testY=0; testY < height; testY += 4)
-						{
-							if (LMPAGE_TEST(pPage->m_pBits, x+testX, y+testY))
-							{
-								bFits = FALSE;
-								break;
-							}
-						}
-
-						if (!bFits)
-							break;
-					}
-
-					if (bFits)
-					{
-						*pX = x;
-						*pY = y;
-						*ppPage = pPage;
-						return(TRUE);
-					}
-				}
-			}
-		}
-	}
-
-	return(FALSE);
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_PageInPolyLM   [0x1002b280]
-//
-//	PURPOSE:	Finds room for the lightmap of a polygon, copies it to the
-//				page and maps the vertices of the polygon into the page.
-//
-//	NEAR:		The size is the same (1652 bytes, register entry
-//				0x1002b28c). Two small differences: retail calculates pEnd
-//				as nVertices*24 with shl/sub and then adds the polygon
-//				(ours folds nVertices*3 into one lea), and one register
-//				load before the format conversion loop is in a different
-//				position. Tried: pEnd as one sum, in two steps, and as an
-//				index loop.
-// ----------------------------------------------------------------------- //
-
-BOOL d3d_PageInPolyLM(LMContext *pContext, DWORD *pDummy, WorldPoly *pPoly)
-{
-	TextureFormat *pFormat;
-	BYTE *pData;
-	LMPage *pPage;
-	int y, x;
-	DWORD i, j, count;
-	DDSURFACEDESC2 ddsd;
-	WORD *pDest, *pSrc, *pSrcEnd, *pLine;
-	WORD pixel;
-	SPolyVertex *pVert, *pEnd;
-	DVector vec;
-
-	if (!(pPoly->m_pSurface->m_Flags & SURF_LIGHTMAP))
-		return(TRUE);
-
-	if (pPoly->m_ClipFlags)
-		return(TRUE);
-
-	pPoly->m_ClipFlags = TRUE;
-
-	pFormat = g_TextureFormats[TF_LIGHTMAP];
-
-	pData = pPoly->m_pLMData;
-	if (!pData)
-	{
-		pPoly->m_pSurface->m_Flags &= ~SURF_LIGHTMAP;
-		pPoly->m_pSurface->m_Flags |= SURF_NOLIGHTMAP;
-		return(TRUE);
-	}
-
-	if (!d3d_FindLMSpace(&pContext->m_pPages, pData[0], pData[1], &x, &y, &pPage))
-	{
-		pPage = d3d_AddLMPage(pContext);
-		if (!pPage)
-			return(FALSE);
-
-		x = 0;
-		y = 0;
-	}
-
-	memset(&ddsd, 0, sizeof(ddsd));
-	ddsd.dwSize = sizeof(ddsd);
-	if (pPage->m_pSurface->Lock(NULL, &ddsd, DDLOCK_WAIT | DDLOCK_WRITEONLY, NULL) != DD_OK)
-		return(FALSE);
-
-	pLine = (WORD*)ddsd.lpSurface + ((ddsd.lPitch >> 1) * y + x);
-	pSrc = (WORD*)&pData[2];
-	pSrcEnd = (WORD*)&pData[2] + pData[0] * pData[1];
-
-	if (pFormat->m_b565)
-	{
-		while (pSrc < pSrcEnd)
-		{
-			pDest = pLine;
-			count = pData[0];
-			while (count--)
-			{
-				*pDest++ = *pSrc++;
-			}
-
-			pLine += ddsd.lPitch >> 1;
-		}
-	}
-	else
-	{
-		while (pSrc < pSrcEnd)
-		{
-			pDest = pLine;
-			count = pData[0];
-			while (count--)
-			{
-				pixel = *pSrc;
-				*pDest = (WORD)(((pixel >> pFormat->m_8888Shifts[0][0]) << pFormat->m_8888Shifts[0][1]) & pFormat->m_Masks[0]) |
-					(WORD)(((pixel >> pFormat->m_8888Shifts[1][0]) << pFormat->m_8888Shifts[1][1]) & pFormat->m_Masks[1]) |
-					(WORD)(((pixel >> pFormat->m_8888Shifts[2][0]) << pFormat->m_8888Shifts[2][1]) & pFormat->m_Masks[2]);
-				pDest++;
-				pSrc++;
-			}
-
-			pLine += ddsd.lPitch >> 1;
-		}
-	}
-
-	pPage->m_pSurface->Unlock(NULL);
-
-	// Mark the blocks.
-	for (j=0; j < pData[1]; j++)
-	{
-		for (i=0; i < pData[0]; i++)
-		{
-			LMPAGE_SET(pPage->m_pBits, x+i, y+j);
-			pPage->m_nUsed++;
-		}
-	}
-
-	// Map the vertices into the page.
-	pEnd = &pPoly->m_Vertices[pPoly->m_nVertices] + pPoly->m_nExtraVertices;
-	for (pVert=pPoly->m_Vertices; pVert != pEnd; pVert++)
-	{
-		VEC_SUB(vec, pVert->m_Vertex->m_Vec, *(DVector*)pPoly->m_LMOrigin);
-
-		pVert->m_LMU = VEC_DOT(pPoly->m_pSurface->m_Vectors[3], vec) * (1.0f / 20.0f) + 0.5f;
-		pVert->m_LMV = VEC_DOT(pPoly->m_pSurface->m_Vectors[4], vec) * (1.0f / 20.0f) + 0.5f;
-		pVert->m_LMU += x;
-		pVert->m_LMV += y;
-		pVert->m_LMU *= (1.0f / LMPAGE_SIZE);
-		pVert->m_LMV *= (1.0f / LMPAGE_SIZE);
-	}
-
-	pPoly->m_LMX = (BYTE)x;
-	pPoly->m_LMY = (BYTE)y;
-	pPoly->m_LMWidth = pPoly->m_pLMData[0];
-	pPoly->m_LMHeight = pPoly->m_pLMData[1];
-
-	g_LMTexelMemory += pData[0] * pData[1] * 2;
-	g_LMTextureMemory += d3d_GetLMTextureSize(pData[0]) * d3d_GetLMTextureSize(pData[1]) * 2;
-
-	pPoly->m_pLMTexture = (LMTexture*)pPage;
 	return(TRUE);
 }
 

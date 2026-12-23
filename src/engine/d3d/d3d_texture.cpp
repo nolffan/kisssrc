@@ -105,8 +105,7 @@ typedef void* (*GetTextureFn)(void *pTexture, DWORD *pUnknown);
 #include "common_draw.h"
 
 
-struct LMPoly;
-BOOL	lm_AddDynamicLights(LMPoly *pPoly, WORD *pSrc, long srcPitch,
+BOOL	lm_AddDynamicLights(WorldPoly *pPoly, WORD *pSrc, long srcPitch,
 	DWORD width, DWORD height, WORD *pDest, long destPitch);	// 0x10031660 (lightmap.cpp)
 void	lm_InitClampTable();									// 0x10031630 (lightmap.cpp)
 
@@ -1634,7 +1633,7 @@ int d3d_UpdateLightmap(WorldPoly *pPoly)
 		{
 			if(pSurface->Lock(&destRect, &desc, DDLOCK_WAIT | DDLOCK_NOSYSLOCK, NULL) == DD_OK)
 			{
-				bChanged = lm_AddDynamicLights((LMPoly*)pPoly,
+				bChanged = lm_AddDynamicLights(pPoly,
 					(WORD*)desc.lpSurface, desc.lPitch, pPoly->m_LMWidth, pPoly->m_LMHeight,
 					(WORD*)desc.lpSurface, desc.lPitch);
 

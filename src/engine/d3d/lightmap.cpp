@@ -1,20 +1,20 @@
 // lightmap.cpp -- the dynamic lights on the lightmaps.
 //
-// d3d.ren 0x1002a3d0 .. 0x1002ac50: 3 functions, 2176 bytes.
+// d3d.ren 0x100315d0 .. 0x10031bb8 (Shogo 0x1002a3d0 .. 0x1002ac50).
 //
-// The dynamic lights of a polygon added to its 16-bit (565) lightmap
-// (0x1002a3d0), the clamp table init 0x1002ab70 and the light scale
-// table 0x1002abb0 (from the console variable LightSaturate).
+// The dynamic lights of a polygon added to its 16-bit (565) lightmap,
+// the clamp table and the light scale table (from the console variable
+// LightSaturate).
 //
-// Evidence: The .bss 0x100477f0 .. 0x10047ef0 is used only here. The pool
-// 0x1004c070 .. 0x1004c08f.
+// KISS: the size of a light map pixel is in the world
+// (MainWorld::m_LMGridSize). In Shogo it was 20.
 //
 // Related source: PH lmdynamic.cpp (names only)
 //
-// Functions (retail address, size, name):
-//   0x1002a3d0  1952  lm_AddDynamicLights
-//   0x1002ab70    64  lm_InitClampTable
-//   0x1002abb0   160  lm_SetLightSaturate
+// Functions (retail address, name):
+//   0x100315d0  lm_SetLightSaturate
+//   0x10031630  lm_InitClampTable
+//   0x10031660  lm_AddDynamicLights
 
 
 // Includes...
@@ -23,54 +23,21 @@
 #include <math.h>
 #include <string.h>
 #include "common_stuff.h"
-
-
-// A dynamic light object (the engine's DynamicLight object).
-struct LMLight
-{
-	unsigned char	m_Unknown0[0x28];
-	DWORD			m_Flags;			// 0x28 (0x10: show the light area (?))
-	unsigned char	m_Unknown2C[4];
-	unsigned char	m_ColorR;			// 0x30
-	unsigned char	m_ColorG;			// 0x31
-	unsigned char	m_ColorB;			// 0x32
-	unsigned char	m_Unknown33[5];
-	DVector		m_Pos;				// 0x38
-	unsigned char	m_Unknown44[0x128-0x44];
-	float			m_LightRadius;		// 0x128
-};
-
-// One link of the list of the lights that touch a polygon.
-struct LMLightLink
-{
-	LMLightLink		*m_pNext;			// 0x00
-	LMLight			*m_pLight;			// 0x04
-};
-
-
-struct LMPoly
-{
-	unsigned char	m_Unknown0[0x10];
-	Surface		*m_pSurface;		// 0x10
-	unsigned char	m_Unknown14[4];
-	LMLightLink		*m_pLights;			// 0x18
-	unsigned char	m_Unknown1C[4];
-	DVector		m_LMOrigin;			// 0x20 (the world position of lightmap pixel 0,0)
-};
+#include "common_draw.h"
 
 
 // Defines...
 
-// The world size of one lightmap pixel.
-#define LM_PIXELSIZE	20.0f
+// A 16-bit (565) color from three values 0..255.
+#define LM_RGB565(r, g, b)	((((((r) & 0xF8) << 5) | ((g) & 0xFC)) << 3) | ((b) >> 3))
 
 
 // Globals...
 
 // 0..255 at [256..511], 0 below, 255 above.
-WORD	g_ClampTable[256*3];					// 0x100478f0
+WORD	g_ClampTable[256*3];					// 0x10175804
 // The light scale (16.16) by the distance (63: at the light).
-long	g_LMLightScale[64];						// 0x100477f0
+long	g_LMLightScale[64];						// 0x10175608
 
 
 // Functions...
@@ -105,13 +72,13 @@ __inline float lm_InitDeltas(DVector *pPos, DVector *pStep, float *pDelta, float
 	DVector v1, v2;
 	float d[3], delta[2];
 
+	d[0] = VEC_MAGSQR(*pPos);
 	VEC_ADD(v1, *pPos, *pStep);
 	VEC_ADD(v2, v1, *pStep);
-	d[2] = VEC_MAGSQR(v2);
 	d[1] = VEC_MAGSQR(v1);
-	delta[1] = d[2] - d[1];
-	d[0] = VEC_MAGSQR(*pPos);
+	d[2] = VEC_MAGSQR(v2);
 	delta[0] = d[1] - d[0];
+	delta[1] = d[2] - d[1];
 	*pDelta = delta[0];
 	*pDeltaDelta = delta[1] - delta[0];
 	return d[0];
@@ -119,38 +86,32 @@ __inline float lm_InitDeltas(DVector *pPos, DVector *pStep, float *pDelta, float
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	lm_AddDynamicLights   [0x1002a3d0]
+//	ROUTINE:	lm_AddDynamicLights   [0x10031660]
 //
 //	PURPOSE:	Copies the lightmap of a polygon from pSrc to pDest and
 //				adds its dynamic lights. Returns TRUE if a light changed
 //				a pixel.
 // ----------------------------------------------------------------------- //
 
-// NEAR: The frame (0x140) and the two pixel loops are the same as retail.
-// The x87 code of the setup is different: retail keeps the constants
-// 20.0 (the lightmap axes) and 1.0 (the inverse of the radius) in FPU
-// registers, and our build uses them as memory operands. Retail also
-// schedules the two expansions of lm_InitDeltas in a different order
-// (the arrays d[3] and delta[2] give the same frame slots). 1936 of
-// 1952 bytes. The flags /O1, /Ot, /Ox, /Op, /G5, /G6, /Qprec,
-// /Qprec_div, /Qpc32, /Qpc80, /Qmem, /Qxi and /Qrcd do not make it
-// better than /O2.
+// NEAR: the two pixel loops are the same as retail. The setup has the
+// same steps, but the compiler keeps other values in the FPU registers.
+// Retail calculates the 565 color from three BYTE values.
 
-BOOL lm_AddDynamicLights(LMPoly *pPoly, WORD *pSrc, long srcPitch,
+BOOL lm_AddDynamicLights(WorldPoly *pPoly, WORD *pSrc, long srcPitch,
 	DWORD width, DWORD height, WORD *pDest, long destPitch)
 {
 	BOOL bChanged;
-	LMLightLink *pLink;
-	LMLight *pLight;
+	LightLink *pLink;
+	LTObject *pLight;
 	DVector vRight, vUp, vDelta;
 	float mag;
-	float radiusSqr, invRadiusSqr;
+	float radius, radiusSqr, invRadiusSqr;
 	float rowDist, rowDelta, rowDeltaDelta;
 	float curDist, xDelta, xDelta0, xDeltaDelta;
 	DWORD r, g, b;
 	long subColor[3], addColor[3];
-	DWORD color;
-	char bShow;
+	WORD color;
+	BOOL bShow;
 	DWORD x, y;
 	WORD *pSrcLine, *pDestLine, *pSrcPixel, *pDestPixel;
 	long scale, index;
@@ -158,146 +119,155 @@ BOOL lm_AddDynamicLights(LMPoly *pPoly, WORD *pSrc, long srcPitch,
 
 	bChanged = FALSE;
 
-	if (!pPoly->m_pLights)
+	if (pPoly->m_pLights)
+	{
+		mag = 1.0f / pPoly->m_pSurface->m_Vectors[3].Mag();
+		mag = (mag * g_pRenderWorld->m_LMGridSize) * mag;
+		vRight.x = pPoly->m_pSurface->m_Vectors[3].x * mag;
+		vRight.y = pPoly->m_pSurface->m_Vectors[3].y * mag;
+		vRight.z = pPoly->m_pSurface->m_Vectors[3].z * mag;
+
+		mag = 1.0f / pPoly->m_pSurface->m_Vectors[4].Mag();
+		mag = (mag * g_pRenderWorld->m_LMGridSize) * mag;
+		vUp.x = pPoly->m_pSurface->m_Vectors[4].x * mag;
+		vUp.y = pPoly->m_pSurface->m_Vectors[4].y * mag;
+		vUp.z = pPoly->m_pSurface->m_Vectors[4].z * mag;
+
+		for (pLink=pPoly->m_pLights; pLink; pLink=pLink->m_pNext)
+		{
+			pLight = pLink->m_pLight;
+
+			r = pLight->m_ColorR;
+			g = pLight->m_ColorG;
+			b = pLight->m_ColorB;
+
+			radius = ((DynamicLight*)pLight)->m_LightRadius;
+			radius *= radius;
+			radiusSqr = radius;
+			invRadiusSqr = 1.0f / radiusSqr;
+
+			color = LM_RGB565(r, g, b);
+
+			addColor[0] = r << 16;
+			addColor[1] = g << 16;
+			addColor[2] = b << 16;
+			subColor[0] = 0xFF0000 - addColor[0];
+			subColor[1] = 0xFF0000 - addColor[1];
+			subColor[2] = 0xFF0000 - addColor[2];
+			addColor[0] -= subColor[0];
+			addColor[1] -= subColor[1];
+			addColor[2] -= subColor[2];
+
+			vDelta.x = pPoly->m_LMOrigin[0];
+			vDelta.y = pPoly->m_LMOrigin[1];
+			vDelta.z = pPoly->m_LMOrigin[2];
+			vDelta.x -= pLight->m_Pos.x;
+			vDelta.y -= pLight->m_Pos.y;
+			vDelta.z -= pLight->m_Pos.z;
+
+			bShow = g_CV_FastLight || (pLight->m_Flags & 0x10);
+
+			// The squared distance and its first and second differences
+			// on the Y axis and on the X axis of the lightmap.
+			rowDist = lm_InitDeltas(&vDelta, &vUp, &rowDelta, &rowDeltaDelta);
+			rowDist = lm_InitDeltas(&vDelta, &vRight, &xDelta, &xDeltaDelta);
+			xDelta0 = xDelta;
+
+			pSrcLine = pSrc;
+			pDestLine = pDest;
+
+			if (bShow)
+			{
+				y = height;
+				while (y--)
+				{
+					curDist = rowDist;
+					xDelta = xDelta0;
+					pSrcPixel = pSrcLine;
+					pDestPixel = pDestLine;
+
+					x = width;
+					while (x--)
+					{
+						if (curDist < radiusSqr)
+						{
+							*pDestPixel = color;
+							bChanged = TRUE;
+						}
+						else
+						{
+							*pDestPixel = *pSrcPixel;
+						}
+
+						curDist += xDelta;
+						xDelta += xDeltaDelta;
+						pDestPixel++;
+						pSrcPixel++;
+					}
+
+					pSrcLine += srcPitch >> 1;
+					pDestLine += destPitch >> 1;
+					rowDist += rowDelta;
+					rowDelta += rowDeltaDelta;
+				}
+			}
+			else
+			{
+				y = height;
+				while (y--)
+				{
+					curDist = rowDist;
+					xDelta = xDelta0;
+					pSrcPixel = pSrcLine;
+					pDestPixel = pDestLine;
+
+					x = width;
+					while (x--)
+					{
+						if (curDist < radiusSqr)
+						{
+							index = (long)((1.0f - curDist*invRadiusSqr) * -63.0f);
+							scale = g_LMLightScale[-index];
+
+							outColor[0] = (*pSrcPixel & 0xF800) >> 8;
+							outColor[0] += lm_FixedMul(scale, addColor[0]);
+							outColor[1] = (*pSrcPixel & 0x7E0) >> 3;
+							outColor[1] += lm_FixedMul(scale, addColor[1]);
+							outColor[2] = (*pSrcPixel & 0x1F) << 3;
+							outColor[2] += lm_FixedMul(scale, addColor[2]);
+
+							// RETAIL BUG: the clamp table gives 0..255 at
+							// [256..511], thus [value + 255] is (value - 1).
+							*pDestPixel = LM_RGB565(g_ClampTable[outColor[0] + 255],
+								g_ClampTable[outColor[1] + 255], g_ClampTable[outColor[2] + 255]);
+							bChanged = TRUE;
+						}
+						else
+						{
+							*pDestPixel = *pSrcPixel;
+						}
+
+						curDist += xDelta;
+						xDelta += xDeltaDelta;
+						pDestPixel++;
+						pSrcPixel++;
+					}
+
+					pSrcLine += srcPitch >> 1;
+					pDestLine += destPitch >> 1;
+					rowDist += rowDelta;
+					rowDelta += rowDeltaDelta;
+				}
+			}
+
+			// The next light adds to the result of this one.
+			pSrc = pDest;
+			srcPitch = destPitch;
+		}
+	}
+	else
 	{
 		memcpy(pDest, pSrc, width*height*2);
-		return(bChanged);
-	}
-
-	mag = LM_PIXELSIZE / pPoly->m_pSurface->m_Vectors[3].Mag() / pPoly->m_pSurface->m_Vectors[3].Mag();
-	vRight.x = pPoly->m_pSurface->m_Vectors[3].x * mag;
-	vRight.y = pPoly->m_pSurface->m_Vectors[3].y * mag;
-	vRight.z = pPoly->m_pSurface->m_Vectors[3].z * mag;
-
-	mag = LM_PIXELSIZE / pPoly->m_pSurface->m_Vectors[4].Mag() / pPoly->m_pSurface->m_Vectors[4].Mag();
-	vUp.x = pPoly->m_pSurface->m_Vectors[4].x * mag;
-	vUp.y = pPoly->m_pSurface->m_Vectors[4].y * mag;
-	vUp.z = pPoly->m_pSurface->m_Vectors[4].z * mag;
-
-	for (pLink=pPoly->m_pLights; pLink; pLink=pLink->m_pNext)
-	{
-		pLight = pLink->m_pLight;
-
-		r = pLight->m_ColorR;
-		g = pLight->m_ColorG;
-		b = pLight->m_ColorB;
-
-		invRadiusSqr = 1.0f / (((DynamicLight*)pLight)->m_LightRadius * ((DynamicLight*)pLight)->m_LightRadius);
-		radiusSqr = ((DynamicLight*)pLight)->m_LightRadius * ((DynamicLight*)pLight)->m_LightRadius;
-
-		vDelta = pPoly->m_LMOrigin;
-		vDelta.x -= pLight->m_Pos.x;
-		vDelta.y -= pLight->m_Pos.y;
-		vDelta.z -= pLight->m_Pos.z;
-
-		color = ((((WORD)(BYTE)r) << 8) & 0xF800) | ((((WORD)(BYTE)g) << 3) & 0x7E0) | (((WORD)(BYTE)b) >> 3);
-
-		subColor[0] = 0xFF0000 - (r << 16);
-		addColor[0] = (r << 16) - subColor[0];
-		subColor[1] = 0xFF0000 - (g << 16);
-		addColor[1] = (g << 16) - subColor[1];
-		subColor[2] = 0xFF0000 - (b << 16);
-		addColor[2] = (b << 16) - subColor[2];
-
-		bShow = g_CV_FastLight || (pLight->m_Flags & 0x10);
-
-		// The squared distance and its first and second differences
-		// on the Y axis and on the X axis of the lightmap.
-		rowDist = lm_InitDeltas(&vDelta, &vUp, &rowDelta, &rowDeltaDelta);
-		lm_InitDeltas(&vDelta, &vRight, &xDelta, &xDeltaDelta);
-		xDelta0 = xDelta;
-
-		pSrcLine = pSrc;
-		pDestLine = pDest;
-
-		if (bShow)
-		{
-			y = height;
-			while (y--)
-			{
-				curDist = rowDist;
-				xDelta = xDelta0;
-				pSrcPixel = pSrcLine;
-				pDestPixel = pDestLine;
-
-				x = width;
-				while (x--)
-				{
-					if (curDist < radiusSqr)
-					{
-						*pDestPixel = (WORD)color;
-						bChanged = TRUE;
-					}
-					else
-					{
-						*pDestPixel = *pSrcPixel;
-					}
-
-					curDist += xDelta;
-					xDelta += xDeltaDelta;
-					pDestPixel++;
-					pSrcPixel++;
-				}
-
-				rowDist += rowDelta;
-				rowDelta += rowDeltaDelta;
-				pSrcLine += srcPitch >> 1;
-				pDestLine += destPitch >> 1;
-			}
-		}
-		else
-		{
-			y = height;
-			while (y--)
-			{
-				curDist = rowDist;
-				xDelta = xDelta0;
-				pSrcPixel = pSrcLine;
-				pDestPixel = pDestLine;
-
-				x = width;
-				while (x--)
-				{
-					if (curDist < radiusSqr)
-					{
-						index = (long)((1.0f - curDist*invRadiusSqr) * 63.0f);
-						scale = g_LMLightScale[index];
-
-						outColor[0] = (*pSrcPixel & 0xF800) >> 8;
-						outColor[0] += lm_FixedMul(scale, addColor[0]);
-						outColor[1] = (*pSrcPixel & 0x7E0) >> 3;
-						outColor[1] += lm_FixedMul(scale, addColor[1]);
-						outColor[2] = (*pSrcPixel & 0x1F) << 3;
-						outColor[2] += lm_FixedMul(scale, addColor[2]);
-
-						// RETAIL BUG: the clamp table gives 0..255 at
-						// [256..511], thus [value + 255] is (value - 1).
-						*pDestPixel = ((g_ClampTable[outColor[0] + 255] << 8) & 0xF800) |
-							((g_ClampTable[outColor[1] + 255] << 3) & 0x7E0) |
-							(g_ClampTable[outColor[2] + 255] >> 3);
-						bChanged = TRUE;
-					}
-					else
-					{
-						*pDestPixel = *pSrcPixel;
-					}
-
-					curDist += xDelta;
-					xDelta += xDeltaDelta;
-					pDestPixel++;
-					pSrcPixel++;
-				}
-
-				rowDist += rowDelta;
-				rowDelta += rowDeltaDelta;
-				pSrcLine += srcPitch >> 1;
-				pDestLine += destPitch >> 1;
-			}
-		}
-
-		// The next light adds to the result of this one.
-		pSrc = pDest;
-		srcPitch = destPitch;
 	}
 
 	return(bChanged);
@@ -305,7 +275,7 @@ BOOL lm_AddDynamicLights(LMPoly *pPoly, WORD *pSrc, long srcPitch,
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	lm_InitClampTable   [0x1002ab70]
+//	ROUTINE:	lm_InitClampTable   [0x10031630]
 // ----------------------------------------------------------------------- //
 
 void lm_InitClampTable()
@@ -322,7 +292,7 @@ void lm_InitClampTable()
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	lm_SetLightSaturate   [0x1002abb0]
+//	ROUTINE:	lm_SetLightSaturate   [0x100315d0]
 //
 //	PURPOSE:	Makes the light scale table. ReadConsoleVariables gives
 //				it LightSaturate.
