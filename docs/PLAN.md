@@ -179,7 +179,8 @@ The headers are those of Shogo 2.2 (LithTech 1.0). The changes of LithTech
 
 ### 3. build
 
-`make compile` builds the five engine binaries (`docs/BUILDING.md`).
+`make compile` builds the engine binaries and the three resource DLLs
+(`docs/BUILDING.md`).
 Still to do: `build/all.sh` (the game directory), `build/variant.sh`
 (debug, modern), and the projects of packages 4 and 6.
 
@@ -243,7 +244,27 @@ measurement that led to this. Next:
   (`portals.cpp`), and the parts of the texture code, the model code and
   `RenderScene` that KISS changed. `src/engine/d3d/SPLIT.md` gives the
   files.
-- `DE_Msg.dll` has no project yet.
+- `DE_Msg.dll` (`src/engine/DE_Msg/`) is complete: refer to "Resource
+  DLLs" below.
+
+### Resource DLLs
+
+`cres.dll` (`src/game/ClientRes/`), `sres.dll` (`src/game/ServerRes/`) and
+`DE_Msg.dll` (`src/engine/DE_Msg/`) are complete. All 53 resources are
+identical. Each file is the same as the retail file, but for the four bytes
+of the link time in the PE header.
+
+- The three DLLs contain only strings, and `DE_Msg.dll` also has three
+  dialogs. There are no bitmaps, icons or version resources.
+- `cres.dll` and `sres.dll` have one function of their own, a `DllMain`
+  that returns 1. `DE_Msg.dll` has none: the C runtime supplies it.
+- The sequence of the string tables in the scripts is the sequence of the
+  data in the retail file. If you add a string, do not change this
+  sequence.
+- The names of the string ids are ours, but for those that Shogo also has.
+  When `cshell.dll` and `object.lto` are written, they must use these names
+  (`resource.h`, `ServerRes.h`). Correct a name if the code shows a
+  different use.
 
 ### 9. modern
 

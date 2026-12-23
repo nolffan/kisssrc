@@ -27,12 +27,12 @@ what the headers say.
 | `d3d.ren` | 1.12 | 2000-08-23 | **8447** x52, 8168 x4 | `libcmt.lib` (C 8168 x120); one without a `@comp.id`; import libraries of 5.12.9049 and 8034; link 6.00.8447 | 8447 `/O2`; StdLith with 8168; DirectX 6.0 |
 | `cdaudio.dll` | disc | 2000-04-22 | **8168** x50 | MFC (`nafxcw.lib`) and `libcmt.lib`, 8168's (C 8168 x74); 6 without a `@comp.id`; link 6.00.8168 | 8168, with RedMgr |
 | `ima.dll` | 1.12 | 2000-08-16 | **8168** x11, 8447 x1 | `libcmt.lib` (C 8168 x78); 9 without a `@comp.id` (not identified; possibly the import libraries of `IMUSIC25.DLL` and `MSYNTH25.DLL`); link 6.00.8447 | `ima.cpp` with 8447, IMAMgr with 8168; link 8447 `/incremental:yes` |
-| `DE_Msg.dll` | disc | 2000-06-09 | 8168 x1, 8447 x1 | resources; `libcmt.lib` (C 8168 x23) | -- |
+| `DE_Msg.dll` | disc | 2000-06-09 | 8168 x1, 8447 x1 | resources; `libcmt.lib` (C 8168 x23) | 8447, link 8447; one object without code (`DE_Msg.cpp`) |
 | `psycho.exe` | 1.12 | 2000-09-27 | **8447** x65, 8168 x10 | MFC (`nafxcw.lib`) and `libcmt.lib` (C 8168 x135); 7 without a `@comp.id` | -- |
 | `dedicated.exe` | 1.12 | 2000-09-08 | **8447** x12 (and C x2), 8168 x8 | `libcmt.lib` (C 8168 x86) | -- |
 | `cshell.dll` | 1.13 | 2001-02-10 | **8799** x266, 8797 x10 | `libcmt.lib` (C 8797 x139); 3 without a `@comp.id`; link 6.00.8447 | -- |
 | `object.lto` | 1.13 | 2001-02-09 | **8799** x287, 8797 x10 | `libcmt.lib` (C 8797 x116); link 6.00.8447 | -- |
-| `cres.dll`, `sres.dll` | 1.12 | 2000-09-01 | 8168 x1, 8447 x1 | resources; `libcmt.lib` (C 8168 x22) | -- |
+| `cres.dll`, `sres.dll` | 1.12 | 2000-09-01 | 8168 x1, 8447 x1 | resources; `libcmt.lib` (C 8168 x22) | 8447, link 8447; one object (`main.cpp`: `DllMain`) |
 
 Not scored, third-party: `mss32.dll` (Miles 5, 1998-12-28), the Miles
 providers, `smackw32.dll` (2000-04-06).
