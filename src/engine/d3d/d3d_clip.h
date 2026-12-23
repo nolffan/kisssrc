@@ -345,33 +345,40 @@
 
 	// Clips a line (two vertices in camera space) against the planes in
 	// flags (CPLANE_). FALSE: the line is outside. 0x10029040.
+	//
+	// NEAR: the place of the stores of the integer temporaries in the lerp,
+	// and the order of one sum in the bottom plane.
 	inline BOOL d3d_ClipLine(ClipVert *pVerts, DWORD flags)
 	{
 		float t;
 
 		if(flags & CPLANE_NEAR)
 		{
-			if(g_ViewParams.m_NearZ <= pVerts[0].m_vPos.z)
+			if(pVerts[0].m_vPos.z >= g_ViewParams.m_NearZ)
 			{
-				if(g_ViewParams.m_NearZ > pVerts[1].m_vPos.z)
+				if(!(pVerts[1].m_vPos.z >= g_ViewParams.m_NearZ))
 				{
 					t = (g_ViewParams.m_NearZ - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
-					pVerts[1].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
 					pVerts[1].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+					pVerts[1].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
 					pVerts[1].m_vPos.z = g_ViewParams.m_NearZ;
 					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
 				}
 			}
 			else
 			{
-				if(g_ViewParams.m_NearZ > pVerts[1].m_vPos.z)
+				if(pVerts[1].m_vPos.z >= g_ViewParams.m_NearZ)
+				{
+					t = (g_ViewParams.m_NearZ - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+					pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+					pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+					pVerts[0].m_vPos.z = g_ViewParams.m_NearZ;
+					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+				}
+				else
+				{
 					return(FALSE);
-
-				t = (g_ViewParams.m_NearZ - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
-				pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
-				pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
-				pVerts[0].m_vPos.z = g_ViewParams.m_NearZ;
-				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+				}
 			}
 		}
 
@@ -379,73 +386,85 @@
 		{
 			if(-pVerts[0].m_vPos.z < pVerts[0].m_vPos.x)
 			{
-				if(-pVerts[1].m_vPos.z >= pVerts[1].m_vPos.x)
+				if(!(-pVerts[1].m_vPos.z < pVerts[1].m_vPos.x))
 				{
-					t = -(pVerts[0].m_vPos.z + pVerts[0].m_vPos.x) / (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+					t = -(pVerts[0].m_vPos.x + pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+					pVerts[1].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
 					pVerts[1].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
 					pVerts[1].m_vPos.x = -pVerts[1].m_vPos.z;
-					pVerts[1].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
 					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
 				}
 			}
 			else
 			{
-				if(-pVerts[1].m_vPos.z >= pVerts[1].m_vPos.x)
+				if(-pVerts[1].m_vPos.z < pVerts[1].m_vPos.x)
+				{
+					t = -(pVerts[0].m_vPos.x + pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+					pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+					pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+					pVerts[0].m_vPos.x = -pVerts[0].m_vPos.z;
+					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+				}
+				else
+				{
 					return(FALSE);
-
-				t = -(pVerts[0].m_vPos.z + pVerts[0].m_vPos.x) / (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
-				pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
-				pVerts[0].m_vPos.x = -pVerts[0].m_vPos.z;
-				pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
-				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+				}
 			}
 		}
 
 		if(flags & CPLANE_TOP)
 		{
-			if(pVerts[0].m_vPos.z > pVerts[0].m_vPos.y)
+			if(pVerts[0].m_vPos.y < pVerts[0].m_vPos.z)
 			{
-				if(pVerts[1].m_vPos.z <= pVerts[1].m_vPos.y)
+				if(!(pVerts[1].m_vPos.y < pVerts[1].m_vPos.z))
 				{
-					t = -(pVerts[0].m_vPos.y - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
-					pVerts[1].m_vPos.y = pVerts[1].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+					t = -(pVerts[0].m_vPos.y - pVerts[0].m_vPos.z) / ((pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
 					pVerts[1].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+					pVerts[1].m_vPos.y = pVerts[1].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
 					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
 				}
 			}
 			else
 			{
-				if(pVerts[1].m_vPos.z <= pVerts[1].m_vPos.y)
+				if(pVerts[1].m_vPos.y < pVerts[1].m_vPos.z)
+				{
+					t = -(pVerts[0].m_vPos.y - pVerts[0].m_vPos.z) / ((pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
+					pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+					pVerts[0].m_vPos.y = pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+				}
+				else
+				{
 					return(FALSE);
-
-				t = -(pVerts[0].m_vPos.y - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
-				pVerts[0].m_vPos.y = pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
-				pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
-				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+				}
 			}
 		}
 
 		if(flags & CPLANE_RIGHT)
 		{
-			if(pVerts[0].m_vPos.z > pVerts[0].m_vPos.x)
+			if(pVerts[0].m_vPos.x < pVerts[0].m_vPos.z)
 			{
-				if(pVerts[1].m_vPos.z <= pVerts[1].m_vPos.x)
+				if(!(pVerts[1].m_vPos.x < pVerts[1].m_vPos.z))
 				{
-					t = -(pVerts[0].m_vPos.x - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
-					pVerts[1].m_vPos.x = pVerts[1].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+					t = -(pVerts[0].m_vPos.x - pVerts[0].m_vPos.z) / ((pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
 					pVerts[1].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+					pVerts[1].m_vPos.x = pVerts[1].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
 					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
 				}
 			}
 			else
 			{
-				if(pVerts[1].m_vPos.z <= pVerts[1].m_vPos.x)
+				if(pVerts[1].m_vPos.x < pVerts[1].m_vPos.z)
+				{
+					t = -(pVerts[0].m_vPos.x - pVerts[0].m_vPos.z) / ((pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
+					pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+					pVerts[0].m_vPos.x = pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+				}
+				else
+				{
 					return(FALSE);
-
-				t = -(pVerts[0].m_vPos.x - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
-				pVerts[0].m_vPos.x = pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
-				pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
-				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+				}
 			}
 		}
 
@@ -453,56 +472,65 @@
 		{
 			if(-pVerts[0].m_vPos.z < pVerts[0].m_vPos.y)
 			{
-				if(-pVerts[1].m_vPos.z >= pVerts[1].m_vPos.y)
+				if(!(-pVerts[1].m_vPos.z < pVerts[1].m_vPos.y))
 				{
 					t = -(pVerts[0].m_vPos.z + pVerts[0].m_vPos.y) / (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+					pVerts[1].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
 					pVerts[1].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
 					pVerts[1].m_vPos.y = -pVerts[1].m_vPos.z;
-					pVerts[1].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
 					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
 				}
 			}
 			else
 			{
-				if(-pVerts[1].m_vPos.z >= pVerts[1].m_vPos.y)
+				if(-pVerts[1].m_vPos.z < pVerts[1].m_vPos.y)
+				{
+					t = -(pVerts[0].m_vPos.z + pVerts[0].m_vPos.y) / (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+					pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+					pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+					pVerts[0].m_vPos.y = -pVerts[0].m_vPos.z;
+					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+				}
+				else
+				{
 					return(FALSE);
-
-				t = -(pVerts[0].m_vPos.z + pVerts[0].m_vPos.y) / (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
-				pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
-				pVerts[0].m_vPos.y = -pVerts[0].m_vPos.z;
-				pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
-				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+				}
 			}
 		}
 
 		if(flags & CPLANE_FAR)
 		{
-			if(g_ViewParams.m_FarZ2 >= pVerts[0].m_vPos.z)
+			if(pVerts[0].m_vPos.z <= g_ViewParams.m_FarZ2)
 			{
-				if(g_ViewParams.m_FarZ2 < pVerts[1].m_vPos.z)
+				if(!(pVerts[1].m_vPos.z <= g_ViewParams.m_FarZ2))
 				{
 					t = (g_ViewParams.m_FarZ2 - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
-					pVerts[1].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
 					pVerts[1].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+					pVerts[1].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
 					pVerts[1].m_vPos.z = g_ViewParams.m_FarZ2;
 					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
 				}
 			}
 			else
 			{
-				if(g_ViewParams.m_FarZ2 < pVerts[1].m_vPos.z)
+				if(pVerts[1].m_vPos.z <= g_ViewParams.m_FarZ2)
+				{
+					t = (g_ViewParams.m_FarZ2 - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+					pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+					pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+					pVerts[0].m_vPos.z = g_ViewParams.m_FarZ2;
+					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+				}
+				else
+				{
 					return(FALSE);
-
-				t = (g_ViewParams.m_FarZ2 - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
-				pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
-				pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
-				pVerts[0].m_vPos.z = g_ViewParams.m_FarZ2;
-				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+				}
 			}
 		}
 
 		return(TRUE);
 	}
+
 	// The same, not inline. 0x1001e6a0 (d3d_skyobjects.cpp, name ours).
 	BOOL	d3d_XFormClipPoly(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused);
 
