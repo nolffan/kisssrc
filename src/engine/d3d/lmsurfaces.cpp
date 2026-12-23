@@ -19,7 +19,7 @@
 //   0x1000c6f0  d3d_FlushLMTexGroups
 //   0x1000cbc0  d3d_DrawPolyGroup (*)
 //   0x1000cf60  d3d_DrawDetailPolyGroup (*)
-//   0x1000d460  d3d_FlushLightmapPolies (*)
+//   0x1000d460  d3d_DrawLightmapGroups (*)
 //   0x1000d510  d3d_SetLightmapCoords (*)
 
 
@@ -298,7 +298,7 @@ void d3d_DrawLightmapPoly(WorldPoly *pPoly)
 //
 //	PURPOSE:	The draw function of the light map polygons. A polygon with
 //				dynamic lights is drawn now. The others go to the list of
-//				their light map texture (d3d_FlushLightmapPolies).
+//				their light map texture (d3d_DrawLightmapGroups).
 // ----------------------------------------------------------------------- //
 
 void d3d_QueueLightmapPoly(WorldPoly *pPoly)
@@ -357,7 +357,7 @@ void d3d_FlushLMTexGroups()
 
 	g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &oldAlphaBlend);
 	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
-	if(g_bSaturateOn == 1)
+	if(g_bSaturate == 1)
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_DESTCOLOR);
 	else
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_ZERO);
@@ -378,7 +378,7 @@ void d3d_FlushLMTexGroups()
 			pTexture = pCur->m_pPolies->m_pPoly->m_pSurface->m_pTexture;
 			if(d3d_GetTextureFullbrite(pTexture, 0))
 			{
-				if(g_bSaturateOn == 1)
+				if(g_bSaturate == 1)
 					d3d_DrawGroupTexture(pCur, pTexture, FALSE);
 
 				pCur->m_pNext = pFullbrite;
@@ -396,7 +396,7 @@ void d3d_FlushLMTexGroups()
 	}
 
 	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
-	if(g_bSaturateOn == 1)
+	if(g_bSaturate == 1)
 		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
 
 	pCur = pFullbrite;
@@ -624,14 +624,14 @@ void d3d_DrawDetailPolyGroup(PolyGroup *pGroup, BOOL bFree, float *pMat)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_FlushLightmapPolies   [0x1000d460]
+//	ROUTINE:	d3d_DrawLightmapGroups   [0x1000d460]
 //
 //	PURPOSE:	Draws the light map pass of the polygons that
 //				d3d_QueueLightmapPoly put in the lists of the light map
 //				textures.
 // ----------------------------------------------------------------------- //
 
-void d3d_FlushLightmapPolies()
+void d3d_DrawLightmapGroups()
 {
 	LMTexture *pCur, *pNextTexture;
 	DeferredPoly *pRef, *pNext;

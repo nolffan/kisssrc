@@ -84,12 +84,12 @@ static WorldPoly		*g_pTagPoly;			// 0x10176908
 
 // Functions...
 
-BOOL	d3d_AllInFront(DPlane *pPlane);
-BOOL	d3d_AllBehind(DPlane *pPlane);
+inline BOOL	d3d_AllInFront(DPlane *pPlane);
+inline BOOL	d3d_AllBehind(DPlane *pPlane);
 void	d3d_ProcessObjectCB(LTObject *pObject, void *pUser);
 void	d3d_AddNodeObjects(ObjectTreeNode *pNode, LTObject ***pppList, int *pnObjects);
 void	d3d_ProcessLeafCB(Leaf *pLeaf, void *pUser);
-static void	d3d_TagAndDrawWorld(BOOL bNoPVS, BOOL bDraw);
+void	d3d_TagAndDrawWorld(BOOL bNoPVS, BOOL bDraw);
 
 
 // ----------------------------------------------------------------------- //
@@ -156,8 +156,8 @@ VisibleSet::VisibleSet()
 {
 	dl_TieOff(&m_Sets);
 	m_Flags = VSFLAG_REBUILD;
-	m_SolidPolies.m_Polies.SetCacheSize(512);
-	m_SkyPortalPolies.m_Polies.SetCacheSize(32);
+	m_SolidPolies.SetCacheSize(512);
+	m_SkyPortalPolies.SetCacheSize(32);
 	ClearSet();
 }
 
@@ -240,8 +240,8 @@ void VisibleSet::ClearSet()
 	DLink *pCur;
 
 	m_pViewLeaf = NULL;
-	m_SolidPolies.m_nUsed = 0;
-	m_SkyPortalPolies.m_nUsed = 0;
+	m_nSolidPolies = 0;
+	m_nSkyPortalPolies = 0;
 	m_nPortalPolies = 0;
 
 	for (pCur=m_Sets.m_pNext; pCur != &m_Sets; pCur=pCur->m_pNext)
@@ -428,13 +428,16 @@ void d3d_ProcessObjectCB(LTObject *pObject, void *pUser)
 //				corners) are behind a plane.
 // ----------------------------------------------------------------------- //
 
-BOOL d3d_AllBehind(DPlane *pPlane)
+inline BOOL d3d_AllBehind(DPlane *pPlane)
 {
-	return(d3d_PlaneDist(pPlane, g_ViewPoints[0]) < 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[1]) < 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[2]) < 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[3]) < 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[4]) < 0.0f);
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[0]) < 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[1]) < 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[2]) < 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[3]) < 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[4]) < 0.0f)
+		return(TRUE);
+
+	return(FALSE);
 }
 
 
@@ -497,13 +500,16 @@ void d3d_DrawNodes(Node *pNode)
 //	PURPOSE:	TRUE if all the points of the view are in front of a plane.
 // ----------------------------------------------------------------------- //
 
-BOOL d3d_AllInFront(DPlane *pPlane)
+inline BOOL d3d_AllInFront(DPlane *pPlane)
 {
-	return(d3d_PlaneDist(pPlane, g_ViewPoints[0]) > 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[1]) > 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[2]) > 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[3]) > 0.0f &&
-		d3d_PlaneDist(pPlane, g_ViewPoints[4]) > 0.0f);
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[0]) > 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[1]) > 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[2]) > 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[3]) > 0.0f)
+	if (d3d_PlaneDist(pPlane, g_ViewPoints[4]) > 0.0f)
+		return(TRUE);
+
+	return(FALSE);
 }
 
 
@@ -551,7 +557,7 @@ static __inline void d3d_ProcessLeafObjects(Leaf *pLeaf)
 //				sky, the lights and the polygons.
 // ----------------------------------------------------------------------- //
 
-static void d3d_TagAndDrawWorld(BOOL bNoPVS, BOOL bDraw)
+void d3d_TagAndDrawWorld(BOOL bNoPVS, BOOL bDraw)
 {
 	FindObjInfo info;
 	DWORD i, nPolies;
@@ -614,8 +620,8 @@ static void d3d_TagAndDrawWorld(BOOL bNoPVS, BOOL bDraw)
 		return;
 	}
 
-	ppPoly = g_VisibleSet.m_SolidPolies.m_Polies.GetArray();
-	for (nPolies=g_VisibleSet.m_SolidPolies.m_nUsed; nPolies; nPolies--, ppPoly++)
+	ppPoly = g_VisibleSet.m_SolidPolies.GetArray();
+	for (nPolies=g_VisibleSet.m_nSolidPolies; nPolies; nPolies--, ppPoly++)
 	{
 		pPoly = *ppPoly;
 
@@ -693,7 +699,7 @@ void d3d_ProcessLeafCB(Leaf *pLeaf, void *pUser)
 		{
 			d3d_QueuePoly(pPoly);
 			pPoly->m_FrameCode = g_CurFrameCode;
-			g_nWorldPoliesDrawn++;
+			g_nLeafPolies++;
 		}
 
 		ppPoly++;

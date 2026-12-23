@@ -105,7 +105,7 @@ HWND	g_hWnd;                            // 0x10166794
 long	g_CV_DetailTextures;               // 0x101667a4
 long	g_bNoLightmaps;                    // 0x101667ac (?) (d3d_Init sets it to 0; InitDevice reads it)
 long	g_CV_MaxTexAspectRatio;            // 0x101667b4
-DWORD	g_bSaturateOn;                     // 0x101667c0 (name ours)
+DWORD	g_bSaturate;                       // 0x101667c0 (name ours)
 DWORD	g_bWindowed;                       // 0x101667c4
 float	g_CV_EnvScale;                     // 0x101667d0
 DWORD	g_nFramesDrawn;                    // 0x101667d8 (?) (common_draw increments it)
@@ -366,14 +366,14 @@ void* dalloc_z(unsigned long size)
 	void *ret;
 
 	ret = malloc(size);
-	if(!ret)
+	if(ret)
 	{
-		if(g_pStruct)
-			g_pStruct->ConsolePrint("d3drender.dll: out of memory");
+		memset(ret, 0, size);
 	}
 	else
 	{
-		memset(ret, 0, size);
+		if(g_pStruct)
+			g_pStruct->ConsolePrint("d3drender.dll: out of memory");
 	}
 
 	return(ret);

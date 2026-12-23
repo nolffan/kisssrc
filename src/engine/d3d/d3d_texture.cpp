@@ -446,10 +446,10 @@ HRESULT CALLBACK d3d_EnumTextureFormatsCB(LPDDPIXELFORMAT pPF, LPVOID pUser)
 
 		pFormat->m_nPixelBytes = 1 << pFormat->m_PixelShift;
 
-		pFormat->m_nRBits = (WORD)CountBits(pPF->dwRBitMask);
-		pFormat->m_nGBits = (WORD)CountBits(pPF->dwGBitMask);
-		pFormat->m_nBBits = (WORD)CountBits(pPF->dwBBitMask);
-		pFormat->m_nABits = (WORD)CountBits(pPF->dwRGBAlphaBitMask);
+		pFormat->m_nRBits = CountBits(pPF->dwRBitMask);
+		pFormat->m_nGBits = CountBits(pPF->dwGBitMask);
+		pFormat->m_nBBits = CountBits(pPF->dwBBitMask);
+		pFormat->m_nABits = CountBits(pPF->dwRGBAlphaBitMask);
 
 		d3d_GetShift(0xFF, pPF->dwRBitMask, &pFormat->m_8888Shifts[0][0], &pFormat->m_8888Shifts[0][1]);
 		d3d_GetShift(0xFF, pPF->dwGBitMask, &pFormat->m_8888Shifts[1][0], &pFormat->m_8888Shifts[1][1]);
@@ -1366,7 +1366,7 @@ inline long d3d_FindStartMip(TextureData *pData)
 	if(!maxHeight)
 		maxHeight = 256;
 
-	if(!g_D3DCaps.m_dwVideoMem)
+	if(!g_D3DCaps.m_bWideSurfaces)
 	{
 		maxWidth = min(maxWidth, g_ScreenWidth);
 		maxHeight = min(maxWidth, g_ScreenHeight);

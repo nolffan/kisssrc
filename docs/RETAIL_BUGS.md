@@ -210,6 +210,61 @@ error.
 
 Not fixed, because there is no modern build yet.
 
+### The dedicated server ignores the variables on its command line
+
+`dedicated.exe` 0x401920 (`Console_ParseCommandLine`,
+`src/server/console.cpp`). `dedicated.txt` tells the user to set a variable
+with a `+` before its name: `+hostname LV-426`. For each argument, the
+function makes the string `+<name>` for each variable of the table, but it
+does not compare the argument with the string. Thus only `-exec` and
+`+gamespy_port` operate (and the switches of 0x401870). The function must
+compare the two, and set the variable to the next argument.
+
+Not fixed, because there is no modern build yet.
+
+### The dedicated server's commands get too many arguments
+
+`dedicated.exe` 0x404180 (`CCmdLine::Parse`, `src/server/cmdline.cpp`).
+The function keeps the start of an argument after it adds the argument.
+Thus a second space, a space at the end of the line, or the end of a quoted
+argument adds one more argument, which starts at the start of the last one.
+The function must clear the start each time it adds an argument.
+
+`CCmdLine::AddArg` (0x404130) also does not examine the number of arguments
+before it writes to the array of pointers. A long line writes after the end
+of the array.
+
+Not fixed, because there is no modern build yet.
+
+### A long line in a map list writes after the end of a buffer
+
+`dedicated.exe` 0x402c40 (`CMapList::ReadLine`, `src/server/dedserver.cpp`).
+The function gets the maximum length of the line, but it does not decrease
+the length when it writes a character. Thus the limit has no effect, and a
+line that is longer than the buffer of the caller writes on the stack. The
+function must stop at the maximum length.
+
+Not fixed, because there is no modern build yet.
+
+### The gamma control is not released
+
+`d3d.ren` 0x1001f0e0 (`d3d_UpdateGammaRamp`, `src/engine/d3d/d3d_gamma.cpp`).
+When the "Gamma" console variable changes, the renderer gets the gamma
+control of the primary surface with `QueryInterface`, but it does not release
+it. Thus the primary surface has one reference too many for each change.
+
+Not fixed, because there is no modern build yet.
+
+### The small screen picture does not use the order of the blue colors
+
+`d3d.ren` 0x10015a80 (`CompareColors`, `src/engine/d3d/quantize.cpp`). The
+renderer can write a small picture of the screen with 256 colors. To find the
+colors, it sorts the colors of the picture by their red, green or blue part.
+For blue, the function compares the second color with itself. Thus the colors
+are not sorted, and the palette is not as good as it can be.
+
+Not fixed, because there is no modern build yet.
+
 ### The detail textures do not turn
 
 `d3d.ren` 0x10025010 (`d3d_CreateRTexture`, `src/engine/d3d/d3d_texture.cpp`).

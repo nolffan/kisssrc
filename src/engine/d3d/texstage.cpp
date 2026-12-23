@@ -39,6 +39,7 @@
 
 
 #include "common_draw.h"
+#include "geomroutines.h"		// quat_ConvertToMatrix 0x1000b740
 
 // A texture in video memory (d3d_state.h, range B).
 
@@ -54,55 +55,6 @@ RTexture*	d3d_SetTexture(SharedTexture *pTexture, DWORD stage, DWORD flags);	// 
 
 
 // Functions...
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	quat_ConvertToMatrix   [0x10007a20]
-//
-//	NEAR: the same size. The x87 order of the three "1.0f - (a + b)"
-//		terms is not the same: retail keeps one sum on the stack as a
-//		double (fldl) and subtracts it later.
-// ----------------------------------------------------------------------- //
-
-void quat_ConvertToMatrix(float *pQuat, float mat[4][4])
-{
-	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
-
-	s = 2.0f / ((pQuat[0] * pQuat[0]) + (pQuat[1] * pQuat[1]) +
-		(pQuat[2] * pQuat[2]) + (pQuat[3] * pQuat[3]));
-
-	xs = pQuat[0] * s;
-	ys = pQuat[1] * s;
-	zs = pQuat[2] * s;
-
-	wx = pQuat[3] * xs;
-	wy = pQuat[3] * ys;
-	wz = pQuat[3] * zs;
-
-	xx = pQuat[0] * xs;
-	xy = pQuat[0] * ys;
-	xz = pQuat[0] * zs;
-
-	yy = pQuat[1] * ys;
-	yz = pQuat[1] * zs;
-
-	zz = pQuat[2] * zs;
-
-	mat[0][0] = 1.0f - (yy + zz);
-	mat[0][1] = xy - wz;
-	mat[0][2] = xz + wy;
-
-	mat[1][0] = xy + wz;
-	mat[1][1] = 1.0f - (xx + zz);
-	mat[1][2] = yz - wx;
-
-	mat[2][0] = xz - wy;
-	mat[2][1] = yz + wx;
-	mat[2][2] = 1.0f - (xx + yy);
-
-	mat[0][3] = mat[1][3] = mat[2][3] = mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
-	mat[3][3] = 1.0f;
-}
 
 
 // ----------------------------------------------------------------------- //
@@ -235,4 +187,26 @@ int d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage)
 
 	d3d_SetTextureDirect(pCur);
 	return(TRUE);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_SetDetailTextureStage   [KISS 0x1000c6b0] (name ours)
+//
+//	PURPOSE:	Texture stage 1 multiplies its texture with stage 0.
+// ----------------------------------------------------------------------- //
+
+void d3d_SetDetailTextureStage()
+{
+	g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MODULATE);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_UnsetDetailTextureStage   [KISS 0x1000c6d0] (name ours)
+// ----------------------------------------------------------------------- //
+
+void d3d_UnsetDetailTextureStage()
+{
+	g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
 }

@@ -155,6 +155,18 @@ Package=<4>
 
 ###############################################################################
 
+Project: "dedicated"=..\src\server\dedicated.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
 Project: "DE_Msg"=..\src\engine\DE_Msg\DE_Msg.dsp - Package Owner=<4>
 
 Package=<5>

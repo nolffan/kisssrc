@@ -712,7 +712,7 @@ void d3d_SetLightmapTextureStages()
 	g_pD3DDevice->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
 
 	colorOp = D3DTOP_MODULATE;
-	if(g_bSaturateOn == 1)
+	if(g_bSaturate == 1)
 		colorOp = D3DTOP_MODULATE2X;
 
 	if(g_CV_LightmapsOnly)

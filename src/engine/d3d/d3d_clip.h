@@ -141,7 +141,7 @@
 	{
 		float t, d1, d2;
 
-		d1 = VEC_DOT(*a, g_ViewParams.m_ClipPlane.m_Normal) - g_ViewParams.m_ClipPlane.m_Dist;
+		d1 = (g_ViewParams.m_ClipPlane.m_Normal.x*a->x + (g_ViewParams.m_ClipPlane.m_Normal.y*a->y + g_ViewParams.m_ClipPlane.m_Normal.z*a->z)) - g_ViewParams.m_ClipPlane.m_Dist;
 		d2 = VEC_DOT(g_ViewParams.m_ClipPlane.m_Normal, *b) - g_ViewParams.m_ClipPlane.m_Dist;
 		t = -d1 / (d2 - d1);
 		dst->x = (b->x - a->x) * t + a->x;
@@ -286,16 +286,14 @@
 	// Transforms a vertex to camera space. 0x1000dbd0.
 	inline void d3d_XFormVert(ClipVert *pVert, ViewParams *pParams)
 	{
-		float x, y, z;
+		float x, y;
 
 		x = pParams->m_mWorldToCamera.m[0][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[0][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[0][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[0][3];
 		y = pParams->m_mWorldToCamera.m[1][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[1][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[1][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[1][3];
-		z = pParams->m_mWorldToCamera.m[2][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[2][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[2][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[2][3];
-		pVert->m_vPos.z = z;
+		pVert->m_vPos.z = pParams->m_mWorldToCamera.m[2][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[2][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[2][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[2][3];
 		pVert->m_vPos.x = x;
 		pVert->m_vPos.y = y;
 	}
-
 
 	// Projects a camera-space vertex to the screen. 0x1000db70.
 	inline void d3d_ProjectVert(ClipVert *pVert, ViewParams *pParams)
@@ -307,9 +305,12 @@
 	}
 
 	// Transforms a polygon to the screen, and clips it if g_ClipFlags is
-	// not 0. FALSE: nothing is left. Retail 0x1001e6a0; CanvasDraw::DrawPrimitive
-	// has an inline copy. Retail calculates the nearest
-	// depth and does not use it. The last parameter is not used.
+	// not 0. FALSE: nothing is left. Retail calculates the nearest depth
+	// and does not use it. The last parameter is not used.
+	//
+	// Retail expands this function in some callers (for example Portal::Project
+	// and CanvasDraw::DrawPrimitive). The other callers use
+	// d3d_XFormClipPoly.
 	//
 	// NEAR: only the order of the loads and one FPU instruction are
 	// different.
@@ -364,5 +365,169 @@
 
 	inline BOOL d3d_XFormClip(LMVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused)
 	XFORM_CLIP_BODY(LMVert)
+
+
+	// Clips a line (two vertices in camera space) against the planes in
+	// flags (CPLANE_). FALSE: the line is outside. 0x10029040.
+	inline BOOL d3d_ClipLine(ClipVert *pVerts, DWORD flags)
+	{
+		float t;
+
+		if(flags & CPLANE_NEAR)
+		{
+			if(g_ViewParams.m_NearZ <= pVerts[0].m_vPos.z)
+			{
+				if(g_ViewParams.m_NearZ > pVerts[1].m_vPos.z)
+				{
+					t = (g_ViewParams.m_NearZ - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+					pVerts[1].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+					pVerts[1].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+					pVerts[1].m_vPos.z = g_ViewParams.m_NearZ;
+					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
+				}
+			}
+			else
+			{
+				if(g_ViewParams.m_NearZ > pVerts[1].m_vPos.z)
+					return(FALSE);
+
+				t = (g_ViewParams.m_NearZ - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+				pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+				pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+				pVerts[0].m_vPos.z = g_ViewParams.m_NearZ;
+				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+			}
+		}
+
+		if(flags & CPLANE_LEFT)
+		{
+			if(-pVerts[0].m_vPos.z < pVerts[0].m_vPos.x)
+			{
+				if(-pVerts[1].m_vPos.z >= pVerts[1].m_vPos.x)
+				{
+					t = -(pVerts[0].m_vPos.z + pVerts[0].m_vPos.x) / (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+					pVerts[1].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+					pVerts[1].m_vPos.x = -pVerts[1].m_vPos.z;
+					pVerts[1].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
+				}
+			}
+			else
+			{
+				if(-pVerts[1].m_vPos.z >= pVerts[1].m_vPos.x)
+					return(FALSE);
+
+				t = -(pVerts[0].m_vPos.z + pVerts[0].m_vPos.x) / (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+				pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+				pVerts[0].m_vPos.x = -pVerts[0].m_vPos.z;
+				pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+			}
+		}
+
+		if(flags & CPLANE_TOP)
+		{
+			if(pVerts[0].m_vPos.z > pVerts[0].m_vPos.y)
+			{
+				if(pVerts[1].m_vPos.z <= pVerts[1].m_vPos.y)
+				{
+					t = -(pVerts[0].m_vPos.y - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
+					pVerts[1].m_vPos.y = pVerts[1].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+					pVerts[1].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
+				}
+			}
+			else
+			{
+				if(pVerts[1].m_vPos.z <= pVerts[1].m_vPos.y)
+					return(FALSE);
+
+				t = -(pVerts[0].m_vPos.y - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
+				pVerts[0].m_vPos.y = pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+				pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+			}
+		}
+
+		if(flags & CPLANE_RIGHT)
+		{
+			if(pVerts[0].m_vPos.z > pVerts[0].m_vPos.x)
+			{
+				if(pVerts[1].m_vPos.z <= pVerts[1].m_vPos.x)
+				{
+					t = -(pVerts[0].m_vPos.x - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
+					pVerts[1].m_vPos.x = pVerts[1].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+					pVerts[1].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
+				}
+			}
+			else
+			{
+				if(pVerts[1].m_vPos.z <= pVerts[1].m_vPos.x)
+					return(FALSE);
+
+				t = -(pVerts[0].m_vPos.x - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x - pVerts[1].m_vPos.z + pVerts[0].m_vPos.z);
+				pVerts[0].m_vPos.x = pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+				pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+			}
+		}
+
+		if(flags & CPLANE_BOTTOM)
+		{
+			if(-pVerts[0].m_vPos.z < pVerts[0].m_vPos.y)
+			{
+				if(-pVerts[1].m_vPos.z >= pVerts[1].m_vPos.y)
+				{
+					t = -(pVerts[0].m_vPos.z + pVerts[0].m_vPos.y) / (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+					pVerts[1].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+					pVerts[1].m_vPos.y = -pVerts[1].m_vPos.z;
+					pVerts[1].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
+				}
+			}
+			else
+			{
+				if(-pVerts[1].m_vPos.z >= pVerts[1].m_vPos.y)
+					return(FALSE);
+
+				t = -(pVerts[0].m_vPos.z + pVerts[0].m_vPos.y) / (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y + pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+				pVerts[0].m_vPos.z = (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z) * t + pVerts[0].m_vPos.z;
+				pVerts[0].m_vPos.y = -pVerts[0].m_vPos.z;
+				pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+			}
+		}
+
+		if(flags & CPLANE_FAR)
+		{
+			if(g_ViewParams.m_FarZ2 >= pVerts[0].m_vPos.z)
+			{
+				if(g_ViewParams.m_FarZ2 < pVerts[1].m_vPos.z)
+				{
+					t = (g_ViewParams.m_FarZ2 - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+					pVerts[1].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+					pVerts[1].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+					pVerts[1].m_vPos.z = g_ViewParams.m_FarZ2;
+					LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[1], t);
+				}
+			}
+			else
+			{
+				if(g_ViewParams.m_FarZ2 < pVerts[1].m_vPos.z)
+					return(FALSE);
+
+				t = (g_ViewParams.m_FarZ2 - pVerts[0].m_vPos.z) / (pVerts[1].m_vPos.z - pVerts[0].m_vPos.z);
+				pVerts[0].m_vPos.y = (pVerts[1].m_vPos.y - pVerts[0].m_vPos.y) * t + pVerts[0].m_vPos.y;
+				pVerts[0].m_vPos.x = (pVerts[1].m_vPos.x - pVerts[0].m_vPos.x) * t + pVerts[0].m_vPos.x;
+				pVerts[0].m_vPos.z = g_ViewParams.m_FarZ2;
+				LerpClipVert(&pVerts[0], &pVerts[1], &pVerts[0], t);
+			}
+		}
+
+		return(TRUE);
+	}
+	// The same, not inline. 0x1001e6a0 (d3d_skyobjects.cpp, name ours).
+	BOOL	d3d_XFormClipPoly(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused);
 
 #endif  // __D3D_CLIP_H__

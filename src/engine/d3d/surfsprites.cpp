@@ -23,8 +23,7 @@
 // Globals...
 
 SurfSpriteMgr	g_SurfSpriteMgr;						// 0x101218c0
-DWORD			g_nVisibleSurfSprites;					// 0x101218b8
-SurfSprite		*g_VisibleSurfSprites[MAX_SURFSPRITES];	// 0x101208b8
+VisibleSurfSprites		g_VisibleSurfSpriteList;		// 0x101208b8
 
 // The value of the console variable at the last reset.
 static long		g_LastSurfSprites = 1024;				// 0x10044158
