@@ -71,12 +71,33 @@ typedef BOOL (*DrawPolyFn)(WorldPoly *pPoly);
 BOOL	d3d_XFormClipLM(LMVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused);
 BOOL	d3d_DrawLMPoly(WorldPoly *pPoly);
 BOOL	d3d_DrawWarbleLMPoly(WorldPoly *pPoly);
+void	d3d_SetupWarbleLMVerts(WorldPoly *pPoly, LMVert *pOut, SPolyVertex *pVert, int nVerts);
 BOOL	d3d_DrawLMOnlyPoly(WorldPoly *pPoly);
 BOOL	d3d_DrawPanLMPoly(WorldPoly *pPoly);
 inline BOOL	d3d_FlushPolyQueue(DeferredPoly *pList, DrawPolyFn fn, BOOL bFree, DeferredPoly **ppDeferred);
 
 
 // Inlines...
+
+// d3d_SetPolyLMTexture for d3d_DrawLMPoly. With this second level the
+// compiler does not expand it, as in retail.
+inline BOOL d3d_SetWorldLMTexture(WorldPoly *pPoly)
+{
+	return(d3d_SetPolyLMTexture(pPoly));
+}
+
+// Sets the coordinates in the texture from the coordinates of the polygon.
+inline void d3d_SetScaledUV(LMVert *pVert, float u, float v)
+{
+	d3d_SetUV(pVert, u * g_TextureScale[0][0], v * g_TextureScale[0][1]);
+}
+
+// Transforms and clips a polygon with the view of the frame. With this second
+// level the compiler expands the function as in retail (d3d_DrawLMOnlyPoly).
+inline BOOL d3d_XFormClipView(ClipVert **ppVerts, int *pnVerts)
+{
+	return(d3d_XFormClip(ppVerts, pnVerts, &g_ViewParams, 0));
+}
 
 // Sets the light map coordinates of a vertex from the light map vectors of
 // the surface.
@@ -139,11 +160,16 @@ inline void d3d_CopyWarbleLMVerts(LMVert *pOut, SPolyVertex *pVert, int nVerts)
 // Sets the coordinates in the updated light map.
 inline void d3d_SetLMPolyCoords(WorldPoly *pPoly, LMVert *pOut, SPolyVertex *pVert, int nVerts)
 {
+	float dx, dy, dz;
 	int i;
 
 	for(i=nVerts; i > 0; i--)
 	{
-		d3d_SetLMVertCoords(pPoly, pVert, pOut);
+		dx = pVert->m_Vertex->m_Vec.x - pPoly->m_LMOrigin[0];
+		dy = pVert->m_Vertex->m_Vec.y - pPoly->m_LMOrigin[1];
+		dz = pVert->m_Vertex->m_Vec.z - pPoly->m_LMOrigin[2];
+		pOut->m_fU2 = ((pPoly->m_pSurface->m_Vectors[3].x*dx + pPoly->m_pSurface->m_Vectors[3].y*dy + pPoly->m_pSurface->m_Vectors[3].z*dz) / g_pRenderWorld->m_LMGridSize + 0.5f) * g_TextureScale[1][0];
+		pOut->m_fV2 = ((pPoly->m_pSurface->m_Vectors[4].x*dx + pPoly->m_pSurface->m_Vectors[4].y*dy + pPoly->m_pSurface->m_Vectors[4].z*dz) / g_pRenderWorld->m_LMGridSize + 0.5f) * g_TextureScale[1][1];
 		pVert++;
 		pOut++;
 	}
@@ -153,6 +179,7 @@ inline void d3d_SetLMPolyCoords(WorldPoly *pPoly, LMVert *pOut, SPolyVertex *pVe
 // light map.
 inline void d3d_SetupLMVerts(WorldPoly *pPoly, LMVert *pOut, SPolyVertex *pVert, int nVerts)
 {
+	float dx, dy, dz;
 	int i;
 
 	for(i=nVerts; i > 0; i--)
@@ -162,27 +189,11 @@ inline void d3d_SetupLMVerts(WorldPoly *pPoly, LMVert *pOut, SPolyVertex *pVert,
 		pOut->m_vPos.z = pVert->m_Vertex->m_Vec.z;
 		pOut->m_Diffuse = g_LMColor;
 		d3d_SetUV(pOut, pVert->m_U, pVert->m_V);
-		d3d_SetLMVertCoords(pPoly, pVert, pOut);
-		pVert++;
-		pOut++;
-	}
-}
-
-// The same for a view where the world warbles. 0x10033050.
-inline void d3d_SetupWarbleLMVerts(WorldPoly *pPoly, LMVert *pOut, SPolyVertex *pVert, int nVerts)
-{
-	float offset;
-	int i;
-
-	for(i=nVerts; i > 0; i--)
-	{
-		offset = d3d_GetWarbleOffset(pVert->m_Vertex->m_Vec.y);
-		pOut->m_vPos.x = pVert->m_Vertex->m_Vec.x + offset;
-		pOut->m_vPos.y = pVert->m_Vertex->m_Vec.y + offset;
-		pOut->m_vPos.z = pVert->m_Vertex->m_Vec.z + offset;
-		pOut->m_Diffuse = g_LMColor;
-		d3d_SetUV(pOut, pVert->m_U, pVert->m_V);
-		d3d_SetLMVertCoords(pPoly, pVert, pOut);
+		dx = pVert->m_Vertex->m_Vec.x - pPoly->m_LMOrigin[0];
+		dy = pVert->m_Vertex->m_Vec.y - pPoly->m_LMOrigin[1];
+		dz = pVert->m_Vertex->m_Vec.z - pPoly->m_LMOrigin[2];
+		pOut->m_fU2 = ((pPoly->m_pSurface->m_Vectors[3].x*dx + pPoly->m_pSurface->m_Vectors[3].y*dy + pPoly->m_pSurface->m_Vectors[3].z*dz) / g_pRenderWorld->m_LMGridSize + 0.5f) * g_TextureScale[1][0];
+		pOut->m_fV2 = ((pPoly->m_pSurface->m_Vectors[4].x*dx + pPoly->m_pSurface->m_Vectors[4].y*dy + pPoly->m_pSurface->m_Vectors[4].z*dz) / g_pRenderWorld->m_LMGridSize + 0.5f) * g_TextureScale[1][1];
 		pVert++;
 		pOut++;
 	}
@@ -390,31 +401,18 @@ BOOL d3d_DrawLMPoly(WorldPoly *pPoly)
 				// coordinates, and clip them again.
 				pVerts = verts;
 				nVerts = nPolyVerts;
-				pOut = pVerts;
-				pVert = pPolyVerts;
-				for(i=nPolyVerts; i > 0; i--)
-				{
-					pOut->m_vPos.x = pVert->m_Vertex->m_Vec.x;
-					pOut->m_vPos.y = pVert->m_Vertex->m_Vec.y;
-					pOut->m_vPos.z = pVert->m_Vertex->m_Vec.z;
-					pOut->m_Diffuse = g_LMColor;
-					d3d_SetUV(pOut, pVert->m_U, pVert->m_V);
-					d3d_SetLMVertCoords(pPoly, pVert, pOut);
-					pVert++;
-					pOut++;
-				}
-
+				d3d_SetupLMVerts(pPoly, pVerts, pPolyVerts, nPolyVerts);
 				if(!d3d_XFormClipLM(&pVerts, &nVerts, &g_ViewParams, 0))
 					return(FALSE);
 			}
 		}
-		else if(!d3d_SetPolyLMTexture(pPoly))
+		else if(!d3d_SetWorldLMTexture(pPoly))
 		{
 			d3d_DeferPoly(pPoly);
 			return(FALSE);
 		}
 	}
-	else if(!d3d_SetPolyLMTexture(pPoly))
+	else if(!d3d_SetWorldLMTexture(pPoly))
 	{
 		d3d_DeferPoly(pPoly);
 		return(FALSE);
@@ -425,7 +423,7 @@ BOOL d3d_DrawLMPoly(WorldPoly *pPoly)
 	pOut = pVerts;
 	for(i=nVerts; i; i--)
 	{
-		d3d_SetUV(pOut, pOut->m_fU * g_TextureScale[0][0], pOut->m_fV * g_TextureScale[0][1]);
+		d3d_SetScaledUV(pOut, pOut->m_fU, pOut->m_fV);
 		pOut++;
 	}
 
@@ -501,7 +499,7 @@ BOOL d3d_DrawWarbleLMPoly(WorldPoly *pPoly)
 	pOut = pVerts;
 	for(i=nVerts; i; i--)
 	{
-		d3d_SetUV(pOut, pOut->m_fU * g_TextureScale[0][0], pOut->m_fV * g_TextureScale[0][1]);
+		d3d_SetScaledUV(pOut, pOut->m_fU, pOut->m_fV);
 		pOut++;
 	}
 
@@ -515,6 +513,37 @@ BOOL d3d_DrawWarbleLMPoly(WorldPoly *pPoly)
 
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_SetupWarbleLMVerts   [0x10033050]
+//
+//	PURPOSE:	d3d_SetupLMVerts for a view where the world warbles. The
+//				name is ours.
+// ----------------------------------------------------------------------- //
+
+void d3d_SetupWarbleLMVerts(WorldPoly *pPoly, LMVert *pOut, SPolyVertex *pVert, int nVerts)
+{
+	float dx, dy, dz;
+	float offset;
+	int i;
+
+	for(i=nVerts; i > 0; i--)
+	{
+		offset = d3d_GetWarbleOffset(pVert->m_Vertex->m_Vec.y);
+		pOut->m_vPos.x = pVert->m_Vertex->m_Vec.x + offset;
+		pOut->m_vPos.y = pVert->m_Vertex->m_Vec.y + offset;
+		pOut->m_vPos.z = pVert->m_Vertex->m_Vec.z + offset;
+		pOut->m_Diffuse = g_LMColor;
+		d3d_SetUV(pOut, pVert->m_U, pVert->m_V);
+		dx = pVert->m_Vertex->m_Vec.x - pPoly->m_LMOrigin[0];
+		dy = pVert->m_Vertex->m_Vec.y - pPoly->m_LMOrigin[1];
+		dz = pVert->m_Vertex->m_Vec.z - pPoly->m_LMOrigin[2];
+		pOut->m_fU2 = ((pPoly->m_pSurface->m_Vectors[3].x*dx + pPoly->m_pSurface->m_Vectors[3].y*dy + pPoly->m_pSurface->m_Vectors[3].z*dz) / g_pRenderWorld->m_LMGridSize + 0.5f) * g_TextureScale[1][0];
+		pOut->m_fV2 = ((pPoly->m_pSurface->m_Vectors[4].x*dx + pPoly->m_pSurface->m_Vectors[4].y*dy + pPoly->m_pSurface->m_Vectors[4].z*dz) / g_pRenderWorld->m_LMGridSize + 0.5f) * g_TextureScale[1][1];
+		pVert++;
+		pOut++;
+	}
+}
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_DrawLMOnlyPoly   [0x10033160]
 //
 //	PURPOSE:	Draws a world polygon with the texture only (the second
@@ -524,26 +553,30 @@ BOOL d3d_DrawWarbleLMPoly(WorldPoly *pPoly)
 BOOL d3d_DrawLMOnlyPoly(WorldPoly *pPoly)
 {
 	ClipVert verts[MAX_LMVERTS], *pVerts, *pOut;
-	SPolyVertex *pVert;
-	DWORD i;
+	SPolyVertex *pPolyVerts, *pVert;
+	DVector *pVec;
+	DWORD nPolyVerts, i;
 	int nVerts;
 
-	d3d_GetPolyVertList(pPoly, &pVert, (DWORD*)&nVerts);
+	d3d_GetPolyVertList(pPoly, &pPolyVerts, &nPolyVerts);
 
 	pVerts = verts;
-	for(i=nVerts; i > 0; i--)
+	pVert = pPolyVerts;
+	for(i=nPolyVerts; i > 0; i--)
 	{
-		pVerts->m_vPos.x = pVert->m_Vertex->m_Vec.x;
-		pVerts->m_vPos.y = pVert->m_Vertex->m_Vec.y;
-		pVerts->m_vPos.z = pVert->m_Vertex->m_Vec.z;
+		pVec = &pVert->m_Vertex->m_Vec;
+		pVerts->m_vPos.x = pVec->x;
+		pVerts->m_vPos.y = pVec->y;
+		pVerts->m_vPos.z = pVec->z;
 		pVerts->m_Diffuse = g_LMColor;
 		d3d_SetUV(pVerts, pVert->m_U * g_TextureScale[0][0], pVert->m_V * g_TextureScale[0][1]);
 		pVert++;
 		pVerts++;
 	}
 
+	nVerts = nPolyVerts;
 	pVerts = verts;
-	if(!d3d_XFormClip(&pVerts, &nVerts, &g_ViewParams, 0))
+	if(!d3d_XFormClipView(&pVerts, &nVerts))
 		return(FALSE);
 
 	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,
@@ -570,14 +603,15 @@ BOOL d3d_DrawLMOnlyPoly(WorldPoly *pPoly)
 BOOL d3d_DrawPanLMPoly(WorldPoly *pPoly)
 {
 	LMVert verts[MAX_LMVERTS], *pVerts, *pOut;
-	SPolyVertex *pVert;
+	SPolyVertex *pPolyVerts, *pVert;
 	DVector *pVec;
 	DWORD nPolyVerts, i;
 	int nVerts;
 
-	d3d_GetPolyVertList(pPoly, &pVert, &nPolyVerts);
+	d3d_GetPolyVertList(pPoly, &pPolyVerts, &nPolyVerts);
 
 	pVerts = verts;
+	pVert = pPolyVerts;
 	for(i=nPolyVerts; i > 0; i--)
 	{
 		pVec = &pVert->m_Vertex->m_Vec;
@@ -595,8 +629,8 @@ BOOL d3d_DrawPanLMPoly(WorldPoly *pPoly)
 		pVerts++;
 	}
 
-	nVerts = nPolyVerts;
 	pVerts = verts;
+	nVerts = nPolyVerts;
 	d3d_LightLMPoly(pPoly, verts, nVerts);
 	if(!d3d_XFormClipLM(&pVerts, &nVerts, &g_ViewParams, 0))
 		return(FALSE);
@@ -606,7 +640,7 @@ BOOL d3d_DrawPanLMPoly(WorldPoly *pPoly)
 	pOut = pVerts;
 	for(i=nVerts; i; i--)
 	{
-		d3d_SetUV(pOut, pOut->m_fU * g_TextureScale[0][0], pOut->m_fV * g_TextureScale[0][1]);
+		d3d_SetScaledUV(pOut, pOut->m_fU, pOut->m_fV);
 		pOut++;
 	}
 
@@ -744,6 +778,9 @@ void d3d_ResetTextureStages()
 //	PURPOSE:	d3d_XFormClip (d3d_clip.h) for the vertices with two pairs
 //				of texture coordinates. It is not an inline function. The
 //				name is ours.
+//
+//	NEAR:		The order of the loads in the sums of the transform is
+//				different. Retail stores m_fRHW and loads it again.
 // ----------------------------------------------------------------------- //
 
 BOOL d3d_XFormClipLM(LMVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused)
