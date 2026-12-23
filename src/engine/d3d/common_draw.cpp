@@ -213,6 +213,22 @@ extern BYTE		g_10045510;				// 0x10045510: the fog value at the eye
 
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_MatVMul_3x3   [0x10010a30]   (name ours)
+//
+//	PURPOSE:	MatVMul_3x3 of matrix_ops.h with a real body. Retail calls
+//				it from the portals, the mirrors, the models and the sprites.
+//				The file that has it in retail is not known.
+// ----------------------------------------------------------------------- //
+
+void d3d_MatVMul_3x3(DVector *pDest, DMatrix *pMat, DVector *pSrc)
+{
+	pDest->x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z;
+	pDest->y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z;
+	pDest->z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z;
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	WarbleTable::Update   [0x10016360]
 //
 //	PURPOSE:	Makes the tables again if the scale is different, then

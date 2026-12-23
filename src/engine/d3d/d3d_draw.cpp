@@ -1370,7 +1370,7 @@ void d3d_DrawMirrors(SceneDesc *pDesc, VisibleSet *pSet)
 		pPlane = pSurface->m_pPlane;
 		pTransform = pPortal->m_pTransform;
 		vPoint = pPlane->m_Normal * pPlane->m_Dist;
-		MatVMul_3x3(&vNormal, pTransform, &pPlane->m_Normal);
+		d3d_MatVMul_3x3(&vNormal, pTransform, &pPlane->m_Normal);
 		MatVMul_InPlace_H(pTransform, &vPoint);
 		fPlaneDist = VEC_DOT(vPoint, vNormal);
 

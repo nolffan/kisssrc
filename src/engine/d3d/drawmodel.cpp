@@ -972,7 +972,7 @@ static void d3d_DrawModelInstance(ModelInstance *pInstance)
 	vLight.x = -g_ModelLightDirs[3].x;
 	vLight.y = -g_ModelLightDirs[3].y;
 	vLight.z = -g_ModelLightDirs[3].z;
-	MatVMul_InPlace_3x3_Inline(&g_ViewParams.m_mWorldToCamera, &vLight);
+	d3d_MatVMul_InPlace_3x3(&g_ViewParams.m_mWorldToCamera, &vLight);
 
 	pXForm = g_pNodeXFormsCur;
 	pNormal = g_NodeNormals[0];

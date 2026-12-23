@@ -556,7 +556,7 @@ static void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVec
 	vForward.x = 0.0f;
 	vForward.y = 0.0f;
 	vForward.z = -1.0f;
-	MatVMul_InPlace_3x3(&mTransform, &vForward);
+	d3d_MatVMul_InPlace_3x3(&mTransform, &vForward);
 
 	VEC_SUB(vToView, pParams->m_Pos, *pPos);
 	if(VEC_DOT(vToView, vForward) < 0.0f)
