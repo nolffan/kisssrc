@@ -124,7 +124,7 @@ the Aphex installer that the 1.12 patch adds.
 | 3 | `build`: `build/env.sh`, `build/build.mk` and `build/compile.sh` (nolfsrc's, with each binary's revision), `build/all.sh` to assemble a game directory, `build/variant.sh` (debug, modern) | 2 | `make compile` done; no game directory and no variants yet (below) |
 | 4 | `game`: `cshell.dll` and `object.lto` (8799), `cres.dll` and `sres.dll` (resource scripts from the retail resources; `ext/tools/rsrcdiff.py`), from the disassembly, with the Shogo game code as a pattern | 3 | |
 | 5 | `engine`: `client.exe` (8799), `server.dll` and `d3d.ren` (8447), `cdaudio.dll`, `ima.dll` and `DE_Msg.dll`, with shogosrc's and blood2src's LithTech 1.0 engine | 3 | started: shogosrc's engine is imported (below) |
-| 6 | `launcher`: `psycho.exe` (MFC) and the dedicated server `dedicated.exe` | 3 | |
+| 6 | `launcher`: `psycho.exe` (MFC) and the dedicated server `dedicated.exe` | 3 | `psycho.exe` is written (`src/launcher/`); `dedicated.exe` is not started |
 | 7 | `boot`: the built binaries in the game under Wine, to the menu, a level, saving and loading (`make test`, `ext/tools/playtest.sh`) | 4-6 | |
 | 8 | `match`: byte-matching, module by module, held by `make progress` | 4-6 | |
 | 9 | `modern`: the modern build (`KISSSRC_MODERN`, `MODERN.md`) | 7 | |
@@ -279,18 +279,22 @@ What the modern build is to have, in addition to the fixes in
   GameSpy's SDK in `dedicated.exe` (and possibly in `cshell.dll`), the
   DirectX 8.0 SDK's `dinput.lib` and `dxguid.lib` data in `client.exe`,
   the Smacker and Miles import thunks.
-- **The ranges of `psycho.exe`.** Between the C runtime and the second
-  run of MFC there is code that `libscan.py` does not place
-  (0x411672..0x414e32). It is outside `app` for now. In `cdaudio.dll`,
-  the code between the driver and the C runtime is MFC's exception classes
-  (`progress/targets.py`).
+- **The layout of `psycho.exe`.** Our image has the same size as the
+  retail image, the same import order, and the same resource section. But
+  some functions are at other addresses. The linker keeps one copy of
+  functions that have the same code, and for four groups of functions (for
+  example `GetSelected`) it keeps a different copy than in the retail link.
+  The choice changes when an unreferenced function is added to an object or
+  removed. Retail had functions that the linker removed, and we do not know
+  all of them.
 - **The Aphex installer.** The 1.12 patch adds `AphexInstallFull10b5.EXE`
   and runs it. `make retail` does not run it. What it installs (probably
   the Aphex Aural Exciter, an audio enhancer for Miles) and whether the
   game needs it is not known.
 - **`PatchRez`.** The 1.12 patch writes the registry value `PatchRez`
-  (`KPCPatch.rez`). The launcher probably reads it to add `KPCPatch.rez`
-  to the command line. The modern launcher must do this without the
+  (`KPCPatch.rez`). The launcher reads it and adds `KPCPatch.rez` to the
+  command line as the last `-rez` ([`INSTALL.md`](INSTALL.md), "The command
+  line of the engine"). The modern launcher must do this without the
   registry.
 - **File names.** The patches write names in lower case. On a
   case-sensitive file system, it is not known yet whether the game opens

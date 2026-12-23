@@ -209,3 +209,58 @@ planes. It is not known if the game has a solid canvas that shows the
 error.
 
 Not fixed, because there is no modern build yet.
+
+### The launcher shows an error text in place of its help
+
+`psycho.exe` 0x00407040 (`CTextDlg::LoadFile`, `src/launcher/TextDlg.cpp`).
+The Help buttons load `Help.txt` or `ReadMe.txt` from the current directory.
+If the function returns `FALSE`, the caller tries the directory `psycho`
+(the layout of the disc). But the function returns `TRUE` when the file does
+not open. Thus the second try never occurs, and the dialog shows "Could not
+open help text file". It must return `FALSE`.
+
+Not fixed, because there is no modern build yet.
+
+### The launcher does not realize its palette
+
+`psycho.exe` 0x00405e90 (`CPsychoDlg::OnPaletteChanged`,
+`src/launcher/PsychoDlg.cpp`). The code is `if (dc.RealizePalette)`, without
+the parentheses of a call. It tests the address of the function, which is
+always true. Thus the window draws again but the palette is not realized: on
+a 256-colour display, its colours can be wrong after another program changes
+the palette.
+
+Not fixed, because there is no modern build yet.
+
+### The Enter key on the launcher's Quit button does not quit
+
+`psycho.exe` 0x00405460 (`CPsychoDlg::OnOK`, `src/launcher/PsychoDlg.cpp`).
+The function finds the button that has the focus and does what a click does.
+For Quit, it calls the function of the Get Latest button
+(0x00405840), which plays a horn. It must call `OnQuit` (0x00405850).
+
+Not fixed, because there is no modern build yet.
+
+### The launcher can give the engine a patch archive with a garbage name
+
+`psycho.exe` 0x00403c70 (`LaunchGame`, `src/launcher/Launch.cpp`). The
+buffer for the registry value `PatchRez` is cleared only if the launcher's
+registry key opens. If the key does not open, the function reads the buffer
+with no value in it. If its first byte is not zero, the command line gets a
+`-rez` argument with garbage. The buffer must be cleared first. The game
+shows it only when the key does not exist; the launcher makes the key when
+it stops.
+
+Not fixed, because there is no modern build yet.
+
+### The launcher repeats an argument that a delimiter follows
+
+`psycho.exe` 0x004072e0 (`CCmdLineArgs::Parse`,
+`src/launcher/CmdLineArgs.cpp`). After an argument, the function does not
+clear the pointer to its start. Thus a second space after an argument, or a
+space at the end of the command line, adds the text from the old start
+again, as one more argument. The array holds 32 arguments, and the
+function does not check for more. It must clear the pointer and check the
+number.
+
+Not fixed, because there is no modern build yet.
