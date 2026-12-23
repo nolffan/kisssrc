@@ -1,21 +1,15 @@
 // objlight.cpp -- the light and the fog at a point, for the objects.
 //
-// d3d.ren 0x1000c8f0 .. 0x1000ce00: 2 functions, 1296 bytes.
+// d3d.ren 0x100164b0 .. 0x100167b4: 2 functions.
 //
-// The model light from the dynamic lights (0x1000c8f0) and the fog value
-// at a point from the light table of the world (0x1000ca20).
-//
-// Evidence: d3d_GetDynamicLightColor is identical only at /O2 /Qip (fsqrt
-// in line); the rest of common_draw.cpp is /O1 /Qip (d3d_InitWorldBanks
-// is not identical at /O2). The .data1 pool has zero padding at
-// 0x1004a1a8, the end of a TU. Thus this is a TU of its own, compiled
-// with /O2 /Qip. The globals that it reads are in common_draw.cpp.
+// The object light from the dynamic lights (0x100164b0) and the fog value
+// at a point from the fog table of the main world (0x100165b0).
 //
 // Related source: PH common_draw.cpp
 //
-// Functions (retail address, size, name):
-//   0x1000c8f0   304  d3d_GetDynamicLightColor
-//   0x1000ca20   992  d3d_GetFogColor
+// Functions (retail address, name):
+//   0x100164b0  d3d_GetDynamicLightColor
+//   0x100165b0  d3d_GetFogColor
 
 
 // Includes...
@@ -195,11 +189,13 @@ int d3d_InitFrustum(ViewParams *pParams, DVector vUnused,
 #include "common_draw.h"
 
 
+#define FOG_INV_CELLSIZE	0.0025f		// 1 / 400 units
+
 // Functions...
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_GetDynamicLightColor   [0x1000c8f0]
+//	ROUTINE:	d3d_GetDynamicLightColor   [0x100164b0]
 //
 //	PURPOSE:	Adds the light of the dynamic lights that touch an object.
 // ----------------------------------------------------------------------- //
@@ -236,69 +232,66 @@ void d3d_GetDynamicLightColor(LTObject *pObj, DVector *pColor)
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	d3d_GetFogColor   [0x1000ca20]
+//	ROUTINE:	d3d_GetFogColor   [0x100165b0]
 //
-//	PURPOSE:	Gets the fog value at a point from the light table of the
+//	PURPOSE:	Gets the fog value at a point from the fog table of the
 //				world. It writes the value to pColor[3]. Without cool fog
 //				it writes 0xff.
-//
-//	NEAR:		784 vs 992 bytes. The x87 order and the stack slots are
-//				different. The retail code keeps the fractions as
-//				doubles.
 // ----------------------------------------------------------------------- //
 
 void d3d_GetFogColor(DVector *pPos, unsigned char *pColor)
 {
-	LightTable *pTable;
-	DVector vLocal, vInv;
+	FogTable *pTable;
+	DVector v;
+	DVector vInv;
 	int iPos[3];
-	double fX, fY, fZ;
 	float c[8];
 	float lerpX[2], lerpY[2];
 	BYTE *pData;
 
 	if(g_CV_CoolFog)
 	{
-		pTable = &g_pRenderWorld->m_LightTable;
+		pTable = &g_pRenderWorld->m_FogTable;
 
-		vLocal.x = pPos->x - pTable->m_Origin.x;
-		vLocal.y = pPos->y - pTable->m_Origin.y;
-		vLocal.z = pPos->z - pTable->m_Origin.z;
-		fX = vLocal.x * 0.0025f;
-		fY = vLocal.y * 0.0025f;
-		fZ = vLocal.z * 0.0025f;
+		v.x = pPos->x - pTable->m_Origin.x;
+		v.y = pPos->y - pTable->m_Origin.y;
+		v.z = pPos->z - pTable->m_Origin.z;
+		v.x *= FOG_INV_CELLSIZE;
+		v.y *= FOG_INV_CELLSIZE;
+		v.z *= FOG_INV_CELLSIZE;
 
-		iPos[0] = (int)fX;
-		iPos[1] = (int)fY;
-		iPos[2] = (int)fZ;
+		iPos[0] = (int)v.x;
+		iPos[1] = (int)v.y;
+		iPos[2] = (int)v.z;
 
-		fX = fX - floor(fX);
-		fY = fY - floor(fY);
-		fZ = fZ - floor(fZ);
-		vLocal.x = (float)fX;
-		vLocal.y = (float)fY;
-		vLocal.z = (float)fZ;
-		vInv.x = (float)(1.0f - fX);
-		vInv.y = (float)(1.0f - fY);
-		vInv.z = (float)(1.0f - fZ);
+		v.x -= (float)floor(v.x);
+		v.y -= (float)floor(v.y);
+		v.z -= (float)floor(v.z);
+		vInv.x = 1.0f - v.x;
+		vInv.y = 1.0f - v.y;
+		vInv.z = 1.0f - v.z;
 
 		pData = &pTable->m_pData[iPos[2]*pTable->m_ZStride + iPos[1]*pTable->m_YStride + iPos[0]];
+		c[0] = pData[pTable->m_YStride];
+		c[1] = pData[pTable->m_YStride + 1];
+		c[2] = pData[0];
+		c[3] = pData[1];
 
-		c[0] = pData[0];
-		c[1] = pData[1];
-		c[2] = pData[pTable->m_YStride];
-		c[3] = pData[pTable->m_YStride + 1];
-		c[4] = pData[pTable->m_ZStride];
-		c[5] = pData[pTable->m_ZStride + 1];
-		c[6] = pData[pTable->m_ZStride + pTable->m_YStride];
-		c[7] = pData[pTable->m_ZStride + pTable->m_YStride + 1];
+		pData += pTable->m_ZStride;
+		c[4] = pData[pTable->m_YStride];
+		c[5] = pData[pTable->m_YStride + 1];
+		c[6] = pData[0];
+		c[7] = pData[1];
 
-		lerpX[0] = (float)((c[0]*vInv.x + c[1]*fX)*vInv.y + (c[2]*vInv.x + c[3]*fX)*fY);
-		lerpX[1] = (float)((c[4]*vInv.x + c[5]*fX)*vInv.y + (c[6]*vInv.x + c[7]*fX)*fY);
-		lerpY[0] = lerpX[0]*vInv.z;
-		lerpY[1] = (float)(lerpX[1]*fZ);
+		lerpX[0] = c[2]*vInv.y + c[0]*v.y;
+		lerpX[1] = c[3]*vInv.y + c[1]*v.y;
+		lerpY[0] = lerpX[0]*vInv.x + lerpX[1]*v.x;
 
-		pColor[3] = (unsigned char)(int)(lerpY[0] + lerpY[1]);
+		lerpX[0] = c[6]*vInv.y + c[4]*v.y;
+		lerpX[1] = c[7]*vInv.y + c[5]*v.y;
+		lerpY[1] = lerpX[0]*vInv.x + lerpX[1]*v.x;
+
+		pColor[3] = (unsigned char)(lerpY[0]*vInv.z + lerpY[1]*v.z);
 	}
 	else
 	{

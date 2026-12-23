@@ -1133,8 +1133,6 @@ void d3d_DrawModelInstance(ModelInstance *pInstance)
 //	PURPOSE:	Gets the light of the world's light grid at a point: the
 //				eight cells around it, blended along y, then x, then z.
 //				pColor gets b, g, r (3 bytes).
-//
-//	NEAR:		only the stack slots.
 // ----------------------------------------------------------------------- //
 
 void d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, BYTE *pColor)
@@ -1142,7 +1140,7 @@ void d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, BYTE *pColor)
 	int iCell[3];
 	DVector v;
 	DVector vSample[8];
-	DVector vLeft, vRight, vNear, vFar;
+	DVector vX[2], vY[2];
 	DVector vInv;
 	DVector vColor;
 	LightGridSample *pCell;
@@ -1200,22 +1198,22 @@ void d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, BYTE *pColor)
 	vSample[7].y = pCell[1].m_g;
 	vSample[7].z = pCell[1].m_b;
 
-	VEC_MULSCALAR(vLeft, vSample[2], vInv.y);
-	VEC_ADDSCALED(vLeft, vLeft, vSample[0], v.y);
-	VEC_MULSCALAR(vRight, vSample[3], vInv.y);
-	VEC_ADDSCALED(vRight, vRight, vSample[1], v.y);
-	VEC_MULSCALAR(vNear, vLeft, vInv.x);
-	VEC_ADDSCALED(vNear, vNear, vRight, v.x);
+	VEC_MULSCALAR(vX[0], vSample[2], vInv.y);
+	VEC_ADDSCALED(vX[0], vX[0], vSample[0], v.y);
+	VEC_MULSCALAR(vX[1], vSample[3], vInv.y);
+	VEC_ADDSCALED(vX[1], vX[1], vSample[1], v.y);
+	VEC_MULSCALAR(vY[0], vX[0], vInv.x);
+	VEC_ADDSCALED(vY[0], vY[0], vX[1], v.x);
 
-	VEC_MULSCALAR(vLeft, vSample[6], vInv.y);
-	VEC_ADDSCALED(vLeft, vLeft, vSample[4], v.y);
-	VEC_MULSCALAR(vRight, vSample[7], vInv.y);
-	VEC_ADDSCALED(vRight, vRight, vSample[5], v.y);
-	VEC_MULSCALAR(vFar, vLeft, vInv.x);
-	VEC_ADDSCALED(vFar, vFar, vRight, v.x);
+	VEC_MULSCALAR(vX[0], vSample[6], vInv.y);
+	VEC_ADDSCALED(vX[0], vX[0], vSample[4], v.y);
+	VEC_MULSCALAR(vX[1], vSample[7], vInv.y);
+	VEC_ADDSCALED(vX[1], vX[1], vSample[5], v.y);
+	VEC_MULSCALAR(vY[1], vX[0], vInv.x);
+	VEC_ADDSCALED(vY[1], vY[1], vX[1], v.x);
 
-	VEC_MULSCALAR(vColor, vNear, vInv.z);
-	VEC_ADDSCALED(vColor, vColor, vFar, v.z);
+	VEC_MULSCALAR(vColor, vY[0], vInv.z);
+	VEC_ADDSCALED(vColor, vColor, vY[1], v.z);
 
 	pColor[2] = (unsigned char)vColor.x;
 	pColor[1] = (unsigned char)vColor.y;
