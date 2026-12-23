@@ -963,3 +963,11 @@ dedicated.exe	dedserver.obj	?Start@CDedServer@@QAEHPAD@Z	424	4	df3f619804a92fdb4
 dedicated.exe	dedserver.obj	?GetVarFloat@CDedServer@@QAEMPAD@Z	16	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
 dedicated.exe	dedserver.obj	?GetVarFloat@CDedServer@@QAEMPAD@Z	56	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
 dedicated.exe	dedserver.obj	?GetVarFloat@CDedServer@@QAEMPAD@Z	92	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
+object.lto	cpp_engineobjects_de.obj	?bc_EngineMessageFn@@YAKPAVBaseClass@@KPAXM@Z	37	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
+object.lto	cpp_engineobjects_de.obj	?bc_EngineMessageFn@@YAKPAVBaseClass@@KPAXM@Z	57	4	d88c86f15bbea365d658ad95a81d45367c465f7af6f7264fb077f01747ddc77d
+object.lto	BaseClass.obj	?EngineMessageFn@CBaseClass@@UAEKKPAXM@Z	96	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
+object.lto	BaseClass.obj	?EngineMessageFn@CBaseClass@@UAEKKPAXM@Z	120	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
+object.lto	BaseClass.obj	?EngineMessageFn@CBaseClass@@UAEKKPAXM@Z	147	4	d88c86f15bbea365d658ad95a81d45367c465f7af6f7264fb077f01747ddc77d
+object.lto	BaseClass.obj	?EngineMessageFn@CBaseClass@@UAEKKPAXM@Z	217	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
+object.lto	BaseClass.obj	?EngineMessageFn@CBaseClass@@UAEKKPAXM@Z	264	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
+object.lto	BaseClass.obj	?EngineMessageFn@CBaseClass@@UAEKKPAXM@Z	314	4	d88c86f15bbea365d658ad95a81d45367c465f7af6f7264fb077f01747ddc77d

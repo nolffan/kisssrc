@@ -118,6 +118,8 @@ $(eval $(call project,cdaudio,$(RTM),$(DX6),$(DX6)))
 $(eval $(call project,ima,$(SP3),$(DX6),$(DX6)))
 $(eval $(call project,launcher,$(SP3),$(DX6),$(DX6)))
 $(eval $(call project,dedicated,$(SP3),$(DX6),$(DX6)))
+# The game (SP4)
+$(eval $(call project,ObjectDLL,$(SP4),$(DX6),$(DX6)))
 # The resource-only DLLs: one 8447 object each, and the C runtime
 $(foreach p,DE_Msg ClientRes ServerRes,$(eval $(call project,$(p),$(SP3),$(DX6),$(DX6))))
 # What a project that is not named above would get
@@ -223,7 +225,7 @@ endef
 DEPDIR := $(ROOT)/out/build
 $(shell mkdir -p $(DEPDIR)/engine)
 PROJECTS :=
-WANTED := StdLith RezMgr Lith RedMgr IMAMgr client server d3d cdaudio ima dedicated DE_Msg ClientRes ServerRes launcher
+WANTED := StdLith RezMgr Lith RedMgr IMAMgr client server d3d cdaudio ima dedicated DE_Msg ClientRes ServerRes launcher ObjectDLL
 DSP_OK := $(shell python3 ext/tools/dsp2mk.py --drive s=src build/Kiss.dsw Release $(DEPDIR)/Kiss.mk $(WANTED) 2>$(DEPDIR)/dsp2mk.log && echo ok)
 ifneq ($(DSP_OK),ok)
 $(error ext/tools/dsp2mk.py failed: $(file <$(DEPDIR)/dsp2mk.log))

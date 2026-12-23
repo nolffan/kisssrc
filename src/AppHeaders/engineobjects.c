@@ -43,61 +43,59 @@ DDWORD bc_EngineMessageFn(LPBASECLASS pObject, DDWORD messageID, void *pData, fl
 				{
 					pStruct->m_Flags = genProp.m_Long;
 				}
+				// KISS: new.
+				if( g_pServerDE->GetPropGeneric( "Flags2", &genProp ) == DE_OK )
+				{
+					pStruct->m_Flags2 = genProp.m_Long;
+				}
 				if( g_pServerDE->GetPropGeneric( "Visible", &genProp ) == DE_OK )
 				{
-					if( genProp.m_Bool )
+					if( genProp.m_Bool == DTRUE )
 						pStruct->m_Flags |= FLAG_VISIBLE;
 					else
 						pStruct->m_Flags &= ~FLAG_VISIBLE;
 				}
 				if( g_pServerDE->GetPropGeneric( "Shadow", &genProp ) == DE_OK )
 				{
-					if( genProp.m_Bool )
+					if( genProp.m_Bool == DTRUE )
 						pStruct->m_Flags |= FLAG_SHADOW;
 					else
 						pStruct->m_Flags &= ~FLAG_SHADOW;
 				}
 				if( g_pServerDE->GetPropGeneric( "RotateableSprite", &genProp ) == DE_OK )
 				{
-					if( genProp.m_Bool )
+					if( genProp.m_Bool == DTRUE )
 						pStruct->m_Flags |= FLAG_ROTATEABLESPRITE;
 					else
 						pStruct->m_Flags &= ~FLAG_ROTATEABLESPRITE;
 				}
 				if( g_pServerDE->GetPropGeneric( "Chromakey", &genProp ) == DE_OK )
 				{
-					if( genProp.m_Bool )
+					if( genProp.m_Bool == DTRUE )
 						pStruct->m_Flags |= FLAG_SPRITECHROMAKEY;
 					else
 						pStruct->m_Flags &= ~FLAG_SPRITECHROMAKEY;
 				}
 				if( g_pServerDE->GetPropGeneric( "Solid", &genProp ) == DE_OK )
 				{
-					if( genProp.m_Bool )
+					if( genProp.m_Bool == DTRUE )
 						pStruct->m_Flags |= FLAG_SOLID;
 					else
 						pStruct->m_Flags &= ~FLAG_SOLID;
 				}
 				if( g_pServerDE->GetPropGeneric( "Gravity", &genProp ) == DE_OK )
 				{
-					if( genProp.m_Bool )
+					if( genProp.m_Bool == DTRUE )
 						pStruct->m_Flags |= FLAG_GRAVITY;
 					else
 						pStruct->m_Flags &= ~FLAG_GRAVITY;
 				}
 				if( g_pServerDE->GetPropGeneric( "TouchNotify", &genProp ) == DE_OK )
 				{
-					if( genProp.m_Bool )
+					if( genProp.m_Bool == DTRUE )
 						pStruct->m_Flags |= FLAG_TOUCH_NOTIFY;
 					else
 						pStruct->m_Flags &= ~FLAG_TOUCH_NOTIFY;
-				}
-				if( g_pServerDE->GetPropGeneric( "Rayhit", &genProp ) == DE_OK )
-				{
-					if( genProp.m_Bool )
-						pStruct->m_Flags |= FLAG_RAYHIT;
-					else
-						pStruct->m_Flags &= ~FLAG_RAYHIT;
 				}
 				if( g_pServerDE->GetPropGeneric( "Filename", &genProp ) == DE_OK )
 				{
@@ -108,6 +106,12 @@ DDWORD bc_EngineMessageFn(LPBASECLASS pObject, DDWORD messageID, void *pData, fl
 				{
 					SAFE_STRCPY(pStruct->m_SkinName, genProp.m_String);
 					pStruct->m_SkinName[MAX_CS_FILENAME_LEN] = '\0';
+				}
+				// KISS: new.
+				if( g_pServerDE->GetPropGeneric( "EnvMapName", &genProp ) == DE_OK )
+				{
+					SAFE_STRCPY(pStruct->m_EnvMapName, genProp.m_String);
+					pStruct->m_EnvMapName[MAX_CS_FILENAME_LEN] = '\0';
 				}
 				break;
 			}
@@ -514,7 +518,7 @@ typedef struct DirLight_t
 BEGIN_CLASS(DirLight)
 	ADD_BOOLPROP(LightObjects, 1)
 	ADD_BOOLPROP(ClipLight, 1)
-	ADD_REALPROP_FLAG(LightRadius, 300.0f, PF_RADIUS)
+	ADD_REALPROP_FLAG(LightRadius, 300.0f, 0x1000)
 	ADD_COLORPROP(InnerColor, 255.0f, 255.0f, 255.0f)
 	ADD_COLORPROP(OuterColor, 0.0f, 0.0f, 0.0f)
 	ADD_REALPROP_FLAG(FOV, 90.0f, PF_FIELDOFVIEW)
@@ -603,6 +607,7 @@ BEGIN_CLASS(Brush)
 	ADD_STRINGPROP(Effect, "")
 	ADD_STRINGPROP(EffectParam, "")
 	ADD_REALPROP(FrictionCoefficient, 1)
+	ADD_PROP_FLAG(ClipFlags, PT_UNKNOWN8, 1.0f, 0, 0)	// KISS: new.
 END_CLASS_DEFAULT_FLAGS(Brush, BaseClass, bc_EngineMessageFn, bc_ObjectMessageFn, CF_ALWAYSLOAD)
 
 
