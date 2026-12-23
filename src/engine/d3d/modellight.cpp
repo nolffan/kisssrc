@@ -74,7 +74,7 @@ typedef char __check_ModelLight[(sizeof(ModelLight) == 0x34) ? 1 : -1];
 class ModelLightList
 {
 public:
-				ModelLightList()	{ m_nLights = 0; }
+				ModelLightList()	{ Clear(); }
 
 	void		Clear()				{ m_nLights = 0; }
 
@@ -110,7 +110,7 @@ static ModelLightList	g_ModelLights;							// 0x101207b8
 
 // No code reads these two.
 static DVector		g_vUnused1(256.0f, 96.0f, 256.0f);			// 0x10120890
-static DVector		g_vUnused2(0.6833999f, 0.2562999f, 0.6833999f);	// 0x101208a0
+static DVector		g_vUnused2(0.6834f, 0.2563f, 0.6834f);	// 0x101208a0
 
 
 // Functions...
@@ -186,8 +186,9 @@ static inline void SetupTransform(DVector *pPos, float *pRot, DVector *pScale, D
 }
 
 
+// Retail expands the two calls in d3d_TransformLitVerts, thus __forceinline.
 // Lights one vertex: the sum of the lights in the space of its node.
-static inline void d3d_LightModelVert(ModelVert *pVert, TLVertex *pTL)
+static __forceinline void d3d_LightModelVert(ModelVert *pVert, TLVertex *pTL)
 {
 	DVector vNormal, vPos, vColor, vAdd;
 	ModelLight *pLight;
@@ -238,21 +239,23 @@ static inline void d3d_LightModelVert(ModelVert *pVert, TLVertex *pTL)
 //
 //	PURPOSE:	d3d_TransformModelVerts for a model with dynamic lights (or that
 //				warbles). fnPost sets the texture coordinates.
+//
+//	NEAR:		registers and stack slots.
 // ----------------------------------------------------------------------- //
 
 void d3d_TransformLitVerts(PreFn fnPre, TransformFn fnTransform, PostFn fnPost)
 {
 	ModelVert *pVert, *pStart, *pEnd;
 	TLVertex *pTL, *pDest;
-	TLVertex **ppVert, **ppLODEnd, **ppList;
-	DWORD i, iStart;
+	TLVertex **ppVert, **ppLODEnd, **ppList, **ppStop;
+	WORD iStart;
 
 	d3d_SetupNodeTransforms(g_100453dc, trk_FromAnim(g_100453d4), trk_ToAnim(g_100453d4),
 		g_100453d4->m_Prev.m_iFrame, g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent);
 
 	iStart = g_100453dc->m_VertexStartNum[g_100453d0];
-	pStart = &g_100453dc->m_Verts[iStart];
 	pEnd = &g_100453dc->m_Verts[g_100453dc->m_nNormalVerts];
+	pStart = &g_100453dc->m_Verts[iStart];
 	ppList = g_10045334;
 	ppLODEnd = &g_10045334[g_100453dc->m_nNormalVerts];
 
@@ -272,7 +275,8 @@ void d3d_TransformLitVerts(PreFn fnPre, TransformFn fnTransform, PostFn fnPost)
 
 	// The extra vertices start as their own vertices.
 	pTL = &g_10045354[g_100453dc->m_nNormalVerts - iStart];
-	for (ppVert=ppLODEnd; ppVert < &ppLODEnd[g_100453d0]; ppVert++)
+	ppStop = &ppLODEnd[g_100453d0];
+	for (ppVert=ppLODEnd; ppVert < ppStop; ppVert++)
 	{
 		*ppVert = pTL;
 		pTL++;
@@ -280,8 +284,8 @@ void d3d_TransformLitVerts(PreFn fnPre, TransformFn fnTransform, PostFn fnPost)
 
 	// Go back over them: transform the ones that are used, and give
 	// each one to its two parents.
-	pTL = &g_10045354[g_100453dc->m_nNormalVerts - iStart + g_100453d0 - 1];
-	pDest = pTL;
+	pDest = &g_10045354[g_100453dc->m_nNormalVerts - iStart + g_100453d0] - 1;
+	pTL = &g_10045354[g_100453dc->m_nNormalVerts - iStart + g_100453d0] - 1;
 	ppVert = &ppLODEnd[g_100453d0 - 1];
 	for (pVert=&pEnd[g_100453d0 - 1]; pVert >= pEnd; pVert--)
 	{
@@ -294,8 +298,8 @@ void d3d_TransformLitVerts(PreFn fnPre, TransformFn fnTransform, PostFn fnPost)
 
 		ppList[pVert->m_Replacements[0]] = *ppVert;
 		ppList[pVert->m_Replacements[1]] = *ppVert;
-		ppVert--;
 		pTL--;
+		ppVert--;
 		pDest--;
 	}
 }
@@ -306,22 +310,24 @@ void d3d_TransformLitVerts(PreFn fnPre, TransformFn fnTransform, PostFn fnPost)
 //
 //	PURPOSE:	The same for a model that has nodes with flags
 //				(MODELFLAG_NODEFLAGS).
+//
+//	NEAR:		registers and stack slots.
 // ----------------------------------------------------------------------- //
 
 void d3d_TransformLitVertsFlags(PreFn fnPre, TransformFn fnTransform, PostFn fnPost)
 {
 	ModelVert *pVert, *pStart, *pEnd;
 	TLVertex *pTL, *pDest;
-	TLVertex **ppVert, **ppLODEnd, **ppList;
+	TLVertex **ppVert, **ppLODEnd, **ppList, **ppStop;
 	WORD flags;
-	DWORD i, iStart;
+	WORD iStart;
 
 	d3d_SetupNodeTransforms(g_100453dc, trk_FromAnim(g_100453d4), trk_ToAnim(g_100453d4),
 		g_100453d4->m_Prev.m_iFrame, g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent);
 
 	iStart = g_100453dc->m_VertexStartNum[g_100453d0];
-	pStart = &g_100453dc->m_Verts[iStart];
 	pEnd = &g_100453dc->m_Verts[g_100453dc->m_nNormalVerts];
+	pStart = &g_100453dc->m_Verts[iStart];
 	ppList = g_10045334;
 	ppLODEnd = &g_10045334[g_100453dc->m_nNormalVerts];
 
@@ -336,7 +342,7 @@ void d3d_TransformLitVertsFlags(PreFn fnPre, TransformFn fnTransform, PostFn fnP
 		fnTransform(pVert, pTL, (ModelNodeXForm*)&g_100453dc->m_Transforms[pVert->m_iNode]);
 		d3d_LightModelVert(pVert, pTL);
 
-		// RETAIL BUG: this is not the test that the first loop of
+		// Retail: this is not the test that the first loop of
 		// d3d_TransformModelVertsFlags has (0x18, and both scroll flags).
 		flags = g_100453dc->m_FlatNodeList[pVert->m_iNode]->m_Flags;
 		if (flags & MNODE_ENVMAPONLY)
@@ -359,7 +365,8 @@ void d3d_TransformLitVertsFlags(PreFn fnPre, TransformFn fnTransform, PostFn fnP
 
 	// The extra vertices start as their own vertices.
 	pTL = &g_10045354[g_100453dc->m_nNormalVerts - iStart];
-	for (ppVert=ppLODEnd; ppVert < &ppLODEnd[g_100453d0]; ppVert++)
+	ppStop = &ppLODEnd[g_100453d0];
+	for (ppVert=ppLODEnd; ppVert < ppStop; ppVert++)
 	{
 		*ppVert = pTL;
 		pTL++;
@@ -367,8 +374,8 @@ void d3d_TransformLitVertsFlags(PreFn fnPre, TransformFn fnTransform, PostFn fnP
 
 	// Go back over them: transform the ones that are used, and give
 	// each one to its two parents.
-	pTL = &g_10045354[g_100453dc->m_nNormalVerts - iStart + g_100453d0 - 1];
-	pDest = pTL;
+	pDest = &g_10045354[g_100453dc->m_nNormalVerts - iStart + g_100453d0] - 1;
+	pTL = &g_10045354[g_100453dc->m_nNormalVerts - iStart + g_100453d0] - 1;
 	ppVert = &ppLODEnd[g_100453d0 - 1];
 	for (pVert=&pEnd[g_100453d0 - 1]; pVert >= pEnd; pVert--)
 	{
@@ -377,7 +384,7 @@ void d3d_TransformLitVertsFlags(PreFn fnPre, TransformFn fnTransform, PostFn fnP
 			fnTransform(pVert, pDest, (ModelNodeXForm*)&g_100453dc->m_Transforms[pVert->m_iNode]);
 			d3d_LightModelVert(pVert, pTL);
 
-			// RETAIL BUG: this is not the test that the first loop of
+			// Retail: this is not the test that the first loop of
 			// d3d_TransformModelVertsFlags has (0x18, and both scroll flags).
 			flags = g_100453dc->m_FlatNodeList[pVert->m_iNode]->m_Flags;
 			if (flags & MNODE_ENVMAPONLY)
@@ -399,8 +406,8 @@ void d3d_TransformLitVertsFlags(PreFn fnPre, TransformFn fnTransform, PostFn fnP
 
 		ppList[pVert->m_Replacements[0]] = *ppVert;
 		ppList[pVert->m_Replacements[1]] = *ppVert;
-		ppVert--;
 		pTL--;
+		ppVert--;
 		pDest--;
 	}
 }
@@ -410,6 +417,8 @@ void d3d_TransformLitVertsFlags(PreFn fnPre, TransformFn fnTransform, PostFn fnP
 //	ROUTINE:	d3d_FindModelLights   [0x10014a90]
 //
 //	PURPOSE:	Finds the lights of a model. The matrix is not used.
+//
+//	NEAR:		the place of one subtraction.
 // ----------------------------------------------------------------------- //
 
 void d3d_FindModelLights(ModelInstance *pInstance, DMatrix *pMat)

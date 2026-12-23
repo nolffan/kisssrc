@@ -167,6 +167,12 @@ static DWORD			g_nNodeXForms;									// 0x10045300
 
 // Functions...
 
+inline void SetUV(TLVertex *pTL, float u, float v)
+{
+	pTL->tu = u;
+	pTL->tv = v;
+}
+
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_EnvMapVert   [0x1000ee20]
 //
@@ -262,6 +268,8 @@ static void __fastcall d3d_NullPost(ModelVert *pSrc, TLVertex *pDest)
 //	PURPOSE:	d3d_TransformModelVerts for a model that has nodes with flags
 //				(MODELFLAG_NODEFLAGS): the flags of the node select the
 //				environment map callback.
+//
+//	NEAR:		the operand order of three sums, the place of one load.
 // ----------------------------------------------------------------------- //
 
 void d3d_TransformModelVertsFlags(PreFn fnPre, TransformFn fnTransform, PostFn fnPost)
@@ -275,7 +283,8 @@ void d3d_TransformModelVertsFlags(PreFn fnPre, TransformFn fnTransform, PostFn f
 	DVector vColor, vStep;
 	float u, v;
 	WORD flags;
-	DWORD i, iStart;
+	DWORD i;
+	WORD iStart;
 
 	d3d_SetupNodeTransforms(g_100453dc, trk_FromAnim(g_100453d4), trk_ToAnim(g_100453d4),
 		g_100453d4->m_Prev.m_iFrame, g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent);
@@ -319,10 +328,7 @@ void d3d_TransformModelVertsFlags(PreFn fnPre, TransformFn fnTransform, PostFn f
 		pNormal = ((long (*)[3])g_NodeNormals[0])[pVert->m_iNode];
 		pTL->color = colors[(pVert->m_Normal[0]*pNormal[0] + pVert->m_Normal[1]*pNormal[1] +
 			pVert->m_Normal[2]*pNormal[2] + 0x20000) >> 14];
-		v = pVert->m_v;
-		u = pVert->m_u;
-		pTL->tu = u;
-		pTL->tv = v;
+		SetUV(pTL, pVert->m_u, pVert->m_v);
 
 		flags = g_100453dc->m_FlatNodeList[pVert->m_iNode]->m_Flags;
 		if (flags & (MNODE_ENVMAP | MNODE_ENVMAPONLY))
@@ -354,8 +360,8 @@ void d3d_TransformModelVertsFlags(PreFn fnPre, TransformFn fnTransform, PostFn f
 
 	// Go back over them: transform the ones that are used, and give
 	// each one to its two parents.
+	pDest = &g_10045354[g_100453dc->m_nNormalVerts - iStart + g_100453d0] - 1;
 	pTL = &g_10045354[g_100453dc->m_nNormalVerts - iStart + g_100453d0] - 1;
-	pDest = pTL;
 	ppVert = &ppLODEnd[g_100453d0 - 1];
 	for (pVert=&pEnd[g_100453d0 - 1]; pVert >= pEnd; pVert--)
 	{
@@ -365,12 +371,9 @@ void d3d_TransformModelVertsFlags(PreFn fnPre, TransformFn fnTransform, PostFn f
 			pNormal = ((long (*)[3])g_NodeNormals[0])[pVert->m_iNode];
 			pTL->color = colors[(pVert->m_Normal[0]*pNormal[0] + pVert->m_Normal[1]*pNormal[1] +
 				pVert->m_Normal[2]*pNormal[2] + 0x20000) >> 14];
-			v = pVert->m_v;
-			u = pVert->m_u;
-			pTL->tu = u;
-			pTL->tv = v;
+			SetUV(pTL, pVert->m_u, pVert->m_v);
 
-			// RETAIL BUG: this is not the test that the first loop of
+			// Retail: this is not the test that the first loop of
 			// d3d_TransformModelVertsFlags has (0x18, and both scroll flags).
 			flags = g_100453dc->m_FlatNodeList[pVert->m_iNode]->m_Flags;
 			if (flags & MNODE_ENVMAPONLY)
@@ -405,6 +408,8 @@ void d3d_TransformModelVertsFlags(PreFn fnPre, TransformFn fnTransform, PostFn f
 //	PURPOSE:	Transforms and lights the vertices of the current LOD.
 //				fnPre is called once, fnTransform and fnPost for each
 //				vertex.
+//
+//	NEAR:		the operand order of three sums, one register at the loop end.
 // ----------------------------------------------------------------------- //
 
 void d3d_TransformModelVerts(PreFn fnPre, TransformFn fnTransform, PostFn fnPost)
@@ -417,7 +422,8 @@ void d3d_TransformModelVerts(PreFn fnPre, TransformFn fnTransform, PostFn fnPost
 	long *pNormal;
 	DVector vColor, vStep;
 	float u, v;
-	DWORD i, iStart;
+	DWORD i;
+	WORD iStart;
 
 	d3d_SetupNodeTransforms(g_100453dc, trk_FromAnim(g_100453d4), trk_ToAnim(g_100453d4),
 		g_100453d4->m_Prev.m_iFrame, g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent);
@@ -461,10 +467,7 @@ void d3d_TransformModelVerts(PreFn fnPre, TransformFn fnTransform, PostFn fnPost
 		pNormal = ((long (*)[3])g_NodeNormals[0])[pVert->m_iNode];
 		pTL->color = colors[(pVert->m_Normal[0]*pNormal[0] + pVert->m_Normal[1]*pNormal[1] +
 			pVert->m_Normal[2]*pNormal[2] + 0x20000) >> 14];
-		v = pVert->m_v;
-		u = pVert->m_u;
-		pTL->tu = u;
-		pTL->tv = v;
+		SetUV(pTL, pVert->m_u, pVert->m_v);
 		fnPost(pVert, pTL);
 		pTL++;
 	}
@@ -480,8 +483,8 @@ void d3d_TransformModelVerts(PreFn fnPre, TransformFn fnTransform, PostFn fnPost
 
 	// Go back over them: transform the ones that are used, and give
 	// each one to its two parents.
+	pDest = &g_10045354[g_100453dc->m_nNormalVerts - iStart + g_100453d0] - 1;
 	pTL = &g_10045354[g_100453dc->m_nNormalVerts - iStart + g_100453d0] - 1;
-	pDest = pTL;
 	ppVert = &ppLODEnd[g_100453d0 - 1];
 	for (pVert=&pEnd[g_100453d0 - 1]; pVert >= pEnd; pVert--)
 	{
@@ -491,10 +494,7 @@ void d3d_TransformModelVerts(PreFn fnPre, TransformFn fnTransform, PostFn fnPost
 			pNormal = ((long (*)[3])g_NodeNormals[0])[pVert->m_iNode];
 			pTL->color = colors[(pVert->m_Normal[0]*pNormal[0] + pVert->m_Normal[1]*pNormal[1] +
 				pVert->m_Normal[2]*pNormal[2] + 0x20000) >> 14];
-			v = pVert->m_v;
-			u = pVert->m_u;
-			pTL->tu = u;
-			pTL->tv = v;
+			SetUV(pTL, pVert->m_u, pVert->m_v);
 			fnPost(pVert, pTL);
 		}
 
@@ -603,7 +603,7 @@ void d3d_DrawModel(ViewParams *pParams, LTObject *pObject)
 
 static inline int d3d_InitModelBuffers()
 {
-	DWORD i, nNodes;
+	DWORD i;
 
 	if (g_100453dc->m_nDWordNodes > g_n10045360)
 	{
@@ -641,8 +641,7 @@ static inline int d3d_InitModelBuffers()
 		g_n10045330 = g_100453dc->m_nVerts;
 	}
 
-	nNodes = g_100453dc->m_nTransforms;
-	if (nNodes > g_nNodeXForms)
+	if (g_100453dc->m_nTransforms > g_nNodeXForms)
 	{
 		dfree(g_pNodeXForms);
 		g_pNodeXForms = (ModelNodeXForm*)dalloc(g_100453dc->m_nTransforms * sizeof(ModelNodeXForm));
@@ -651,11 +650,10 @@ static inline int d3d_InitModelBuffers()
 			g_nNodeXForms = 0;
 			return(0);
 		}
-		nNodes = g_100453dc->m_nTransforms;
-		g_nNodeXForms = nNodes;
+		g_nNodeXForms = g_100453dc->m_nTransforms;
 	}
 
-	if (nNodes > g_nNodeMats)
+	if (g_100453dc->m_nTransforms > g_nNodeMats)
 	{
 		dfree(g_pNodeXForms2);
 		dfree(g_pNodeMats);
@@ -693,8 +691,8 @@ static inline void d3d_CallModelHook()
 	pInstance = g_100453d8;
 	pDesc = g_pSceneDesc;
 	g_ModelHookData.m_ObjectFlags = pInstance->m_Flags;
-	g_ModelHookData.m_hObject = pInstance;
 	g_ModelHookData.m_Flags = MHF_USETEXTURE;
+	g_ModelHookData.m_hObject = pInstance;
 	if (pDesc->m_ModelHookFn)
 		pDesc->m_ModelHookFn(&g_ModelHookData, pDesc->m_ModelHookUser);
 }
@@ -739,25 +737,23 @@ static inline void d3d_LightModel()
 
 	if (pInstance->m_Flags & 0x200)
 	{
-		g_ModelLightAdd.x *= g_vLightScale.x;
-		g_ModelLightAdd.y *= g_vLightScale.y;
-		g_ModelLightAdd.z *= g_vLightScale.z;
+		VEC_MUL(g_ModelLightAdd, g_vLightScale, g_ModelLightAdd);
 		CLAMP255(g_ModelLightAdd.x);
 		CLAMP255(g_ModelLightAdd.y);
 		CLAMP255(g_ModelLightAdd.z);
 
 		d3d_CallModelHook();
 
-		g_ModelAmbient.x = (255.0f - g_ModelLightAdd.x) * g_vLightScale.x;
-		g_ModelAmbient.y = (255.0f - g_ModelLightAdd.y) * g_vLightScale.y;
-		g_ModelAmbient.z = (255.0f - g_ModelLightAdd.z) * g_vLightScale.z;
+		g_ModelAmbient.x = 255.0f - g_ModelLightAdd.x;
+		g_ModelAmbient.y = 255.0f - g_ModelLightAdd.y;
+		g_ModelAmbient.z = 255.0f - g_ModelLightAdd.z;
+		VEC_MUL(g_ModelAmbient, g_ModelAmbient, g_vLightScale);
 	}
 	else
 	{
 		d3d_GetDynamicLightColor((LTObject*)pInstance, &vDynamic);
-		g_ModelLightAdd.x = (g_ModelLightAdd.x + vDynamic.x) * g_vLightScale.x;
-		g_ModelLightAdd.y = (g_ModelLightAdd.y + vDynamic.y) * g_vLightScale.y;
-		g_ModelLightAdd.z = (g_ModelLightAdd.z + vDynamic.z) * g_vLightScale.z;
+		VEC_ADD(g_ModelLightAdd, g_ModelLightAdd, vDynamic);
+		VEC_MUL(g_ModelLightAdd, g_vLightScale, g_ModelLightAdd);
 		CLAMP255(g_ModelLightAdd.x);
 		CLAMP255(g_ModelLightAdd.y);
 		CLAMP255(g_ModelLightAdd.z);
@@ -786,9 +782,8 @@ static inline void d3d_LightModel()
 			}
 		}
 
-		g_ModelAmbient.x = (g_ModelAmbient.x + g_pSceneDesc->m_ModelDirAdd.x) * g_vLightScale.x;
-		g_ModelAmbient.y = (g_ModelAmbient.y + g_pSceneDesc->m_ModelDirAdd.y) * g_vLightScale.y;
-		g_ModelAmbient.z = (g_ModelAmbient.z + g_pSceneDesc->m_ModelDirAdd.z) * g_vLightScale.z;
+		VEC_ADD(g_ModelAmbient, g_ModelAmbient, g_pSceneDesc->m_ModelDirAdd);
+		VEC_MUL(g_ModelAmbient, g_ModelAmbient, g_vLightScale);
 
 		if (g_ModelAmbient.x > vMax.x)
 			g_ModelAmbient.x = vMax.x;
@@ -860,22 +855,82 @@ void __fastcall d3d_WarbleTransformVert(ModelVert *pSrc, TLVertex *pDest, ModelN
 //	PURPOSE:	Draws one model instance: selects the LOD, lights the
 //				model, makes the node transforms and the node light
 //				normals, transforms the vertices and draws the triangles.
+//
+//	NEAR:		two stack slots, and the register that holds 0 near the LOD.
 // ----------------------------------------------------------------------- //
+
+static inline void d3d_InitNodeNormals()
+{
+	DVector vLight, vNormal;
+	DMatrix *pXForm;
+	long *pNormal;
+	float fMag, fInv;
+	DWORD i;
+
+	// The light direction in the space of each node (x 1024).
+	vLight.x = -g_ModelLightDirs[3].x;
+	vLight.y = -g_ModelLightDirs[3].y;
+	vLight.z = -g_ModelLightDirs[3].z;
+	MatVMul_InPlace_3x3(&g_ViewParams.m_mView, &vLight);
+
+	pXForm = g_pNodeXFormsCur;
+	pNormal = g_NodeNormals[0];
+	for (i=g_100453dc->m_nTransforms; i != 0; i--)
+	{
+		MatVMul_Transposed3x3(&vNormal, pXForm, &vLight);
+
+		fMag = VEC_MAG(vNormal);
+		if (fMag >= 0.0001f && fMag <= 10000.0f)
+		{
+			fMag = 1.0f / fMag;
+			VEC_MULSCALAR(vNormal, vNormal, fMag);
+		}
+		else
+		{
+			VEC_SET(vNormal, 1.0f, 0.0f, 0.0f);
+		}
+
+		pNormal[0] = RoundFloatToLong(vNormal.x * 1024.0f);
+		pNormal[1] = RoundFloatToLong(vNormal.y * 1024.0f);
+		pNormal[2] = RoundFloatToLong(vNormal.z * 1024.0f);
+
+		pXForm++;
+		pNormal += 3;
+	}
+}
+
+static inline void d3d_SetupNodeXForms(ModelAnim *pFromAnim, ModelAnim *pToAnim, DMatrix *pTransform)
+{
+	DMatrix mView, mNodes;
+
+	if (g_ClipFlags & 0x3f)
+	{
+		g_pNodeXFormsCur = (DMatrix*)g_100453dc->m_Transforms;
+		MatMul(&mNodes, &g_ViewParams.m_mWorldToCamera, pTransform);
+	}
+	else
+	{
+		MatMul(&mView, &g_ViewParams.m_mView, pTransform);
+		d3d_SetupModelTransforms(g_100453dc, pFromAnim, pToAnim, g_100453d4->m_Prev.m_iFrame,
+			g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent, &mView, g_pNodeMats, NULL);
+		g_pNodeXFormsCur = g_pNodeMats;
+		MatMul(&mNodes, &g_ViewParams.m_mFullTransform, pTransform);
+	}
+
+	d3d_SetupModelTransforms(g_100453dc, pFromAnim, pToAnim, g_100453d4->m_Prev.m_iFrame,
+		g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent, &mNodes, (DMatrix*)g_100453dc->m_Transforms, g_ModelDefInfo);
+}
 
 void d3d_DrawModelInstance(ModelInstance *pInstance)
 {
-	DMatrix mTransform, mView, mNodes;
-	DVector vDist, vLight, vNormal;
+	DMatrix mTransform;
+	DVector vDist;
 	ModelAnim *pFromAnim, *pToAnim;
-	DMatrix *pXForm;
-	long *pNormal;
 	unsigned char *pPiece;
-	float fMinDist, fMaxDist, fLODStep, fMag, fInv;
-	BYTE nAlpha, nFog;
-	DWORD i;
+	float fMinDist, fMaxDist, fLODStep;
 
 	g_100453d4 = &pInstance->m_AnimTracker;
-	g_100453dc = pInstance->m_AnimTracker.m_pModel;
+	g_100453dc = g_100453d4->m_pModel;
 	g_100453d8 = pInstance;
 
 	if ((g_CV_EnvMapAll || (pInstance->m_Flags & 0x20)) && g_CV_EnvMapEnable &&
@@ -905,7 +960,7 @@ void d3d_DrawModelInstance(ModelInstance *pInstance)
 	else
 		g_100453bc = 0;
 
-	if (fMinDist > g_fModelDist)
+	if (g_fModelDist < fMinDist)
 	{
 		g_100453d0 = 0;
 	}
@@ -918,7 +973,7 @@ void d3d_DrawModelInstance(ModelInstance *pInstance)
 	}
 
 	g_100453d0 += g_CV_LodOffset;
-	if (g_100453d0 >= g_100453dc->m_nLODs)
+	if (g_100453d0 >= (long)g_100453dc->m_nLODs)
 		g_100453d0 = g_100453dc->m_nLODs - 1;
 	if (g_100453d0 < 0)
 		g_100453d0 = 0;
@@ -954,30 +1009,13 @@ void d3d_DrawModelInstance(ModelInstance *pInstance)
 	if (g_CV_CoolFog)
 	{
 		d3d_GetFogColor(&g_vModelPos, g_ModelColor);
-		nAlpha = g_ModelColor[3];
-		nFog = g_10045510;
-		if (nAlpha > nFog)
-			g_ModelColor[3] = nAlpha - nFog;
+		if (g_ModelColor[3] > g_10045510)
+			g_ModelColor[3] -= g_10045510;
 		else
 			g_ModelColor[3] = 0;
 	}
 
-	if (g_ClipFlags & 0x3f)
-	{
-		g_pNodeXFormsCur = (DMatrix*)g_100453dc->m_Transforms;
-		MatMul(&mNodes, &g_ViewParams.m_mWorldToCamera, &mTransform);
-	}
-	else
-	{
-		MatMul(&mView, &g_ViewParams.m_mView, &mTransform);
-		d3d_SetupModelTransforms(g_100453dc, pFromAnim, pToAnim, g_100453d4->m_Prev.m_iFrame,
-			g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent, &mView, g_pNodeMats, NULL);
-		g_pNodeXFormsCur = g_pNodeMats;
-		MatMul(&mNodes, &g_ViewParams.m_mFullTransform, &mTransform);
-	}
-
-	d3d_SetupModelTransforms(g_100453dc, pFromAnim, pToAnim, g_100453d4->m_Prev.m_iFrame,
-		g_100453d4->m_Cur.m_iFrame, g_100453d4->m_Percent, &mNodes, (DMatrix*)g_100453dc->m_Transforms, g_ModelDefInfo);
+	d3d_SetupNodeXForms(pFromAnim, pToAnim, &mTransform);
 
 	if (g_100453d8->m_Flags & 8)
 	{
@@ -985,40 +1023,7 @@ void d3d_DrawModelInstance(ModelInstance *pInstance)
 	}
 	else
 	{
-		// The light direction in the space of each node (x 1024).
-		vLight.x = -g_ModelLightDirs[3].x;
-		vLight.y = -g_ModelLightDirs[3].y;
-		vLight.z = -g_ModelLightDirs[3].z;
-		MatVMul_InPlace_3x3(&g_ViewParams.m_mView, &vLight);
-
-		pXForm = g_pNodeXFormsCur;
-		pNormal = g_NodeNormals[0];
-		for (i=g_100453dc->m_nTransforms; i != 0; i--)
-		{
-			MatVMul_Transposed3x3(&vNormal, pXForm, &vLight);
-
-			fMag = VEC_MAG(vNormal);
-			if (fMag < 0.0001f || fMag > 10000.0f)
-			{
-				vNormal.x = 1.0f;
-				vNormal.y = 0.0f;
-				vNormal.z = 0.0f;
-			}
-			else
-			{
-				fInv = 1.0f / fMag;
-				vNormal.x *= fInv;
-				vNormal.y *= fInv;
-				vNormal.z *= fInv;
-			}
-
-			pNormal[0] = RoundFloatToLong(vNormal.x * 1024.0f);
-			pNormal[1] = RoundFloatToLong(vNormal.y * 1024.0f);
-			pNormal[2] = RoundFloatToLong(vNormal.z * 1024.0f);
-
-			pXForm++;
-			pNormal += 3;
-		}
+		d3d_InitNodeNormals();
 	}
 
 	// Show all the pieces, then hide the pieces of the instance.
@@ -1128,6 +1133,8 @@ void d3d_DrawModelInstance(ModelInstance *pInstance)
 //	PURPOSE:	Gets the light of the world's light grid at a point: the
 //				eight cells around it, blended along y, then x, then z.
 //				pColor gets b, g, r (3 bytes).
+//
+//	NEAR:		only the stack slots.
 // ----------------------------------------------------------------------- //
 
 void d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, BYTE *pColor)
@@ -1159,8 +1166,8 @@ void d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, BYTE *pColor)
 	v.y -= (float)floor(v.y);
 	v.z -= (float)floor(v.z);
 
-	vInv.y = 1.0f - v.y;
 	vInv.x = 1.0f - v.x;
+	vInv.y = 1.0f - v.y;
 	vInv.z = 1.0f - v.z;
 
 	pCell = (LightGridSample*)pGrid->m_pData + (pGrid->m_ZStride * iCell[2] + pGrid->m_YStride * iCell[1] + iCell[0]);
@@ -1193,33 +1200,22 @@ void d3d_GetLightGridColor(LightTable *pGrid, DVector *pPos, BYTE *pColor)
 	vSample[7].y = pCell[1].m_g;
 	vSample[7].z = pCell[1].m_b;
 
-	vLeft.x = v.y * vSample[0].x + vInv.y * vSample[2].x;
-	vLeft.y = v.y * vSample[0].y + vInv.y * vSample[2].y;
-	vLeft.z = v.y * vSample[0].z + vInv.y * vSample[2].z;
+	VEC_MULSCALAR(vLeft, vSample[2], vInv.y);
+	VEC_ADDSCALED(vLeft, vLeft, vSample[0], v.y);
+	VEC_MULSCALAR(vRight, vSample[3], vInv.y);
+	VEC_ADDSCALED(vRight, vRight, vSample[1], v.y);
+	VEC_MULSCALAR(vNear, vLeft, vInv.x);
+	VEC_ADDSCALED(vNear, vNear, vRight, v.x);
 
-	vRight.x = v.y * vSample[1].x + vInv.y * vSample[3].x;
-	vRight.y = v.y * vSample[1].y + vInv.y * vSample[3].y;
-	vRight.z = v.y * vSample[1].z + vInv.y * vSample[3].z;
+	VEC_MULSCALAR(vLeft, vSample[6], vInv.y);
+	VEC_ADDSCALED(vLeft, vLeft, vSample[4], v.y);
+	VEC_MULSCALAR(vRight, vSample[7], vInv.y);
+	VEC_ADDSCALED(vRight, vRight, vSample[5], v.y);
+	VEC_MULSCALAR(vFar, vLeft, vInv.x);
+	VEC_ADDSCALED(vFar, vFar, vRight, v.x);
 
-	vNear.x = v.x * vRight.x + vInv.x * vLeft.x;
-	vNear.y = v.x * vRight.y + vInv.x * vLeft.y;
-	vNear.z = v.x * vRight.z + vInv.x * vLeft.z;
-
-	vLeft.x = v.y * vSample[4].x + vInv.y * vSample[6].x;
-	vLeft.y = v.y * vSample[4].y + vInv.y * vSample[6].y;
-	vLeft.z = v.y * vSample[4].z + vInv.y * vSample[6].z;
-
-	vRight.x = v.y * vSample[5].x + vInv.y * vSample[7].x;
-	vRight.y = v.y * vSample[5].y + vInv.y * vSample[7].y;
-	vRight.z = v.y * vSample[5].z + vInv.y * vSample[7].z;
-
-	vFar.x = v.x * vRight.x + vInv.x * vLeft.x;
-	vFar.y = v.x * vRight.y + vInv.x * vLeft.y;
-	vFar.z = v.x * vRight.z + vInv.x * vLeft.z;
-
-	vColor.x = v.z * vFar.x + vInv.z * vNear.x;
-	vColor.y = v.z * vFar.y + vInv.z * vNear.y;
-	vColor.z = v.z * vFar.z + vInv.z * vNear.z;
+	VEC_MULSCALAR(vColor, vNear, vInv.z);
+	VEC_ADDSCALED(vColor, vColor, vFar, v.z);
 
 	pColor[2] = (unsigned char)vColor.x;
 	pColor[1] = (unsigned char)vColor.y;
