@@ -126,7 +126,7 @@
 	{
 		float t, d1, d2;
 
-		d1 = VEC_DOT(*a, g_ViewParams.m_ClipPlane.m_Normal) - g_ViewParams.m_ClipPlane.m_Dist;
+		d1 = (g_ViewParams.m_ClipPlane.m_Normal.x*a->x + (g_ViewParams.m_ClipPlane.m_Normal.y*a->y + g_ViewParams.m_ClipPlane.m_Normal.z*a->z)) - g_ViewParams.m_ClipPlane.m_Dist;
 		d2 = VEC_DOT(g_ViewParams.m_ClipPlane.m_Normal, *b) - g_ViewParams.m_ClipPlane.m_Dist;
 		t = -d1 / (d2 - d1);
 		dst->x = (b->x - a->x) * t + a->x;
@@ -271,7 +271,13 @@
 	// Transforms a vertex to camera space. 0x1000dbd0.
 	inline void d3d_XFormVert(ClipVert *pVert, ViewParams *pParams)
 	{
-		MatVMul_InPlace(&pParams->m_mWorldToCamera, &pVert->m_vPos);
+		float x, y;
+
+		x = pParams->m_mWorldToCamera.m[0][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[0][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[0][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[0][3];
+		y = pParams->m_mWorldToCamera.m[1][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[1][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[1][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[1][3];
+		pVert->m_vPos.z = pParams->m_mWorldToCamera.m[2][0]*pVert->m_vPos.x + pParams->m_mWorldToCamera.m[2][1]*pVert->m_vPos.y + pParams->m_mWorldToCamera.m[2][2]*pVert->m_vPos.z + pParams->m_mWorldToCamera.m[2][3];
+		pVert->m_vPos.x = x;
+		pVert->m_vPos.y = y;
 	}
 
 	// Projects a camera-space vertex to the screen. 0x1000db70.

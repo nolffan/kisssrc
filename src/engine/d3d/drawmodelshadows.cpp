@@ -112,7 +112,7 @@ static inline float ClipEdgePoly(DPlane *pPlane, DVector *a, DVector *b, DVector
 {
 	float t, d1, d2;
 
-	d1 = VEC_DOT(pPlane->m_Normal, *a) - pPlane->m_Dist;
+	d1 = (pPlane->m_Normal.x*a->x + (pPlane->m_Normal.y*a->y + pPlane->m_Normal.z*a->z)) - pPlane->m_Dist;
 	d2 = VEC_DOT(pPlane->m_Normal, *b) - pPlane->m_Dist;
 	t = -(d1 / (d2 - d1));
 	dst->x = (b->x - a->x) * t + a->x;
@@ -183,12 +183,37 @@ static inline BOOL ClipPolyEdge(DPlane *pPlane, ClipVert **ppVerts, int *pnVerts
 }
 
 
+static inline void SetShadowVert(ClipVert *pVert, float x, float y, float z, float u, float v, DWORD color, DWORD specular)
+{
+	pVert->m_vPos.x = x;
+	pVert->m_vPos.y = y;
+	pVert->m_vPos.z = z;
+	pVert->m_fU = u;
+	pVert->m_fV = v;
+	pVert->m_Diffuse = color;
+	pVert->m_Specular = specular;
+}
+
+
+static inline void GetTextureUVs(float fWidth, float fHeight, float *pU0, float *pV0, float *pU1, float *pV1)
+{
+	*pU0 = 0.0f;
+	*pV0 = 0.0f;
+	*pU1 = fWidth * g_TextureScale[0][0];
+	*pV1 = fHeight * g_TextureScale[0][1];
+}
+
+
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_DrawModelShadows   [0x10029f20]
 //
 //	PURPOSE:	Draws the shadow of the current model: the shadow texture
 //				as a quad on the first polygon below the model. The alpha
 //				gets smaller with the distance.
+//
+//	NEAR:		886 of 897 instructions. Retail does not expand MatVMul_3x3
+//				(all the other calls are the same), and the clip loop has
+//				other registers and stack slots.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawModelShadows(DMatrix *pMat)
@@ -261,10 +286,7 @@ void d3d_DrawModelShadows(DMatrix *pMat)
 
 	w = fWidth;
 	h = fHeight;
-	u0 = 0.0f;
-	v0 = 0.0f;
-	u1 = fWidth * g_TextureScale[0][0];
-	v1 = fHeight * g_TextureScale[0][1];
+	GetTextureUVs(fWidth, fHeight, &u0, &v0, &u1, &v1);
 
 	// Turn the quad to the floor.
 	gr_BuildFrameOfReference(&plane.m_Normal, &g_vShadowUp, &vRight, &vUp, &vForward);
@@ -284,41 +306,10 @@ void d3d_DrawModelShadows(DMatrix *pMat)
 	rgba[0] = light[0];
 	rgba[3] = (BYTE)fAlpha;
 
-	pV = &verts[g_ShadowVertOrder[0]];
-	pV->m_vPos.x = -w;
-	pV->m_vPos.y = h;
-	pV->m_vPos.z = 0.0f;
-	pV->m_fU = u0;
-	pV->m_fV = v0;
-	pV->m_Diffuse = color;
-	pV->m_Specular = fogColor;
-
-	pV = &verts[g_ShadowVertOrder[1]];
-	pV->m_vPos.x = w;
-	pV->m_vPos.y = h;
-	pV->m_vPos.z = 0.0f;
-	pV->m_fU = u1;
-	pV->m_fV = v0;
-	pV->m_Diffuse = color;
-	pV->m_Specular = fogColor;
-
-	pV = &verts[g_ShadowVertOrder[2]];
-	pV->m_vPos.x = w;
-	pV->m_vPos.y = -h;
-	pV->m_vPos.z = 0.0f;
-	pV->m_fU = u1;
-	pV->m_fV = v1;
-	pV->m_Diffuse = color;
-	pV->m_Specular = fogColor;
-
-	pV = &verts[g_ShadowVertOrder[3]];
-	pV->m_vPos.x = -w;
-	pV->m_vPos.y = -h;
-	pV->m_vPos.z = 0.0f;
-	pV->m_fU = u0;
-	pV->m_fV = v1;
-	pV->m_Diffuse = color;
-	pV->m_Specular = fogColor;
+	SetShadowVert(&verts[g_ShadowVertOrder[0]], -w, h, 0.0f, u0, v0, color, fogColor);
+	SetShadowVert(&verts[g_ShadowVertOrder[1]], w, h, 0.0f, u1, v0, color, fogColor);
+	SetShadowVert(&verts[g_ShadowVertOrder[2]], w, -h, 0.0f, u1, v1, color, fogColor);
+	SetShadowVert(&verts[g_ShadowVertOrder[3]], -w, -h, 0.0f, u0, v1, color, fogColor);
 
 	for(i=0; i < 4; i++)
 		MatVMul_InPlace_H(&mat, &verts[i].m_vPos);
@@ -382,6 +373,9 @@ Restore:
 //				only (EnvMapAll), with the env map and then the skin
 //				blended on it (an env map model), or with the skin. Then
 //				the shadow and the box.
+//
+//	NEAR:		286 of 290 instructions. Retail does not expand
+//				d3d_FindStageTexture in the third d3d_SetPolyTexture.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawModelPart(DMatrix *pMat)
@@ -440,24 +434,32 @@ void d3d_DrawModelPart(DMatrix *pMat)
 }
 
 
+static inline void SetVert(ClipVert *pVert, DVector *pPt, DWORD color)
+{
+	pVert->m_Diffuse = color;
+	VEC_COPY(pVert->m_vPos, *pPt);
+}
+
 // Draws a line between two points of the world.
+static inline void ProjectV(ClipVert *pVert)
+{
+	d3d_ProjectVert(pVert, &g_ViewParams);
+}
+
 static inline void d3d_DrawLine(DVector *pPt1, DVector *pPt2, DWORD color)
 {
 	ClipVert verts[2];
 
-	verts[1].m_Diffuse = color;
-	verts[0].m_Diffuse = color;
-
-	VEC_COPY(verts[0].m_vPos, *pPt1);
-	VEC_COPY(verts[1].m_vPos, *pPt2);
+	SetVert(&verts[0], pPt1, color);
+	SetVert(&verts[1], pPt2, color);
 
 	MatVMul_InPlace_H(&g_ViewParams.m_mWorldToCamera, &verts[0].m_vPos);
 	MatVMul_InPlace_H(&g_ViewParams.m_mWorldToCamera, &verts[1].m_vPos);
 
 	if(d3d_ClipLine(verts, 0x3f))
 	{
-		d3d_ProjectVert(&verts[0], &g_ViewParams);
-		d3d_ProjectVert(&verts[1], &g_ViewParams);
+		ProjectV(&verts[0]);
+		ProjectV(&verts[1]);
 
 		g_pD3DDevice->DrawPrimitive(D3DPT_LINELIST, D3DFVF_TLVERTEX, verts, 2, D3DDP_DONOTCLIP);
 	}
@@ -468,6 +470,9 @@ static inline void d3d_DrawLine(DVector *pPt1, DVector *pPt2, DWORD color)
 //	ROUTINE:	d3d_DrawModelBox   [0x1002afd0]
 //
 //	PURPOSE:	Draws the box of the current model (ModelBoxes).
+//
+//	NEAR:		Only the order of the two color stores of a line is
+//				different.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawModelBox()
@@ -478,22 +483,15 @@ void d3d_DrawModelBox()
 
 	d3d_DisableStageTexture();
 
-	vMin.x = g_100453d8->m_MinDims.x + g_100453d8->m_Pos.x;
-	vMin.y = g_100453d8->m_MinDims.y + g_100453d8->m_Pos.y;
-	vMin.z = g_100453d8->m_MinDims.z + g_100453d8->m_Pos.z;
-	vMax.x = g_100453d8->m_MaxDims.x + g_100453d8->m_Pos.x;
-	vMax.y = g_100453d8->m_MaxDims.y + g_100453d8->m_Pos.y;
-	vMax.z = g_100453d8->m_MaxDims.z + g_100453d8->m_Pos.z;
+	VEC_SET(corners[0], g_100453d8->m_MinDims.x + g_100453d8->m_Pos.x, g_100453d8->m_MaxDims.y + g_100453d8->m_Pos.y, g_100453d8->m_MinDims.z + g_100453d8->m_Pos.z);
+	VEC_SET(corners[1], g_100453d8->m_MaxDims.x + g_100453d8->m_Pos.x, g_100453d8->m_MaxDims.y + g_100453d8->m_Pos.y, g_100453d8->m_MinDims.z + g_100453d8->m_Pos.z);
+	VEC_SET(corners[2], g_100453d8->m_MaxDims.x + g_100453d8->m_Pos.x, g_100453d8->m_MaxDims.y + g_100453d8->m_Pos.y, g_100453d8->m_MaxDims.z + g_100453d8->m_Pos.z);
+	VEC_SET(corners[3], g_100453d8->m_MinDims.x + g_100453d8->m_Pos.x, g_100453d8->m_MaxDims.y + g_100453d8->m_Pos.y, g_100453d8->m_MaxDims.z + g_100453d8->m_Pos.z);
 
-	VEC_SET(corners[0], vMin.x, vMax.y, vMin.z);
-	VEC_SET(corners[1], vMax.x, vMax.y, vMin.z);
-	VEC_SET(corners[2], vMax.x, vMax.y, vMax.z);
-	VEC_SET(corners[3], vMin.x, vMax.y, vMax.z);
-
-	VEC_SET(corners[4], vMin.x, vMin.y, vMin.z);
-	VEC_SET(corners[5], vMax.x, vMin.y, vMin.z);
-	VEC_SET(corners[6], vMax.x, vMin.y, vMax.z);
-	VEC_SET(corners[7], vMin.x, vMin.y, vMax.z);
+	VEC_SET(corners[4], g_100453d8->m_MinDims.x + g_100453d8->m_Pos.x, g_100453d8->m_MinDims.y + g_100453d8->m_Pos.y, g_100453d8->m_MinDims.z + g_100453d8->m_Pos.z);
+	VEC_SET(corners[5], g_100453d8->m_MaxDims.x + g_100453d8->m_Pos.x, g_100453d8->m_MinDims.y + g_100453d8->m_Pos.y, g_100453d8->m_MinDims.z + g_100453d8->m_Pos.z);
+	VEC_SET(corners[6], g_100453d8->m_MaxDims.x + g_100453d8->m_Pos.x, g_100453d8->m_MinDims.y + g_100453d8->m_Pos.y, g_100453d8->m_MaxDims.z + g_100453d8->m_Pos.z);
+	VEC_SET(corners[7], g_100453d8->m_MinDims.x + g_100453d8->m_Pos.x, g_100453d8->m_MinDims.y + g_100453d8->m_Pos.y, g_100453d8->m_MaxDims.z + g_100453d8->m_Pos.z);
 
 	for(i=0; i < 4; i++)
 	{
@@ -514,16 +512,14 @@ void d3d_DrawModelBox()
 
 void d3d_SetupModelTexture(float fDist, BOOL *pbFullbrite)
 {
-	SharedTexture *pSkin;
 	DWORD bAlphaBlend;
 	BOOL bFullbrite;
 
 	g_ModelPanU = g_ModelPanV = 0.0f;
 
-	pSkin = (SharedTexture*)g_100453d8->m_Unknown_0x128;
-	if(pSkin && g_CV_TextureModels && (g_ModelHookData.m_Flags & MHF_USETEXTURE))
+	if(g_100453d8->m_Unknown_0x128 && g_CV_TextureModels && (g_ModelHookData.m_Flags & MHF_USETEXTURE))
 	{
-		if(d3d_SetPolyTexture(pSkin, g_CurTextureStage))
+		if(d3d_SetPolyTexture((SharedTexture*)g_100453d8->m_Unknown_0x128, g_CurTextureStage))
 		{
 			g_ModelPanU = g_TextureScale[0][0] * g_fTexelOffset;
 			g_ModelPanV = g_TextureScale[0][1] * g_fTexelOffset;
