@@ -2475,9 +2475,6 @@ static void sm_ActivateObjectCB(LTObject *pObject, void *pUser);
 
 // Activates the objects that the object can see. Client 0x454cd0,
 // server 0x1002804c.
-// NEAR: (Client) the same size; retail keeps the VisitPVSRequest
-// constants in registers in a different order. The server copy is
-// identical.
 void sm_PingObjects(CServerMgr *pServerMgr, LTObject *pObject)
 {
 	VisitPVSRequest request;

@@ -109,6 +109,7 @@
 	void		dsi_ClearKeyUps();								// Client 0x421140
 	void		dsi_ClearKeyMessages();							// Client 0x421150
 	void		dsi_SetConsoleUp(BOOL bUp);						// Client 0x4211d0
+	void		dsi_SetInputEnabled(BOOL bEnabled);				// KISS client 0x1cc8780
 	int			dsi_IsClientActive();							// Client 0x4211e0
 	void*		dsi_GetInstanceHandle();						// Client 0x421280
 	void*		dsi_GetMainWindow();							// Client 0x421290
@@ -556,12 +557,7 @@ void CClientMgr::OnExitWorld(CClientShell *pShell)
 }
 
 
-// Client 0x40de50. NEAR: in the inline CPacket::WriteType, eax and edx
-// are swapped (register allocation, 6 instructions). Tries that do not
-// change this: CMSG_HELLO stored first, the CPacketRef made before the
-// assignment or at the top of the function, DoWriteType called directly,
-// a CPacket pointer local, m_Data[0] for GetArray()[0], and no D_WORD
-// cast on the WriteRaw length. A D_WORD length local is worse.
+// Client 0x40de50, KISS client 0x1cb2d40.
 DRESULT CClientMgr::StartShell(StartGameRequest *pRequest)
 {
 	CClientShell *pShell;
@@ -570,6 +566,7 @@ DRESULT CClientMgr::StartShell(StartGameRequest *pRequest)
 	CBaseDriver *pDriver;
 	char *pWorldName;
 	char playbackWorldName[256];
+	CPacketRef cPacket;
 
 	// Kill the old server connection if there is one.
 	EndShell();
@@ -581,6 +578,7 @@ DRESULT CClientMgr::StartShell(StartGameRequest *pRequest)
 	pShell->Init(this);
 
 	dsi_SetConsoleUp(FALSE);
+	dsi_SetInputEnabled(TRUE);
 
 	switch (pRequest->m_Type)
 	{
@@ -730,11 +728,10 @@ DRESULT CClientMgr::StartShell(StartGameRequest *pRequest)
 	// Send the hello message.
 	if (m_pCurShell)
 	{
-		CPacketRef cPacket = (CPacket*)packet_Get();
-
+		cPacket = packet_Get();
 		cPacket->WriteType((D_WORD)pRequest->m_ClientDataLen);
 		cPacket->WriteRaw(pRequest->m_pClientData, (D_WORD)pRequest->m_ClientDataLen);
-		cPacket->m_Data.GetArray()[0] = CMSG_HELLO;
+		cPacket->m_Data[0] = CMSG_HELLO;
 		CM_NETMGR(this)->SendPacket(cPacket, m_pCurShell->m_pServerConn, 0x80);
 	}
 

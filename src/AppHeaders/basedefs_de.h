@@ -210,18 +210,18 @@
 			m_ContainerCode = 0;
 			m_Unknown_0x04 = 1;
 			m_Flags = 0;
-			m_Pos.x = m_Pos.y = m_Pos.z = 0.0f;
-			m_Scale.x = m_Scale.y = m_Scale.z = 1.0f;
+			m_Pos.Init();
+			m_Scale.Init(1.0f, 1.0f, 1.0f);
+			m_Rotation.m_Vec.x = m_Rotation.m_Vec.y = m_Rotation.m_Vec.z = 0.0f;
+			m_Rotation.m_Spin = 1.0f;
 			m_UserData = 0;
 			m_Filename[0] = 0;
 			m_SkinName[0] = 0;
 			m_Name[0] = 0;
-			m_Flags2 = 0;
-			m_EnvMapName[0] = 0;
-			m_Rotation.m_Vec.x = m_Rotation.m_Vec.y = m_Rotation.m_Vec.z = 0.0f;
-			m_Rotation.m_Spin = 1.0f;
 			m_NextUpdate = 0.0f;
 			m_fDeactivationTime = 0.0f;
+			m_Flags2 = 0;
+			m_EnvMapName[0] = 0;
 		}
 
 		// Main info.

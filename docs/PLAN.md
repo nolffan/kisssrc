@@ -210,8 +210,18 @@ measurement that led to this. Next:
   the input, the polygrid objects, and the pause of the client. Three
   functions of `ClientDE` are not written: 0xb0 and 0xb4 (the DirectMusic
   loader, client 0x1ca1000 to 0x1ca2830) and 0x40c (client 0x1ca8290).
-  Next: the client shell, and the renderer's own views of the engine
-  structures.
+  The client shell and its packet handlers (`clientshell.cpp`,
+  `shellnet.cpp`) are byte-identical but for four functions:
+  `CloseWorlds`, `ReadObjectSubPacket`, `OnLightGridPacket` and
+  `RelightWorld`. Each has a small difference in the registers or in the
+  order of the instructions.
+  Next: the renderer's own views of the engine structures.
+- **The packet functions.** In `client.exe`, the form of the bodies of
+  `CPacket::DoReadType` and `DoWriteType` (`packet.h`) sets which calls the
+  compiler expands. Some functions that write packets are still near, for
+  example `sm_NewVar`, `CNetMgr::WriteAck` and `sm_BroadcastPrint`. In many
+  of the functions that are now correct, the packet reference is declared
+  at the top and gets its value later.
 - **`/GX`.** `client.exe` is compiled with `/GX`: retail has exception
   frames in the engine's own functions. In `server.dll` and `d3d.ren`
   only the libraries and the C runtime have them, thus those projects do

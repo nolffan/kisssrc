@@ -1146,34 +1146,20 @@ void cm_RelinkLight(CClientMgr *pClientMgr, LTObject *pObj)
 }
 
 
-// Client 0x4025d0. The 3.x CClientMgr::UpdateModelDims: sets the dims
-// of a model from its animation.
+// Client 0x4025d0, KISS client 0x1ca5830. KISS: does nothing. The server
+// sends the dims (CF_DIMS).
 void cm_OnModelAnimChange(CClientMgr *pClientMgr, LTObject *pObj)
 {
-	ModelInstance *pInstance;
-	MainWorld *pWorld;
+}
+
+
+// KISS client 0x1ca5840 (name ours). Sets the dims that the server sent.
+void cm_SetObjectDims(CClientMgr *pClientMgr, DVector *pNewMin, DVector *pNewMax, LTObject *pObj)
+{
 	MoveState moveState;
-	DVector theDims, minDims;
-	void *pAnim;
 
-	pInstance = (ModelInstance*)pObj;
-
-	if (pInstance->cd.m_ClientFlags & CF_DONTSETDIMS)
-		return;
-
-	pAnim = pInstance->m_AnimTracker.IsValid() ? pInstance->m_AnimTracker.m_pModel->m_Anims[pInstance->m_AnimTracker.m_Cur.m_iAnim] : DNULL;
-	if (pAnim && pClientMgr->m_pCurShell && (pWorld = pClientMgr->m_pCurShell->m_pWorld))
-	{
-		moveState.Setup(pWorld->m_pWorldBsp, (MoveAbstract*)pClientMgr->m_MoveAbstract, pObj, pObj->m_BPriority);
-
-		theDims = *(DVector*)((DBYTE*)pAnim + 8);
-		theDims.x *= pObj->m_Scale.x;
-		theDims.y *= pObj->m_Scale.y;
-		theDims.z *= pObj->m_Scale.z;
-
-		minDims = -theDims;
-		ChangeObjectDimensions(&moveState, &minDims, &theDims, FALSE, TRUE);
-	}
+	moveState.Setup(pClientMgr->m_pCurShell->m_pWorld->m_pWorldBsp, (MoveAbstract*)pClientMgr->m_MoveAbstract, pObj, pObj->m_BPriority);
+	ChangeObjectDimensions(&moveState, pNewMin, pNewMax, FALSE, TRUE);
 }
 
 

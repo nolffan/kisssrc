@@ -185,3 +185,14 @@ more, it becomes the address of an object, and the game can stop when a
 song ends. It is not known if the game has such a style.
 
 Not fixed, because there is no modern build yet.
+
+### The console shows no time for a client shell without a time stamp
+
+`client.exe` 0x1cc8330 (`dsi_InitClientShellDE`,
+`src/engine/shared/dsys_interface.cpp`). The console shows the build and
+the time stamp of `cshell.dll`. If the DLL does not export
+`GetClientTimeStamp`, the engine must write "Unkown" (the spelling is
+retail's) as the time stamp. It writes it as the build, and the time stamp
+stays empty. The same code for `object.lto` is correct.
+
+Not fixed, because there is no modern build yet.

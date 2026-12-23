@@ -251,7 +251,7 @@
 
 			if ((DDWORD)(m_DataLen - m_Pos) >= sizeof(T))
 			{
-				val = *(T*)&m_Data.GetArray()[m_DataLen - sizeof(T)];
+				val = *(T*)&m_Data[m_DataLen - sizeof(T)];
 				m_DataLen -= sizeof(T);
 			}
 			else
@@ -277,6 +277,11 @@
 		template<class T>
 		T				ReadType(T dummy)	{return DoReadType(dummy);}	// the wrapper (see above)
 
+		// KISS: the form of the two bodies sets the inline budget of the
+		// callers (client.exe). `m_Pos = m_Pos + sizeof(T)` in the read and
+		// `m_Flags = m_Flags | ...` in the write give the retail split
+		// between calls and expanded copies. `m_Data[m_Pos]`, not
+		// GetArray(), gives the retail registers.
 		template<class T>
 		T				DoReadType(T dummy)
 		{
@@ -284,9 +289,8 @@
 
 			if (m_Pos + sizeof(T) < m_Data.GetSize() && m_Pos + sizeof(T) <= m_DataLen)
 			{
-				T *pVal = (T*)&m_Data.GetArray()[m_Pos];
-				val = *pVal;
-				m_Pos += sizeof(T);
+				val = *(T*)&m_Data[m_Pos];
+				m_Pos = m_Pos + sizeof(T);
 			}
 			else
 			{
@@ -309,14 +313,14 @@
 				while (m_DataLen + sizeof(T) >= m_Data.GetSize())
 					m_Data.Append(0);
 
-				*(T*)&m_Data.GetArray()[m_Pos] = val;
+				*(T*)&m_Data[m_Pos] = val;
 				m_Pos += sizeof(T);
 				m_DataLen += sizeof(T);
 			}
 			else
 			{
 				GENERATE_ERROR(1, CPacket::WriteType, LT_ERROR, "ERROR: Packet write overrun!");
-				m_Flags |= PACKETFLAG_WRITEOVERFLOW;
+				m_Flags = m_Flags | PACKETFLAG_WRITEOVERFLOW;
 			}
 		}
 

@@ -322,7 +322,6 @@ LTCommandStruct g_ServerConsoleCommands[] =
 static void sm_NewVar(ConsoleState *pState, LTCommandVar *pVar, DDWORD setter)
 {
 	CPacketRef cPacket;
-	CPacket *pPacket;
 
 	if (pState->m_pUser)
 	{
@@ -335,8 +334,7 @@ static void sm_NewVar(ConsoleState *pState, LTCommandVar *pVar, DDWORD setter)
 		{
 			cPacket = packet_Get();
 
-			pPacket = cPacket;
-			pPacket->m_DataLen = pPacket->m_Pos = 1;
+			cPacket->Reset();
 			cPacket->WriteString(pVar->pVarName);
 			cPacket->WriteString(pVar->pStringVal);
 			cPacket->WriteType((DBYTE)pVar->m_Owner);

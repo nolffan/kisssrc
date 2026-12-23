@@ -379,6 +379,9 @@ DRESULT CClientShell::StartupLocal(void *pRequestParam, int bHost, void *pServer
 	DRESULT dResult;
 	CBaseDriver *pServerLocalDriver;
 	char errorString[256];
+	HHashIterator *hIterator;
+	HHashElement *hElement;
+	LTCommandVar *pVar;
 
 	pRequest = (StartGameRequest*)pRequestParam;
 
@@ -420,6 +423,21 @@ Error:
 
 	// The new connection comes in at the next update.
 	CLIENT_NETMGR(m_pClientMgr)->Update("Client: ", m_pClientMgr->m_CurTime, TRUE);
+
+	// KISS: tell the server about the variables that both sides have.
+	// (Nothing uses pPacket, but retail has it.)
+	hIterator = hs_GetFirstElement(g_ClientConsoleState.m_VarHash);
+	CPacketRef pPacket = packet_Get();
+	while (hIterator)
+	{
+		hElement = hs_GetNextElement(hIterator);
+		if (hElement)
+		{
+			pVar = (LTCommandVar*)hs_GetElementUserData(hElement);
+			if (pVar->m_Owner == VAROWNER_SHARED)
+				SendConsoleVar(pVar->pVarName, pVar->pStringVal, (DBYTE)pVar->m_Owner, (DBYTE)pVar->m_VarFlags);
+		}
+	}
 
 	return DE_OK;
 }
@@ -974,6 +992,12 @@ void CClientShell::UnbindWorlds()
 
 	pCur = SHELL_WORLDS(this)->m_Head.m_pNext;
 	pListHead = &SHELL_WORLDS(this)->m_Head;
+
+	// KISS: the polygon data of the first world goes first.
+	if (pCur != pListHead)
+		w_DeleteWorldPolyData((MainWorld*)pCur->m_pData);
+
+	pCur = SHELL_WORLDS(this)->m_Head.m_pNext;
 	for (; pCur != pListHead; pCur=pCur->m_pNext)
 	{
 		pWorld = (MainWorld*)pCur->m_pData;

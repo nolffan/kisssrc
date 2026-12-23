@@ -113,6 +113,7 @@ struct ModelView
 // clientmgr.cpp, c_unknown.cpp (cdecl; names ours).
 DRESULT		cm_AddObjectToClientWorld(CClientMgr *pClientMgr, D_WORD objectID, InternalObjectSetup *pSetup, LTObject **ppObject, BOOL bMove, BOOL bRotate);	// Client 0x40f7a0
 DRESULT		cm_RemoveObject(CClientMgr *pClientMgr, LTObject *pObject);	// Client 0x40f930
+void		cm_SetObjectDims(CClientMgr *pClientMgr, DVector *pNewMin, DVector *pNewMax, LTObject *pObj);	// KISS client 0x1ca5840 (c_util.cpp)
 
 // clientshell.cpp (cdecl; name ours). Client 0x410ce0.
 void		cs_UnloadWorld(CClientShell *pShell);
@@ -163,17 +164,26 @@ extern int	g_CV_UpdateRate;			// Client 0x48274c "UpdateRate"
 // Defines.
 // ------------------------------------------------------------------ //
 
+// The client manager of the shell (name ours). The accessor uses inline
+// budget in its callers: with it, they expand the ReadType calls that
+// retail expands.
+inline CClientMgr* sn_ClientMgr(CClientShell *pShell) {return pShell->m_pClientMgr;}
+
 // The change flags of an object in the update packet.
 #define CF_NEWOBJECT		(1<<0)
 #define CF_POSITION			(1<<1)
 #define CF_ROTATION			(1<<2)
 #define CF_FLAGS			(1<<3)
-#define CF_SCALE			(1<<4)
+#define CF_SCALE			(1<<11)	// KISS (1.0: 1<<4)
 #define CF_MODELINFO		(1<<5)
 #define CF_COLORINFO		(1<<6)
+#define CF_USERFLAGS_LO		(1<<4)	// KISS (the names are in PrintPacketDebugInfo)
 #define CF_ATTACHMENTS		(1<<8)
 #define CF_TELEPORT			(1<<9)
-#define CF_SNAPROTATION		(1<<10)
+#define CF_USERFLAGS_HI		(1<<10)	// KISS
+#define CF_FLAGS2			(1<<12)	// KISS
+#define CF_DIMS				(1<<13)	// KISS
+#define CF_CLIPFLAGS		(1<<14)	// KISS
 
 // The unguaranteed update: the flags in the object ID.
 #define UUF_POS				0x4000
@@ -246,6 +256,7 @@ static DRESULT OnThreadLoadPacket(CClientShell *pShell, CPacket *pPacket);
 static DRESULT OnUnloadPacket(CClientShell *pShell, CPacket *pPacket);
 static DRESULT OnCTablePacket(CClientShell *pShell, CPacket *pPacket);
 
+static DRESULT ReadObjectSubPacket(CClientShell *pShell, CPacket *pPacket, D_WORD objectID, D_WORD flags);
 static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTObject *pObject, CPacket *pPacket);
 static DRESULT SwitchModelAnim(CClientShell *pShell, LTObject *pObject, DDWORD animIndex, DDWORD animTime, BOOL bAllowTransition, BOOL bAllowReset);
 static void PrintPacketDebugInfo(LTObject *pObject, DDWORD flags);
@@ -341,26 +352,17 @@ static DRESULT OnYourIDPacket(CClientShell *pShell, CPacket *pPacket)
 }
 
 
-// Client 0x455e50.
-// NEAR: register order only (eax/edx swap in the inline WriteType).
-// Tried: DoWriteType, m_Data.GetArray()[0], the WriteType before the
-// message ID store, a cast of the written value, the 3.x early return
-// (8 bytes shorter), and in packet.h `m_MaxDataLen > m_Pos + sizeof(T)`
-// (the registers stay; the jump becomes jbe). Also (cs-near-7): the
-// operator CPacket* for the store, the WriteType or both, an inline
-// helper for the ID store, a DBYTE local for the written value, the
-// DoWriteType body written out, `CPacketRef pOut; pOut = packet_Get();`
-// (also with the CPacket* cast), packet_Get().m_pPacket.
-// CClientMgr::StartShell (Client 0x40de50) has the same swap.
+// Client 0x455e50, KISS client 0x1d09880.
 static DRESULT OnLoadWorldPacket(CClientShell *pShell, CPacket *pPacket)
 {
 	DRESULT dResult;
+	CPacketRef pOut;
 
 	pShell->m_Unknown_0x8c = 0xFFFF;
 	dResult = pShell->DoLoadWorld(pPacket, FALSE);
 	if (dResult == DE_OK)
 	{
-		CPacketRef pOut = (CPacket*)packet_Get();
+		pOut = packet_Get();
 
 		pOut->m_Data[0] = CMSG_CONNECTSTAGE;
 		pOut->WriteType((DBYTE)0);
@@ -386,7 +388,9 @@ static DRESULT OnMessageGroupPacket(CClientShell *pShell, CPacket *pPacket)
 	D_WORD subLen;
 	DBYTE packetID;
 	DRESULT dResult;
-	CPacketRef pSubPacket = (CPacket*)packet_Get();
+	CPacketRef pSubPacket;
+
+	pSubPacket = packet_Get();
 
 	while ((int)pPacket->m_DataLen - pPacket->m_Pos > 0)
 	{
@@ -418,23 +422,91 @@ static DRESULT OnMessageGroupPacket(CClientShell *pShell, CPacket *pPacket)
 }
 
 
-// The object part of an update packet (the 3.x name; inline in
-// OnUpdatePacket).
-inline DRESULT ReadObjectSubPacket(CClientShell *pShell, CPacket *pPacket, D_WORD objectID, D_WORD flags)
+// Client 0x456170, KISS client 0x1d09c40.
+static DRESULT OnUpdatePacket(CClientShell *pShell, CPacket *pPacket)
+{
+	D_WORD flags;
+	DRESULT dResult;
+	DBYTE subType;
+	D_WORD soundFlags;
+
+	if (g_CV_DebugPackets > 3)
+	{
+		con_WhitePrintf("Update packet with game time %f", pShell->m_GameTime);
+		con_WhitePrintf("");
+	}
+
+	dResult = OnMessageGroupPacket(pShell, pPacket);
+	if (dResult != DE_OK)
+		return dResult;
+
+	while ((int)pPacket->m_DataLen - pPacket->m_Pos > 0)
+	{
+		flags = pPacket->ReadType((DBYTE)0);
+		if (flags & 0x80)
+			flags |= pPacket->ReadType((DBYTE)0) << 8;
+
+		if (flags)
+		{
+			dResult = ReadObjectSubPacket(pShell, pPacket, pPacket->ReadType((D_WORD)0), flags);
+			if (dResult != DE_OK)
+				return dResult;
+		}
+		else
+		{
+			subType = pPacket->ReadType((DBYTE)0);
+			if (subType == UPDATESUB_PLAYSOUND)
+			{
+				dResult = ReadPlaySound(pShell, pPacket);
+				if (dResult != DE_OK)
+					return dResult;
+			}
+			else if (subType == UPDATESUB_SOUNDOBJECT)
+			{
+				soundFlags = pPacket->ReadType((DBYTE)0);
+				dResult = ReadSoundSubPacket(pShell, pPacket, pPacket->ReadType((D_WORD)0), soundFlags);
+				if (dResult != DE_OK)
+					return dResult;
+			}
+			else if (subType == UPDATESUB_OBJECTREMOVES)
+			{
+				dResult = ReadObjectRemoves(pShell, pPacket);
+				if (dResult != DE_OK)
+					return dResult;
+			}
+			else
+			{
+				cm_SetupError(sn_ClientMgr(pShell), DE_INVALIDSERVERPACKET);
+				RETURN_ERROR(1, OnUpdatePacket, DE_INVALIDSERVERPACKET);
+			}
+		}
+	}
+
+	return DE_OK;
+}
+
+
+// KISS client 0x1d0a3c0 (the 3.x name). The object part of an update
+// packet.
+// NEAR: one instruction. Retail loads the flags as a dword before
+// `and eax,1`; ours loads a byte. Tried: a DDWORD, a short or an int for
+// the flags or for bNewObject, a cast, `!= 0`, `?:`, and other orders of
+// the first three stores.
+static DRESULT ReadObjectSubPacket(CClientShell *pShell, CPacket *pPacket, D_WORD objectID, D_WORD flags)
 {
 	DRESULT dResult;
 	LTObject *pObject;
 	ClientRecord *pRecord;
 	ClientShellDE *pClientShell;
 
-	ObjectCreateStruct createStruct;
 	CPacketRef pSFXData;
+	ObjectCreateStruct createStruct;
 	InternalObjectSetup objectSetup;
 	D_WORD bNewObject;
 
 	pSFXData = packet_Get();
-	objectSetup.m_pSetup = &createStruct;
 	pObject = DNULL;
+	objectSetup.m_pSetup = &createStruct;
 
 	bNewObject = flags & CF_NEWOBJECT;
 	if (bNewObject)
@@ -485,97 +557,13 @@ inline DRESULT ReadObjectSubPacket(CClientShell *pShell, CPacket *pPacket, D_WOR
 		{
 			if (pSFXData->m_DataLen > 0)
 			{
-				pClientShell = CLIENT_SHELLDE(pShell->m_pClientMgr);
+				pClientShell = CLIENT_SHELLDE(sn_ClientMgr(pShell));
 				if (pClientShell)
 				{
 					pSFXData->m_Pos = 1;
 					pShell->m_pClientMgr->SetupPacketIO(pSFXData);
 					pClientShell->SpecialEffectNotify(pClientShell, (HLOCALOBJ)pObject, (HMESSAGEREAD)&pSFXData->m_Msg);
 				}
-			}
-		}
-	}
-
-	return DE_OK;
-}
-
-
-// Client 0x456170.
-// NEAR: the inline budget: retail expands only the ReadType<D_WORD> of
-//       the object id and calls the other ReadType sites; our build
-//       also expands the second ReadType of the flags (1293 bytes,
-//       retail 1038). The inline ReadObjectSubPacket (the 3.x form)
-//       gives the out-of-line ObjectCreateStruct constructor
-//       (0x4577f0), CPacketRef::operator= (0x459860) and ~CPacketRef
-//       (0x4463b0) of retail. Tried: the object id read in
-//       ReadObjectSubPacket, as an argument, the 3.x reads of the
-//       sound sub-packet, flags & CF_NEWOBJECT tested two times,
-//       BytesLeft() for the loop test. DoReadType for the object id
-//       expands more, not less. Tried (cs-near-7): an inline
-//       pShell->m_pClientMgr accessor in the cm_SetupError call of this
-//       function (1204 bytes, but the ObjectCreateStruct constructor
-//       and the temporary's Release are then expanded, not called), the
-//       same accessor at all uses, the first use, the last use or the
-//       error use in ReadObjectSubPacket (no change or worse),
-//       pSFXData->GetMsg(), BytesLeft() for the pSFXData test, an inline
-//       m_GameTime accessor (no change).
-static DRESULT OnUpdatePacket(CClientShell *pShell, CPacket *pPacket)
-{
-	D_WORD flags, objectID;
-	DRESULT dResult;
-	DBYTE subType, b;
-	LTObject *pObject;
-	ClientRecord *pRecord;
-	ClientShellDE *pClientShell;
-
-	if (g_CV_DebugPackets > 3)
-	{
-		con_WhitePrintf("Update packet with game time %f", pShell->m_GameTime);
-		con_WhitePrintf("");
-	}
-
-	dResult = OnMessageGroupPacket(pShell, pPacket);
-	if (dResult != DE_OK)
-		return dResult;
-
-	while ((int)pPacket->m_DataLen - pPacket->m_Pos > 0)
-	{
-		flags = pPacket->ReadType((DBYTE)0);
-		if (flags & 0x80)
-			flags |= pPacket->ReadType((DBYTE)0) << 8;
-
-		if (flags)
-		{
-			dResult = ReadObjectSubPacket(pShell, pPacket, pPacket->ReadType((D_WORD)0), flags);
-			if (dResult != DE_OK)
-				return dResult;
-		}
-		else
-		{
-			subType = pPacket->ReadType((DBYTE)0);
-			if (subType == UPDATESUB_PLAYSOUND)
-			{
-				dResult = ReadPlaySound(pShell, pPacket);
-				if (dResult != DE_OK)
-					return dResult;
-			}
-			else if (subType == UPDATESUB_SOUNDOBJECT)
-			{
-				b = pPacket->ReadType((DBYTE)0);
-				dResult = ReadSoundSubPacket(pShell, pPacket, pPacket->ReadType((D_WORD)0), b);
-				if (dResult != DE_OK)
-					return dResult;
-			}
-			else if (subType == UPDATESUB_OBJECTREMOVES)
-			{
-				dResult = ReadObjectRemoves(pShell, pPacket);
-				if (dResult != DE_OK)
-					return dResult;
-			}
-			else
-			{
-				cm_SetupError(pShell->m_pClientMgr, DE_INVALIDSERVERPACKET);
-				RETURN_ERROR(1, OnUpdatePacket, DE_INVALIDSERVERPACKET);
 			}
 		}
 	}
@@ -596,22 +584,15 @@ inline void shell_ReadCompPos(CPacket *pPacket, DVector *pPos, MainWorld *pWorld
 	ic_ReadCompPos(pPacket, pPos, pWorld);
 }
 
-inline void shell_ReadCompRotation(CPacket *pPacket, DRotation *pRot)
-{
-	ic_ReadCompRotation(pPacket, pRot);
-}
 
-
-// Client 0x456580. The rotation of the object is read through
-// shell_ReadCompRotation, the rotation of an attachment is not.
-// The calls and the expanded ReadType copies are as retail (13 and 12).
-// nNodes and i are DDWORDs (DBYTEs keep nNodes in bl and a stack slot),
-// and animTime is a DDWORD (a DBYTE goes to a stack slot). Identical
-// from 0x456580 to 0x456e3e (the function list also has a row at
-// 0x45658a, `push ebp` in the prologue; nothing refers to it).
+// Client 0x456580, KISS client 0x1d0a710. nNodes and i are DDWORDs
+// (DBYTEs keep nNodes in bl and a stack slot), and animTime is a DDWORD
+// (a DBYTE goes to a stack slot). The two halves of the user flags use
+// one local: with it, the second half has the retail registers.
 static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTObject *pObject, CPacket *pPacket)
 {
 	DVector newPos, newScale;
+	DVector newMin, newMax;
 	DRotation newRot;
 	DVector offset;
 	DRotation rotationOffset;
@@ -622,6 +603,7 @@ static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTOb
 	DBYTE animIndex;
 	DDWORD animTime;
 	DDWORD nNodes, i;
+	DDWORD userFlags;
 	ModelInstance *pInst;
 	Attachment *pAttachment, *pNext;
 	ObjectMgr *pObjMgr;
@@ -643,16 +625,65 @@ static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTOb
 			if (dResult != DE_OK)
 				return dResult;
 		}
-		else if (pObject->m_ObjectType == OT_SPRITE)
+		else if (pObject->m_ObjectType == OT_SPRITE || pObject->m_ObjectType == OT_CANVAS)
 		{
 			((SpriteInstance*)pObject)->m_ClipperPoly = pPacket->ReadType((DDWORD)0);
+			((SpriteInstance*)pObject)->m_Unknown_0x160 = pPacket->ReadType(0.0f);
 		}
 	}
 
 	if (changeFlags & CF_FLAGS)
-	{
 		pObject->m_Flags = pPacket->ReadType((D_WORD)0) | (pObject->m_Flags & 0xFFFF0000);
-		pObject->m_UserFlags = pPacket->ReadType((DDWORD)0);
+
+	// KISS: the user flags come in two halves.
+	if (changeFlags & CF_USERFLAGS_LO)
+	{
+		userFlags = pPacket->ReadType((D_WORD)0);
+		pObject->m_UserFlags = (pObject->m_UserFlags & 0xFFFF0000) | userFlags;
+	}
+
+	if (changeFlags & CF_USERFLAGS_HI)
+	{
+		userFlags = pPacket->ReadType((D_WORD)0);
+		pObject->m_UserFlags = (pObject->m_UserFlags & 0xFFFF) | (userFlags << 16);
+	}
+
+	if (changeFlags & CF_FLAGS2)
+	{
+		pObject->m_Flags2 = pPacket->ReadType((D_WORD)0) | (pObject->m_Flags2 & 0xFFFFFF01);
+		pObject->m_UserFlags2 = pPacket->ReadType((DDWORD)0);
+	}
+
+	if (changeFlags & CF_CLIPFLAGS)
+	{
+		pObject->m_ClipFlags = pPacket->ReadType((D_WORD)0);
+		pObject->m_ClipToFlags = pPacket->ReadType((D_WORD)0);
+	}
+
+	// KISS: the dims are relative to the position. A world model has
+	// signed words, another object has bytes.
+	if (changeFlags & CF_DIMS)
+	{
+		if (pObject->m_ObjectType == OT_WORLDMODEL)
+		{
+			newMin.x = (short)pPacket->ReadType((D_WORD)0);
+			newMin.y = (short)pPacket->ReadType((D_WORD)0);
+			newMin.z = (short)pPacket->ReadType((D_WORD)0);
+			newMax.x = (short)pPacket->ReadType((D_WORD)0);
+			newMax.y = (short)pPacket->ReadType((D_WORD)0);
+			newMax.z = (short)pPacket->ReadType((D_WORD)0);
+		}
+		else
+		{
+			newMin.x = pPacket->ReadType((DBYTE)0) * -1.0f;
+			newMin.y = pPacket->ReadType((DBYTE)0) * -1.0f;
+			newMin.z = pPacket->ReadType((DBYTE)0) * -1.0f;
+			newMax.x = pPacket->ReadType((DBYTE)0);
+			newMax.y = pPacket->ReadType((DBYTE)0);
+			newMax.z = pPacket->ReadType((DBYTE)0);
+		}
+
+		cm_SetObjectDims(sn_ClientMgr(pShell), &newMin, &newMax, pObject);
 	}
 
 	if (changeFlags & CF_COLORINFO)
@@ -670,7 +701,7 @@ static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTOb
 
 			// Relocate the light (if the scale does not do it).
 			if (!(changeFlags & CF_SCALE))
-				cm_RelinkLight(pShell->m_pClientMgr, pObject);
+				cm_RelinkLight(sn_ClientMgr(pShell), pObject);
 		}
 	}
 
@@ -684,7 +715,7 @@ static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTOb
 		else
 			newScale.z = pPacket->ReadType(0.0f);
 
-		cm_ScaleObject(pShell->m_pClientMgr, pObject, &newScale);
+		cm_ScaleObject(sn_ClientMgr(pShell), pObject, &newScale);
 	}
 
 	if (changeFlags & (CF_POSITION|CF_TELEPORT))
@@ -697,13 +728,13 @@ static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTOb
 		}
 		else
 		{
-			shell_ReadCompPos(pPacket, &newPos, pShell->m_pWorld);
+			ic_ReadCompPos(pPacket, &newPos, pShell->m_pWorld);
 		}
 
 		pd_OnObjectMove(pShell, pObject, &newPos, changeFlags & CF_NEWOBJECT, changeFlags & CF_TELEPORT);
 	}
 
-	if (changeFlags & (CF_ROTATION|CF_SNAPROTATION))
+	if (changeFlags & CF_ROTATION)
 	{
 		if (pObject->m_Flags & FLAG_FULLPOSITIONRES)
 		{
@@ -714,10 +745,10 @@ static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTOb
 		}
 		else
 		{
-			shell_ReadCompRotation(pPacket, &newRot);
+			ic_ReadCompRotation(pPacket, &newRot);
 		}
 
-		pd_OnObjectRotate(pShell, pObject, &newRot, changeFlags & CF_NEWOBJECT, changeFlags & (CF_TELEPORT|CF_SNAPROTATION));
+		pd_OnObjectRotate(pShell, pObject, &newRot, changeFlags & CF_NEWOBJECT, changeFlags & (CF_TELEPORT|CF_ROTATION));
 	}
 
 	if (changeFlags & CF_ATTACHMENTS)
@@ -772,7 +803,7 @@ static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTOb
 }
 
 
-// Client 0x456e40. Bit 7 of animIndex is the loop flag. `& ~0x80`
+// Client 0x456e40, KISS client 0x1d0b510. Bit 7 of animIndex is the loop flag. `& ~0x80`
 // gives the `and cl,0x7f` of retail (Blood II has the same code); the
 // DBYTE cast keeps the shift of the loop test.
 static DRESULT SwitchModelAnim(CClientShell *pShell, LTObject *pObject, DDWORD animIndex, DDWORD animTime, BOOL bAllowTransition, BOOL bAllowReset)
@@ -790,13 +821,7 @@ static DRESULT SwitchModelAnim(CClientShell *pShell, LTObject *pObject, DDWORD a
 
 	pModel = (ModelView*)pTracker->m_pModel;
 	iAnim = animIndex & ~0x80;
-	if (iAnim >= pModel->m_nAnims)
-	{
-		cm_SetupError(pShell->m_pClientMgr, DE_INVALIDSERVERPACKET);
-		RETURN_ERROR_PARAM(1, SwitchModelAnim, DE_INVALIDSERVERPACKET, "Invalid animation index");
-	}
-
-	pAnim = pModel->m_Anims[iAnim];
+	pAnim = (iAnim >= pModel->m_nAnims) ? DNULL : pModel->m_Anims[iAnim];	// KISS: no error
 
 	// Don't reset if they don't want.
 	if (!bAllowReset && iAnim == pTracker->m_Cur.m_iAnim)
@@ -809,13 +834,13 @@ static DRESULT SwitchModelAnim(CClientShell *pShell, LTObject *pObject, DDWORD a
 
 	trk_SetCurAnim(pTracker, iAnim, bTransition);
 	cm_OnModelAnimChange(pShell->m_pClientMgr, pObject);
-	trk_SetCurTime(pTracker, (pAnim->m_AnimTime * animTime) / 255, bTransition);
+	trk_SetCurTime(pTracker, ((pAnim ? pAnim->m_AnimTime : 1) * animTime) / 255, bTransition);
 
 	return DE_OK;
 }
 
 
-// Client 0x456f60.
+// Client 0x456f60, KISS client 0x1d0b5d0. KISS prints more flags.
 static void PrintPacketDebugInfo(LTObject *pObject, DDWORD flags)
 {
 	if (g_CV_DebugPackets == 2)
@@ -846,6 +871,21 @@ static void PrintPacketDebugInfo(LTObject *pObject, DDWORD flags)
 
 		if (flags & CF_ATTACHMENTS)
 			con_WhitePrintf("CF_ATTACHMENTS");
+
+		if (flags & CF_USERFLAGS_LO)
+			con_WhitePrintf("CF_USERFLAGS_LO");
+
+		if (flags & CF_FLAGS2)
+			con_WhitePrintf("CF_FLAGS2");
+
+		if (flags & CF_USERFLAGS_HI)
+			con_WhitePrintf("CF_USERFLAGS_HI");
+
+		if (flags & CF_CLIPFLAGS)
+			con_WhitePrintf("CF_CLIPFLAGS");
+
+		if (flags & CF_DIMS)
+			con_WhitePrintf("CF_DIMS");
 	}
 	else if (g_CV_DebugPackets == 1)
 	{
@@ -866,9 +906,16 @@ static DRESULT ReadNewObjectInfo(CPacket *pPacket, InternalObjectSetup *pStruct,
 	DDWORD bSFXMessage;
 
 	objectType = pPacket->ReadType((DBYTE)0);
+
+	// KISS: bit 5 is bit 0 of m_Unknown_0x04.
+	if (objectType & 0x20)
+		pStruct->m_pSetup->m_Unknown_0x04 |= 1;
+	else
+		pStruct->m_pSetup->m_Unknown_0x04 &= ~1;
+
 	bSFXMessage = objectType & 0x40;
 	longSFXMark = objectType & 0x80;
-	objectType &= 0x3F;
+	objectType &= 0x1F;
 
 	if (bSFXMessage)
 	{
@@ -904,8 +951,10 @@ static DRESULT ReadNewObjectInfo(CPacket *pPacket, InternalObjectSetup *pStruct,
 		FILEREF_ID(pStruct->m_SkinName) = pPacket->ReadType((D_WORD)0);
 		pStruct->m_Filename.m_FileType = FILE_SERVERFILE;
 		pStruct->m_SkinName.m_FileType = FILE_SERVERFILE;
+		FILEREF_ID(pStruct->m_EnvMapName) = pPacket->ReadType((D_WORD)0);	// KISS: new
+		pStruct->m_EnvMapName.m_FileType = FILE_SERVERFILE;
 	}
-	else if (objectType == OT_SPRITE)
+	else if (objectType == OT_SPRITE || objectType == OT_CANVAS)
 	{
 		FILEREF_ID(pStruct->m_Filename) = pPacket->ReadType((D_WORD)0);
 		pStruct->m_Filename.m_FileType = FILE_SERVERFILE;
@@ -1301,7 +1350,7 @@ static DRESULT OnMessagePacket(CClientShell *pShell, CPacket *pPacket)
 }
 
 
-// Client 0x458310.
+// Client 0x458310, KISS client 0x1d0c5f0.
 static DRESULT OnChangeObjectFilenamesPacket(CClientShell *pShell, CPacket *pPacket)
 {
 	ObjectCreateStruct createStruct;
@@ -1317,6 +1366,8 @@ static DRESULT OnChangeObjectFilenamesPacket(CClientShell *pShell, CPacket *pPac
 	objectSetup.m_Filename.m_FileType = FILE_SERVERFILE;
 	FILEREF_ID(objectSetup.m_SkinName) = pPacket->ReadType((D_WORD)0);
 	objectSetup.m_SkinName.m_FileType = FILE_SERVERFILE;
+	FILEREF_ID(objectSetup.m_EnvMapName) = pPacket->ReadType((D_WORD)0);	// KISS: new
+	objectSetup.m_EnvMapName.m_FileType = FILE_SERVERFILE;
 
 	pObject = cm_FindObject(pShell->m_pClientMgr, objectID);
 	if (pObject)
@@ -1326,11 +1377,11 @@ static DRESULT OnChangeObjectFilenamesPacket(CClientShell *pShell, CPacket *pPac
 }
 
 
-// Client 0x458510.
+// Client 0x458510, KISS client 0x1d0c8d0.
 static DRESULT OnConsoleVar(CClientShell *pShell, CPacket *pPacket)
 {
 	char *pName, *pValue;
-	DBYTE owner, varFlags;
+	DDWORD owner, varFlags;
 
 	pName = pPacket->ReadStringPtr();
 	pValue = pPacket->ReadStringPtr();
@@ -1563,10 +1614,7 @@ static void RelightWorld(WorldBsp *pBsp, LightGrid *pGrid)
 }
 
 
-// Client 0x458e50.
-// NEAR: the ReadType calls and copies are at the retail sites. One
-//       virtual call uses eax where retail uses edx (the AddRef of
-//       pOut). `CPacketRef pOut(packet_Get())` removes the temporary.
+// Client 0x458e50, KISS client 0x1d0d300.
 static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket)
 {
 	DBYTE type;
@@ -1577,7 +1625,7 @@ static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket)
 	Sprite *pSprite;
 	SharedTexture *pTexture;
 	ClientFileIdent *pFile;
-	void *pIdent;
+	CPacketRef pOut;
 
 	fileRef.m_FileType = FILE_SERVERFILE;
 	type = pPacket->ReadType((DBYTE)0);
@@ -1625,7 +1673,7 @@ static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket)
 				pCur = pNext;
 			}
 
-			CPacketRef pOut = (CPacket*)packet_Get();
+			pOut = packet_Get();
 			pOut->m_Data[0] = CMSG_CONNECTSTAGE;
 			pOut->WriteType((DBYTE)1);
 			CLIENT_NETMGR(pShell->m_pClientMgr)->SendPacket(pOut, pShell->m_pServerConn, 0x80);
@@ -1670,9 +1718,9 @@ static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket)
 			while (pPacket->BytesLeft() > 0)
 			{
 				FILEREF_ID(fileRef) = pPacket->ReadType((D_WORD)0);
-				pIdent = cfm_GetFileIdentifier(pShell->m_pClientMgr->m_hFileMgr, &fileRef, 4);
-				if (pIdent)
-					GetSoundMgr()->GetSoundBuffer((ClientFileIdent*)pIdent, FALSE);
+				pFile = (ClientFileIdent*)cfm_GetFileIdentifier(pShell->m_pClientMgr->m_hFileMgr, &fileRef, 4);
+				if (pFile)
+					GetSoundMgr()->GetSoundBuffer(pFile, FALSE);
 			}
 		}
 		break;
@@ -1829,7 +1877,9 @@ DRESULT CClientShell::ProcessPackets()
 {
 	DBYTE packetID;
 	DRESULT dResult;
-	CPacketRef pPacket = (CPacket*)packet_Get();
+	CPacketRef pPacket;
+
+	pPacket = packet_Get();
 
 	CLIENT_NETMGR(m_pClientMgr)->StartGettingPackets();
 	while (CLIENT_NETMGR(m_pClientMgr)->GetPacket(pPacket))

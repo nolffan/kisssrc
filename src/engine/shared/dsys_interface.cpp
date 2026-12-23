@@ -119,6 +119,9 @@ typedef void (*FreeModeListFn)(RMode *pModes);
 	// The functions of the client shell DLL.
 	typedef ClientShellDE_t* (*CreateClientShellFn)(ClientDE *pClientDE);
 	typedef void (*DeleteClientShellFn)(ClientShellDE_t *pShell);
+
+	void dsi_SetConsoleUp(BOOL bUp);
+	void dsi_SetInputEnabled(BOOL bEnabled);
 #endif
 
 
@@ -525,7 +528,22 @@ static DRESULT GetOrCopyFile(CServerMgr *pServerMgr, char *pTempPath, char *pFil
 }
 
 
-// Loads object.lto (the classes and the server shell) and sres.dll.
+// The version of the shells that the engine loads (1.0: 3).
+#define SHELL_VERSION	2
+
+#ifdef LT_CLIENT_BUILD
+	// KISS: the shells export functions that give their build and the
+	// time of the build. The console shows them (CConCommandBox::Draw).
+	// Names ours.
+	typedef char* (*GetVersionFn)();
+
+	char g_ClientTimeStamp[128];	// KISS client 0x1d4a610
+	char g_ClientBuild[128];		// KISS client 0x1d4a690
+	char g_ServerTimeStamp[128];	// KISS client 0x1d4a710
+	char g_ServerBuild[128];		// KISS client 0x1d4a790
+#endif
+
+// Loads object.lto (the classes and the server shell).
 // Client 0x4205d0, server 0x1000aa44.
 DRESULT dsi_LoadServerObjects(CClassMgr *pClassMgr)
 {
@@ -534,6 +552,10 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pClassMgr)
 	int status, version;
 	char *pDLLName;
 	CServerMgr *pServerMgr;
+	#ifdef LT_CLIENT_BUILD
+		GetVersionFn getVersion;
+		char *pVersion;
+	#endif
 
 	pServerMgr = pClassMgr->m_pServerMgr;
 
@@ -550,7 +572,7 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pClassMgr)
 		if(status == CB_OK)
 		{
 			// Load the server shell (it is in object.lto too).
-			status = shb_LoadModule(fileName, "ServerShell", (ShellBinding**)&pClassMgr->m_hShellModule, 3, &version);
+			status = shb_LoadModule(fileName, "ServerShell", (ShellBinding**)&pClassMgr->m_hShellModule, SHELL_VERSION, &version);
 			if(status == SHB_CANTFINDMODULE)
 			{
 				sm_SetupError(pServerMgr, DE_MISSINGSHELLDLL, fileName);
@@ -563,26 +585,44 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pClassMgr)
 			}
 			else if(status == SHB_VERSIONMISMATCH)
 			{
-				sm_SetupError(pServerMgr, DE_INVALIDSHELLDLLVERSION, fileName, version, 3);
+				sm_SetupError(pServerMgr, DE_INVALIDSHELLDLLVERSION, fileName, version, SHELL_VERSION);
 				RETURN_ERROR_PARAM(1, LoadServerObjects, DE_INVALIDSHELLDLLVERSION, pDLLName);
 			}
 
 			shb_GetFunctions((ShellBinding*)pClassMgr->m_hShellModule,
 				(void**)&pClassMgr->m_CreateShellFn, (void**)&pClassMgr->m_DeleteShellFn);
 
-			// Get sres.dll.
-			pDLLName = "sres.dll";
-			if(GetOrCopyFile(pServerMgr, tempPath, pDLLName, fileName, sizeof(fileName)) == LT_OK &&
-				bm_BindModule(fileName, &pClassMgr->m_hServerResourceModule) == -1)
-			{
-				return LT_OK;
-			}
+			// KISS has no sres.dll.
+			pClassMgr->m_hServerResourceModule = DNULL;
 
-			shb_UnloadModule((ShellBinding*)pClassMgr->m_hShellModule);
-			pClassMgr->m_hShellModule = DNULL;
+			#ifdef LT_CLIENT_BUILD
+				// KISS: the version of object.lto, for the console.
+				getVersion = (GetVersionFn)bm_GetFunctionPointer(shb_GetModule((ShellBinding*)pClassMgr->m_hShellModule), "GetServerTimeStamp");
+				if(getVersion)
+				{
+					pVersion = getVersion();
+					if(pVersion)
+						sprintf(g_ServerTimeStamp, pVersion);
+				}
+				else
+				{
+					sprintf(g_ServerTimeStamp, "Unkown");
+				}
 
-			sm_SetupError(pServerMgr, LT_ERRORCOPYINGFILE, pDLLName);
-			RETURN_ERROR_PARAM(1, LoadServerObjects, LT_ERRORCOPYINGFILE, pDLLName);
+				getVersion = (GetVersionFn)bm_GetFunctionPointer(shb_GetModule((ShellBinding*)pClassMgr->m_hShellModule), "GetServerBuild");
+				if(getVersion)
+				{
+					pVersion = getVersion();
+					if(pVersion)
+						sprintf(g_ServerBuild, pVersion);
+				}
+				else
+				{
+					sprintf(g_ServerBuild, "Unkown");
+				}
+			#endif
+
+			return LT_OK;
 		}
 		else if(status == CB_CANTFINDMODULE)
 		{
@@ -771,6 +811,12 @@ static DRESULT GetOrCopyClientFile(CClientMgr *pClientMgr, char *pTempPath, char
 	DRESULT dResult;
 	char tempName[MAX_PATH];
 
+	if(g_pLocalDir)
+	{
+		sprintf(pOutName, "%s\\%s", g_pLocalDir, pFilename);
+		return LT_OK;
+	}
+
 	ref.m_FileType = FILE_ANYFILE;
 	ref.m_pFilename = pFilename;
 	pIdent = (ClientFileIdent*)cfm_GetFileIdentifier(pClientMgr->m_hFileMgr, &ref, TYPECODE_DLL);
@@ -803,7 +849,7 @@ static DRESULT GetOrCopyClientFile(CClientMgr *pClientMgr, char *pTempPath, char
 }
 
 
-// Loads cshell.dll and cres.dll and makes the client shell.
+// Loads cshell.dll and makes the client shell.
 // Client 0x420db0.
 DRESULT dsi_InitClientShellDE(CClientMgr *pClientMgr)
 {
@@ -812,9 +858,13 @@ DRESULT dsi_InitClientShellDE(CClientMgr *pClientMgr)
 	int status, version;
 	CreateClientShellFn createFn;
 	DeleteClientShellFn deleteFn;
+	GetVersionFn getVersion;
+	char *pVersion;
 
 	pClientMgr->m_hClientResourceModule = DNULL;
 	pClientMgr->m_hShellModule = DNULL;
+
+	dsi_SetInputEnabled(TRUE);
 
 	if(!GetTempPath(sizeof(tempPath), tempPath))
 		strcpy(tempPath, ".\\");
@@ -827,30 +877,48 @@ DRESULT dsi_InitClientShellDE(CClientMgr *pClientMgr)
 	}
 
 	// Load the DLL.
-	status = shb_LoadModule(fileName, "ClientShell", (ShellBinding**)&pClientMgr->m_hShellModule, 3, &version);
+	status = shb_LoadModule(fileName, "ClientShell", (ShellBinding**)&pClientMgr->m_hShellModule, SHELL_VERSION, &version);
 	if(status == SHB_OK)
 	{
-		// Try to setup cres.dll.
-		if(GetOrCopyClientFile(pClientMgr, tempPath, "cres.dll", fileName, sizeof(fileName)) == LT_OK &&
-			bm_BindModule(fileName, &pClientMgr->m_hClientResourceModule) == -1)
-		{
-			shb_GetFunctions((ShellBinding*)pClientMgr->m_hShellModule, (void**)&createFn, (void**)&deleteFn);
-			pClientMgr->m_pClientShell = createFn(pClientMgr->m_pClientDE);
-			if(!pClientMgr->m_pClientShell)
-			{
-				RETURN_ERROR(1, InitClientShellDE, DE_CANTCREATECLIENTSHELL);
-			}
+		// KISS has no cres.dll.
+		pClientMgr->m_hClientResourceModule = DNULL;
 
-			du_AddSurfaceEffects(pClientMgr);
-			return LT_OK;
+		shb_GetFunctions((ShellBinding*)pClientMgr->m_hShellModule, (void**)&createFn, (void**)&deleteFn);
+		pClientMgr->m_pClientShell = createFn(pClientMgr->m_pClientDE);
+		if(!pClientMgr->m_pClientShell)
+		{
+			RETURN_ERROR(1, InitClientShellDE, DE_CANTCREATECLIENTSHELL);
 		}
 
-		// Unload cshell.dll.
-		shb_UnloadModule((ShellBinding*)pClientMgr->m_hShellModule);
-		pClientMgr->m_hShellModule = DNULL;
+		du_AddSurfaceEffects(pClientMgr);
 
-		cm_SetupError(pClientMgr, LT_ERRORCOPYINGFILE, "cres.dll");
-		RETURN_ERROR_PARAM(1, InitClientShellDE, LT_ERRORCOPYINGFILE, "cres.dll");
+		// The version of cshell.dll, for the console.
+		getVersion = (GetVersionFn)bm_GetFunctionPointer(shb_GetModule((ShellBinding*)pClientMgr->m_hShellModule), "GetClientTimeStamp");
+		if(getVersion)
+		{
+			pVersion = getVersion();
+			if(pVersion)
+				sprintf(g_ClientTimeStamp, pVersion);
+		}
+		else
+		{
+			// RETAIL BUG: this must be g_ClientTimeStamp.
+			sprintf(g_ClientBuild, "Unkown");
+		}
+
+		getVersion = (GetVersionFn)bm_GetFunctionPointer(shb_GetModule((ShellBinding*)pClientMgr->m_hShellModule), "GetClientBuild");
+		if(getVersion)
+		{
+			pVersion = getVersion();
+			if(pVersion)
+				sprintf(g_ClientBuild, pVersion);
+		}
+		else
+		{
+			sprintf(g_ClientBuild, "Unkown");
+		}
+
+		return LT_OK;
 	}
 	else if(status == SHB_CANTFINDMODULE)
 	{
@@ -864,7 +932,7 @@ DRESULT dsi_InitClientShellDE(CClientMgr *pClientMgr)
 	}
 	else
 	{
-		cm_SetupError(pClientMgr, DE_INVALIDSHELLDLLVERSION, "cshell.dll", version, 3);
+		cm_SetupError(pClientMgr, DE_INVALIDSHELLDLLVERSION, "cshell.dll", version, SHELL_VERSION);
 		RETURN_ERROR(1, InitClientShellDE, DE_INVALIDSHELLDLLVERSION);
 	}
 }
@@ -883,6 +951,16 @@ void dsi_OnMemoryFailure()
 void dsi_ClientSleep(DDWORD ms)
 {
 	Sleep(ms);
+}
+
+
+// KISS client 0x1cc8780 (name ours). To disable the input also takes the
+// console down.
+void dsi_SetInputEnabled(BOOL bEnabled)
+{
+	g_bInputEnabled = bEnabled;
+	if(!bEnabled)
+		dsi_SetConsoleUp(FALSE);
 }
 
 

@@ -52,6 +52,16 @@
 	DRESULT		ci_DeleteSurface(HSURFACE hSurface);			// Client 0x40aff0
 
 
+	// The versions of the shells (dsys_interface.cpp).
+	extern char g_ClientTimeStamp[];
+	extern char g_ClientBuild[];
+	extern char g_ServerTimeStamp[];
+	extern char g_ServerBuild[];
+
+// KISS: the time stamp of the engine. Retail probably has __TIMESTAMP__
+// here. This is the value of the 1.13 patch (0x1d40918).
+#define CLIENT_TIMESTAMP	"Mon Dec  4 19:16:06 2000"
+
 // The number of characters in the console font.
 #define CON_NUMCHARS		127
 
@@ -233,6 +243,7 @@ void CConCommandBox::Draw()
 {
 	DRect rect;
 	DDWORD flashTime, curTime;
+	char str[256];
 
 	if(!m_pConsole || !m_pConsole->m_pStruct)
 		return;
@@ -252,6 +263,30 @@ void CConCommandBox::Draw()
 	con_DrawText(m_pConsole->m_pStruct, "_", &rect, CONRGB((DBYTE)((curTime * 255) / flashTime), 100, 100),
 		m_pConsole->m_pFontBitmapData, m_pConsole->m_FontPitch, m_pConsole->m_CharOffsets,
 		m_pConsole->m_CharWidths, m_pConsole->m_FontHeight);
+
+	// KISS: the versions of the engine, cshell.dll and object.lto, at the
+	// top right of the screen.
+	sprintf(str, "CLIENT: %s", CLIENT_TIMESTAMP);
+	rect = m_Rect;
+	rect.top = 0;
+	rect.bottom = m_pConsole->m_LineHeight;
+	rect.left = rect.right - con_GetTextWidth(str, m_pConsole->m_CharWidths);
+	con_DrawText(m_pConsole->m_pStruct, str, &rect, CONRGB(128, 128, 128), m_pConsole->m_pFontBitmapData,
+		m_pConsole->m_FontPitch, m_pConsole->m_CharOffsets, m_pConsole->m_CharWidths, m_pConsole->m_FontHeight);
+
+	sprintf(str, "CSHELL: %s - %s", g_ClientBuild, g_ClientTimeStamp);
+	rect.top += m_pConsole->m_LineHeight;
+	rect.bottom += m_pConsole->m_LineHeight;
+	rect.left = m_Rect.right - con_GetTextWidth(str, m_pConsole->m_CharWidths);
+	con_DrawText(m_pConsole->m_pStruct, str, &rect, CONRGB(128, 128, 128), m_pConsole->m_pFontBitmapData,
+		m_pConsole->m_FontPitch, m_pConsole->m_CharOffsets, m_pConsole->m_CharWidths, m_pConsole->m_FontHeight);
+
+	sprintf(str, "OBJECT: %s - %s", g_ServerBuild, g_ServerTimeStamp);
+	rect.top += m_pConsole->m_LineHeight;
+	rect.bottom += m_pConsole->m_LineHeight;
+	rect.left = m_Rect.right - con_GetTextWidth(str, m_pConsole->m_CharWidths);
+	con_DrawText(m_pConsole->m_pStruct, str, &rect, CONRGB(128, 128, 128), m_pConsole->m_pFontBitmapData,
+		m_pConsole->m_FontPitch, m_pConsole->m_CharOffsets, m_pConsole->m_CharWidths, m_pConsole->m_FontHeight);
 }
 
 
