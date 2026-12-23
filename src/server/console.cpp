@@ -149,7 +149,7 @@ void Console_ParseCommandLine(int argc, char *argv[])
 }
 
 
-static BOOL ExecCommand(CCmdLine *pCmdLine)
+BOOL ExecCommand(CCmdLine *pCmdLine)
 {
 	CConCmd *pCmd = g_ConCmdMgr.Find(pCmdLine->GetArg(0));
 	if (!pCmd)

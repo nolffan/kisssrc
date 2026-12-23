@@ -359,8 +359,6 @@ int GOAClearSocketError(SOCKET s);
 #define NOFILE
 #endif
 
-const char * GOAGetUniqueID(void);
-
 #ifdef __cplusplus
 }
 #endif

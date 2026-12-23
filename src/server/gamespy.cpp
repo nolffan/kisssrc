@@ -30,7 +30,7 @@ CGameSpyMgr g_GameSpyMgr;			// 0x412f58
 
 // The value of a console variable, as GameSpy reads it: "\\key\\value"
 
-static char* FormatVar(char *sVar, char *sKey)
+char* FormatVar(char *sVar, char *sKey)
 {
 	char sValue[256];
 
@@ -41,7 +41,7 @@ static char* FormatVar(char *sVar, char *sKey)
 }
 
 
-static char* FormatLimit(char *sVar, char *sKey)
+char* FormatLimit(char *sVar, char *sKey)
 {
 	char sValue[256];
 
@@ -58,7 +58,7 @@ static char* FormatLimit(char *sVar, char *sKey)
 }
 
 
-static char* FormatVarInt(char *sVar, char *sKey)
+char* FormatVarInt(char *sVar, char *sKey)
 {
 	_snprintf(s_sKeyValue, sizeof(s_sKeyValue) - 1, "\\%s\\%i", sKey, (int)g_Server.GetVarFloat(sVar));
 
@@ -66,7 +66,7 @@ static char* FormatVarInt(char *sVar, char *sKey)
 }
 
 
-static char* Format(char *sFormat, ...)
+char* Format(char *sFormat, ...)
 {
 	va_list args;
 
@@ -78,7 +78,7 @@ static char* Format(char *sFormat, ...)
 }
 
 
-static void OnBasicQuery(char *sOut, int nMaxLen, void *pUser)
+void OnBasicQuery(char *sOut, int nMaxLen, void *pUser)
 {
 	char sLocation[256];
 
@@ -87,7 +87,7 @@ static void OnBasicQuery(char *sOut, int nMaxLen, void *pUser)
 }
 
 
-static void OnInfoQuery(char *sOut, int nMaxLen, void *pUser)
+void OnInfoQuery(char *sOut, int nMaxLen, void *pUser)
 {
 	char sPlayers[256];
 
@@ -109,7 +109,7 @@ static void OnInfoQuery(char *sOut, int nMaxLen, void *pUser)
 }
 
 
-static void OnRulesQuery(char *sOut, int nMaxLen, void *pUser)
+void OnRulesQuery(char *sOut, int nMaxLen, void *pUser)
 {
 	memset(s_sReply, 0, sizeof(s_sReply));
 
@@ -122,7 +122,7 @@ static void OnRulesQuery(char *sOut, int nMaxLen, void *pUser)
 }
 
 
-static void OnPlayersQuery(char *sOut, int nMaxLen, void *pUser)
+void OnPlayersQuery(char *sOut, int nMaxLen, void *pUser)
 {
 	ShellClientInfo shellInfo;
 	ClientInfo info;

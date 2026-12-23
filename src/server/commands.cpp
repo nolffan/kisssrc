@@ -76,7 +76,7 @@ void Cmd_Exec(CCmdLine *pCmdLine, int nParam1, int nParam2)
 }
 
 
-static int FindClient(char *sName)
+int FindClient(char *sName)
 {
 	char sClient[65];
 	ClientInfo info;

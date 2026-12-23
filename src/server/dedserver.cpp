@@ -23,7 +23,7 @@
 
 extern DGUID g_AppGuid;
 
-static void InitNetGame(NetGame *pGame);
+void InitNetGame(NetGame *pGame);
 
 
 CDedServer g_Server;		// 0x4152a8
@@ -34,7 +34,7 @@ NetGame g_NetGame;			// 0x413990
 // CMapList
 // ----------------------------------------------------------------------- //
 
-static BOOL HasDrive(char *sFile)
+BOOL HasDrive(char *sFile)
 {
 	if (sFile[1] == ':')
 	{
@@ -49,7 +49,7 @@ static BOOL HasDrive(char *sFile)
 }
 
 
-static BOOL IsFromRoot(char *sFile)
+BOOL IsFromRoot(char *sFile)
 {
 	return (sFile[0] == '\\' || sFile[0] == '/');
 }
@@ -434,7 +434,7 @@ BOOL CDedServer::Start(char *sWorld)
 }
 
 
-static void InitNetGame(NetGame *pGame)
+void InitNetGame(NetGame *pGame)
 {
 	pGame->m_nGameType = 0;
 	pGame->m_nFragLimit = 0;
@@ -670,4 +670,31 @@ void CDedServer::SendToServerShell(char *sMsg)
 {
 	if (m_pServer && sMsg)
 		m_pServer->SendToServerShell(sMsg);
+}
+
+
+DRESULT CServerHandler::ConsoleOutputFn(char *pMsg)
+{
+	printf("\r%s\n", pMsg);
+	g_ConInput.Redraw();
+
+	return LT_OK;
+}
+
+
+DRESULT CServerHandler::OutOfMemory()
+{
+	return LT_OK;
+}
+
+
+DRESULT CServerHandler::ProcessPacket(char *pData, DDWORD dataLen, DBYTE senderAddr[4], D_WORD senderPort)
+{
+	return LT_OK;
+}
+
+
+DRESULT CServerHandler::ShellMessageFn(char *pInfo)
+{
+	return LT_OK;
 }

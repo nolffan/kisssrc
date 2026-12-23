@@ -49,12 +49,10 @@ class CServerHandler : public ServerAppHandler
 {
 public:
 
-	virtual DRESULT ConsoleOutputFn(char *pMsg)		// 0x403f10
-	{
-		printf("\r%s\n", pMsg);
-		g_ConInput.Redraw();
-		return LT_OK;
-	}
+	virtual DRESULT ConsoleOutputFn(char *pMsg);
+	virtual DRESULT OutOfMemory();
+	virtual DRESULT ProcessPacket(char *pData, DDWORD dataLen, DBYTE senderAddr[4], D_WORD senderPort);
+	virtual DRESULT ShellMessageFn(char *pInfo);
 };
 
 
