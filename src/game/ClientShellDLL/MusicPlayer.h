@@ -18,18 +18,18 @@
 
 // A list of pointers with a fixed size. The index of an item does not change. The size is 0x0c.
 template<class T>
-class MusicList
+class MusicItemList
 {
 	public:
 
-		MusicList()
+		MusicItemList()
 		{
 			m_nMax = 0;
 			m_nCount = 0;
 			m_pItems = 0;
 		}
 
-		~MusicList()
+		~MusicItemList()
 		{
 			DeleteAll();
 			if(m_pItems)
@@ -265,11 +265,11 @@ class MusicPlayer
 		IDirectMusicComposer	*m_pComposer;		// +0x424
 		IDirectMusicPort		*m_pPort;			// +0x428
 		IDirectMusicLoader		*m_pLoader;			// +0x42c
-		MusicList<MusicStyle>		m_Styles;		// +0x430
-		MusicList<MusicDLS>			m_DLS;			// +0x43c
-		MusicList<MusicSegment>		m_Segments;		// +0x448
-		MusicList<MusicBand>		m_Bands;		// +0x454
-		MusicList<MusicChordMap>	m_ChordMaps;	// +0x460
+		MusicItemList<MusicStyle>		m_Styles;		// +0x430
+		MusicItemList<MusicDLS>			m_DLS;			// +0x43c
+		MusicItemList<MusicSegment>		m_Segments;		// +0x448
+		MusicItemList<MusicBand>		m_Bands;		// +0x454
+		MusicItemList<MusicChordMap>	m_ChordMaps;	// +0x460
 		int				m_Unknown46c;
 		int				m_nPlaying;				// +0x470: the last segment that started
 		int				m_nVolume;				// +0x474

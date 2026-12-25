@@ -713,13 +713,13 @@ static void MusicTransition(int argc, char **argv)
 		else if(stricmp(argv[0], "measure") == 0 || stricmp(argv[0], "2") == 0)
 			nType = 2;
 		if(nType != -1)
-			g_pMusicMgr->SetLoop(nType);
+			g_pMusicMgr->SetBoundary(nType);
 	}
 
 	pName = "blah";
 	if(g_pMusicMgr)
 	{
-		switch(g_pMusicMgr->GetGroove())
+		switch(g_pMusicMgr->GetBoundary())
 		{
 			case 0:
 				pName = "INSTANT";

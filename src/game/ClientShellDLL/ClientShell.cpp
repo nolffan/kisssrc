@@ -1771,7 +1771,7 @@ void CClientShell::OnCommandOn(int command)
 					{
 						case 50:
 						{
-							g_pMusicMgr->SetLoop(false);
+							g_pMusicMgr->SetBoundary(false);
 							g_pMusicMgr->Stop();
 							g_pMusicMgr->UnloadSongs(SONG_LEVEL);
 							g_pMusicMgr->LoadSong("song2", SONG_LEVEL);
@@ -1782,7 +1782,7 @@ void CClientShell::OnCommandOn(int command)
 
 						case 51:
 						{
-							g_pMusicMgr->SetLoop(false);
+							g_pMusicMgr->SetBoundary(false);
 							g_pMusicMgr->Stop();
 							g_pMusicMgr->UnloadSongs(SONG_LEVEL);
 							g_pMusicMgr->LoadSong("song1", SONG_LEVEL);
@@ -1793,7 +1793,7 @@ void CClientShell::OnCommandOn(int command)
 
 						case 52:
 						{
-							g_pMusicMgr->SetLoop(false);
+							g_pMusicMgr->SetBoundary(false);
 							g_pMusicMgr->Stop();
 							g_pMusicMgr->UnloadSongs(SONG_LEVEL);
 							g_pMusicMgr->LoadSong("song4", SONG_LEVEL);
@@ -1805,7 +1805,7 @@ void CClientShell::OnCommandOn(int command)
 						case 53:
 						{
 							g_pMusicMgr->Stop();
-							g_pMusicMgr->SetLoop(false);
+							g_pMusicMgr->SetBoundary(false);
 							g_pMusicMgr->UnloadSongs(SONG_LEVEL);
 							g_pMusicMgr->LoadSong("song8", SONG_LEVEL);
 							g_pMusicMgr->Play("song8");
@@ -2413,14 +2413,14 @@ void CClientShell::OnMessage(DBYTE messageID, HMESSAGEREAD hMessage)
 		case MID_MUSIC_GROOVE:
 		{
 			char nGroove = g_pClientDE->ReadFromMessageByte(hMessage);
-			g_pMusicMgr->SetLoop(nGroove);
+			g_pMusicMgr->SetBoundary(nGroove);
 			break;
 		}
 
 		case MID_MUSIC_TRANSITION:
 		{
 			char nTransition = g_pClientDE->ReadFromMessageByte(hMessage);
-			g_pMusicMgr->SetTransition(nTransition);
+			g_pMusicMgr->SetGroove(nTransition);
 			break;
 		}
 
