@@ -58,7 +58,7 @@ static void RemoveFromList(CTriggerBrushDamage *pTrigger)	// 0x1002ee20
 }
 
 
-static ResetFunction	s_Reset(ClearList);			// 0x101511e0
+static PreStart	s_Reset(ClearList);			// 0x101511e0
 
 
 CTriggerBrushDamage::CTriggerBrushDamage()

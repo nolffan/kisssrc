@@ -74,7 +74,7 @@ static void ClearList()						// 0x10034100
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x10151c20
+static PreStart	s_Reset(ClearList);		// 0x10151c20
 
 
 CVolume::CVolume() : m_Touches(16)

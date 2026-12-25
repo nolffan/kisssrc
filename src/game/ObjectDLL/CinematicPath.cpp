@@ -52,7 +52,7 @@ static void RemoveFromList(CCinematicPath *pItem)
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x10159ea0
+static PreStart	s_Reset(ClearList);		// 0x10159ea0
 
 
 CCinematicPath::CCinematicPath()

@@ -23,7 +23,7 @@ void LevelStats::Init()
 	m_NextWorld[0] = 0;
 	m_nCharacter = 0;
 	m_nRealm = 0;
-	m_Unknown190 = 2;
+	m_nDifficulty = 2;
 	m_fStartTime = 0.0f;
 	ClearStats();
 	m_nChanged = STATS_ALL;
@@ -69,7 +69,7 @@ void LevelStats::Copy(LevelStats *pOther)
 	CopyPathName(m_LastWorld, pOther->m_LastWorld);
 	CopyPathName(m_NextWorld, pOther->m_NextWorld);
 	CopyPathName(m_StartPoint, pOther->m_StartPoint);
-	m_Unknown190 = pOther->m_Unknown190;
+	m_nDifficulty = pOther->m_nDifficulty;
 	m_nArmor = pOther->m_nArmor;
 	m_nStartScore = pOther->m_nStartScore;
 	m_nEndScore = pOther->m_nEndScore;
@@ -89,7 +89,7 @@ void LevelStats::Copy(LevelStats *pOther)
 
 void LevelStats::ReadStart(HMESSAGEREAD hRead, bool bUnused)
 {
-	m_Unknown190 = g_pServerDE->ReadFromMessageByte(hRead);
+	m_nDifficulty = g_pServerDE->ReadFromMessageByte(hRead);
 	m_nRealm = g_pServerDE->ReadFromMessageByte(hRead);
 	m_nCharacter = g_pServerDE->ReadFromMessageByte(hRead);
 }
@@ -100,7 +100,7 @@ void LevelStats::WriteAll(HMESSAGEWRITE hWrite)
 	g_pServerDE->WriteToMessageString(hWrite, m_LastWorld);
 	g_pServerDE->WriteToMessageString(hWrite, m_NextWorld);
 	g_pServerDE->WriteToMessageString(hWrite, m_StartPoint);
-	g_pServerDE->WriteToMessageByte(hWrite, m_Unknown190);
+	g_pServerDE->WriteToMessageByte(hWrite, m_nDifficulty);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nArmor);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nStartScore);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nEndScore);
@@ -166,7 +166,7 @@ bool LevelStats::ReadFile(HANDLE hFile)
 		ConsolePrintf("Error reading save world object start score.");
 		return false;
 	}
-	m_Unknown190 = nByte;
+	m_nDifficulty = nByte;
 
 	if(!g_SaveIO.ReadDWord(hFile, &m_nArmor))
 	{
@@ -294,7 +294,7 @@ bool LevelStats::WriteFile(HANDLE hFile)
 		return false;
 	}
 
-	if(!g_SaveIO.WriteByte(hFile, m_Unknown190))
+	if(!g_SaveIO.WriteByte(hFile, m_nDifficulty))
 	{
 		ConsolePrintf("Error writing save world object start score.");
 		return false;
@@ -408,7 +408,7 @@ void LevelStats::Write(HMESSAGEWRITE hWrite)
 	g_pServerDE->WriteToMessageString(hWrite, m_NextWorld);
 	g_pServerDE->WriteToMessageString(hWrite, m_StartPoint);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nArmor);
-	g_pServerDE->WriteToMessageByte(hWrite, m_Unknown190);
+	g_pServerDE->WriteToMessageByte(hWrite, m_nDifficulty);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nStartScore);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nEndScore);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nMaxKills);
@@ -434,7 +434,7 @@ void LevelStats::Read(HMESSAGEREAD hRead)
 	CopyName(m_NextWorld, g_pServerDE->ReadFromMessageString(hRead));
 	CopyName(m_StartPoint, g_pServerDE->ReadFromMessageString(hRead));
 	m_nArmor = g_pServerDE->ReadFromMessageDWord(hRead);
-	m_Unknown190 = g_pServerDE->ReadFromMessageByte(hRead);
+	m_nDifficulty = g_pServerDE->ReadFromMessageByte(hRead);
 	m_nStartScore = g_pServerDE->ReadFromMessageDWord(hRead);
 	m_nEndScore = g_pServerDE->ReadFromMessageDWord(hRead);
 	m_nMaxKills = g_pServerDE->ReadFromMessageDWord(hRead);

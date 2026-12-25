@@ -62,7 +62,7 @@ static void RemoveFromList(CSoundAmbient *pItem)
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x101533f8
+static PreStart	s_Reset(ClearList);		// 0x101533f8
 
 
 CSoundAmbient::CSoundAmbient()

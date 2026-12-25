@@ -12,7 +12,7 @@
 #define SKIN_BALLBUSTER		"skins/creatures/ballbuster.dtx"
 
 extern char		*g_GibModels[4];						// 0x10141924
-extern char		*g_pGibSkin;							// 0x10141934
+extern char		*g_GibSkins[4];							// 0x10141934
 
 static float	s_fMeleeDamage = 12.0f;					// 0x10134880
 static float	s_fRangedDamage = 5.0f;					// 0x10134884
@@ -113,7 +113,7 @@ static char	*s_Skins[] =						// 0x10156e94
 	s_GibSkins[0],
 	s_GibSkins[1],
 	s_GibSkins[2],
-	g_pGibSkin
+	g_GibSkins[0]
 };
 
 static DamageBar	s_DamageBar(1, 300.0f, "Ballbuster", 4.0f);		// 0x10156df8

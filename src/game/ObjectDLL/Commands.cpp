@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../Shared/CommandIds.h"
+#include "LevelStats.h"
 #include "../Shared/MsgIds.h"
 #include "CharMgr.h"
 #include "Damage.h"
@@ -23,7 +24,6 @@
 #include "TextUtil.h"
 
 extern ServerDE	*g_pServerDE;
-extern int		g_nDifficulty;				// 0x1015b678
 
 // The velocities of the players. An elder is a player with the armor for it.
 extern float	g_fAvatarJumpVel;			// 0x101488f8
@@ -1231,17 +1231,17 @@ static void CommandSkill(HCLIENT hClient, float fValue, DBYTE nValue, char *pVal
 {
 	if(nValue == 6)
 	{
-		CommandPrintClient(hClient, "Skill = %i", g_nDifficulty);
+		CommandPrintClient(hClient, "Skill = %i", g_LevelStats.m_nDifficulty);
 		return;
 	}
 
-	if((g_nDifficulty = nValue) == 0)
+	if((g_LevelStats.m_nDifficulty = nValue) == 0)
 		CommandPrintClient(hClient, "Skill level set to Lullaby.");
-	else if(g_nDifficulty == 1)
+	else if(g_LevelStats.m_nDifficulty == 1)
 		CommandPrintClient(hClient, "Skill level set to Daydream.");
-	else if(g_nDifficulty == 2)
+	else if(g_LevelStats.m_nDifficulty == 2)
 		CommandPrintClient(hClient, "Skill level set to Sleepless.");
-	else if(g_nDifficulty == 3)
+	else if(g_LevelStats.m_nDifficulty == 3)
 		CommandPrintClient(hClient, "Skill level set to Cold Sweat.");
 	else
 		CommandPrintClient(hClient, "Skill level set to Nightmare.");

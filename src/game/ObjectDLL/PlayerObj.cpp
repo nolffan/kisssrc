@@ -156,9 +156,9 @@ inline bool IsKind(HCLASS hObjClass, HCLASS hClass)
 BEGIN_CLASS(CPlayerObj)
 END_CLASS_DEFAULT_FLAGS(CPlayerObj, CBaseClass, NULL, NULL, CF_HIDDEN)
 
-static DVector	s_vDuckDims(20.0f, 14.0f, 20.0f);		// 0x10168640
-static DVector	s_vDims(20.0f, 46.0f, 20.0f);			// 0x10168650
-static DVector	s_vMin(-20.0f, -46.0f, -20.0f);			// 0x10168660
+DVector	g_vPlayerCrouchDims(20.0f, 14.0f, 20.0f);		// 0x10168640
+DVector	g_vPlayerDims(20.0f, 46.0f, 20.0f);			// 0x10168650
+DVector	g_vPlayerNegDims(-20.0f, -46.0f, -20.0f);			// 0x10168660
 
 
 IMPLEMENT_FROMHANDLE(CPlayerObj)
@@ -1644,7 +1644,7 @@ void CPlayerObj::Respawn(char *pStartName, int nUnused)
 		PrintAll("Error!! Could not find any start points. Spawning at <0 0 0>.");
 
 	m_pAnims->m_fUnknown0c = 0.0f;
-	KillInBox(&vPos, &s_vMin, &s_vDims);
+	KillInBox(&vPos, &g_vPlayerNegDims, &g_vPlayerDims);
 	SendAngles(vAngles.x, vAngles.y, 0.0f, true);
 	g_pServerDE->TeleportObject(m_hObject, &vPos);
 	SendDirection();
@@ -1721,7 +1721,7 @@ void CPlayerObj::LoadDefaults(char *pStartName, int nLoadType)
 	else
 		PrintAll("Error!!  Could not find start point %s!", pStartName);
 
-	KillInBox(&vPos, &s_vMin, &s_vDims);
+	KillInBox(&vPos, &g_vPlayerNegDims, &g_vPlayerDims);
 	SendAngles(vAngles.x, vAngles.y, 0.0f, true);
 	g_pServerDE->SetupEuler(&rRot, vAngles.x, vAngles.y, 0.0f);
 	g_pServerDE->SetObjectRotation(m_hObject, &rRot);
@@ -1894,7 +1894,7 @@ bool CPlayerObj::LoadGame(char *pSaveName, char *pPlayerName, int nLoadType)
 		m_Unknown268 = pWorld->m_Stats[2].GetStartTime();
 		LoadStats(&pWorld->m_Stats[1]);
 		g_LevelStats.m_nArmor = pWorld->m_Stats[1].m_nArmor;
-		g_LevelStats.m_Unknown190 = pWorld->m_Stats[1].m_Unknown190;
+		g_LevelStats.m_nDifficulty = pWorld->m_Stats[1].m_nDifficulty;
 		g_LevelStats.m_nStartScore = pWorld->m_Stats[1].m_nStartScore;
 		g_LevelStats.m_nEndScore = pWorld->m_Stats[1].m_nEndScore;
 		g_LevelStats.m_nPlayerKills = 0;
@@ -2266,12 +2266,12 @@ void CPlayerObj::HandlePosition(HMESSAGEREAD hMessage)
 
 	if((nFlags & 0x10) && !m_bCrouch)
 	{
-		g_pServerDE->SetObjectDims(m_hObject, &s_vMin, &s_vDuckDims);
+		g_pServerDE->SetObjectDims(m_hObject, &g_vPlayerNegDims, &g_vPlayerCrouchDims);
 		m_bCrouch = true;
 	}
 	else if(!(nFlags & 0x10) && m_bCrouch == true)
 	{
-		g_pServerDE->SetObjectDims(m_hObject, &s_vMin, &s_vDims);
+		g_pServerDE->SetObjectDims(m_hObject, &g_vPlayerNegDims, &g_vPlayerDims);
 		m_bCrouch = false;
 	}
 
@@ -3162,7 +3162,7 @@ int CPlayerObj::GetLiquidLevel(HOBJECT hLiquid)
 
 	g_pServerDE->GetObjectPos(m_hObject, &vPos);
 	vFeet.x = vPos.x;
-	vFeet.y = vPos.y + s_vMin.y;
+	vFeet.y = vPos.y + g_vPlayerNegDims.y;
 	vFeet.z = vPos.z;
 	g_pServerDE->GetPointContainers(&vFeet, hList, 8);
 
@@ -3177,7 +3177,7 @@ int CPlayerObj::GetLiquidLevel(HOBJECT hLiquid)
 	if(fDepth <= 0.0f)
 		return 0;
 
-	float fHeight = s_vDims.y - s_vMin.y;
+	float fHeight = g_vPlayerDims.y - g_vPlayerNegDims.y;
 	if(fDepth > fHeight)
 		return LEVEL_UNDER;
 
@@ -3194,12 +3194,12 @@ void CPlayerObj::GetEyeOffset(DVector *pOffset)
 {
 	if(!m_bCrouch)
 	{
-		VEC_COPY(*pOffset, s_vDims);
+		VEC_COPY(*pOffset, g_vPlayerDims);
 		pOffset->y -= 12.0f;
 	}
 	else
 	{
-		VEC_COPY(*pOffset, s_vDuckDims);
+		VEC_COPY(*pOffset, g_vPlayerCrouchDims);
 		pOffset->y -= 6.0f;
 	}
 }

@@ -9,11 +9,19 @@
 #include <string.h>
 #include "../Shared/MsgIds.h"
 #include "CacheList.h"
+#include "LevelStats.h"
+#include "JackInTheBox.h"
+#include "Gibs.h"
+#include "GibDetail.h"
+#include "DeadList.h"
+#include "CinematicScript.h"
+#include "BossNode.h"
+#include "BaseAI.h"
 #include "CharMgr.h"
 #include "ExternalData.h"
 #include "IndexFile.h"
 #include "ItemTypes.h"
-#include "MarkerList.h"
+#include "MonsterAnims.h"
 #include "ModelMgr.h"
 #include "MultiMgr.h"
 #include "ObjectCreate.h"
@@ -47,7 +55,7 @@ typedef void (*PreStartFn)();
 
 static PreStartFn	s_PreStart[MAX_PRESTART];	// 0x1016da98
 static int			s_nPreStart;				// 0x1016de88
-static bool			s_Unknown;					// 0x1016de74
+bool				g_bStartsWithCamera;		// 0x1016de74
 
 extern bool			g_Unknown101587e4;
 extern int			g_nPlayerUpdateTicks;
@@ -59,125 +67,17 @@ extern char			*g_GibSkins[4];				// 0x10141934
 
 // What cshell.dll gives when the player comes into the level.
 struct ClientData {DDWORD m_Data[68];};
-extern ClientData	g_ClientData;				// 0x1015ba58
+static ClientData	s_ClientData;				// 0x1015ba58
 
-// 0x1015a5b8: the items that come back.
-class RespawnList
-{
-	public:
-		void	Clear();						// 0x100ca6a0
-		void	Remove(ObjectRef hObject);		// 0x100ca6c0
-};
-extern RespawnList	g_RespawnList;
-
-// 0x1015b4e8: the items that the player takes to the next level.
-class CarryOver
-{
-	public:
-		void	Load(HMESSAGEREAD hMessage, bool bUnknown);	// 0x100d1a30
-		void	Unknown_100d1810();
-
-		DDWORD	m_Unknown00;
-		int		m_nCharacter;					// +0x04
-};
-extern CarryOver	g_CarryOver;
-
-// 0x10156ed8: a list with a fixed number of items.
-class PoolItem
-{
-	public:
-		virtual void	Destroy()=0;
-		virtual void	Free()=0;
-
-		bool		m_bUsed;					// +0x04
-		PoolItem	*m_pNextFree;				// +0x08
-		DDWORD		m_Unknown0c[3];
-		PoolItem	*m_pNext;					// +0x18
-};
-
-class Pool
-{
-	public:
-
-		void Release(PoolItem *pItem)
-		{
-			if(pItem - m_pItems < m_nMax)
-			{
-				pItem->Free();
-				if(pItem)
-				{
-					pItem->m_pNextFree = m_pFree;
-					pItem->m_bUsed = false;
-					m_pFree = pItem;
-				}
-			}
-		}
-
-		void Clear()
-		{
-			PoolItem *pItem = m_pHead;
-			while(pItem)
-			{
-				PoolItem *pNext = pItem->m_pNext;
-				Release(pItem);
-				pItem = pNext;
-			}
-			m_pHead = 0;
-			m_pTail = 0;
-			m_nUsed = 0;
-		}
-
-		void	RemoveObjects(ObjectList *pList);	// 0x1007d7a0
-
-		int			m_nMax;						// +0x00
-		PoolItem	*m_pItems;					// +0x04
-		PoolItem	*m_pFree;					// +0x08
-		PoolItem	*m_pHead;					// +0x0c
-		PoolItem	*m_pTail;					// +0x10
-		int			m_nUsed;					// +0x14
-};
-extern Pool	g_Pool;
-
-
-// 0x1015bb94
-class Unknown1015bb94
-{
-	public:
-		void	Update();						// 0x100d6c60
-};
-extern Unknown1015bb94	g_Unknown1015bb94;
-
-// The models and sounds at 0x10143718.
-struct ItemEffect
-{
-	char	*m_pModel;
-	char	*m_pSound;
-};
-extern ItemEffect	g_ItemEffects[4][6];
-
-extern int		g_nAmmoPerShot;					// 0x10156400: SpiritLance
-extern float	g_fWeaponRespawn;				// 0x1013e5c0
-extern float	g_fAmmoRespawn;
-extern float	g_fArmorRespawn;
-extern float	g_fItemsRespawn;
-extern float	g_fArtifactsRespawn;
 
 void	CacheCharacterSounds(int nCharacter);	// 0x100f7070
 void	WriteGameInfo(HMESSAGEWRITE hWrite);	// 0x100eac20
 void	HandleConsoleCommand(HCLIENT hClient, HMESSAGEREAD hMessage);	// 0x100fb910
 
 void	Unknown_1009c0e0();
-void	Unknown_100c5830(HMESSAGEREAD hMessage);
-void	Unknown_100c5d40(ObjectList *pList);
-void	Unknown_100c4fc0();
-void	Unknown_100bccf0();
-void	Unknown_100bcd20();
-void	Unknown_10007d40();
-void	Unknown_100d9810();
-void	Unknown_1006bd20(int nUnknown);
-void	Unknown_1006bd40(int nUnknown);
-void	Unknown_100c5630(float fTime);
-void	Unknown_100ea6d0(float fTime);
+void	RemoveDoneStreams();
+void	UpdateDamageBars(float fFrameTime);		// 0x100ea6d0
+void	ClearStreams();
 
 
 // Copies a path. Each '\\' becomes one '/'.
@@ -367,7 +267,7 @@ LPBASECLASS ServerShell::OnClientEnterWorld(HCLIENT hClient, void *pClientData, 
 	ServerAppPrintf(1, "OnClientEnterWorld: client id #%d\n", g_pServerDE->GetClientID(hClient));
 
 	if(pClientData)
-		g_ClientData = *(ClientData*)pClientData;
+		s_ClientData = *(ClientData*)pClientData;
 
 	CPlayerObj *pPlayer = CreatePlayer(hClient);
 
@@ -390,7 +290,7 @@ void ServerShell::OnClientExitWorld(HCLIENT hClient)
 	CPlayerObj *pPlayer = (CPlayerObj*)g_pServerDE->GetClientUserData(hClient);
 	if(pPlayer)
 	{
-		g_RespawnList.Remove(pPlayer->m_hObject);
+		g_JackInTheBoxes.RemoveOwner(pPlayer->m_hObject);
 		g_pCharMgr->Remove(pPlayer->m_hObject, CHAR_PLAYER);
 		g_pServerDE->RemoveObject(pPlayer->m_hObject);
 		g_pServerDE->SetClientUserData(hClient, 0);
@@ -587,7 +487,7 @@ void ServerShell::OnMessage(HCLIENT hSender, DBYTE messageID, HMESSAGEREAD hMess
 			break;
 
 		case MID_CINEMATIC:
-			Unknown_100c5830(hMessage);
+			OnCinematicMessage(hMessage);
 			break;
 
 		case MID_PLAYER_SINGLEPLAYER_INIT:
@@ -596,7 +496,7 @@ void ServerShell::OnMessage(HCLIENT hSender, DBYTE messageID, HMESSAGEREAD hMess
 			{
 				pPlayer->HandleSinglePlayerInit(hSender, hMessage);
 				g_MultiMgr.SendPlayer(0, pPlayer);
-				if(!s_Unknown)
+				if(!g_bStartsWithCamera)
 					SendCanRender(hSender);
 			}
 			break;
@@ -820,10 +720,10 @@ Done:
 
 void ServerShell::HandleLoadGame(HCLIENT hClient, HMESSAGEREAD hMessage)
 {
-	g_RespawnList.Clear();
+	g_JackInTheBoxes.Clear();
 
 	m_nLoadType = g_pServerDE->ReadFromMessageByte(hMessage);
-	g_CarryOver.Load(hMessage, m_nLoadType == LOADTYPE_2);
+	g_LevelStats.ReadStart(hMessage, m_nLoadType == LOADTYPE_2);
 
 	char *pLevel = g_pServerDE->ReadFromMessageString(hMessage);
 	CopyPath(m_Level, pLevel, 126);
@@ -878,7 +778,7 @@ void ServerShell::HandleLoadGame(HCLIENT hClient, HMESSAGEREAD hMessage)
 			PrintColor(hClient, 1, 3.0f, GetTableString(11));
 	}
 
-	g_CarryOver.Unknown_100d1810();
+	g_LevelStats.ClearStats();
 
 	DDWORD dwFlags = LOADWORLD_RUNWORLD;
 	dwFlags = 4;
@@ -925,9 +825,9 @@ void ServerShell::HandleLoadGame(HCLIENT hClient, HMESSAGEREAD hMessage)
 
 void ServerShell::RemoveUnsaved(ObjectList *pList)
 {
-	Unknown_100c5d40(pList);
+	AddScriptSaveObjects(pList);
 	g_pObjectGroupMgr->AddSaveObjects(pList);
-	g_Pool.RemoveObjects(pList);
+	g_DeadList.AddSaveObjects(pList);
 	AddLevelVarSaveObject(pList);
 	g_WaterMeshes.AddSaveObjects(pList);
 }
@@ -944,34 +844,34 @@ void ServerShell::PreStartWorld(DBOOL bSwitchingWorlds)
 {
 	srand(42971);
 
-	g_Pool.Clear();
-	Unknown_100c4fc0();
+	g_DeadList.Clear();
+	ResetScripts();
 	DeleteLevelVars();
 
 	for(int i=0; i < s_nPreStart; i++)
 		s_PreStart[i]();
 
-	Unknown_100bccf0();
+	ClearStreams();
 
 	if(m_GameInfo.m_nType)
-		g_ExternalData.GetInt("SpiritLance", "DeathmatchAmmoPerShot", &g_nAmmoPerShot);
+		g_ExternalData.GetInt("SpiritLance", "DeathmatchAmmoPerShot", &g_SpiritLance.m_nAmmoPerShot);
 	else
-		g_ExternalData.GetInt("SpiritLance", "AmmoPerShot", &g_nAmmoPerShot);
+		g_ExternalData.GetInt("SpiritLance", "AmmoPerShot", &g_SpiritLance.m_nAmmoPerShot);
 
-	g_ExternalData.GetFloat("Deathmatch", "WeaponRespawn", &g_fWeaponRespawn);
-	g_ExternalData.GetFloat("Deathmatch", "AmmoRespawn", &g_fAmmoRespawn);
-	g_ExternalData.GetFloat("Deathmatch", "ArmorRespawn", &g_fArmorRespawn);
-	g_ExternalData.GetFloat("Deathmatch", "ItemsRespawn", &g_fItemsRespawn);
-	g_ExternalData.GetFloat("Deathmatch", "ArtifactsRespawn", &g_fArtifactsRespawn);
+	g_ExternalData.GetFloat("Deathmatch", "WeaponRespawn", &g_fWeaponRespawnTime);
+	g_ExternalData.GetFloat("Deathmatch", "AmmoRespawn", &g_fAmmoRespawnTime);
+	g_ExternalData.GetFloat("Deathmatch", "ArmorRespawn", &g_fArmorRespawnTime);
+	g_ExternalData.GetFloat("Deathmatch", "ItemsRespawn", &g_fPickupRespawnTime);
+	g_ExternalData.GetFloat("Deathmatch", "ArtifactsRespawn", &g_fPowerupRespawnTime);
 }
 
 
 void ServerShell::OnLoadWorld(DDWORD param1, DDWORD param2)
 {
-	s_Unknown = false;
+	g_bStartsWithCamera = false;
 	g_Unknown101587e4 = true;
 
-	Unknown_10007d40();
+	ClearBossNodeMgrs();
 	g_WaterMeshes.Clear();
 	g_CacheList.Start();
 
@@ -983,21 +883,21 @@ void ServerShell::OnLoadWorld(DDWORD param1, DDWORD param2)
 		g_pCharMgr->Clear();
 	if(g_pObjectGroupMgr)
 		g_pObjectGroupMgr->DeleteAll();
-	if(g_pMarkerList)
-		g_pMarkerList->DeleteAll();
+	if(g_pMonsterAnims)
+		g_pMonsterAnims->DeleteAll();
 
 	g_ItemCounts.Clear();
 	m_bIntermission = false;
 
 	if(g_pServerShell->m_GameInfo.m_nType == GAMETYPE_SINGLEPLAYER)
 	{
-		if(g_CarryOver.m_nCharacter == 0)
+		if(g_LevelStats.m_nCharacter == 0)
 			g_ModelMgr.AddKnown(10);
-		else if(g_CarryOver.m_nCharacter == 1)
+		else if(g_LevelStats.m_nCharacter == 1)
 			g_ModelMgr.AddKnown(11);
-		else if(g_CarryOver.m_nCharacter == 2)
+		else if(g_LevelStats.m_nCharacter == 2)
 			g_ModelMgr.AddKnown(12);
-		else if(g_CarryOver.m_nCharacter == 3)
+		else if(g_LevelStats.m_nCharacter == 3)
 			g_ModelMgr.AddKnown(13);
 	}
 	else
@@ -1011,8 +911,8 @@ void ServerShell::OnLoadWorld(DDWORD param1, DDWORD param2)
 	g_pCommonLT->SetConVar2("ShowServerTicks", "0", 3);
 	g_pCommonLT->SetConVar2("s_DebugMessages", "0", 1);
 
-	Unknown_1006bd20(0);
-	Unknown_1006bd40(0);
+	SetAIPaused(false);
+	SetAIBlind(false);
 
 	g_MultiMgr.m_bLimit = false;
 	g_MultiMgr.m_bLimitShown = false;
@@ -1023,14 +923,14 @@ void ServerShell::OnLoadWorld(DDWORD param1, DDWORD param2)
 
 void ServerShell::Update(DFLOAT timeElapsed)
 {
-	g_Unknown1015bb94.Update();
+	g_GibDetail.Update();
 
 	float fTime = timeElapsed;
 	if(timeElapsed > 0.2f)
 		fTime = 0.2f;
 
-	Unknown_100c5630(fTime);
-	Unknown_100ea6d0(fTime);
+	UpdateScripts(fTime);
+	UpdateDamageBars(fTime);
 	g_MultiMgr.Update();
 	CheckNextLevel();
 
@@ -1054,7 +954,7 @@ void ServerShell::Update(DFLOAT timeElapsed)
 		hObject = g_pCharMgr->GetNext(CHAR_PLAYER);
 	}
 
-	Unknown_100bcd20();
+	RemoveDoneStreams();
 }
 
 
@@ -1073,14 +973,14 @@ void ServerShell::CacheFiles()
 	CacheModels();
 	CacheSkins();
 	CacheSounds();
-	Unknown_100d9810();
+	CacheGibs();
 	g_CacheList.CacheAll();
 }
 
 
 void ServerShell::CacheWeapons()
 {
-	int nCharacter = g_CarryOver.m_nCharacter;
+	int nCharacter = g_LevelStats.m_nCharacter;
 
 	g_Fists.Cache();
 
@@ -1130,8 +1030,8 @@ void ServerShell::CacheItems()
 	{
 		for(int j=0; j < 6; j++)
 		{
-			g_CacheList.Add(FT_MODEL, g_ItemEffects[i][j].m_pModel);
-			g_CacheList.Add(FT_SOUND, g_ItemEffects[i][j].m_pSound);
+			g_CacheList.Add(FT_MODEL, g_ArmorModels[i][j].m_pModel);
+			g_CacheList.Add(FT_SOUND, g_ArmorModels[i][j].m_pSkin);
 		}
 	}
 
@@ -1198,7 +1098,7 @@ void ServerShell::CacheSprites()
 	g_CacheList.Add(FT_SPRITE, "sprites/particles/smoke.spr");
 
 	if(m_GameInfo.m_nType == GAMETYPE_SINGLEPLAYER)
-		CachePowerupSprites(g_CarryOver.m_nCharacter);
+		CachePowerupSprites(g_LevelStats.m_nCharacter);
 	else
 	{
 		for(int i=0; i < 4; i++)
@@ -1273,7 +1173,7 @@ void ServerShell::CacheSkins()
 void ServerShell::CacheSounds()
 {
 	if(m_GameInfo.m_nType == GAMETYPE_SINGLEPLAYER)
-		CacheCharacterSounds(g_CarryOver.m_nCharacter);
+		CacheCharacterSounds(g_LevelStats.m_nCharacter);
 	else
 	{
 		for(int i=0; i < 4; i++)

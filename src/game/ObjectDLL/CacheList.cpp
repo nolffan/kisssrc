@@ -5,6 +5,8 @@
 #include <string.h>
 #include "CacheList.h"
 
+CacheList	g_CacheList;			// 0x1015ba50
+
 extern ServerDE	*g_pServerDE;
 
 

@@ -106,7 +106,7 @@ static void RemoveFromList(CHellspore *pItem) throw()
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x10152ac0
+static PreStart	s_Reset(ClearList);		// 0x10152ac0
 
 
 CHellspore::CHellspore() : CBaseClass(OT_MODEL)

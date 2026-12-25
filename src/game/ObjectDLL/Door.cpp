@@ -8,6 +8,7 @@
 #include "LevelVars.h"
 #include "ObjectCreate.h"
 #include "ObjectFlags.h"
+#include "PlayerSounds.h"
 #include "PlayerObj.h"
 #include "Print.h"
 #include "PropReader.h"
@@ -44,7 +45,6 @@ END_CLASS_DEFAULT_FLAGS(CDoor, CBaseClass, NULL, NULL, 0)
 static bool		s_bCrushing;		// 0x10150ba4
 static int		s_nNextScript;		// 0x10150ba8
 
-extern char		*g_LockedVoices[][13];	// 0x10149260: for each character
 
 
 IMPLEMENT_GAMECLASS(CDoor)			// 0x10028b50
@@ -258,7 +258,7 @@ void CDoor::TryLocked(CBaseClass *pUser)
 	if(m_LockedVoiceTime.m_fTime >= 60.0f)
 	{
 		if(pPlayer)
-			pPlayer->PlayVoice(g_LockedVoices[pPlayer->m_nCharacter][0]);
+			pPlayer->PlayVoice(g_CharacterSounds[pPlayer->m_nCharacter].m_pLockedDoor);
 		m_LockedVoiceTime.Reset();
 	}
 }

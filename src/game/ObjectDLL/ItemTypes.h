@@ -90,6 +90,15 @@ struct ItemType
 #define NUM_CHARACTERS			4
 #define NUM_CHARACTER_WEAPONS	6
 
+#define NUM_ARMOR_PARTS			6
+
+struct ArmorModel
+{
+	char	*m_pModel;
+	char	*m_pSkin;
+};
+
+extern ArmorModel	g_ArmorModels[NUM_CHARACTERS][NUM_ARMOR_PARTS];	// 0x10143718
 extern ItemType	g_ItemTypes[NUM_ITEMS];		// 0x10141e38
 extern int			g_CharacterWeapons[NUM_CHARACTERS][NUM_CHARACTER_WEAPONS];	// 0x10142418
 

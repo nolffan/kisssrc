@@ -97,7 +97,7 @@ CommandNode* CinematicScript::ParseLine(int *pLine, char *pText, char *pName, fl
 		if(pfnParse)
 		{
 			char context[256];
-			FormatString256(context, "Script %s(%d):", pName, *pLine);
+			FormatString(context, "Script %s(%d):", pName, *pLine);
 			CCinematicEvent *pEvent = pfnParse(context, nArgs-2, &pArgs[2]);
 			if(!pEvent)
 			{

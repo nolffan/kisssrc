@@ -64,7 +64,7 @@ static void ClearList()
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x10154120
+static PreStart	s_Reset(ClearList);		// 0x10154120
 
 
 CParticleSystem::CParticleSystem()

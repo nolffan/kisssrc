@@ -58,7 +58,7 @@ static void RemoveFromList(CDoorSliding *pDoor)
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x10150dd8
+static PreStart	s_Reset(ClearList);		// 0x10150dd8
 
 
 CDoorSliding::CDoorSliding()

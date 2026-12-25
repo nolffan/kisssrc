@@ -9,6 +9,7 @@
 #define __BASEMONSTER_H__
 
 #include "BaseAI.h"
+#include "LevelStats.h"
 #include "Damage.h"
 #include "NodeVolume.h"
 #include "PlayerObj.h"
@@ -300,8 +301,5 @@ class CBaseMonster : public CBaseAI
 // Changes a velocity.
 
 // The numbers of a level.
-extern int	g_nDifficulty;			// 0x1015b678
-extern int	g_nMonsters;			// 0x1015b684
-extern int	g_nMonstersKilled;		// 0x1015b688
 
 #endif  // __BASEMONSTER_H__

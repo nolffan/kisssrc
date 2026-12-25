@@ -73,7 +73,7 @@ static void RemoveFromList(CSwitch *pItem)
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x10153610
+static PreStart	s_Reset(ClearList);		// 0x10153610
 static int				s_nNextScript;			// 0x10153808
 
 

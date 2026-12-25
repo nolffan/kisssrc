@@ -22,7 +22,7 @@
 #define SPLIT_LENGTH		256.0f
 #define SPLIT_DISTANCE		128.0f
 
-static char	*s_GibModels[NUM_GIBS] =
+char	*g_GibModels[NUM_GIBS] =
 {
 	"models/gibs/generic_gib1.abc",
 	"models/gibs/generic_gib2.abc",
@@ -30,7 +30,7 @@ static char	*s_GibModels[NUM_GIBS] =
 	"models/gibs/generic_gib4.abc",
 };
 
-static char	*s_GibSkins[NUM_GIBS] =
+char	*g_GibSkins[NUM_GIBS] =
 {
 	"skins/creatures/gas_gibs.dtx",
 	"skins/creatures/gas_gibs.dtx",
@@ -38,7 +38,7 @@ static char	*s_GibSkins[NUM_GIBS] =
 	"skins/creatures/gas_gibs.dtx",
 };
 
-char	*g_SplatSprites[NUM_SPLATS] =
+char	*g_RedSplats[NUM_SPLATS] =
 {
 	"sprites/surface/Splat1.spr",
 	"sprites/surface/Splat2.spr",
@@ -47,7 +47,7 @@ char	*g_SplatSprites[NUM_SPLATS] =
 	"sprites/surface/Splat5.spr",
 };
 
-char	*g_GreenSplatSprites[NUM_GREENSPLATS] =
+char	*g_GreenSplats[NUM_GREENSPLATS] =
 {
 	"sprites/surface/GreenSplat1.spr",
 	"sprites/surface/GreenSplat2.spr",
@@ -349,7 +349,7 @@ bool RemoveLimb(HOBJECT hObject, GibInfo *pInfo, bool bDead, bool bDeadDone, Dam
 	bool bFound = false;
 	bool bHidden;
 
-	if(!g_nGibs)
+	if(!g_GibDetail.m_nGibs)
 		return false;
 
 	if(pInfo)
@@ -570,13 +570,13 @@ void CacheGibs()
 	int i;
 	for(i=0; i < NUM_GIBS; i++)
 	{
-		g_CacheList.Add(FT_MODEL, s_GibModels[i]);
-		g_CacheList.Add(FT_TEXTURE, s_GibSkins[i]);
+		g_CacheList.Add(FT_MODEL, g_GibModels[i]);
+		g_CacheList.Add(FT_TEXTURE, g_GibSkins[i]);
 	}
 	for(i=0; i < NUM_SPLATS; i++)
-		g_CacheList.Add(FT_SPRITE, g_SplatSprites[i]);
+		g_CacheList.Add(FT_SPRITE, g_RedSplats[i]);
 	for(i=0; i < NUM_GREENSPLATS; i++)
-		g_CacheList.Add(FT_SPRITE, g_GreenSplatSprites[i]);
+		g_CacheList.Add(FT_SPRITE, g_GreenSplats[i]);
 }
 
 
@@ -594,5 +594,5 @@ void AddGib(HOBJECT hObject, DVector *pPos, DVector *pMin, DVector *pMax, DVecto
 	ROT_INIT(rRot);
 
 	int n = RandomInt(0, NUM_GIBS-1);
-	SpawnGib(s_GibModels[n], s_GibSkins[n], hObject, &vPos, pVel, &rRot, fScale, 1, fTime, BLOOD_RED, bClient);
+	SpawnGib(g_GibModels[n], g_GibSkins[n], hObject, &vPos, pVel, &rRot, fScale, 1, fTime, BLOOD_RED, bClient);
 }

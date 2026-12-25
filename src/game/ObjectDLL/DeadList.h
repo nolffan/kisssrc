@@ -147,6 +147,22 @@ class DeadList : public Pool<DeadNode>
 			FreeAll();
 		}
 
+		void			Clear()
+		{
+			DeadNode *pNode = m_pHead;
+			while(pNode)
+			{
+				DeadNode *pNext = pNode->m_pNext;
+				Free(pNode);
+				pNode = pNext;
+			}
+			m_pHead = 0;
+			m_pTail = 0;
+			m_nItems = 0;
+		}
+
+		void			AddSaveObjects(ObjectList *pList);	// 0x1007d7a0
+
 		DeadNode*		Find(HOBJECT hObject)
 		{
 			for(DeadNode *pNode=m_pHead; pNode; pNode=pNode->m_pNext)

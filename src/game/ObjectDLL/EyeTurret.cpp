@@ -551,7 +551,7 @@ void CEyeTurret::Unknown20(DamageInfo *pDamage)
 			DRotation rRot, rGib;
 			DVector vUp, vRight, vVel;
 			g_pServerDE->GetObjectRotation(m_hObject, &rRot);
-			SpreadRotation(&rRot, &rGib, MATH_PI);
+			RandomizeRotation(&rRot, &rGib, MATH_PI);
 			g_pServerDE->GetRotationVectors(&rGib, &vUp, &vRight, &vVel);
 			vVel.x *= Random(50.0f, 500.0f);
 			vVel.y *= Random(50.0f, 500.0f);

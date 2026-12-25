@@ -340,7 +340,7 @@ bool CMeanieBeanie::DamageLimb(DamageInfo damage, float fMin, float fMinDead, in
 
 	if(bGib == true && bDead == true)
 	{
-		RemoveLimbs(m_hObject, m_pGibInfo, true, m_bDeadDone, &damage, g_nGibs, m_nBlood);
+		RemoveLimbs(m_hObject, m_pGibInfo, true, m_bDeadDone, &damage, g_GibDetail.m_nGibs, m_nBlood);
 		return false;
 	}
 

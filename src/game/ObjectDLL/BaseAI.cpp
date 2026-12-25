@@ -762,3 +762,9 @@ void CBaseAI::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 		g_pServerDE->SetModelNodeHideStatus(m_hObject, name, bHidden);
 	}
 }
+
+
+// The text for the debug output of the AI. Retail has no code in it.
+void AIPrintf(CBaseAI *pAI, char *pFormat, ...)			// 0x1009c0e0
+{
+}

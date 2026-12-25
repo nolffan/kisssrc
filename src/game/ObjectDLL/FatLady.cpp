@@ -738,7 +738,7 @@ void CFatLady::Gib(DamageInfo *pDamage)
 		pGub->m_fEndTime = Random(1.0f, 3.0f) + g_pServerDE->GetTime();
 	}
 
-	if(g_nGibs)
+	if(g_GibDetail.m_nGibs)
 	{
 		DVector vGibVel;
 		Rotation rRot;

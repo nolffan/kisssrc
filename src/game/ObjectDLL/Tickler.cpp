@@ -392,9 +392,9 @@ void CTickler::Gib(DamageInfo *pDamage)
 	g_pServerDE->GetObjectPos(m_hObject, &vPos);
 	g_pServerDE->GetObjectDims(m_hObject, &vMin, &vMax);
 
-	if(g_nGibs > 0)
+	if(g_GibDetail.m_nGibs > 0)
 	{
-		int nGibs = RandomInt(g_nGibs >> 1, g_nGibs);
+		int nGibs = RandomInt(g_GibDetail.m_nGibs >> 1, g_GibDetail.m_nGibs);
 		for(int i=0; i < nGibs; i++)
 		{
 			vGib.x = Random(0.0f, 2.0f) - 1.0f;

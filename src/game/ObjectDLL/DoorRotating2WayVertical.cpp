@@ -62,7 +62,7 @@ static void RemoveFromList(CDoorRotating2WayVertical *pDoor)
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x10150bb0
+static PreStart	s_Reset(ClearList);		// 0x10150bb0
 
 
 // Finds the nearest player. It gives the position.

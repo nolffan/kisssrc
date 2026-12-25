@@ -90,7 +90,7 @@ void CMonsterSpawner::PreCreate(ObjectCreate *pCreate, int nType)
 		props.GetByte(&m_bInstantPathing, "InstantPathing");
 
 		nMiscFlags |= 0x10;
-		if(!CheckMiscFlags(g_nDifficulty, nMiscFlags))
+		if(!CheckMiscFlags(g_LevelStats.m_nDifficulty, nMiscFlags))
 			*pCreate->m_pUnknown04 |= 2;
 	}
 }
@@ -100,7 +100,7 @@ void CMonsterSpawner::PreCreate(ObjectCreate *pCreate, int nType)
 void CMonsterSpawner::InitialUpdate(int nType)		// 0x10093c90
 {
 	CBaseSpawner::InitialUpdate(nType);
-	g_nMonsters--;
+	g_LevelStats.m_nMaxKills--;
 }
 
 

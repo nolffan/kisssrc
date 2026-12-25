@@ -12,7 +12,10 @@
 #include "CharMgr.h"
 #include "ExternalData.h"
 #include "IndexFile.h"
-#include "MarkerList.h"
+#include "CinematicScript.h"
+#include "LevelStats.h"
+#include "LevelVars.h"
+#include "MonsterAnims.h"
 #include "ObjectGroup.h"
 #include "ServerShell.h"
 #include "StringTable.h"
@@ -24,39 +27,31 @@
 
 // The functions that read the numbers of external_data.txt, one for each class.
 // The files of the classes have them.
-void	Init_100dd530();
-void	Init_1009bff0();
-void	Init_1008bf80();
-void	Init_100a6d70();
-void	Init_100680f0();
-void	Init_100af080();
-void	Init_100642c0();
-void	Init_100837b0();
-void	Init_10078d10();
-void	Init_10080530();
-void	Init_100a01c0();
-void	Init_100a3990();
-void	Init_100aa8d0();
-void	Init_10088270();
-void	Init_1009ce20();
-void	Init_1008f940();
-void	Init_100f58c0();
+void	LoadWeaponData();
+void	LoadSpawnerHealth();
+void	LoadHeadlessData();
+void	LoadStumpData();
+void	LoadBallBusterData();
+void	LoadUnipsychoData();
+void	LoadArachniClownData();
+void	LoadGasbagData();
+void	LoadBladeMasterData();
+void	LoadFatLadyData();
+void	LoadStrutterFireData();
+void	LoadStrutterIceData();
+void	LoadTicklerData();
+void	LoadGrinderData();
+void	LoadStrongmanData();
+void	LoadMeanieBeanieData();
+void	LoadPlayerVelocities();
 
 void	Unknown_1009c0e0();
-void	Unknown_100fba60();
-void	Unknown_100c5700();
-void	Unknown_1003e2e0();
-
-// 0x1015b4e8: the items that the player takes to the next level.
-class CarryOver
-{
-	public:
-		void	Init();			// 0x100d17a0
-};
-extern CarryOver	g_CarryOver;
+void	InitConsoleCommands();
+void	DeleteScripts();
+void	DeleteLevelVars();
 
 PhysicsLT	*g_pPhysicsLT;
-MarkerList	*g_pMarkerList;
+MonsterAnimList	*g_pMonsterAnims;
 CommonLT	*g_pCommonLT;
 ServerShell	*g_pServerShell;
 int			g_nPlayerUpdateTicks;	// 0x1016de5c
@@ -155,38 +150,38 @@ ServerShell::ServerShell()
 
 	g_pCharMgr = new CharMgr;
 	g_pObjectGroupMgr = new ObjectGroupMgr;
-	g_pMarkerList = new MarkerList;
+	g_pMonsterAnims = new MonsterAnimList;
 
 	m_bServerApp = false;
-	Unknown_100fba60();
+	InitConsoleCommands();
 	m_bNextLevel = false;
 	m_bIntermission = false;
 	Unknown_1009c0e0();
 
 	g_ExternalData.Load("mapdata\\external_data.txt");
 
-	Init_100dd530();
-	Init_1009bff0();
-	Init_1008bf80();
-	Init_100a6d70();
-	Init_100680f0();
-	Init_100af080();
-	Init_100642c0();
-	Init_100837b0();
-	Init_10078d10();
-	Init_10080530();
-	Init_100a01c0();
-	Init_100a3990();
-	Init_100aa8d0();
-	Init_10088270();
-	Init_1009ce20();
-	Init_1008f940();
-	Init_100f58c0();
+	LoadWeaponData();
+	LoadSpawnerHealth();
+	LoadHeadlessData();
+	LoadStumpData();
+	LoadBallBusterData();
+	LoadUnipsychoData();
+	LoadArachniClownData();
+	LoadGasbagData();
+	LoadBladeMasterData();
+	LoadFatLadyData();
+	LoadStrutterFireData();
+	LoadStrutterIceData();
+	LoadTicklerData();
+	LoadGrinderData();
+	LoadStrongmanData();
+	LoadMeanieBeanieData();
+	LoadPlayerVelocities();
 
 	g_nPlayerUpdateTicks = g_TickCounters.Add("PlayerUpdateTicks");
 	g_nObjectVisibleTicks = g_TickCounters.Add("ObjectVisibleTicks");
 
-	g_CarryOver.Init();
+	g_LevelStats.Init();
 }
 
 
@@ -196,10 +191,10 @@ ServerShell::~ServerShell()
 
 	SAFE_DELETE(g_pCharMgr);
 	SAFE_DELETE(g_pObjectGroupMgr);
-	SAFE_DELETE(g_pMarkerList);
+	SAFE_DELETE(g_pMonsterAnims);
 
-	Unknown_100c5700();
-	Unknown_1003e2e0();
+	DeleteScripts();
+	DeleteLevelVars();
 }
 
 

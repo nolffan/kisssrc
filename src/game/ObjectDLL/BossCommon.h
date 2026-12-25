@@ -8,6 +8,7 @@
 #include <math.h>
 #include <string.h>
 #include "Curve.h"
+#include "LevelStats.h"
 #include "BaseClass.h"
 #include "BoundingBox.h"
 #include "SpriteEffects.h"
@@ -36,13 +37,12 @@ class DamageBar
 void	ShowDamageBar(HOBJECT *phObject, float fHealth, DamageBar *pBar);	// 0x100ea7c0
 void	HideDamageBar(HOBJECT *phObject);									// 0x100eaa10
 
-extern int		g_nDifficulty;			// 0x1015b678: 0 is the lowest, 4 is the highest
 
 // Starts the script object with this name.
 void	RunScriptObject(char *pName);										// 0x10041f20
 
 // Copies pIn to pOut, and turns it by a random angle that is not more than fAngle.
-void	SpreadRotation(DRotation *pIn, DRotation *pOut, float fAngle);			// 0x100d2c70
+void	RandomizeRotation(DRotation *pIn, DRotation *pOut, float fAngle);			// 0x100d2c70
 
 extern DVector	g_vUp;					// 0x1016de48
 
@@ -106,11 +106,11 @@ class Direction : public DVector
 // Gives false for the object that is pUserData.
 
 // The commands of MID_CINEMATIC to the clients. (The names are ours.)
-void	StartCinematic();											// 0x100c5880: command 4
-void	SetCinematicCamera(DVector *pPos, DRotation *pRot);			// 0x100c58c0: command 5
-void	EndCinematic();												// 0x100c5960: command 7
-void	SetCinematicFlag0(bool bFlag);								// 0x100c59a0: command 0
-void	SetCinematicFlag1(bool bFlag);								// 0x100c5a10: command 1
+void	SendCameraStart();											// 0x100c5880: command 4
+void	SendCameraPos(DVector *pPos, DRotation *pRot);			// 0x100c58c0: command 5
+void	SendCameraStop();												// 0x100c5960: command 7
+void	SetLetterbox(bool bFlag);								// 0x100c59a0: command 0
+void	SetUserInput(bool bFlag);								// 0x100c5a10: command 1
 
 // Sets a flag at +0x13e. Its meaning is not known.
 inline void SetPlayerFlag13e(void *pPlayer)

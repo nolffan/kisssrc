@@ -7,6 +7,7 @@
 #define __SERVERSHELL_H__
 
 #include "cpp_server_de.h"
+#include "ResetList.h"
 #include "cpp_servershell_de.h"
 
 #define MAX_GAME_LEVELS		50
@@ -105,13 +106,6 @@ enum
 	LOADTYPE_7 = 7
 };
 
-// A static object of this class adds a function that PreStartWorld calls. (The name is ours.)
-class PreStart
-{
-	public:
-
-						PreStart(void (*pFn)());			// 0x100ff880
-};
 
 class CPlayerObj;
 

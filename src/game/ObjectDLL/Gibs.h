@@ -6,11 +6,11 @@
 #define __GIBS_H__
 
 #include "cpp_server_de.h"
+#include "GibDetail.h"
 #include "Damage.h"
 
 class GibInfo;
 
-extern int	g_nGibs;				// 0x1015bb94: the detail of the gibs
 
 void	AddBlood(DVector *pPos, DVector *pDir, DVector *pVel, int nBlood, DDWORD nDamageType);		// 0x100d8670
 bool	RemoveLimb(HOBJECT hObject, GibInfo *pInfo, bool bDead, bool bDeadDone, DamageInfo *pDamage, int nBlood);	// 0x100d8bd0

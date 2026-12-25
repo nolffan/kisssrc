@@ -12,7 +12,7 @@
 #include "SaveLoad.h"
 #include "SphereList.h"
 
-void	SendPinExplosion(DVector *pPos);	// 0x100da3c0 (name ours)
+void	AddExplosion(DVector *pPos);	// 0x100da3c0 (name ours)
 
 BEGIN_CLASS(CMeaniePin)
 END_CLASS_DEFAULT(CMeaniePin, CBaseProjectile, NULL, NULL)
@@ -156,7 +156,7 @@ void CMeaniePin::Explode()
 	DVector vPos;
 
 	g_pServerDE->GetObjectPos(m_hObject, &vPos);
-	SendPinExplosion(&vPos);
+	AddExplosion(&vPos);
 	m_Unknown6c = 0.0f;
 	float fTime = g_pServerDE->GetTime();
 	m_bExploded = true;

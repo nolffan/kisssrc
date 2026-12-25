@@ -348,3 +348,9 @@ CBossNode* CBossNode::GetRandomLink()
 		return 0;
 	return m_Links[RandomInt(m_nLinks - 1)];
 }
+
+
+void ClearBossNodeMgrs()
+{
+	g_BossNodeMgrs.Clear();
+}

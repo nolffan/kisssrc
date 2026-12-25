@@ -5,11 +5,12 @@
 #ifndef __RESETLIST_H__
 #define __RESETLIST_H__
 
-class ResetFunction
+// A static object of this class adds a function that PreStartWorld calls.
+class PreStart
 {
 	public:
 
-		ResetFunction(void (*pFn)());			// 0x100ff880
+		PreStart(void (*pFn)());			// 0x100ff880
 };
 
 #endif  // __RESETLIST_H__

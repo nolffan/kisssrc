@@ -19,7 +19,7 @@
 BEGIN_CLASS(CAcidBall)
 END_CLASS_DEFAULT_FLAGS(CAcidBall, CBaseProjectile, NULL, NULL, CF_HIDDEN)
 
-static char	*s_HitSounds[] =				// 0x101340e0
+char	*g_AcidHitSounds[] =				// 0x101340e0
 {
 	"sounds/monsters/gasbag/gasbagacidhit1.wav",
 	"sounds/monsters/gasbag/gasbagacidhit2.wav",
@@ -145,7 +145,7 @@ void CAcidBall::TouchNotify(ObjectRef hObject, float fForce)
 		SoundInfo sound;
 		DVector vPos;
 		g_pServerDE->GetObjectPos(m_hObject, &vPos);
-		sound.Play3D(s_HitSounds[RandomInt(0, 2)], &vPos, 0, SOUNDRADIUS_LARGE, 0);
+		sound.Play3D(g_AcidHitSounds[RandomInt(0, 2)], &vPos, 0, SOUNDRADIUS_LARGE, 0);
 	}
 
 	g_pServerDE->GetVelocity(m_hObject, &vVel);

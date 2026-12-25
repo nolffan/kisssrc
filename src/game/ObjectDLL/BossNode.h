@@ -117,6 +117,9 @@ class BossNodeMgrList
 	public:
 
 						BossNodeMgrList()
+							{Clear();}
+
+		void			Clear()
 		{
 			memset(m_pMgrs, 0, sizeof(m_pMgrs));
 			m_nMgrs = 0;
@@ -127,5 +130,7 @@ class BossNodeMgrList
 };
 
 extern BossNodeMgrList	g_BossNodeMgrs;					// 0x1014f680
+
+void	ClearBossNodeMgrs();								// 0x10007d40
 
 #endif  // __BOSSNODE_H__

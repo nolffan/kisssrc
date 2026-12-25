@@ -151,7 +151,7 @@ void CNightmareSpider::InitialUpdate(int nType)
 	if(nType == 3)
 		return;
 
-	if(g_nDifficulty == 0)
+	if(g_LevelStats.m_nDifficulty == 0)
 	{
 		m_fMaxHealth *= 0.5f;
 		m_Unknown188 *= 0.5f;
@@ -163,7 +163,7 @@ void CNightmareSpider::InitialUpdate(int nType)
 		m_fShotDamage *= 0.5f;
 		m_fLeapDamage *= 0.25f;
 	}
-	else if(g_nDifficulty == 4)
+	else if(g_LevelStats.m_nDifficulty == 4)
 	{
 		m_fMaxHealth *= 1.25f;
 		m_Unknown188 *= 0.5f;
@@ -835,9 +835,9 @@ void CNightmareSpider::UpdateStrafe()
 
 void CNightmareSpider::StartCamera(DVector *pCenter, DVector *pOffset, float fAngle)
 {
-	StartCinematic();
-	SetCinematicFlag0(true);
-	SetCinematicFlag1(false);
+	SendCameraStart();
+	SetLetterbox(true);
+	SetUserInput(false);
 	VEC_COPY(m_vCameraCenter, *pCenter);
 	VEC_COPY(m_vCameraOffset, *pOffset);
 	m_fCameraAngle = fAngle;
@@ -848,9 +848,9 @@ void CNightmareSpider::StartCamera(DVector *pCenter, DVector *pOffset, float fAn
 
 void CNightmareSpider::EndCamera()
 {
-	EndCinematic();
-	SetCinematicFlag0(false);
-	SetCinematicFlag1(true);
+	SendCameraStop();
+	SetLetterbox(false);
+	SetUserInput(true);
 }
 
 
@@ -890,7 +890,7 @@ void CNightmareSpider::UpdateCamera(float fRate, float fUpRate, float fDist)
 
 	DRotation rCamera;
 	g_pServerDE->AlignRotation(&rCamera, &vDir, &g_vUp);
-	SetCinematicCamera(&vCamera, &rCamera);
+	SendCameraPos(&vCamera, &rCamera);
 }
 
 

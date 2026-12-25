@@ -62,7 +62,7 @@ static void RemoveFromList(CLevelEffectLightning *pItem) throw()
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x10152d68
+static PreStart	s_Reset(ClearList);		// 0x10152d68
 
 
 CLevelEffectLightning::CLevelEffectLightning()

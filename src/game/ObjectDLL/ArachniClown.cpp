@@ -313,8 +313,8 @@ void CArachniClown::Gib(DamageInfo *pDamage)
 	g_DeadList.Remove(m_hObject);
 	g_pServerDE->RemoveObject(m_hObject);
 	PlaySplatterSound();
-	if(g_nGibs > 0)
-		BreakBody(m_hObject, m_pGibInfo, pDamage, g_nGibs*2, m_nBlood);
+	if(g_GibDetail.m_nGibs > 0)
+		BreakBody(m_hObject, m_pGibInfo, pDamage, g_GibDetail.m_nGibs*2, m_nBlood);
 }
 
 

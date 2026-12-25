@@ -4,6 +4,7 @@
 
 #include <math.h>
 #include "BaseSpawner.h"
+#include "LevelStats.h"
 #include "CharMgr.h"
 #include "NamedList.h"
 #include "ObjectCreate.h"
@@ -19,7 +20,6 @@
 #include "../Shared/MsgIds.h"
 
 
-extern int	g_nDifficulty;				// 0x1015b678
 
 
 BEGIN_CLASS(CBaseSpawner)
@@ -72,7 +72,7 @@ static void ClearList()		// 0x100d4710
 }
 
 
-static ResetFunction	s_Reset(ClearList);			// 0x1015b748
+static PreStart	s_Reset(ClearList);			// 0x1015b748
 
 
 // ----------------------------------------------------------------------- //
@@ -189,7 +189,7 @@ void CBaseSpawner::PreCreate(ObjectCreate *pCreate, int nType)
 
 		long nMiscFlags = 0;
 		props.GetLong(&nMiscFlags, "MiscFlags");
-		if(!CheckMiscFlags(g_nDifficulty, nMiscFlags))
+		if(!CheckMiscFlags(g_LevelStats.m_nDifficulty, nMiscFlags))
 			*pCreate->m_pUnknown04 |= 2;
 
 		char *pName;

@@ -206,9 +206,9 @@ void CStargrave::InitialUpdate(int nType)
 	if(nType != 3)
 	{
 		g_pServerDE->SetObjectUserFlags2(m_hObject, USRFLG2_48000000);
-		if(g_nDifficulty == 0)
+		if(g_LevelStats.m_nDifficulty == 0)
 			m_fMaxHealth *= 0.5f;
-		else if(g_nDifficulty == 4)
+		else if(g_LevelStats.m_nDifficulty == 4)
 			m_fMaxHealth *= 1.5f;
 		s_DamageBar.m_fMax = m_fMaxHealth;
 		m_fHealth = m_fMaxHealth;
@@ -856,7 +856,7 @@ void CStargrave::UpdateDeath()
 	VEC_NORM(vDir);
 	DRotation rCamera;
 	g_pServerDE->AlignRotation(&rCamera, &vDir, &g_vUp);
-	SetCinematicCamera(&vCamera, &rCamera);
+	SendCameraPos(&vCamera, &rCamera);
 
 	if(m_fTime >= m_fDeathAnim)
 		SetAnim(MA_AMBIENT, true);
@@ -943,9 +943,9 @@ void CStargrave::EndDeath()
 
 void CStargrave::StartDeathCamera(DVector *pPos)
 {
-	StartCinematic();
-	SetCinematicFlag0(true);
-	SetCinematicFlag1(false);
+	SendCameraStart();
+	SetLetterbox(true);
+	SetUserInput(false);
 	VEC_COPY(m_vDeathPos, *pPos);
 	m_vCameraOffset.x = 0.0f;
 	m_vCameraOffset.y = 118.0f;

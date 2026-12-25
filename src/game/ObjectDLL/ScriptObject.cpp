@@ -68,7 +68,7 @@ static void RemoveFromList(CScriptObject *pItem)
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x101531d8
+static PreStart	s_Reset(ClearList);		// 0x101531d8
 
 
 CScriptObject::CScriptObject()

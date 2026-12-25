@@ -93,9 +93,12 @@ class MonsterAnims
 };
 
 // The animations of the models that are loaded.
-class MonsterAnimList : public PtrListBase<MonsterAnims>
+class MonsterAnimList : public OwnerPtrList<MonsterAnims>
 {
 	public:
+
+					MonsterAnimList() : OwnerPtrList<MonsterAnims>(16)	{}
+					~MonsterAnimList()					{DeleteAll();}
 
 		MonsterAnims*	Find(char *pModelName)
 		{

@@ -8,6 +8,7 @@
 
 #include <math.h>
 #include "BaseMonster.h"
+#include "LevelStats.h"
 #include "CacheList.h"
 #include "CharMgr.h"
 #include "DeadList.h"
@@ -27,7 +28,6 @@
 #define FRICTION			5.0f
 
 extern DeadList	g_DeadList;				// 0x10156ed8
-extern int		g_Unknown1015b4f0;		// 0 to 4: the realm of the level (water, earth, air, fire, night)
 
 // The numbers of one type of monster. The size is 0x188.
 struct MonsterData
@@ -218,7 +218,7 @@ static inline void AddKillScore(HOBJECT hPlayer, int nScore)
 // Throws three parts of the body.
 #define THROW_GIBS(pDamage) \
 	CBaseMonster::Gib(pDamage); \
-	if(!g_nGibs) \
+	if(!g_GibDetail.m_nGibs) \
 		return; \
 	DVector vVel, vPos, vMin, vMax, vGibVel; \
 	g_pServerDE->GetVelocity(m_hObject, &vVel); \
@@ -245,8 +245,8 @@ static inline void AddKillScore(HOBJECT hPlayer, int nScore)
 	g_DeadList.Remove(m_hObject); \
 	g_pServerDE->RemoveObject(m_hObject); \
 	PlaySplatterSound(); \
-	if(g_nGibs > 0) \
-		BreakBody(m_hObject, m_pGibInfo, pDamage, g_nGibs, m_nBlood);
+	if(g_GibDetail.m_nGibs > 0) \
+		BreakBody(m_hObject, m_pGibInfo, pDamage, g_GibDetail.m_nGibs, m_nBlood);
 
 // Plays one of the sounds, first to last.
 static inline void PlayRandomSound(char **ppSounds, int nFirst, int nLast, DVector *pPos, int nRadius, DBYTE nVolume)

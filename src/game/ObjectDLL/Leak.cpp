@@ -71,7 +71,7 @@ static void RemoveFromList(CLeak *pItem)
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x10152b58
+static PreStart	s_Reset(ClearList);		// 0x10152b58
 
 
 CLeak::CLeak()

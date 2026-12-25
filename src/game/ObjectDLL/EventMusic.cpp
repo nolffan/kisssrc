@@ -116,7 +116,7 @@ void eventMusic_t::Start()
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	ParseeventMusic_t   [0x100bad50]
 // ----------------------------------------------------------------------- //
-static CCinematicEvent* ParseeventMusic_t(char *pContext, int nArgs, char **ppArgs)
+CCinematicEvent* ParseeventMusic_t(char *pContext, int nArgs, char **ppArgs)
 {
 	bool bSong = false;
 	eventMusic_t *pEvent = new eventMusic_t;

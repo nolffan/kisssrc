@@ -14,9 +14,9 @@
 extern ServerDE	*g_pServerDE;
 extern CommonLT	*g_pCommonLT;
 
-extern DVector	g_vPlayerDims;			// 0x10168650: 20, 56, 20
+extern DVector	g_vPlayerDims;			// 0x10168650: 20, 46, 20
 extern DVector	g_vPlayerCrouchDims;	// 0x10168640: 20, 14, 20
-extern DVector	g_vPlayerNegDims;		// 0x10168660: -20, -56, -20
+extern DVector	g_vPlayerNegDims;		// 0x10168660: -20, -46, -20
 
 static PlayerAnimTable	s_AnimTables[4];	// 0x101643d0: one for each character
 

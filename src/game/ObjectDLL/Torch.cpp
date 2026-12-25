@@ -60,7 +60,7 @@ static void RemoveFromList(CTorch *pItem) throw()
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x10154610
+static PreStart	s_Reset(ClearList);		// 0x10154610
 
 
 CTorch::CTorch(DBYTE nType) : CBaseClass(nType)

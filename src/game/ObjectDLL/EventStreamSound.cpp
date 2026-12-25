@@ -337,3 +337,9 @@ void CCinematicEventStopStream::Load(HMESSAGEREAD hRead)
 	CCinematicEvent::Load(hRead);
 	strcpy(m_Sound, g_pServerDE->ReadFromMessageString(hRead));
 }
+
+
+void RemoveDoneStreams()		// 0x100bcd20
+{
+	s_Streams.RemoveDone();
+}

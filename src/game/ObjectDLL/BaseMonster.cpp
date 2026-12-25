@@ -20,6 +20,8 @@
 #include "Print.h"
 #include "PropReader.h"
 #include "Random.h"
+#include "ScriptMgr.h"
+#include "AmmoItem.h"
 #include "Rotation.h"
 #include "SaveLoad.h"
 #include "../Shared/MsgIds.h"
@@ -31,18 +33,8 @@
 void	HideDamageBar(HOBJECT *phObject);					// 0x100eaa10
 
 // These make the items that a monster can drop.
-pickupItem_t*	CreateDropItem11(ObjectCreate *pCreate);	// 0x100c7bb0
-pickupItem_t*	CreateDropItem12(ObjectCreate *pCreate);	// 0x100c79d0
-pickupItem_t*	CreateDropItem13(ObjectCreate *pCreate);	// 0x100c7db0
-pickupItem_t*	CreateDropItem14(ObjectCreate *pCreate);	// 0x100c7f90
 
 
-struct Unknown10158868
-{
-	DBYTE		m_Unknown00[0xdf];
-	bool		m_Unknowndf;
-};
-extern Unknown10158868	*g_pUnknown10158868;
 
 static char	*s_HitSounds[] =				// 0x10134ec8
 {
@@ -252,7 +244,7 @@ void CBaseMonster::PreCreate(ObjectCreate *pCreate, int nType)
 
 		long nFlags = 0;
 		props.GetLong(&nFlags, "MiscFlags");
-		if(!CheckMiscFlags(g_nDifficulty, nFlags))
+		if(!CheckMiscFlags(g_LevelStats.m_nDifficulty, nFlags))
 			*pCreate->m_pUnknown04 |= 2;
 
 		props.GetByte((DBYTE*)&s_bInvisible, "Invisible");
@@ -292,7 +284,7 @@ void CBaseMonster::InitialUpdate(int nType)
 		return;
 
 	m_pGroup = g_pObjectGroupMgr->FindGroup(m_GroupName);
-	g_nMonsters++;
+	g_LevelStats.m_nMaxKills++;
 	g_pServerDE->SetObjectUserFlags2(m_hObject, 0x48000000);
 
 	m_fTime = g_pServerDE->GetTime();
@@ -337,7 +329,7 @@ void CBaseMonster::InitialUpdate(int nType)
 	m_bStarting = true;
 	g_pPhysicsLT->SetClipToFlags(m_hObject, 0x4013);
 	g_pPhysicsLT->SetClipFlags(m_hObject, 2);
-	SetDifficulty(g_nDifficulty);
+	SetDifficulty(g_LevelStats.m_nDifficulty);
 
 	if(s_bInvisible == true)
 		g_pServerDE->SetObjectColor(m_hObject, 1.0f, 1.0f, 1.0f, 0.75f);
@@ -929,7 +921,7 @@ void CBaseMonster::Update()
 		g_pServerDE->GetObjectRotation(m_hObject, &rRot);
 		g_pServerDE->GetRotationVectors(&rRot, &vUp, &vRight, &m_vForward);
 
-		if(!IsLevelStarted() || (g_pUnknown10158868 && !g_pUnknown10158868->m_Unknowndf))
+		if(!IsLevelStarted() || (g_pScriptMgr && !g_pScriptMgr->m_bLoaded))
 		{
 			SetNextUpdate(m_fUpdateInterval);
 			return;
@@ -945,7 +937,7 @@ void CBaseMonster::Update()
 			return;
 		}
 
-		if(!IsLevelStarted() || (g_pUnknown10158868 && !g_pUnknown10158868->m_Unknowndf))
+		if(!IsLevelStarted() || (g_pScriptMgr && !g_pScriptMgr->m_bLoaded))
 		{
 			SetNextUpdate(m_fUpdateInterval);
 			return;
@@ -1290,10 +1282,10 @@ void CBaseMonster::DropItem(DVector *pVel)
 	pickupItem_t *pItem = 0;
 	switch(m_nDropItem)
 	{
-		case 0x11:	pItem = CreateDropItem11(&create);	break;
-		case 0x12:	pItem = CreateDropItem12(&create);	break;
-		case 0x13:	pItem = CreateDropItem13(&create);	break;
-		case 0x14:	pItem = CreateDropItem14(&create);	break;
+		case 0x11:	pItem = earthAmmoItem_t::Create(&create);	break;
+		case 0x12:	pItem = airAmmoItem_t::Create(&create);	break;
+		case 0x13:	pItem = fireAmmoItem_t::Create(&create);	break;
+		case 0x14:	pItem = waterAmmoItem_t::Create(&create);	break;
 	}
 
 	if(pItem)
@@ -1375,7 +1367,7 @@ void CBaseMonster::Unknown20(DamageInfo *pDamage)
 		m_fHealth -= pDamage->m_fDamage;
 		if(m_fHealth <= 0.0f)
 		{
-			g_nMonstersKilled++;
+			g_LevelStats.m_nPlayerKills++;
 
 			DVector vVel;
 			float fScale = pDamage->m_fDamage * 5.0f;
@@ -2205,7 +2197,7 @@ void CBaseMonster::Gib(DamageInfo *pDamage)
 {
 	AddScore(pDamage->m_hAttacker, m_nScore);
 
-	if(!g_nGibs)
+	if(!g_GibDetail.m_nGibs)
 		return;
 
 	DVector vVel, vPos, vMin, vMax, vDir;
@@ -2220,7 +2212,7 @@ void CBaseMonster::Gib(DamageInfo *pDamage)
 	Random(100.0f, 600.0f);
 	Random(100.0f, 600.0f);
 
-	int nGibs = RandomInt(g_nGibs >> 1, g_nGibs);
+	int nGibs = RandomInt(g_GibDetail.m_nGibs >> 1, g_GibDetail.m_nGibs);
 	for(int i=0; i < nGibs; i++)
 	{
 		vDir.x = Random(0.0f, 2.0f) - 1.0f;
@@ -2263,7 +2255,7 @@ bool CBaseMonster::DamageLimb(DamageInfo damage, float fMin, float fMinDead, int
 
 	if(bGib == true && bDead == true)
 	{
-		RemoveLimbs(m_hObject, m_pGibInfo, true, m_bDeadDone, &damage, g_nGibs, m_nBlood);
+		RemoveLimbs(m_hObject, m_pGibInfo, true, m_bDeadDone, &damage, g_GibDetail.m_nGibs, m_nBlood);
 		return false;
 	}
 

@@ -211,9 +211,9 @@ void CGib::TouchNotify(ObjectRef hObject, float fForce)
 			{
 				char *pSprite;
 				if(m_nBlood == BLOOD_GREEN)
-					pSprite = g_GreenSplatSprites[RandomInt(0, NUM_GREENSPLATS-1)];
+					pSprite = g_GreenSplats[RandomInt(0, NUM_GREENSPLATS-1)];
 				else
-					pSprite = g_SplatSprites[RandomInt(0, NUM_SPLATS-1)];
+					pSprite = g_RedSplats[RandomInt(0, NUM_SPLATS-1)];
 				AddSurfaceSprite(info.m_hPoly, &info.m_Plane.m_Normal, SURFACE_SPLAT, &vHit, pSprite);
 				m_vSplat = vHit;
 			}

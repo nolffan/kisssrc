@@ -8,7 +8,9 @@
 #include "Print.h"
 #include "PropReader.h"
 #include "ServerShell.h"
-#include "TravelData.h"
+#include "LevelStats.h"
+#include "Print.h"
+#include "StrCopy.h"
 #include "../Shared/MsgIds.h"
 
 
@@ -157,27 +159,27 @@ void LevelExit::Go(HOBJECT hPlayer, char *pWorld, char *pNextWorld)
 
 	if(stricmp(pNextWorld, "menu") == 0)
 	{
-		ExitToMenu(0);
+		EndWorld(0);
 		return;
 	}
 
 	if(stricmp(pNextWorld, "endgame") == 0)
 	{
-		ExitToMenu(1);
+		EndWorld(1);
 		return;
 	}
 
-	CopyPath(g_TravelData.m_World, pWorld);
-	CopyPath(g_TravelData.m_NextWorld, pNextWorld);
-	CopyPath(g_TravelData.m_StartPoint, m_StartPoint);
+	CopyPath(g_LevelStats.m_LastWorld, pWorld);
+	CopyPath(g_LevelStats.m_NextWorld, pNextWorld);
+	CopyPath(g_LevelStats.m_StartPoint, m_StartPoint);
 
-	g_TravelData.m_Unknown198 = pPlayer->m_Unknown254;
-	g_TravelData.SetUnknown1c8(pPlayer->m_Unknown26c);
-	g_TravelData.SetUnknown1c4(pPlayer->m_Unknown268);
-	g_TravelData.m_UserFlags = g_pServerDE->GetObjectUserFlags(pPlayer->m_hObject) & 0xffc00000;
+	g_LevelStats.m_nEndScore = pPlayer->m_Unknown254;
+	g_LevelStats.SetEndTime(pPlayer->m_Unknown26c);
+	g_LevelStats.SetStartTime(pPlayer->m_Unknown268);
+	g_LevelStats.m_nArmor = g_pServerDE->GetObjectUserFlags(pPlayer->m_hObject) & 0xffc00000;
 
 	HMESSAGEWRITE hMsg = g_pServerDE->StartMessage(0, MID_PLAYER_EXITLEVEL);
-	g_TravelData.Write(hMsg);
+	g_LevelStats.WriteAll(hMsg);
 	g_pServerDE->WriteToMessageByte(hMsg, g_pServerShell->GetLoadType());
 	g_pServerDE->EndMessage(hMsg);
 }

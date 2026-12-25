@@ -50,7 +50,7 @@ CBossCharacterTiberius::CBossCharacterTiberius()
 	m_fMaxHealth = 4000.0f;
 	m_fTurnScale = 1.0f;
 	m_fDamageScale = 1.0f;
-	switch(g_nDifficulty)
+	switch(g_LevelStats.m_nDifficulty)
 	{
 		case 0:
 		case 1:

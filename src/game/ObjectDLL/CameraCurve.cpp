@@ -332,9 +332,9 @@ static float NearAngle(float fAngle1, float fAngle2)
 
 CameraCurve::CameraCurve()
 {
-	m_pPoint1 = new CurvePoint;
-	m_pPoint2 = new CurvePoint;
-	m_pPoint3 = new CurvePoint;
+	m_pPoint1 = new CameraPoint;
+	m_pPoint2 = new CameraPoint;
+	m_pPoint3 = new CameraPoint;
 }
 
 
@@ -368,7 +368,7 @@ inline void ClampVel(float &fVel, float fLimit)
 }
 
 // The direction from pPoint to pNext. Gives the length.
-inline float SetDirection(CurvePoint *pPoint, CurvePoint *pFrom, CurvePoint *pTo)
+inline float SetDirection(CameraPoint *pPoint, CameraPoint *pFrom, CameraPoint *pTo)
 {
 	VEC_SUB(pPoint->m_vVel, pTo->m_vPos, pFrom->m_vPos);
 	return NormalizeDirect(&pPoint->m_vVel);
@@ -439,7 +439,7 @@ void CameraCurve::Start(CameraPlace *pPlace1, float fTime1, CameraPlace *pPlace2
 
 void CameraCurve::Next(float fTime, CameraPlace *pPlace)
 {
-	CurvePoint *pPoint = m_pPoint1;
+	CameraPoint *pPoint = m_pPoint1;
 	m_pPoint1 = m_pPoint2;
 	m_pPoint2 = m_pPoint3;
 	m_fTime1 = m_fTime2;
@@ -555,7 +555,7 @@ void CameraCurve::Load(HMESSAGEREAD hRead)
 }
 
 
-void CurvePoint::Save(HMESSAGEWRITE hWrite)
+void CameraPoint::Save(HMESSAGEWRITE hWrite)
 {
 	g_pServerDE->WriteToMessageVector(hWrite, &m_vPos);
 	g_pServerDE->WriteToMessageVector(hWrite, &m_vVel);
@@ -567,7 +567,7 @@ void CurvePoint::Save(HMESSAGEWRITE hWrite)
 }
 
 
-void CurvePoint::Load(HMESSAGEREAD hRead)
+void CameraPoint::Load(HMESSAGEREAD hRead)
 {
 	g_pServerDE->ReadFromMessageVector(hRead, &m_vPos);
 	g_pServerDE->ReadFromMessageVector(hRead, &m_vVel);

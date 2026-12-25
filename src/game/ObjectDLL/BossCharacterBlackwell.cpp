@@ -93,7 +93,7 @@ CBossCharacterBlackwell::CBossCharacterBlackwell()
 	m_pWalker->SetGravity(false);
 
 	m_fMaxHealth = 10000.0f;
-	switch(g_nDifficulty)
+	switch(g_LevelStats.m_nDifficulty)
 	{
 		case 4:
 			m_fMaxHealth = 20000.0f;
@@ -475,7 +475,7 @@ void CBossCharacterBlackwell::UpdateSummon(float fTime)
 		VEC_SUB(vDir, m_vPos, vCamera);
 		vDir.Normalize();
 		g_pServerDE->AlignRotation(&rRot, &vDir, &g_vUp);
-		SetCinematicCamera(&vCamera, &rRot);
+		SendCameraPos(&vCamera, &rRot);
 	}
 
 	switch(m_nSummonStep)
@@ -824,7 +824,7 @@ void CBossCharacterBlackwell::UpdateDead(float fTime)
 	if(m_EndTimer.IsActive() && m_EndTimer.IsDone(fTime))
 	{
 		RunScriptObject("bossend");
-		EndCinematic();
+		SendCameraStop();
 		SetState(BLACKWELL_WAIT);
 	}
 
@@ -846,7 +846,7 @@ void CBossCharacterBlackwell::UpdateDead(float fTime)
 		VEC_SUB(vDir, m_vPos, vCamera);
 		vDir.Normalize();
 		g_pServerDE->AlignRotation(&rRot, &vDir, &g_vUp);
-		SetCinematicCamera(&vCamera, &rRot);
+		SendCameraPos(&vCamera, &rRot);
 	}
 }
 
@@ -978,9 +978,9 @@ void CBossCharacterBlackwell::Unknown20(DamageInfo *pDamage)
 		if(!pPlayer)
 			return;
 		SetPlayerFlag13e(pPlayer);
-		StartCinematic();
-		SetCinematicFlag0(true);
-		SetCinematicFlag1(false);
+		SendCameraStart();
+		SetLetterbox(true);
+		SetUserInput(false);
 		m_SummonTimer.Start(5.0f);
 		m_fCameraAngle = Random(0.0f, 359.0f);
 		m_fCameraDist = 250.0f;
@@ -1018,9 +1018,9 @@ void CBossCharacterBlackwell::Unknown20(DamageInfo *pDamage)
 		if(!pPlayer)
 			return;
 		SetPlayerFlag13e(pPlayer);
-		StartCinematic();
-		SetCinematicFlag0(true);
-		SetCinematicFlag1(false);
+		SendCameraStart();
+		SetLetterbox(true);
+		SetUserInput(false);
 		SetAIPaused(true);
 		m_SummonTimer.Start(5.0f);
 		m_fCameraAngle = Random(0.0f, 359.0f);

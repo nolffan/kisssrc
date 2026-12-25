@@ -9,7 +9,7 @@
 #include "PlayerObj.h"
 #include "Print.h"
 #include "Sound.h"
-#include "TravelData.h"
+#include "LevelStats.h"
 #include "../Shared/MsgIds.h"
 
 
@@ -45,7 +45,7 @@ void CTriggerBrush_Secret::InitialUpdate(int nType)
 	g_pServerDE->SetObjectState(m_hObject, OBJSTATE_INACTIVE);
 
 	if(nType != 3)
-		g_TravelData.m_nSecrets++;
+		g_LevelStats.m_nMaxSecrets++;
 }
 
 
@@ -64,7 +64,7 @@ void CTriggerBrush_Secret::Enter(HOBJECT &hObject)
 	SoundInfo sound;
 	sound.PlayLocal("sounds/pickups/secret.wav", 0, 0);
 
-	g_TravelData.m_nSecretsFound++;
+	g_LevelStats.m_nFoundSecrets++;
 	HCLIENT hClient = pPlayer->m_hClient;
 	PrintColor2(hClient, 1, 3.0f, GetTableString(4));
 	m_bFound = true;

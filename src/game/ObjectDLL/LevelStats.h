@@ -6,7 +6,7 @@
 #ifndef __LEVELSTATS_H__
 #define __LEVELSTATS_H__
 
-#include <windows.h>
+typedef void	*HANDLE;
 #include "cpp_server_de.h"
 
 #define MAX_WORLDNAME		0x7f
@@ -49,6 +49,8 @@ class LevelStats
 		void			SetCharacter(int n)		{m_nCharacter = n;}
 		float			GetDistance()			{return m_fDistance;}
 		float			GetStartTime()			{return m_fStartTime;}
+		void			SetStartTime(float f)	{m_fStartTime = f;}
+		void			SetEndTime(float f)		{m_fEndTime = f;}
 		float			GetEndTime()			{return m_fEndTime;}
 
 		int				m_nCharacter;			// +0x04
@@ -57,7 +59,7 @@ class LevelStats
 		char			m_NextWorld[MAX_WORLDNAME];		// +0x8b
 		char			m_StartPoint[MAX_WORLDNAME];	// +0x10a
 		DDWORD			m_nArmor;				// +0x18c
-		int				m_Unknown190;			// 2 at the start; possibly the difficulty
+		int				m_nDifficulty;			// +0x190: 0 is the lowest, 4 is the highest
 		DDWORD			m_nStartScore;			// +0x194
 		DDWORD			m_nEndScore;			// +0x198
 		DDWORD			m_nMaxKills;			// +0x19c

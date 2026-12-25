@@ -554,13 +554,13 @@ void CBossCharacterFortunado::EndMedium()
 // If the parts of bodies are off, retail does not remove the object.
 void CBossCharacterFortunado::Explode()
 {
-	if(g_nGibs)
+	if(g_GibDetail.m_nGibs)
 	{
 		DVector vPos, vMin, vMax;
 		g_pServerDE->GetObjectDims(m_hObject, &vMin, &vMax);
 		g_pServerDE->GetObjectPos(m_hObject, &vPos);
 		AddGibEffect(&vPos, &vMin, &vMax, 1.0f);
-		if(g_nGibs > 0)
+		if(g_GibDetail.m_nGibs > 0)
 		{
 			for(int i=0; i < 20; i++)
 			{

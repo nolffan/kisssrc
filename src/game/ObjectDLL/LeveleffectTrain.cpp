@@ -65,7 +65,7 @@ static void RemoveFromList(CLeveleffectTrain *pItem)
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x10153948
+static PreStart	s_Reset(ClearList);		// 0x10153948
 
 
 CLeveleffectTrain::CLeveleffectTrain() : CBaseClass(OT_MODEL)

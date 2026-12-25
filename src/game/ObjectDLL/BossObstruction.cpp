@@ -25,7 +25,7 @@ static void ResetObstructions()
 	g_BossObstructions.Reset();
 }
 
-static ResetFunction	s_ResetObstructions(ResetObstructions);		// 0x10150760
+static PreStart	s_ResetObstructions(ResetObstructions);		// 0x10150760
 
 
 CBossObstruction::CBossObstruction() : CBaseClass(OT_NORMAL)

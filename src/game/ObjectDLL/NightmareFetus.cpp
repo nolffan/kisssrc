@@ -132,7 +132,7 @@ void CNightmareFetus::InitialUpdate(int nType)
 	if(nType == 3)
 		return;
 
-	if(g_nDifficulty == 0)
+	if(g_LevelStats.m_nDifficulty == 0)
 	{
 		m_fMaxHealth *= 0.5f;
 		m_fShotTurnRate *= 0.5f;
@@ -142,7 +142,7 @@ void CNightmareFetus::InitialUpdate(int nType)
 		m_fMinWait *= 2.0f;
 		m_fMaxWait *= 1.5f;
 	}
-	else if(g_nDifficulty == 4)
+	else if(g_LevelStats.m_nDifficulty == 4)
 	{
 		m_fMaxHealth *= 1.25f;
 		m_fShotTurnRate *= 1.25f;
@@ -967,7 +967,7 @@ void CNightmareFetus::Explode()
 	g_pServerDE->GetObjectPos(m_hObject, &vPos);
 	g_pServerDE->Physics()->GetObjectDims(m_hObject, &vMin, &vMax);
 	AddGibEffect(&vPos, &vMin, &vMax, 1.0f);
-	if(g_nGibs > 0)
+	if(g_GibDetail.m_nGibs > 0)
 	{
 		DVector vBody, vUp, vRight, vForward, vGib;
 

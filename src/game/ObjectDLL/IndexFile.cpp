@@ -4,6 +4,19 @@
 
 #include "IndexFile.h"
 
+IndexFile	*g_pSpriteIndices;		// 0x10164268
+IndexFile	*g_pSkinIndices;		// 0x1016426c
+IndexFile	*g_pPamphletIndices;		// 0x10164270
+IndexFile	*g_pQuestNames;		// 0x10164274
+IndexFile	*g_pModelIndices;		// 0x10164278
+IndexFile	*g_pMapMessages;		// 0x1016427c
+IndexFile	*g_pGibIndices;		// 0x10164280
+IndexFile	*g_pMessageIndices;		// 0x10164284
+IndexFile	*g_pTextureIndices;		// 0x10164288
+IndexFile	*g_pNodeIndices;		// 0x1016428c
+IndexFile	*g_pMusicIndices;		// 0x10164290
+IndexFile	*g_pWorldOrder;		// 0x10164294
+
 extern ServerDE	*g_pServerDE;
 
 

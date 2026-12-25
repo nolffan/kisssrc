@@ -57,7 +57,7 @@ static void RemoveFromList(CDoorRotatingStayOpen *pDoor)
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x10150d48
+static PreStart	s_Reset(ClearList);		// 0x10150d48
 
 
 CDoorRotatingStayOpen::CDoorRotatingStayOpen()

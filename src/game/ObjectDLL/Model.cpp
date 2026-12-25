@@ -63,7 +63,7 @@ static void RemoveFromList(CModel *pItem)
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x10152e18
+static PreStart	s_Reset(ClearList);		// 0x10152e18
 
 
 CModel::CModel() : CBaseClass(OT_MODEL)

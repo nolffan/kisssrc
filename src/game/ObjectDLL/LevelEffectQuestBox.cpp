@@ -134,7 +134,7 @@ void CLevelEffectQuestBox::Unknown18(DDWORD p1)
 
 
 // Puts the item in the level again at a position, with a velocity.
-static bool ThrowItem(pickupItem_t *pItem, DVector *pPos, DVector *pVel)		// 0x10041380
+bool ThrowItem(pickupItem_t *pItem, DVector *pPos, DVector *pVel)		// 0x10041380
 {
 	if(!pItem)
 		return false;

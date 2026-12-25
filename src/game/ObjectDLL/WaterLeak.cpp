@@ -63,7 +63,7 @@ static void RemoveFromList(CWaterLeak *pItem)
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x10154868
+static PreStart	s_Reset(ClearList);		// 0x10154868
 
 
 CWaterLeak::CWaterLeak()

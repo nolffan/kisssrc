@@ -190,19 +190,19 @@ void CHeadless::PreCreate(ObjectCreate *pCreate, int nType)
 	if(nType != 3)
 	{
 		pCreate->SetFilename(MODEL_HEADLESS);
-		pCreate->SetSkinName(s_HeadlessSkins[g_Unknown1015b4f0]);
+		pCreate->SetSkinName(s_HeadlessSkins[g_LevelStats.m_nRealm]);
 		*pCreate->m_pFlags &= ~(FLAG_SHADOW | FLAG_MODELGOURAUDSHADE);
 	}
 
-	if(g_Unknown1015b4f0 == 0)
+	if(g_LevelStats.m_nRealm == 0)
 		m_pGibInfo = g_ModelMgr.AddKnown(0);
-	else if(g_Unknown1015b4f0 == 1)
+	else if(g_LevelStats.m_nRealm == 1)
 		m_pGibInfo = g_ModelMgr.AddKnown(1);
-	else if(g_Unknown1015b4f0 == 2)
+	else if(g_LevelStats.m_nRealm == 2)
 		m_pGibInfo = g_ModelMgr.AddKnown(2);
-	else if(g_Unknown1015b4f0 == 3)
+	else if(g_LevelStats.m_nRealm == 3)
 		m_pGibInfo = g_ModelMgr.AddKnown(3);
-	else if(g_Unknown1015b4f0 == 4)
+	else if(g_LevelStats.m_nRealm == 4)
 		m_pGibInfo = g_ModelMgr.AddKnown(4);
 
 	CACHE_SOUNDS(s_SightSounds)
@@ -377,7 +377,7 @@ bool CHeadless::DamageLimb(DamageInfo damage, float fMin, float fMinDead, int nC
 
 	if(bGib == true && bDead == true)
 	{
-		RemoveLimbs(m_hObject, m_pGibInfo, true, m_bDeadDone, &damage, g_nGibs, m_nBlood);
+		RemoveLimbs(m_hObject, m_pGibInfo, true, m_bDeadDone, &damage, g_GibDetail.m_nGibs, m_nBlood);
 		DebugPrintf("  RandomLimbLoss 2");
 		return false;
 	}

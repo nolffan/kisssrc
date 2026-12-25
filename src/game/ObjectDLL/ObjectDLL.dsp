@@ -105,10 +105,6 @@ SOURCE=.\AmmoItem.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\ArachniClown.cpp
-# End Source File
-# Begin Source File
-
 SOURCE=.\ArmorItem.cpp
 # End Source File
 # Begin Source File
@@ -118,7 +114,6 @@ SOURCE=.\Attractor.cpp
 # Begin Source File
 
 SOURCE=.\Barrel.cpp
-SOURCE=.\BallBuster.cpp
 # End Source File
 # Begin Source File
 
@@ -135,14 +130,6 @@ SOURCE=.\BaseProjectile.cpp
 # Begin Source File
 
 SOURCE=.\BaseSpawner.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\BladeDisc.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\BladeMaster.cpp
 # End Source File
 # Begin Source File
 
@@ -182,10 +169,6 @@ SOURCE=.\BrainShot.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\CameraCurve.cpp
-# End Source File
-# Begin Source File
-
 SOURCE=.\CannonBall.cpp
 # End Source File
 # Begin Source File
@@ -203,15 +186,6 @@ SOURCE=.\CinematicPointCamera.cpp
 # Begin Source File
 
 SOURCE=.\CitySquareFountain.cpp
-SOURCE=.\CinematicCamera.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\CinematicEvent.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\CinematicScript.cpp
 # End Source File
 # Begin Source File
 
@@ -271,158 +245,6 @@ SOURCE=.\ElectrifiedWater.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\EventAmbientSound.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventBatwing.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventBossController.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventCameraFOV.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventCameraPath.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventCameraPos.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventDamageBrush.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventEarthquake.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventExplosion.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventFogFade.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventFountain.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventHellspore.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventHint.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventInventory.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventItem.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventLetterbox.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventLevelVar.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventLightning.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventModel.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventMonster.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventMovePlayer.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventMusic.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventNightmareChild.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventPlayer.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventScript.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventScriptObject.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventSound.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventStargrave.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventStreamSound.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventSwitch.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventTorch.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventTrigger.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventTriggerGeneric.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventTurnPlayer.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventUserInput.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventWater.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventWaterLeak.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\EventWindow.cpp
-# End Source File
-# Begin Source File
-
 SOURCE=.\ExternalFloat.cpp
 # End Source File
 # Begin Source File
@@ -435,23 +257,7 @@ SOURCE=.\FatGub.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\FatLady.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\Gasbag.cpp
-# End Source File
-# Begin Source File
-
 SOURCE=.\GasbagCloud.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\Grinder.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\GroundPound.cpp
 # End Source File
 # Begin Source File
 
@@ -536,7 +342,6 @@ SOURCE=.\ModelDeco.cpp
 # Begin Source File
 
 SOURCE=.\MultiMgr.cpp
-SOURCE=.\MeanieBeanie.cpp
 # End Source File
 # Begin Source File
 
@@ -660,10 +465,6 @@ SOURCE=.\SaveFile.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\ScriptCommands.cpp
-# End Source File
-# Begin Source File
-
 SOURCE=.\ScriptMgr.cpp
 # End Source File
 # Begin Source File
@@ -716,22 +517,6 @@ SOURCE=.\StringTable.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\Strongman.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\StrutterFire.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\StrutterIce.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\Stump.cpp
-# End Source File
-# Begin Source File
-
 SOURCE=.\StumpFireball.cpp
 # End Source File
 # Begin Source File
@@ -745,7 +530,6 @@ SOURCE=.\SwitchRotating.cpp
 # Begin Source File
 
 SOURCE=.\SwitchSlide.cpp
-SOURCE=.\Tickler.cpp
 # End Source File
 # Begin Source File
 
@@ -1149,10 +933,6 @@ SOURCE=.\Trace.h
 # End Source File
 # Begin Source File
 
-SOURCE=.\TravelData.h
-# End Source File
-# Begin Source File
-
 SOURCE=.\TriggerBrush.h
 # End Source File
 # Begin Source File
@@ -1194,10 +974,6 @@ SOURCE=.\BaseMonster.cpp
 # Begin Source File
 
 SOURCE=.\BaseClass.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\MarkerList.h
 # End Source File
 # Begin Source File
 
@@ -1463,10 +1239,6 @@ SOURCE=.\ScriptState.h
 # End Source File
 # Begin Source File
 
-SOURCE=.\Unipsycho.cpp
-# End Source File
-# Begin Source File
-
 SOURCE=.\Volume.cpp
 # End Source File
 # Begin Source File
@@ -1708,6 +1480,270 @@ SOURCE=.\BossAI.h
 # Begin Source File
 
 SOURCE=.\NightmareSpider.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ArachniClown.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BallBuster.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BladeDisc.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BladeMaster.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CameraCurve.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CinematicCamera.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CinematicEvent.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CinematicScript.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventAmbientSound.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventBatwing.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventBossController.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventCameraFOV.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventCameraPath.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventCameraPos.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventDamageBrush.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventEarthquake.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventExplosion.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventFogFade.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventFountain.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventHellspore.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventHint.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventInventory.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventLetterbox.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventLevelVar.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventLightning.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventModel.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventMonster.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventMovePlayer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventMusic.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventNightmareChild.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventPlayer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventScript.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventScriptObject.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventSound.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventStargrave.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventStreamSound.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventSwitch.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventTorch.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventTrigger.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventTriggerGeneric.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventTurnPlayer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventUserInput.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventWater.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventWaterLeak.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventWindow.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FatLady.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Gasbag.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Grinder.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GroundPound.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MeanieBeanie.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScriptCommands.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Strongman.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StrutterFire.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StrutterIce.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Stump.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Tickler.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Unipsycho.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WorldProperties.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WorldProperties.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\PathCurve.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GibDetail.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GibDetail.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\GameTables.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MessageNames.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ArmorModels.cpp
 # End Source File
 # End Target
 # End Project

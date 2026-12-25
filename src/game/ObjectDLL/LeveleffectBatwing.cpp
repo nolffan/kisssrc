@@ -67,7 +67,7 @@ static void RemoveFromList(CLeveleffectBatwing *pItem)
 }
 
 
-static ResetFunction	s_Reset(ClearList);		// 0x101529e0
+static PreStart	s_Reset(ClearList);		// 0x101529e0
 
 
 CLeveleffectBatwing::CLeveleffectBatwing()

@@ -20,6 +20,7 @@
 #include "SaveLoad.h"
 #include "Sound.h"
 #include "Spawner.h"
+#include "SpriteEffects.h"
 #include "../Shared/MsgIds.h"
 #include "Trace.h"
 
@@ -36,7 +37,6 @@
 #define SND_DEATH			"sounds/environment/spawner/spawndeath.wav"
 
 // A beam between nodes of two models, with the indices of their names.
-void	StartIndexBeam(HOBJECT hObject1, int nNode1, HOBJECT hObject2, int nNode2, int nSprite, DDWORD dwFlags);	// 0x100d9ff0
 
 
 struct SpawnerNode
@@ -209,7 +209,7 @@ void CSpawner::InitialUpdate(int nType)
 		DVector vMin, vMax;
 		HMODELANIM hAnim;
 
-		g_nMonsters++;
+		g_LevelStats.m_nMaxKills++;
 		g_pServerDE->SetObjectUserFlags2(m_hObject, 0x48000000);
 		hAnim = g_pServerDE->GetAnimIndex(m_hObject, "Dormant");
 		g_pServerDE->SetModelAnimation(m_hObject, hAnim);
@@ -425,7 +425,7 @@ void CSpawner::Die(DamageInfo *pDamage)
 	ObjectGroup *pGroup = g_pObjectGroupMgr->FindGroup(m_GroupName);
 	if(pGroup)
 		pGroup->AddDead();
-	g_nMonstersKilled++;
+	g_LevelStats.m_nPlayerKills++;
 }
 
 
@@ -577,7 +577,7 @@ void CSpawner::MakeSpark()
 	int nBase = FindNearBase(&vPos);
 	if(nBase != -1)
 	{
-		StartIndexBeam(m_hObject, s_BaseNodes[nBase].m_nIndex, m_hTop, s_TopNodes[nTop].m_nIndex, m_nSprite, 0x247);
+		StartNodeBeam(m_hObject, s_BaseNodes[nBase].m_nIndex, m_hTop, s_TopNodes[nTop].m_nIndex, m_nSprite, 0x247);
 		SoundInfo sound;
 		sound.Play3D(s_SparkSounds[RandomInt(0, 2)], &vPos, 0, SOUNDRADIUS_LARGE, 0);
 	}

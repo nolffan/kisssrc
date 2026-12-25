@@ -27,7 +27,6 @@ END_CLASS_DEFAULT(CGubBox, CBaseClass, NULL, NULL)
 
 static char		s_GubModel[] = "models/creatures/fatgub.abc";
 static char		s_GubSkin[] = "skins/creatures/fatgub.dtx";
-static char		s_GubNode[] = "Root";
 static float	s_fGubHealth = 15.0f;
 static char		*s_pGubSounds[] =
 {
@@ -153,7 +152,7 @@ void CFatGub::InitialUpdate(int nType)
 		if(pBox)
 		{
 			m_hBox.Set(pBox->m_hObject);
-			pBox->Attach(m_hObject, s_GubNode);
+			pBox->Attach(m_hObject, "Root");
 		}
 		else
 			m_hBox.Clear();

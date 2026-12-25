@@ -3,6 +3,7 @@
 // object.lto 0x100fc690 to 0x100fcbd0. The names are ours.
 
 #include "../Shared/MsgIds.h"
+#include "BaseMonster.h"
 #include "CharMgr.h"
 #include "ObjectMessage.h"
 #include "PlayerCamera.h"
@@ -12,7 +13,6 @@
 extern ServerDE	*g_pServerDE;
 
 class CBaseMonster;
-CBaseMonster*	MonsterFromHandle(HOBJECT &hObject);	// 0x1006d910
 
 static HOBJECT	s_hDebugTarget;		// 0x1016da8c
 extern bool		g_Unknown1016da90;
@@ -50,7 +50,7 @@ void PlayerCamera::NextMonster(HCLIENT hClient)
 	}
 
 	HOBJECT hMonster = hObject;
-	if(MonsterFromHandle(hMonster))
+	if(CBaseMonster::FromHandle(hMonster))
 	{
 		SetTarget(hClient, hObject, 0);
 		s_hDebugTarget = m_hTarget;

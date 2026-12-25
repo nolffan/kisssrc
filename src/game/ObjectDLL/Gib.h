@@ -36,8 +36,8 @@ class CGib : public CBaseClass
 #define NUM_GREENSPLATS		4
 
 // The marks of blood on the surfaces.
-extern char	*g_SplatSprites[NUM_SPLATS];				// 0x10141944
-extern char	*g_GreenSplatSprites[NUM_GREENSPLATS];		// 0x10141958
+extern char	*g_RedSplats[NUM_SPLATS];				// 0x10141944
+extern char	*g_GreenSplats[NUM_GREENSPLATS];		// 0x10141958
 
 CGib*	CreateGib(ObjectCreateStruct *pStruct, HOBJECT hOwner, DVector *pPos, DRotation *pRot, DVector *pVel, int nBlood);	// 0x100db530
 

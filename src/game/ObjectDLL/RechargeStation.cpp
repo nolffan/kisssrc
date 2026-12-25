@@ -65,9 +65,9 @@ void CRechargeStation::InitialUpdate(int nType)
 	if(nType == 3)
 		return;
 
-	if(g_nDifficulty == 0)
+	if(g_LevelStats.m_nDifficulty == 0)
 		m_fMaxHealth *= 0.5f;
-	else if(g_nDifficulty == 4)
+	else if(g_LevelStats.m_nDifficulty == 4)
 		m_fMaxHealth *= 1.5f;
 
 	g_RechargeBar.m_fMax = m_fMaxHealth;

@@ -4,6 +4,7 @@
 
 #include <string.h>
 #include "../Shared/MsgIds.h"
+#include "LevelStats.h"
 #include "PickupItem.h"
 #include "ObjectCreate.h"
 #include "ObjectFlags.h"
@@ -18,11 +19,10 @@
 #include "SaveLoad.h"
 #include "ServerShell.h"
 
-extern int	g_nDifficulty;								// 0x1015b678 (name ours)
 
 inline bool IsInDifficulty(DDWORD dwFlags)
 {
-	return CheckMiscFlags(g_nDifficulty, dwFlags);
+	return CheckMiscFlags(g_LevelStats.m_nDifficulty, dwFlags);
 }
 
 float	g_fWeaponRespawnTime = -1.0f;

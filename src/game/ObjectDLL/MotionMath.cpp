@@ -2,13 +2,12 @@
 //
 // object.lto 0x100d28c0 to 0x100d32d0.
 
+#include "BaseClass.h"
 #include "MotionMath.h"
 #include "Random.h"
 #include "Rotation.h"
 #include "VecMath.h"
 
-extern DVector	g_vUnknown1016de38;		// 0x1016de48
-extern DVector	g_vUp;		// 0x1016de48
 
 
 void RandomDirection(DVector *pDir)
@@ -55,7 +54,7 @@ void TurnDirection(DVector *pFrom, DVector *pTo, float fRate, float fTime, DVect
 		}
 		else
 		{
-			CrossVec(&vSide, pFrom, &g_vUnknown1016de38);
+			CrossVec(&vSide, pFrom, &g_vUp);
 			Normalize(&vSide);
 			CrossVec(&vAxis, pFrom, &vSide);
 		}

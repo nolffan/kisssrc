@@ -45,6 +45,12 @@ CBossEffectBattlePoint* CBossEffectBattlePoint::Spawn(DBYTE nEffect, DBYTE nVal)
 }
 
 
+void CBossEffectBattlePoint::PreCreate(ObjectCreate *pCreate, int nType)
+{
+	CBossEffect::PreCreate(pCreate, nType);
+}
+
+
 void CBossEffectBattlePoint::InitialUpdate(int nType)
 {
 	CBaseClass::InitialUpdate(nType);

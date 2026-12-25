@@ -30,6 +30,6 @@ class Script
 };
 
 // The result is in a buffer of 256 bytes.
-char*	FormatString256(char *pDest, char *pFormat, ...);	// 0x1002df30
+char*	FormatString(char *pDest, char *pFormat, ...);	// 0x1002df30
 
 #endif  // __SCRIPT_H__
