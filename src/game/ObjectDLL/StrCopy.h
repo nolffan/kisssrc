@@ -28,6 +28,7 @@ class FixedString
 
 		void		Set(char *pText)			{CopyString(m_Text, pText, SIZE-1);}
 					operator char*()			{return m_Text;}
+		bool		IsEmpty()					{return m_Text[0] == 0;}
 
 		void		ToLower()
 		{

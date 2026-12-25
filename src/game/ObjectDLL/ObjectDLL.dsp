@@ -113,6 +113,10 @@ SOURCE=.\Attractor.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Barrel.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseClass.cpp
 # End Source File
 # Begin Source File
@@ -169,6 +173,22 @@ SOURCE=.\CannonBall.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\CinematicPath.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CinematicPoint.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CinematicPointCamera.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CitySquareFountain.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ColdTar.cpp
 # End Source File
 # Begin Source File
@@ -178,6 +198,22 @@ SOURCE=.\ColdWater.cpp
 # Begin Source File
 
 SOURCE=.\Commands.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Crate.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CrystalBall.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Debris.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DebrisModels.cpp
 # End Source File
 # Begin Source File
 
@@ -198,6 +234,10 @@ SOURCE=.\DoorRotatingStayOpenAxis.cpp
 # Begin Source File
 
 SOURCE=.\DoorSliding.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DynamicLight.cpp
 # End Source File
 # Begin Source File
 
@@ -237,6 +277,18 @@ SOURCE=.\JumpTarget.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\FerrisWheel.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FlowingWater.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Hellspore.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Ladder.cpp
 # End Source File
 # Begin Source File
@@ -249,6 +301,38 @@ SOURCE=.\LevelStats.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Leak.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LeveleffectBatwing.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LevelEffectLightning.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LevelEffectQuestBox.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LevelVars.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Model.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ModelDeco.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MultiMgr.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\MeaniePin.cpp
 # End Source File
 # Begin Source File
@@ -258,10 +342,6 @@ SOURCE=.\MonsterSpawner.cpp
 # Begin Source File
 
 SOURCE=.\MotionMath.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\MultiMgr.cpp
 # End Source File
 # Begin Source File
 
@@ -357,6 +437,10 @@ SOURCE=.\ScriptState.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\ScriptObject.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Slime.cpp
 # End Source File
 # Begin Source File
@@ -381,11 +465,31 @@ SOURCE=.\StarMine.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\SoundAmbient.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SoundProfiles.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\StringTable.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\StumpFireball.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Switch.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SwitchRotating.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SwitchSlide.cpp
 # End Source File
 # Begin Source File
 
@@ -856,6 +960,10 @@ SOURCE=.\PickupItem.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\WaterMesh.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\WeaponItem.cpp
 # End Source File
 # Begin Source File
@@ -881,6 +989,10 @@ SOURCE=.\BossFortunadoEffects.cpp
 # Begin Source File
 
 SOURCE=.\Water.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Window.cpp
 # End Source File
 # Begin Source File
 

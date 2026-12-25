@@ -18,6 +18,7 @@ class DamageBar
 {
 	public:
 
+					DamageBar();													// 0x100eaa50
 					DamageBar(int nLevel, float fMax, char *pName, float fTime);	// 0x100eaab0
 
 		int			m_nLevel;			// +0x00

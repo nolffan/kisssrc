@@ -109,8 +109,15 @@ static DVector	s_vDims(20.0f, 46.0f, 20.0f);			// 0x10168650
 static DVector	s_vMin(-20.0f, -46.0f, -20.0f);			// 0x10168660
 
 
-IMPLEMENT_GAMECLASS(CPlayerObj)
+IMPLEMENT_FROMHANDLE(CPlayerObj)
 IMPLEMENT_FROMOBJECT(CPlayerObj)
+
+
+// This one uses the same static variable as FromHandle.
+CPlayerObj* CPlayerObj::Create(ObjectCreateStruct *pStruct)
+{
+	return (CPlayerObj*)g_pServerDE->CreateObject(GetClassHandle(), pStruct);
+}
 
 
 bool CPlayerObj::IsClass(HOBJECT &hObject)

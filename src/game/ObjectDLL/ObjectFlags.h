@@ -8,6 +8,7 @@
 #define __OBJECTFLAGS_H__
 
 #include "cpp_server_de.h"
+#include "ObjectCalls.h"
 
 extern ServerDE	*g_pServerDE;
 
@@ -31,6 +32,28 @@ typedef DRESULT	(*SetModelFilesFn)(HOBJECT hObject, char *pModel, char *pSkin, c
 inline void		SetModelFiles(HOBJECT hObject, char *pModel, char *pSkin, char *pEnvMap)
 {
 	((SetModelFilesFn)g_pServerDE->SetModelFilenames)(hObject, pModel, pSkin, pEnvMap);
+}
+
+inline void		SetObjectDims(HOBJECT hObject, DVector *pMin, DVector *pMax, DDWORD dwFlags)
+{
+	g_pServerDE->Physics()->SetObjectDims(hObject, pMin, pMax, dwFlags);
+}
+
+// The animation that plays.
+inline HMODELANIM	GetCurAnim(HOBJECT hObject)
+{
+	return g_pServerDE->GetModelAnimation(hObject);
+}
+
+// The size of the model in an animation.
+inline void		GetDimsOfAnim(HOBJECT hObject, DVector *pMin, DVector *pMax, HMODELANIM hAnim)
+{
+	g_pServerDE->GetModelAnimUserDims(hObject, pMin, pMax, hAnim);
+}
+
+inline char*	GetNameOf(HOBJECT hObject)
+{
+	return g_pServerDE->GetObjectName(hObject);
 }
 
 #endif  // __OBJECTFLAGS_H__

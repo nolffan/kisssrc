@@ -126,7 +126,7 @@ def flags(f):
     if not f: return '0'
     r=[]
     G=(f>>6)&0x3f
-    if G: r.append('PF_GROUP%d'%[k for k in range(6) if G>>k&1][0]) if bin(G).count('1')==1 else r.append('0x%x'%(G<<6))
+    if G: r.append('PF_GROUP%d'%[k+1 for k in range(6) if G>>k&1][0]) if bin(G).count('1')==1 else r.append('0x%x'%(G<<6))
     for b,n in FL.items():
         if f&b: r.append(n)
     if f>>12: r.append('0x%x'%(f>>12<<12))

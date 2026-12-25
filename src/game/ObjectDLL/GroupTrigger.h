@@ -26,7 +26,7 @@ class CGroupTrigger : public CBaseClass
 		void			Trigger();								// 0x1002de50
 
 		long			m_nTriggerCount;						// +0x54
-		int				m_Unknown58;							// +0x58
+		int				m_nCount;							// +0x58
 		bool			m_bTriggered;							// +0x5c
 		ScriptCommands	*m_pCommands;							// +0x60
 };

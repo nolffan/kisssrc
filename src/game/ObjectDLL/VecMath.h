@@ -26,4 +26,13 @@ inline float NormalizeVector(DVector &v)
 	return fLength;
 }
 
+// The length of the vector. A very short vector gives 0.
+inline float VectorLength(DVector &v)
+{
+	float fMagSqr = VEC_MAGSQR(v);
+	if(fMagSqr <= 1e-5)
+		return 0.0f;
+	return (float)sqrt(fMagSqr);
+}
+
 #endif  // __VECMATH_H__

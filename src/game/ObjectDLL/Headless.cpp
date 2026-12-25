@@ -379,14 +379,14 @@ bool CHeadless::DamageLimb(DamageInfo damage, float fMin, float fMinDead, int nC
 	if(m_nState == MSTATE_DEAD && bGib == true && damage.m_fDamage > m_fBodyHealth && nRandom < nChance)
 	{
 		Gib(&damage);
-		DebugPrintf("RandomLimbLoss 1");
+		DebugPrintf("  RandomLimbLoss 1");
 		return true;
 	}
 
 	if(bGib == true && bDead == true)
 	{
 		RemoveLimbs(m_hObject, m_pGibInfo, true, m_bDeadDone, &damage, g_nGibs, m_nBlood);
-		DebugPrintf("RandomLimbLoss 2");
+		DebugPrintf("  RandomLimbLoss 2");
 		return false;
 	}
 
@@ -400,10 +400,10 @@ bool CHeadless::DamageLimb(DamageInfo damage, float fMin, float fMinDead, int nC
 			g_pPhysicsLT->GetVelocity(m_hObject, &vVel);
 			AddBlood(&damage.m_vPos, &damage.m_vDir, &vVel, m_nBlood, damage.m_nType);
 			Gib(&damage);
-			DebugPrintf("DoLimbLoss 1");
+			DebugPrintf("  DoLimbLoss 1");
 			return true;
 		}
-		DebugPrintf("DoLimbLoss 2");
+		DebugPrintf("  DoLimbLoss 2");
 	}
 
 	if(!m_bNoLeftArm)

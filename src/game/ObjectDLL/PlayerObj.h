@@ -98,6 +98,7 @@ class CPlayerObj : public CBaseClass
 		void		AddSplat(struct SplatInfo *pInfo);		// 0x100f4160
 		void		WriteMoveParams(HMESSAGEWRITE hWrite);		// 0x100f0030: if MOVECHANGE is set
 		void		LoadCharacter(bool bLocal);					// 0x100f2090: the model of m_nCharacter
+		bool		CanTakeItem(class pickupItem_t *pItem);				// 0x100f37f0 (name ours)
 		bool		HasArmor(int nID);							// 0x100f25f0
 		bool		RemoveArmor(int nID);						// 0x100f2690
 		void		RemoveHealth(float fHealth);				// 0x100f3400

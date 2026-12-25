@@ -21,6 +21,7 @@ class CBossController : public CBaseClass
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
 		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);
 		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);
+		virtual void	OnCommand(char *pCommand)	{}		// slot 28
 
 		bool			m_bUnknown54;			// +0x54
 };
