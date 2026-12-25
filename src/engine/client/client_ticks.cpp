@@ -91,41 +91,41 @@ void ctik_ShowTickStatus()
 	con_WhitePrintf("--------- Tick Counts (percent / ticks) (%lu ticks per second) ----------",
 		cnt_NumTicksPerSecond());
 
-	con_WhitePrintf("- Render: (%d%% / %lu)  Net: (%d%% / %lu)",
+	con_WhitePrintf("- Render: (% 5d%% / %lu)  Net: (% 5d%% / %lu)",
 		TICK_PERCENT(g_Ticks_Render), g_Ticks_Render,
 		TICK_PERCENT(g_Ticks_NetUpdate), g_Ticks_NetUpdate);
 
-	con_WhitePrintf("- Client Shell: (%d%% / %lu)  Server: (%d%% / %lu)",
+	con_WhitePrintf("- Client Shell: (% 5d%% / %lu)  Server: (% 5d%% / %lu)",
 		TICK_PERCENT(g_Ticks_ClientShell), g_Ticks_ClientShell,
 		TICK_PERCENT(g_Ticks_ServerUpdate), g_Ticks_ServerUpdate);
 
-	con_WhitePrintf("- Sound: %d%%, %lu ticks  Object Render: (%d%% / %lu)",
+	con_WhitePrintf("- Sound: % 5d%%, %lu ticks  Object Render: (% 5d%% / %lu)",
 		TICK_PERCENT(g_Ticks_Sound), g_Ticks_Sound,
 		TICK_PERCENT(g_Ticks_Render_Objects), g_Ticks_Render_Objects);
 
 	if (g_CV_ShowTickCounts > 2)
 	{
-		con_WhitePrintf("- Model Render: (%d%% / %lu)  Sprite Render: (%d%% / %lu)",
+		con_WhitePrintf("- Model Render: (% 5d%% / %lu)  Sprite Render: (% 5d%% / %lu)",
 			TICK_PERCENT(g_Ticks_Render_Models), g_Ticks_Render_Models,
 			TICK_PERCENT(g_Ticks_Render_Sprites), g_Ticks_Render_Sprites);
 
-		con_WhitePrintf("- Particle Render: (%d%% / %lu)  WorldModel Render: (%d%% / %lu)",
+		con_WhitePrintf("- Particle Render: (% 5d%% / %lu)  WorldModel Render: (% 5d%% / %lu)",
 			TICK_PERCENT(g_Ticks_Render_ParticleSystems), g_Ticks_Render_ParticleSystems,
 			TICK_PERCENT(g_Ticks_Render_WorldModels), g_Ticks_Render_WorldModels);
 	}
 
 	if (g_CV_ShowTickCounts > 3)
 	{
-		con_WhitePrintf("- Lighting: (%d%% / %lu)",
+		con_WhitePrintf("- Lighting: (% 5d%% / %lu)",
 			TICK_PERCENT(g_Ticks_Lighting), g_Ticks_Lighting);
 	}
 
 	if (g_CV_ShowTickCounts > 4)
 	{
-		con_WhitePrintf("- MoveObject: (%d%% / %lu) (%d calls)",
+		con_WhitePrintf("- MoveObject: (% 5d%% / %lu) (% 5d calls)",
 			TICK_PERCENT(g_Ticks_MoveObject), g_Ticks_MoveObject, g_nMoveObjectCalls);
 
-		con_WhitePrintf("- Intersect: ticks=%d, calls=%d, avg. length=%.2f",
+		con_WhitePrintf("- Intersect: ticks=% 5d, calls=% 5d, avg. length=%.2f",
 			g_Ticks_Intersect, g_nIntersectCalls, g_SphereFindTime / (float)g_nIntersectCalls);
 	}
 

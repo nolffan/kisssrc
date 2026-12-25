@@ -1001,7 +1001,7 @@ void CServerMgr::UpdateObjects()
 			if (m_ClassMgr.m_ClassDatas[i].m_Unknown_0x2c[0])
 			{
 				pClassData = &m_ClassMgr.m_ClassDatas[i];
-				dsi_PrintToConsole("Class '%s' (%d updated / %d total): %d ticks", pClassData->m_pClass->m_ClassName,
+				dsi_PrintToConsole("Class '%s' (% 5d updated / % 5d total): % 5d ticks", pClassData->m_pClass->m_ClassName,
 					pClassData->m_Unknown_0x2c[1], pClassData->m_Unknown_0x2c[2], pClassData->m_Unknown_0x2c[0]);
 
 				totalTicks += pClassData->m_Unknown_0x2c[0];
@@ -1009,7 +1009,7 @@ void CServerMgr::UpdateObjects()
 			}
 		}
 
-		dsi_PrintToConsole("-------- Total Ticks: %d, Total Updated: %d, Total Objects: %d --------",
+		dsi_PrintToConsole("-------- Total Ticks: % 5d, Total Updated: % 5d, Total Objects: % 5d --------",
 			totalTicks, totalUpdated, nObjects);
 	}
 }
@@ -2136,7 +2136,7 @@ DBOOL CServerMgr::PlaySound(PlaySoundInfo *pPlaySoundInfo)
 
 	if (!sfm_AddUsedFile(&m_FileMgr, pPlaySoundInfo->m_szSoundName, 0, &pFile))
 	{
-		dsi_PrintToConsole("Missing sound file %s", pPlaySoundInfo->m_szSoundName);
+		dsi_PrintToConsole("Missing sound file \"%s\"", pPlaySoundInfo->m_szSoundName);
 		return FALSE;
 	}
 

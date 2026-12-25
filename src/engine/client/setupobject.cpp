@@ -494,7 +494,8 @@ ExtraInitFn g_ExtraInitFns[NUM_OBJECTTYPES] =
 	DNULL,					// OT_PARTICLESYSTEM
 	DNULL,					// OT_POLYGRID
 	LineSystemExtraInit,	// OT_LINESYSTEM (KISS: new)
-	ContainerExtraInit		// OT_CONTAINER
+	ContainerExtraInit,		// OT_CONTAINER
+	SpriteExtraInit			// OT_CANVAS (KISS: new)
 };
 
 

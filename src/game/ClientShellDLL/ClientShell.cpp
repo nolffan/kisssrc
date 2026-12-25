@@ -725,7 +725,7 @@ DRESULT CClientShell::OnEngineInitialized(struct RMode_t *pMode, DGUID *pAppGuid
 				m_pMenuMgr->ShowMessage(GetTableString(501));
 			}
 		}
-		else if(!g_pSettings->IsOn(&g_pSettings->m_Group0444[0]))
+		else if(g_pSettings->IsOn(&g_pSettings->m_Group0444[0]))
 		{
 			m_nState = CLIENTSTATE_MENU;
 			m_pMenuMgr->Open(1, 0);

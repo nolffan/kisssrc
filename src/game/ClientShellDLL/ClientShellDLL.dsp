@@ -801,6 +801,10 @@ SOURCE=..\Shared\MessageNames.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\ActionNames.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ConsoleCommands.cpp
 # End Source File
 # Begin Source File
@@ -1011,10 +1015,6 @@ SOURCE=.\DetailMenu.cpp
 # Begin Source File
 
 SOURCE=.\SoundMenu.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\ActionNames.cpp
 # End Source File
 # Begin Source File
 

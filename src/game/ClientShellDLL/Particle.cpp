@@ -6,7 +6,7 @@
 #include "Canvas.h"
 #include "SfxMgr.h"
 
-bool	g_bMakeParticles = true;		// 0x20119eec
+extern char	g_bParticles;		// ConsoleCommands.cpp
 
 
 SmokeTrail::SmokeTrail(DVector *pPos, float fTime, float fDist)
@@ -91,7 +91,7 @@ bool Particle::IsDone()
 
 Particle* CreateParticle(Motion *pMotion, Visual *pVisual, Trail *pTrail)
 {
-	if(!g_bMakeParticles)
+	if(!g_bParticles)
 		return 0;
 
 	if(!pMotion || !pVisual)

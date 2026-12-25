@@ -20,7 +20,7 @@
 #include "ShellParts.h"
 #include "TickCounter.h"
 
-char		g_bParticles = true;		// 0x20119eec: only the command reads it
+char		g_bParticles = true;		// 0x20119eec
 char		g_bWeaponAttach = true;		// 0x20119eed
 extern float	g_fWeaponScale;		// 0x201c8890
 extern float	g_fAimAngle;			// 0x201d89f4

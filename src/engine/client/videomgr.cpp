@@ -436,7 +436,7 @@ DRESULT SmackVideoInst::Init(char *pFilename, DDWORD flags, BOOL bTexture)
 	m_pSmack = m_pMgr->m_SmackOpen(pFilename, openFlags, (DDWORD)-1);
 	if (!m_pSmack)
 	{
-		RETURN_ERROR_PARAM(1, SmackVideoInst::Init, LT_MISSINGFILE, "SmackOpen failed");
+		RETURN_ERROR_PARAM(1, SmackVideoInst::Init, DE_MISSINGFILE, "SmackOpen failed");
 	}
 
 	m_bTexture = bTexture;
@@ -463,7 +463,7 @@ DRESULT SmackVideoInst::InitScreen()
 	ddsd.dwSize = sizeof(ddsd);
 	if (pDirectDraw->GetDisplayMode(&ddsd) != DD_OK)
 	{
-		RETURN_ERROR_PARAM(1, SmackVideoInst::InitScreen, DE_ERROR, "IDirectDraw::GetDisplayMode failed");
+		RETURN_ERROR_PARAM(1, SmackVideoInst::InitScreen, LT_ERROR, "IDirectDraw::GetDisplayMode failed");
 	}
 
 	ddsd.dwWidth = m_pSmack->Width;
@@ -473,7 +473,7 @@ DRESULT SmackVideoInst::InitScreen()
 	if (pDirectDraw->CreateSurface(&ddsd, &m_pSurface, NULL) != DD_OK)
 	{
 		m_pSurface = DNULL;
-		RETURN_ERROR_PARAM(1, SmackVideoInst::InitScreen, DE_ERROR, "IDirectDraw::CreateSurface failed");
+		RETURN_ERROR_PARAM(1, SmackVideoInst::InitScreen, LT_ERROR, "IDirectDraw::CreateSurface failed");
 	}
 
 	LPDIRECTDRAWSURFACE4 pSurface = m_pSurface;

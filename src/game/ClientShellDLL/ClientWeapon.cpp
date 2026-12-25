@@ -21,7 +21,7 @@
 
 typedef char CheckWeapon[sizeof(ClientWeapon) == 0x31c ? 1 : -1];
 
-bool	g_bMoveWeapon = true;		// 0x20119eed
+extern char	g_bWeaponAttach;	// ConsoleCommands.cpp
 float	g_fWeaponScale = 0.0f;		// 0x201c8890: 0 for the scale of the weapon's type
 
 
@@ -414,7 +414,7 @@ void ClientWeapon::SetPos(DVector *pPos, Rotation *pRot)
 		return;
 
 	m_Aim.Set(pPos, pRot);
-	if(g_bMoveWeapon)
+	if(g_bWeaponAttach)
 		g_pClientDE->SetObjectRotation(m_Model, &m_Aim.m_rRot);
 
 	DVector vPos = m_Aim.m_vPos;
@@ -441,7 +441,7 @@ void ClientWeapon::SetPos(DVector *pPos, Rotation *pRot)
 	vPos += m_Aim.m_vRight * m_Unknown5c;
 	vPos += m_Aim.m_vUp * m_Unknown60;
 
-	if(g_bMoveWeapon)
+	if(g_bWeaponAttach)
 		g_pClientDE->SetObjectPos(m_Model, &vPos);
 	if(m_Model2)
 	{

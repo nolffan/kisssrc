@@ -152,6 +152,8 @@ make progress-update   # record the score in progress/ (the table in
                   #   progress/README.md), and the hashes that make
                   #   progress-ci checks in progress/hashes/
 make progress-ci  # the check without the retail game, against progress/hashes/
+make test         # start the game under Wine with the binaries of our build
+                  #   (build/playtest.sh); screenshots in out/play/
 make shell        # a shell in the build container, at /repo
 make image        # (re)build the docker image
 make clean        # remove out/ (and with it the installed retail game)
@@ -162,6 +164,14 @@ make distclean    # clean, and remove the docker image
 The first time, it copies the retail binaries that it compares against
 into `out/reference/` (`build/reference.sh`). `progress/README.md`
 describes the scoring.
+
+`make test` starts the game two times under Wine, in the build container: at the
+main menu, and in the tutorial level. A script moves the player and fires
+(`build/playtest-menu.txt`, `build/playtest-level.txt`). The test fails if the
+game stops or has an exception. It does not compare the pictures: look at
+`out/play/menu/shots/` and `out/play/level/shots/`. `TEST_OURS=` runs the retail
+game, and `TEST_OURS="client.exe"` replaces only that binary. Use this to find
+the binary that has a fault.
 
 ## Variant builds: debug and modern
 

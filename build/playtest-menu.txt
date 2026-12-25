@@ -1,0 +1,14 @@
+# The main menu, and one page down and back. Run with world "-":
+#   PLAYTEST_SCRIPT=build/playtest-menu.txt build/playtest.sh
+window
+wait 20
+shot 1-main-menu
+key Down
+wait 1
+shot 2-down
+key Return
+wait 3
+shot 3-page
+key Escape
+wait 3
+shot 4-back

@@ -664,7 +664,7 @@ CRezItm* CRezDir::GetRezFromDosName(char* sDosName) {
 };
 
 //---------------------------------------------------------------------------------------------------
-// Retail: not in Client.exe or server.dll (nothing calls it; the linker removes it).
+// Client 0x1d1c7b0.
 BOOL CRezDir::Load(BOOL LoadAllSubDirs) {
 
   // if this directory is already loaded then just return TRUE
@@ -673,7 +673,7 @@ BOOL CRezDir::Load(BOOL LoadAllSubDirs) {
   // if the file is not sorted then we cannot load it by directory (actualy we could but it would take more effort)
   // we also can't do this if we have loaded more than 1 rez file
   if ((m_pRezMgr->m_bIsSorted == FALSE) || (m_pRezMgr->m_nNumRezFiles > 1)) {
-//    TRACE("CRezDir::Load Failed! (File is not sorted!)\n");
+    TRACE("CRezDir::Load Failed! (File is not sorted!)\n");
     return FALSE;
   }
 
@@ -1436,19 +1436,7 @@ BOOL CRezMgr::OpenAdditional(const char* FileName, BOOL bOverwriteItems) {
   ASSERT(!(ReadOnly && CreateNew)); // gee, we can't do both!
 
   // we can not open additinoal files if the original was not read only
-  // Shogo (1998): the library calls TRACE (dprintf) in a function that
-  // nothing calls. The function and the call are not in the retail
-  // binaries, but the call makes the linker take dprintf.obj from Lith.lib:
-  // its static object (DPRINTF, FILEAPPEND, STDOUT) is in retail, after
-  // virtlist.obj (Client.exe 0x479fc0, server.dll 0x10040e60). The linker
-  // takes the Lith members in the order of the first reference, thus the
-  // call is after the first CVirtBaseList reference (~CRezMgr). Blood II
-  // has dprintf.obj after basehash.obj: there the call is earlier (as the
-  // TRACE in CRezDir::Load). The place and the text of this call are ours.
-  if (m_bReadOnly == FALSE) {
-    TRACE("CRezMgr::OpenAdditional Failed! (File is not read only!)\n");
-    return FALSE;
-  }
+  if (m_bReadOnly == FALSE) return FALSE;
 
   // by definition nothing is sorted anymore because we have mutiple files
   m_bIsSorted = FALSE;

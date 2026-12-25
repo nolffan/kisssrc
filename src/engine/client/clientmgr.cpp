@@ -447,7 +447,7 @@ DRESULT CClientMgr::Init(char **pResTrees, DDWORD nResTrees, char *pConfigFile)
 	con_InitBare();
 
 	// Add the version console variable..
-	sprintf(cmd, "Version %s", "27.1");
+	sprintf(cmd, "Version %s", "25.1NMC");
 	cc_HandleCommand(&g_ClientConsoleState, cmd, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ALL);
 
 	// Initialize input.

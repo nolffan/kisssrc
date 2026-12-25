@@ -258,6 +258,7 @@ client.exe	sub_1ca6670
 client.exe	sub_1ca6680
 client.exe	sub_1ca6690
 client.exe	sub_1ca66a0
+client.exe	sub_1ca6a70
 client.exe	sub_1ca6be0
 client.exe	sub_1ca73d0
 client.exe	sub_1ca7590
@@ -285,6 +286,7 @@ client.exe	sub_1ca8220
 client.exe	sub_1ca8230
 client.exe	sub_1ca8290
 client.exe	sub_1ca8390
+client.exe	sub_1ca83d0
 client.exe	sub_1ca85d0
 client.exe	sub_1ca86b0
 client.exe	sub_1ca8720
@@ -603,6 +605,7 @@ client.exe	sub_1cb2830
 client.exe	sub_1cb2840
 client.exe	sub_1cb2850
 client.exe	sub_1cb2910
+client.exe	sub_1cb2930
 client.exe	sub_1cb2c50
 client.exe	sub_1cb2d00
 client.exe	sub_1cb2d20
@@ -1111,6 +1114,7 @@ client.exe	sub_1cc81e0
 client.exe	sub_1cc8330
 client.exe	sub_1cc8650
 client.exe	sub_1cc8660
+client.exe	sub_1cc8670
 client.exe	sub_1cc8680
 client.exe	sub_1cc8690
 client.exe	sub_1cc86a0
@@ -2195,6 +2199,7 @@ client.exe	sub_1d05d40
 client.exe	sub_1d05d80
 client.exe	sub_1d05de0
 client.exe	sub_1d05e20
+client.exe	sub_1d05e50
 client.exe	sub_1d06080
 client.exe	sub_1d060d0
 client.exe	sub_1d06100
@@ -2220,6 +2225,7 @@ client.exe	sub_1d07620
 client.exe	sub_1d07660
 client.exe	sub_1d076c0
 client.exe	sub_1d07740
+client.exe	sub_1d07760
 client.exe	sub_1d07990
 client.exe	sub_1d079c0
 client.exe	sub_1d07c00
@@ -2565,6 +2571,8 @@ client.exe	sub_1d1a3c0
 client.exe	sub_1d1a640
 client.exe	sub_1d1a690
 client.exe	sub_1d1a810
+client.exe	sub_1d1a8b0
+client.exe	sub_1d1a940
 client.exe	sub_1d1aaf0
 client.exe	sub_1d1ac40
 client.exe	sub_1d1ac70
@@ -2615,6 +2623,7 @@ client.exe	sub_1d1c550
 client.exe	sub_1d1c560
 client.exe	sub_1d1c690
 client.exe	sub_1d1c6d0
+client.exe	sub_1d1c7b0
 client.exe	sub_1d1c850
 client.exe	sub_1d1c8f0
 client.exe	sub_1d1c920
@@ -2636,6 +2645,7 @@ client.exe	sub_1d1d1c0
 client.exe	sub_1d1d1d0
 client.exe	sub_1d1d290
 client.exe	sub_1d1d3d0
+client.exe	sub_1d1d7d0
 client.exe	sub_1d1da10
 client.exe	sub_1d1df90
 client.exe	sub_1d1e040
@@ -12567,7 +12577,6 @@ server.dll	sub_1000c2df
 server.dll	sub_1000c2e4
 server.dll	sub_1000c2fd
 server.dll	sub_1000c303
-server.dll	sub_1000c307
 server.dll	sub_1000c308
 server.dll	sub_1000c39d
 server.dll	sub_1000c3b9
@@ -13477,6 +13486,7 @@ server.dll	sub_10029b1f
 server.dll	sub_10029b56
 server.dll	sub_10029b9c
 server.dll	sub_10029bc9
+server.dll	sub_10029beb
 server.dll	sub_10029de9
 server.dll	sub_10029e21
 server.dll	sub_10029e4c
@@ -13503,6 +13513,7 @@ server.dll	sub_1002aedc
 server.dll	sub_1002afc5
 server.dll	sub_1002affd
 server.dll	sub_1002b04f
+server.dll	sub_1002b06c
 server.dll	sub_1002b217
 server.dll	sub_1002b239
 server.dll	sub_1002b2cc

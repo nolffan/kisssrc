@@ -29,7 +29,7 @@ DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
 	$(if $(KISSSRC_SKIP_RETAIL_CHECK),-e KISSSRC_SKIP_RETAIL_CHECK=$(KISSSRC_SKIP_RETAIL_CHECK)) \
 	-v $(CURDIR):/repo -w /repo $(ISO_MOUNT) $(IMAGE)
 
-.PHONY: all compile image retail retail-list reference progress progress-update progress-ci \
+.PHONY: all compile image retail retail-list reference progress progress-update progress-ci test \
 	check-tools check-toolchain shell clean distclean help
 
 all: retail compile
@@ -59,6 +59,9 @@ help:
 	@echo "make progress-update  record the score in progress/ (the table in progress/README.md)"
 	@echo "make progress-ci  the check without the retail game: the build against"
 	@echo "                progress/hashes/ (finds no new matches)"
+	@echo "make test       start the game under Wine with the binaries of our build: the main"
+	@echo "                menu, then the tutorial level (TEST_OURS=<binaries>; screenshots in"
+	@echo "                out/play/)"
 	@echo "make shell      a shell in the build container"
 	@echo "make image      (re)build the docker image $(IMAGE)"
 	@echo "make clean      remove out/ (and with it the installed retail game)"
@@ -118,6 +121,14 @@ progress-update: check-tools retail
 
 progress-ci: check-tools image
 	$(DOCKER_RUN) bash build/progress.sh ci
+
+# The runtime test (build/playtest.sh). TEST_OURS: the binaries that come from
+# our build, "all" or a list; empty for the retail game.
+TEST_OURS ?= all
+PLAYTEST = PLAYTEST_OURS="$(TEST_OURS)" timeout 300 build/playtest.sh out/retail/kiss-eu-1.13/game
+test: image
+	$(DOCKER_RUN) bash -c 'PLAYTEST_NAME=menu PLAYTEST_SCRIPT=build/playtest-menu.txt $(PLAYTEST) - && \
+		PLAYTEST_NAME=level PLAYTEST_SCRIPT=build/playtest-level.txt $(PLAYTEST) "WORLDS\REALM0\TUTORIAL"'
 
 check-tools:
 	@[ -f ext/tools/progress.py ] || { echo "error: ext/tools/ is empty -- run git submodule update --init" >&2; exit 1; }

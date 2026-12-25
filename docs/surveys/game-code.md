@@ -153,8 +153,19 @@ first, because they read its pairs. Each argument `K` is `object` or `cshell`.
 | `flagaudit.py K` | the bits that a function tests, sets and clears |
 | `emudiff.py K` | the result of the two functions in an emulator, with the same input |
 | `datadiff.py K` | the initial data of the global variables |
+| `textaudit.py BINARY` | the texts and the constants of each pair of functions |
+| `enginedata.py BINARY` | the initial data of the globals of the engine |
+| `globalmap.py K` | the globals: one of retail that is two of ours, or one that our code never writes |
 
-The last three rows found mistakes that the other tools did not show, for
+The first five tools are for the game code. `textaudit.py` and `globalmap.py`
+also read the engine binaries.
+
+These tools found mistakes in functions that the score calls identical. For
+example, `client.exe` had two copies of the list of the resource directories.
+The functions were identical, but the game did not read `default.cfg`, and no
+key had a function.
+
+`emudiff.py`, `flagaudit.py` and `datadiff.py` found mistakes that the other tools did not show, for
 example a wrong bit of a surface flag. Read each row that a tool prints: most
 of them are only a different form of the same code.
 

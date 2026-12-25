@@ -619,7 +619,7 @@ void CStump::UpdateAI_Aggressive()
 		if(m_Goal.m_nType == MOVEGOAL_TEMP && m_fTime - m_Goal.m_fTime > 0.5f)
 		{
 			m_Goal.Pop();
-			AIPrintf(this, "    Restored from MOVEGOAL_TEMP");
+			AIPrintf(this, "    Restored MOVEGOAL_TEMP");
 		}
 		if(m_Goal.m_Object && m_Goal.m_nType != MOVEGOAL_LINKSTART && m_Goal.m_nType != MOVEGOAL_LINKEND)
 		{

@@ -72,7 +72,7 @@
 // ------------------------------------------------------------------ //
 
 // The engine version (DebugOut at start-up).
-#define LT_BUILD_STRING		"27.1"
+#define LT_BUILD_STRING		"25.1NMC"
 
 // The most resource trees of the command line.
 #define MAX_RESTREES		20
@@ -239,7 +239,7 @@ static int RunClientApp(HINSTANCE hInstance, CommandLineArgs *pArgs)
 
 	pGlob->m_WndCaption = GetParameter("windowtitle", pArgs->m_Argc, pArgs->m_Argv);
 	if (!pGlob->m_WndCaption)
-		pGlob->m_WndCaption = "LithTech";
+		pGlob->m_WndCaption = "Psycho Circus";
 
 	pGlob->m_bBreakOnError = GetParameter("breakonerror", pArgs->m_Argc, pArgs->m_Argv) != DNULL;
 
@@ -349,8 +349,6 @@ END_MAINLOOP:;
 // starts the client manager.
 static BOOL StartClient(ClientGlob *pGlob, CommandLineArgs *pArgs)
 {
-	static char *resTrees[MAX_RESTREES];
-	static DDWORD nResTrees;
 	int i;
 	char *pDir, *pConfigFile;
 	DDWORD initStartTime;
@@ -367,15 +365,15 @@ static BOOL StartClient(ClientGlob *pGlob, CommandLineArgs *pArgs)
 	pGlob->m_bHost = GetParameter("host", pArgs->m_Argc, pArgs->m_Argv) != DNULL;
 	pGlob->m_pWorldName = GetParameter("world", pArgs->m_Argc, pArgs->m_Argv);
 
-	// Find all the resource trees.
-	nResTrees = 0;
+	// Find all the resource trees. cc_RunConfigFile2 uses the list too.
+	g_nResourceDirs = 0;
 	for (i=0; i < pArgs->m_Argc-1; i++)
 	{
 		if (stricmp(pArgs->m_Argv[i], "-rez") == 0)
 		{
-			resTrees[nResTrees] = pArgs->m_Argv[i+1];
-			nResTrees++;
-			if (nResTrees >= MAX_RESTREES)
+			g_ResourceDirs[g_nResourceDirs] = pArgs->m_Argv[i+1];
+			g_nResourceDirs++;
+			if (g_nResourceDirs >= MAX_RESTREES)
 				break;
 		}
 	}
@@ -392,7 +390,7 @@ static BOOL StartClient(ClientGlob *pGlob, CommandLineArgs *pArgs)
 		pConfigFile = "autoexec.cfg";
 
 	initStartTime = timeGetTime();
-	if (pGlob->m_pClientMgr->Init(resTrees, nResTrees, pConfigFile) != DE_OK)
+	if (pGlob->m_pClientMgr->Init(g_ResourceDirs, g_nResourceDirs, pConfigFile) != DE_OK)
 		return FALSE;
 
 	DebugOut("LithTech build %s initialized in %.2f seconds.\n",
