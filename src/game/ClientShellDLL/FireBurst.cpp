@@ -63,7 +63,9 @@ void FireBurst::Update(float fTime)
 
 bool FireBurst::IsDone()
 {
-	return !m_pCanvas || m_pCanvas->GetCount() <= 0;
+	if(!m_pCanvas)
+		return true;
+	return m_pCanvas->GetCount() <= 0 ? true : false;
 }
 
 

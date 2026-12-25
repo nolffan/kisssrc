@@ -137,11 +137,19 @@ SOURCE=.\FireBurst.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\FirePillar.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\FlyingSprite.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\GasJet.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GrinderBlast.cpp
 # End Source File
 # Begin Source File
 
@@ -202,6 +210,18 @@ SOURCE=.\TicklerHead.cpp
 # Begin Source File
 
 SOURCE=.\TicklerShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\UnicycleFire.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\UnipsychoBall.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\UnipsychoBurst.cpp
 # End Source File
 # Begin Source File
 
