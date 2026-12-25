@@ -147,8 +147,9 @@ void PlasmaSphere::Update(DVector *pPos, float fTime)
 		}
 		m_bNewAlpha = false;
 	}
-	for(i=0; i < m_nRays; i++)
-		m_Rays[i].Update(&m_vPos, fTime, m_fScale);
+	PlasmaRay *pRay = m_Rays;
+	for(i=0; i < m_nRays; i++, pRay++)
+		pRay->Update(&m_vPos, fTime, m_fScale);
 	g_TickCounters.Stop(g_nPlasmaSphereTicks);
 }
 
@@ -174,9 +175,9 @@ void PlasmaSphere::Update(DVector *pPos, DRotation *pRot, float fTime)
 
 	VEC_SET(vScale, m_fScale, m_fScale, m_fScale);
 	MakeMatrix(0, pRot, &vScale, &mat[0][0]);
-	for(i=0; i < m_nRays; i++)
+	PlasmaRay *pRay = m_Rays;
+	for(i=0; i < m_nRays; i++, pRay++)
 	{
-		PlasmaRay *pRay = &m_Rays[i];
 		pRay->m_vTurnedDir.x = mat[0][0]*pRay->m_vDir.x + mat[0][1]*pRay->m_vDir.y + mat[0][2]*pRay->m_vDir.z + mat[0][3];
 		pRay->m_vTurnedDir.y = mat[1][0]*pRay->m_vDir.x + mat[1][1]*pRay->m_vDir.y + mat[1][2]*pRay->m_vDir.z + mat[1][3];
 		pRay->m_vTurnedDir.z = mat[2][0]*pRay->m_vDir.x + mat[2][1]*pRay->m_vDir.y + mat[2][2]*pRay->m_vDir.z + mat[2][3];
