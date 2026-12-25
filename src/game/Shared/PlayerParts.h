@@ -307,8 +307,9 @@ static PlayerAttachment s_DemonAttachments[] =		// 0x10144760
 	{PART_END, 5, 0x0, 0x0, 0, 0, 0, {1.0f, 1.0f, 1.0f}}
 };
 
-// The names of the nodes. 0x101447d8.
-static char *s_PartNodes[] =
+// The names of the nodes. The index is a PART_ value. It is not static: the
+// compiler removes a static table that has no use. 0x101447d8.
+char *g_PartNodes[] =
 {
 	"R_Hand",
 	"R_Forearm",

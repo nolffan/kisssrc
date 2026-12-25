@@ -16,7 +16,7 @@ d3d.ren	ours	*
 cdaudio.dll	retail	export name CDAudio.dll
 cdaudio.dll	ours	export name cdaudio.dll
 
-# object.lto is started, not complete: most of its text is in functions that
-# are not written. Text of ours that is not in retail still fails. Remove the
-# two entries when the last function is written.
-object.lto	retail	*
+# The name of a DLL (ADVAPI32.dll) that the retail import section has, but
+# with no import table: the linker of retail kept the name after it removed
+# the unused imports. No code can see it.
+object.lto	retail	VAPI32.dll

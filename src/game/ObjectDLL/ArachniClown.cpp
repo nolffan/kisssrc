@@ -380,11 +380,11 @@ bool CArachniClown::CanHitEnemy()		// 0x100654f0
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	CArachniClown::Unknown54   [0x10065540]
+//	ROUTINE:	CArachniClown::StartHit   [0x10065540]
 //	PURPOSE:	Hits with the right hand.
 // ----------------------------------------------------------------------- //
 
-void CArachniClown::Unknown54()
+void CArachniClown::StartHit()
 {
 	char bLeft, bRight;
 
@@ -424,18 +424,18 @@ void CArachniClown::StartRightBeam()		// 0x10065630
 
 
 // ----------------------------------------------------------------------- //
-//	ROUTINE:	CArachniClown::Unknown53   [0x10065680]
+//	ROUTINE:	CArachniClown::StartShot   [0x10065680]
 //	PURPOSE:	Shoots with the two hands.
 // ----------------------------------------------------------------------- //
 
-void CArachniClown::Unknown53()
+void CArachniClown::StartShot()
 {
 	char bLeft, bRight, bHand;
 
 	g_pServerDE->GetModelNodeHideStatus(m_hObject, "L_Hand", &bHand);
 	if(bHand == true)
 	{
-		CArachniClown::Unknown54();
+		StartHit();
 		return;
 	}
 

@@ -90,6 +90,9 @@ static SpawnerHealth	s_Health[] =					// 0x10139790
 	{"CStrutterIce", SPAWNER_HEALTH},
 	{"CMeanieBeanie", SPAWNER_HEALTH},
 	{"CFatLady", SPAWNER_HEALTH},
+	{"CGrinder", SPAWNER_HEALTH},
+	{"CTickler", SPAWNER_HEALTH},
+	{"CStrongMan", SPAWNER_HEALTH},		// the name of the class is CStrongman
 	{0, 0.0f}
 };
 

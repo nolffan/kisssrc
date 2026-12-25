@@ -25,6 +25,26 @@ static char s_PartModels[NUM_DEMOPARTS][64] =
 	"models/player/demon_R_Foot.abc",
 };
 
+// The nodes of the parts. No function uses the table, so it cannot be static.
+char	g_DemoPartNodes[NUM_DEMOPARTS][16] =					// 0x10141780
+{
+	"waist",
+	"torso",
+	"head",
+	"L_Uparm",
+	"L_Forearm",
+	"L_Hand",
+	"R_Uparm",
+	"R_Forearm",
+	"R_Hand",
+	"L_Thigh",
+	"L_Calf",
+	"L_Foot",
+	"R_Thigh",
+	"R_Calf",
+	"R_Foot"
+};
+
 BEGIN_CLASS(CDemoPlayerModel)
 END_CLASS_DEFAULT(CDemoPlayerModel, CBaseClass, NULL, NULL)
 

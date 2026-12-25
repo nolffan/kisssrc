@@ -86,7 +86,9 @@ static char	*s_Skins[] =						// 0x10135710
 
 static char	*s_Sprites[] =						// 0x10135714
 {
-	"sprites/beams/bladetrail.spr"
+	"sprites/beams/bladetrail.spr",
+	"sprites/flares/redflare.spr",
+	"sprites/flares/bladeflare.spr"
 };
 
 static DamageBar	s_DamageBar(1, 200.0f, "BladeMaster", 2.0f);	// 0x10157278

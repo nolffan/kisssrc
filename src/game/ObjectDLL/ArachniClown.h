@@ -33,14 +33,17 @@ class CArachniClown : public CBaseMonster
 		virtual void	PlayPainSound();							// 0x10065010
 		virtual void	PlayAmbientSound();							// 0x10065060
 		virtual void	Gib(DamageInfo *pDamage);					// 0x100650b0
-		virtual void	Unknown53();								// 0x10065670: starts a shot
-		virtual void	Unknown54();								// 0x10065530: starts a hit
+		virtual void	Unknown53()		{StartShot();}				// 0x10065670
+		virtual void	Unknown54()		{StartHit();}				// 0x10065530
 		virtual bool	CanShootEnemy();							// 0x10081d90
 		virtual bool	CanHitEnemy();								// 0x100654f0
 		virtual void	SetDifficulty(int nDifficulty);				// 0x10066aa0
 		virtual void	UpdateAI_Aggressive();						// 0x10066170
 		virtual void	UpdateMovement_Aggressive();				// 0x100b1190
 		virtual void	UpdateAI_Dead();							// 0x1007b540
+
+		void			StartShot();								// 0x10065680
+		void			StartHit();									// 0x10065540
 
 		void			EndMelee();									// 0x10065610
 		void			StartRightBeam();							// 0x10065630

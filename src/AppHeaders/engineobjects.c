@@ -872,3 +872,13 @@ BEGIN_CLASS(RaySelecter)
 END_CLASS_DEFAULT_FLAGS(RaySelecter, BaseClass, bc_EngineMessageFn, bc_ObjectMessageFn, CF_NORUNTIME)
 
 
+// KISS: a view through a portal. (Only the name is known.)
+typedef struct PortalView_t
+{
+	BaseClass	m_BaseClass;
+} PortalView;
+
+BEGIN_CLASS(PortalView)
+END_CLASS_DEFAULT_FLAGS(PortalView, BaseClass, NULL, NULL, 0)
+
+
