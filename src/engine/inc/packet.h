@@ -79,6 +79,7 @@
 	#define PACKETFLAG_NOREWIND			1
 	#define PACKETFLAG_READOVERFLOW		2
 	#define PACKETFLAG_WRITEOVERFLOW	4
+	#define PACKETFLAG_EXCLUDECLIENT	0x20	// KISS: all the clients but m_SenderID get the packet. Without it only this client. Name ours.
 
 	// Init's arguments in every caller (Client 0x43fd02, 0x43d3f9).
 	// KISS: 0xc00 (server 0x1001c8ca, 0x1002508c); 1.0: 0x400.
@@ -343,7 +344,7 @@
 		CBaseConn		*m_pSender;			// +0x40 the connection that sent it (Client 0x433d68 CLocalDriver::GetPacket, 0x43d090 CNetMgr::GetPacket)
 		DDWORD			m_Flags;			// +0x44 PACKETFLAG_ (Client 0x4221d6 ReadType)
 		CMLLNode		m_FreeLink;			// +0x48 the node in the free list; m_pObject = this (Client 0x43fee0 Free)
-		DDWORD			m_SenderID;			// +0x54 KISS: the ID of the client that gets no copy (server 0x1002ba07; name ours). -1 = none
+		DDWORD			m_SenderID;			// +0x54 KISS: the ID of one client, or -1: see PACKETFLAG_EXCLUDECLIENT (server 0x1002b8fc; name ours)
 		CMoArray<DBYTE>	m_Data;				// +0x58 m_pArray +0x58, m_nElements +0x5c, cache +0x60/+0x62 (Client 0x4222d4 WriteType)
 	};
 

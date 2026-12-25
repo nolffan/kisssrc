@@ -22,6 +22,7 @@
 #include "bdefs.h"
 #include "de_objects.h"
 #include "model.h"
+#include "animtracker.h"
 
 
 // Defined in other files (to headers at integration)
@@ -42,9 +43,9 @@
 
 
 
-// KISS server 0x10001cc3.
+// KISS server 0x10001cc3 (the client has it inline).
 // The time between the two key frames, 0 to 1.
-void trk_UpdatePositionInterpolant(LTAnimTracker *pTracker)
+inline void trk_UpdatePositionInterpolant(LTAnimTracker *pTracker)
 {
 	AnimKeyFrame *pPrev, *pCur;
 
@@ -64,18 +65,17 @@ void trk_UpdatePositionInterpolant(LTAnimTracker *pTracker)
 
 
 // KISS: tells the string key callback that the animation is at its end
-// (inline: server 0x10001ae6, 0x10001ba1).
-inline void trk_NotifyEnd(LTAnimTracker *pTracker)
-{
-	if(pTracker->m_StringKeyCallback && (pTracker->m_wFlags & AT_NOTIFYEND))
-	{
-		AnimKeyFrame frame;
-
-		pTracker->m_wFlags &= ~AT_NOTIFYEND;
-		frame.m_pString = "animdone";
-		pTracker->m_StringKeyCallback(pTracker, &frame);
+// (server 0x10001ae6, 0x10001ba1; a macro, because the small code of
+// server.dll has it two times).
+#define TRK_NOTIFYEND(pTracker) \
+	if((pTracker)->m_StringKeyCallback && ((pTracker)->m_wFlags & AT_NOTIFYEND)) \
+	{ \
+		AnimKeyFrame frame; \
+		\
+		(pTracker)->m_wFlags &= ~AT_NOTIFYEND; \
+		frame.m_pString = "animdone"; \
+		(pTracker)->m_StringKeyCallback((pTracker), &frame); \
 	}
-}
 
 
 // ------------------------------------------------------------------ //
@@ -95,7 +95,8 @@ void trk_Init(LTAnimTracker *pTracker, Model *pModel, DDWORD iAnim)
 			iAnim = 0;
 
 		pTracker->m_Prev.m_iAnim = pTracker->m_Cur.m_iAnim = iAnim;
-		pTracker->m_Prev.m_iFrame = pTracker->m_Cur.m_iFrame = 0;
+		pTracker->m_Cur.m_iFrame = 0;
+		pTracker->m_Prev.m_iFrame = 0;
 		pTracker->m_wFlags |= AT_PLAYING;
 		pTracker->m_InterpolationMS = NOT_INTERPOLATING;
 	}
@@ -135,14 +136,6 @@ DBOOL trk_IsStopped(LTAnimTracker *pTracker)
 }
 
 
-// KISS server 0x1000195b. TRUE if the tracker has a model and the two
-// animation indices are in the model.
-BOOL LTAnimTracker::IsValid()
-{
-	return m_pModel && m_Cur.m_iAnim < m_pModel->m_Anims.GetSize() && m_Prev.m_iAnim < m_pModel->m_Anims.GetSize();
-}
-
-
 // Client 0x4010d0, server 0x10001099; KISS server 0x10001979.
 void trk_SetCurTime(LTAnimTracker *pTracker, DDWORD msTime, DBOOL bTransition)
 {
@@ -159,6 +152,19 @@ void trk_SetCurTime(LTAnimTracker *pTracker, DDWORD msTime, DBOOL bTransition)
 	pTracker->m_CurKey = 0;
 
 	trk_ScanToKeyFrame(pTracker, msTime, FALSE);
+}
+
+
+// KISS client 0x1ca3c60 (name ours; nothing calls it). As
+// trk_SetCurAnim, but by the name of the animation.
+DBOOL trk_SetCurAnimName(LTAnimTracker *pTracker, char *pName, DBOOL bTransition)
+{
+	DDWORD iAnim;
+
+	if(!model_FindAnim(pTracker->m_pModel, pName, &iAnim))
+		return FALSE;
+
+	return trk_SetCurAnim(pTracker, iAnim, bTransition);
 }
 
 
@@ -270,7 +276,7 @@ void trk_ScanToKeyFrame(LTAnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessK
 		pTracker->m_CurKey = 0;
 		pTracker->m_Percent = 0.0f;
 		pTracker->m_Cur.m_Time = 0;
-		trk_NotifyEnd(pTracker);
+		TRK_NOTIFYEND(pTracker);
 		return;
 	}
 
@@ -309,7 +315,7 @@ void trk_ScanToKeyFrame(LTAnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessK
 		}
 		else
 		{
-			trk_NotifyEnd(pTracker);
+			TRK_NOTIFYEND(pTracker);
 		}
 	}
 
@@ -383,18 +389,4 @@ AnimKeyFrame* trk_NextPositionFrame(LTAnimTracker *pTracker, DDWORD iStart, DDWO
 	}
 
 	return NULL;
-}
-
-
-// KISS server 0x10001d1d.
-AnimKeyFrame* LTAnimTracker::GetCurFrame()
-{
-	return &m_pModel->m_Anims[m_Cur.m_iAnim]->m_KeyFrames[m_Cur.m_iFrame];
-}
-
-
-// KISS server 0x10001d38.
-AnimKeyFrame* LTAnimTracker::GetPrevFrame()
-{
-	return &m_pModel->m_Anims[m_Prev.m_iAnim]->m_KeyFrames[m_Prev.m_iFrame];
 }

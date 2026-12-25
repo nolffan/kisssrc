@@ -25,6 +25,7 @@
 
 // Includes....
 #include "bdefs.h"
+#include "changeflags.h"
 #include "servermgr.h"
 #include "s_client.h"
 #include "s_object.h"
@@ -79,25 +80,6 @@ void sm_RemoveObject(CServerMgr *pServerMgr, LTObject *pObj);
 
 // ObjectProp (CServerMgr::m_pCurProps): servermgr.h. InterLink:
 // interlink.h.
-
-// A key frame of a model animation (model.cpp). Only the string is used
-// here.
-struct AnimKeyFrame
-{
-	DBYTE		m_Unknown_0x0[0x1c];
-	char		*m_pString;		// +0x1c (server 0x1001f09d)
-};
-
-// The change flags of an object (the same as in serverde_impl.cpp).
-#define OCF_POSITION		(1<<0)
-#define OCF_NEWOBJECT		(1<<0)
-#define OCF_FLAGS			(1<<3)
-#define OCF_SCALE			(1<<4)
-#define OCF_MODELINFO		(1<<5)
-#define OCF_COLORINFO		(1<<6)
-#define OCF_ATTACHMENTS		(1<<8)
-#define OCF_TELEPORT		(1<<9)
-#define OCF_SNAPROTATION	(1<<10)
 
 // The object is outside the box of the world.
 #define IS_OUTSIDE_BOX(pos, minBox, maxBox) \
@@ -168,45 +150,58 @@ DDWORD sm_GetNewObjectChangeFlags(CServerMgr *pServerMgr, LTObject *pObject)
 {
 	DDWORD changeFlags;
 
-	changeFlags = OCF_NEWOBJECT | OCF_TELEPORT;
+	changeFlags = CF_NEWOBJECT | CF_TELEPORT;
 
 	if (pObject->m_Rotation.m_Vec.x != 0.0f || pObject->m_Rotation.m_Vec.y != 0.0f ||
 		pObject->m_Rotation.m_Vec.z != 0.0f || pObject->m_Rotation.m_Spin != 1.0f)
 	{
-		changeFlags |= OCF_SNAPROTATION;
+		changeFlags |= CF_ROTATION;
 	}
 
-	if ((pObject->m_Flags & CLIENT_FLAGMASK) || pObject->m_UserFlags != 0)
+	if (pObject->m_Flags & CLIENT_FLAGMASK)
+		changeFlags |= CF_FLAGS;
+
+	if (pObject->m_UserFlags)
+		changeFlags |= CF_USERFLAGS_LO | CF_USERFLAGS_HI;
+
+	if (pObject->m_Flags2 || pObject->m_UserFlags2)
+		changeFlags |= CF_FLAGS2;
+
+	if (pObject->m_ClipFlags || pObject->m_ClipToFlags)
+		changeFlags |= CF_CLIPFLAGS;
+
+	if (pObject->m_MinDims.x != 0.0f || pObject->m_MinDims.y != 0.0f || pObject->m_MinDims.z != 0.0f ||
+		pObject->m_MaxDims.x != 0.0f || pObject->m_MaxDims.y != 0.0f || pObject->m_MaxDims.z != 0.0f)
 	{
-		changeFlags |= OCF_FLAGS;
+		changeFlags |= CF_DIMS;
 	}
 
 	if (pObject->m_Scale.x != 1.0f || pObject->m_Scale.y != 1.0f || pObject->m_Scale.z != 1.0f)
 	{
-		changeFlags |= OCF_SCALE;
+		changeFlags |= CF_SCALE;
 	}
 
 	// Sprites default to 255:255:255:255, the others to 0:0:0:255.
-	if (pObject->m_ObjectType == OT_SPRITE)
+	if (pObject->m_ObjectType == OT_SPRITE || pObject->m_ObjectType == OT_CANVAS)
 	{
 		if (pObject->m_ColorR != 255 || pObject->m_ColorG != 255 || pObject->m_ColorB != 255 || pObject->m_ColorA != 255)
-			changeFlags |= OCF_COLORINFO;
+			changeFlags |= CF_COLORINFO;
 	}
 	else
 	{
 		if (pObject->m_ColorR != 0 || pObject->m_ColorG != 0 || pObject->m_ColorB != 0 || pObject->m_ColorA != 255)
-			changeFlags |= OCF_COLORINFO;
+			changeFlags |= CF_COLORINFO;
 	}
 
 	if (pObject->m_ObjectType == OT_MODEL)
 	{
-		changeFlags |= OCF_MODELINFO;
+		changeFlags |= CF_MODELINFO;
 	}
 
 	if (pObject->m_Attachments ||
 		(pObject->m_ObjectType == OT_MODEL && ((ModelInstance*)pObject)->m_pHiddenNodes))
 	{
-		changeFlags |= OCF_ATTACHMENTS;
+		changeFlags |= CF_ATTACHMENTS;
 	}
 
 	return changeFlags;
@@ -341,7 +336,7 @@ inline void PhysicsUpdateObject(CServerMgr *pServerMgr, LTObject *pObj)
 			v.x = pObj->m_Pos.x - P0.x;
 			if (VEC_MAGSQR(v) > 0.001f)
 			{
-				SetObjectChangeFlags(pServerMgr, pObj, OCF_POSITION << 1);
+				SetObjectChangeFlags(pServerMgr, pObj, CF_POSITION);
 			}
 		}
 	}

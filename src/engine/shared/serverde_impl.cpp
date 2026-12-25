@@ -24,6 +24,7 @@
 
 // Includes....
 #include "bdefs.h"
+#include "changeflags.h"
 #include "servermgr.h"
 #include "s_client.h"
 #include "de_objects.h"
@@ -305,22 +306,6 @@ DRESULT	sm_UpdateObjectBBox(CServerMgr *pServerMgr, LTObject *pObj);		// Client 
 void	sm_SendToClient(CServerMgr *pServerMgr, Client *pClient, DBYTE packetID, CPacket *pPacket, DDWORD unknown, DDWORD flags);	// Client 0x447b40, server 0x1001de92
 
 
-// The server object change flags (the bits of SObjData::m_ChangeFlags).
-// Names ours.
-#define OCF_POSITION		(1<<0)
-#define OCF_ROTATION		(1<<2)
-#define OCF_FLAGS			(1<<3)
-#define OCF_SCALE			(1<<11)	// KISS (1.0: 1<<4)
-#define OCF_MODELINFO		(1<<5)	// also the sprite clipper poly
-#define OCF_COLORINFO		(1<<6)
-#define OCF_ATTACHMENTS		(1<<8)	// also the hidden nodes (the NOLF name CF_ATTACHMENTS)
-#define OCF_ROTGUARANTEED	(1<<10)
-#define OCF_USERFLAGS		(1<<4)	// KISS (server 0x10027f36). Names ours.
-#define OCF_USERFLAGSHIGH	(1<<10)	// KISS (server 0x10027f61)
-#define OCF_FLAGS2			(1<<12)	// KISS: m_Flags2 and m_UserFlags2 (server 0x10028230)
-
-
-
 // server_extradata.cpp (the 3.x names). The data that each object type
 // keeps (the model, the sprite): Client 0x44ae30..0x44af10, server
 // 0x100200d3..0x1002018c.
@@ -450,7 +435,7 @@ public:
 	virtual DRESULT	UnloadFile(char *pFilename, DDWORD type);
 	virtual DRESULT	GetWorldBox(DVector &min, DVector &max);
 	virtual HMESSAGEWRITE	StartSpecialEffectMessage(LPBASECLASS pObject);
-	virtual HMESSAGEWRITE	StartInstantSpecialEffectMessage(DVector *pPos, HCLIENT hClient, DBOOL bUnknown);
+	virtual HMESSAGEWRITE	StartInstantSpecialEffectMessage(DVector *pPos, HCLIENT hClient, DBOOL bExclude);
 	virtual HMESSAGEWRITE	StartMessageToObject(LPBASECLASS pSender, HOBJECT hSendTo, DDWORD messageID);
 	virtual DRESULT			StartMessageToServer(LPBASECLASS pSender, DDWORD messageID, HMESSAGEWRITE *hWrite);
 	virtual HMESSAGEWRITE	StartMessage(HCLIENT hSendTo, DBYTE messageID);
@@ -770,6 +755,7 @@ DRESULT CLTPhysicsServer::SetObjectDims(HOBJECT hObj, DVector *pNewMin, DVector 
 {
 	DVector newMin, newMax;
 	MoveState moveState;
+	int result;
 
 	VEC_COPY(newMin, *pNewMin);
 	VEC_COPY(newMax, *pNewMax);
@@ -789,7 +775,13 @@ DRESULT CLTPhysicsServer::SetObjectDims(HOBJECT hObj, DVector *pNewMin, DVector 
 	if (hObj->m_ObjectType != OT_CONTAINER && hObj->m_ObjectType != OT_WORLDMODEL)
 	{
 		moveState.Setup(g_pServerMgr->m_pWorldData->m_pWorldBsp, (MoveAbstract*)g_pServerMgr->m_MoveAbstract, hObj, hObj->m_BPriority);
-		if (ChangeObjectDimensions(&moveState, &newMin, &newMax, flags & SETDIMS_PUSHOBJECTS, TRUE))
+		result = ChangeObjectDimensions(&moveState, &newMin, &newMax, flags & SETDIMS_PUSHOBJECTS, TRUE);
+		if (result == 1)
+		{
+			SetObjectChangeFlags(g_pServerMgr, hObj, CF_DIMS);
+			return DE_OK;
+		}
+		else if (result == 0)
 		{
 			return DE_OK;
 		}
@@ -1490,8 +1482,9 @@ DRESULT CLTServer::StartMessageToServer(LPBASECLASS pSender, DDWORD messageID, H
 // Server 0x10021e13, Client 0x44c2b0.
 // KISS: not complete. The retail function (0x10024f9c) also puts the ID of hClient
 // in the packet (+0x54), and bUnknown sets the flag 0x20 (+0x44).
-HMESSAGEWRITE CLTServer::StartInstantSpecialEffectMessage(DVector *pPos, HCLIENT hClient, DBOOL bUnknown)
+HMESSAGEWRITE CLTServer::StartInstantSpecialEffectMessage(DVector *pPos, HCLIENT hClient, DBOOL bExclude)
 {
+	CPacket *pPacket;
 	LMessageImpl *pMsg;
 
 	if (!pPos)
@@ -1499,9 +1492,12 @@ HMESSAGEWRITE CLTServer::StartInstantSpecialEffectMessage(DVector *pPos, HCLIENT
 		RETURN_ERROR(2, ServerDE::StartInstantSpecialEffectMessage, NULL);
 	}
 
-	pMsg = &m_pServerMgr->CreatePacket()->m_Msg;
+	pPacket = m_pServerMgr->CreatePacket();
+	pMsg = &pPacket->m_Msg;
 	pMsg->m_Type = MT_INSTANTSFX;
 	pMsg->m_vPos = *pPos;
+	pPacket->m_SenderID = GetClientID(hClient);
+	pPacket->m_Flags |= bExclude ? PACKETFLAG_EXCLUDECLIENT : 0;
 	return pMsg;
 }
 
@@ -1753,12 +1749,17 @@ void si_RemoveObjectFromList(ObjectList *pList, HOBJECT hObj)
 // Server 0x1002229f, Client 0x44ca60.
 DRESULT si_GetModelFrameBox(HOBJECT hObj, DVector *pMin, DVector *pMax)
 {
+	LTAnimTracker *pTracker;
 	FrameBox *pBox;
 
 	if (!hObj || hObj->m_ObjectType != OT_MODEL)
 		RETURN_ERROR(1, ServerDE::GetModelFrameBox, DE_INVALIDPARAMS);
 
-	pBox = TRACKER_FRAMEBOX(&((ModelInstance*)hObj)->m_AnimTracker);
+	pTracker = &((ModelInstance*)hObj)->m_AnimTracker;
+	if (!pTracker->IsValid())
+		RETURN_ERROR(4, ServerDE::GetModelFrameBox, LT_NOTINITIALIZED);
+
+	pBox = (FrameBox*)pTracker->GetPrevFrame();
 	if (pBox)
 	{
 		VEC_ADD(*pMin, pBox->m_Min, hObj->m_Pos);
@@ -2822,6 +2823,8 @@ DRESULT si_GetPropGeneric(char *pPropName, GenericProp *pProp)
 		case PT_REAL:
 		case PT_FLAGS:
 		case PT_LONGINT:
+		case PT_UNKNOWN8:
+		case PT_UNKNOWN9:
 		{
 			gp_SetFloat(pProp, pFound->m_Float);
 		}
@@ -3645,7 +3648,7 @@ DRESULT si_CreateAttachment(HOBJECT hParent, HOBJECT hChild, char *pNodeName,
 	if (dResult != DE_OK)
 		return dResult;
 
-	sm_SetObjectChangeFlags(g_pServerMgr, hParent, OCF_ATTACHMENTS);
+	sm_SetObjectChangeFlags(g_pServerMgr, hParent, CF_ATTACHMENTS);
 	if (pAttachment)
 		*pAttachment = (HATTACHMENT)pAttach;
 
@@ -3669,7 +3672,7 @@ DRESULT si_RemoveAttachment(HATTACHMENT hAttachment)
 
 	if (om_RemoveAttachment(&g_pServerMgr->m_ObjectMgr, pParent, pAttach) == DE_OK)
 	{
-		sm_SetObjectChangeFlags(g_pServerMgr, pParent, OCF_ATTACHMENTS);
+		sm_SetObjectChangeFlags(g_pServerMgr, pParent, CF_ATTACHMENTS);
 		return DE_OK;
 	}
 
@@ -3707,7 +3710,7 @@ DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *pChildNo
 {
 	Attachment *pAttach;
 	LTObject *pParent, *pChild;
-	Model *pModel;
+	LTAnimTracker *pTracker;
 	DDWORD iNode;
 	DVector vRight, vUp, vForward;
 	DVector vChildPos;
@@ -3726,17 +3729,18 @@ DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *pChildNo
 	if (!pChild)
 		return DE_ERROR;
 
-	pModel = ((ModelInstance*)pChild)->m_AnimTracker.m_pModel;
-	if (!((ModelInstance*)pChild)->m_AnimTracker.IsValid())
+	pTracker = &((ModelInstance*)pChild)->m_AnimTracker;
+	if (!pTracker->m_pModel->m_Anims[pTracker->m_Cur.m_iAnim])
 		return DE_ERROR;
 
-	if (!model_FindNode(pModel, pChildNodeName, &iNode))
+	if (!model_FindNode(pTracker->m_pModel, pChildNodeName, &iNode))
 		return DE_ERROR;
 
 	// The transform of the parent's node, or of the parent's origin.
 	if (pParent->m_ObjectType == OT_MODEL)
 	{
-		if (!((ModelInstance*)pParent)->m_AnimTracker.IsValid())
+		pTracker = &((ModelInstance*)pParent)->m_AnimTracker;
+		if (!pTracker->m_pModel->m_Anims[pTracker->m_Cur.m_iAnim])
 			return DE_ERROR;
 
 		ic_GetModelNodeTransform(pParent, pAttach->m_iSocket, pPos, pRot);
@@ -3802,7 +3806,7 @@ DBOOL si_GetObjectColor(HOBJECT hObject, float *r, float *g, float *b, float *a)
 // (name ours).
 void si_ObjectColorChanged(LTObject *pObj)
 {
-	sm_SetObjectChangeFlags(g_pServerMgr, pObj, OCF_COLORINFO);
+	sm_SetObjectChangeFlags(g_pServerMgr, pObj, CF_COLORINFO);
 }
 
 
@@ -3859,7 +3863,7 @@ DRESULT si_SetObjectUserFlags(HOBJECT hObj, DDWORD flags)
 	if (newPart != oldPart)
 	{
 		hObj->m_UserFlags = (hObj->m_UserFlags & 0xFFFF0000) | newPart;
-		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_USERFLAGS);
+		sm_SetObjectChangeFlags(g_pServerMgr, hObj, CF_USERFLAGS_LO);
 	}
 
 	oldPart = hObj->m_UserFlags & 0xFFFF0000;
@@ -3867,7 +3871,7 @@ DRESULT si_SetObjectUserFlags(HOBJECT hObj, DDWORD flags)
 	if (newPart != oldPart)
 	{
 		hObj->m_UserFlags = (hObj->m_UserFlags & 0xFFFF) | newPart;
-		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_USERFLAGSHIGH);
+		sm_SetObjectChangeFlags(g_pServerMgr, hObj, CF_USERFLAGS_HI);
 	}
 
 	return DE_OK;
@@ -3893,7 +3897,7 @@ DRESULT si_SetObjectUserFlags2(HOBJECT hObj, DDWORD flags)
 	if (hObj->m_UserFlags2 != flags)
 	{
 		hObj->m_UserFlags2 = flags;
-		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_FLAGS2);
+		sm_SetObjectChangeFlags(g_pServerMgr, hObj, CF_FLAGS2);
 	}
 
 	return DE_OK;
@@ -4034,7 +4038,7 @@ void si_SetObjectFlags(HOBJECT hObj, DDWORD flags)
 	hObj->m_InternalFlags |= IFLAG_APPLYPHYSICS;
 
 	if ((hObj->m_Flags ^ flags) & 0xFFFF)
-		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_FLAGS);
+		sm_SetObjectChangeFlags(g_pServerMgr, hObj, CF_FLAGS);
 
 	type = hObj->m_ObjectType;
 	oldFlags = hObj->m_Flags;
@@ -4075,7 +4079,7 @@ void si_SetObjectFlags2(HOBJECT hObj, DDWORD flags)
 	hObj->m_InternalFlags |= IFLAG_APPLYPHYSICS;
 
 	if ((hObj->m_Flags2 ^ flags) & 0xFE)
-		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_FLAGS2);
+		sm_SetObjectChangeFlags(g_pServerMgr, hObj, CF_FLAGS2);
 
 	type = hObj->m_ObjectType;
 	oldFlags = hObj->m_Flags2;
@@ -4295,7 +4299,7 @@ DRESULT sm_SetObjectRotation(HOBJECT hObj, DRotation *pRotation, int bGuaranteed
 		ROT_COPY(hObj->m_Rotation, *pRotation);
 	}
 
-	sm_SetObjectChangeFlags(g_pServerMgr, hObj, (bGuaranteed ? OCF_ROTATION : 0) | OCF_ROTATION);
+	sm_SetObjectChangeFlags(g_pServerMgr, hObj, (bGuaranteed ? CF_ROTATION : 0) | CF_ROTATION);
 	return DE_OK;
 }
 
@@ -4312,7 +4316,7 @@ DRESULT si_RotateObject(HOBJECT hObj, DRotation *pRotation)
 void si_ScaleObject(HOBJECT hObj, DVector *pNewScale)
 {
 	VEC_COPY(hObj->m_Scale, *pNewScale);
-	sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_SCALE);
+	sm_SetObjectChangeFlags(g_pServerMgr, hObj, CF_SCALE);
 }
 
 
@@ -4368,7 +4372,7 @@ DRESULT si_ClipSprite(HOBJECT hObj, HPOLY hPoly)
 	if (pSprite->m_ClipperPoly != hPoly)
 	{
 		pSprite->m_ClipperPoly = hPoly;
-		sm_SetObjectChangeFlags(g_pServerMgr, pSprite, OCF_MODELINFO);
+		sm_SetObjectChangeFlags(g_pServerMgr, pSprite, CF_MODELINFO);
 	}
 
 	return DE_OK;
@@ -4387,7 +4391,7 @@ DRESULT si_SetSpriteUnknown_0x160(HOBJECT hObj, float val)
 	if (((SpriteInstance*)hObj)->m_Unknown_0x160 != val)
 	{
 		((SpriteInstance*)hObj)->m_Unknown_0x160 = val;
-		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_MODELINFO);
+		sm_SetObjectChangeFlags(g_pServerMgr, hObj, CF_MODELINFO);
 	}
 
 	return DE_OK;
@@ -4474,7 +4478,7 @@ void si_SetLightRadius(HOBJECT hObj, float radius)
 	if (hObj->m_ObjectType == OT_LIGHT)
 	{
 		((DynamicLight*)hObj)->m_LightRadius = radius;
-		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_COLORINFO);
+		sm_SetObjectChangeFlags(g_pServerMgr, hObj, CF_COLORINFO);
 	}
 }
 
@@ -4505,7 +4509,7 @@ DRESULT si_SetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL bHidden)
 
 	dResult = ic_SetModelNodeHideStatus(hObj, pNodeName, bHidden);
 	if (dResult == DE_OK)
-		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_ATTACHMENTS);
+		sm_SetObjectChangeFlags(g_pServerMgr, hObj, CF_ATTACHMENTS);
 
 	return dResult;
 }
@@ -4525,7 +4529,7 @@ void si_SetModelAnimation(HOBJECT hObj, HMODELANIM hAnim)
 	if (hAnim != trk_GetCurAnimIndex(pTracker))
 	{
 		trk_SetCurAnim(pTracker, hAnim, (DBOOL)((pInst->m_Flags & FLAG_ANIMTRANSITION) != 0));
-		sm_SetObjectChangeFlags(g_pServerMgr, pInst, OCF_MODELINFO);
+		sm_SetObjectChangeFlags(g_pServerMgr, pInst, CF_MODELINFO);
 	}
 }
 
@@ -4546,7 +4550,7 @@ DRESULT si_ResetModelAnimation(HOBJECT hObj)
 	if (hObj && hObj->m_ObjectType == OT_MODEL)
 	{
 		trk_Reset(&((ModelInstance*)hObj)->m_AnimTracker);
-		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_MODELINFO);
+		sm_SetObjectChangeFlags(g_pServerMgr, hObj, CF_MODELINFO);
 		return DE_OK;
 	}
 
@@ -4583,7 +4587,7 @@ void si_SetModelLooping(HOBJECT hObj, DBOOL bLoop)
 	else
 		pTracker->m_wFlags &= ~AT_LOOPING;
 
-	sm_SetObjectChangeFlags(g_pServerMgr, pInst, OCF_MODELINFO);
+	sm_SetObjectChangeFlags(g_pServerMgr, pInst, CF_MODELINFO);
 }
 
 

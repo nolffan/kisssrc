@@ -1201,7 +1201,7 @@ void CServerMgr::ProcessLoaderMessages()
 // Client.exe stores.
 BOOL CServerMgr::Update(long flags, float curTime)
 {
-	int nSteps, nUpdates, i;
+	int nUpdates, i;
 	DDWORD nTargetSteps;
 	float stepTime;
 
@@ -1250,7 +1250,6 @@ BOOL CServerMgr::Update(long flags, float curTime)
 				m_FrameCode = 0;
 			}
 
-			nSteps = 0;
 			m_LastServerFPS = g_ServerFPS;
 			nTargetSteps = m_nTargetTimeSteps;
 			stepTime = 1.0f / g_ServerFPS;
@@ -1263,7 +1262,6 @@ BOOL CServerMgr::Update(long flags, float curTime)
 
 			// One update with the true frame time (in limits).
 			m_FrameTime = m_TrueFrameTime;
-			nSteps = 1;
 			m_FrameTime = DCLAMP(m_FrameTime, 0.01f, 0.2f);
 			m_GameTime += m_FrameTime;
 
@@ -1273,7 +1271,7 @@ BOOL CServerMgr::Update(long flags, float curTime)
 			{
 			}
 
-			for (i=0; i < nSteps; i++)
+			for (i=0; i < 1; i++)
 			{
 				// Update the sounds that the server controls.
 				UpdateSounds(m_FrameTime);
@@ -1449,6 +1447,7 @@ DRESULT sm_CreateServerData(CServerMgr *pServerMgr, ObjectCreateStruct *pStruct,
 	// Init all the data.
 	pRet->m_pObject = DNULL;
 	pRet->m_pSkinFile = DNULL;
+	pRet->m_pEnvMapFile = DNULL;
 	pRet->m_pModelFile = DNULL;
 	pRet->m_pClass = pClass;
 	pRet->m_pClient = DNULL;
@@ -1457,8 +1456,10 @@ DRESULT sm_CreateServerData(CServerMgr *pServerMgr, ObjectCreateStruct *pStruct,
 	pRet->m_DeactivationTimer = pStruct->m_fDeactivationTime;
 	pRet->m_cSpecialEffectMsg = (CPacket*)DNULL;
 	pRet->m_pIDLink = DNULL;
+	pRet->m_Unknown_0x4c = 0;
 	pRet->m_ChangeFlags = 0;
 	pRet->m_NetFlags = 0;
+	pRet->m_Unknown_0x4c = (DBYTE)pStruct->m_Unknown_0x04 & 1;
 
 	pObject->m_RadiusSqr = 1.0f;
 	pObject->m_Radius = 1.0f;
@@ -2581,17 +2582,15 @@ struct SendToVisibleInfo
 
 // Sends the packet to the clients that can see the position. A local
 // game with one client always sends. Client 0x455030, server 0x10028278.
-// NEAR: (server) the same size. With the pLeaf local the copies into
-// the SendToVisibleInfo use ecx, as retail; retail computes &request
-// (eax) before &info (ecx), ours &info first. A permuter run (1500
-// forms) found nothing nearer. (Client) the inline budget.
+// NEAR (server): only the sequence of the copies into the
+// SendToVisibleInfo. (Client) the inline budget.
 DRESULT sm_SendToVisibleClients(CServerMgr *pServerMgr, int packetID, CPacket *pPacket,
 	BOOL bUnknown, DVector &pos, DDWORD flags)
 {
 	VisitPVSRequest request;
 	SendToVisibleInfo info;
 	Client *pClient;
-	Leaf *pLeaf;
+	DLink *pCur;
 
 	if (pServerMgr->m_Clients.m_nElements == 0)
 		return DE_OK;
@@ -2601,20 +2600,36 @@ DRESULT sm_SendToVisibleClients(CServerMgr *pServerMgr, int packetID, CPacket *p
 		pClient = (Client*)pServerMgr->m_Clients.m_Head.m_pNext->m_pData;
 		if (pClient->m_ClientFlags & CFLAG_LOCAL)
 		{
-			sm_SendPacketToClient(pServerMgr, pClient, packetID, pPacket, flags);
+			if (pClient->m_ClientID != pPacket->m_SenderID || !(pPacket->m_Flags & PACKETFLAG_EXCLUDECLIENT))
+				sm_SendPacketToClient(pServerMgr, pClient, packetID, pPacket, flags);
+
 			return DE_OK;
 		}
 	}
 
-	pLeaf = FindLeaf(pServerMgr->m_pWorldData->m_pWorldBsp->m_RootNode, &pos);
+	// KISS: only for one client.
+	if (pPacket->m_SenderID != (DDWORD)-1 && !(pPacket->m_Flags & PACKETFLAG_EXCLUDECLIENT))
+	{
+		for (pCur=pServerMgr->m_Clients.m_Head.m_pNext; pCur != &pServerMgr->m_Clients.m_Head; pCur=pCur->m_pNext)
+		{
+			pClient = (Client*)pCur->m_pData;
+			if (pClient->m_ClientID == pPacket->m_SenderID)
+			{
+				sm_SendPacketToClient(pServerMgr, pClient, packetID, pPacket, flags);
+				return DE_OK;
+			}
+		}
+
+		return DE_ERROR;
+	}
+
+	request.m_pLeaf = FindLeaf(pServerMgr->m_pWorldData->m_pWorldBsp->m_RootNode, &pos);
 
 	info.m_pPacket = pPacket;
 	info.m_bUnknown = bUnknown;
 	info.m_PacketID = (DBYTE)packetID;
 	info.m_Flags = flags;
 	info.m_pServerMgr = pServerMgr;
-
-	request.m_pLeaf = pLeaf;
 
 	request.m_ListCB = sm_AddClientObjects;
 	request.m_ObjectCB = sm_SendToClientCB;

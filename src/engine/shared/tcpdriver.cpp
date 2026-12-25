@@ -37,12 +37,9 @@
 	extern char		*g_CV_BindIP;						// Client 0x48b1d0, server 0x1004ddd8 "BindIP"
 	extern char		*g_CV_IP;							// Client 0x48b1d4, server 0x1004dddc "IP"
 	extern long		g_CV_IPDebug;						// Client 0x48b1e4, server 0x1004ddec "IPDebug"
-	extern float	g_CV_IPQueryTimeout;				// Client 0x482748, server 0x10046c28
+	extern DDWORD	g_CV_IPQueryTimeout;				// Client 0x482748, server 0x10046c28
 
 	// debugging.cpp.
-
-	// timemgr.cpp (name ours).
-	float			time_GetTime();						// Client 0x464310, server 0x1002b537
 
 
 
@@ -63,6 +60,7 @@
 #define TCPSUB_CONNACCEPTED		5	// The host accepts the connection.
 #define TCPSUB_CONNREJECTED		6	// The session is full, or the server refuses.
 #define TCPSUB_WRONGGUID		7	// The host runs a different game.
+#define TCPSUB_SERVERFULL		8	// KISS: the session has the maximum number of players.
 
 // The number of send times in a query response.
 #define TCP_NUMQUERYTIMES		32
@@ -89,11 +87,11 @@ public:
 					TCPQueryResponse()
 					{
 						m_pData = DNULL;
-						*(DDWORD*)&m_Unknown9c = 0;
+						m_Unknown9c = 0;
 						m_Counter = 0;
 						memset(m_SendTimes, 0, sizeof(m_SendTimes));
-						*(DDWORD*)&m_Ping = 0;
-						*(DDWORD*)&m_Time = 0;
+						m_Ping = 0;
+						m_Time = 0;
 					}
 
 					~TCPQueryResponse()
@@ -110,13 +108,13 @@ public:
 
 public:
 
-	float			m_SendTimes[TCP_NUMQUERYTIMES];	// +0x00 the send time of each query id
+	DDWORD			m_SendTimes[TCP_NUMQUERYTIMES];	// +0x00 the send time of each query id (KISS: all times are in milliseconds)
 	DDWORD			m_Counter;			// +0x80 the next query id; TCP_BROADCASTCOUNTER for a broadcast
-	float			m_Time;				// +0x84 the time of the last response
+	DDWORD			m_Time;				// +0x84 the time of the last response
 	sockaddr_in		m_Addr;				// +0x88
 	char			*m_pData;			// +0x98 the session name (NULL: no response)
-	float			m_Unknown9c;		// +0x9c not used
-	float			m_Ping;				// +0xa0 in seconds
+	DDWORD			m_Unknown9c;		// +0x9c not used
+	DDWORD			m_Ping;				// +0xa0 in milliseconds
 };
 
 typedef char __check_TCPQueryResponse[(sizeof(TCPQueryResponse) == 0xa4) ? 1 : -1];
@@ -233,7 +231,7 @@ public:
 
 	CMoArray<TCPQueryResponse>	m_Query;	// +0x50 the addresses of the query
 	SOCKET			m_QuerySocket;		// +0x5c
-	float			m_QueryTime;		// +0x60 the time of the last query send
+	DDWORD			m_QueryTime;		// +0x60 the time of the last query send
 	sockaddr_in		m_QueryAddr;		// +0x64
 	BOOL			m_bHosting;			// +0x74
 	sockaddr_in		m_HostAddr;			// +0x78
@@ -546,12 +544,12 @@ DRESULT TCPDriver::StartQuery(char *pInfo)
 				response.m_Addr.sin_port = htons((unsigned short)port);
 				response.m_Addr.sin_addr.s_addr = INADDR_BROADCAST;
 				response.m_Counter = TCP_BROADCASTCOUNTER;
-				response.m_Time = time_GetTime();
+				response.m_Time = timeGetTime();
 				m_Query.Append(response);
 			}
 			else if(tcp_BuildSockaddrFromString(parse.m_Args[0], &response.m_Addr))
 			{
-				response.m_Time = time_GetTime();
+				response.m_Time = timeGetTime();
 				m_Query.Append(response);
 			}
 		}
@@ -561,7 +559,7 @@ DRESULT TCPDriver::StartQuery(char *pInfo)
 	setsockopt(m_QuerySocket, SOL_SOCKET, SO_BROADCAST, (char*)&val, sizeof(val));
 
 	// The first UpdateQuery sends at once.
-	m_QueryTime = time_GetTime() - 2.0f;
+	m_QueryTime = timeGetTime() - 2000;
 	UpdateQuery();
 	return LT_OK;
 }
@@ -726,7 +724,7 @@ DRESULT TCPDriver::UpdateQuery()
 	TCPQueryResponse response;
 	TCPQueryResponse *pResponse;
 	sockaddr_in from;
-	DDWORD i, index, type;
+	DDWORD i, index, type, curTime;
 	int len;
 	DBYTE id;
 	char *pName;
@@ -734,8 +732,10 @@ DRESULT TCPDriver::UpdateQuery()
 	if(!m_QuerySocket)
 		RETURN_ERROR(1, UpdateQuery, LT_NOTINITIALIZED);
 
+	DebugOut("--- UpdateQuery ---\n");
+
 	// Send the queries.
-	if(time_GetTime() - m_QueryTime >= 1.0f)
+	if(timeGetTime() - m_QueryTime >= 1000)
 	{
 		sendPacket = packet_Get();
 		sendPacket->m_Data[0] = 0;
@@ -748,6 +748,7 @@ DRESULT TCPDriver::UpdateQuery()
 			sendPacket->WriteType((DBYTE)TCPSUB_QUERY);
 			sendPacket->WriteRaw(&m_pNetMgr->m_Guid, sizeof(DGUID));
 
+			curTime = timeGetTime();
 			if(pResponse->m_Counter == TCP_BROADCASTCOUNTER)
 			{
 				id = TCP_BROADCASTCOUNTER;
@@ -756,14 +757,22 @@ DRESULT TCPDriver::UpdateQuery()
 			{
 				id = (DBYTE)(pResponse->m_Counter & (TCP_NUMQUERYTIMES - 1));
 				pResponse->m_Counter++;
-				pResponse->m_SendTimes[id] = time_GetTime();
+				pResponse->m_SendTimes[id] = curTime;
 			}
 
 			sendPacket->WriteType(id);
+
+			DebugOut("SEND [%d.%d.%d.%d]  num %d  time %d\n",
+				pResponse->m_Addr.sin_addr.S_un.S_un_b.s_b1,
+				pResponse->m_Addr.sin_addr.S_un.S_un_b.s_b2,
+				pResponse->m_Addr.sin_addr.S_un.S_un_b.s_b3,
+				pResponse->m_Addr.sin_addr.S_un.S_un_b.s_b4,
+				id, curTime);
+
 			SendTo(m_QuerySocket, sendPacket->m_Data.GetArray(), sendPacket->m_DataLen, &m_Query[i].m_Addr);
 		}
 
-		m_QueryTime = time_GetTime();
+		m_QueryTime = timeGetTime();
 	}
 
 	// Read the responses.
@@ -800,7 +809,7 @@ DRESULT TCPDriver::UpdateQuery()
 			continue;
 
 		pResponse = &m_Query[index];
-		pResponse->m_Time = time_GetTime();
+		pResponse->m_Time = timeGetTime();
 
 		if(pResponse->m_pData)
 			delete pResponse->m_pData;
@@ -811,10 +820,21 @@ DRESULT TCPDriver::UpdateQuery()
 
 		if(id < TCP_NUMQUERYTIMES && id != TCP_BROADCASTCOUNTER)
 		{
-			if(pResponse->m_SendTimes[id] == 0.0f)
-				pResponse->m_Ping = 0.0f;
+			curTime = timeGetTime();
+			if(pResponse->m_SendTimes[id] == 0)
+			{
+				pResponse->m_Ping = 0;
+			}
 			else
-				pResponse->m_Ping = time_GetTime() - pResponse->m_SendTimes[id];
+			{
+				pResponse->m_Ping = curTime - pResponse->m_SendTimes[id];
+				DebugOut("RECV [%d.%d.%d.%d]  num %d  time %d\n",
+					from.sin_addr.S_un.S_un_b.s_b1,
+					from.sin_addr.S_un.S_un_b.s_b2,
+					from.sin_addr.S_un.S_un_b.s_b3,
+					from.sin_addr.S_un.S_un_b.s_b4,
+					id, pResponse->m_Ping);
+			}
 		}
 	}
 
@@ -823,7 +843,7 @@ DRESULT TCPDriver::UpdateQuery()
 	{
 		pResponse = &m_Query[i];
 
-		if(time_GetTime() - pResponse->m_Time > g_CV_IPQueryTimeout)
+		if(timeGetTime() - pResponse->m_Time > g_CV_IPQueryTimeout)
 		{
 			if(pResponse->m_pData)
 			{
@@ -833,6 +853,7 @@ DRESULT TCPDriver::UpdateQuery()
 		}
 	}
 
+	DebugOut("-------------------\n");
 	return LT_OK;
 }
 
@@ -876,7 +897,14 @@ DRESULT TCPDriver::GetQueryResults(NetSession* &pListHead)
 		pSession->m_Addr = pResponse->m_Addr;
 		strncpy(pSession->m_sName, pResponse->m_pData, MAX_NETSESSIONNAME_LEN - 1);
 		pSession->m_sName[MAX_NETSESSIONNAME_LEN - 1] = 0;
-		pSession->m_Ping = (DDWORD)(pResponse->m_Ping * 1000.0f);
+		pSession->m_Ping = pResponse->m_Ping;
+
+		DebugOut("[%d.%d.%d.%d] ping: %d\n",
+			pResponse->m_Addr.sin_addr.S_un.S_un_b.s_b1,
+			pResponse->m_Addr.sin_addr.S_un.S_un_b.s_b2,
+			pResponse->m_Addr.sin_addr.S_un.S_un_b.s_b3,
+			pResponse->m_Addr.sin_addr.S_un.S_un_b.s_b4,
+			pResponse->m_Ping);
 
 		memset(&pSession->m_guidInst, 0, sizeof(pSession->m_guidInst));
 		*((TCPQueryResponse**)&pSession->m_guidInst) = pResponse;
@@ -915,7 +943,7 @@ DRESULT TCPDriver::EndQuery()
 DRESULT TCPDriver::GetSessionList(NetSession* &pListHead, char *pInfo)
 {
 	DRESULT dResult;
-	float startTime;
+	DDWORD startTime;
 
 	pListHead = DNULL;
 
@@ -923,8 +951,8 @@ DRESULT TCPDriver::GetSessionList(NetSession* &pListHead, char *pInfo)
 	if(dResult != LT_OK)
 		return dResult;
 
-	startTime = time_GetTime();
-	while(time_GetTime() - startTime < 3.5f)
+	startTime = timeGetTime();
+	while(timeGetTime() - startTime < 3500)
 	{
 		dResult = UpdateQuery();
 		if(dResult != LT_OK)
@@ -1072,8 +1100,10 @@ void TCPDriver::HandleConnPacket(CPacket *pPacket, sockaddr_in *pFrom)
 	DBYTE type, id;
 	DGUID guid;
 	TCPConnection *pConn;
-	BOOL bWrongGuid;
+	BOOL bWrongGuid, bServerFull;
 	int i;
+
+	bServerFull = FALSE;
 
 	pPacket->m_Pos = 1;
 	type = pPacket->ReadType((DBYTE)0);
@@ -1135,7 +1165,11 @@ void TCPDriver::HandleConnPacket(CPacket *pPacket, sockaddr_in *pFrom)
 			{
 				bWrongGuid = TRUE;
 			}
-			else if(m_Connections.GetCount() < m_MaxPlayers)
+			else if(m_Connections.GetCount() >= m_MaxPlayers)
+			{
+				bServerFull = TRUE;
+			}
+			else
 			{
 				pConn = new TCPConnection;
 				pConn->m_Addr = *pFrom;
@@ -1165,6 +1199,8 @@ void TCPDriver::HandleConnPacket(CPacket *pPacket, sockaddr_in *pFrom)
 			response->m_Data[0] = 0;
 			if(bWrongGuid)
 				response->WriteType((DBYTE)TCPSUB_WRONGGUID);
+			else if(bServerFull)
+				response->WriteType((DBYTE)TCPSUB_SERVERFULL);
 			else
 				response->WriteType((DBYTE)TCPSUB_CONNREJECTED);
 
@@ -1536,6 +1572,21 @@ DRESULT TCPDriver::JoinSession(sockaddr_in *pHostAddr)
 
 						closesocket(sock);
 						RETURN_ERROR_PARAM(2, TCPDriver::JoinSession, LT_NOTSAMEGUID, addrStr);
+					}
+					else if(type == TCPSUB_SERVERFULL)
+					{
+						if(g_CV_IPDebug)
+						{
+							dsi_ConsolePrint("IP: %d.%d.%d.%d:%d already has max players.",
+								hostAddr.sin_addr.S_un.S_un_b.s_b1,
+								hostAddr.sin_addr.S_un.S_un_b.s_b2,
+								hostAddr.sin_addr.S_un.S_un_b.s_b3,
+								hostAddr.sin_addr.S_un.S_un_b.s_b4,
+								ntohs(hostAddr.sin_port));
+						}
+
+						closesocket(sock);
+						RETURN_ERROR_PARAM(2, TCPDriver::JoinSession, LT_REJECTED, addrStr);
 					}
 				}
 			}

@@ -1,6 +1,6 @@
 """gamedis.py -- compact disassembly of the game DLLs and client.exe, with names.
 
-    python3 progress/gamedis.py object|cshell|client 0xFROM [0xTO]
+    python3 progress/gamedis.py object|cshell|client|server 0xFROM [0xTO]
     python3 progress/gamedis.py object|cshell -c 0xADDR   who calls it, or uses this global
 
 One line per instruction run, `;` between instructions. It shows the names of
@@ -41,7 +41,7 @@ class PE:
         o=s.off(a); return struct.unpack_from('<d' if q else '<f',s.d,o)[0] if o is not None else None
 def main():
     if len(sys.argv)<3: sys.exit(__doc__)
-    f=sys.argv[1]; ref='out/reference/'+{'object':'object.lto','cshell':'cshell.dll','client':'client.exe'}[f]; lst=f'out/gamedis-{f}.txt'
+    f=sys.argv[1]; ref='out/reference/'+{'object':'object.lto','cshell':'cshell.dll','client':'client.exe','server':'server.dll'}[f]; lst=f'out/gamedis-{f}.txt'
     if not os.path.exists(lst):
         t=subprocess.run(['objdump','-d','-Mintel','--no-show-raw-insn',ref],capture_output=True,text=True,check=True).stdout
         open(lst+'.%d'%os.getpid(),'w').write(t); os.replace(lst+'.%d'%os.getpid(),lst)

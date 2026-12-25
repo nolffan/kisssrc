@@ -1,0 +1,6 @@
+addr,reason
+0x10003c4d,"NOT A FUNCTION: interior block of 0x10003a7b (CollideWithWorld): decoded from that start, the instruction `mov dword ptr [ebp-0x18],1` spans it; nothing calls or jumps to 0x10003c4d"
+0x10020600,"NOT A FUNCTION: interior block of 0x10020413 (sm_WriteObjectChangeInfo): the code runs into it from `mov ecx,edi`, which is the object of the call after it"
+0x1002200d,"NOT A FUNCTION: interior block of 0x10021d90 (sm_LoadObjects): it is the return address of the call to 0x1002a6b6"
+0x10022688,"NOT A FUNCTION: interior block of 0x10022629 (sm_FreeModel): the code runs into it from the `je 0x100226c4` in front of it"
+0x100240d6,"NOT A FUNCTION: interior block of 0x1002402b (SetObjectDims): decoded from that start, 0x100240d4 is `fstp qword ptr [esp]` (dd 1c 24), so 0x100240d6 is inside it"

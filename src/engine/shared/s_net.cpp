@@ -19,6 +19,7 @@
 
 // Includes....
 #include "bdefs.h"
+#include "changeflags.h"
 #include "servermgr.h"
 #include "s_client.h"
 #include "de_objects.h"
@@ -77,22 +78,8 @@
 	DDWORD		obj_GetNumHiddenNodes(ModelInstance *pInstance);
 
 
-// The change flags of an object (ObjInfo::m_ChangeFlags; the 3.x names
-// and values).
-#define CF_NEWOBJECT		(1<<0)
-#define CF_POSITION			(1<<1)
-#define CF_ROTATION			(1<<2)
-#define CF_FLAGS			(1<<3)
-#define CF_SCALE			(1<<4)
-#define CF_MODELINFO		(1<<5)
-#define CF_RENDERINFO		(1<<6)
-#define CF_OTHER			(1<<7)	// Not a flag: the header has a second byte.
-#define CF_ATTACHMENTS		(1<<8)
-#define CF_TELEPORT			(1<<9)
-#define CF_SNAPROTATION		(1<<10)
-#define CF_OTHERFLAGMASK	(CF_ATTACHMENTS|CF_TELEPORT|CF_SNAPROTATION)
-
 // The object type byte of a new object.
+#define UNKNOWN_FLAG		(1<<5)	// KISS: SObjData::m_Unknown_0x4c. Name ours.
 #define SFXMESSAGE_FLAG		(1<<6)	// A special effect message follows.
 #define LONGSFXMESSAGE_FLAG	(1<<7)	// Its length is a word.
 
@@ -241,7 +228,7 @@ BOOL sm_WriteObjectChangeInfo(CServerMgr *pServerMgr, Client *pClient, LTObject 
 	// Does the client's object want its rotations sent?
 	changeFlags = pInfo->m_ChangeFlags;
 	if (!(pClient->m_ClientFlags & CFLAG_SENDCOBJROTATION) && pClient->m_pObject == pObj)
-		changeFlags &= ~(CF_ROTATION|CF_SNAPROTATION);
+		changeFlags &= ~CF_ROTATION;
 
 	// Clear certain flags if we'll be sending that stuff unguaranteed.
 	netFlags = pObj->sd->m_NetFlags;
@@ -262,12 +249,12 @@ BOOL sm_WriteObjectChangeInfo(CServerMgr *pServerMgr, Client *pClient, LTObject 
 	}
 
 	// Only send color info for objects that will use it.
-	if (changeFlags & CF_RENDERINFO)
+	if (changeFlags & CF_COLORINFO)
 	{
 		if (pObj->m_ObjectType == OT_NORMAL || pObj->m_ObjectType == OT_WORLDMODEL ||
 			pObj->m_ObjectType == OT_CONTAINER || pObj->m_ObjectType == OT_CAMERA)
 		{
-			changeFlags &= ~CF_RENDERINFO;
+			changeFlags &= ~CF_COLORINFO;
 		}
 	}
 
@@ -301,6 +288,9 @@ BOOL sm_WriteObjectChangeInfo(CServerMgr *pServerMgr, Client *pClient, LTObject 
 				objectType |= LONGSFXMESSAGE_FLAG;
 		}
 
+		if (pObj->sd->m_Unknown_0x4c & 1)
+			objectType |= UNKNOWN_FLAG;
+
 		pPacket->WriteType(objectType);
 
 		// Write its special effect info.
@@ -331,8 +321,9 @@ BOOL sm_WriteObjectChangeInfo(CServerMgr *pServerMgr, Client *pClient, LTObject 
 			pPacket->WriteType((D_WORD)((UsedFile*)pObj->sd->m_pModelFile)->m_FileID);
 
 			pPacket->WriteType(pObj->sd->m_pSkinFile ? (D_WORD)((UsedFile*)pObj->sd->m_pSkinFile)->m_FileID : (D_WORD)0xFFFF);
+			pPacket->WriteType(pObj->sd->m_pEnvMapFile ? (D_WORD)((UsedFile*)pObj->sd->m_pEnvMapFile)->m_FileID : (D_WORD)0xFFFF);
 		}
-		else if (pObj->m_ObjectType == OT_SPRITE)
+		else if (pObj->m_ObjectType == OT_SPRITE || pObj->m_ObjectType == OT_CANVAS)
 		{
 			pPacket->WriteType((D_WORD)((UsedFile*)pObj->sd->m_pModelFile)->m_FileID);
 		}
@@ -344,11 +335,12 @@ BOOL sm_WriteObjectChangeInfo(CServerMgr *pServerMgr, Client *pClient, LTObject 
 		if (pObj->m_ObjectType == OT_MODEL)
 		{
 			pInstance = (ModelInstance*)pObj;
-			pAnim = ((ModelView*)pInstance->m_AnimTracker.m_pModel)->m_Anims[pInstance->m_AnimTracker.m_Cur.m_iAnim];
 
 			animInfo = (DBYTE)pInstance->m_AnimTracker.m_Cur.m_iAnim;
 			if (pInstance->m_AnimTracker.m_Flags & AT_LOOPING)
 				animInfo |= 0x80;
+
+			pAnim = ((ModelView*)pInstance->m_AnimTracker.m_pModel)->m_Anims[pInstance->m_AnimTracker.m_Cur.m_iAnim];
 
 			animTime = 0;
 			if (pAnim && pAnim->m_AnimLength)
@@ -357,9 +349,10 @@ BOOL sm_WriteObjectChangeInfo(CServerMgr *pServerMgr, Client *pClient, LTObject 
 			pPacket->WriteType(animInfo);
 			pPacket->WriteType((DBYTE)animTime);
 		}
-		else if (pObj->m_ObjectType == OT_SPRITE)
+		else if (pObj->m_ObjectType == OT_SPRITE || pObj->m_ObjectType == OT_CANVAS)
 		{
 			pPacket->WriteType((DDWORD)((SpriteInstance*)pObj)->m_ClipperPoly);
+			pPacket->WriteType(((SpriteInstance*)pObj)->m_Unknown_0x160);
 		}
 	}
 
@@ -367,10 +360,54 @@ BOOL sm_WriteObjectChangeInfo(CServerMgr *pServerMgr, Client *pClient, LTObject 
 	if (changeFlags & CF_FLAGS)
 	{
 		pPacket->WriteType((D_WORD)pObj->m_Flags);
-		pPacket->WriteType(pObj->m_UserFlags);
 	}
 
-	if (changeFlags & CF_RENDERINFO)
+	if (changeFlags & CF_USERFLAGS_LO)
+	{
+		pPacket->WriteType((D_WORD)pObj->m_UserFlags);
+	}
+
+	if (changeFlags & CF_USERFLAGS_HI)
+	{
+		pPacket->WriteType((D_WORD)(pObj->m_UserFlags >> 16));
+	}
+
+	if (changeFlags & CF_FLAGS2)
+	{
+		pPacket->WriteType((D_WORD)(pObj->m_Flags2 & 0xFE));
+		pPacket->WriteType(pObj->m_UserFlags2);
+	}
+
+	if (changeFlags & CF_CLIPFLAGS)
+	{
+		pPacket->WriteType(pObj->m_ClipFlags);
+		pPacket->WriteType(pObj->m_ClipToFlags);
+	}
+
+	if (changeFlags & CF_DIMS)
+	{
+		// The dimensions of a world model can be large.
+		if (pObj->m_ObjectType == OT_WORLDMODEL)
+		{
+			pPacket->WriteType((D_WORD)pObj->m_MinDims.x);
+			pPacket->WriteType((D_WORD)pObj->m_MinDims.y);
+			pPacket->WriteType((D_WORD)pObj->m_MinDims.z);
+			pPacket->WriteType((D_WORD)pObj->m_MaxDims.x);
+			pPacket->WriteType((D_WORD)pObj->m_MaxDims.y);
+			pPacket->WriteType((D_WORD)pObj->m_MaxDims.z);
+		}
+		else
+		{
+			pPacket->WriteType((DBYTE)(pObj->m_MinDims.x * -1.0f));
+			pPacket->WriteType((DBYTE)(pObj->m_MinDims.y * -1.0f));
+			pPacket->WriteType((DBYTE)(pObj->m_MinDims.z * -1.0f));
+			pPacket->WriteType((DBYTE)pObj->m_MaxDims.x);
+			pPacket->WriteType((DBYTE)pObj->m_MaxDims.y);
+			pPacket->WriteType((DBYTE)pObj->m_MaxDims.z);
+		}
+	}
+
+	if (changeFlags & CF_COLORINFO)
 	{
 		colors[0] = (pObj->m_ColorG & 0xF0) | (pObj->m_ColorR >> 4);
 		colors[1] = (pObj->m_ColorA & 0xF0) | (pObj->m_ColorB >> 4);
@@ -412,7 +449,7 @@ BOOL sm_WriteObjectChangeInfo(CServerMgr *pServerMgr, Client *pClient, LTObject 
 		}
 	}
 
-	if (changeFlags & (CF_ROTATION|CF_SNAPROTATION))
+	if (changeFlags & CF_ROTATION)
 	{
 		if (pObj->m_Flags & FLAG_FULLPOSITIONRES)
 		{

@@ -205,7 +205,7 @@ void SMoveAbstract::DoTouchNotify(LTObject *pMain, LTObject *pTouching, DVector 
 		pMain->sd->m_pClass->m_EngineMessageFn(pMain->sd->m_pObject, MID_TOUCHNOTIFY, pTouching, force);
 
 		// KISS: the object can change it (PhysicsLT::SetStoppingVelocity).
-		stopVel = m_pServerMgr->m_pCollisionInfo->m_vStopVel;
+		VEC_COPY(stopVel, m_pServerMgr->m_pCollisionInfo->m_vStopVel);
 	}
 }
 

@@ -24,7 +24,7 @@
 	extern int		g_CV_CacheFiles;	// Client 0x482738, server 0x10046c18
 	extern long	g_CV_DelimitPackets;	// Client 0x48273c, server 0x10046c1c
 	extern float	g_CV_AckTimeout;	// Client 0x482740, server 0x10046c20
-	extern float	g_CV_IPQueryTimeout;	// Client 0x482748, server 0x10046c28 (not in the table; tcpdriver.cpp uses it)
+	extern DDWORD	g_CV_IPQueryTimeout;	// Client 0x482748, server 0x10046c28 (not in the table; tcpdriver.cpp uses it)
 	extern int		g_CV_UpdateRate;	// Client 0x48274c, server 0x10046c2c
 	extern long	g_CV_ConnTroubleCount;	// Client 0x482750, server 0x10046c30
 	extern long	g_CV_ConnTroubleCount2;	// Client 0x482754, server 0x10046c34

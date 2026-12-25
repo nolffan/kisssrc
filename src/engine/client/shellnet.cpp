@@ -19,6 +19,7 @@
 
 // Includes....
 #include "bdefs.h"
+#include "changeflags.h"
 #include "clientmgr.h"
 #include "clientshell.h"
 #include "de_objects.h"
@@ -168,22 +169,6 @@ extern int	g_CV_UpdateRate;			// Client 0x48274c "UpdateRate"
 // budget in its callers: with it, they expand the ReadType calls that
 // retail expands.
 inline CClientMgr* sn_ClientMgr(CClientShell *pShell) {return pShell->m_pClientMgr;}
-
-// The change flags of an object in the update packet.
-#define CF_NEWOBJECT		(1<<0)
-#define CF_POSITION			(1<<1)
-#define CF_ROTATION			(1<<2)
-#define CF_FLAGS			(1<<3)
-#define CF_SCALE			(1<<11)	// KISS (1.0: 1<<4)
-#define CF_MODELINFO		(1<<5)
-#define CF_COLORINFO		(1<<6)
-#define CF_USERFLAGS_LO		(1<<4)	// KISS (the names are in PrintPacketDebugInfo)
-#define CF_ATTACHMENTS		(1<<8)
-#define CF_TELEPORT			(1<<9)
-#define CF_USERFLAGS_HI		(1<<10)	// KISS
-#define CF_FLAGS2			(1<<12)	// KISS
-#define CF_DIMS				(1<<13)	// KISS
-#define CF_CLIPFLAGS		(1<<14)	// KISS
 
 // The unguaranteed update: the flags in the object ID.
 #define UUF_POS				0x4000
