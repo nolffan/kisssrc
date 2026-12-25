@@ -309,7 +309,7 @@ What the modern build is to have, in addition to the fixes in
   joysticks;
 - 32-bit colour by default;
 - open-source replacements for Miles and Smacker;
-- multiplayer through OpenSpy in place of GameSpy;
+- multiplayer through 333networks in place of GameSpy;
 - the launcher as `PsychoLauncher.exe`, which does not stop after it
   starts the game, and `psycho.exe` that starts the game directly, as if
   Play had been clicked;
