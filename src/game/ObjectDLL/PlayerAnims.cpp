@@ -650,7 +650,7 @@ void PlayerAnims::PlayBody(CPlayerObj *pPlayer, int nAnim, bool bLoop, bool bFor
 
 void PlayerAnims::PlayTorso(CPlayerObj *pPlayer, int nAnim, bool bLoop, bool bForce, bool bUnknown)
 {
-	if(pPlayer->m_Unknown139 == true)
+	if(pPlayer->m_bStart == true)
 		return;
 
 	DDWORD nIndex = s_AnimTables[pPlayer->GetCharacter()].m_TorsoIndices[nAnim];

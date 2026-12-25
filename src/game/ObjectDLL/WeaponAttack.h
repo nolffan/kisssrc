@@ -43,6 +43,7 @@ class PlayerWeapon
 		virtual void	SelectReady(int nUnused)=0;			// slot 2
 		virtual void	Attack(WeaponAttack *pAttack)=0;	// slot 3
 		virtual void	StopAttack()=0;						// slot 4
+		virtual void	Update(float fTime)=0;				// slot 5
 
 		int			GetID()		{return *m_pType;}
 

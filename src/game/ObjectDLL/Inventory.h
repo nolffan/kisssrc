@@ -52,8 +52,10 @@ class PlayerInventory : public Inventory
 {
 	public:
 
+		void			SetPlayer(class CPlayerObj *pPlayer)	{m_pPlayer = pPlayer;}
 		void			AddAndSend(int nID);				// 0x101024b0
 		void			Add(int nID, int nCount, int nUnused);	// 0x101025f0
+		void			Clear(bool bSend);					// 0x10102620
 
 		class CPlayerObj	*m_pPlayer;		// +0x10
 };

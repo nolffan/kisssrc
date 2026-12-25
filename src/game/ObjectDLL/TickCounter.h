@@ -7,6 +7,9 @@
 #define __TICKCOUNTER_H__
 
 #include <string.h>
+#include "cpp_server_de.h"
+
+extern ServerDE	*g_pServerDE;
 
 #define NO_COUNTER	-1
 
@@ -20,21 +23,31 @@ class TickCounter
 		void	Init(char *pName)	// 0x100fd670
 		{
 			m_pName = pName;
-			m_Unknown10 = 0;
-			m_Unknown0c = 0;
-			m_nTotal = 0;
+			m_nMaxTicks = 0;
+			m_nMaxLast = 0;
+			m_nLast = 0;
 			m_nTicks = 0;
 		}
 
-		void	Reset()				{m_nTotal = 0; m_nTicks = 0;}
+		void	Reset()				{m_nLast = 0; m_nTicks = 0;}
+
+		void	Add(DDWORD nTicks)
+		{
+			m_nLast = nTicks;
+			m_nTicks += nTicks;
+			if(nTicks > m_nMaxLast)
+				m_nMaxLast = nTicks;
+			if(m_nTicks > m_nMaxTicks)
+				m_nMaxTicks = m_nTicks;
+		}
 
 		DDWORD	m_Unknown00;
-		int		m_nTotal;			// +0x04
-		int		m_nTicks;			// +0x08
-		DDWORD	m_Unknown0c;
-		DDWORD	m_Unknown10;
+		DDWORD	m_nLast;			// +0x04
+		DDWORD	m_nTicks;			// +0x08: since the last reset
+		DDWORD	m_nMaxLast;			// +0x0c
+		DDWORD	m_nMaxTicks;		// +0x10
 		char	*m_pName;			// +0x14
-		DDWORD	m_Unknown18[4];
+		DCounter	m_Counter;		// +0x18
 		DDWORD	m_bUsed;			// +0x28
 };
 
@@ -70,6 +83,20 @@ class TickCounterMgr
 			TickCounter *pCounter = Get(i);
 			if(pCounter)
 				pCounter->Reset();
+		}
+
+		void Start(int i)
+		{
+			TickCounter *pCounter = Get(i);
+			if(pCounter)
+				g_pServerDE->StartCounter(&pCounter->m_Counter);
+		}
+
+		void Stop(int i)
+		{
+			TickCounter *pCounter = Get(i);
+			if(pCounter)
+				pCounter->Add(g_pServerDE->EndCounter(&pCounter->m_Counter));
 		}
 
 		int Grow()					// 0x100fd690

@@ -805,7 +805,7 @@ void ServerShell::HandleSaveGame(HCLIENT hClient, HMESSAGEREAD hMessage)
 	HMESSAGEREAD hData = g_pServerDE->ReadFromMessageHMessageRead(hMessage);
 
 	CPlayerObj *pPlayer = FindPlayer(hClient);
-	if(pPlayer->IsDead() == true)
+	if(pPlayer->Unknown24() == true)
 	{
 		if(bMenu == 1)
 			SendMenu(hClient, 6);

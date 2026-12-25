@@ -257,6 +257,10 @@ SOURCE=.\PlayerObj.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\PlayerSounds.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\SessionName.cpp
 # End Source File
 # Begin Source File
