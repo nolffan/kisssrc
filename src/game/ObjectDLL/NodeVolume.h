@@ -24,6 +24,7 @@ class CNodeVolume : public CBaseClass
 						CNodeVolume(DBYTE nType=OT_WORLDMODEL);			// 0x10094f00
 						~CNodeVolume();									// 0x10094f70
 
+		DECLARE_CLASSHANDLE(CNodeVolume)
 		static CNodeVolume*	FromHandle(HOBJECT &hObject);				// 0x10094e80
 		static CNodeVolume*	Get(HOBJECT hObject)	{return FromHandle(hObject);}
 

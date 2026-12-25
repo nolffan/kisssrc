@@ -20,12 +20,15 @@ struct DamageInfo;			// Damage.h
 // FromHandle gives NULL if the object is not of the class. Get is the same, but
 // with a copy of the handle: use it where retail makes a copy.
 // FromObject is the same for an object. Only some classes use it: IMPLEMENT_FROMOBJECT.
-#define DECLARE_GAMECLASS(name) \
+#define DECLARE_CLASSHANDLE(name) \
 		static HCLASS&	GetClassHandle() \
 		{ \
 			static HCLASS hClass = g_pServerDE->GetClass(#name); \
 			return hClass; \
-		} \
+		}
+
+#define DECLARE_GAMECLASS(name) \
+		DECLARE_CLASSHANDLE(name) \
 		static name*	FromHandle(HOBJECT &hObject); \
 		static name*	FromObject(CBaseClass *pObject); \
 		static name*	Get(HOBJECT hObject)	{return FromHandle(hObject);} \

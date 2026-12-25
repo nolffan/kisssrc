@@ -512,7 +512,9 @@ void CHeadless::PlayAmbientSound()		// 0x1008d770
 
 void CHeadless::PlayDanceSound()		// 0x1008d7c0
 {
-	PlayRandomSound(s_MoveSounds + 8, 0, 1, &m_vPos, SOUNDRADIUS_MEDIUM, 50);
+	SoundInfo sound;
+	char *pName = s_MoveSounds[RandomInt(0, 1) + 8];
+	sound.PlayVolume(pName, &m_vPos, 0, SOUNDRADIUS_MEDIUM, 50, 0);
 }
 
 

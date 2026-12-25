@@ -45,9 +45,7 @@ class GibNode
 		{
 			if(m_nIter >= m_nChildren)
 				return 0;
-			int i = m_nIter;
-			m_nIter = i + 1;
-			return m_Children[i];
+			return m_Children[m_nIter++];
 		}
 
 		char		*m_pName;						// +0x00
@@ -81,6 +79,13 @@ class GibInfo : public OwnerPtrList<GibNode>
 
 		GibNode*	FindNode(char *pName);			// 0x100ddbd0
 		GibNode*	AddNode(char *pName, char *pModel, char *pSkin);	// 0x100ddc20
+
+		GibNode*	GetNode(int i)
+		{
+			if(i >= m_nItems)
+				return 0;
+			return m_pItems[i];
+		}
 
 		GibNode*	First()
 		{

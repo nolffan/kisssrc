@@ -89,6 +89,7 @@ class CEyeBall : public CBaseClass
 
 						CEyeBall() : CBaseClass(OT_NORMAL)	{}
 
+		DECLARE_CLASSHANDLE(CEyeBall)
 		static CEyeBall*	FromHandle(HOBJECT &hObject);				// 0x10009be0
 		static CEyeBall*	Create(ObjectCreateStruct *pStruct);		// 0x10009c60
 		static CEyeBall*	Spawn(DVector *pPos, DRotation *pRot);		// 0x1000b9d0

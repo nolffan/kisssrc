@@ -14,6 +14,7 @@ class CNodeLink : public CBaseClass
 
 						CNodeLink(DBYTE nType=OT_NORMAL);				// 0x10094a30
 
+		DECLARE_CLASSHANDLE(CNodeLink)
 		static CNodeLink*	FromHandle(HOBJECT &hObject);				// 0x100949b0
 		static CNodeLink*	Get(HOBJECT hObject)	{return FromHandle(hObject);}
 

@@ -38,6 +38,7 @@ class CBossCharacterChild1 : public CBossCharacter
 						CBossCharacterChild1();										// 0x100224c0
 		virtual			~CBossCharacterChild1();									// 0x10022550
 
+		DECLARE_CLASSHANDLE(CBossCharacterChild1)
 		static CBossCharacterChild1*	FromHandle(HOBJECT &hObject);				// 0x100223c0
 		static CBossCharacterChild1*	Create(ObjectCreateStruct *pStruct);		// 0x10022440
 		static CBossCharacterChild1*	Spawn(DVector *pPos, DRotation *pRot);		// 0x10022560

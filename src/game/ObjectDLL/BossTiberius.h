@@ -145,6 +145,7 @@ class CBossCharacterTiberius : public CBossCharacter
 						CBossCharacterTiberius();									// 0x10024840
 		virtual			~CBossCharacterTiberius();									// 0x10024a50
 
+		DECLARE_CLASSHANDLE(CBossCharacterTiberius)
 		static CBossCharacterTiberius*	FromHandle(HOBJECT &hObject);				// 0x10024740
 		static CBossCharacterTiberius*	Create(ObjectCreateStruct *pStruct);		// 0x100247c0
 		static CBossCharacterTiberius*	Spawn(DVector *pPos, DRotation *pRot, CBossControllerTiberius *pController);	// 0x10024b10

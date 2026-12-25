@@ -274,6 +274,5 @@ class CBaseMonster : public CBaseAI
 extern int	g_nDifficulty;			// 0x1015b678
 extern int	g_nMonsters;			// 0x1015b684
 extern int	g_nMonstersKilled;		// 0x1015b688
-extern int	g_nGibs;				// 0x1015bb94
 
 #endif  // __BASEMONSTER_H__

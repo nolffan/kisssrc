@@ -5,8 +5,7 @@
 
 #include "ObjectGroup.h"
 #include "GroupTrigger.h"
-
-void ConsolePrintf(char *pFormat, ...);		// 0x100f8f70 (name ours)
+#include "Print.h"
 
 ObjectGroupMgr	*g_pObjectGroupMgr;
 
@@ -59,7 +58,7 @@ ObjectGroup* ObjectGroupMgr::AddGroup(char *pName)
 
 	if(!AddItem(pGroup))
 	{
-		ConsolePrintf("Unable to add group %s. You have too many groups in this level!", pName);
+		PrintAll("Unable to add group %s. You have too many groups in this level!", pName);
 		return 0;
 	}
 

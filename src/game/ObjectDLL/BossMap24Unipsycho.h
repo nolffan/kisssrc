@@ -47,6 +47,7 @@ class CBossControllerMap24Unipsycho : public CBossController
 						CBossControllerMap24Unipsycho();							// 0x1001e420
 		virtual			~CBossControllerMap24Unipsycho();							// 0x1001e560
 
+		DECLARE_CLASSHANDLE(CBossControllerMap24Unipsycho)
 		static CBossControllerMap24Unipsycho*	FromHandle(HOBJECT &hObject);		// 0x1001ddd0
 
 		static float	GetProjectileTurnSpeed();									// 0x1001e3d0
@@ -117,6 +118,7 @@ class CBossCharacterMap24Unipsycho : public CBossCharacter
 						CBossCharacterMap24Unipsycho();								// 0x10020090
 		virtual			~CBossCharacterMap24Unipsycho();							// 0x10020140
 
+		DECLARE_CLASSHANDLE(CBossCharacterMap24Unipsycho)
 		static CBossCharacterMap24Unipsycho*	FromHandle(HOBJECT &hObject);		// 0x1001fea0
 		static CBossCharacterMap24Unipsycho*	Create(ObjectCreateStruct *pStruct);	// 0x1001ff20
 
@@ -163,6 +165,7 @@ class CBossEffectMap24UnipsychoPipe : public CBossEffect
 						CBossEffectMap24UnipsychoPipe();							// 0x10021060
 		virtual			~CBossEffectMap24UnipsychoPipe();							// 0x100210b0
 
+		DECLARE_CLASSHANDLE(CBossEffectMap24UnipsychoPipe)
 		static CBossEffectMap24UnipsychoPipe*	FromHandle(HOBJECT &hObject);		// 0x10020ce0
 		static CBossEffectMap24UnipsychoPipe*	Create(ObjectCreateStruct *pStruct);	// 0x10020d60
 
@@ -193,6 +196,7 @@ class CBossEffectMap24UnipsychoFlame : public CBossEffect
 						CBossEffectMap24UnipsychoFlame();							// 0x10021520
 		virtual			~CBossEffectMap24UnipsychoFlame();							// 0x10021560
 
+		DECLARE_CLASSHANDLE(CBossEffectMap24UnipsychoFlame)
 		static CBossEffectMap24UnipsychoFlame*	FromHandle(HOBJECT &hObject);		// 0x10020ea0
 		static CBossEffectMap24UnipsychoFlame*	Create(ObjectCreateStruct *pStruct);	// 0x10020f20
 

@@ -9,6 +9,8 @@
 #include <string.h>
 #include "BaseClass.h"
 #include "BoundingBox.h"
+#include "SpriteEffects.h"
+#include "Gibs.h"
 #include "Damage.h"
 #include "Gibs.h"
 #include "MotionMath.h"
@@ -36,17 +38,6 @@ extern int		g_nDifficulty;			// 0x1015b678: 0 is the lowest, 4 is the highest
 
 // Starts the script object with this name.
 void	RunScriptObject(char *pName);										// 0x10041f20
-
-// Effects on the clients. The first gives the ID of the beam, or -1.
-int		StartBeam(HOBJECT hObject, char *pNode, DVector *pPos, char *pSprite, DDWORD dwFlags);	// 0x100d9bb0
-void	StopBeam(int nID);													// 0x100da110
-void	StartSparks(HOBJECT hObject, char *pSprite, DVector *pPos, DVector *pDir);	// 0x100da450
-
-// A beam between two nodes of two models.
-void	StartNodeBeam(HOBJECT hObject1, char *pNode1, HOBJECT hObject2, char *pNode2, char *pSprite, DDWORD dwFlags);	// 0x100d9da0
-void	AddSpriteTrail(CBaseClass *pObject, DVector *pVec, char *pSprite, float fVal);	// 0x100da6b0
-void	AddSpinSprite(CBaseClass *pObject, DVector *pSpin, char *pSprite);				// 0x100daa00
-void	AddBurst(DVector *pPos, char *pSprite, float fVal, DBYTE nVal);					// 0x100dab00
 
 // Copies pIn to pOut, and turns it by a random angle that is not more than fAngle.
 void	SpreadRotation(DRotation *pIn, DRotation *pOut, float fAngle);			// 0x100d2c70
@@ -109,19 +100,6 @@ class Direction : public DVector
 			return fLen;
 		}
 };
-
-// A beam between two points.
-void	StartPointBeam(DVector *pFrom, DVector *pTo, char *pSprite, D_WORD wFlags);	// 0x100d9a30
-
-// A beam between two nodes, with the indices of the names.
-void	StartNodeBeam(HOBJECT hObject1, int nNode1, HOBJECT hObject2, int nNode2, int nSprite, D_WORD wFlags);	// 0x100d9ff0
-
-// A sprite on a node of a model. It turns.
-void	AddNodeSprite(CBaseClass *pObject, DVector *pSpin, char *pNode, char *pSprite, float fVal1, float fVal2);	// 0x100da800
-
-// Makes a gib from a model.
-void	SpawnGib(char *pModel, char *pSkin, HOBJECT hObject, DVector *pPos, DVector *pVel, DRotation *pRot,
-			float fScale, int n1, float fTime, int nBlood, bool bUnknown);		// 0x100d9530
 
 // Gives false for the object that is pUserData.
 DBOOL	RayFilter(HOBJECT hObject, void *pUserData);				// 0x10102730
@@ -194,8 +172,6 @@ class Curve
 		DDWORD		m_Unknown00;
 		DDWORD		m_Unknown04;
 };
-
-void	AddExplosion(DVector *pPos);									// 0x100da3c0 (name ours)
 
 // A string property goes to an array of 127 characters.
 #define COPY_SCRIPTNAME(dest, src) \

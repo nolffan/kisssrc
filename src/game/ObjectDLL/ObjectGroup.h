@@ -120,6 +120,26 @@ class OwnerPtrList
 			return true;
 		}
 
+		int FindItem(T *pItem)
+		{
+			for(int i=0; i < m_nItems; i++)
+			{
+				if(pItem == m_pItems[i])
+					return i;
+			}
+			return -1;
+		}
+
+		// The last item goes to the place of the removed item.
+		void RemoveItem(int i)
+		{
+			if(i >= 0 && i < m_nItems)
+			{
+				m_pItems[i] = m_pItems[m_nItems-1];
+				m_nItems--;
+			}
+		}
+
 		OwnerPtrList()
 		{
 			m_nMax = 0;

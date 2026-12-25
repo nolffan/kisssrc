@@ -577,6 +577,18 @@ SOURCE=.\DamageBars.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Gibs.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SpriteEffects.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Gib.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\PlayerStart.cpp
 # End Source File
 # Begin Source File

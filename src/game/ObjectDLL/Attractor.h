@@ -15,6 +15,7 @@ class COrbiter : public CBaseClass
 
 						COrbiter(DBYTE nType=OT_NORMAL);				// 0x100677f0
 
+		DECLARE_CLASSHANDLE(COrbiter)
 		static COrbiter*	FromHandle(HOBJECT &hObject);				// 0x10067770
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x100678b0
@@ -40,6 +41,7 @@ class CAttractor : public CBaseClass
 						CAttractor(DBYTE nType=OT_NORMAL);				// 0x10066fa0
 						~CAttractor();									// 0x10067080
 
+		DECLARE_CLASSHANDLE(CAttractor)
 		static CAttractor*	FromHandle(HOBJECT &hObject);				// 0x10066f20
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10067130
