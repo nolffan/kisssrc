@@ -403,6 +403,11 @@ void ClientWeapon::Update(float fTime, DVector *pPos, Rotation *pRot)
 
 #define KICK_TOP	0.15f		// the part of the time with the largest kick
 
+void ClientWeapon::UpdateAlways(float fTime)
+{
+}
+
+
 void ClientWeapon::SetPos(DVector *pPos, Rotation *pRot)
 {
 	if(!m_pType || !m_pShell)
@@ -516,6 +521,11 @@ int ClientWeapon::GetAmmo()
 
 
 // Selects the nearest weapon that has ammo: first a lower slot, then a higher one.
+void ClientWeapon::Unknown9()
+{
+}
+
+
 bool ClientWeapon::SelectOther()
 {
 	if(!m_pType || !m_pShell)
@@ -591,6 +601,16 @@ void ClientWeapon::PlayAnim(ObjectRef object, bool bLoop, int nModel, int nAnim)
 		g_pClientDE->SetModelAnimation(m_Model2, nIndex);
 	}
 	OnAnimStart();
+}
+
+
+void ClientWeapon::OnAnimStart()
+{
+}
+
+
+void ClientWeapon::OnAnimEnd()
+{
 }
 
 
@@ -687,6 +707,12 @@ bool ClientWeapon::CanAttack()
 void ClientWeapon::ResetAnim()
 {
 	g_pClientDE->SetModelLastFrame(m_Model);
+}
+
+
+bool ClientWeapon::CanIdle()
+{
+	return true;
 }
 
 
@@ -892,20 +918,19 @@ void ClientWeapon::SendSelectReady(int nWeapon)
 }
 
 
-void ClientWeapon::SendAttack(int nIndex, DVector vPos, Rotation rRot, DBYTE nFlags)
+void ClientWeapon::SendAttack(int nIndex, DVector vPos, Rotation rRot, DDWORD dwFlags)
 {
 	if(!m_pType || !m_pShell)
 		return;
 
 	HLOCALOBJ hTarget = 0;
-	DDWORD nAllFlags = nFlags;
 	if((DBOOL)g_pSettings->m_Group0444[14].m_fValue && !m_Unknown310)
 	{
 		DisplayMgr *pDisplay = g_pClientShell->m_pDisplay;
 		if(pDisplay->m_nAimType == 3)
 		{
 			hTarget = pDisplay->m_hAimObject;
-			nAllFlags |= 0x80;
+			dwFlags |= 0x80;
 		}
 	}
 
@@ -913,7 +938,7 @@ void ClientWeapon::SendAttack(int nIndex, DVector vPos, Rotation rRot, DBYTE nFl
 	{
 		HudTimers *pTimers = m_pShell->m_pHudMgr->GetTimers();
 		if(pTimers && pTimers->m_Timers[HUDTIMER_CHARGE].IsActive())
-			nAllFlags |= 0x40;
+			dwFlags |= 0x40;
 	}
 
 	DVector vDir;
@@ -923,10 +948,10 @@ void ClientWeapon::SendAttack(int nIndex, DVector vPos, Rotation rRot, DBYTE nFl
 	g_pClientDE->WriteToMessageByte(hWrite, (DBYTE)nIndex);
 	g_pClientDE->WriteToMessageVector(hWrite, &vPos);
 	g_pClientDE->WriteToMessageVector(hWrite, &vDir);
-	g_pClientDE->WriteToMessageByte(hWrite, (DBYTE)nAllFlags);
-	if(nAllFlags & 0x80)
+	g_pClientDE->WriteToMessageByte(hWrite, (DBYTE)dwFlags);
+	if(dwFlags & 0x80)
 		g_pClientDE->WriteToMessageObject(hWrite, hTarget);
-	if(nAllFlags & 0x40)
+	if(dwFlags & 0x40)
 		g_pClientDE->WriteToMessageWord(hWrite, (D_WORD)m_nCharge);
 	WriteAttack(hWrite);
 	g_pClientDE->EndMessage(hWrite);
@@ -934,6 +959,16 @@ void ClientWeapon::SendAttack(int nIndex, DVector vPos, Rotation rRot, DBYTE nFl
 
 
 // Turns to the point in the center of the screen.
+void ClientWeapon::WriteAttack(HMESSAGEWRITE hWrite)
+{
+}
+
+
+void ClientWeapon::Unknown21(int p1)
+{
+}
+
+
 void ClientWeapon::AimAtPoint(DVector vFrom, Rotation *pRot)
 {
 	DVector vPos = m_Aim.m_vPos;
@@ -1040,6 +1075,16 @@ void ClientWeapon::RemoveSound(char *pName)
 		if(!stricmp(m_Sounds[i].m_Name, pName))
 			m_Sounds[i].m_Name[0] = 0;
 	}
+}
+
+
+void ClientWeapon::Unknown22()
+{
+}
+
+
+void ClientWeapon::Unknown23()
+{
 }
 
 

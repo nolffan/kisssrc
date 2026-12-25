@@ -101,6 +101,18 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\WindBladeShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TwisterShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ThornBladeWeapon.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\StargazeShot.cpp
 # End Source File
 # Begin Source File

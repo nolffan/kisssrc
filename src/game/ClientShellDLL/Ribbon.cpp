@@ -345,3 +345,9 @@ float TimedRibbon::Update(float fTime)
 		return 0.0f;
 	return 1.0f - m_fLeft / m_fTotal;
 }
+
+
+void TimedRibbon::EndLife()
+{
+	m_LifeTimer.m_fLeft = 0.0001f;
+}

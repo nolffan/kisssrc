@@ -53,22 +53,22 @@ class ClientWeapon
 		virtual bool	Attack();										// slot 6: 0x200951d0
 		virtual void	Fire(int nIndex, DVector vPos, Rotation rRot);	// slot 7: 0x20095310
 		virtual void	HideLight();									// slot 8: 0x20094f80
-		virtual void	Unknown9()		{}								// slot 9: 0x200964c0
+		virtual void	Unknown9();										// slot 9: 0x200964c0
 		virtual void	Update(float fTime, DVector *pPos, Rotation *pRot);	// slot 10: 0x20095b80
-		virtual void	UpdateAlways(float fTime)	{}					// slot 11: 0x20095d00
+		virtual void	UpdateAlways(float fTime);						// slot 11: 0x20095d00
 		virtual void	SetPos(DVector *pPos, Rotation *pRot);			// slot 12: 0x20095d10
 		virtual void	Show(bool bShow);								// slot 13: 0x200966f0
 		virtual void	StopAttack(bool b);								// slot 14: 0x200968f0
 		virtual bool	CanAttack();									// slot 15: 0x20096a00
 		virtual int		OnOtherKey(int i, char **ppArgs, int nArgs);	// slot 16: 0x20096b80
-		virtual void	OnAnimStart()	{}								// slot 17: 0x200966d0
-		virtual void	OnAnimEnd()		{}								// slot 18: 0x200966e0
-		virtual void	SendAttack(int nIndex, DVector vPos, Rotation rRot, DBYTE nFlags);	// slot 19: 0x20096fd0
-		virtual void	WriteAttack(HMESSAGEWRITE hWrite)	{}			// slot 20: 0x20097110
-		virtual void	Unknown21(int p1)	{}							// slot 21: 0x20097120
-		virtual void	Unknown22()		{}								// slot 22: 0x20097570
-		virtual void	Unknown23()		{}								// slot 23: 0x20097580
-		virtual bool	CanIdle()		{return true;}					// slot 24: 0x20096a60
+		virtual void	OnAnimStart();									// slot 17: 0x200966d0
+		virtual void	OnAnimEnd();									// slot 18: 0x200966e0
+		virtual void	SendAttack(int nIndex, DVector vPos, Rotation rRot, DDWORD dwFlags);	// slot 19: 0x20096fd0
+		virtual void	WriteAttack(HMESSAGEWRITE hWrite);				// slot 20: 0x20097110
+		virtual void	Unknown21(int p1);								// slot 21: 0x20097120
+		virtual void	Unknown22();									// slot 22: 0x20097570
+		virtual void	Unknown23();									// slot 23: 0x20097580
+		virtual bool	CanIdle();										// slot 24: 0x20096a60
 
 		void			SetShell(CClientShell *pShell);					// 0x20094fb0
 		bool			Attack(bool bAnim);								// 0x200952e0

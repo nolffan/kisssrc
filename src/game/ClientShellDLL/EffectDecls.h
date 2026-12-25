@@ -429,4 +429,131 @@ GrowingMark*	AddGrowingMark(DVector vPos, DVector vNormal, char *pSprite, HPOLY 
 
 #endif  // __WALLMARK_H__
 
+
+#ifndef __LIGHTNING_H__
+#define __LIGHTNING_H__
+
+// A flash of lightning between two points. The size is 0x1e4.
+class Lightning
+{
+	public:
+
+						Lightning();						// 0x200041f0
+						~Lightning();						// 0x200043b0
+
+		bool			Create(DVector *pStart, DVector *pEnd);	// 0x20004580
+		void			Remove();							// 0x20004b30
+		void			Update(float fTime, DVector *pStart, DVector *pEnd);	// 0x200051b0
+		void			Show(bool bShow);					// 0x20005e30
+		void			SetDelay(float fMin, float fMax)	{m_fMinDelay = fMin; m_fMaxDelay = fMax;}
+
+		char			m_Sprite[0x90];			// +0x00
+		float			m_Unknown90;
+		float			m_Unknown94;
+		float			m_fMinDelay;			// +0x98: until the next shape
+		float			m_fMaxDelay;			// +0x9c
+		DBYTE			m_Unknowna0[0x3c];
+		bool			m_bStartFlare;			// +0xdc
+		bool			m_bEndFlare;			// +0xdd
+		DBYTE			m_Unknownde[0x106];
+};
+
+#endif  // __LIGHTNING_H__
+
+
+#ifndef __STRIPSPHERE_H__
+#define __STRIPSPHERE_H__
+
+#define MAX_SPHERE_STRIPS		25
+
+// A sphere of polygons, one strip for each ring. The size is 0xe4.
+class StripSphere
+{
+	public:
+
+						StripSphere();						// 0x200b6760
+						~StripSphere();						// 0x200b67e0
+
+		void			Create(int nSegments, int nStrips, char *pSprite);	// 0x200b67f0
+		void			Update(AimFrame frame, DVector vScale);	// 0x200b6ab0
+		void			DeletePolys();						// 0x200b7250
+		void			Remove();							// 0x200b7280
+
+		ObjectHandle	m_hObject;				// +0x00
+		bool			m_bOwner;				// +0x04
+		PolyStrip		*m_pStrips[MAX_SPHERE_STRIPS];	// +0x08
+		int				m_nStrips;				// +0x6c
+		int				m_nSegments;			// +0x70
+		float			m_fStripAngle;			// +0x74
+		StripColor		m_Color;				// +0x78
+		float			m_fU;					// +0x88
+		float			m_fV;					// +0x8c
+		float			m_fRepeatU;				// +0x90
+		float			m_fRepeatV;				// +0x94
+		float			m_fTurn;				// +0x98: degrees
+		float			m_fStart;				// +0x9c: 0 to 1
+		float			m_fEnd;					// +0xa0
+		AimFrame		m_Frame;				// +0xa4
+};
+
+#endif  // __STRIPSPHERE_H__
+
+
+#ifndef __NODESPRITE_H__
+#define __NODESPRITE_H__
+
+#define SFX_NODESPRITE			0x1c
+
+// A sprite on a node of a model: it fades when the camera cannot see it. The size is 0x44.
+class NodeSprite
+{
+	public:
+
+						NodeSprite();								// 0x20056cd0
+						~NodeSprite();								// 0x20056d30
+
+		virtual void	Init();										// 0x20056d40
+		virtual void	Term();										// 0x20056d80
+		virtual void	Update(float fTime);						// 0x20056f70
+		virtual bool	IsDone();									// 0x200574d0
+
+		// nSprite is a line of SpriteIndices.txt, and nNode of NodeIndices.txt.
+		bool			Setup(HLOCALOBJ hModel, DBYTE nId, DBYTE nNode, DBYTE nSprite, float fEndTime, float fTime);	// 0x20056d90
+
+		void			SetFadeInTime(float fTime)
+		{
+			m_fFadeInTime = fTime;
+			m_fInRate = m_fAlpha / fTime;
+		}
+		void			SetFadeOutTime(float fTime)
+		{
+			m_fFadeOutTime = fTime;
+			m_fOutRate = m_fAlpha / fTime;
+		}
+		void			SetAlpha(float fAlpha)
+		{
+			m_fAlpha = fAlpha;
+			SetFadeInTime(m_fFadeInTime);
+			SetFadeOutTime(m_fFadeOutTime);
+		}
+
+		DDWORD			m_Unknown04[3];
+		HLOCALOBJ		m_hObject;					// +0x10
+		HLOCALOBJ		m_hModel;					// +0x14
+		float			m_fInterval;				// +0x18: between two tests
+		float			m_fTimer;					// +0x1c
+		bool			m_bVisible;					// +0x20
+		int				m_nState;					// +0x24
+		DBYTE			m_nId;						// +0x28
+		DBYTE			m_nNode;					// +0x29
+		float			m_fEndTime;					// +0x2c
+		float			m_fFadeInTime;				// +0x30
+		float			m_fInRate;					// +0x34
+		float			m_fFadeOutTime;				// +0x38
+		float			m_fOutRate;					// +0x3c
+		float			m_fAlpha;					// +0x40: when the camera sees it
+};
+
+#endif  // __NODESPRITE_H__
+
 #endif  // __EFFECTDECLS_H__

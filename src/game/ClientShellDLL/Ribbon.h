@@ -85,7 +85,7 @@ class TimedRibbon : public Ribbon
 		virtual void	Start();									// slot 2: 0x2009c5b0
 		virtual float	Update(float fTime);						// slot 4: 0x2009c610
 
-		void			EndLife()		{m_LifeTimer.m_fLeft = 0.0001f;}	// 0x2009c970
+		void			EndLife();									// 0x2009c970
 
 		float			m_fLife;			// +0xb18
 		float			m_fMinStep;			// +0xb1c: seconds between two edges

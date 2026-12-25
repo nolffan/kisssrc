@@ -72,7 +72,7 @@ class Shot : public ObjectEffect
 		bool			m_bDone;			// +0x08
 		char			m_nID;				// +0x09
 		int				m_nType;			// +0x0c: a ShotType
-		HLOCALOBJ		m_hOwner;			// +0x10
+		ObjectRef		m_hOwner;			// +0x10
 		Timer			m_Timer;			// +0x14
 };
 

@@ -388,7 +388,7 @@ StargazeShot::~StargazeShot()
 	RemoveHit();
 	if(m_hOwner)
 	{
-		DestroyObject(m_hOwner);
+		DestroyObject(m_hOwner.m_hObject);
 		m_hOwner = 0;
 	}
 }

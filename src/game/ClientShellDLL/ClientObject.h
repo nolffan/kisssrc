@@ -78,6 +78,14 @@ inline void SetObjectScale(HLOCALOBJ hObject, float x, float y, float z)
 	g_pClientDE->SetObjectScale(hObject, &vScale);
 }
 
+inline void SetObjectAlpha(HLOCALOBJ hObject, float fAlpha)
+{
+	float r, g, b, a;
+	g_pClientDE->GetObjectColor(hObject, &r, &g, &b, &a);
+	a = fAlpha;
+	g_pClientDE->SetObjectColor(hObject, r, g, b, a);
+}
+
 // The test of the handle must not be in the inline function. Then the compiler
 // does not keep the handle in a register, as in retail.
 inline void DeleteHooked(HLOCALOBJ &hObject)
