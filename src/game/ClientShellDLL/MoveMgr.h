@@ -12,6 +12,8 @@ class MoveMgr
 {
 	public:
 
+		void			MoveTo(DVector *pPos);						// 0x200bcb50
+
 		DDWORD			m_Unknown00[14];
 		HLOCALOBJ		m_hObject;			// +0x38: the object that the client moves
 };

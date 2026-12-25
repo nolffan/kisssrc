@@ -21,6 +21,19 @@ class ObjectRef
 		HLOCALOBJ	m_hObject;			// +0x00
 };
 
+// A handle that is a member of a class. ClientObject.h has the rest of it.
+class ObjectHandle
+{
+	public:
+
+		// These are for a model.
+		void		HideNode(char *pName, bool bHide);		// 0x200b95d0
+		char*		FindNode(char *pName);					// 0x200b96c0: the name in the model, or NULL
+		void		SetScale(float fScale);					// 0x200b9820
+
+		HLOCALOBJ	m_hObject;			// +0x00
+};
+
 // Something that must know when the client deletes an object. Only slot 0 is known.
 class ObjectHook
 {

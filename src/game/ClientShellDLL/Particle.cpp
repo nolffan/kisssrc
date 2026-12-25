@@ -15,6 +15,12 @@ SmokeTrail::SmokeTrail(DVector *pPos, float fTime, float fDist)
 }
 
 
+SmokeSpawn* SmokeTrail::GetSmoke()
+{
+	return &m_Smoke;
+}
+
+
 void SmokeTrail::Update(float fTime, DVector *pPos, DRotation *pRot)
 {
 	float fFraction, fTimeLeft;

@@ -104,17 +104,17 @@ void TrailVisual::Update(float fTime, DVector *pPos, DRotation *pRot)
 
 	for(int i=0; i < 4; i++)
 	{
-		m_Strip.m_Corners[i].m_Color[0] = 1.0f;
-		m_Strip.m_Corners[i].m_Color[1] = 1.0f;
-		m_Strip.m_Corners[i].m_Color[2] = 1.0f;
-		m_Strip.m_Corners[i].m_Color[3] = 1.0f;
+		m_Strip.m_Corners[i].m_Color.m_Color[0] = 1.0f;
+		m_Strip.m_Corners[i].m_Color.m_Color[1] = 1.0f;
+		m_Strip.m_Corners[i].m_Color.m_Color[2] = 1.0f;
+		m_Strip.m_Corners[i].m_Color.m_Color[3] = 1.0f;
 	}
 
 	float fAlpha = m_fLeft / m_fTime;
-	m_Strip.m_Corners[0].m_Color[3] = fAlpha * 0.5f;
-	m_Strip.m_Corners[1].m_Color[3] = fAlpha * 0.5f;
-	m_Strip.m_Corners[2].m_Color[3] = fAlpha;
-	m_Strip.m_Corners[3].m_Color[3] = fAlpha;
+	m_Strip.m_Corners[0].m_Color.m_Color[3] = fAlpha * 0.5f;
+	m_Strip.m_Corners[1].m_Color.m_Color[3] = fAlpha * 0.5f;
+	m_Strip.m_Corners[2].m_Color.m_Color[3] = fAlpha;
+	m_Strip.m_Corners[3].m_Color.m_Color[3] = fAlpha;
 	m_Strip.UpdateColors();
 
 	DVector vMove = *pPos - m_vPolyPos;

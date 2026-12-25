@@ -363,6 +363,11 @@ void DriftMotion::GetPos(DVector *pPos, DRotation *pRot)
 }
 
 
+ObjectMotionInfo::ObjectMotionInfo()
+{
+}
+
+
 ObjectMotion::ObjectMotion()
 {
 }
@@ -375,10 +380,10 @@ ObjectMotion::~ObjectMotion()
 }
 
 
-ObjectMotion* CreateObjectMotion(ObjectRef *pObject)
+ObjectMotion* CreateObjectMotion(ObjectMotionInfo *pInfo)
 {
 	ObjectMotion *pMotion = new ObjectMotion;
-	pMotion->m_Object.m_hObject = pObject->m_hObject;
+	pMotion->m_Object.m_hObject = pInfo->m_Object.m_hObject;
 	AddObjectMotion(pMotion);
 	g_pClientDE->SetObjectClientFlags(pMotion->m_Object.m_hObject, g_pClientDE->GetObjectClientFlags(pMotion->m_Object.m_hObject) | CF_NOTIFYREMOVE);
 	return pMotion;

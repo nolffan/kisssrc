@@ -24,7 +24,7 @@ class BlendSpawn
 		DVector			m_vVel;						// +0x00c
 		DVector			m_vEndVel;					// +0x018
 		float			m_Unknown24;				// +0x024: the time of the motion
-		DDWORD			m_Unknown28;				// +0x028
+		float			m_Unknown28;				// +0x028: Create does not use it
 		char			m_Filename[0x100];			// +0x02c
 		bool			m_bUnknown12c;				// +0x12c: true
 		DVector			m_vScale;					// +0x130

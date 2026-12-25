@@ -105,6 +105,10 @@ SOURCE=.\BeamTrail.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BlackwellFire.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BladeCharge.cpp
 # End Source File
 # Begin Source File
@@ -129,7 +133,15 @@ SOURCE=.\Effect.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Effect5b.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\EmitTracker.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EyeShot.cpp
 # End Source File
 # Begin Source File
 
@@ -142,6 +154,10 @@ SOURCE=.\FirePillar.cpp
 # Begin Source File
 
 SOURCE=.\FlyingSprite.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FortunadoCloud.cpp
 # End Source File
 # Begin Source File
 
@@ -177,6 +193,10 @@ SOURCE=.\Motion.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\NightmareEye.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\NodeSprite.cpp
 # End Source File
 # Begin Source File
@@ -205,11 +225,19 @@ SOURCE=.\StumpTrail.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\TiberiusWhip.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\TicklerHead.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\TicklerShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\UniBoss.cpp
 # End Source File
 # Begin Source File
 
@@ -222,6 +250,10 @@ SOURCE=.\UnipsychoBall.cpp
 # Begin Source File
 
 SOURCE=.\UnipsychoBurst.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\UniRider.cpp
 # End Source File
 # Begin Source File
 

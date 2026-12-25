@@ -34,6 +34,8 @@ class SmokeTrail : public Trail
 		// The destructor is at 0x2006be30.
 		virtual void	Update(float fTime, DVector *pPos, DRotation *pRot);	// 0x2006beb0
 
+		SmokeSpawn*		GetSmoke();												// 0x2006bea0
+
 		EmitTracker		m_Tracker;					// +0x04
 		SmokeSpawn		m_Smoke;					// +0x2c
 };

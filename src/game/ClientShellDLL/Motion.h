@@ -160,6 +160,16 @@ class DriftMotion : public Motion
 DriftMotion*	CreateDriftMotion(DriftMotionInfo *pInfo);				// 0x2006adc0
 
 
+// The arguments of an ObjectMotion. The size is 4.
+class ObjectMotionInfo
+{
+	public:
+
+						ObjectMotionInfo();			// 0x2006af70
+
+		ObjectRef		m_Object;					// +0x00
+};
+
 // Follows an object. It has the place of the object. The size is 8.
 class ObjectMotion : public Motion
 {
@@ -176,7 +186,7 @@ class ObjectMotion : public Motion
 		ObjectRef		m_Object;					// +0x04
 };
 
-ObjectMotion*	CreateObjectMotion(ObjectRef *pObject);					// 0x2006b010
+ObjectMotion*	CreateObjectMotion(ObjectMotionInfo *pInfo);			// 0x2006b010
 
 
 // The arguments of a BlendMotion. The size is 0x28.
