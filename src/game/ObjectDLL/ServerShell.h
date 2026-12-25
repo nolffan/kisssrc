@@ -12,7 +12,11 @@ class ServerShell
 {
 	public:
 
-		DBYTE		m_Unknown000[0x1d0];
+		DDWORD		GetUnknown1cc()			{return m_Unknown1cc;}
+
+		DBYTE		m_Unknown000[0xcb];
+		char		m_WorldName[0x101];		// +0xcb
+		DDWORD		m_Unknown1cc;			// +0x1cc
 		DDWORD		m_bNoPrintAll;			// +0x1d0
 		DBYTE		m_Unknown1d4[0x1936];
 		bool		m_bEchoText;			// +0x1b0a

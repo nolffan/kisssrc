@@ -1,0 +1,75 @@
+// StrCopy.h -- inline copies of strings. (The names are ours.)
+
+#ifndef __STRCOPY_H__
+#define __STRCOPY_H__
+
+#include <string.h>
+
+// Copies a string of at most nLen characters. The destination must have
+// room for nLen+1 characters.
+inline void CopyString(char *pDest, char *pSrc, int nLen)
+{
+	if(pSrc && pSrc[0])
+	{
+		strncpy(pDest, pSrc, nLen);
+		pDest[nLen] = 0;
+	}
+	else
+		pDest[0] = 0;
+}
+
+// A string with a fixed size. The destination of CopyString.
+template<int SIZE>
+class FixedString
+{
+	public:
+
+					FixedString()				{m_Text[0] = 0;}
+
+		void		Set(char *pText)			{CopyString(m_Text, pText, SIZE-1);}
+					operator char*()			{return m_Text;}
+
+		void		ToLower()
+		{
+			for(int i=0; i < SIZE; i++)
+			{
+				if(m_Text[i] > '@' && m_Text[i] < '[')
+					m_Text[i] += 'a' - 'A';
+			}
+		}
+
+		char		m_Text[SIZE];
+};
+
+#define PATHNAME_LEN	0x7f
+
+// Copies a path of at most PATHNAME_LEN-1 characters. Each '\', and each
+// pair of them, becomes one '/'.
+inline void CopyPath(char *pDest, char *pSrc)
+{
+	if(!pSrc)
+	{
+		pDest[0] = 0;
+		return;
+	}
+
+	unsigned int i, j;
+	for(i=0, j=0; i < PATHNAME_LEN-1 && pSrc[i]; i++, j++)
+	{
+		if(pSrc[i] == '\\')
+		{
+			pDest[j] = '/';
+			if(pSrc[i+1] == '\\')
+				i++;
+		}
+		else
+			pDest[j] = pSrc[i];
+	}
+
+	if(i < PATHNAME_LEN-1)
+		pDest[j] = 0;
+	else
+		pDest[PATHNAME_LEN-1] = 0;
+}
+
+#endif  // __STRCOPY_H__

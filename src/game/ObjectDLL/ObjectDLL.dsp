@@ -101,6 +101,14 @@ SOURCE=.\BaseClass.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\ExitTrigger.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GroupTrigger.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ObjectCreate.cpp
 # End Source File
 # Begin Source File
@@ -166,6 +174,42 @@ SOURCE=.\PlayerObj.cpp
 # Begin Source File
 
 SOURCE=.\ServerShell.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerBrush.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerBrushCinematic.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerBrushDamage.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerBrushDoor.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerBrushGeneric.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerBrushHellspore.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerBrushSecret.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerCommand.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerTeleportStealth.cpp
 # End Source File
 # Begin Source File
 

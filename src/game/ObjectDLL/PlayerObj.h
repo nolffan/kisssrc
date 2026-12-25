@@ -14,9 +14,16 @@ class CPlayerObj : public CBaseClass
 
 		DECLARE_GAMECLASS(CPlayerObj)		// 0x100ee7d0
 
+		static bool	IsClass(HOBJECT &hObject);	// 0x100ee900
+
 		DBYTE		m_Unknown054[0xcc];
 		HCLIENT		m_hClient;				// +0x120
-		DBYTE		m_Unknown124[0x194];
+		DBYTE		m_Unknown124[0x130];
+		DDWORD		m_Unknown254;
+		DBYTE		m_Unknown258[0x10];
+		float		m_Unknown268;
+		float		m_Unknown26c;
+		DBYTE		m_Unknown270[0x48];
 };
 
 // The player of a client, or NULL.
