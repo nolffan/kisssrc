@@ -1,7 +1,6 @@
 // CharMgr.cpp -- the lists of the players, of the monsters and of one more type.
 //
-// object.lto 0x1007cf00 to 0x1007d490. Remove and
-// GetNext(HOBJECT, int) are not written yet. The names are ours, but for the name of the class.
+// object.lto 0x1007cf00 to 0x1007d490. The names are ours, but for the name of the class.
 
 #include "CharMgr.h"
 #include "Print.h"
@@ -45,6 +44,26 @@ bool CharMgr::Add(HOBJECT hObject, int nType)
 }
 
 
+bool CharMgr::Remove(HOBJECT hObject, int nType)
+{
+	switch(nType)
+	{
+		case CHAR_PLAYER:
+			m_Players.m_List.Remove(m_Players.m_List.Find(hObject));
+			return true;
+		case CHAR_TYPE1:
+			m_Type1.m_List.Remove(m_Type1.m_List.Find(hObject));
+			return true;
+		case CHAR_TYPE2:
+			m_Type2.m_List.Remove(m_Type2.m_List.Find(hObject));
+			return true;
+	}
+
+	DebugPrintf("Did not know how to remove object from CharMgr.");
+	return false;
+}
+
+
 int CompareHandles(HOBJECT h1, HOBJECT h2)
 {
 	if(h1 == h2)
@@ -73,6 +92,40 @@ HOBJECT CharMgr::GetFirst(int nType)
 			if(!m_Type2.m_pCur)
 				return 0;
 			return m_Type2.m_pCur->m_hObject;
+	}
+
+	return 0;
+}
+
+
+// If the object is not in the list, this uses a NULL pointer (a retail bug).
+HOBJECT CharMgr::GetNext(HOBJECT hObject, int nType)		// 0x1007d260
+{
+	CharNode *pNode;
+
+	switch(nType)
+	{
+		case CHAR_PLAYER:
+			if(!m_Players.m_List.m_pHead)
+				return 0;
+			pNode = m_Players.m_List.Find(hObject)->m_pNext;
+			if(!pNode)
+				return 0;
+			return pNode->m_hObject;
+		case CHAR_TYPE1:
+			if(!m_Type1.m_List.m_pHead)
+				return 0;
+			pNode = m_Type1.m_List.Find(hObject)->m_pNext;
+			if(!pNode)
+				return 0;
+			return pNode->m_hObject;
+		case CHAR_TYPE2:
+			if(!m_Type2.m_List.m_pHead)
+				return 0;
+			pNode = m_Type2.m_List.Find(hObject)->m_pNext;
+			if(!pNode)
+				return 0;
+			return pNode->m_hObject;
 	}
 
 	return 0;

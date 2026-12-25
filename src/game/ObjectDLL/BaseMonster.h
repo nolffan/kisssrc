@@ -160,17 +160,22 @@ class CBaseMonster : public CBaseAI
 				m_bKilledPlayer = false;
 		}
 
-		void			DamageObject(HOBJECT hObject, DamageInfo *pDamage)
+		// Gives 1 = a player, 2 = an other object. (0x10065ad0)
+		int				DamageObject(HOBJECT hObject, DamageInfo *pDamage)
 		{
 			CPlayerObj *pPlayer = CPlayerObj::Get(hObject);
 			if(pPlayer)
-				DamagePlayer(pPlayer, pDamage);
-			else
 			{
-				CBaseClass *pObject = CBaseClass::Get(hObject);
-				if(pObject)
-					pObject->Unknown20(pDamage);
+				DamagePlayer(pPlayer, pDamage);
+				return 1;
 			}
+			CBaseClass *pObject = CBaseClass::Get(hObject);
+			if(pObject)
+			{
+				pObject->Unknown20(pDamage);
+				return 2;
+			}
+			return 0;
 		}
 
 		// The same, and gives the object: 1 = a player, 2 = an other object. (0x1008b520)

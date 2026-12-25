@@ -405,6 +405,10 @@ SOURCE=.\Strongman.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Stump.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\StumpFireball.cpp
 # End Source File
 # Begin Source File

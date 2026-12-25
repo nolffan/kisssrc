@@ -176,9 +176,14 @@ class DeadList : public Pool<DeadNode>
 
 		void			Remove(HOBJECT hObject)
 		{
-			DeadNode *pNode = Find(hObject);
-			if(pNode)
-				Remove(pNode);
+			for(DeadNode *pNode=m_pHead; pNode; pNode=pNode->m_pNext)
+			{
+				if(pNode->m_hObject == hObject)
+				{
+					Remove(pNode);
+					return;
+				}
+			}
 		}
 
 		// If the list is full, the oldest monster leaves it. Gives this monster.

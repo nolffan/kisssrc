@@ -22,6 +22,8 @@ struct CharNode
 	CharNode	*m_pNext;
 };
 
+int		CompareHandles(HOBJECT h1, HOBJECT h2);	// 0x1007d200: 0 if they are equal
+
 class CharList
 {
 	public:
@@ -41,6 +43,37 @@ class CharList
 		}
 
 		void		Add(HOBJECT hObject);
+
+		CharNode*	Find(HOBJECT hObject)
+		{
+			for(CharNode *pNode=m_pHead; pNode; pNode=pNode->m_pNext)
+			{
+				if(CompareHandles(hObject, pNode->m_hObject) == 0)
+					return pNode;
+			}
+			return 0;
+		}
+
+		void		Remove(CharNode *pNode)
+		{
+			CharNode *pPrev = 0;
+			CharNode *pCur = m_pHead;
+			while(pCur && pCur != pNode)
+			{
+				pPrev = pCur;
+				pCur = pCur->m_pNext;
+			}
+			if(pCur)
+			{
+				CharNode *pNext = pCur->m_pNext;
+				if(pPrev)
+					pPrev->m_pNext = pNext;
+				else
+					m_pHead = pNext;
+				m_nCount--;
+				delete pCur;
+			}
+		}
 
 		CharNode	*m_pHead;
 		int			m_nCount;

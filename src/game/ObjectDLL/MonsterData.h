@@ -57,8 +57,8 @@ struct MonsterData
 	ExternalFloat	m_MinFireTime;			// +0x0b0
 	ExternalFloat	m_MaxFireTime;
 	ExternalFloat	m_PointValue;			// +0x0c0
-	ExternalFloat	m_Unknown0c8;
-	ExternalFloat	m_Unknown0d0;
+	ExternalFloat	m_DiscSpeed;			// +0x0c8
+	ExternalFloat	m_DiscTurnRate;			// +0x0d0
 	ExternalFloat	m_Unknown0d8;
 	ExternalFloat	m_Unknown0e0;
 	ExternalFloat	m_Unknown0e8;
@@ -66,19 +66,19 @@ struct MonsterData
 	ExternalFloat	m_Unknown0f8;
 	ExternalFloat	m_Unknown100;
 	ExternalFloat	m_Unknown108;
-	ExternalFloat	m_Unknown110;
-	ExternalFloat	m_Unknown118;
-	ExternalFloat	m_Unknown120;
-	ExternalFloat	m_Unknown128;
-	ExternalFloat	m_Unknown130;
+	ExternalFloat	m_MinMunchTime;			// +0x110
+	ExternalFloat	m_MaxMunchTime;			// +0x118
+	ExternalFloat	m_MinJumpTime;			// +0x120
+	ExternalFloat	m_MaxJumpTime;			// +0x128
+	ExternalFloat	m_FireballSpeed;		// +0x130
 	ExternalFloat	m_GubWait;				// +0x138
 	ExternalFloat	m_GibHealth;			// +0x140
-	ExternalFloat	m_Unknown148;
-	ExternalFloat	m_Unknown150;
-	ExternalFloat	m_Unknown158;
-	ExternalFloat	m_Unknown160;
-	ExternalFloat	m_Unknown168;
-	ExternalFloat	m_Unknown170;
+	ExternalFloat	m_AimLagTime;			// +0x148
+	ExternalFloat	m_EndAttackChance;		// +0x150
+	ExternalFloat	m_ChargeMultiplier;		// +0x158
+	ExternalFloat	m_MinChargeTime;		// +0x160
+	ExternalFloat	m_MaxChargeTime;		// +0x168
+	ExternalFloat	m_ChargeChance;			// +0x170
 	ExternalFloat	m_PinSpeed;				// +0x178
 	ExternalFloat	m_PinRadius;
 };
