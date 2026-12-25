@@ -5,6 +5,7 @@
 #ifndef __BLOODSPLAT_H__
 #define __BLOODSPLAT_H__
 
+#include "Random.h"
 #include "SfxMgr.h"
 
 #define SFX_BLOODSPLAT1		0x06
@@ -52,5 +53,14 @@ class BloodSplatCreator : public SfxTimedPoolCreator<BloodSplat>
 		virtual void	OnObjectRemove(ObjectRef &object)	{}		// 0x2005e5c0
 		virtual void	Clear()				{}						// 0x2005e5d0
 };
+
+inline void BloodSplat::Init()
+{
+	m_hObject = 0;
+	m_fTimeLeft = 0.0f;
+	m_fDuration = Random(0.4f, 1.0f);
+	m_fTurnSpeed = Random(0.0f, 2.0f) * MATH_PI - MATH_PI;
+	m_fEndScale = Random(1.5f, 3.0f);
+}
 
 #endif  // __BLOODSPLAT_H__

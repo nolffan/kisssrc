@@ -67,7 +67,14 @@ PlasmaSphere::PlasmaSphere()
 
 PlasmaSphere::~PlasmaSphere()
 {
-	Clear();
+	for(int i=0; i < m_nRays; i++)
+		m_Rays[i].m_hLine = 0;
+	if(m_hObject)
+	{
+		g_pClientDE->DeleteObject(m_hObject);
+		m_hObject = 0;
+	}
+	m_nRays = 0;
 }
 
 
@@ -135,8 +142,8 @@ void PlasmaSphere::Update(DVector *pPos, float fTime)
 	{
 		for(i=0; i < m_nRays; i++)
 		{
-			m_Rays[i].GetQuad()->m_Corners[0].m_Color.m_Color[3] = m_fAlpha;
-			m_Rays[i].GetQuad()->m_Corners[1].m_Color.m_Color[3] = m_fAlpha;
+			StripQuad *pQuad = m_Rays[i].GetQuad();
+			pQuad->m_Corners[1].m_Color.m_Color[3] = pQuad->m_Corners[0].m_Color.m_Color[3] = m_fAlpha;
 		}
 		m_bNewAlpha = false;
 	}
@@ -159,8 +166,8 @@ void PlasmaSphere::Update(DVector *pPos, DRotation *pRot, float fTime)
 	{
 		for(i=0; i < m_nRays; i++)
 		{
-			m_Rays[i].GetQuad()->m_Corners[0].m_Color.m_Color[3] = m_fAlpha;
-			m_Rays[i].GetQuad()->m_Corners[1].m_Color.m_Color[3] = m_fAlpha;
+			StripQuad *pQuad = m_Rays[i].GetQuad();
+			pQuad->m_Corners[1].m_Color.m_Color[3] = pQuad->m_Corners[0].m_Color.m_Color[3] = m_fAlpha;
 		}
 		m_bNewAlpha = false;
 	}
@@ -308,7 +315,8 @@ void PlasmaRay::Create(HLOCALOBJ hObject, DVector *pPos, float fLength, float fA
 	StripQuad *pQuad = GetQuad();
 	m_hLine = 0;
 	m_fLength = fLength;
-	m_fHalfWidth = fLength * (1.0f/32.0f) * 16.0f;
+	float fWidth = fLength * (1.0f/32.0f);
+	m_fHalfWidth = fWidth * 16.0f;
 	m_fPhase = (float)RandomInt(0, g_TrigTable.m_nHalf);
 	m_nSpeed = RandomInt(g_TrigTable.m_nHalf, g_TrigTable.m_nSize);
 	m_fPulse = Random(0.0f, m_fLength * 0.25f);

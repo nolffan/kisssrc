@@ -6,7 +6,6 @@
 #include "BloodSplat.h"
 #include "GoreSetting.h"
 #include "ObjectCreate.h"
-#include "Random.h"
 #include "Rotation.h"
 
 static BloodSplatCreator	g_BloodSplats;
@@ -28,16 +27,6 @@ void BloodSplatCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessa
 	if(!GORE_LEVEL())
 		return;
 	g_TickCounters.Stop(g_nBloodSplatTicks);
-}
-
-
-void BloodSplat::Init()
-{
-	m_hObject = 0;
-	m_fTimeLeft = 0.0f;
-	m_fDuration = Random(0.4f, 1.0f);
-	m_fTurnSpeed = Random(0.0f, 2.0f) * MATH_PI - MATH_PI;
-	m_fEndScale = Random(1.5f, 3.0f);
 }
 
 
