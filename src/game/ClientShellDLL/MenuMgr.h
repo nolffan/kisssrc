@@ -35,7 +35,9 @@ enum MenuDialogNumber
 {
 	MENUDIALOG_QUIT = 0,
 	MENUDIALOG_KEEPMODE = 1,	// it closes after 10 seconds
-	MENUDIALOG_MESSAGE = 7
+	MENUDIALOG_NEWGAME = 2,		// write over the old games of the player
+	MENUDIALOG_MESSAGE = 7,
+	MENUDIALOG_LOADING = 10
 };
 
 MusicState*		GetGameMusic();							// 0x2002c150: the music from before the menus

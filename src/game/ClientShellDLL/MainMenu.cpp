@@ -429,5 +429,5 @@ void MainMenu::OpenViewMenu()
 	Unknown20();
 	m_Buttons[m_nButton].SetCurrent(true);
 	m_bBracketOn = true;
-	m_ViewMenu.OpenItem();
+	m_ViewMenu.OpenCredits();
 }

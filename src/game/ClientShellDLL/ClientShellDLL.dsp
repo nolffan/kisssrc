@@ -271,5 +271,29 @@ SOURCE=..\Shared\WindBladeType.cpp
 
 SOURCE=..\Shared\ZeroCannonType.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\GameMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\JoinMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MultiplayerMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PreferencesMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SetupMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ViewMenu.cpp
+# End Source File
 # End Target
 # End Project

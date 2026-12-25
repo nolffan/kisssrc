@@ -71,7 +71,10 @@ class CClientShell : public CClientShellDE
 		bool			IsInWorld();						// 0x200cabc0
 		void			UpdateFOV();						// 0x200c7140
 		void			SetFOV(float fDegrees);				// 0x200c71a0
-		bool			StartGame(int nMode, char *pWorld, int p3, int p4, char *pFile, int p6);	// 0x200cd030 (the types are not sure)
+
+		// pWorld is "" for a demo, and NULL for a saved game. pRecord is the
+		// file for a new demo, and pDemo is the demo to play: or NULL.
+		bool			StartGame(char *pWorld, char *pSave, int nMode, char *pRecord, char *pDemo, int p6);	// 0x200cd030
 		void			SaveProfile();						// 0x200cc220: not sure
 		void			GetCameraPos(DVector *pPos);		// 0x200cd8f0
 		void			SetCameraPos(DVector *pPos);		// 0x200cd8d0
@@ -91,7 +94,7 @@ class CClientShell : public CClientShellDE
 		DisplayMgr		*m_pDisplay;			// +0x1388
 		ScreenMgr		*m_pScreenMgr;			// +0x138c
 		D_WORD			m_Unknown1390;
-		int				m_Unknown1394;
+		int				m_nPlayerState;			// +0x1394: PLAYERSTATE_
 		int				m_Unknown1398;
 		bool			m_bInWorld;				// +0x139c
 		bool			m_Unknown139d;
@@ -113,7 +116,9 @@ class CClientShell : public CClientShellDE
 		bool			m_Unknown13d0;
 		bool			m_Unknown13d1;
 		DBYTE			m_Unknown13d2[0x100];
-		DBYTE			m_Unknown14d2[0x2d6];
+		DBYTE			m_Unknown14d2[0x2e];
+		char			m_WorldName[0x104];		// +0x1500
+		DBYTE			m_Unknown1604[0x1a4];
 		bool			m_Unknown17a8;
 		int				m_Unknown17ac;
 		int				m_nGameMode;			// +0x17b0

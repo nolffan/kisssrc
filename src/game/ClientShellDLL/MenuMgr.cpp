@@ -662,7 +662,7 @@ void MenuMgr::ShowDialog(int nDialog)
 			m_pDialog->Open(DIALOG_PICTURES, DIALOG_YESNO, x, y, GetTableString(271));
 			m_fDialogTime = g_pClientDE->GetTime();
 			break;
-		case 2:
+		case MENUDIALOG_NEWGAME:
 			m_pDialog->Open(DIALOG_PICTURES, DIALOG_YESNO, x, y, GetTableString(272));
 			break;
 		case 3:
@@ -689,7 +689,7 @@ void MenuMgr::ShowDialog(int nDialog)
 		case 9:
 			m_pDialog->Open(DIALOG_PICTURES, DIALOG_WAIT, x, y, GetTableString(589));
 			break;
-		case 10:
+		case MENUDIALOG_LOADING:
 			m_pDialog->Open(DIALOG_PICTURES, DIALOG_WAIT, x, y, GetTableString(10));
 			break;
 		case 11:
@@ -742,7 +742,7 @@ void MenuMgr::OnMessage(int nMessage)
 		case 1:
 			ShowMessage(GetTableString(534));
 			break;
-		case 2:
+		case MENUDIALOG_NEWGAME:
 			ShowMessage(GetTableString(535));
 			break;
 		case 3:
