@@ -101,6 +101,10 @@ SOURCE=.\BaseClass.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\MultiMgr.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ObjectCreate.cpp
 # End Source File
 # Begin Source File
@@ -166,6 +170,10 @@ SOURCE=.\GameShell.cpp
 # Begin Source File
 
 SOURCE=.\IndexFile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerCamera.cpp
 # End Source File
 # Begin Source File
 
@@ -258,6 +266,10 @@ SOURCE=.\ExternalData.h
 # Begin Source File
 
 SOURCE=.\IndexFile.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerCamera.h
 # End Source File
 # Begin Source File
 

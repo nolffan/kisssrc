@@ -37,14 +37,14 @@ struct GameInfo
 	void		Write(HMESSAGEWRITE hWrite);	// 0x100eac20
 
 	int			m_nType;				// +0x00: GAMETYPE_
-	int			m_Unknown04;
-	int			m_Unknown08;
-	float		m_fUnknown0c;
-	float		m_fUnknown10;
+	int			m_nFragLimit;			// +0x04
+	float		m_fTimeLimit;			// +0x08: minutes
+	float		m_fSuicidePenalty;		// +0x0c
+	float		m_fTeamPenalty;			// +0x10: for a kill in the same team
 	bool		m_Unknown14;
 	int			m_nMaxPlayers;			// +0x18
 	int			m_Unknown1c;
-	int			m_Unknown20;
+	int			m_nTeams;				// +0x20: 0 = no teams, 2 = no points for the own team
 	int			m_Unknown24;
 	int			m_Unknown28;
 	int			m_Unknown2c;
@@ -59,14 +59,14 @@ struct GameInfo
 inline void InitGameInfo(GameInfo *pInfo)
 {
 	pInfo->m_nType = GAMETYPE_SINGLEPLAYER;
-	pInfo->m_Unknown04 = 0;
-	pInfo->m_Unknown08 = 0;
-	pInfo->m_fUnknown0c = 1.0f;
-	pInfo->m_fUnknown10 = 2.0f;
+	pInfo->m_nFragLimit = 0;
+	pInfo->m_fTimeLimit = 0.0f;
+	pInfo->m_fSuicidePenalty = 1.0f;
+	pInfo->m_fTeamPenalty = 2.0f;
 	pInfo->m_Unknown14 = false;
 	pInfo->m_nMaxPlayers = 4;
 	pInfo->m_Unknown1c = 0;
-	pInfo->m_Unknown20 = 0;
+	pInfo->m_nTeams = 0;
 	pInfo->m_Unknown24 = 0;
 	pInfo->m_Unknown28 = 0;
 	pInfo->m_Unknown2c = 0;
@@ -84,15 +84,15 @@ inline void InitGameInfo(GameInfo *pInfo)
 struct ClientInfo
 {
 	char		m_Name[33];				// +0x00
-	char		m_Unknown21[67];
-	int			m_Unknown64;
+	char		m_Skin[67];				// +0x21
+	int			m_nScore;				// +0x64
 	int			m_Unknown68;
 	int			m_Unknown6c;
 	int			m_nPing;				// +0x70
 	int			m_Unknown74;
 	int			m_nCharacter;			// +0x78
 	int			m_Unknown7c;
-	int			m_Unknown80;
+	int			m_nTeam;				// +0x80
 };
 
 // How the player comes into the level: ServerShell::m_nLoadType.

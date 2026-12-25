@@ -63,18 +63,18 @@ ServerShell	*g_pServerShell;
 int			g_nPlayerUpdateTicks;	// 0x1016de5c
 int			g_nObjectVisibleTicks;	// 0x1016de58
 
-static DBYTE	s_Unknown;			// 0x1016da90
+bool	g_Unknown1016da90;			// 0x1016da90
 
 
-void SetUnknown1016da90(DBYTE nValue)
+void SetUnknown1016da90(bool nValue)
 {
-	s_Unknown = nValue;
+	g_Unknown1016da90 = nValue;
 }
 
 
-DBYTE GetUnknown1016da90()
+bool GetUnknown1016da90()
 {
-	return s_Unknown;
+	return g_Unknown1016da90;
 }
 
 

@@ -6,7 +6,18 @@
 #define __PLAYEROBJ_H__
 
 #include "BaseClass.h"
+#include "PlayerCamera.h"
 #include "WeaponAttack.h"
+
+// What MID_PLAYER_UPDATE_DATA sends: CPlayerObj::m_nChanged.
+enum
+{
+	PLAYERCHANGE_NAME		= 0x01,
+	PLAYERCHANGE_SKIN		= 0x02,
+	PLAYERCHANGE_COLOR		= 0x04,
+	PLAYERCHANGE_CHARACTER	= 0x08,
+	PLAYERCHANGE_UNKNOWN10	= 0x10
+};
 
 // The size is 0x2b8.
 class CPlayerObj : public CBaseClass
@@ -18,6 +29,8 @@ class CPlayerObj : public CBaseClass
 		virtual bool	IsDead();							// slot 24: name ours, from ServerShell::HandleSaveGame
 
 		int			GetCharacter()	{return m_nCharacter;}
+		int			GetTeam()		{return m_nTeam;}
+		int			GetUnknownf4()	{return m_Unknown0f4;}
 
 		void		LoadDefaults(char *pModel, int nLoadType);			// 0x100f15d0
 		void		LoadSaved(char *pSaveName, int nLoadType);			// 0x100f17e0
@@ -42,16 +55,20 @@ class CPlayerObj : public CBaseClass
 		DBYTE		m_Unknown05c[0x34];
 		float		m_fCharge;				// +0x90: 1 - (1 - t)^30 or similar, from MID_WEAPON_ATTACK
 		float		m_fAttackTime;			// +0x94
-		class PlayerCamera		*m_pCamera;		// +0x98
-		DBYTE		m_Unknown09c[0x84];
+		PlayerCamera			*m_pCamera;		// +0x98
+		DBYTE		m_Unknown09c[0x58];
+		int			m_Unknown0f4;
+		DDWORD		m_Unknown0f8[2];
+		int			m_nChanged;				// +0x100: PLAYERCHANGE_
+		DBYTE		m_Unknown104[0x1c];
 		HCLIENT		m_hClient;				// +0x120
 		DBYTE		m_Unknown124[0x74];
 		int			m_nState;				// +0x198: 1 = alive
 		DBYTE		m_Unknown19c[0x4c];
 		char		m_Name[33];				// +0x1e8
-		char		m_Unknown209[67];
-		int			m_Unknown24c;
-		int			m_Unknown250;
+		char		m_Skin[67];				// +0x209
+		int			m_nTeam;				// +0x24c
+		int			m_nScore;				// +0x250
 		int			m_Unknown254;
 		DBYTE		m_Unknown258[0xc];
 		int			m_nCharacter;			// +0x264: 0 Starbearer, 1 Beast King, 2 Celestial, 3 Demon

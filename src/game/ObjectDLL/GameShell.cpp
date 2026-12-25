@@ -1091,10 +1091,10 @@ void ServerShell::OnLoadWorld(DDWORD param1, DDWORD param2)
 	Unknown_1006bd20(0);
 	Unknown_1006bd40(0);
 
-	g_MultiMgr.m_Unknown00 = false;
-	g_MultiMgr.m_Unknown01 = false;
-	g_MultiMgr.m_Unknown02 = false;
-	g_MultiMgr.m_fUnknown04 = 0.0f;
+	g_MultiMgr.m_bLimit = false;
+	g_MultiMgr.m_bLimitShown = false;
+	g_MultiMgr.m_bTimeShown = false;
+	g_MultiMgr.m_fStartTime = 0.0f;
 }
 
 
@@ -1611,11 +1611,11 @@ DRESULT ServerShell::GetClientInfo(int index, void *pData)
 	if(!hObject || !pPlayer)
 		return LT_ERROR;
 
-	pInfo->m_Unknown64 = pPlayer->m_Unknown250;
+	pInfo->m_nScore = pPlayer->m_nScore;
 	pInfo->m_Unknown68 = pPlayer->m_Unknown254;
 	pInfo->m_Unknown74 = 0;
 	pInfo->m_nCharacter = pPlayer->m_nCharacter;
-	pInfo->m_Unknown80 = pPlayer->m_Unknown24c;
+	pInfo->m_nTeam = pPlayer->m_nTeam;
 
 	float fPing;
 	g_pServerDE->GetClientPing(hClient, fPing);
@@ -1623,8 +1623,8 @@ DRESULT ServerShell::GetClientInfo(int index, void *pData)
 
 	strncpy(pInfo->m_Name, pPlayer->m_Name, 32);
 	pInfo->m_Name[32] = 0;
-	strncpy(pInfo->m_Unknown21, pPlayer->m_Unknown209, 64);
-	pInfo->m_Unknown21[64] = 0;
+	strncpy(pInfo->m_Skin, pPlayer->m_Skin, 64);
+	pInfo->m_Skin[64] = 0;
 
 	return LT_OK;
 }

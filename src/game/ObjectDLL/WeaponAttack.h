@@ -58,12 +58,4 @@ class PlayerInventory
 		void			Add(int nItem, int nCount, int nUnused);	// 0x101025f0
 };
 
-class PlayerCamera
-{
-	public:
-
-		void			Toggle(HCLIENT hClient);		// 0x100fc750: "Toggling debug camera..."
-		void			FindTarget(HCLIENT hClient);	// 0x100fc8e0: "Reacquiring camera target..."
-};
-
 #endif  // __WEAPONATTACK_H__
