@@ -831,8 +831,12 @@
 					// (its header is older than the header of the game
 					// code). Its only user is the bounce of the particles
 					// (client 0x1ceff40).
-					#if !defined(LT_CLIENT_BUILD) || defined(KISSSRC_MODERN)
+					#ifdef KISSSRC_MODERN
 						m_ClipToFlags = 0x7FFF;
+					#else
+					#ifndef LT_CLIENT_BUILD
+						m_ClipToFlags = 0x7FFF;
+					#endif
 					#endif
 					}
 
