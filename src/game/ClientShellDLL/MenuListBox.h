@@ -97,6 +97,13 @@ class MenuListBox
 			m_bColumns = true;
 		}
 
+		void			GoToTop()
+		{
+			m_nRow = 0;
+			m_nTop = 0;
+			m_nHighlight = 0;
+		}
+
 		void			Reset()
 		{
 			Clear();

@@ -387,5 +387,13 @@ SOURCE=.\SaveGameMenu.cpp
 
 SOURCE=.\LoadGameMenu.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\KeysMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\KeysListBox.cpp
+# End Source File
 # End Target
 # End Project

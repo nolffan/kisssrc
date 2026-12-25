@@ -134,12 +134,11 @@ static bool BindAxis(MenuOptionList *pList, int nItem, char *pTrigger)
 }
 
 
-static char	g_NoAction[MAX_ACTION_NAME];		// 0x20128134
 
 
 static inline char* GetActionName(int nAction)
 {
-	return nAction < NUM_ACTIONS ? g_ActionNames[nAction] : g_NoAction;
+	return nAction < NUM_ACTIONS ? g_ActionNames[nAction] : "";
 }
 
 

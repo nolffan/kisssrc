@@ -35,6 +35,24 @@ class LinkedList
 			m_nItems++;
 		}
 
+		void AddLast(T *pItem)
+		{
+			if(!m_pHead)
+			{
+				Add(pItem);
+				return;
+			}
+
+			Node *pNew = new Node;
+			pNew->m_pItem = pItem;
+			Node *pLast = 0;
+			for(Node *pNode=m_pHead; pNode; pNode=pNode->m_pNext)
+				pLast = pNode;
+			pLast->m_pNext = pNew;
+			pNew->m_pNext = 0;
+			m_nItems++;
+		}
+
 		// The function gives less than 0 if the first item is before the second.
 		void AddSorted(T *pItem, int (*pfnCompare)(T*, T*))	// 0x2001f5d0 (ListItem)
 		{
