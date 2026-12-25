@@ -321,12 +321,13 @@ void CStrutterFire::InitialUpdate(int nType)
 		VEC_SET(vScale, fScale, fScale, fScale);
 		g_pServerDE->ScaleObject(m_hObject, &vScale);
 
-		float f, a, r, g, b;
-		r = Random(0.0f, 0.25f) * fScale;
-		g = r / Random(1.0f, 10.0f);
-		b = g / Random(1.0f, 10.0f);
+		float f, a;
+		DVector vColor;
+		vColor.x = Random(0.0f, 0.25f) * fScale;
+		vColor.y = vColor.x / Random(1.0f, 10.0f);
+		vColor.z = vColor.y / Random(1.0f, 10.0f);
 		g_pServerDE->GetObjectColor(m_hObject, &f, &f, &f, &a);
-		g_pServerDE->SetObjectColor(m_hObject, r, g, b, a);
+		g_pServerDE->SetObjectColor(m_hObject, vColor.x, vColor.y, vColor.z, a);
 
 		g_pPhysicsLT->SetObjectMass(m_hObject, fScale * 30.0f);
 	}
@@ -510,7 +511,7 @@ void CStrutterFire::ShootSpike()
 	g_pServerDE->GetModelNodeTransform(m_hObject, s_SpikeNodes[m_nSpike], &vStart, &rRot);
 	g_pServerDE->SetModelNodeHideStatus(m_hObject, s_SpikeNodes[m_nSpike], true);
 	m_nSpike++;
-	if(m_nSpike > 12)
+	if(m_nSpike >= 13)
 		m_nSpike = 0;
 
 	// It aims forward, at the height of the enemy.
