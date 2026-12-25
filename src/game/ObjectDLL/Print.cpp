@@ -6,6 +6,7 @@
 #include <stdarg.h>
 #include <math.h>
 #include "Print.h"
+#include "../Shared/MsgIds.h"
 #include "ServerShell.h"
 
 extern ServerDE	*g_pServerDE;
@@ -57,7 +58,7 @@ void PrintText(HCLIENT hClient, DBYTE nFlags, DBYTE nColor, float fTime, char *p
 	_vsnprintf(g_szText, sizeof(g_szText)-1, pFormat, args);
 	va_end(args);
 
-	if(g_pServerShell->m_bEchoText == true)
+	if(g_pServerShell->m_bServerApp == true)
 		ConsolePrintf(g_szText);
 
 	LMessage *pMsg = CreateMessage();
@@ -79,7 +80,7 @@ void PrintColor(HCLIENT hClient, DBYTE nColor, float fTime, char *pFormat, ...)
 	_vsnprintf(g_szText, sizeof(g_szText)-1, pFormat, args);
 	va_end(args);
 
-	if(g_pServerShell->m_bEchoText == true)
+	if(g_pServerShell->m_bServerApp == true)
 		ConsolePrintf(g_szText);
 
 	LMessage *pMsg = CreateMessage();
@@ -160,7 +161,7 @@ void PrintClient(HCLIENT hClient, char *pFormat, ...)
 
 void PrintAll(char *pFormat, ...)
 {
-	if(g_pServerShell->m_bNoPrintAll)
+	if(g_pServerShell->m_GameInfo.m_nType)
 		return;
 
 	va_list args;
@@ -178,5 +179,51 @@ void PrintAll(char *pFormat, ...)
 
 DBOOL IsPrintAllOn()
 {
-	return g_pServerShell->m_bNoPrintAll == 0;
+	return g_pServerShell->m_GameInfo.m_nType == 0;
+}
+
+
+void SendCanRender(HCLIENT hClient)
+{
+	LMessage *pMsg = CreateMessage();
+	if(!pMsg)
+		return;
+
+	g_pServerDE->SendToClient(*pMsg, MID_CAN_RENDER, hClient, MESSAGE_GUARANTEED);
+	pMsg->Release();
+
+	if(!hClient)
+		ServerAppPrintf(1, "Sent MID_CAN_RENDER to all clients.\n");
+	else
+		ServerAppPrintf(1, "Sent MID_CAN_RENDER to client id #%d.\n", g_pServerDE->GetClientID(hClient));
+}
+
+
+int GetGameFolder(char *pBuf, int nLen)
+{
+	if(pBuf && nLen > 1)
+	{
+		if(g_pServerDE->GetFullFilename("client.exe", pBuf, nLen) == LT_OK ||
+			g_pServerDE->GetFullFilename("psycho.exe", pBuf, nLen) == LT_OK ||
+			g_pServerDE->GetFullFilename("default.cfg", pBuf, nLen) == LT_OK)
+			return 0;
+
+		pBuf[0] = 0;
+	}
+
+	return 1;
+}
+
+
+int EndWorld(int nExit)
+{
+	if(g_pServerDE->EndWorld() == LT_OK)
+	{
+		HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(0, MID_ENDWORLD);
+		g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)nExit);
+		g_pServerDE->EndMessage(hWrite);
+		return 0;
+	}
+
+	return 1;
 }

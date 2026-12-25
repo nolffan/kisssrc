@@ -49,6 +49,9 @@ class CServerShellDE
 		virtual void	PreStartWorld(DBOOL bSwitchingWorlds) {}
 		virtual void	PostStartWorld() {}		
 
+		// KISS: new (name ours). object.lto has it here in the vtable.
+		virtual void	OnLoadWorld(DDWORD param1, DDWORD param2) {}
+
 		// Incoming message notification.
 		virtual void OnMessage(HCLIENT hSender, DBYTE messageID, HMESSAGEREAD hMessage) {}
 		virtual void OnObjectMessage(LPBASECLASS pSender, DDWORD messageID, HMESSAGEREAD hMessage) {}		
@@ -66,6 +69,10 @@ class CServerShellDE
 		virtual void	CacheFiles() {}
 
 		virtual void	SRand() {srand(123);}
+
+		// KISS: new (names ours).
+		virtual DRESULT	OnFileLoaded(char *pFilename, DDWORD bError) {return LT_OK;}
+		virtual DRESULT	GetClientInfo(int index, void *pData) {return LT_OK;}
 
 
 	private :  // Data members
@@ -89,6 +96,7 @@ class CServerShellDE
 
 		static void _PreStartWorld(struct ServerShellDE_t *pShell, DBOOL bSwitchingWorlds);
 		static void _PostStartWorld(struct ServerShellDE_t *pShell);
+		static void _OnLoadWorld(struct ServerShellDE_t *pShell, DDWORD param1, DDWORD param2);
 		static void _OnMessage(struct ServerShellDE_t *pShell, HCLIENT hSender, DBYTE messageID, HMESSAGEREAD hMessage);
 		static void	_OnObjectMessage(struct ServerShellDE_t *pShell, LPBASECLASS pSender, DDWORD messageID, HMESSAGEREAD hMessage);
 		static void _OnCommandOn(struct ServerShellDE_t *pShell, HCLIENT hClient, int command);
@@ -97,6 +105,8 @@ class CServerShellDE
 		static void	_OnPlaybackFinish(struct ServerShellDE_t *pShell);
 		static void	_CacheFiles(struct ServerShellDE_t *pShell);
 		static void _SRand(struct ServerShellDE_t *pShell);
+		static void _OnFileLoaded(struct ServerShellDE_t *pShell, char *pFilename, DDWORD bError);
+		static DRESULT _GetClientInfo(struct ServerShellDE_t *pShell, int index, void *pData);
 		
 };
 
@@ -113,6 +123,7 @@ INLINE_FN CServerShellDE::CServerShellDE()
 	m_serverShell.OnClientExitWorld = _OnClientExitWorld;
 	m_serverShell.PreStartWorld		= _PreStartWorld;
 	m_serverShell.PostStartWorld	= _PostStartWorld;
+	m_serverShell.OnLoadWorld		= _OnLoadWorld;
 	m_serverShell.OnMessage			= _OnMessage;
 	m_serverShell.OnObjectMessage	= _OnObjectMessage;
 	m_serverShell.OnCommandOn		= _OnCommandOn;
@@ -121,6 +132,8 @@ INLINE_FN CServerShellDE::CServerShellDE()
 	m_serverShell.OnPlaybackFinish	= _OnPlaybackFinish;
 	m_serverShell.CacheFiles		= _CacheFiles;
 	m_serverShell.SRand				= _SRand;
+	m_serverShell.OnFileLoaded		= _OnFileLoaded;
+	m_serverShell.GetClientInfo		= _GetClientInfo;
 }
 
 
@@ -192,6 +205,15 @@ INLINE_FN void CServerShellDE::_PostStartWorld(struct ServerShellDE_t *pShell)
 	}
 }
 
+INLINE_FN void CServerShellDE::_OnLoadWorld(struct ServerShellDE_t *pShell, DDWORD param1, DDWORD param2)
+{
+	if (pShell)
+	{
+		CServerShellDE *pCSShell = (CServerShellDE*)pShell;
+		pCSShell->OnLoadWorld(param1, param2);
+	}
+}
+
 INLINE_FN void CServerShellDE::_OnMessage(struct ServerShellDE_t *pShell, HCLIENT hSender, DBYTE messageID, HMESSAGEREAD hMessage)
 {
 	if (pShell)
@@ -258,6 +280,16 @@ INLINE_FN void CServerShellDE::_SRand(struct ServerShellDE_t *pShell)
 INLINE_FN void CServerShellDE::_CacheFiles(struct ServerShellDE_t *pShell)
 {
 	((CServerShellDE*)pShell)->CacheFiles();
+}
+
+INLINE_FN void CServerShellDE::_OnFileLoaded(struct ServerShellDE_t *pShell, char *pFilename, DDWORD bError)
+{
+	((CServerShellDE*)pShell)->OnFileLoaded(pFilename, bError);
+}
+
+INLINE_FN DRESULT CServerShellDE::_GetClientInfo(struct ServerShellDE_t *pShell, int index, void *pData)
+{
+	return ((CServerShellDE*)pShell)->GetClientInfo(index, pData);
 }
 
 
