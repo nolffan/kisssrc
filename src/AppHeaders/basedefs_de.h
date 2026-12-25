@@ -876,6 +876,21 @@
 		DDWORD		m_SurfaceFlags;
 	} IntersectInfo;
 
+	// KISS: The result of ClientDE::TraceBox (names ours).
+	struct BoxTraceInfo
+	{
+		DBYTE		m_bAllSolid;		// +0x00
+		DBYTE		m_bStartSolid;		// +0x01
+		float		m_Fraction;			// +0x04
+		DVector		m_EndPos;			// +0x08
+		DVector		m_Normal;			// +0x14
+		float		m_Dist;				// +0x20
+		HPOLY		m_hPoly;			// +0x24
+		DDWORD		m_Unknown_0x28;		// +0x28 always 0
+		DDWORD		m_SurfaceFlags;		// +0x2c
+		D_WORD		m_SurfaceMask;		// +0x30
+	};
+
 	#define ClientIntersectInfo		IntersectInfo
 	#define ClientIntersectQuery	IntersectQuery
 

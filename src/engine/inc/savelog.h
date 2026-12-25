@@ -1,0 +1,25 @@
+//------------------------------------------------------------------
+//
+//	FILE	  : savelog.h
+//
+//	PURPOSE	  : The log of the saved games (shared/savelog.cpp).
+//
+//------------------------------------------------------------------
+
+#ifndef __SAVELOG_H__
+#define __SAVELOG_H__
+
+
+	void sl_Printf(char *pMsg, ...);
+	void sl_Open();
+	void sl_Close();
+
+	// The server.dll of KISS 1.12 has no log. Use: SAVE_LOG(("text %d", n)).
+	#ifdef LT_CLIENT_BUILD
+		#define SAVE_LOG(args)	sl_Printf args
+	#else
+		#define SAVE_LOG(args)
+	#endif
+
+
+#endif  // __SAVELOG_H__

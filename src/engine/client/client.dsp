@@ -103,7 +103,27 @@ LINK32=link.exe
 # PROP Default_Filter "cpp;c;cxx;rc;def;r;odl;idl;hpj;bat"
 # Begin Source File
 
+SOURCE=.\clientdemo.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ltdirectmusicloader.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\dstreamopenqueuemgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\shared\savelog.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\shared\adpolydata.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\boxtrace.cpp
 # End Source File
 # Begin Source File
 

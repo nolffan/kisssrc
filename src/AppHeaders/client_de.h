@@ -357,7 +357,7 @@
 			short		(*GetMusicVolume)();
 			void		(*SetMusicVolume)( short wVolume );
 
-			// KISS: Makes and frees the DirectMusic loader of the engine. Not written yet:
+			// KISS: Makes and frees the DirectMusic loader of the engine.
 			// client 0x1ca2780, 0x1ca27f0.
 			void		(*CreateMusicLoader)();
 
@@ -1244,8 +1244,12 @@
 			// Gets the tcp/ip address of the main driver if available.
 			DRESULT (*GetTcpIpAddress)(char* sAddress, DDWORD dwBufferSize);
 
-			// KISS: Not written yet: client 0x1ca8290.
-			DBOOL	(*CastRayUnknown_0x40c)(void *p1, void *p2, void *p3, void *p4, void *p5, void *p6, void *p7);
+			// KISS: Moves a box from pStart to pEnd through the world (name ours).
+			// mask: the surfaces that stop the box (Surface +0x5c). False = no world.
+			// The function is not complete: m_Fraction is always 1. The game does
+			// not use it. Client 0x1ca8290.
+			bool	(*TraceBox)(DVector *pStart, DVector *pEnd, DVector *pMins, DVector *pMaxs,
+						D_WORD mask, BoxTraceInfo *pInfo);
 
 	protected:
 		

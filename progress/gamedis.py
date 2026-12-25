@@ -45,7 +45,7 @@ def main():
     if not os.path.exists(lst):
         t=subprocess.run(['objdump','-d','-Mintel','--no-show-raw-insn',ref],capture_output=True,text=True,check=True).stdout
         open(lst+'.%d'%os.getpid(),'w').write(t); os.replace(lst+'.%d'%os.getpid(),lst)
-    s=PE(ref); F=sorted((int(r[0],16),int(r[1])) for r in list(csv.reader(open(f'out/reference/{f}-functions.csv')))[1:]); S=[x for x,_ in F]; Z=dict(F)
+    s=PE(ref); F=sorted((int(r[0],16),int(r[1])) for r in list(csv.reader(open(f'out/reference/{f}-functions.csv')))[1:] if r); S=[x for x,_ in F]; Z=dict(F)
     N={}
     if os.path.exists('out/progress/pairs.csv'):
         for r in csv.DictReader(open('out/progress/pairs.csv')):

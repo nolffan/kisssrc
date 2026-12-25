@@ -39,6 +39,7 @@
 #include "moveobject.h"
 #include "smoveabstract.h"
 #include "model.h"
+#include "savelog.h"
 
 
 // ------------------------------------------------------------------ //
@@ -174,9 +175,19 @@ void sav_SaveObjects(CServerMgr *pServerMgr, DStream *pStream, ObjectList *pList
 	char bAnyMore;
 	char tempStr[204];
 
+#ifdef LT_CLIENT_BUILD
+	sl_Open();
+#endif
+
 	pObjects = (LTObject**)operator new(pList->m_nInList * sizeof(LTObject*));
+#ifdef LT_CLIENT_BUILD
+	// RETAIL BUG: it writes the text, but it does not return.
+	if (!pObjects)
+		SAVE_LOG(("Could not creat object list."));
+#else
 	if (!pObjects)
 		return;
+#endif
 
 	// Get the objects that are saved.
 	nObjects = 0;
@@ -192,9 +203,15 @@ void sav_SaveObjects(CServerMgr *pServerMgr, DStream *pStream, ObjectList *pList
 	}
 
 	// Number them.
+	SAVE_LOG(("Serializing objects."));
 	om_ClearSerializeIDs(&pServerMgr->m_ObjectMgr);
 	for (i=0; i < nObjects; i++)
 		pObjects[i]->m_SerializeID = (D_WORD)i;
+
+	SAVE_LOG(("Saving Header:"));
+	SAVE_LOG(("  Version = %d", g_SaveFileVersion));
+	SAVE_LOG(("  Num Objects = %i", nObjects));
+	SAVE_LOG(("  GameTime = %.3f", pServerMgr->m_GameTime));
 
 	pStream->Write(&g_SaveFileVersion, 4);
 	pStream->Write(&nObjects, 4);
@@ -209,6 +226,7 @@ void sav_SaveObjects(CServerMgr *pServerMgr, DStream *pStream, ObjectList *pList
 	pStream->Write(&pServerMgr->m_TimeOffset, 4);
 
 	// The portal flags.
+	SAVE_LOG(("Saving portals:"));
 	if ((flags & 2) && pServerMgr->m_pWorldData)
 	{
 		pBsp = pServerMgr->m_pWorldData->m_pWorldBsp;
@@ -228,6 +246,7 @@ void sav_SaveObjects(CServerMgr *pServerMgr, DStream *pStream, ObjectList *pList
 	}
 
 	// The console variables.
+	SAVE_LOG(("Saving Console State:"));
 	if (flags & 1)
 	{
 		bAnyMore = 1;
@@ -251,13 +270,18 @@ void sav_SaveObjects(CServerMgr *pServerMgr, DStream *pStream, ObjectList *pList
 	pStream->Write(&bAnyMore, 1);
 
 	// The objects.
+	SAVE_LOG(("Saving objects:"));
 	for (i=0; i < nObjects; i++)
+	{
+		SAVE_LOG(("  #%i, %s", i, pObjects[i]->sd->m_pClass->m_ClassName));
 		sm_SaveObjectData(pServerMgr, pObjects[i], pStream, dwParam);
+	}
 
 	endMarker = (DDWORD)-1;
 	pStream->Write(&endMarker, 4);
 
 	// The attachments and the links.
+	SAVE_LOG(("Saving attachments and interlinks:"));
 	for (i=0; i < nObjects; i++)
 	{
 		sm_SaveAttachments(pServerMgr, pObjects[i], pStream);
@@ -268,6 +292,11 @@ void sav_SaveObjects(CServerMgr *pServerMgr, DStream *pStream, ObjectList *pList
 	pStream->Write(&bAnyMore, 1);
 
 	operator delete(pObjects);
+
+	SAVE_LOG(("Objects saved."));
+#ifdef LT_CLIENT_BUILD
+	sl_Close();
+#endif
 }
 
 

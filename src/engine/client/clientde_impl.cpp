@@ -49,6 +49,7 @@
 #include "clientsurface.h"
 #include "videomgr.h"
 #include "animtracker.h"
+#include "ltdirectmusicloader.h"
 
 
 // ------------------------------------------------------------------ //
@@ -154,6 +155,8 @@ CSoundMgr* GetSoundMgr();
 // The 0x404790 file (SPLIT.md: client_ticks.cpp; the 3.x name).
 // Client 0x404800.
 DBOOL ci_IntersectSegment(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo);
+bool ci_TraceBox(DVector *pStart, DVector *pEnd, DVector *pMins, DVector *pMaxs,
+	D_WORD mask, BoxTraceInfo *pInfo);
 
 // consolecommands.cpp: runs a console command (the 3.x name). Client
 // 0x417090.
@@ -2069,8 +2072,8 @@ void ci_SetupClientDE(ClientDE *pClientDE)
 	pClientDE->SetMusicVolume = ci_SetMusicVolume;
 	pClientDE->InitSound = ci_InitSound;
 	pClientDE->TermSound = ci_TermSound;
-	// CreateMusicLoader (KISS client 0x1ca2780) is not written yet.
-	// FreeMusicLoader (KISS client 0x1ca27f0) is not written yet.
+	pClientDE->CreateMusicLoader = ldm_CreateLoader;
+	pClientDE->FreeMusicLoader = ldm_DeleteLoader;
 	pClientDE->GetSound3DProviderLists = ci_GetSound3DProviderLists;
 	pClientDE->ReleaseSound3DProviderList = ci_ReleaseSound3DProviderList;
 	pClientDE->GetSoundVolume = ci_GetSoundVolume;
@@ -2216,7 +2219,7 @@ void ci_SetupClientDE(ClientDE *pClientDE)
 	pClientDE->SetPaused = ci_SetPaused;
 	pClientDE->SetModelLastFrame = ci_SetModelLastFrame;
 	pClientDE->GetAnimName = ci_GetAnimName;
-	// CastRayUnknown_0x40c (KISS client 0x1ca8290) is not written yet.
+	pClientDE->TraceBox = ci_TraceBox;
 	pClientDE->GetModelUnknown_0xc = ci_GetModelUnknown_0xc;
 	pClientDE->GetModelSkinFilename = ci_GetModelSkinFilename;
 	pClientDE->GetAnimTime = ci_GetAnimTime;

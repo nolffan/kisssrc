@@ -29,7 +29,7 @@ def main():
     if len(A)<2: sys.exit(__doc__)
     f=A[0]; pat=re.compile(A[1]); ref={'object':'object.lto','cshell':'cshell.dll','client':'client.exe'}[f]
     R='src/%s/Release/'%{'object':'game/ObjectDLL','cshell':'game/ClientShellDLL','client':'engine/client'}[f]
-    Z={int(r[0],16):int(r[1]) for r in list(csv.reader(open(f'out/reference/{f}-functions.csv')))[1:]}
+    Z={int(r[0],16):int(r[1]) for r in list(csv.reader(open(f'out/reference/{f}-functions.csv')))[1:] if r}
     P=[r for r in csv.DictReader(open('out/progress/pairs.csv')) if r['target']==ref and ':' in r['symbol']]
     N={int(r['shipped'],16):r['symbol'].split(':',1)[1] for r in P}; O={}
     sh=lambda s: '::'.join(q for q in reversed(s.lstrip('?_').split('@')[:2]) if q) if s[:1]=='?' else s.lstrip('_')
