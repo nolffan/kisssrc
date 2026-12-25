@@ -56,4 +56,14 @@ inline char*	GetNameOf(HOBJECT hObject)
 	return g_pServerDE->GetObjectName(hObject);
 }
 
+inline void		SetUpdateOf(HOBJECT hObject, float fTime)
+{
+	g_pServerDE->SetNextUpdate(hObject, fTime);
+}
+
+inline DBOOL	GetNodePos(HOBJECT hObject, char *pNode, DVector *pPos, DRotation *pRot)
+{
+	return g_pServerDE->GetModelNodeTransform(hObject, pNode, pPos, pRot);
+}
+
 #endif  // __OBJECTFLAGS_H__

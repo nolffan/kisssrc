@@ -317,7 +317,19 @@ SOURCE=.\LevelEffectQuestBox.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\LeveleffectTrain.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\LevelVars.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LightFlare.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MidTexture.cpp
 # End Source File
 # Begin Source File
 
@@ -373,6 +385,10 @@ SOURCE=.\NodeVolume.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\NullObject.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ObjectCreate.cpp
 # End Source File
 # Begin Source File
@@ -390,6 +406,18 @@ SOURCE=.\PickupTrigger.cpp
 # Begin Source File
 
 SOURCE=.\PlayerAnims.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ParticleEmitter.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ParticleSystem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PortalBrush.cpp
 # End Source File
 # Begin Source File
 
@@ -414,6 +442,14 @@ SOURCE=.\QuickSand.cpp
 # Begin Source File
 
 SOURCE=.\Random.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\RotatingCeilingFan.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\RotatingObject.cpp
 # End Source File
 # Begin Source File
 
@@ -470,6 +506,10 @@ SOURCE=.\SoundAmbient.cpp
 # Begin Source File
 
 SOURCE=.\SoundProfiles.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Spark.cpp
 # End Source File
 # Begin Source File
 
@@ -538,6 +578,26 @@ SOURCE=.\ServerShell.cpp
 # Begin Source File
 
 SOURCE=.\BaseAI.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Torch.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TorchColored.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TrainBounds.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Trap.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TrapSwinging.cpp
 # End Source File
 # Begin Source File
 
@@ -957,6 +1017,10 @@ SOURCE=.\PickupItem.cpp
 # End Source File
 # Begin Source File
 
+# End Source File
+# Begin Source File
+
+SOURCE=.\WaterLeak.cpp
 # End Source File
 # Begin Source File
 

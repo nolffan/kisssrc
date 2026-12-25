@@ -99,7 +99,8 @@ static void ClearList()
 }
 
 
-static void RemoveFromList(CHellspore *pItem)
+// throw(): retail has no exception frame in the destructor.
+static void RemoveFromList(CHellspore *pItem) throw()
 {
 	s_List.Remove(pItem);
 }

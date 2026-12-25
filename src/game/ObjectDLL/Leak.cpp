@@ -5,6 +5,7 @@
 #include "Leak.h"
 #include "NamedList.h"
 #include "ObjectCreate.h"
+#include "ObjectFlags.h"
 #include "ObjectMessage.h"
 #include "Print.h"
 #include "PropReader.h"
@@ -192,7 +193,7 @@ void CLeak::InitialUpdate(int nType)
 			vMax.y = vMin.y + 1.0f;
 		if(vMax.z < vMin.z + 1.0f)
 			vMax.z = vMin.z + 1.0f;
-		g_pServerDE->Physics()->SetObjectDims(m_hObject, &vMin, &vMax, 0);
+		SetObjectDims(m_hObject, &vMin, &vMax, 0);
 	}
 
 	{

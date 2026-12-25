@@ -164,8 +164,8 @@ void CLevelEffectQuestBox::Open(pickupItem_t *pItem)
 
 	// 63 degrees up from the front of the box.
 	DVector vVel;
-	float fCos = (float)cos((float)(MATH_PI * 0.35f));
-	float fSin = (float)sin((float)(MATH_PI * 0.35f));
+	float fCos = (float)cos(1.0995574f);
+	float fSin = (float)sin(1.0995574f);
 	vVel.x = vForward.x * fCos + vUp.x * fSin;
 	vVel.y = vForward.y * fCos + vUp.y * fSin;
 	vVel.z = vForward.z * fCos + vUp.z * fSin;
