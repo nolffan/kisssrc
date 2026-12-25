@@ -59,7 +59,7 @@ void CCinematicEventMovePlayer::Start()
 	m_pPath = CCinematicPath::Find(m_Path);
 	if(!m_pPath)
 	{
-		PrintAll("%s Could not find cinematic path %s", m_Context.m_Text, m_Path);
+		PrintAll("%s Could not find cinematic path %s", m_Context.m_Text, m_Path.m_Text);
 		return;
 	}
 	if(m_pPath->GetNumPoints() < 1)
@@ -129,7 +129,8 @@ void CCinematicEventMovePlayer::GoToPoint(int nPoint)
 	}
 
 	DVector vPos = *pPoint->GetPos();
-	MovePlayerTo(&vPos, nPoint+1 >= m_pPath->GetNumPoints());
+	bool bLast = (m_pPath->GetNumPoints() <= nPoint+1);
+	MovePlayerTo(&vPos, bLast);
 }
 
 
@@ -157,7 +158,10 @@ void CCinematicEventMovePlayer::Save(HMESSAGEWRITE hWrite)
 	g_pServerDE->WriteToMessageString(hWrite, m_Path);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bDone);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nPoint);
-	g_pServerDE->WriteToMessageByte(hWrite, s_pMovePlayer == this);
+	bool bMoves = false;
+	if(s_pMovePlayer == this)
+		bMoves = true;
+	g_pServerDE->WriteToMessageByte(hWrite, bMoves);
 }
 
 

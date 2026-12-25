@@ -8,6 +8,7 @@
 
 #include "cpp_server_de.h"
 #include "Rotation.h"
+#include "BossCommon.h"
 #include "VectorNorm.h"
 
 // a*x + b*y + c*z + d = 0.
@@ -99,7 +100,7 @@ struct CameraPoint
 	void			Load(HMESSAGEREAD hRead);						// 0x10101ef0
 
 	DVector			m_vPos;					// +0x00
-	DVector			m_vVel;					// +0x0c
+	Direction		m_vVel;					// +0x0c
 	Rotation		m_rRot;					// +0x18
 	float			m_fYaw;					// +0x28
 	float			m_fPitch;				// +0x2c

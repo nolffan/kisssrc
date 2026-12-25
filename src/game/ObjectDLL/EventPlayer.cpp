@@ -35,7 +35,8 @@ REGISTER_EVENT(CCinematicEventPlayer)
 // ----------------------------------------------------------------------- //
 CCinematicEventPlayer::CCinematicEventPlayer(char *pCommand)
 {
-	CopyName(m_Command, pCommand);
+	strncpy(m_Command, pCommand, sizeof(m_Command)-1);
+	m_Command[sizeof(m_Command)-1] = 0;
 }
 
 

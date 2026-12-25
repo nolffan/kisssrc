@@ -1745,5 +1745,9 @@ SOURCE=.\MessageNames.cpp
 
 SOURCE=.\ArmorModels.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\DeadList.cpp
+# End Source File
 # End Target
 # End Project

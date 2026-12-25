@@ -5,8 +5,9 @@
 
 #include "CharMgr.h"
 #include "CinematicEvent.h"
-#include "EventUtil.h"
+#include "ObjectGroup.h"
 #include "Print.h"
+#include "SaveLoad.h"
 #include "SpriteEffects.h"
 #include "TextUtil.h"
 
@@ -52,10 +53,18 @@ CCinematicEventEarthquake::CCinematicEventEarthquake(char *pGroup, float fScale)
 void CCinematicEventEarthquake::Start()
 {
 	DVector vPos;
-	if(!GetGroupPos(m_Group, &vPos))
+	if(stricmp(m_Group, "player") == 0)
+		GetPlayerPos(&vPos);
+	else
 	{
-		PrintAll("%s Cant find object with group name \"%s\"", m_Context.m_Text, m_Group);
-		return;
+		ObjectGroup *pGroup = g_pObjectGroupMgr->FindGroup(m_Group);
+		HOBJECT hObject = pGroup ? pGroup->GetFirst() : 0;
+		if(!hObject)
+		{
+			PrintAll("%s Cant find object with group name \"%s\"", m_Context.m_Text, m_Group.m_Text);
+			return;
+		}
+		g_pServerDE->GetObjectPos(hObject, &vPos);
 	}
 	AddPoundEffect(&vPos, m_fScale);
 }
@@ -95,7 +104,7 @@ void CCinematicEventEarthquake::Save(HMESSAGEWRITE hWrite)
 {
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageString(hWrite, m_Group);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fScale);
+	SaveFloat(hWrite, m_fScale);
 }
 
 

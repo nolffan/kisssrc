@@ -4,9 +4,9 @@
 // retail binary. The other names are ours.
 
 #include "CinematicEvent.h"
-#include "EventUtil.h"
 #include "LevelVars.h"
 #include "Print.h"
+#include "SaveLoad.h"
 #include "TextUtil.h"
 
 
@@ -84,7 +84,7 @@ void CCinematicEventLevelVar::Save(HMESSAGEWRITE hWrite)
 {
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageString(hWrite, m_Name);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fValue);
+	SaveFloat(hWrite, m_fValue);
 }
 
 
@@ -173,7 +173,7 @@ void CCinematicEventLevelVarAdd::Save(HMESSAGEWRITE hWrite)
 {
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageString(hWrite, m_Name);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fValue);
+	SaveFloat(hWrite, m_fValue);
 }
 
 

@@ -6,6 +6,7 @@
 #include "CinematicScript.h"
 #include "ObjectCreate.h"
 #include "Print.h"
+#include "SaveLoad.h"
 #include "Script.h"
 #include "TextUtil.h"
 #include "../Shared/MsgIds.h"
@@ -106,7 +107,7 @@ CommandNode* CinematicScript::ParseLine(int *pLine, char *pText, char *pName, fl
 			}
 
 			pEvent->SetContext(context);
-			pEvent->m_fTime = fTime;
+			pEvent->SetTime(fTime);
 			if(bSort == true)
 				pList->AddSorted(pEvent, CompareEvents);
 			else
@@ -185,7 +186,7 @@ bool CinematicScript::LoadFile(char *pFilename)
 	char text[MAX_SCRIPT_LINE];
 
 	m_bCamera = false;
-	while(pStream->ReadString(text, sizeof(text)) == LT_OK)
+	while(pStream->ReadTextLine(text, sizeof(text)) == LT_OK)
 	{
 		CommandNode *pCommand = ParseLine(&nLine, text, pFilename, &fTime, &list, &nEvents);
 		if(pCommand)
@@ -292,24 +293,8 @@ void EventList::AddLast(CCinematicEvent *pEvent)
 }
 
 
-class ScriptArray : public OwnerPtrList<CinematicScript>
-{
-	public:
-
-		// The index of the script, or -1.
-		int		FindName(char *pName)
-		{
-			for(int i=0; i < m_nItems; i++)
-			{
-				if(CinematicScript::HasName(pName, m_pItems[i]) == true)
-					return i;
-			}
-			return -1;
-		}
-};
-
-static ScriptArray	s_Scripts;				// 0x1015a0b0
-static ScriptArray	s_Playing;				// 0x1015a0a0
+static OwnerPtrList<CinematicScript>	s_Scripts;				// 0x1015a0b0
+static OwnerPtrList<CinematicScript>	s_Playing;				// 0x1015a0a0
 static bool			s_bListChanged;			// 0x1015a0bc: s_Playing changed in an update
 static char			*s_pCurrent;			// 0x1015a0c0: the name of the script in the update
 static int			s_nFrame;				// 0x1015a0c4
@@ -405,44 +390,50 @@ void PlayScript(char *pName)
 
 void StopScript(char *pName)
 {
-	int i = s_Playing.FindName(pName);
-	if(i == -1)
-		return;
-
-	if(s_Playing.Get(i)->UsesCamera() == true)
+	for(int i=0; i < s_Playing.m_nItems; i++)
 	{
-		ReleaseCinematicCamera();
-		SetLetterbox(false);
-		SetUserInput(true);
+		if(CinematicScript::HasName(pName, s_Playing.Get(i)) == true)
+		{
+			if(s_Playing.Get(i)->UsesCamera() == true)
+			{
+				ReleaseCinematicCamera();
+				SetLetterbox(false);
+				SetUserInput(true);
+			}
+
+			char *pEnding = s_Playing.Get(i)->GetEndingScript();
+			if(pEnding && pEnding[0])
+				PlayScript(pEnding);
+
+			s_Playing.Get(i)->PrintAborted();
+			s_Playing.RemoveItem(i);
+			s_bListChanged = true;
+			return;
+		}
 	}
-
-	char *pEnding = s_Playing.Get(i)->GetEndingScript();
-	if(pEnding && pEnding[0])
-		PlayScript(pEnding);
-
-	s_Playing.Get(i)->PrintAborted();
-	s_Playing.RemoveItem(i);
-	s_bListChanged = true;
 }
 
 
 void SkipScript(char *pName)
 {
-	int i = s_Playing.FindName(pName);
-	if(i == -1)
-		return;
-
-	CinematicScript *pScript = s_Playing.Get(i);
-	char *pEnding = pScript->GetEndingScript();
-	if(pEnding && pEnding[0] && pScript->UsesCamera() == true)
+	for(int i=0; i < s_Playing.m_nItems; i++)
 	{
-		ReleaseCinematicCamera();
-		SetLetterbox(false);
-		SetUserInput(true);
-		if(stricmp(pEnding, "none") != 0)
-			PlayScript(pEnding);
-		s_Playing.RemoveItem(i);
-		s_bListChanged = true;
+		if(CinematicScript::HasName(pName, s_Playing.Get(i)) == true)
+		{
+			CinematicScript *pScript = s_Playing.Get(i);
+			char *pEnding = pScript->GetEndingScript();
+			if(pEnding && pEnding[0] && pScript->UsesCamera() == true)
+			{
+				ReleaseCinematicCamera();
+				SetLetterbox(false);
+				SetUserInput(true);
+				if(stricmp(pEnding, "none") != 0)
+					PlayScript(pEnding);
+				s_Playing.RemoveItem(i);
+				s_bListChanged = true;
+			}
+			return;
+		}
 	}
 }
 
@@ -485,6 +476,7 @@ void UpdateScripts(float fTime)
 			i--;
 		}
 	}
+	s_pCurrent = 0;
 	UpdateCinematicFOV(fTime);
 }
 
@@ -609,10 +601,10 @@ void SetLetterbox(bool bOn)
 	if(bOn == true)
 	{
 		char *pName = GetCurrentScript();
-		if(pName)
-			pMsg->WriteString(pName);
-		else
+		if(!pName)
 			pMsg->WriteString("");
+		else
+			pMsg->WriteString(pName);
 	}
 	SEND_CINEMATIC(pMsg)
 }
@@ -752,19 +744,21 @@ void CinematicScript::Update(float fTime)
 
 bool CinematicScript::IsDone()
 {
-	return m_nNext >= m_Events.m_nItems && m_Running.m_nItems <= 0;
+	if(m_nNext >= m_Events.m_nItems && m_Running.m_nItems < 1)
+		return true;
+	return false;
 }
 
 
 void CinematicScript::PrintDone()
 {
-	DebugPrintf("Finished script \"%s\" at time %f", m_Name, m_fTime);
+	DebugPrintf("Finished script \"%s\" at time %f", m_Name.m_Text, m_fTime);
 }
 
 
 void CinematicScript::PrintAborted()
 {
-	DebugPrintf("Aborted script \"%s\" at time %f", m_Name, m_fTime);
+	DebugPrintf("Aborted script \"%s\" at time %f", m_Name.m_Text, m_fTime);
 }
 
 
@@ -804,7 +798,7 @@ char* CinematicScript::GetEndingScript()
 void CinematicScript::Save(HMESSAGEWRITE hWrite)
 {
 	g_pServerDE->WriteToMessageString(hWrite, m_Name);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fTime);
+	SaveFloat(hWrite, m_fTime);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nNext);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bCamera);
 	g_pServerDE->WriteToMessageString(hWrite, m_EndingScript);
@@ -817,7 +811,8 @@ void CinematicScript::Save(HMESSAGEWRITE hWrite)
 		CCinematicEvent *pEvent = m_Events.Get(i);
 		if(pEvent)
 		{
-			g_pServerDE->WriteToMessageString(hWrite, pEvent->GetName());
+			char *pName = pEvent->GetName();
+			g_pServerDE->WriteToMessageString(hWrite, pName);
 			pEvent->Save(hWrite);
 		}
 	}

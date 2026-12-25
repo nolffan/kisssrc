@@ -36,6 +36,8 @@ class CCinematicEvent
 
 		void			SetContext(char *pText);				// 0x100c3fc0
 
+		void			SetTime(float fTime)	{m_fTime = fTime;}
+
 		float				m_fTime;		// +0x04: the time in the script
 		FixedString<256>	m_Context;		// +0x08: the file and the line, for the messages
 };

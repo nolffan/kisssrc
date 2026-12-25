@@ -7,6 +7,7 @@
 #include "CinematicEvent.h"
 #include "NightmareSpider.h"
 #include "Print.h"
+#include "SaveLoad.h"
 
 
 class CCinematicEventNightmareChild_Activate : public CCinematicEvent
@@ -87,8 +88,8 @@ static CCinematicEvent* ParseCCinematicEventNightmareChild_Activate(char *pConte
 void CCinematicEventNightmareChild_Activate::Save(HMESSAGEWRITE hWrite)
 {
 	CCinematicEvent::Save(hWrite);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fWait);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fSproutWait);
+	SaveFloat(hWrite, m_fWait);
+	SaveFloat(hWrite, m_fSproutWait);
 }
 
 

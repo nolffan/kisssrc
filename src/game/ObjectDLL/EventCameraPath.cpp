@@ -10,6 +10,7 @@
 #include "CinematicPoint.h"
 #include "CinematicPointCamera.h"
 #include "Print.h"
+#include "SaveLoad.h"
 #include "Rotation.h"
 
 class CCinematicEventCameraPath;
@@ -73,7 +74,7 @@ void CCinematicEventCameraPath::Start()
 	m_pPath = CCinematicPath::Find(m_Path);
 	if(!m_pPath)
 	{
-		PrintAll("%s Could not find path with name \"%s\"", m_Context.m_Text, m_Path);
+		PrintAll("%s Could not find path with name \"%s\"", m_Context.m_Text, m_Path.m_Text);
 		return;
 	}
 
@@ -216,9 +217,8 @@ void CCinematicEventCameraPath::SetPoint(int nPoint)
 	if(pPoint)
 	{
 		DVector vPos;
-		DRotation rRot;
 		g_pServerDE->GetObjectPos(pPoint->m_hObject, &vPos);
-		ROT_INIT(rRot);
+		Rotation rRot;
 		g_pServerDE->GetObjectRotation(pPoint->m_hObject, &rRot);
 		SetCinematicCamera(&vPos, &rRot);
 	}
@@ -272,10 +272,13 @@ void CCinematicEventCameraPath::Save(HMESSAGEWRITE hWrite)
 	g_pServerDE->WriteToMessageString(hWrite, m_Path);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bDone);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nPoint);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fSegmentTime);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fSegmentEnd);
+	SaveFloat(hWrite, m_fSegmentTime);
+	SaveFloat(hWrite, m_fSegmentEnd);
 	m_Curve.Save(hWrite);
-	g_pServerDE->WriteToMessageByte(hWrite, s_pCameraPath == this);
+	bool bMoves = false;
+	if(s_pCameraPath == this)
+		bMoves = true;
+	g_pServerDE->WriteToMessageByte(hWrite, bMoves);
 }
 
 

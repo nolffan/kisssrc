@@ -71,13 +71,15 @@ void eventMusic_t::Start()
 		char nSong = g_pMusicIndices->FindFile(m_Song);
 		if(nSong >= 0)
 		{
-			HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(0, (DBYTE)(MID_MUSIC_PLAY + (m_nIntensity != -1)));
+			DBYTE nMsg = MID_MUSIC_PLAY + (m_nIntensity != -1);
+			HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(0, nMsg);
 			g_pServerDE->WriteToMessageByte(hWrite, nSong);
 			g_pServerDE->EndMessage(hWrite);
 		}
 		else
 		{
-			HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(0, (DBYTE)(MID_MUSIC_PLAY_STRING + (m_nIntensity != -1)));
+			DBYTE nMsg = MID_MUSIC_PLAY_STRING + (m_nIntensity != -1);
+			HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(0, nMsg);
 			g_pServerDE->WriteToMessageString(hWrite, m_Song);
 			g_pServerDE->EndMessage(hWrite);
 		}

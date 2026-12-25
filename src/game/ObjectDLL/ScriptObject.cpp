@@ -207,6 +207,12 @@ void CScriptObject::Disable()
 }
 
 
+void CScriptObject::Reset()
+{
+	m_bPlayed = false;
+}
+
+
 char* CScriptObject::GetName()
 {
 	return m_Name;

@@ -13,6 +13,7 @@ class eventInfoMessage_t : public CCinematicEvent
 {
 	public:
 
+						eventInfoMessage_t();
 
 		virtual char*	GetName()	{return "eventInfoMessage_t";}	// 0x100b63d0
 		virtual void	Start();				// 0x100b6430
@@ -25,6 +26,15 @@ class eventInfoMessage_t : public CCinematicEvent
 DECLARE_EVENT(eventInfoMessage_t)
 REGISTER_COMMAND(eventInfoMessage_t, "hint")
 REGISTER_EVENT(eventInfoMessage_t)
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	eventInfoMessage_t::eventInfoMessage_t   [0x100b63e0]
+// ----------------------------------------------------------------------- //
+eventInfoMessage_t::eventInfoMessage_t()
+{
+
+}
 
 
 // ----------------------------------------------------------------------- //

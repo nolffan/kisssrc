@@ -52,12 +52,12 @@ void CCinematicEventWaterLeakOn::Start()
 	}
 
 	CLeak *pLeak = CLeak::Find(m_Name);
-	if(!pLeak)
+	if(pLeak)
 	{
-		PrintAll("%s Could not find leak with name \"%s\"", m_Context.m_Text, m_Name);
+		pLeak->Start();
 		return;
 	}
-	pLeak->Start();
+	PrintAll("%s Could not find leak with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 }
 
 
@@ -139,12 +139,12 @@ void CCinematicEventWaterLeakOff::Start()
 	}
 
 	CLeak *pLeak = CLeak::Find(m_Name);
-	if(!pLeak)
+	if(pLeak)
 	{
-		PrintAll("%s Could not find leak with name \"%s\"", m_Context.m_Text, m_Name);
+		pLeak->Stop();
 		return;
 	}
-	pLeak->Stop();
+	PrintAll("%s Could not find leak with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 }
 
 

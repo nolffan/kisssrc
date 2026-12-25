@@ -365,5 +365,5 @@ bool CNodeVolume::GetBox(DVector *pMin, DVector *pMax)
 void CNodeVolume::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 {
 	CBaseClass::LoadObject(hRead, dwParam);
-	g_pServerDE->SetObjectState(m_hObject, OBJSTATE_INACTIVE);
+	g_pServerDE->SetObjectState(m_hObject, OBJSTATE_ACTIVE);
 }

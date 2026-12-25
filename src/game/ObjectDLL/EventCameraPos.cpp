@@ -51,7 +51,7 @@ void CCinematicEventCameraPos::Start()
 	CCinematicPoint *pPoint = FindCinematicPoint(m_Path, m_nPoint);
 	if(!pPoint)
 	{
-		PrintAll("%s Could not find point \"%s:%d\"", m_Context.m_Text, m_Path, m_nPoint);
+		PrintAll("%s Could not find point \"%s:%d\"", m_Context.m_Text, m_Path.m_Text, m_nPoint);
 		return;
 	}
 
@@ -109,6 +109,7 @@ class CCinematicEventCameraReset : public CCinematicEvent
 {
 	public:
 
+						CCinematicEventCameraReset();
 
 		virtual char*	GetName()	{return "CCinematicEventCameraReset";}	// 0x100b2e70
 		virtual void	Start();				// 0x100b2ed0
@@ -117,6 +118,15 @@ class CCinematicEventCameraReset : public CCinematicEvent
 DECLARE_EVENT(CCinematicEventCameraReset)
 REGISTER_COMMAND(CCinematicEventCameraReset, "camera_reset")
 REGISTER_EVENT(CCinematicEventCameraReset)
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventCameraReset::CCinematicEventCameraReset   [0x100b2e80]
+// ----------------------------------------------------------------------- //
+CCinematicEventCameraReset::CCinematicEventCameraReset()
+{
+
+}
 
 
 // ----------------------------------------------------------------------- //

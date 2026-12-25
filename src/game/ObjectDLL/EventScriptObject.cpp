@@ -5,6 +5,7 @@
 
 #include "CinematicEvent.h"
 #include "Print.h"
+#include "SaveLoad.h"
 #include "Random.h"
 #include "ScriptObject.h"
 #include "TextUtil.h"
@@ -82,7 +83,7 @@ void CCinematicEventScriptObjectPlay::StartObject()
 	CScriptObject *pObject = CScriptObject::Find(m_Name);
 	if(!pObject)
 	{
-		PrintAll("%s Could not find CScriptObject with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find CScriptObject with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pObject->Start();
@@ -122,30 +123,30 @@ static CCinematicEvent* ParseCCinematicEventScriptObjectPlay(char *pContext, int
 		return 0;
 	if(nArgs == 1)
 		return new CCinematicEventScriptObjectPlay(ppArgs[0]);
-	if(nArgs != 3)
+	if(nArgs == 3)
 	{
-		PrintAll("%s Bad arguments to command \"script_object_play\"", pContext);
-		return 0;
+		float fMin, fMax;
+		if(!ParseUnsignedFloat(ppArgs[1], &fMin))
+		{
+			PrintAll("%s Invalid delay minimum.", pContext);
+			return 0;
+		}
+		if(!ParseUnsignedFloat(ppArgs[2], &fMax))
+		{
+			PrintAll("%s Invalid delay maximum.", pContext);
+			return 0;
+		}
+		if(fMin > fMax)
+		{
+			PrintAll("%s Bad min/max.  Minimum can't be greater than max.", pContext);
+			return 0;
+		}
+
+		return new CCinematicEventScriptObjectPlay(ppArgs[0], fMin, fMax);
 	}
 
-	float fMin, fMax;
-	if(!ParseUnsignedFloat(ppArgs[1], &fMin))
-	{
-		PrintAll("%s Invalid delay minimum.", pContext);
-		return 0;
-	}
-	if(!ParseUnsignedFloat(ppArgs[2], &fMax))
-	{
-		PrintAll("%s Invalid delay maximum.", pContext);
-		return 0;
-	}
-	if(fMin > fMax)
-	{
-		PrintAll("%s Bad min/max.  Minimum can't be greater than max.", pContext);
-		return 0;
-	}
-
-	return new CCinematicEventScriptObjectPlay(ppArgs[0], fMin, fMax);
+	PrintAll("%s Bad arguments to command \"script_object_play\"", pContext);
+	return 0;
 }
 
 
@@ -157,9 +158,9 @@ void CCinematicEventScriptObjectPlay::Save(HMESSAGEWRITE hWrite)
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageString(hWrite, m_Name);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bDelay);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fTimeLeft);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fMin);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fMax);
+	SaveFloat(hWrite, m_fTimeLeft);
+	SaveFloat(hWrite, m_fMin);
+	SaveFloat(hWrite, m_fMax);
 }
 
 
@@ -214,7 +215,7 @@ void CCinematicEventScriptObjectEnable::Start()
 	CScriptObject *pObject = CScriptObject::Find(m_Name);
 	if(!pObject)
 	{
-		PrintAll("%s Could not find CScriptObject with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find CScriptObject with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pObject->Enable();
@@ -292,7 +293,7 @@ void CCinematicEventScriptObjectDisable::Start()
 	CScriptObject *pObject = CScriptObject::Find(m_Name);
 	if(!pObject)
 	{
-		PrintAll("%s Could not find CScriptObject with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find CScriptObject with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pObject->Disable();
@@ -370,7 +371,7 @@ void CCinematicEventScriptObjectReset::Start()
 	CScriptObject *pObject = CScriptObject::Find(m_Name);
 	if(!pObject)
 	{
-		PrintAll("%s Could not find CScriptObject with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find CScriptObject with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pObject->Reset();
@@ -448,7 +449,7 @@ void CCinematicEventScriptObjectAbort::Start()
 	CScriptObject *pObject = CScriptObject::Find(m_Name);
 	if(!pObject)
 	{
-		PrintAll("%s Could not find CScriptObject with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find CScriptObject with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pObject->Stop();

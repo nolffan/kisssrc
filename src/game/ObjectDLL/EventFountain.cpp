@@ -12,6 +12,7 @@ class CCinematicEventCitySquareFountainStart : public CCinematicEvent
 {
 	public:
 
+						CCinematicEventCitySquareFountainStart();
 
 		virtual char*	GetName()	{return "CCinematicEventCitySquareFountainStart";}	// 0x100b3b40
 		virtual void	Start();				// 0x100b3ba0
@@ -20,6 +21,15 @@ class CCinematicEventCitySquareFountainStart : public CCinematicEvent
 DECLARE_EVENT(CCinematicEventCitySquareFountainStart)
 REGISTER_COMMAND(CCinematicEventCitySquareFountainStart, "citysquare_fountain_start")
 REGISTER_EVENT(CCinematicEventCitySquareFountainStart)
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventCitySquareFountainStart::CCinematicEventCitySquareFountainStart   [0x100b3b50]
+// ----------------------------------------------------------------------- //
+CCinematicEventCitySquareFountainStart::CCinematicEventCitySquareFountainStart()
+{
+
+}
 
 
 // ----------------------------------------------------------------------- //
@@ -44,6 +54,7 @@ class CCinematicEventCitySquareFountainReset : public CCinematicEvent
 {
 	public:
 
+						CCinematicEventCitySquareFountainReset();
 
 		virtual char*	GetName()	{return "CCinematicEventCitySquareFountainReset";}	// 0x100b3d10
 		virtual void	Start();				// 0x100b3d70
@@ -52,6 +63,15 @@ class CCinematicEventCitySquareFountainReset : public CCinematicEvent
 DECLARE_EVENT(CCinematicEventCitySquareFountainReset)
 REGISTER_COMMAND(CCinematicEventCitySquareFountainReset, "citysquare_fountain_reset")
 REGISTER_EVENT(CCinematicEventCitySquareFountainReset)
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventCitySquareFountainReset::CCinematicEventCitySquareFountainReset   [0x100b3d20]
+// ----------------------------------------------------------------------- //
+CCinematicEventCitySquareFountainReset::CCinematicEventCitySquareFountainReset()
+{
+
+}
 
 
 // ----------------------------------------------------------------------- //
@@ -76,6 +96,7 @@ class CCinematicEventCitySquareFountainOff : public CCinematicEvent
 {
 	public:
 
+						CCinematicEventCitySquareFountainOff();
 
 		virtual char*	GetName()	{return "CCinematicEventCitySquareFountainOff";}	// 0x100b3ee0
 		virtual void	Start();				// 0x100b3f40
@@ -84,6 +105,15 @@ class CCinematicEventCitySquareFountainOff : public CCinematicEvent
 DECLARE_EVENT(CCinematicEventCitySquareFountainOff)
 REGISTER_COMMAND(CCinematicEventCitySquareFountainOff, "citysquare_fountain_off")
 REGISTER_EVENT(CCinematicEventCitySquareFountainOff)
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventCitySquareFountainOff::CCinematicEventCitySquareFountainOff   [0x100b3ef0]
+// ----------------------------------------------------------------------- //
+CCinematicEventCitySquareFountainOff::CCinematicEventCitySquareFountainOff()
+{
+
+}
 
 
 // ----------------------------------------------------------------------- //
@@ -108,6 +138,7 @@ class CCinematicEventCitySquareFountainOn : public CCinematicEvent
 {
 	public:
 
+						CCinematicEventCitySquareFountainOn();
 
 		virtual char*	GetName()	{return "CCinematicEventCitySquareFountainOn";}	// 0x100b40b0
 		virtual void	Start();				// 0x100b4110
@@ -116,6 +147,15 @@ class CCinematicEventCitySquareFountainOn : public CCinematicEvent
 DECLARE_EVENT(CCinematicEventCitySquareFountainOn)
 REGISTER_COMMAND(CCinematicEventCitySquareFountainOn, "citysquare_fountain_on")
 REGISTER_EVENT(CCinematicEventCitySquareFountainOn)
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventCitySquareFountainOn::CCinematicEventCitySquareFountainOn   [0x100b40c0]
+// ----------------------------------------------------------------------- //
+CCinematicEventCitySquareFountainOn::CCinematicEventCitySquareFountainOn()
+{
+
+}
 
 
 // ----------------------------------------------------------------------- //

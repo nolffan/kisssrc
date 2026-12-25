@@ -9,6 +9,7 @@
 #include "CinematicScript.h"
 #include "IndexFile.h"
 #include "Print.h"
+#include "SaveLoad.h"
 #include "ServerShell.h"
 
 
@@ -46,7 +47,7 @@ CCinematicEventCPrint::CCinematicEventCPrint(char *pName)
 // ----------------------------------------------------------------------- //
 void CCinematicEventCPrint::Start()
 {
-	ConsolePrintf("%s", m_Name);
+	ConsolePrintf("%s", m_Name.m_Text);
 }
 
 
@@ -479,8 +480,8 @@ REGISTER_EVENT(CCinematicEventPrintMessage)
 CCinematicEventPrintMessage::CCinematicEventPrintMessage(int nMessage, bool bColor, float fTime)
 {
 	m_nMessage = nMessage;
-	m_bColor = bColor;
 	m_fShowTime = fTime;
+	m_bColor = bColor;
 }
 
 
@@ -522,7 +523,7 @@ void CCinematicEventPrintMessage::Save(HMESSAGEWRITE hWrite)
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nMessage);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bColor);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fShowTime);
+	SaveFloat(hWrite, m_fShowTime);
 }
 
 
@@ -566,8 +567,8 @@ REGISTER_EVENT(CCinematicEventCenterPrint)
 CCinematicEventCenterPrint::CCinematicEventCenterPrint(int nMessage, bool bColor, float fTime)
 {
 	m_nMessage = nMessage;
-	m_bColor = bColor;
 	m_fShowTime = fTime;
+	m_bColor = bColor;
 }
 
 
@@ -606,7 +607,7 @@ void CCinematicEventCenterPrint::Save(HMESSAGEWRITE hWrite)
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nMessage);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bColor);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fShowTime);
+	SaveFloat(hWrite, m_fShowTime);
 }
 
 
@@ -685,7 +686,7 @@ void CCinematicEventSubTitle::Save(HMESSAGEWRITE hWrite)
 {
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageString(hWrite, m_Text);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fShowTime);
+	SaveFloat(hWrite, m_fShowTime);
 }
 
 
@@ -729,8 +730,8 @@ CCinematicEventCenterText::CCinematicEventCenterText(char *pText, bool bColor, f
 {
 	strncpy(m_Text, pText, 255);
 	m_Text[255] = 0;
-	m_bColor = bColor;
 	m_fShowTime = fTime;
+	m_bColor = bColor;
 }
 
 
@@ -768,7 +769,7 @@ void CCinematicEventCenterText::Save(HMESSAGEWRITE hWrite)
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageString(hWrite, m_Text);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bColor);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fShowTime);
+	SaveFloat(hWrite, m_fShowTime);
 }
 
 

@@ -8,6 +8,7 @@
 #include "CinematicPoint.h"
 #include "Damage.h"
 #include "Print.h"
+#include "SaveLoad.h"
 #include "SphereList.h"
 #include "TextUtil.h"
 #include "VectorNorm.h"
@@ -17,6 +18,23 @@
 #define EXPLOSION_RADIUS	150.0f
 
 // The damage at a distance from the point.
+// Gives the length of the vector, which becomes a unit vector.
+inline float NormalizeDir(DVector *pVec)
+{
+	float fLen = VEC_MAGSQR(*pVec);
+	if(fLen < 0.0001f)
+	{
+		VEC_SET(*pVec, 0.0f, 0.0f, 1.0f);
+		return 0.0f;
+	}
+	fLen = (float)sqrt(fLen);
+	float fScale = 1.0f / fLen;
+	pVec->x *= fScale;
+	pVec->y *= fScale;
+	pVec->z *= fScale;
+	return fLen;
+}
+
 static class ExplosionCurve : public Curve
 {
 	public:
@@ -70,7 +88,7 @@ void CCinematicEventExplosion::Start()
 	CCinematicPoint *pPoint = FindCinematicPoint(m_Path, m_nPoint);
 	if(!pPoint)
 	{
-		PrintAll("%s Could not find point: (\"%s\", %d)", m_Context.m_Text, m_Path, m_nPoint);
+		PrintAll("%s Could not find point: (\"%s\", %d)", m_Context.m_Text, m_Path.m_Text, m_nPoint);
 		return;
 	}
 
@@ -81,7 +99,7 @@ void CCinematicEventExplosion::Start()
 	pMsg->WriteObject(0);
 	pMsg->WriteByte(SFX_EXPLOSION);
 	DVector vPos = *pPoint->GetPos();
-	pMsg->WriteCompPos(vPos);
+	pMsg->WriteVector(vPos);
 	g_pServerDE->SendToClient(*pMsg, MID_SFX, 0, MESSAGE_GUARANTEED);
 	pMsg->Release();
 
@@ -92,18 +110,18 @@ void CCinematicEventExplosion::Start()
 		while(list.GetNextObject(&hObject))
 		{
 			DVector vObject;
-			Direction vDir;
+			DVector vDir;
 
 			g_pServerDE->GetObjectPos(hObject, &vObject);
 			VEC_SUB(vDir, vObject, vPos);
-			float fDist = vDir.Normalize();
+			float fDist = NormalizeDir(&vDir);
 			float fDamage = s_Curve.Get(fDist) * m_fDamage;
 			if(fDamage > 0.0f)
 			{
 				CBaseClass *pObject = CBaseClass::FromHandle(hObject);
 				if(pObject)
 				{
-					DamageInfo damage(fDamage, vDir, vObject, 0, 0, 0, 0x20, true, 0);
+					DamageInfo damage(fDamage, vDir, vObject, 0, 0, 0x20, 1, false, 0);
 					pObject->Unknown20(&damage);
 				}
 			}
@@ -149,7 +167,7 @@ void CCinematicEventExplosion::Save(HMESSAGEWRITE hWrite)
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageString(hWrite, m_Path);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nPoint);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fDamage);
+	SaveFloat(hWrite, m_fDamage);
 }
 
 

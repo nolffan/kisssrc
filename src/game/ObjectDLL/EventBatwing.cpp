@@ -45,7 +45,7 @@ void CCinematicEventBatwingOff::Start()
 	CLeveleffectBatwing *pSwarm = CLeveleffectBatwing::Find(m_Name);
 	if(!pSwarm)
 	{
-		PrintAll("%s Could not find batwing swarm with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find batwing swarm with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pSwarm->KillAll();

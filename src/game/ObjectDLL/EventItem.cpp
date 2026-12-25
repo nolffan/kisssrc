@@ -7,6 +7,7 @@
 #include "CinematicPoint.h"
 #include "PickupItem.h"
 #include "Print.h"
+#include "SaveLoad.h"
 #include "Rotation.h"
 #include "TextUtil.h"
 
@@ -51,7 +52,7 @@ void CCinematicEventItemSpawn::Start()
 	pickupItem_t *pItem = FindPickupItem(m_Name);
 	if(!pItem)
 	{
-		PrintAll("%s Item %s not found.", m_Context.m_Text, m_Name);
+		PrintAll("%s Item %s not found.", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pItem->Respawn();
@@ -129,7 +130,7 @@ void CCinematicEventItemRemove::Start()
 	pickupItem_t *pItem = FindPickupItem(m_Name);
 	if(!pItem)
 	{
-		PrintAll("%s Item %s not found.", m_Context.m_Text, m_Name);
+		PrintAll("%s Item %s not found.", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pItem->Remove(false);
@@ -217,23 +218,22 @@ void CCinematicEventItemThrow::Start()
 	CCinematicPoint *pPoint = FindCinematicPoint(m_Path, m_nPoint);
 	if(!pPoint)
 	{
-		PrintAll("%s Could not find point: (\"%s\", %d)", m_Context.m_Text, m_Path, m_nPoint);
+		PrintAll("%s Could not find point: (\"%s\", %d)", m_Context.m_Text, m_Path.m_Text, m_nPoint);
 		return;
 	}
 
 	pickupItem_t *pItem = FindPickupItem(m_Name);
 	if(!pItem)
 	{
-		PrintAll("%s Could not find item with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find item with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 
 	DVector vPos = *pPoint->GetPos();
-	Rotation rRot;
-	*(DRotation*)&rRot = *pPoint->GetRotation();
+	DRotation rRot = *pPoint->GetRotation();
 	DVector vVel;
-	rRot.GetForward(&vVel);
-	VEC_MULSCALAR(vVel, vVel, m_fSpeed);
+	((Rotation*)&rRot)->GetForward(&vVel);
+	vVel *= m_fSpeed;
 	ThrowItem(pItem, &vPos, &vVel);
 }
 
@@ -274,7 +274,7 @@ void CCinematicEventItemThrow::Save(HMESSAGEWRITE hWrite)
 {
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageString(hWrite, m_Name);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fSpeed);
+	SaveFloat(hWrite, m_fSpeed);
 	g_pServerDE->WriteToMessageString(hWrite, m_Path);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nPoint);
 }

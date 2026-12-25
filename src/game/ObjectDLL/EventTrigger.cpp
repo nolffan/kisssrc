@@ -12,6 +12,7 @@
 #include "DoorSliding.h"
 #include "ParticleSystem.h"
 #include "Print.h"
+#include "SaveLoad.h"
 #include "Spark.h"
 #include "Volume.h"
 
@@ -75,7 +76,7 @@ class CCinematicEventTriggerParticleSys : public CCinematicEvent
 	public:
 
 						CCinematicEventTriggerParticleSys()	{}
-						CCinematicEventTriggerParticleSys(char *pName, int nAction);
+						CCinematicEventTriggerParticleSys(char *pName, int nAction, float fTime=0.0f);
 
 		virtual char*	GetName()	{return "CCinematicEventTriggerParticleSys";}	// 0x100be360
 		virtual void	Start();				// 0x100beec0
@@ -96,7 +97,7 @@ class CCinematicEventTriggerSpawner : public CCinematicEvent
 	public:
 
 						CCinematicEventTriggerSpawner()	{}
-						CCinematicEventTriggerSpawner(char *pName, int nAction);
+						CCinematicEventTriggerSpawner(char *pName, int nAction, float fTime=0.0f);
 
 		virtual char*	GetName()	{return "CCinematicEventTriggerSpawner";}	// 0x100be490
 		virtual void	Start();				// 0x100bf020
@@ -117,7 +118,7 @@ class CCinematicEventTriggerSpark : public CCinematicEvent
 	public:
 
 						CCinematicEventTriggerSpark()	{}
-						CCinematicEventTriggerSpark(char *pName, int nAction);
+						CCinematicEventTriggerSpark(char *pName, int nAction, float fTime=0.0f);
 
 		virtual char*	GetName()	{return "CCinematicEventTriggerSpark";}	// 0x100be5c0
 		virtual void	Start();				// 0x100bf1c0
@@ -180,7 +181,7 @@ void CCinematicEventTriggerDoor::Start()
 		return;
 	}
 
-	PrintAll("%s Could not door with name \"%s\"", m_Context.m_Text, m_Name);
+	PrintAll("%s Could not door with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 }
 
 
@@ -332,9 +333,10 @@ void CCinematicEventTeleportDoor::Load(HMESSAGEREAD hRead)
 // ----------------------------------------------------------------------- //
 CCinematicEventTriggerVolume::CCinematicEventTriggerVolume(char *pName, int nAction, float fTime)
 {
-	CopyName(m_Name, pName);
-	m_fActionTime = fTime;
+	strncpy(m_Name, pName, sizeof(m_Name)-1);
+	m_Name[sizeof(m_Name)-1] = 0;
 	m_nAction = nAction;
+	m_fActionTime = fTime;
 }
 
 
@@ -408,7 +410,7 @@ void CCinematicEventTriggerVolume::Save(HMESSAGEWRITE hWrite)
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageString(hWrite, m_Name);
 	g_pServerDE->WriteToMessageByte(hWrite, m_nAction);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fActionTime);
+	SaveFloat(hWrite, m_fActionTime);
 }
 
 
@@ -427,9 +429,10 @@ void CCinematicEventTriggerVolume::Load(HMESSAGEREAD hRead)
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	CCinematicEventTriggerParticleSys::CCinematicEventTriggerParticleSys   [0x100bee70]
 // ----------------------------------------------------------------------- //
-CCinematicEventTriggerParticleSys::CCinematicEventTriggerParticleSys(char *pName, int nAction)
+CCinematicEventTriggerParticleSys::CCinematicEventTriggerParticleSys(char *pName, int nAction, float fTime)
 {
-	CopyName(m_Name, pName);
+	strncpy(m_Name, pName, sizeof(m_Name)-1);
+	m_Name[sizeof(m_Name)-1] = 0;
 	m_nAction = nAction;
 }
 
@@ -442,10 +445,16 @@ void CCinematicEventTriggerParticleSys::Start()
 	CParticleSystem *pObject = CParticleSystem::Find(m_Name);
 	if(pObject)
 	{
-		if(m_nAction == 0)
-			pObject->Start();
-		else if(m_nAction == 1)
-			pObject->Stop();
+		switch(m_nAction)
+		{
+			case 0:
+				pObject->Start();
+				break;
+
+			case 1:
+				pObject->Stop();
+				break;
+		}
 	}
 }
 
@@ -501,9 +510,10 @@ void CCinematicEventTriggerParticleSys::Load(HMESSAGEREAD hRead)
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	CCinematicEventTriggerSpawner::CCinematicEventTriggerSpawner   [0x100befd0]
 // ----------------------------------------------------------------------- //
-CCinematicEventTriggerSpawner::CCinematicEventTriggerSpawner(char *pName, int nAction)
+CCinematicEventTriggerSpawner::CCinematicEventTriggerSpawner(char *pName, int nAction, float fTime)
 {
-	CopyName(m_Name, pName);
+	strncpy(m_Name, pName, sizeof(m_Name)-1);
+	m_Name[sizeof(m_Name)-1] = 0;
 	m_nAction = nAction;
 }
 
@@ -516,10 +526,16 @@ void CCinematicEventTriggerSpawner::Start()
 	CBaseSpawner *pObject = CBaseSpawner::Find(m_Name);
 	if(pObject)
 	{
-		if(m_nAction == 0)
-			pObject->Activate();
-		else if(m_nAction == 1)
-			pObject->Deactivate();
+		switch(m_nAction)
+		{
+			case 0:
+				pObject->Activate();
+				break;
+
+			case 1:
+				pObject->Deactivate();
+				break;
+		}
 	}
 }
 
@@ -575,9 +591,10 @@ void CCinematicEventTriggerSpawner::Load(HMESSAGEREAD hRead)
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	CCinematicEventTriggerSpark::CCinematicEventTriggerSpark   [0x100bf170]
 // ----------------------------------------------------------------------- //
-CCinematicEventTriggerSpark::CCinematicEventTriggerSpark(char *pName, int nAction)
+CCinematicEventTriggerSpark::CCinematicEventTriggerSpark(char *pName, int nAction, float fTime)
 {
-	CopyName(m_Name, pName);
+	strncpy(m_Name, pName, sizeof(m_Name)-1);
+	m_Name[sizeof(m_Name)-1] = 0;
 	m_nAction = nAction;
 }
 
@@ -590,10 +607,16 @@ void CCinematicEventTriggerSpark::Start()
 	CSpark *pObject = CSpark::Find(m_Name);
 	if(pObject)
 	{
-		if(m_nAction == 0)
-			pObject->Start();
-		else if(m_nAction == 1)
-			pObject->Stop();
+		switch(m_nAction)
+		{
+			case 0:
+				pObject->Start();
+				break;
+
+			case 1:
+				pObject->Stop();
+				break;
+		}
 	}
 }
 

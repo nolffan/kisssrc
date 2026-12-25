@@ -5,6 +5,7 @@
 
 #include "CinematicEvent.h"
 #include "Print.h"
+#include "SaveLoad.h"
 #include "TextUtil.h"
 #include "../Shared/MsgIds.h"
 
@@ -197,16 +198,16 @@ static CCinematicEvent* ParseCCinematicEventFogFade(char *pContext, int nArgs, c
 void CCinematicEventFogFade::Save(HMESSAGEWRITE hWrite)
 {
 	CCinematicEvent::Save(hWrite);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fFadeTime);
+	SaveFloat(hWrite, m_fFadeTime);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bOn);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fNearZ);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fFarZ);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fRed);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fGreen);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fBlue);
+	SaveFloat(hWrite, m_fNearZ);
+	SaveFloat(hWrite, m_fFarZ);
+	SaveFloat(hWrite, m_fRed);
+	SaveFloat(hWrite, m_fGreen);
+	SaveFloat(hWrite, m_fBlue);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bSky);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fSkyNearZ);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fSkyFarZ);
+	SaveFloat(hWrite, m_fSkyNearZ);
+	SaveFloat(hWrite, m_fSkyFarZ);
 }
 
 

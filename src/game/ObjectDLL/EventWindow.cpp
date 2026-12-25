@@ -45,7 +45,7 @@ void CCinematicEventWindowBreak::Start()
 	CWindow *pWindow = CWindow::Find(m_Name);
 	if(!pWindow)
 	{
-		PrintAll("%s Could not find window with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find window with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pWindow->Break();
@@ -119,7 +119,7 @@ void CCinematicEventWindowReset::Start()
 	CWindow *pWindow = CWindow::Find(m_Name);
 	if(!pWindow)
 	{
-		PrintAll("%s Could not find window with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find window with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pWindow->Restore();
@@ -173,7 +173,7 @@ void CCinematicEventWindowHide::Start()
 	CWindow *pWindow = CWindow::Find(m_Name);
 	if(!pWindow)
 	{
-		PrintAll("%s Could not find window with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find window with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pWindow->Hide();
@@ -227,7 +227,7 @@ void CCinematicEventWindowShow::Start()
 	CWindow *pWindow = CWindow::Find(m_Name);
 	if(!pWindow)
 	{
-		PrintAll("%s Could not find window with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find window with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pWindow->Show();

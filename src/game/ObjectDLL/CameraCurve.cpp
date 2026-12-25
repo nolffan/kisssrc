@@ -37,7 +37,10 @@ inline float NormalizeDirect(DVector *pVec)
 		return 0.0f;
 	}
 	fLen = (float)sqrt(fLen);
-	*pVec *= 1.0f / fLen;
+	float fScale = 1.0f / fLen;
+	pVec->x *= fScale;
+	pVec->y *= fScale;
+	pVec->z *= fScale;
 	return fLen;
 }
 
@@ -343,30 +346,32 @@ void CameraCurve::StartLine(CameraPlace *pPlace1, float fTime, CameraPlace *pPla
 }
 
 
-// Keeps the velocity in the limit, which can be negative.
-inline void ClampVel(float &fVel, float fLimit)
+// The vector from one point to another.
+inline void Subtract(CameraPoint *pOut, CameraPoint *pTo, CameraPoint *pFrom)
 {
-	if(fLimit > 0.0f)
-	{
-		if(fVel < -fLimit)
-			fVel = -fLimit;
-		if(fVel > fLimit)
-			fVel = fLimit;
-	}
-	else
-	{
-		if(fVel < fLimit)
-			fVel = fLimit;
-		if(fVel > -fLimit)
-			fVel = -fLimit;
-	}
+	VEC_SUB(pOut->m_vVel, pTo->m_vPos, pFrom->m_vPos);
 }
 
-// The direction from pFrom to pTo.
-inline void SetDirection(CameraPoint *pPoint, CameraPoint *pFrom, CameraPoint *pTo)
-{
-	VEC_SUB(pPoint->m_vVel, pTo->m_vPos, pFrom->m_vPos);
-}
+
+// Keeps the velocity in the limit, which can be negative.
+#define CLAMP_VEL(v, l) \
+	{ \
+		float fLimit = (l); \
+		if(fLimit <= 0.0f) \
+		{ \
+			if(fLimit > (v)) \
+				(v) = fLimit; \
+			if(-fLimit < (v)) \
+				(v) = -fLimit; \
+		} \
+		else \
+		{ \
+			if(-fLimit > (v)) \
+				(v) = -fLimit; \
+			if(fLimit < (v)) \
+				(v) = fLimit; \
+		} \
+	}
 
 
 void CameraCurve::Start(CameraPlace *pPlace1, float fTime1, CameraPlace *pPlace2, float fTime2, CameraPlace *pPlace3)
@@ -388,8 +393,8 @@ void CameraCurve::Start(CameraPlace *pPlace1, float fTime1, CameraPlace *pPlace2
 	m_pPoint2->SetAngles();
 	m_pPoint3->SetAngles();
 
-	CircleArc arc;
 	float fAngle2, fAngle3;
+	CircleArc arc;
 	if(arc.Set(&m_pPoint1->m_vPos, &m_pPoint2->m_vPos, &m_pPoint3->m_vPos, &fAngle2, &fAngle3) == true)
 	{
 		m_fLength1 = arc.m_fRadius * fAngle2;
@@ -399,9 +404,9 @@ void CameraCurve::Start(CameraPlace *pPlace1, float fTime1, CameraPlace *pPlace2
 	}
 	else
 	{
-		SetDirection(m_pPoint1, m_pPoint1, m_pPoint2);
+		Subtract(m_pPoint1, m_pPoint2, m_pPoint1);
 		m_fLength1 = NormalizeDirect(&m_pPoint1->m_vVel);
-		SetDirection(m_pPoint2, m_pPoint2, m_pPoint3);
+		Subtract(m_pPoint2, m_pPoint3, m_pPoint2);
 		m_fLength2 = NormalizeDirect(&m_pPoint2->m_vVel);
 	}
 
@@ -420,18 +425,18 @@ void CameraCurve::Start(CameraPlace *pPlace1, float fTime1, CameraPlace *pPlace2
 	fVel1 /= m_fTime1;
 	fVel2 /= m_fTime2;
 	m_pPoint1->m_fYawVel = fVel1;
-	m_pPoint2->m_fYawVel = fPart2*fVel2 + fPart1*fVel1;
-	ClampVel(m_pPoint2->m_fYawVel, fVel1);
-	ClampVel(m_pPoint2->m_fYawVel, fVel2);
+	m_pPoint2->m_fYawVel = fVel2*fPart2 + fVel1*fPart1;
+	CLAMP_VEL(m_pPoint2->m_fYawVel, fVel1)
+	CLAMP_VEL(m_pPoint2->m_fYawVel, fVel2)
 	float fYaw = NearAngle(m_pPoint1->m_fYaw, m_pPoint2->m_fYaw);
 	m_Yaw.Set(m_pPoint1->m_fYaw, fYaw, m_pPoint1->m_fYawVel, m_pPoint2->m_fYawVel, m_fTime1);
 
 	fVel1 = (m_pPoint2->m_fPitch - m_pPoint1->m_fPitch) / m_fTime1;
 	fVel2 = (m_pPoint3->m_fPitch - m_pPoint2->m_fPitch) / m_fTime2;
 	m_pPoint1->m_fPitchVel = fVel1;
-	m_pPoint2->m_fPitchVel = fPart2*fVel2 + fPart1*fVel1;
-	ClampVel(m_pPoint2->m_fPitchVel, fVel1);
-	ClampVel(m_pPoint2->m_fPitchVel, fVel2);
+	m_pPoint2->m_fPitchVel = fVel2*fPart2 + fVel1*fPart1;
+	CLAMP_VEL(m_pPoint2->m_fPitchVel, fVel1)
+	CLAMP_VEL(m_pPoint2->m_fPitchVel, fVel2)
 	m_Pitch.Set(m_pPoint1->m_fPitch, m_pPoint2->m_fPitch, m_pPoint1->m_fPitchVel, m_pPoint2->m_fPitchVel, m_fTime1);
 }
 
@@ -449,8 +454,8 @@ void CameraCurve::Next(float fTime, CameraPlace *pPlace)
 	*(DRotation*)&m_pPoint3->m_rRot = pPlace->m_rRot;
 	m_pPoint3->SetAngles();
 
-	CircleArc arc;
 	float fAngle2, fAngle3;
+	CircleArc arc;
 	if(arc.Set(&m_pPoint1->m_vPos, &m_pPoint2->m_vPos, &m_pPoint3->m_vPos, &fAngle2, &fAngle3) == true)
 	{
 		m_fLength2 = (fAngle3 - fAngle2) * arc.m_fRadius;
@@ -458,7 +463,7 @@ void CameraCurve::Next(float fTime, CameraPlace *pPlace)
 	}
 	else
 	{
-		SetDirection(m_pPoint2, m_pPoint2, m_pPoint3);
+		Subtract(m_pPoint2, m_pPoint3, m_pPoint2);
 		m_fLength2 = NormalizeDirect(&m_pPoint2->m_vVel);
 	}
 
@@ -472,17 +477,17 @@ void CameraCurve::Next(float fTime, CameraPlace *pPlace)
 	float fVel2 = NearAngle(m_pPoint2->m_fYaw, m_pPoint3->m_fYaw) - m_pPoint2->m_fYaw;
 	fVel1 /= m_fTime1;
 	fVel2 /= m_fTime2;
-	m_pPoint2->m_fYawVel = fPart2*fVel2 + fPart1*fVel1;
-	ClampVel(m_pPoint2->m_fYawVel, fVel1);
-	ClampVel(m_pPoint2->m_fYawVel, fVel2);
+	m_pPoint2->m_fYawVel = fVel2*fPart2 + fVel1*fPart1;
+	CLAMP_VEL(m_pPoint2->m_fYawVel, fVel1)
+	CLAMP_VEL(m_pPoint2->m_fYawVel, fVel2)
 	float fYaw = NearAngle(m_pPoint1->m_fYaw, m_pPoint2->m_fYaw);
 	m_Yaw.Set(m_pPoint1->m_fYaw, fYaw, m_pPoint1->m_fYawVel, m_pPoint2->m_fYawVel, m_fTime1);
 
 	fVel1 = (m_pPoint2->m_fPitch - m_pPoint1->m_fPitch) / m_fTime1;
 	fVel2 = (m_pPoint3->m_fPitch - m_pPoint2->m_fPitch) / m_fTime2;
-	m_pPoint2->m_fPitchVel = fPart2*fVel2 + fPart1*fVel1;
-	ClampVel(m_pPoint2->m_fPitchVel, fVel1);
-	ClampVel(m_pPoint2->m_fPitchVel, fVel2);
+	m_pPoint2->m_fPitchVel = fVel2*fPart2 + fVel1*fPart1;
+	CLAMP_VEL(m_pPoint2->m_fPitchVel, fVel1)
+	CLAMP_VEL(m_pPoint2->m_fPitchVel, fVel2)
 	m_Pitch.Set(m_pPoint1->m_fPitch, m_pPoint2->m_fPitch, m_pPoint1->m_fPitchVel, m_pPoint2->m_fPitchVel, m_fTime1);
 }
 
@@ -490,13 +495,13 @@ void CameraCurve::Next(float fTime, CameraPlace *pPlace)
 // The motion from the second point to the third point.
 void CameraCurve::NextLast()
 {
+	float fAngle2, fAngle3;
 	CircleArc arc;
-	float fAngle3, fAngle2;
 	if(arc.Set(&m_pPoint1->m_vPos, &m_pPoint2->m_vPos, &m_pPoint3->m_vPos, &fAngle2, &fAngle3) == true)
 		arc.GetTangent(fAngle3, &m_pPoint3->m_vVel);
 	else
 	{
-		SetDirection(m_pPoint3, m_pPoint2, m_pPoint3);
+		Subtract(m_pPoint3, m_pPoint3, m_pPoint2);
 		NormalizeDirect(&m_pPoint3->m_vVel);
 	}
 

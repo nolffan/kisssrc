@@ -15,6 +15,7 @@ class eventInventory_t : public CCinematicEvent
 {
 	public:
 
+						eventInventory_t();
 
 		virtual char*	GetName()	{return "eventInventory_t";}	// 0x100b66d0
 		virtual void	Start();				// 0x100b6730
@@ -28,6 +29,15 @@ class eventInventory_t : public CCinematicEvent
 DECLARE_EVENT(eventInventory_t)
 REGISTER_COMMAND(eventInventory_t, "inventory")
 REGISTER_EVENT(eventInventory_t)
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	eventInventory_t::eventInventory_t   [0x100b66e0]
+// ----------------------------------------------------------------------- //
+eventInventory_t::eventInventory_t()
+{
+
+}
 
 
 // ----------------------------------------------------------------------- //

@@ -4,6 +4,7 @@
 // (ScriptCommand), 0x100c5a60 to 0x100c5d40 (EventClass).
 
 #include "CinematicEvent.h"
+#include "SaveLoad.h"
 
 extern ServerDE	*g_pServerDE;
 
@@ -27,7 +28,7 @@ void CCinematicEvent::SetContext(char *pText)
 
 void CCinematicEvent::Save(HMESSAGEWRITE hWrite)
 {
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fTime);
+	SaveFloat(hWrite, m_fTime);
 	g_pServerDE->WriteToMessageString(hWrite, m_Context);
 }
 
@@ -131,7 +132,7 @@ class EventClassList
 			int nLow = 0;
 			while(nHigh - nLow > 5)
 			{
-				int i = (nHigh + nLow) / 2;
+				int i = (nLow + nHigh) / 2;
 				int nResult = pfnCompare(m_ppClasses[i], pName);
 				if(nResult == -1)
 					nHigh = i-1;
@@ -186,7 +187,7 @@ EventClass::~EventClass()
 
 static int CompareClasses(EventClass **ppClass1, EventClass **ppClass2)		// 0x100c5bd0
 {
-	return strcmp((*ppClass2)->m_pName, (*ppClass1)->m_pName);
+	return strcmp((*ppClass1)->m_pName, (*ppClass2)->m_pName);
 }
 
 
