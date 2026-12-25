@@ -1,0 +1,78 @@
+// BitmapFont.h -- a font that is a picture with the characters in one row.
+//
+// cshell.dll 0x200dae70 to 0x200dafb0 and 0x200b2410 to 0x200b36b0. The names
+// are ours. A file .pcf has the places of the characters: the font and the
+// picture have the same name.
+
+#ifndef __BITMAPFONT_H__
+#define __BITMAPFONT_H__
+
+#include "ClientGlobals.h"
+
+// What the file has. The size is 0x51c.
+struct FontData
+{
+	char			m_Picture[0x100];		// +0x000: the name of the picture
+	short			m_Widths[0x100];		// +0x100
+	short			m_Places[0x100];		// +0x300: X in the picture
+	int				m_nColorRed;			// +0x500: not sure; 0 to 255 or 0 to 1
+	int				m_Unknown504;
+	int				m_Unknown508;
+	int				m_Unknown50c;
+	int				m_nSpaceWidth;			// +0x510
+	int				m_Unknown514;
+	int				m_Unknown518;
+};
+
+// The size is 0x520.
+class FontFile
+{
+	public:
+
+						FontFile();						// 0x200dae70
+						~FontFile();					// 0x200dae90
+
+		virtual int		Write(char *pFilename);			// 0x200daea0
+		virtual int		Read(char *pFilename);			// 0x200daef0
+		virtual short	GetWidth(char c);				// 0x200daf80
+
+		void			FindSpaceWidth();				// 0x200daf40
+
+		FontData		m_Data;							// +0x04
+};
+
+// The size is 0x53c.
+class BitmapFont : public FontFile
+{
+	public:
+
+						BitmapFont();					// 0x200b2410
+						~BitmapFont();					// 0x200b2450
+
+		virtual int		Read(char *pFilename);			// 0x200b24f0: with the files of the engine
+
+		void			Term();							// 0x200b24a0
+		bool			Init(ClientDE *pClientDE, DisplayMgr *pDisplay, char *pName, bool bOptimize);	// 0x200b2550
+
+		// These draw a text. They give false if there is no text or no surface.
+		bool			DrawChar(HSURFACE hDest, int x, int y, char c);					// 0x200b26a0
+		bool			Draw(HSURFACE hDest, int x, int y, char *pText);				// 0x200b2710
+		bool			DrawMaxWidth(HSURFACE hDest, int x, int y, char *pText, DDWORD nMax);	// 0x200b2810
+		bool			DrawScaled(HSURFACE hDest, int x, int y, char *pText);			// 0x200b2940
+		bool			DrawScaled(HSURFACE hDest, int x, int y, char *pText, int p5, int p6);	// 0x200b2b10: the last two are not known
+		bool			DrawWrapped(HSURFACE hDest, int x, int y, char *pText, int p5);	// 0x200b2cf0: the last one is not known
+		bool			DrawScaled2(HSURFACE hDest, int x, int y, char *pText, int p5);	// 0x200b2f40: the last one is not known
+		bool			DrawClear(HSURFACE hDest, int x, int y, char *pText);			// 0x200b3300: not sure
+
+		void			GetTextSize(char *pText, int *pWidth, int *pHeight);			// 0x200b3180
+
+		ClientDE		*m_pClientDE;			// +0x520
+		class DisplayMgr	*m_pDisplay;		// +0x524
+		HSURFACE		m_hSurface;				// +0x528
+		HDECOLOR		m_hTransparent;			// +0x52c
+		DDWORD			m_nWidth;				// +0x530
+		DDWORD			m_nHeight;				// +0x534
+		int				m_nExtraSpace;			// +0x538: between two characters
+};
+
+#endif  // __BITMAPFONT_H__

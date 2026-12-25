@@ -7,7 +7,7 @@
 #include "MeanieBeanie.h"
 #include "MeaniePin.h"
 #include "MonsterData.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 #include "ObjectMessage.h"
 
 #define MODEL_BEANIE	"models/creatures/MeanieBeanie.abc"

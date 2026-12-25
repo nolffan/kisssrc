@@ -9,7 +9,7 @@
 #include "ExternalData.h"
 #include "ItemTypes.h"
 #include "LevelStats.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 #include "PlayerObj.h"
 #include "Print.h"
 #include "ServerShell.h"

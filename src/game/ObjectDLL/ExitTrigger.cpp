@@ -11,7 +11,7 @@
 #include "LevelStats.h"
 #include "Print.h"
 #include "StrCopy.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 
 BEGIN_CLASS(CExitTrigger)

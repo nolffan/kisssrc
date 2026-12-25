@@ -10,7 +10,7 @@
 #include "Print.h"
 #include "Sound.h"
 #include "LevelStats.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 
 char*	GetTableString(int nId);		// 0x10102040 (name ours)

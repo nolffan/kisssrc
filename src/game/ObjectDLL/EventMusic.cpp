@@ -7,7 +7,7 @@
 #include "CinematicEvent.h"
 #include "IndexFile.h"
 #include "Print.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 
 class eventMusic_t : public CCinematicEvent

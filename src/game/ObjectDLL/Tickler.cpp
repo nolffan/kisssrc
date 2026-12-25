@@ -11,7 +11,7 @@
 #include "ObjectFlags.h"
 #include "ObjectMessage.h"
 #include "Tickler.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 #define MODEL_TICKLER	"models/creatures/Tickler.abc"
 #define SKIN_TICKLER	"skins/creatures/Tickler.dtx"

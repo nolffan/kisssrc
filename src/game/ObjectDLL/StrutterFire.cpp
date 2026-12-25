@@ -8,7 +8,7 @@
 #include "IndexFile.h"
 #include "MonsterData.h"
 #include "ObjectMessage.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 #define MODEL_STRUTTER	"models/creatures/Strutter.abc"
 #define SKIN_STRUTTER	"skins/creatures/Strutter.dtx"

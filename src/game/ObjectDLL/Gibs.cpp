@@ -12,7 +12,7 @@
 #include "CacheList.h"
 #include "Random.h"
 #include "Print.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 #define NUM_GIBS			4
 

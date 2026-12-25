@@ -16,7 +16,7 @@
 #include "ResetList.h"
 #include "SaveLoad.h"
 #include "Sound.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 
 BEGIN_CLASS(CWindow)

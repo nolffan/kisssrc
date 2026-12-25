@@ -6,7 +6,7 @@
 #include "ObjectCreate.h"
 #include "Print.h"
 #include "SaveLoad.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 
 BEGIN_CLASS(CWaterMeshSaveGameObject)

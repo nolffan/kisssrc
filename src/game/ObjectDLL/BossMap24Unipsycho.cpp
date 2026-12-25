@@ -18,7 +18,7 @@
 #include "SaveLoad.h"
 #include "ScriptCommands.h"
 #include "SphereList.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 // Keeps a value in a range.
 #define CLAMP_VALUE(val, min, max) \

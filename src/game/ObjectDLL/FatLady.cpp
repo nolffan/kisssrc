@@ -7,7 +7,7 @@
 #include "FatLady.h"
 #include "MonsterData.h"
 #include "ObjectMessage.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 #define MODEL_FATLADY		"models/creatures/FatLady.abc"
 #define SKIN_FATLADY		"skins/creatures/FatLady.dtx"

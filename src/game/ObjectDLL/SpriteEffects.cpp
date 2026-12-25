@@ -6,7 +6,7 @@
 #include "Gibs.h"
 #include "ObjectMessage.h"
 #include "IndexFile.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 static DBYTE	s_nNextBeamID;		// 0x1015bcdc
 

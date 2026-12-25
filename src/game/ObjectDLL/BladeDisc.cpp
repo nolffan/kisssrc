@@ -14,7 +14,7 @@
 #include "Print.h"
 #include "Random.h"
 #include "SaveLoad.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 #define MODEL_BLADEDISC		"models/creatures/bladedisc.abc"
 #define SKIN_BLADEDISC		"skins/creatures/bladedisc.dtx"

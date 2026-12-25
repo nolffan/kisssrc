@@ -4,7 +4,7 @@
 
 #include <string.h>
 #include "Spark.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 #include "BossCommon.h"
 #include "CacheList.h"
 #include "NamedList.h"

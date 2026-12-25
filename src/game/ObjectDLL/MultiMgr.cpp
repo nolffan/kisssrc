@@ -4,7 +4,7 @@
 
 #include <stdio.h>
 #include <string.h>
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 #include "CharMgr.h"
 #include "MultiMgr.h"
 #include "PlayerObj.h"

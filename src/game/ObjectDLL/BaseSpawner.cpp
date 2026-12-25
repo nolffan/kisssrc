@@ -17,7 +17,7 @@
 #include "ResetList.h"
 #include "SaveLoad.h"
 #include "Trace.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 
 

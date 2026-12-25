@@ -2,7 +2,7 @@
 # Microsoft Developer Studio Generated Build File, Format Version 5.00
 # ** DO NOT EDIT **
 
-# The game's sres.dll. Retail has no project file for it: this one is
+# The project of object.lto. Retail has no project file for it: this one is
 # made from that of ClientRes.
 
 # TARGTYPE "Win32 (x86) Dynamic-Link Library" 0x0102
@@ -47,7 +47,7 @@ RSC=rc.exe
 # PROP Ignore_Export_Lib 0
 # PROP Target_Dir ""
 # ADD BASE CPP /nologo /MT /W3 /GX /O2 /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /c
-# ADD CPP /nologo /MT /W3 /GX /O2 /I "..\..\AppHeaders" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /c
+# ADD CPP /nologo /MT /W3 /GX /O2 /I "." /I "..\Shared" /I "..\..\AppHeaders" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /c
 # ADD BASE MTL /nologo /D "NDEBUG" /mktyplib203 /o NUL /win32
 # ADD MTL /nologo /D "NDEBUG" /mktyplib203 /o NUL /win32
 # ADD BASE RSC /l 0x409 /d "NDEBUG"
@@ -73,7 +73,7 @@ LINK32=link.exe
 # PROP Ignore_Export_Lib 0
 # PROP Target_Dir ""
 # ADD BASE CPP /nologo /MTd /W3 /Gm /GX /Zi /Od /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /c
-# ADD CPP /nologo /MTd /W3 /Gm /GX /Zi /Od /I "..\..\AppHeaders" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /c
+# ADD CPP /nologo /MTd /W3 /Gm /GX /Zi /Od /I "." /I "..\Shared" /I "..\..\AppHeaders" /D "WIN32" /D "_DEBUG" /D "_WINDOWS" /c
 # ADD BASE MTL /nologo /D "_DEBUG" /mktyplib203 /o NUL /win32
 # ADD MTL /nologo /D "_DEBUG" /mktyplib203 /o NUL /win32
 # ADD BASE RSC /l 0x409 /d "_DEBUG"
@@ -297,7 +297,7 @@ SOURCE=.\Lava.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\LevelStats.cpp
+SOURCE=..\Shared\LevelStats.cpp
 # End Source File
 # Begin Source File
 
@@ -353,7 +353,7 @@ SOURCE=.\MonsterSpawner.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\MotionMath.cpp
+SOURCE=..\Shared\MotionMath.cpp
 # End Source File
 # Begin Source File
 
@@ -389,7 +389,7 @@ SOURCE=.\NullObject.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\ObjectCreate.cpp
+SOURCE=..\Shared\ObjectCreate.cpp
 # End Source File
 # Begin Source File
 
@@ -441,7 +441,7 @@ SOURCE=.\QuickSand.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\Random.cpp
+SOURCE=..\Shared\Random.cpp
 # End Source File
 # Begin Source File
 
@@ -453,7 +453,7 @@ SOURCE=.\RotatingObject.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\Rotation.cpp
+SOURCE=..\Shared\Rotation.cpp
 # End Source File
 # Begin Source File
 
@@ -461,7 +461,7 @@ SOURCE=.\SafeRef.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\SaveFile.cpp
+SOURCE=..\Shared\SaveFile.cpp
 # End Source File
 # Begin Source File
 
@@ -485,7 +485,7 @@ SOURCE=.\SoulSoup.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\Sound.cpp
+SOURCE=..\Shared\Sound.cpp
 # End Source File
 # Begin Source File
 
@@ -513,7 +513,7 @@ SOURCE=.\Spark.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\StringTable.cpp
+SOURCE=..\Shared\StringTable.cpp
 # End Source File
 # Begin Source File
 
@@ -533,7 +533,7 @@ SOURCE=.\SwitchSlide.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\Timer.cpp
+SOURCE=..\Shared\Timer.cpp
 # End Source File
 # Begin Source File
 
@@ -545,7 +545,7 @@ SOURCE=.\CharMgr.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\ExternalData.cpp
+SOURCE=..\Shared\ExternalData.cpp
 # End Source File
 # Begin Source File
 
@@ -553,7 +553,7 @@ SOURCE=.\GameShell.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\IndexFile.cpp
+SOURCE=..\Shared\IndexFile.cpp
 # End Source File
 # Begin Source File
 
@@ -597,7 +597,7 @@ SOURCE=.\AxisRotation.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\Curve.cpp
+SOURCE=..\Shared\Curve.cpp
 # End Source File
 # Begin Source File
 
@@ -609,11 +609,11 @@ SOURCE=.\PlayerInventory.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\Trace.cpp
+SOURCE=..\Shared\Trace.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\TickCounter.cpp
+SOURCE=..\Shared\TickCounter.cpp
 # End Source File
 # Begin Source File
 
@@ -629,7 +629,7 @@ SOURCE=.\DemoPlayerModel.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\WeaponData.cpp
+SOURCE=..\Shared\WeaponData.cpp
 # End Source File
 # Begin Source File
 
@@ -665,7 +665,7 @@ SOURCE=.\PlayerSounds.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\SessionName.cpp
+SOURCE=..\Shared\SessionName.cpp
 # End Source File
 # Begin Source File
 
@@ -1093,7 +1093,7 @@ SOURCE=.\BaseAI.h
 # End Source File
 # Begin Source File
 
-SOURCE=.\ItemTypes.cpp
+SOURCE=..\Shared\ItemTypes.cpp
 # End Source File
 # Begin Source File
 
@@ -1168,7 +1168,7 @@ SOURCE=.\Stargrave.h
 # End Source File
 # Begin Source File
 
-SOURCE=.\WeaponType.cpp
+SOURCE=..\Shared\WeaponType.cpp
 # End Source File
 # Begin Source File
 
@@ -1243,7 +1243,15 @@ SOURCE=.\BeastClaws.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\Shared\BeastClawsType.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Fists.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\FistsType.cpp
 # End Source File
 # Begin Source File
 
@@ -1251,7 +1259,15 @@ SOURCE=.\Draco.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\Shared\DracoType.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Galaxion.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\GalaxionType.cpp
 # End Source File
 # Begin Source File
 
@@ -1259,7 +1275,15 @@ SOURCE=.\MagmaCannon.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\Shared\MagmaCannonType.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Punisher.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\PunisherType.cpp
 # End Source File
 # Begin Source File
 
@@ -1267,7 +1291,15 @@ SOURCE=.\ThornBlade.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\Shared\ThornBladeType.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Scourge.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\ScourgeType.cpp
 # End Source File
 # Begin Source File
 
@@ -1275,7 +1307,15 @@ SOURCE=.\SpiritLance.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\Shared\SpiritLanceType.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Stargaze.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\StargazeType.cpp
 # End Source File
 # Begin Source File
 
@@ -1459,11 +1499,23 @@ SOURCE=.\Twister.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\Shared\TwisterType.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\WindBlade.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\Shared\WindBladeType.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ZeroCannon.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\ZeroCannonType.cpp
 # End Source File
 # Begin Source File
 

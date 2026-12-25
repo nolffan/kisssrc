@@ -3,7 +3,7 @@
 // object.lto 0x10096fd0 to 0x10097a60.
 
 #include "BaseMonster.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 #include "ObjectCreate.h"
 #include "ObjectFlags.h"
 #include "PropReader.h"

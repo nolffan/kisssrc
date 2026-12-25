@@ -3,7 +3,7 @@
 // object.lto 0x100ea670 to 0x100eac20. The names are ours.
 
 #include <string.h>
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 #include "BossCommon.h"
 #include "Print.h"
 #include "ServerShell.h"

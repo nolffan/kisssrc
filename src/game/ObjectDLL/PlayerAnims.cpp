@@ -4,7 +4,7 @@
 // retail binary. The other names are ours.
 
 #include <string.h>
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 #include "ItemTypes.h"
 #include "PlayerAnims.h"
 #include "PlayerObj.h"

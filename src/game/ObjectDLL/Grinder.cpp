@@ -9,7 +9,7 @@
 #include "MotionMath.h"
 #include "ObjectFlags.h"
 #include "ObjectMessage.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 #define MODEL_GRINDER	"models/creatures/grinder.abc"
 #define SKIN_GRINDER	"skins/creatures/grinder.dtx"

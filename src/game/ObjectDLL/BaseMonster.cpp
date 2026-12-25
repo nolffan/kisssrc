@@ -24,7 +24,7 @@
 #include "AmmoItem.h"
 #include "Rotation.h"
 #include "SaveLoad.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 #define DAMAGE_CRUSH		0x2000
 #define FRICTION			5.0f

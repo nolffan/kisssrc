@@ -7,8 +7,8 @@
 #include "CacheList.h"
 #include "Print.h"
 #include "ServerShell.h"
-#include "../Shared/HeadlessSkins.h"
-#include "../Shared/PlayerParts.h"
+#include "HeadlessSkins.h"
+#include "PlayerParts.h"
 
 
 ModelMgr	g_ModelMgr;

@@ -8,7 +8,7 @@
 #include "ObjectCreate.h"
 #include "ObjectMessage.h"
 #include "Unipsycho.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 #define MODEL_UNIPSYCHO	"models/creatures/unipsycho.abc"
 #define SKIN_UNIPSYCHO	"skins/creatures/unipsycho.dtx"

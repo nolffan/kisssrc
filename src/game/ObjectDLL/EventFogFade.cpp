@@ -7,7 +7,7 @@
 #include "Print.h"
 #include "SaveLoad.h"
 #include "TextUtil.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 
 class CCinematicEventFogFade : public CCinematicEvent

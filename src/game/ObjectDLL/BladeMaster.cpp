@@ -11,7 +11,7 @@
 #include "ObjectCreate.h"
 #include "ObjectMessage.h"
 #include "PlayerObj.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 #define MODEL_BLADEMASTER	"models/creatures/BladeMaster.abc"
 #define SKIN_BLADEMASTER	"skins/creatures/BladeMaster.dtx"

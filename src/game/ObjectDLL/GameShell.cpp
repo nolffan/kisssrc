@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 #include "CacheList.h"
 #include "LevelStats.h"
 #include "JackInTheBox.h"

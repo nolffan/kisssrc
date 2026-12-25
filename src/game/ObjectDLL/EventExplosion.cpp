@@ -12,7 +12,7 @@
 #include "SphereList.h"
 #include "TextUtil.h"
 #include "VectorNorm.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 #define SFX_EXPLOSION		0x36
 #define EXPLOSION_RADIUS	150.0f

@@ -59,6 +59,10 @@ def main():
     if f=='object':
         fp,vt,_=cls(H+'server_de.h','ServerDE',4,n); vt.update(cb)
         G={0x1016de80:('server',fp,vt),0x1016de64:('physics',{},cls(H+'physics_lt.h','PhysicsLT',0,0)[1]),0x1016de68:('common',{},cls(H+'common_de.h','CommonLT',0,0)[1])}
+    else:
+        fp,vt,_=cls(H+'client_de.h','ClientDE',4,n); vt.update(cb)
+        G={0x201c8dfc:('client',fp,vt),0x201c8de0:('common',{},cls(H+'common_de.h','CommonLT',0,0)[1]),0x201c8de4:('physics',{},cls(H+'physics_lt.h','PhysicsLT',0,0)[1])}
+        N.update({0x200e541e:'delete',0x200e547a:'new',0x200e5580:'strncpy',0x200e5dd9:'rand',0x200e666e:'atexit',0x200e5558:'_ftol',0x200e5d7c:'_vsnprintf',0x200e5429:'_snprintf',0x200e5a8a:'atoi',0x200e5b4f:'atof'})
     if sys.argv[2]=='-c':
         w=int(sys.argv[3],16); cnt={}
         for l in open(lst):

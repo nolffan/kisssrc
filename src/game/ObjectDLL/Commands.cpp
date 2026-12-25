@@ -6,9 +6,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../Shared/CommandIds.h"
+#include "CommandIds.h"
 #include "LevelStats.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 #include "CharMgr.h"
 #include "Damage.h"
 #include "ExitTrigger.h"

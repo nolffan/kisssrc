@@ -3,7 +3,7 @@
 // object.lto 0x100cb200 to 0x100ce6b0.
 
 #include <string.h>
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 #include "LevelStats.h"
 #include "PickupItem.h"
 #include "ObjectCreate.h"

@@ -4,7 +4,7 @@
 
 #include <math.h>
 #include <string.h>
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 #include "BaseAI.h"
 #include "BeastClaws.h"
 #include "BoundingBox.h"

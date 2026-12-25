@@ -14,7 +14,7 @@
 #include "ObjectFlags.h"
 #include "ObjectCreate.h"
 #include "ObjectMessage.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 #define MODEL_GASBAG	"models/creatures/Gasbag.abc"
 #define SKIN_GASBAG		"skins/creatures/Gasbag.dtx"

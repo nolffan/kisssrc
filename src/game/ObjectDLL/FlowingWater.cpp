@@ -10,7 +10,7 @@
 #include "Rotation.h"
 #include "TextUtil.h"
 #include "WaterMesh.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 
 BEGIN_CLASS(CFlowingWater)

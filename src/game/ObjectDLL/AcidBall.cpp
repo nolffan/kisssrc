@@ -11,7 +11,7 @@
 #include "PlayerObj.h"
 #include "Random.h"
 #include "Sound.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 #define MAX_TOUCHES		2			// after this many touches, the ball goes away
 #define MIN_SPEED		50.0f		// a slower ball goes away

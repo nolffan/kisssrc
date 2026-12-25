@@ -6,7 +6,7 @@
 #include <stdarg.h>
 #include <math.h>
 #include "Print.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 #include "ServerShell.h"
 #include "TickCounter.h"
 #include "Trace.h"

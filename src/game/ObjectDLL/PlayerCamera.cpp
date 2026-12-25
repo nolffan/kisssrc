@@ -2,7 +2,7 @@
 //
 // object.lto 0x100fc690 to 0x100fcbd0. The names are ours.
 
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 #include "BaseMonster.h"
 #include "CharMgr.h"
 #include "ObjectMessage.h"

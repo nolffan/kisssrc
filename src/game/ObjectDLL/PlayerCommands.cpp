@@ -5,7 +5,7 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 #include "ItemTypes.h"
 #include "ObjectMessage.h"
 #include "PlayerCommands.h"

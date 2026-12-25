@@ -9,7 +9,7 @@
 #include "Print.h"
 #include "PropReader.h"
 #include "SaveLoad.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 
 BEGIN_CLASS(CTriggerBrush_Generic)

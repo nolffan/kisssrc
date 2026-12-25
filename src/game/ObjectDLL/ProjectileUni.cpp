@@ -10,7 +10,7 @@
 #include "ObjectMessage.h"
 #include "PlayerObj.h"
 #include "SaveLoad.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 #define SND_HIT			"sounds/monsters/unipsycho/unifirehit.wav"
 #define LIFE_TIME		15.0f

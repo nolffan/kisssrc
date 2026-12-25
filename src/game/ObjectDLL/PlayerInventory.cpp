@@ -4,7 +4,7 @@
 
 #include "PlayerObj.h"
 #include "Inventory.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 
 void PlayerInventory::AddAndSend(int nID)

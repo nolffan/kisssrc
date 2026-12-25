@@ -5,7 +5,7 @@
 #include "BossCommon.h"
 #include "Headless.h"
 #include "MonsterData.h"
-#include "../Shared/HeadlessSkins.h"
+#include "HeadlessSkins.h"
 
 #define MODEL_HEADLESS		"models/creatures/headless.abc"
 

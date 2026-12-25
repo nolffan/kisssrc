@@ -88,6 +88,39 @@ Use these. Do not write the same code again.
 | `SaveLoad.h` | `SaveFloat`, for the save messages |
 | `ObjectGroup.h` | object groups, and the arrays that grow |
 
+## `cshell.dll`
+
+The client shell has 5,666 functions (892,498 bytes). It uses much of the same
+source as `object.lto`. That source is in `src/game/Shared/`: the project
+`ClientShellDLL` compiles it with `CLIENTSHELL`, and `GameEngine.h` then gives
+the interfaces of the client. A shared function has two addresses in its
+comment: `// 0x100fd670, 0x200c6a50`. If a shared file has only the address of
+`object.lto`, add the address of `cshell.dll` when you find it.
+
+| Range | Contents | Class family (slots in the vtable) |
+|---|---|---|
+| `0x20001000`-`0x2003a000` | the menus | screens (13; some have 16 to 19) |
+| `0x2003a000`-`0x20082000` | the special effects and the particles | effects (5), particles (2, 3), weapon states (6, 7) |
+| `0x20082000`-`0x200a9000` | the weapons and the HUD | weapons (25), shots (10), HUD items (9) |
+| `0x200a9000`-`0x200d7400` | the shell, the player, the screens, the saved games | states (6, 7) |
+| `0x200d7400`-`0x200e5000` | the message window, the music, the settings, the display, the menu controls | controls (11) |
+
+There are no class definers in this DLL. `progress/gamecsvt.py` finds the
+classes from the vtables: the constructor, the destructor and the size.
+`gamedis.py cshell`, `gametry.py cshell` and `gamediff.py cshell` do the same
+as for `object`.
+
+These headers of `src/game/ClientShellDLL/` are for all the parts:
+
+| File | Contents |
+|---|---|
+| `ClientGlobals.h` | the global variables, the tick counters, `CreateObject` with its counter |
+| `ClientShell.h` | `CClientShell`, its members and the managers that it owns |
+| `ClientUtil.h`, `Print.h` | small functions, text for the console |
+| `Settings.h` | the settings that the player can change |
+| `BitmapFont.h` | the fonts |
+| `DisplayMgr.h` | the size of the screen and the main surface |
+
 ## Patterns of the source
 
 These are proved: the code that uses them compiles to the retail bytes.

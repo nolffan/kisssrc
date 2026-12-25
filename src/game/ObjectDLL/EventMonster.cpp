@@ -10,7 +10,7 @@
 #include "ObjectGroup.h"
 #include "Print.h"
 #include "ServerShell.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 #define MAX_AWAKE	8		// Only so many monsters start to hunt at one time.
 

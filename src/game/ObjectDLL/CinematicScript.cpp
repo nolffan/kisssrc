@@ -9,7 +9,7 @@
 #include "SaveLoad.h"
 #include "FormatString.h"
 #include "TextUtil.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 
 #define MAX_SCRIPTS			1000
 #define MAX_SCRIPT_ARGS		100

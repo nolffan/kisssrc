@@ -73,21 +73,22 @@ class SourceAddresses(dict):
 
     and for the free functions after the first line of the definition. This
     is only a preference: a pair needs bytes that agree. A name with two
-    addresses in one class (an overload) gives no address.
+    addresses in one class (an overload) gives no address. The source that
+    the two DLLs share gives two addresses, `// 0x10005fd0, 0x20005fd0`:
+    digit is the first digit of the addresses of this DLL.
     """
 
-    ADDR = r"//\s*(0x[0-9a-f]{8})\b"
-
-    def __init__(self, path):
+    def __init__(self, digit, *paths):
         dict.__init__(self)
-        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", path)
+        self.ADDR = r"//\s*(?:0x[0-9a-f]{8}, )?(0x%s[0-9a-f]{7})\b" % digit
+        roots = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", p) for p in paths]
         twice = set()
 
         def put(key, addr):
             if self.setdefault(key, addr) != addr:
                 twice.add(key)
 
-        for name in sorted(glob.glob(root + "/*.h") + glob.glob(root + "/*.cpp")):
+        for name in sorted(n for root in roots for e in ("/*.h", "/*.cpp") for n in glob.glob(root + e)):
             cls = None
             for line in open(name, encoding="latin-1"):
                 m = re.match(r"class (\w+)\s*(:|$)", line)
@@ -220,14 +221,15 @@ TARGETS = [
          built="src/game/ClientShellDLL/Release/cshell.dll", optional=True,
          # 1.13 (2001-02-10). provisional: libcmt.lib (8799's) from
          # trnsctrl.obj (0x200e4fc6); 348 unique hits, one run
-         app=[(0x20001000, 0x200e4fc6)]),
+         app=[(0x20001000, 0x200e4fc6)],
+         own_symbols=SourceAddresses("2", "src/game/ClientShellDLL", "src/game/Shared")),
     dict(label="object.lto", what="the game: server objects", kind="image",
          shipped=REFERENCE + "/object.lto", stem="object",
          built="src/game/ObjectDLL/Release/object.lto", optional=True,
          # 1.13 (2001-02-09). provisional: libcmt.lib (8799's) from
          # trnsctrl.obj (0x10104c90); 260 unique hits, one run
          app=[(0x10001000, 0x10104c90)],
-         own_symbols=SourceAddresses("src/game/ObjectDLL")),
+         own_symbols=SourceAddresses("1", "src/game/ObjectDLL", "src/game/Shared")),
     dict(label="cres.dll", what="the game's client resources", kind="resources",
          shipped=REFERENCE + "/cres.dll", stem="cres",
          built="src/game/ClientRes/Release/cres.dll", optional=True),

@@ -21,7 +21,7 @@
 #include "Sound.h"
 #include "Spawner.h"
 #include "SpriteEffects.h"
-#include "../Shared/MsgIds.h"
+#include "MsgIds.h"
 #include "Trace.h"
 
 #define SPAWNER_CLIPTO		0x6003
