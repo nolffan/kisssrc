@@ -495,5 +495,9 @@ SOURCE=.\Stargrave.h
 
 SOURCE=.\JackInTheBox.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\PickupTrigger.cpp
+# End Source File
 # End Target
 # End Project
