@@ -427,5 +427,13 @@ SOURCE=.\CharacterMenu.cpp
 
 SOURCE=.\ChangeCharacterMenu.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\StatsPage.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\IntermissionMenu.cpp
+# End Source File
 # End Target
 # End Project

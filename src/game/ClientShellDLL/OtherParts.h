@@ -104,6 +104,7 @@ class PlayerView
 						~PlayerView();							// 0x200c0060
 
 		void			CreateParts(DDWORD dwUserFlags, int nUnknown1, int nUnknown2);	// 0x200c0810: the arguments are not sure
+		void			RemoveAll();							// 0x200c0e50: the armor and the weapons
 		void			Update();								// 0x200c1560
 		void			Term();									// 0x200c1ca0
 		void			SetColor(DVector *pColor);				// 0x200c26e0
