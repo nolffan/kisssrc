@@ -62,6 +62,16 @@ class AIGoal
 			}
 		}
 
+		// Removes the goal and the old goal, too.
+		void			ClearAll()
+		{
+			Clear();
+			m_nOldType = m_nType;
+			m_bOldSet = m_bSet;
+			m_OldObject = m_Object;
+			VEC_COPY(m_vOldPos, m_vPos);
+		}
+
 		__forceinline void			CheckPos()
 		{
 			_isnan(m_vPos.x);
@@ -206,6 +216,12 @@ class AIStuck
 		{
 			VEC_COPY(m_vVel, *pVel);
 			g_pServerDE->SetVelocity(hObject, pVel);
+		}
+
+		void			SetVelReset(HOBJECT hObject, DVector *pVel, DVector *pPos, DVector *pForward, float fTime)
+		{
+			SetVel(hObject, pVel);
+			Reset(pPos, pForward, fTime);
 		}
 
 		// Stops the monster, but not its fall.

@@ -469,8 +469,8 @@ void CStrongman::MeleeAttack()
 
 	g_pServerDE->GetObjectPos(m_hEnemy, &vPos);
 	AimAtHeight(&m_vForward, &m_vPos, &vPos, &vDir);
-	TraceDir(m_vPos, vDir, m_fAttackRange, INTERSECT_OBJECTS | INTERSECT_HPOLY,
-		TraceFilterObject, m_hObject, 0x4043, &trace);
+	trace.TraceDir(m_vPos, vDir, m_fAttackRange, INTERSECT_OBJECTS | INTERSECT_HPOLY,
+		TraceFilterObject, m_hObject, 0x4043);
 
 	if(trace.m_hObject)
 	{
@@ -532,7 +532,7 @@ void CStrongman::Pound()
 	DVector vPos, vNormal, vDir, vSide, vOffset;
 	TraceInfo trace;
 	VEC_ADDSCALED(vPos, m_vPos, m_vForward, 32.0f);
-	TraceDir(vPos, g_vDown, 1024.0f, INTERSECT_HPOLY, 0, 0, 0x4001, &trace);
+	trace.TraceDir(vPos, g_vDown, 1024.0f, INTERSECT_HPOLY, 0, 0, 0x4001);
 	VEC_COPY(vPos, trace.m_vPoint);
 	VEC_COPY(vNormal, trace.m_Plane.m_Normal);
 

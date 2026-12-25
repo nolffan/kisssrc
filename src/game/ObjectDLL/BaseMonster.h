@@ -145,6 +145,7 @@ class CBaseMonster : public CBaseAI
 		void			UpdateAmbientSound();							// 0x100719c0
 		int				FindHuntPath(bool bNewTarget);					// 0x10073850
 		void			SlowDown();
+		void			FollowVolumeHeight(DVector *pVel);				// 0x10085e70 (in Gasbag.cpp): flies through a link
 		void			StopMoving();
 		void			MoveSmooth();
 

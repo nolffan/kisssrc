@@ -79,8 +79,8 @@ struct MonsterData
 	ExternalFloat	m_Unknown160;
 	ExternalFloat	m_Unknown168;
 	ExternalFloat	m_Unknown170;
-	ExternalFloat	m_Unknown178;
-	ExternalFloat	m_Unknown180;
+	ExternalFloat	m_PinSpeed;				// +0x178
+	ExternalFloat	m_PinRadius;
 };
 
 // Gives the numbers to a monster.

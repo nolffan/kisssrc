@@ -497,8 +497,8 @@ void CBallBuster::MeleeAttack()
 
 	g_pServerDE->GetObjectPos(m_hEnemy, &vPos);
 	AimAtHeight(&m_vForward, &m_vPos, &vPos, &vDir);
-	TraceDir(m_vPos, vDir, m_fAttackRange, INTERSECT_OBJECTS | INTERSECT_HPOLY,
-		TraceFilterObject, m_hObject, 0x4043, &trace);
+	trace.TraceDir(m_vPos, vDir, m_fAttackRange, INTERSECT_OBJECTS | INTERSECT_HPOLY,
+		TraceFilterObject, m_hObject, 0x4043);
 
 	if(trace.m_hObject)
 	{

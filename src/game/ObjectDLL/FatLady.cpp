@@ -444,8 +444,8 @@ void CFatLady::PlayAmbientSound()		// 0x10081650
 void CFatLady::MeleeAttack()
 {
 	TraceInfo trace;
-	TraceDir(m_vPos, m_vForward, m_fAttackRange, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY,
-		TraceFilterObject, m_hObject, 0x4043, &trace);
+	trace.TraceDir(m_vPos, m_vForward, m_fAttackRange, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY,
+		TraceFilterObject, m_hObject, 0x4043);
 
 	if(trace.m_hObject)
 	{

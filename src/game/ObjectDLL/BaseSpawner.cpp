@@ -398,7 +398,7 @@ void CBaseSpawner::CheckActivator()
 		DVector vPos;
 		g_pServerDE->GetObjectPos(m_hActivator, &vPos);
 		g_pServerDE->GetObjectPos(m_hObject, &m_vPos);
-		TraceLine(m_vPos, vPos, IGNORE_NONSOLID | INTERSECT_HPOLY | INTERSECT_OBJECTS, TraceFilterObject, m_hObject, 1, &trace);
+		trace.Trace(m_vPos, vPos, IGNORE_NONSOLID | INTERSECT_HPOLY | INTERSECT_OBJECTS, TraceFilterObject, m_hObject, 1);
 		if(trace.m_fFraction == 1.0f || trace.m_hObject == m_hActivator)
 			m_bVisible = true;
 	}

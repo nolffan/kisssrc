@@ -261,6 +261,10 @@ SOURCE=.\LevelStats.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\MeanieBeanie.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\MeaniePin.cpp
 # End Source File
 # Begin Source File
