@@ -19,7 +19,6 @@
 #include "../Shared/MsgIds.h"
 
 bool	CheckMiscFlags(int nDifficulty, DDWORD dwFlags);	// 0x100f9000
-DBOOL	TraceFilterObject(HOBJECT hObject, void *pUserData);	// 0x10102730: all, but not pUserData
 
 extern int	g_nDifficulty;				// 0x1015b678
 

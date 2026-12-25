@@ -57,4 +57,24 @@ class ExternalData
 
 extern ExternalData	g_ExternalData;		// 0x1015bce0
 
+// One number of the file. The size is 0x08.
+class ExternalFloat
+{
+	public:
+
+					ExternalFloat()			{m_fValue = 0.0f; m_nFound = 0;}
+
+		// If there is no such item, the value is fDefault.
+		void		Load(char *pHeader, char *pItem, float fDefault);	// 0x1007d970
+
+					operator float()		{return m_fValue;}
+
+		float		m_fValue;				// +0x00
+		union
+		{
+			bool	m_bFound;				// +0x04
+			int		m_nFound;
+		};
+};
+
 #endif  // __EXTERNALDATA_H__

@@ -205,6 +205,10 @@ SOURCE=.\ElectrifiedWater.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\ExternalFloat.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\EyeTurret.cpp
 # End Source File
 # Begin Source File
@@ -214,6 +218,10 @@ SOURCE=.\FatGub.cpp
 # Begin Source File
 
 SOURCE=.\GasbagCloud.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Headless.cpp
 # End Source File
 # Begin Source File
 

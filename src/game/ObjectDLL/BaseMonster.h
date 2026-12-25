@@ -172,6 +172,17 @@ class CBaseMonster : public CBaseAI
 			}
 		}
 
+		// The extents of the model from its center.
+		void			CalcDims()
+		{
+			float f = -m_vMin.x;
+			m_vDims.x = (f > m_vMax.x) ? f : m_vMax.x;
+			f = -m_vMin.y;
+			m_vDims.y = (f > m_vMax.y) ? f : m_vMax.y;
+			f = -m_vMin.z;
+			m_vDims.z = (f > m_vMax.z) ? f : m_vMax.z;
+		}
+
 		bool			IsEnemyType(CBaseMonster *pMonster)
 						{return (m_dwEnemyTypes & pMonster->m_dwType) != 0;}
 
