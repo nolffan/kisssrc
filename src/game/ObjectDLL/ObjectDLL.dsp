@@ -185,6 +185,10 @@ SOURCE=.\IndexFile.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\PlayerAnims.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\PlayerCamera.cpp
 # End Source File
 # Begin Source File
@@ -422,6 +426,10 @@ SOURCE=.\ExternalData.h
 # Begin Source File
 
 SOURCE=.\IndexFile.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerAnims.h
 # End Source File
 # Begin Source File
 

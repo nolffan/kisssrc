@@ -44,7 +44,11 @@ class PlayerWeapon
 		virtual void	Attack(WeaponAttack *pAttack)=0;	// slot 3
 		virtual void	StopAttack()=0;						// slot 4
 
-		DBYTE		m_Unknown04[0x54];
+		int			GetID()		{return *m_pType;}
+
+		DDWORD		m_Unknown04;
+		int			*m_pType;			// +0x08: the type of the weapon, which starts with its ItemID
+		DBYTE		m_Unknown0c[0x4c];
 		DVector		m_Unknown58;
 		DVector		m_Unknown64;
 		DDWORD		m_Unknown70;

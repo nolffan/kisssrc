@@ -7,6 +7,7 @@
 
 #include "BaseClass.h"
 #include "Inventory.h"
+#include "PlayerAnims.h"
 #include "PlayerCamera.h"
 #include "WeaponAttack.h"
 
@@ -19,6 +20,11 @@ enum
 	PLAYERCHANGE_CHARACTER	= 0x08,
 	PLAYERCHANGE_UNKNOWN10	= 0x10
 };
+
+// The bits of CPlayerObj::m_dwMoveFlags.
+#define MOVE_WALK			0x001
+#define MOVE_DIRECTIONS		0x618
+#define MOVE_ATTACK			0x800
 
 #define MOVECHANGE	0x10		// CPlayerObj::m_dwChanges: send the velocities
 
@@ -108,7 +114,10 @@ class CPlayerObj : public CBaseClass
 		HCLIENT		m_hClient;				// +0x120
 		DBYTE		m_Unknown124[0xc];
 		DDWORD		m_dwChanges;			// +0x130: MOVECHANGE is 0x10
-		DBYTE		m_Unknown134[0x64];
+		DDWORD		m_dwMoveFlags;			// +0x134: MOVE_
+		DBYTE		m_Unknown138;
+		bool		m_Unknown139;
+		DBYTE		m_Unknown13a[0x5e];
 		int			m_nState;				// +0x198: 1 = alive
 		DBYTE		m_Unknown19c[0x30];
 		float		m_fHealth;				// +0x1cc
@@ -124,7 +133,10 @@ class CPlayerObj : public CBaseClass
 		int			m_nCharacter;			// +0x264: 0 Starbearer, 1 Beast King, 2 Celestial, 3 Demon
 		float		m_Unknown268;
 		float		m_Unknown26c;
-		DBYTE		m_Unknown270[0x48];
+		DBYTE		m_Unknown270[0x30];
+		PlayerAnims	*m_pAnims;				// +0x2a0
+		bool		m_bCrouch;				// +0x2a4
+		DBYTE		m_Unknown2a5[0x13];
 };
 
 // The player of a client, or NULL.
