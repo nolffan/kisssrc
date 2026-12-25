@@ -565,10 +565,10 @@ void CFatGub::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)
 	g_pServerDE->WriteToMessageRotation(hWrite, &m_rLand);
 	g_pServerDE->WriteToMessageRotation(hWrite, &m_rStart);
 	SaveFloat(hWrite, m_fScaleLand);
-	if(m_hAttachment)
-		g_pServerDE->WriteToMessageByte(hWrite, 1);
-	else
+	if(!m_hAttachment)
 		g_pServerDE->WriteToMessageByte(hWrite, 0);
+	else
+		g_pServerDE->WriteToMessageByte(hWrite, 1);
 	g_pServerDE->WriteToMessageString(hWrite, m_NodeName);
 	SaveFloat(hWrite, m_fNextLand);
 	SaveFloat(hWrite, m_fWaitEnd);
@@ -694,9 +694,7 @@ void CGubBox::TouchNotify(ObjectRef hObject, float fForce)
 
 		if(g_pServerDE->GetObjectFlags(info.m_hObject) & FLAG_SOLID)
 		{
-			float fLimit;
-			g_pServerDE->Physics()->GetForceIgnoreLimit(info.m_hObject, fLimit);
-			if(fLimit != 0.0f)
+			if(g_pServerDE->GetObjectType(info.m_hObject) != OT_CONTAINER)
 			{
 				CFatGub *pGub = CFatGub::FromHandle(m_hGub.m_hObject);
 				if(pGub && pGub->DamageObject(info.m_hObject) == true)

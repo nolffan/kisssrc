@@ -97,6 +97,10 @@ SOURCE=..\..\AppHeaders\cpp_engineobjects_de.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\AIScript.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Attractor.cpp
 # End Source File
 # Begin Source File
@@ -201,6 +205,14 @@ SOURCE=.\SafeRef.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\ScriptMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScriptState.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Sound.cpp
 # End Source File
 # Begin Source File
@@ -302,6 +314,10 @@ SOURCE=.\RechargeStation.cpp
 # Begin Source File
 
 SOURCE=.\Starburst.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\AIScript.h
 # End Source File
 # Begin Source File
 
@@ -410,6 +426,10 @@ SOURCE=.\Script.h
 # Begin Source File
 
 SOURCE=.\ScriptCommands.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScriptMgr.h
 # End Source File
 # Begin Source File
 

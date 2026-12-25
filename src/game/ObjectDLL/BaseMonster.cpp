@@ -416,7 +416,7 @@ void CBaseMonster::AlertGroup(HOBJECT hEnemy)
 		if(!pMonster)
 			continue;
 
-		if(pMonster->m_nState == MSTATE_SCRIPT && pMonster->m_pScript->m_Unknown4a == true)
+		if(pMonster->m_nState == MSTATE_SCRIPT && pMonster->m_pScript->m_bIgnoreAlertGroup == true)
 		{
 			pGroup->m_nCur++;			// Retail does this: it ignores the next object too.
 			continue;
@@ -456,7 +456,7 @@ void CBaseMonster::AlertNear(HOBJECT hEnemy)
 		if(!pMonster)
 			continue;
 
-		if(pMonster->m_nState == MSTATE_SCRIPT && pMonster->m_pScript->m_Unknown49 == true)
+		if(pMonster->m_nState == MSTATE_SCRIPT && pMonster->m_pScript->m_bIgnoreAlertNear == true)
 		{
 			g_pCharMgr->GetNext(CHAR_TYPE2);	// Retail does this: it ignores the next monster too.
 			continue;
@@ -2556,7 +2556,7 @@ void CBaseMonster::SetDifficulty(int nDifficulty)
 
 bool CBaseMonster::Unknown28()
 {
-	if(m_nState == MSTATE_SCRIPT && m_pScript && !m_pScript->m_Unknown4c)
+	if(m_nState == MSTATE_SCRIPT && m_pScript && !m_pScript->m_bCanBeMoved)
 		return false;
 	return true;
 }

@@ -9,4 +9,4 @@ class CPathTarget : public CBaseClass
 };
 
 BEGIN_CLASS(CPathTarget)
-END_CLASS_DEFAULT(CPathTarget, CBaseClass, NULL, NULL)
+END_CLASS_DEFAULT_FLAGS(CPathTarget, CBaseClass, NULL, NULL, CF_ALWAYSLOAD)
