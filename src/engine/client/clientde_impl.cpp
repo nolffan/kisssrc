@@ -2177,8 +2177,8 @@ void ci_SetupClientDE(ClientDE *pClientDE)
 	pClientDE->OptimizeParticles = ci_OptimizeParticles;
 	pClientDE->GetNextLine = ci_GetNextLine;
 	pClientDE->GetLineInfo = ci_GetLineInfo;
-	pClientDE->AddLine = ci_AddLine;
 	pClientDE->SetLineInfo = ci_SetLineInfo;
+	pClientDE->AddLine = ci_AddLine;
 	pClientDE->RemoveLine = ci_RemoveLine;
 	pClientDE->RemoveLine2 = ci_RemoveLine2;
 	pClientDE->SetLineSpriteFlags = ci_SetLineSpriteFlags;

@@ -31,6 +31,8 @@ class ObjectEffect : public Effect
 		void			SetObject(ObjectRef &object);		// 0x20075a10
 		void			DeleteObject();						// 0x20075a20
 
+		HLOCALOBJ		GetHandle()			{return m_Object.m_hObject;}
+
 		ObjectRef		m_Object;			// +0x04
 };
 

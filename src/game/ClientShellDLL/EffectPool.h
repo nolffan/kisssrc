@@ -40,7 +40,7 @@ class PoolEffect : public ActiveItem
 		virtual void	Update(float fTime)	{}
 		virtual bool	IsDone()			{return false;}
 
-		ObjectRef		m_Object;			// +0x10
+		HLOCALOBJ		m_hObject;			// +0x10
 };
 
 // A pool with a list of the items in use. The size is 0x18.
@@ -103,6 +103,17 @@ class ActivePool : public Pool<T>
 					pCur = (T*)pCur->m_pNextActive;
 				}
 			}
+		}
+
+		// The same, if the caller knows the item before pItem (NULL for the first item).
+		void			FreeNext(T *pItem, T *pPrev)
+		{
+			if(!pPrev)
+				m_pActive = (T*)pItem->m_pNextActive;
+			else
+				pPrev->m_pNextActive = pItem->m_pNextActive;
+			m_nActive--;
+			Pool<T>::Free(pItem);
 		}
 
 		void			FreeAll()

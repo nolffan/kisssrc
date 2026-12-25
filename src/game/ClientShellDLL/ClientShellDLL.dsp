@@ -93,7 +93,23 @@ LINK32=link.exe
 # Name "ClientShellDLL - Win32 Debug"
 # Begin Source File
 
+SOURCE=.\AcidBall.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\AcidSplash.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BeamTrail.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BladeCharge.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BladeDisc.cpp
 # End Source File
 # Begin Source File
 
@@ -117,11 +133,43 @@ SOURCE=.\EmitTracker.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\FireBurst.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\FlyingSprite.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\GasJet.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GroundWave.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GubSplat.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LightFlare.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MeanieBeanie.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MeaniePin.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Motion.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NodeSprite.cpp
 # End Source File
 # Begin Source File
 
@@ -133,7 +181,27 @@ SOURCE=.\ParticleSpawn.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\RailBeam.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\SfxMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StrutterBeam.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StumpTrail.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TicklerHead.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TicklerShot.cpp
 # End Source File
 # Begin Source File
 

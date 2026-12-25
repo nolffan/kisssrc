@@ -12,6 +12,8 @@
 
 #define MAX_SFX_CREATORS	256
 
+extern DDWORD	g_nFrame;			// 0x201d2f98: some creators update one time in a frame
+
 class SfxCreator
 {
 	public:
@@ -48,13 +50,13 @@ void	SetRemoveBiased(bool bRemove);								// 0x20080290
 bool	GetRemoveBiased();											// 0x200802a0
 
 
-// A creator with a list of effects. T is an Effect.
+// A creator with a list of effects. T is an Effect, or a class with the same functions.
 template<class T>
 class SfxListCreator : public SfxCreator
 {
 	public:
 
-						SfxListCreator(int nMax)		{m_List.Create(nMax);}
+						// The constructor of the creator calls m_List.Create.
 
 		virtual void	Update(float fTime)
 		{
@@ -73,7 +75,7 @@ class SfxListCreator : public SfxCreator
 		{
 			for(int i=0; i < m_List.m_nItems; i++)
 			{
-				if(m_List.m_pItems[i]->m_Object.m_hObject == object.m_hObject)
+				if(m_List.m_pItems[i]->GetHandle() == object.m_hObject)
 				{
 					m_List.DeleteItem(i);
 					i--;
@@ -87,30 +89,12 @@ class SfxListCreator : public SfxCreator
 };
 
 
-// A creator with a pool of effects. T is a PoolEffect.
+// A creator with a pool. The constructor of the creator makes the pool. Not
+// all creators delete it.
 template<class T>
-class SfxPoolCreator : public SfxCreator
+class PoolCreatorBase : public SfxCreator
 {
 	public:
-
-						SfxPoolCreator(int nMax)		{m_pPool = new ActivePool<T>(nMax);}
-
-		virtual void	Update(float fTime)
-		{
-			for(T *pItem = m_pPool->m_pActive; pItem; pItem = (T*)pItem->m_pNextActive)
-				pItem->Update(fTime);
-		}
-
-		virtual void	OnObjectRemove(ObjectRef &object)
-		{
-			T *pNext;
-			for(T *pItem = m_pPool->m_pActive; pItem; pItem = pNext)
-			{
-				pNext = (T*)pItem->m_pNextActive;
-				if(pItem->m_Object.m_hObject == object.m_hObject)
-					m_pPool->Free(pItem);
-			}
-		}
 
 		virtual void	Clear()							{m_pPool->FreeAll();}
 
@@ -124,6 +108,74 @@ class SfxPoolCreator : public SfxCreator
 		}
 
 		ActivePool<T>	*m_pPool;			// +0x04
+};
+
+
+// A creator with a pool of effects that end with their object. T is a PoolEffect.
+template<class T>
+class SfxPoolCreator : public PoolCreatorBase<T>
+{
+	public:
+
+		virtual void	Update(float fTime)
+		{
+			for(T *pItem = m_pPool->m_pActive; pItem; pItem = (T*)pItem->m_pNextActive)
+				pItem->Update(fTime);
+		}
+
+		virtual void	OnObjectRemove(ObjectRef &object)
+		{
+			T *pNext;
+			for(T *pItem = m_pPool->m_pActive; pItem; pItem = pNext)
+			{
+				pNext = (T*)pItem->m_pNextActive;
+				if(pItem->m_hObject == object.m_hObject)
+					m_pPool->Free(pItem);
+			}
+		}
+};
+
+
+// A creator with a pool of effects that end after a time.
+template<class T>
+class SfxTimedPoolCreator : public PoolCreatorBase<T>
+{
+	public:
+
+		virtual void	Update(float fTime)
+		{
+			T *pNext;
+			for(T *pItem = m_pPool->m_pActive; pItem; pItem = pNext)
+			{
+				pNext = (T*)pItem->m_pNextActive;
+				pItem->Update(fTime);
+				if(pItem->IsDone() == true)
+				{
+					pItem->Clear();
+					m_pPool->Free(pItem);
+				}
+			}
+		}
+
+		virtual void	OnObjectRemove(ObjectRef &object)	{}
+};
+
+// A creator with a pool of effects that end after a time, or with their object.
+template<class T>
+class SfxTimedObjectPoolCreator : public SfxTimedPoolCreator<T>
+{
+	public:
+
+		virtual void	OnObjectRemove(ObjectRef &object)
+		{
+			T *pNext;
+			for(T *pItem = m_pPool->m_pActive; pItem; pItem = pNext)
+			{
+				pNext = (T*)pItem->m_pNextActive;
+				if(pItem->m_hObject == object.m_hObject)
+					m_pPool->Free(pItem);
+			}
+		}
 };
 
 #endif  // __SFXMGR_H__
