@@ -37,8 +37,19 @@ int		StartBeam(HOBJECT hObject, char *pNode, DVector *pPos, char *pSprite, DDWOR
 void	StopBeam(int nID);													// 0x100da110
 void	StartSparks(HOBJECT hObject, char *pSprite, DVector *pPos, DVector *pDir);	// 0x100da450
 
+// A beam between two nodes of two models.
+void	StartNodeBeam(HOBJECT hObject1, char *pNode1, HOBJECT hObject2, char *pNode2, char *pSprite, DDWORD dwFlags);	// 0x100d9da0
+void	AddSpriteTrail(CBaseClass *pObject, DVector *pVec, char *pSprite, float fVal);	// 0x100da6b0
+void	AddSpinSprite(CBaseClass *pObject, DVector *pSpin, char *pSprite);				// 0x100daa00
+void	AddBurst(DVector *pPos, char *pSprite, float fVal, DBYTE nVal);					// 0x100dab00
+
 // Turns pFrom to pTo with a limited rate.
 void	TurnVector(DVector *pFrom, DVector *pTo, float fRate, float fTime, DVector *pOut);	// 0x100d2910
+
+extern DVector	g_vZero;				// 0x1016ddf8: 0, 0, 0
+extern DVector	g_vUp;					// 0x1016de48
+
+#define SPR_LIGHTNING	"sprites/credits/lightning.spr"
 
 // A string property goes to an array of 127 characters.
 #define COPY_SCRIPTNAME(dest, src) \

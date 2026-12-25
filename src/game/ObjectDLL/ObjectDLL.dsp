@@ -181,6 +181,22 @@ SOURCE=.\Starburst.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\StarMine.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StargraveGib.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseNightmareChild.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossNode.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseClass.h
 # End Source File
 # Begin Source File
@@ -282,6 +298,30 @@ SOURCE=.\Starburst.h
 # Begin Source File
 
 SOURCE=.\Stargrave.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Intersect.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\StarMine.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\StargraveGib.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseNightmareChild.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossNode.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Trace.h
 # End Source File
 # End Target
 # End Project
