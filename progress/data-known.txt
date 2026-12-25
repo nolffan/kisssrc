@@ -11,6 +11,10 @@ server.dll	ours	*
 d3d.ren	retail	*
 d3d.ren	ours	*
 
+# cshell.dll is only partly written. Remove this pair when it is complete.
+cshell.dll	retail	*
+cshell.dll	ours	*
+
 # The project file writes cdaudio.dll in lower case, as the disc has it; the
 # linker of retail had CDAudio.dll.
 cdaudio.dll	retail	export name CDAudio.dll
