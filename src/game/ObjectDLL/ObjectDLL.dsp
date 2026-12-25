@@ -755,5 +755,9 @@ SOURCE=.\BeastClaws.cpp
 
 SOURCE=.\Fists.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\Draco.cpp
+# End Source File
 # End Target
 # End Project

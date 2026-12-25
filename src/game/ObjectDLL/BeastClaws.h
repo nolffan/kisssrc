@@ -7,8 +7,6 @@
 
 #include "PlayerWeapon.h"
 
-#define MAX_CLAW_HITS	50
-
 // The size is 0x15c.
 class BeastClawsWeapon : public PlayerWeapon
 {
@@ -29,7 +27,7 @@ class BeastClawsWeapon : public PlayerWeapon
 		bool			m_bSide;			// +0x84: the direction of the swing
 		float			m_fAngle;			// +0x88: 30 to -30, or -30 to 30
 		int				m_nHits;			// +0x8c
-		CBaseClass		*m_pHits[MAX_CLAW_HITS];	// +0x90: the objects that this swing hit
+		CBaseClass		*m_pHits[MAX_SWING_HITS];	// +0x90: the objects that this swing hit
 		bool			m_bWallSound;		// +0x158: this swing hit a wall
 };
 

@@ -13,6 +13,8 @@
 
 class CPlayerObj;
 
+#define MAX_SWING_HITS	50		// the objects that one swing of a blade can hit
+
 // The sum of the damage that a shot with many rays does to one object. The size is 0x3c.
 struct DamageEntry
 {
