@@ -13,13 +13,13 @@ class CStarburst : public CBaseClass
 {
 	public:
 
-						CStarburst();
-		virtual			~CStarburst();
+						CStarburst();								// 0x10001ba0
+		virtual			~CStarburst();								// 0x10001c70
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
-		virtual void	Update();
-		virtual void	TouchNotify(ObjectRef hObject, float fForce);
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10001d00
+		virtual void	InitialUpdate(int nType);					// 0x10001d30
+		virtual void	Update();									// 0x10001d80
+		virtual void	TouchNotify(ObjectRef hObject, float fForce);	// 0x10001f20
 
 		SafeRef			m_hOwner;				// +0x54
 		SafeRef			m_hTarget;				// +0x58

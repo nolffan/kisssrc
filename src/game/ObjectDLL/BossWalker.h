@@ -14,7 +14,7 @@ class BossWalker
 {
 	public:
 
-							BossWalker();
+							BossWalker();							// 0x10019a00
 		virtual				~BossWalker();
 
 		static BossWalker*	Create(CBaseClass *pObject);						// 0x10019a70

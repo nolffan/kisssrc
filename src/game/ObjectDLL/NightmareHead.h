@@ -13,13 +13,13 @@ class CNightmareHead : public CBaseClass
 {
 	public:
 
-						CNightmareHead();
-		virtual			~CNightmareHead();
+						CNightmareHead();							// 0x1000fa20
+		virtual			~CNightmareHead();							// 0x1000fa70
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
-		virtual void	Unknown20(DamageInfo *pDamage);
-		virtual bool	Unknown22();
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x1000fb00
+		virtual void	InitialUpdate(int nType);					// 0x1000fbf0
+		virtual void	Unknown20(DamageInfo *pDamage);				// 0x1000fc60
+		virtual bool	Unknown22();								// 0x1000fc90
 
 		DECLARE_GAMECLASS(CNightmareHead)							// 0x1000c370, 0x1000c3f0
 

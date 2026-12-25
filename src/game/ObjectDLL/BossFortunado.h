@@ -31,15 +31,15 @@ class CBossControllerFortunado : public CBossController
 {
 	public:
 
-						CBossControllerFortunado();
+						CBossControllerFortunado();					// 0x1001a6c0
 		virtual			~CBossControllerFortunado();
 
 		DECLARE_GAMECLASS(CBossControllerFortunado)			// 0x1001a640
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
-		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);
-		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x1001a740
+		virtual void	InitialUpdate(int nType);					// 0x1001a840
+		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);	// 0x1001aaf0
+		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x1001aa30
 		virtual void	OnCommand(char *pCommand);			// 0x1001a8b0: slot 28
 
 		void			OnStageDone();						// 0x1001a980
@@ -76,19 +76,19 @@ class CBossCharacterFortunado : public CBossCharacter
 {
 	public:
 
-						CBossCharacterFortunado();
-		virtual			~CBossCharacterFortunado();
+						CBossCharacterFortunado();					// 0x1001ad80
+		virtual			~CBossCharacterFortunado();					// 0x1001ae40
 
 		static CBossCharacterFortunado*	Create(ObjectCreateStruct *pStruct);			// 0x1001ad00
 		static CBossCharacterFortunado*	Spawn(DVector *pPos, DRotation *pRot, CBossControllerFortunado *pController);	// 0x1001af00
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType)		{CBossCharacter::PreCreate(pCreate, nType);}	// 0x1001b030
-		virtual void	InitialUpdate(int nType);
-		virtual void	Update();
-		virtual void	ModelStringKey(void *pData);
-		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);
-		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);
-		virtual void	Unknown20(DamageInfo *pDamage);
+		virtual void	InitialUpdate(int nType);					// 0x1001b050
+		virtual void	Update();									// 0x1001b280
+		virtual void	ModelStringKey(void *pData);				// 0x1001b1d0
+		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);	// 0x1001cbd0
+		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x1001ca60
+		virtual void	Unknown20(DamageInfo *pDamage);				// 0x1001bbf0
 
 		void			Start();							// 0x1001bca0
 		void			EndSmall();							// 0x1001bce0
@@ -138,17 +138,17 @@ class CBossFortunadoGasCloud : public CBossEffect
 {
 	public:
 
-						CBossFortunadoGasCloud();
-		virtual			~CBossFortunadoGasCloud();
+						CBossFortunadoGasCloud();					// 0x1001d0b0
+		virtual			~CBossFortunadoGasCloud();					// 0x1001d150
 
 		static CBossFortunadoGasCloud*	Create(ObjectCreateStruct *pStruct);			// 0x1001cfe0
 		static CBossFortunadoGasCloud*	Spawn(DVector *pPos);							// 0x1001d160
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
-		virtual void	Update();
-		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);
-		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x1001d1a0
+		virtual void	InitialUpdate(int nType);					// 0x1001d1c0
+		virtual void	Update();									// 0x1001d2c0
+		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);	// 0x1001d480
+		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x1001d440
 
 		float			m_fTime;				// +0x54
 		DVector			m_vPos;					// +0x58
@@ -159,19 +159,19 @@ class CBossFortunadoMissile : public CBossEffect
 {
 	public:
 
-						CBossFortunadoMissile();
-		virtual			~CBossFortunadoMissile();
+						CBossFortunadoMissile();					// 0x1001d4c0
+		virtual			~CBossFortunadoMissile();					// 0x1001d570
 
 		DECLARE_GAMECLASS(CBossFortunadoMissile)			// 0x1001cf10
 
 		static CBossFortunadoMissile*	Spawn(float fScale);							// 0x1001d580
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType)		{}
-		virtual void	InitialUpdate(int nType);
-		virtual void	Update();
-		virtual void	TouchNotify(ObjectRef hObject, float fForce);
-		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);
-		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);
+		virtual void	InitialUpdate(int nType);					// 0x1001d670
+		virtual void	Update();									// 0x1001d7c0
+		virtual void	TouchNotify(ObjectRef hObject, float fForce);	// 0x1001d960
+		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);	// 0x1001dd70
+		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x1001dd00
 		virtual bool	Unknown24()			{return false;}								// 0x1001d540
 
 		void			Throw(DVector *pDir, float fSpeed);								// 0x1001d9d0

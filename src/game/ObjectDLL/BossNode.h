@@ -23,12 +23,12 @@ class CBossNode : public CBaseClass
 {
 	public:
 
-						CBossNode(DBYTE nType=OT_WORLDMODEL);
-		virtual			~CBossNode();
+						CBossNode(DBYTE nType=OT_WORLDMODEL);		// 0x10008100
+		virtual			~CBossNode();								// 0x100081c0
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
-		virtual void	Update();
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10008220
+		virtual void	InitialUpdate(int nType);					// 0x100083a0
+		virtual void	Update();									// 0x100083d0
 
 		void			LinkNodes();							// 0x100085a0
 		bool			IsBlocked();							// 0x10008a10: an object of LinkOnRemove is there
@@ -72,11 +72,11 @@ class CBossNodeMgr : public CBaseClass
 {
 	public:
 
-						CBossNodeMgr(DBYTE nType=OT_NORMAL);
-		virtual			~CBossNodeMgr();
+						CBossNodeMgr(DBYTE nType=OT_NORMAL);		// 0x10007d60
+		virtual			~CBossNodeMgr();							// 0x10007dd0
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10007de0
+		virtual void	InitialUpdate(int nType);					// 0x10007e00
 
 		CBossNode*		FindNearest(DVector *pPos, float fMaxDist);			// 0x10007e20
 		CBossNode*		FindNextNode(DVector *pPos, DVector *pTarget);		// 0x10007ed0: the link nearest to pTarget

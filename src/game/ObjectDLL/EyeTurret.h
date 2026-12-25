@@ -31,15 +31,15 @@ class CEyeTurret : public CBaseNightmareChild
 {
 	public:
 
-						CEyeTurret(DBYTE nType=OT_WORLDMODEL);
-		virtual			~CEyeTurret();
+						CEyeTurret(DBYTE nType=OT_WORLDMODEL);		// 0x10009e20
+		virtual			~CEyeTurret();								// 0x10009ee0
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
-		virtual void	Update();
-		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);
-		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);
-		virtual void	Unknown20(DamageInfo *pDamage);
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10009f80
+		virtual void	InitialUpdate(int nType);					// 0x1000a1e0
+		virtual void	Update();									// 0x1000a4e0
+		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);	// 0x1000b690
+		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x1000b4c0
+		virtual void	Unknown20(DamageInfo *pDamage);				// 0x1000b030
 		virtual bool	Unknown22()			{return m_nState != EYE_DEAD;}
 
 		void			StartOpening();						// 0x1000a560
@@ -93,7 +93,7 @@ class CEyeBall : public CBaseClass
 		static CEyeBall*	Create(ObjectCreateStruct *pStruct);		// 0x10009c60
 		static CEyeBall*	Spawn(DVector *pPos, DRotation *pRot);		// 0x1000b9d0
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x1000ba40
 		virtual void	InitialUpdate(int nType)	{}
 
 		void			TurnToPoint(DVector *pPoint, float fRate, float fTime, DVector *pDir);	// 0x1000b8c0
@@ -106,16 +106,16 @@ class CEyeShot : public CBaseClass
 {
 	public:
 
-						CEyeShot();
-		virtual			~CEyeShot();
+						CEyeShot();									// 0x1000bc00
+		virtual			~CEyeShot();								// 0x1000bc50
 
 		static CEyeShot*	Create(ObjectCreateStruct *pStruct);		// 0x10009da0
 		static CEyeShot*	Spawn(HOBJECT hOwner, HOBJECT hOwner2, DVector *pPos, DVector *pDir,
 								float fSpeed, float fDamage);			// 0x1000bc60
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
-		virtual void	TouchNotify(ObjectRef hObject, float fForce);
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x1000bd00
+		virtual void	InitialUpdate(int nType);					// 0x1000bda0
+		virtual void	TouchNotify(ObjectRef hObject, float fForce);	// 0x1000be40
 
 		HOBJECT			m_hOwner;				// +0x54
 		HOBJECT			m_hOwner2;				// +0x58: the damage comes from this object

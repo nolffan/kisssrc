@@ -20,18 +20,18 @@ class CRechargeStation : public CBaseStargrave
 {
 	public:
 
-						CRechargeStation();
+						CRechargeStation();							// 0x10001470
 
 		DECLARE_GAMECLASS(CRechargeStation)
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
-		virtual void	Update();
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10001550
+		virtual void	InitialUpdate(int nType);					// 0x10001640
+		virtual void	Update();									// 0x10001710
 		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)	{}
 		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)	{}
-		virtual void	Unknown20(DamageInfo *pDamage);
-		virtual bool	Unknown22();
-		virtual bool	Unknown24();
+		virtual void	Unknown20(DamageInfo *pDamage);				// 0x10001820
+		virtual bool	Unknown22();								// 0x10001a60
+		virtual bool	Unknown24();								// 0x10001990
 
 		void			Start();						// 0x10001750
 		void			Stop();							// 0x100017b0

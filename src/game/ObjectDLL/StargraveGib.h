@@ -13,17 +13,17 @@ class CStargraveGib : public CBaseClass
 {
 	public:
 
-						CStargraveGib();
-		virtual			~CStargraveGib();
+						CStargraveGib();							// 0x10006110
+		virtual			~CStargraveGib();							// 0x100061b0
 
 		static CStargraveGib*	Create(ObjectCreateStruct *pStruct);	// 0x10005fd0
 		static CStargraveGib*	Spawn(char *pModel, char *pSkin, HOBJECT hOwner, DVector *pPos,
 									DRotation *pRot, DVector *pVel, char *pNode);	// 0x10006220
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
-		virtual void	Update();
-		virtual void	TouchNotify(ObjectRef hObject, float fForce);
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x100063a0
+		virtual void	InitialUpdate(int nType);					// 0x100063d0
+		virtual void	Update();									// 0x10006570
+		virtual void	TouchNotify(ObjectRef hObject, float fForce);	// 0x10006750
 
 		DVector			m_vSpin;				// +0x54: radians in one second
 		SafeRef			m_hOwner;				// +0x60

@@ -14,17 +14,17 @@ class CBrainShot : public CBaseClass
 {
 	public:
 
-						CBrainShot();
-		virtual			~CBrainShot();
+						CBrainShot();								// 0x10008d30
+		virtual			~CBrainShot();								// 0x10008e10
 
 		static CBrainShot*	Create(ObjectCreateStruct *pStruct);						// 0x10008ce0
 		static CBrainShot*	Spawn(HOBJECT hOwner, HOBJECT hUnknown58, HOBJECT hTarget, DVector *pPos,
 								float fSpeed, float fDamage, float fTurnRate, char *pSprite, bool bLead);	// 0x10008eb0
 
-		virtual void	InitialUpdate(int nType);
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	Update();
-		virtual void	TouchNotify(ObjectRef hObject, float fForce);
+		virtual void	InitialUpdate(int nType);					// 0x10009150
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10001d00
+		virtual void	Update();									// 0x10009200
+		virtual void	TouchNotify(ObjectRef hObject, float fForce);	// 0x10009440
 
 		void			Destroy();				// 0x100096b0
 		void			StartSound();			// 0x10009750
