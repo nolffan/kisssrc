@@ -113,6 +113,10 @@ SOURCE=.\CannonBall.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\FatGub.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\GasbagCloud.cpp
 # End Source File
 # Begin Source File
@@ -326,6 +330,10 @@ SOURCE=.\DoorSliding.h
 # Begin Source File
 
 SOURCE=.\ExitTrigger.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\FatGub.h
 # End Source File
 # Begin Source File
 

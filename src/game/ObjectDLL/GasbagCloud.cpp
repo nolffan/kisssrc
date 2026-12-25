@@ -37,12 +37,13 @@ void CGasbagCloud::PreCreate(ObjectCreate *pCreate, int nType)
 		pCreate->SetFilename("sprites/particles/acidball.spr");
 		float fScale = Random(0.2f, 0.25f);
 
-		DVector vMin, vMax;
+		DVector vScale, vMin, vMax;
+		VEC_SET(vScale, fScale, fScale, fScale);
 		VEC_SET(vMin, -8.0f, -8.0f, -8.0f);
 		VEC_SET(vMax, 8.0f, 8.0f, 8.0f);
 		g_pServerDE->SetObjectDims(m_hObject, &vMin, &vMax);
 
-		VEC_SET(*pCreate->m_pScale, fScale, fScale, fScale);
+		*pCreate->m_pScale = vScale;
 		*pCreate->m_pFlags = 0x10001;
 	}
 }
@@ -56,7 +57,7 @@ void CGasbagCloud::InitialUpdate(int nType)
 {
 	if(nType != 3)
 	{
-		g_pServerDE->Physics()->SetForceIgnoreLimit(m_hObject, 0.0f);
+		g_pServerDE->SetForceIgnoreLimit(m_hObject, 0.0f);
 		g_pServerDE->SetNextUpdate(m_hObject, 0.05f);
 	}
 }
