@@ -97,6 +97,10 @@ SOURCE=..\..\AppHeaders\cpp_engineobjects_de.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Barrel.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseClass.cpp
 # End Source File
 # Begin Source File
@@ -181,11 +185,19 @@ SOURCE=.\FlowingWater.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Hellspore.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Ladder.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\Lava.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LeveleffectBatwing.cpp
 # End Source File
 # Begin Source File
 

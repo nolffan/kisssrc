@@ -15,8 +15,8 @@ class CSaveGameObject : public CBaseClass
 						CSaveGameObject();						// 0x100f9290
 		virtual			~CSaveGameObject();						// 0x100f92d0
 
-		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);
-		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);
+		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);		// 0x10001a50: does nothing
+		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x10001a50: does nothing
 };
 
 #endif  // __SAVEGAMEOBJECT_H__

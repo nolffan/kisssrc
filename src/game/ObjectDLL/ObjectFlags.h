@@ -21,4 +21,20 @@ inline void		SetFlags2(HOBJECT hObject, DDWORD dwFlags)		{g_pServerDE->SetObject
 inline void		SetUserFlags(HOBJECT hObject, DDWORD dwFlags)	{g_pServerDE->SetObjectUserFlags(hObject, dwFlags);}
 inline void		SetUserFlags2(HOBJECT hObject, DDWORD dwFlags)	{g_pServerDE->SetObjectUserFlags2(hObject, dwFlags);}
 
+// The parameters make the compiler copy the numbers with the FPU, as retail does.
+inline void		SetColor(HOBJECT hObject, float r, float g, float b, float a)
+{
+	g_pServerDE->SetObjectColor(hObject, r, g, b, a);
+}
+
+inline DBOOL	GetColor(HOBJECT hObject, float *r, float *g, float *b, float *a)
+{
+	return g_pServerDE->GetObjectColor(hObject, r, g, b, a);
+}
+
+inline void		SetObjectDims(HOBJECT hObject, DVector *pMin, DVector *pMax, DDWORD dwFlags)
+{
+	g_pServerDE->Physics()->SetObjectDims(hObject, pMin, pMax, dwFlags);
+}
+
 #endif  // __OBJECTFLAGS_H__

@@ -83,9 +83,10 @@ void CCitySquareFountain::PreCreate(ObjectCreate *pCreate, int nType)
 
 void CCitySquareFountain::InitialUpdate(int nType)
 {
-	DVector vMax(300.0f, 300.0f, 300.0f);
-	DVector vMin(-300.0f, -300.0f, -300.0f);
-	g_pServerDE->Physics()->SetObjectDims(m_hObject, &vMin, &vMax, 0);
+	DVector vMin, vMax;
+	vMax.x = vMax.y = vMax.z = 300.0f;
+	vMin.x = vMin.y = vMin.z = -300.0f;
+	SetObjectDims(m_hObject, &vMin, &vMax, 0);
 	SetClipFlags(0);
 	SetClipToFlags(0);
 
