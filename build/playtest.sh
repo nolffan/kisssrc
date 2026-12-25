@@ -38,6 +38,7 @@
 # command a line ('#' starts a comment):
 #   window [timeout]   wait (default 120 s) for the game's window, and focus
 #                      it; put it first
+#   mkdir <dir>        make a directory in the run directory
 #   wait <secs>        sleep (fractions allowed)
 #   key <keysym>...    tap keys (X keysyms: Up Down Return Escape F6 ...)
 #   hold <keysym> <secs>  hold a key down; down <keysym> / up <keysym>
@@ -141,6 +142,7 @@ if [ -f script.txt ]; then
                 xdotool windowactivate "$WIN" 2>/dev/null; xdotool windowfocus "$WIN" 2>/dev/null
                 xdotool mousemove 320 240 ;;
             wait) sleep "$1" ;;
+            mkdir) mkdir -p "$1" ;;
             key)  for k in "$@"; do xdotool key --delay 100 "$k"; sleep 0.2; done ;;
             hold) xdotool keydown "$1"; sleep "$2"; xdotool keyup "$1" ;;
             down) xdotool keydown "$1" ;;

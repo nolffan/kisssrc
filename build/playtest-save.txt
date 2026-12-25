@@ -1,0 +1,20 @@
+# Quick save, move, quick load, move. The New Game menu
+# makes the directory of the profile, and +runworld does not show that menu.
+#   PLAYTEST_ARGS="+c_ProfileName test" PLAYTEST_SCRIPT=build/playtest-save.txt \
+#       build/playtest.sh "" 'WORLDS\REALM2\R2M1A'
+mkdir Save/test
+window
+wait 45
+shot 1-start
+key F2
+wait 6
+shot 2-saved
+expect Save/test/QuickSave/objects.nco
+turn 600 0
+hold Up 2
+shot 3-moved
+key F3
+wait 15
+shot 4-loaded
+hold Up 1
+shot 5-play

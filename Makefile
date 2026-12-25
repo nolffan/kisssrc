@@ -60,7 +60,7 @@ help:
 	@echo "make progress-ci  the check without the retail game: the build against"
 	@echo "                progress/hashes/ (finds no new matches)"
 	@echo "make test       start the game under Wine with the binaries of our build: the main"
-	@echo "                menu, then the tutorial level (TEST_OURS=<binaries>; screenshots in"
+	@echo "                menu, the tutorial level, save and load (TEST_OURS=<binaries>; screenshots in"
 	@echo "                out/play/)"
 	@echo "make shell      a shell in the build container"
 	@echo "make image      (re)build the docker image $(IMAGE)"
@@ -128,7 +128,8 @@ TEST_OURS ?= all
 PLAYTEST = PLAYTEST_OURS="$(TEST_OURS)" timeout 300 build/playtest.sh out/retail/kiss-eu-1.13/game
 test: image
 	$(DOCKER_RUN) bash -c 'PLAYTEST_NAME=menu PLAYTEST_SCRIPT=build/playtest-menu.txt $(PLAYTEST) - && \
-		PLAYTEST_NAME=level PLAYTEST_SCRIPT=build/playtest-level.txt $(PLAYTEST) "WORLDS\REALM0\TUTORIAL"'
+		PLAYTEST_NAME=level PLAYTEST_SCRIPT=build/playtest-level.txt $(PLAYTEST) "WORLDS\REALM0\TUTORIAL" && \
+		PLAYTEST_NAME=save PLAYTEST_ARGS="+c_ProfileName test" PLAYTEST_SCRIPT=build/playtest-save.txt $(PLAYTEST) "WORLDS\REALM2\R2M1A"'
 
 check-tools:
 	@[ -f ext/tools/progress.py ] || { echo "error: ext/tools/ is empty -- run git submodule update --init" >&2; exit 1; }

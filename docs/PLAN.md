@@ -125,7 +125,7 @@ the Aphex installer that the 1.12 patch adds.
 | 4 | `game`: `cshell.dll` and `object.lto` (8799), `cres.dll` and `sres.dll` (resource scripts from the retail resources; `ext/tools/rsrcdiff.py`), from the disassembly (`docs/surveys/game-code.md`: the Shogo game code is not a pattern for it) | 3 | written; it runs (package 7, below) |
 | 5 | `engine`: `client.exe` (8799), `server.dll` and `d3d.ren` (8447), `cdaudio.dll`, `ima.dll` and `DE_Msg.dll`, with shogosrc's and blood2src's LithTech 1.0 engine | 3 | started: shogosrc's engine is imported (below) |
 | 6 | `launcher`: `psycho.exe` (MFC) and the dedicated server `dedicated.exe` | 3 | `psycho.exe` is written (`src/launcher/`); `dedicated.exe` is written (below) |
-| 7 | `boot`: the built binaries in the game under Wine, to the menu, a level, saving and loading (`make test`, `build/playtest.sh`) | 4-6 | started: the menus and three levels run as retail does; saving, loading, movies, sound and network games are not tested yet |
+| 7 | `boot`: the built binaries in the game under Wine, to the menu, a level, saving and loading (`make test`, `build/playtest.sh`) | 4-6 | started: the menus, three levels, and quick save and load run as retail does; movies, sound and network games are not tested yet |
 | 8 | `match`: byte-matching, module by module, held by `make progress` | 4-6 | |
 | 9 | `modern`: the modern build (`KISSSRC_MODERN`, `MODERN.md`) | 7 | |
 | 10 | `release`: `-private`/`-public` archives, install scripts from the player's own disc and patches (`ext/tools/mkinstall.py`), and the workflow that builds the public archives with `make progress` on the legacy release | 7, 9 | |
