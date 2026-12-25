@@ -10,6 +10,18 @@
 #include "BaseMonster.h"
 #include "CharMgr.h"
 
+// ApplyFriction and AccelerateLimited of CBaseMonster use only the data of
+// CBaseAI. Retail calls them for a boss that is not a CBaseMonster.
+#define THIS_MONSTER	((CBaseMonster*)(CBaseAI*)this)
+
+// The m_nStrafe of the fetus and of the spider.
+enum StrafeDir
+{
+	STRAFE_NONE,
+	STRAFE_LEFT,
+	STRAFE_RIGHT
+};
+
 class BossAI : public CBaseAI
 {
 	public:
@@ -19,12 +31,6 @@ class BossAI : public CBaseAI
 		HOBJECT			FindTarget();								// 0x100047a0: in Stargrave.cpp
 		void			CheckStuck();								// 0x10010e50: in NightmareSpider.cpp
 		void			ResetStuck()		{m_Stuck.Reset(&m_vPos, &m_vForward, m_fTime);}
-
-		// These two functions of CBaseMonster use only the data of CBaseAI.
-		void			ApplyFriction(DVector *pVel, float fFriction, float fTime)
-						{((CBaseMonster*)(CBaseAI*)this)->ApplyFriction(pVel, fFriction, fTime);}
-		void			AccelerateLimited(DVector vDir, float fMax, DVector *pVel, float fAccel, float fTime)
-						{((CBaseMonster*)(CBaseAI*)this)->AccelerateLimited(vDir, fMax, pVel, fAccel, fTime);}
 };
 
 #endif  // __BOSSAI_H__
