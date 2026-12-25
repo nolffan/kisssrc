@@ -60,6 +60,22 @@ class PlasmaSphere
 		virtual void	Update(DVector *pPos, float fTime);			// 0x2007ef20
 		virtual void	Update(DVector *pPos, DRotation *pRot, float fTime);	// 0x2007f100
 
+		bool			IsDone()
+		{
+			if(m_fAge >= m_Unknown237c)
+				return true;
+			return false;
+		}
+		float			GetFraction()		{return m_fAge / m_Unknown237c;}
+		void			SetAlpha(float fAlpha)
+		{
+			if(fAlpha != m_fAlpha)
+			{
+				m_fAlpha = fAlpha;
+				m_bNewAlpha = true;
+			}
+		}
+
 		void			SetGridDirs(int nSteps);					// 0x2007f5d0
 		void			SetIcosahedronDirs();						// 0x2007f690
 		void			SetDodecahedronDirs();						// 0x2007f730

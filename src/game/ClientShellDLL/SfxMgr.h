@@ -89,6 +89,18 @@ class SfxListCreator : public SfxCreator
 };
 
 
+// A creator with a list, and with its own functions.
+template<class T>
+class SfxListCreatorBase : public SfxCreator
+{
+	public:
+
+		virtual void	Clear()							{m_List.DeleteAll();}
+
+		OwnerPtrList<T>	m_List;				// +0x04
+};
+
+
 // A creator with a pool. The constructor of the creator makes the pool. Not
 // all creators delete it.
 template<class T>

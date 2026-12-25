@@ -12,4 +12,16 @@ inline bool IsConsoleVarOn(char *pName)
 	return hVar && g_pCommonLT->GetVarValueFloat(hVar) != 0.0f;
 }
 
+inline bool IsConsoleVarOff(char *pName)
+{
+	HCONSOLEVAR hVar = g_pCommonLT->GetConVar(pName);
+	return !hVar || g_pCommonLT->GetVarValueFloat(hVar) == 0.0f;
+}
+
+inline bool IsConsoleVarOne(char *pName)
+{
+	HCONSOLEVAR hVar = g_pCommonLT->GetConVar(pName);
+	return hVar && g_pCommonLT->GetVarValueFloat(hVar) == 1.0f;
+}
+
 #endif  // __CONSOLEVALUE_H__

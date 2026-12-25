@@ -10,7 +10,6 @@
 
 #define EYESHOT_SPRITE		"sprites/flares/eyeshot.spr"
 
-static ObjectCreate		s_Create;			// 0x201bfe68
 
 static EyeShotCreator	g_EyeShots;
 static SfxRegister		g_RegisterEyeShots(SFX_EYESHOT, &g_EyeShots);
@@ -53,14 +52,14 @@ void EyeShot::Setup(ObjectRef &object)
 	Rotation rot;
 	m_pCanvas = CreateCanvas(&vPos, &rot, EYESHOT_SPRITE, 0x211, DrawCanvas, 16);
 
-	INIT_OBJECTCREATESTRUCT(s_Create);
-	s_Create.m_pStruct->m_ObjectType = OT_SPRITE;
-	s_Create.SetFilename(EYESHOT_SPRITE);
-	*s_Create.m_pPos = vPos;
-	*s_Create.m_pFlags = 0x213;
+	g_ObjectCreate.Clear();
+	g_ObjectCreate.m_pStruct->m_ObjectType = OT_SPRITE;
+	g_ObjectCreate.SetFilename(EYESHOT_SPRITE);
+	*g_ObjectCreate.m_pPos = vPos;
+	*g_ObjectCreate.m_pFlags = 0x213;
 	g_pClientDE->GetObjectScale(m_hObject, &vScale);
-	*s_Create.m_pScale = vScale;
-	m_hFlare = CreateObject(&s_Create);
+	*g_ObjectCreate.m_pScale = vScale;
+	m_hFlare = CreateObject(&g_ObjectCreate);
 	if(m_hFlare)
 	{
 		float r, g, b, a;

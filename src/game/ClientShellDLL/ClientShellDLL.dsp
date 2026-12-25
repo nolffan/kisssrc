@@ -117,6 +117,14 @@ SOURCE=.\BladeDisc.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BloodSplat.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BloodSpurt.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Canvas.cpp
 # End Source File
 # Begin Source File
@@ -129,6 +137,10 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\DeadBody.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\DebrisTable.cpp
 # End Source File
 # Begin Source File
@@ -138,6 +150,10 @@ SOURCE=.\Effect.cpp
 # Begin Source File
 
 SOURCE=.\Effect5b.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EffectRemover.cpp
 # End Source File
 # Begin Source File
 
@@ -157,6 +173,10 @@ SOURCE=.\FirePillar.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\FlameColumn.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\FlickerLight.cpp
 # End Source File
 # Begin Source File
@@ -166,6 +186,10 @@ SOURCE=.\FlowingWater.cpp
 # Begin Source File
 
 SOURCE=.\FlyingDebris.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FlyingGib.cpp
 # End Source File
 # Begin Source File
 
@@ -185,7 +209,15 @@ SOURCE=.\GasJet.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\GibCloud.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\GibTrail.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GibTrailSfx.cpp
 # End Source File
 # Begin Source File
 
@@ -209,6 +241,18 @@ SOURCE=.\LightFlare.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\LightningEffect.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LineMesh.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LocalSound.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\MeanieBeanie.cpp
 # End Source File
 # Begin Source File
@@ -217,11 +261,19 @@ SOURCE=.\MeaniePin.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\ModelTurn.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Motion.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\NightmareEye.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NodeSphere.cpp
 # End Source File
 # Begin Source File
 
@@ -257,6 +309,10 @@ SOURCE=.\PlayerSound.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\PlayerViewSfx.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\PolyGrid.cpp
 # End Source File
 # Begin Source File
@@ -274,6 +330,18 @@ SOURCE=.\ShakeEffect.cpp
 # Begin Source File
 
 SOURCE=.\ShatterGlass.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SparkShower.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SpawnSphere.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SphereBlast.cpp
 # End Source File
 # Begin Source File
 
@@ -330,6 +398,10 @@ SOURCE=.\VelocityTracker.cpp
 # Begin Source File
 
 SOURCE=.\Visual.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WallMark.cpp
 # End Source File
 # Begin Source File
 

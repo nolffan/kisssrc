@@ -190,14 +190,13 @@ FadeVisual* CreateFadeVisual(FadeVisualInfo *pInfo)
 
 	if(!pInfo->m_pCanvas)
 	{
-		static ObjectCreate create;			// 0x201bfe68
-
-		create.m_pStruct->m_ObjectType = OT_SPRITE;
-		create.SetPos(pInfo->m_vPos);
-		pInfo->Fill(&create);
+		g_ObjectCreate.Clear();
+		g_ObjectCreate.m_pStruct->m_ObjectType = OT_SPRITE;
+		g_ObjectCreate.SetPos(pInfo->m_vPos);
+		pInfo->Fill(&g_ObjectCreate);
 
 		g_TickCounters.Start(g_nParticleCreateTicks);
-		object = CreateObject(&create);
+		object = CreateObject(&g_ObjectCreate);
 		if(!object.m_hObject)
 			return 0;
 		g_TickCounters.Stop(g_nParticleCreateTicks);

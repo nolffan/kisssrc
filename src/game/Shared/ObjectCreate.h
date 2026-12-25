@@ -124,4 +124,6 @@ class ObjectCreate : public ObjectCreateStruct
 		char				*m_pName;				// +0x27c
 };
 
+extern ObjectCreate	g_ObjectCreate;		// 0x101558f0, 0x201bfe68: for the objects that one function makes many times
+
 #endif  // __OBJECTCREATE_H__

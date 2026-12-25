@@ -64,8 +64,8 @@ void GrinderBlast::Setup(DVector *pPos, DBYTE nSprite)
 	m_Lightning.m_Unknown94 = 16.0f;
 	m_Lightning.m_Unknowna4 = 0.1f;
 	m_Lightning.m_Unknowna0 = 32;
-	m_Lightning.ShowStartFlare(false, 0, 0.0f);
-	m_Lightning.ShowEndFlare(false, 0, 0.0f);
+	m_Lightning.ShowFlareAtEnd(false, 0, 0);
+	m_Lightning.ShowFlareAtStart(false, 0, 0);
 	m_Lightning.Create(&m_vPos, &m_vEnd);
 }
 
