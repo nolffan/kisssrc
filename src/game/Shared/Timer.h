@@ -30,6 +30,14 @@ class Timer
 		bool		UpdateActive(float fTime);
 		void		SetActive(bool bActive);
 		void		SetMaxStep(float fMaxStep);
+#ifdef CLIENTSHELL
+		// Only cshell.dll has these.
+		float		GetLeft();					// 0x200d68c0
+		void		SetFraction(float fPart);	// 0x200d6960: more than 0 and not more than 1
+		bool		IsDone();					// 0x200d6990
+		void		Reverse();					// 0x200d69f0
+		float		GetMaxStep();				// 0x200d6a50
+#endif
 		void		Save(HMESSAGEWRITE hWrite);
 		void		Load(HMESSAGEREAD hRead);
 

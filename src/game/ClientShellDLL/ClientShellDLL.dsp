@@ -335,5 +335,222 @@ SOURCE=..\Shared\WindBladeType.cpp
 
 SOURCE=..\Shared\ZeroCannonType.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\Settings.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FogMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ContainerEffects.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DisplayMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Crosshair.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Projection.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Matrix.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CameraStates.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EyeDrop.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HeadBob.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\InputLock.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MouseLook.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MoveMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TrigTable.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ViewSize.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\PlayerSounds.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\MessageNames.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ConsoleCommands.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BitmapFont.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FontFile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\KeyNames.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScreenMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Screen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\IntermissionScreen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ConnectScreen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PauseScreen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScoreScreen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PauseTextScreen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LoadingScreen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PolyStrip.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StripSphere.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ColorCurve.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WheelTracker.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CameraSway.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BouncingObject.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MovingObject.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ClientInventory.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MapErrors.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MonsterHealth.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ClientObject.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ClientData.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerView.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NetClient.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MusicPlayer.cpp
+
+!IF  "$(CFG)" == "ClientShellDLL - Win32 Release"
+
+# ADD CPP /Od
+
+!ELSEIF  "$(CFG)" == "ClientShellDLL - Win32 Debug"
+
+!ENDIF 
+
+# End Source File
+# Begin Source File
+
+SOURCE=.\MusicLoader.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MusicMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScreenText.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\GameInfo.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SoundStart.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Interval.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ObjectCache.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PamphletViewer.cpp
+# End Source File
 # End Target
 # End Project

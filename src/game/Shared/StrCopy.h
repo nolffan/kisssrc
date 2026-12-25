@@ -138,4 +138,28 @@ inline void CopySpriteName(char *pDest, char *pSrc)
 		pDest[SPRITENAME_LEN-1] = 0;
 }
 
+#define REQUESTNAME_LEN	100
+
+// The same as CopyPathName, for the names of a StartGameRequest.
+inline void CopyRequestName(char *pDest, char *pSrc)
+{
+	unsigned int i, j;
+
+	for(i=0, j=0; i < REQUESTNAME_LEN-1 && pSrc[i]; i++, j++)
+	{
+		if(pSrc[i] == '\\')
+		{
+			pDest[j] = '/';
+			if(pSrc[i+1] == '\\')
+				i++;
+		}
+		else
+			pDest[j] = pSrc[i];
+	}
+	if(i < REQUESTNAME_LEN-1)
+		pDest[j] = 0;
+	else
+		pDest[REQUESTNAME_LEN-1] = 0;
+}
+
 #endif  // __STRCOPY_H__

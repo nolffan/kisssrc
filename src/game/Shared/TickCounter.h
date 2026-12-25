@@ -30,7 +30,8 @@ class TickCounter
 		void	Reset()				{m_nLast = 0; m_nTicks = 0;}
 
 		void	Start()				{g_pGameDE->StartCounter(&m_Counter);}
-		void	Stop()						// 0x100f8bb0, 0x200031a0
+
+		int		Stop()						// 0x100f8bb0, 0x200031a0
 		{
 			DDWORD nTicks = g_pGameDE->EndCounter(&m_Counter);
 			m_nLast = nTicks;
@@ -39,6 +40,7 @@ class TickCounter
 				m_nMaxLast = nTicks;
 			if(m_nTicks > m_nMaxTicks)
 				m_nMaxTicks = m_nTicks;
+			return m_nLast;
 		}
 
 		DDWORD	m_Unknown00;
@@ -65,7 +67,7 @@ class TickCounterMgr
 			return &m_pCounters[i];
 		}
 
-		int GetTicks(int i)
+		int GetTicks(int i)			// 0x200c9b70
 		{
 			TickCounter *pCounter = Get(i);
 			if(!pCounter)
@@ -73,7 +75,50 @@ class TickCounterMgr
 			return pCounter->m_nTicks;
 		}
 
-		char* GetName(int i)
+		// These are only in cshell.dll.
+		int GetLast(int i)
+		{
+			TickCounter *pCounter = Get(i);
+			if(!pCounter)
+				return -1;
+			return pCounter->m_nLast;
+		}
+
+		int GetMaxLast(int i)
+		{
+			TickCounter *pCounter = Get(i);
+			if(!pCounter)
+				return -1;
+			return pCounter->m_nMaxLast;
+		}
+
+		int GetMaxTicks(int i)		// 0x200c9ba0
+		{
+			TickCounter *pCounter = Get(i);
+			if(!pCounter)
+				return -1;
+			return pCounter->m_nMaxTicks;
+		}
+
+		int Clear(int i)			// 0x200c9c10
+		{
+			TickCounter *pCounter = Get(i);
+			if(!pCounter)
+				return -1;
+			pCounter->m_nMaxTicks = 0;
+			pCounter->m_nMaxLast = 0;
+			pCounter->m_nLast = 0;
+			pCounter->m_nTicks = 0;
+			return 1;
+		}
+
+		void ResetAll()				// 0x200c9bd0
+		{
+			for(int i=0; i < m_nMax; i++)
+				Reset(i);
+		}
+
+		char* GetName(int i)		// 0x200c9c50
 		{
 			TickCounter *pCounter = Get(i);
 			if(!pCounter)
@@ -95,14 +140,12 @@ class TickCounterMgr
 				pCounter->Start();
 		}
 
-		// Gives the ticks since Start, or -1.
 		int Stop(int i)				// 0x2002c810
 		{
 			TickCounter *pCounter = Get(i);
 			if(!pCounter)
 				return -1;
-			pCounter->Stop();
-			return pCounter->m_nLast;
+			return pCounter->Stop();
 		}
 
 		int Grow()					// 0x100fd690, 0x200c6b60
@@ -120,28 +163,31 @@ class TickCounterMgr
 			return 1;
 		}
 
+		// The next one that is free, or -1.
+		int FindFree(int nAfter)	// 0x200c6cf0
+		{
+			int i;
+
+			for(i=nAfter+1; i < m_nMax; i++)
+			{
+				if(!m_pCounters[i].m_bUsed)
+					return i;
+			}
+			if(nAfter > 0)
+			{
+				for(i=0; i < nAfter; i++)
+				{
+					if(!m_pCounters[i].m_bUsed)
+						return i;
+				}
+			}
+			return -1;
+		}
+
 		int TakeFree()				// 0x100fd730
 		{
 			int nOld = m_nFree;
-			int i;
-
-			for(i=m_nFree+1; i < m_nMax; i++)
-			{
-				if(!m_pCounters[i].m_bUsed)
-					goto Found;
-			}
-			if(m_nFree > 0)
-			{
-				for(i=0; i < m_nFree; i++)
-				{
-					if(!m_pCounters[i].m_bUsed)
-						goto Found;
-				}
-			}
-			i = -1;
-
-		Found:;
-			m_nFree = i;
+			m_nFree = FindFree(m_nFree);
 			m_nUsed++;
 			m_pCounters[nOld].m_bUsed = 1;
 			return nOld;

@@ -54,8 +54,8 @@ class Pool
 		{
 			if(pItem)
 			{
-				pItem->m_bUsed = false;
 				pItem->m_pNextFree = m_pFree;
+				pItem->m_bUsed = false;
 				m_pFree = pItem;
 			}
 		}

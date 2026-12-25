@@ -19,6 +19,8 @@ extern MusicMgr			*g_pMusicMgr;			// 0x201d2788
 extern HLOCALOBJ		g_hNewObject;			// 0x201d91fc: what NEW_OBJECT made last
 
 extern DVector			g_vUnitX;				// 0x201c8dc0: 1, 0, 0
+extern DVector			g_vUp;					// 0x201c8dd0: 0, 1, 0
+extern DVector			g_vAxisY;				// 0x201c8db0: 0, 1, 0
 extern DVector			g_vZero;				// 0x201c8d80
 extern DVector			g_vHalf;				// 0x201c8d70: 0.5
 extern DVector			g_vQuarter;				// 0x201c8d60: 0.25
@@ -82,5 +84,18 @@ inline HLOCALOBJ CreateObject(ObjectCreateStruct *pStruct)
 	g_TickCounters.Stop(g_nCreateTicks);
 	return g_hNewObject;
 }
+
+// The flags of an object. The object is read two times, as retail does.
+#define AddObjectFlags(hObject, dwNew) \
+	do { \
+		DDWORD dwOldFlags = g_pClientDE->GetObjectFlags(hObject); \
+		g_pClientDE->SetObjectFlags(hObject, dwOldFlags | (dwNew)); \
+	} while(0)
+
+#define RemoveObjectFlags(hObject, dwNew) \
+	do { \
+		DDWORD dwOldFlags = g_pClientDE->GetObjectFlags(hObject); \
+		g_pClientDE->SetObjectFlags(hObject, dwOldFlags & ~(dwNew)); \
+	} while(0)
 
 #endif  // __CLIENTGLOBALS_H__

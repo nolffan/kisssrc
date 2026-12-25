@@ -31,6 +31,7 @@ struct GameInfo
 				GameInfo()		{InitGameInfo(this);}
 
 	void		Write(HMESSAGEWRITE hWrite);	// 0x100eac20, 0x200d9fc0
+	void		Read(HMESSAGEREAD hRead);		// 0x200d9ff0: only cshell.dll has it
 
 	char		IsAutoRespawn()		{return (m_bAutoRespawn == 1) ? 1 : 0;}
 

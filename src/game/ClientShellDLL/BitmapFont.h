@@ -86,6 +86,13 @@ class BitmapFont : public FontFile
 			return m_nHeight;
 		}
 
+		DDWORD			GetTextHeight(int nLines)	{return GetHeight() * nLines;}
+
+		void			SetAlpha(float fAlpha)
+		{
+			g_pClientDE->SetSurfaceAlpha(m_hSurface, fAlpha, 0);
+		}
+
 		ClientDE		*m_pClientDE;			// +0x520
 		class DisplayMgr	*m_pDisplay;		// +0x524
 		HSURFACE		m_hSurface;				// +0x528

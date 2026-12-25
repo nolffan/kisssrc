@@ -57,6 +57,29 @@ D_WORD ColorTo565(DVector *pColor)
 }
 
 
+#ifdef CLIENTSHELL
+// The parts are 0 to 248 (252 for green).
+void ColorFrom565(D_WORD nColor, DVector *pColor)		// 0x200c3150
+{
+	pColor->x = (float)(int)((nColor >> 8) & 0xf8);
+	pColor->y = (float)(int)((nColor >> 3) & 0xfc);
+	pColor->z = (float)(int)((nColor & 0x1f) << 3);
+}
+
+
+// Nothing calls this function in retail.
+bool IsNear(DVector *pPos1, DVector *pPos2)			// 0x200c31a0
+{
+	DVector vDiff;
+
+	VEC_SUB(vDiff, *pPos1, *pPos2);
+	if(vDiff.x >= -0.001f && vDiff.x <= 0.001f && vDiff.y >= -0.001f && vDiff.y <= 0.001f && vDiff.z >= -0.001f && vDiff.z <= 0.001f)
+		return true;
+	return false;
+}
+#endif
+
+
 void HueToColor(float fHue, float *pR, float *pG, float *pB)
 {
 	*pR = 0.0f;

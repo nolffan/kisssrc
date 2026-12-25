@@ -316,12 +316,3 @@ static void SendReset()
 		pMsg->Release();
 	}
 }
-
-
-void GameInfo::Write(HMESSAGEWRITE hWrite)
-{
-	int nTeams = m_nTeams;
-	g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)nTeams);
-	int nType = m_nType;
-	g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)nType);
-}

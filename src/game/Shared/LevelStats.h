@@ -33,16 +33,22 @@ class LevelStats
 
 		virtual void	Init();								// 0x100d17a0, 0x200b04a0
 		virtual void	ClearStats();						// 0x100d1810, 0x200b0510
-		virtual void	Copy(LevelStats *pOther);			// 0x100d1870
-		virtual int		GetSize();							// 0x100d2330
+		virtual void	Copy(LevelStats *pOther);			// 0x100d1870, 0x200b0570
+		virtual int		GetSize();							// 0x100d2330, 0x200b12a0
+#ifndef CLIENTSHELL
 		virtual void	Write(HMESSAGEWRITE hWrite);		// 0x100d2340
 		virtual void	Read(HMESSAGEREAD hRead);			// 0x100d24e0
+#else
+		void			ReadChanges(HMESSAGEREAD hRead);	// 0x200b12b0: only cshell.dll has it
+#endif
 
+		void			WriteStart(HMESSAGEWRITE hWrite);		// 0x200b0730: only cshell.dll has it
 		void			ReadStart(HMESSAGEREAD hRead, bool bUnused);	// 0x100d1a30, 0x200b0770
 		void			WriteAll(HMESSAGEWRITE hWrite);		// 0x100d1a80, 0x200b07c0
 		bool			ReadFile(HANDLE hFile);				// 0x100d1c00, 0x200b0b70
 		bool			WriteFile(HANDLE hFile);			// 0x100d1fb0, 0x200b0f20
 		void			SendChanges();						// 0x100d26b0
+		void			ReadAll(HMESSAGEREAD hRead);		// 0x200b0940: only cshell.dll has it
 
 		int				GetRealm()				{return m_nRealm;}
 		int				GetCharacter()			{return m_nCharacter;}

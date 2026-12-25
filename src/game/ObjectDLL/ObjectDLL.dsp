@@ -577,6 +577,10 @@ SOURCE=.\DamageBars.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\Shared\GameInfo.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Gibs.cpp
 # End Source File
 # Begin Source File
@@ -661,7 +665,7 @@ SOURCE=.\TextUtil.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\PlayerSounds.cpp
+SOURCE=..\Shared\PlayerSounds.cpp
 # End Source File
 # Begin Source File
 
@@ -793,7 +797,7 @@ SOURCE=.\CannonBall.h
 # End Source File
 # Begin Source File
 
-SOURCE=.\ContainerCodes.h
+SOURCE=..\Shared\ContainerCodes.h
 # End Source File
 # Begin Source File
 
@@ -1787,7 +1791,7 @@ SOURCE=.\GameTables.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\MessageNames.cpp
+SOURCE=..\Shared\MessageNames.cpp
 # End Source File
 # Begin Source File
 

@@ -918,7 +918,7 @@ void HudTimers::DrawScore(float fTime)
 
 	int x = 0, y = 0;
 	GetPos(&x, &y);
-	int nScore = m_pShell->m_nScore;
+	int nScore = m_pShell->m_dwFragLimit;
 	int nThousands = nScore / 1000;
 	int nMillions = nThousands / 1000;
 	int nOnes = nScore % 1000;

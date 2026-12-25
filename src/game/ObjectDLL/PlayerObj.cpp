@@ -1765,9 +1765,9 @@ void CPlayerObj::LoadSaved(char *pSaveName, int nLoadType)
 		if(!pWorld)
 			return;
 
-		SaveStats(&pWorld->m_Stats[1]);
-		pWorld->m_Stats[0].CopyPlayer(&pWorld->m_Stats[1]);
-		pWorld->m_Stats[2].CopyPlayer(&pWorld->m_Stats[1]);
+		SaveStats(&pWorld->m_Stats1);
+		pWorld->m_Stats0.CopyPlayer(&pWorld->m_Stats1);
+		pWorld->m_Stats2.CopyPlayer(&pWorld->m_Stats1);
 		CopyPathName(pWorld->m_World, pLevel);
 		CopyPathName(m_pSaveFile->m_Info.m_LastWorld, pLevel);
 		m_pSaveFile->Save(pSaveName, g_pServerShell->m_PlayerName, pLevel, nLoadType);
@@ -1814,9 +1814,9 @@ bool CPlayerObj::SaveLevel(char *pSaveName, char *pLevel, char *pPlayerName, int
 		if(!pWorld)
 			return false;
 
-		PlayerStats *pStats = &pWorld->m_Stats[2];
+		PlayerStats *pStats = &pWorld->m_Stats2;
 		SaveStats(pStats);
-		pWorld->m_Stats[0].CopyPlayer(pStats);
+		pWorld->m_Stats0.CopyPlayer(pStats);
 
 		pWorld = m_pSaveFile->AddWorld(pLevel);
 		if(!pWorld)
@@ -1824,22 +1824,22 @@ bool CPlayerObj::SaveLevel(char *pSaveName, char *pLevel, char *pPlayerName, int
 
 		if(g_LevelStats.m_nRealm == 4)
 		{
-			pStats = &pWorld->m_Stats[2];
+			pStats = &pWorld->m_Stats2;
 			SetFullStats(pStats);
-			pWorld->m_Stats[1].CopyPlayer(pStats);
-			pWorld->m_Stats[0].CopyPlayer(pStats);
+			pWorld->m_Stats1.CopyPlayer(pStats);
+			pWorld->m_Stats0.CopyPlayer(pStats);
 		}
 		else if(nLoadType == 3)
 		{
-			SetFirstStats(&pWorld->m_Stats[2]);
-			pWorld->m_Stats[1].CopyPlayer(&pWorld->m_Stats[2]);
-			pWorld->m_Stats[0].CopyPlayer(&pWorld->m_Stats[1]);
+			SetFirstStats(&pWorld->m_Stats2);
+			pWorld->m_Stats1.CopyPlayer(&pWorld->m_Stats2);
+			pWorld->m_Stats0.CopyPlayer(&pWorld->m_Stats1);
 		}
 		else
 		{
-			pWorld->m_Stats[1].CopyPlayer(pStats);
-			pWorld->m_Stats[0].CopyPlayer(pStats);
-			pWorld->m_Stats[2].CopyPlayer(pStats);
+			pWorld->m_Stats1.CopyPlayer(pStats);
+			pWorld->m_Stats0.CopyPlayer(pStats);
+			pWorld->m_Stats2.CopyPlayer(pStats);
 		}
 	}
 	else if(nLoadType == 0)
@@ -1847,7 +1847,7 @@ bool CPlayerObj::SaveLevel(char *pSaveName, char *pLevel, char *pPlayerName, int
 		pWorld = pFile->m_Worlds.Find(pLevel);
 		if(!pWorld)
 			return false;
-		SaveStats(&pWorld->m_Stats[0]);
+		SaveStats(&pWorld->m_Stats0);
 	}
 	else if(nLoadType == 1)
 		return false;
@@ -1860,7 +1860,7 @@ bool CPlayerObj::LoadGame(char *pSaveName, char *pPlayerName, int nLoadType)
 {
 	char *pLevel = g_pServerShell->m_Level;
 
-	m_pSaveFile->~SaveFile();
+	m_pSaveFile->Free();
 	if(!m_pSaveFile->Load(pSaveName, pPlayerName, (int)pLevel, nLoadType))
 		return false;
 
@@ -1870,19 +1870,19 @@ bool CPlayerObj::LoadGame(char *pSaveName, char *pPlayerName, int nLoadType)
 
 	if(nLoadType == LOADTYPE_RESTORE)
 	{
-		LoadStats(&pWorld->m_Stats[0]);
-		g_LevelStats.LevelStats::Copy(&pWorld->m_Stats[0]);
+		LoadStats(&pWorld->m_Stats0);
+		g_LevelStats.LevelStats::Copy(&pWorld->m_Stats0);
 	}
 	else if(nLoadType == 4 || nLoadType == 2 || nLoadType == 5)
-		LoadStats(&pWorld->m_Stats[1]);
+		LoadStats(&pWorld->m_Stats1);
 	else if(nLoadType == 3)
 	{
-		m_Unknown268 = pWorld->m_Stats[2].GetStartTime();
-		LoadStats(&pWorld->m_Stats[1]);
-		g_LevelStats.m_nArmor = pWorld->m_Stats[1].m_nArmor;
-		g_LevelStats.m_nDifficulty = pWorld->m_Stats[1].m_nDifficulty;
-		g_LevelStats.m_nStartScore = pWorld->m_Stats[1].m_nStartScore;
-		g_LevelStats.m_nEndScore = pWorld->m_Stats[1].m_nEndScore;
+		m_Unknown268 = pWorld->m_Stats2.GetStartTime();
+		LoadStats(&pWorld->m_Stats1);
+		g_LevelStats.m_nArmor = pWorld->m_Stats1.m_nArmor;
+		g_LevelStats.m_nDifficulty = pWorld->m_Stats1.m_nDifficulty;
+		g_LevelStats.m_nStartScore = pWorld->m_Stats1.m_nStartScore;
+		g_LevelStats.m_nEndScore = pWorld->m_Stats1.m_nEndScore;
 		g_LevelStats.m_nPlayerKills = 0;
 		g_LevelStats.m_nFoundItems = 0;
 		g_LevelStats.m_nFoundSecrets = 0;
@@ -1908,19 +1908,19 @@ void CPlayerObj::SetTimes(CSaveWorldItem *pWorld, int nLoadType)
 			break;
 
 		case 5:
-			m_Unknown268 = m_Unknown274 = Val(pWorld->m_Stats[1].m_fStartTime);
+			m_Unknown268 = m_Unknown274 = Val(pWorld->m_Stats1.m_fStartTime);
 			m_Unknown26c = 0.0f;
 			break;
 
 		case 3:
 		case 4:
-			m_Unknown268 = m_Unknown274 = Val(pWorld->m_Stats[1].m_fStartTime);
+			m_Unknown268 = m_Unknown274 = Val(pWorld->m_Stats1.m_fStartTime);
 			m_Unknown26c = 0.0f;
 			break;
 
 		case 6:
-			m_Unknown268 = m_Unknown274 = Val(pWorld->m_Stats[1].m_fStartTime);
-			m_Unknown26c = Val(pWorld->m_Stats[0].m_fEndTime);
+			m_Unknown268 = m_Unknown274 = Val(pWorld->m_Stats1.m_fStartTime);
+			m_Unknown26c = Val(pWorld->m_Stats0.m_fEndTime);
 			break;
 	}
 }

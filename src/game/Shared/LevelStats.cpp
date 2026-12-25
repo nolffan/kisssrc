@@ -87,6 +87,16 @@ void LevelStats::Copy(LevelStats *pOther)
 }
 
 
+#ifdef CLIENTSHELL
+void LevelStats::WriteStart(HMESSAGEWRITE hWrite)
+{
+	g_pGameDE->WriteToMessageByte(hWrite, m_nDifficulty);
+	g_pGameDE->WriteToMessageByte(hWrite, m_nRealm);
+	g_pGameDE->WriteToMessageByte(hWrite, m_nCharacter);
+}
+#endif  // CLIENTSHELL
+
+
 void LevelStats::ReadStart(HMESSAGEREAD hRead, bool bUnused)
 {
 	m_nDifficulty = g_pGameDE->ReadFromMessageByte(hRead);
@@ -117,6 +127,32 @@ void LevelStats::WriteAll(HMESSAGEWRITE hWrite)
 	SaveFloat(hWrite, m_fStartTime);
 	SaveFloat(hWrite, m_fEndTime);
 }
+
+
+#ifdef CLIENTSHELL
+void LevelStats::ReadAll(HMESSAGEREAD hRead)
+{
+	CopyPathName(m_LastWorld, g_pGameDE->ReadFromMessageString(hRead));
+	CopyPathName(m_NextWorld, g_pGameDE->ReadFromMessageString(hRead));
+	CopyPathName(m_StartPoint, g_pGameDE->ReadFromMessageString(hRead));
+	m_nDifficulty = g_pGameDE->ReadFromMessageByte(hRead);
+	m_nArmor = g_pGameDE->ReadFromMessageDWord(hRead);
+	m_nStartScore = g_pGameDE->ReadFromMessageDWord(hRead);
+	m_nEndScore = g_pGameDE->ReadFromMessageDWord(hRead);
+	m_nMaxKills = g_pGameDE->ReadFromMessageDWord(hRead);
+	m_nPlayerKills = g_pGameDE->ReadFromMessageDWord(hRead);
+	m_nMaxSecrets = g_pGameDE->ReadFromMessageDWord(hRead);
+	m_nFoundSecrets = g_pGameDE->ReadFromMessageDWord(hRead);
+	m_nMaxItems = g_pGameDE->ReadFromMessageDWord(hRead);
+	m_nFoundItems = g_pGameDE->ReadFromMessageDWord(hRead);
+	m_nShotsFired = g_pGameDE->ReadFromMessageDWord(hRead);
+	m_nShotsHit = g_pGameDE->ReadFromMessageDWord(hRead);
+	m_nDeaths = g_pGameDE->ReadFromMessageDWord(hRead);
+	m_fDistance = g_pGameDE->ReadFromMessageFloat(hRead);
+	m_fStartTime = g_pGameDE->ReadFromMessageFloat(hRead);
+	m_fEndTime = g_pGameDE->ReadFromMessageFloat(hRead);
+}
+#endif  // CLIENTSHELL
 
 
 // ----------------------------------------------------------------------- //
@@ -400,6 +436,7 @@ int LevelStats::GetSize()
 }
 
 
+#ifndef CLIENTSHELL
 void LevelStats::Write(HMESSAGEWRITE hWrite)
 {
 	g_pGameDE->WriteToMessageByte(hWrite, m_nCharacter);
@@ -424,8 +461,6 @@ void LevelStats::Write(HMESSAGEWRITE hWrite)
 	SaveFloat(hWrite, m_fStartTime);
 	SaveFloat(hWrite, m_fEndTime);
 }
-
-
 void LevelStats::Read(HMESSAGEREAD hRead)
 {
 	m_nCharacter = g_pGameDE->ReadFromMessageByte(hRead);
@@ -450,6 +485,31 @@ void LevelStats::Read(HMESSAGEREAD hRead)
 	m_fStartTime = g_pGameDE->ReadFromMessageFloat(hRead);
 	m_fEndTime = g_pGameDE->ReadFromMessageFloat(hRead);
 }
+#endif  // CLIENTSHELL
+
+
+#ifdef CLIENTSHELL
+// The values of SendChanges.
+void LevelStats::ReadChanges(HMESSAGEREAD hRead)
+{
+	DBYTE nChanged = g_pGameDE->ReadFromMessageByte(hRead);
+
+	if(nChanged & STATS_MAXKILLS)
+		m_nSentMaxKills = (D_WORD)g_pGameDE->ReadFromMessageWord(hRead);
+	if(nChanged & STATS_PLAYERKILLS)
+		m_nSentPlayerKills = (D_WORD)g_pGameDE->ReadFromMessageWord(hRead);
+	if(nChanged & STATS_MAXITEMS)
+		m_nSentMaxItems = (D_WORD)g_pGameDE->ReadFromMessageWord(hRead);
+	if(nChanged & STATS_FOUNDITEMS)
+		m_nSentFoundItems = (D_WORD)g_pGameDE->ReadFromMessageWord(hRead);
+	if(nChanged & STATS_MAXSECRETS)
+		m_nSentMaxSecrets = (D_WORD)g_pGameDE->ReadFromMessageWord(hRead);
+	if(nChanged & STATS_FOUNDSECRETS)
+		m_nSentFoundSecrets = (D_WORD)g_pGameDE->ReadFromMessageWord(hRead);
+	if(nChanged & STATS_ACCURACY)
+		m_nSentAccuracy = (DBYTE)g_pGameDE->ReadFromMessageByte(hRead);
+}
+#endif  // CLIENTSHELL
 
 
 // ----------------------------------------------------------------------- //
