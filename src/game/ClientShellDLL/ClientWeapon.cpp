@@ -423,7 +423,7 @@ void ClientWeapon::SetPos(DVector *pPos, Rotation *pRot)
 		float fPart = m_KickTimer.GetFraction();
 		if(fPart < KICK_TOP)
 		{
-			fPart = fPart * (1.0f / KICK_TOP);
+			fPart = (float)(fPart * (1.0f / KICK_TOP));
 			fKick = fPart * m_pType->m_Unknown20.x * KICK_TOP;
 		}
 		else

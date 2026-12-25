@@ -101,6 +101,14 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\GalaxionShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Fists.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ClientWeapon.cpp
 # End Source File
 # Begin Source File

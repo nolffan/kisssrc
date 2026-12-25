@@ -73,7 +73,7 @@ class CClientShell : public CClientShellDE
 		void			SetFOV(float fDegrees);				// 0x200c71a0
 		bool			StartGame(int nMode, char *pWorld, int p3, int p4, char *pFile, int p6);	// 0x200cd030 (the types are not sure)
 		void			GetCameraPos(DVector *pPos);		// 0x200cd8f0
-		void			SetCameraPos(DVector *pPos);		// 0x200cd8d0
+		void			GetCameraRotation(DRotation *pRot);	// 0x200cd8d0
 		MoveMgr*		GetMoveMgr()			{return m_pMoveMgr;}	// 0x200cde10
 		void			GetMoveState(float *pDist, bool *pInAir);	// 0x200cd7f0
 		DDWORD			GetMoveFlags();						// 0x200cddd0: MoveMgr +0x44
@@ -92,7 +92,7 @@ class CClientShell : public CClientShellDE
 		DisplayMgr		*m_pDisplay;			// +0x1388
 		ScreenMgr		*m_pScreenMgr;			// +0x138c
 		D_WORD			m_Unknown1390;
-		int				m_Unknown1394;
+		int				m_nPlayerState;			// +0x1394: PLAYERSTATE_
 		int				m_Unknown1398;
 		bool			m_bInWorld;				// +0x139c
 		bool			m_Unknown139d;

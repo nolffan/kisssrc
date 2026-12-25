@@ -234,7 +234,7 @@ CClientShell::CClientShell()
 	m_pInventory = 0;
 	m_pPlayerModel = 0;
 	m_Unknown1384 = 0;
-	m_Unknown1394 = 0;
+	m_nPlayerState = 0;
 	m_bInWorld = false;
 	m_Unknown139d = false;
 	m_Unknown139e = false;

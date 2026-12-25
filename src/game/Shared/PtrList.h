@@ -194,6 +194,21 @@ class OwnerPtrList
 			return 0;
 		}
 
+		// Deletes one item. The last item goes to its place.
+		void DeleteItem(int i)
+		{
+			if(i >= 0 && i < m_nItems)
+			{
+				if(m_pItems[i])
+				{
+					delete m_pItems[i];
+					m_pItems[i] = 0;
+				}
+				m_pItems[i] = m_pItems[m_nItems-1];
+				m_nItems--;
+			}
+		}
+
 		void DeleteAll()			// 0x10100cb0 (ObjectGroup), 0x100dac30 (Marker)
 		{
 			for(int i=0; i < m_nItems; i++)

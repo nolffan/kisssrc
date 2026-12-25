@@ -72,6 +72,12 @@ inline HLOCALOBJ MakeObject(ObjectCreateStruct *pStruct)
 	return g_hMadeObject;
 }
 
+inline void SetObjectScale(HLOCALOBJ hObject, float x, float y, float z)
+{
+	DVector vScale(x, y, z);
+	g_pClientDE->SetObjectScale(hObject, &vScale);
+}
+
 // The test of the handle must not be in the inline function. Then the compiler
 // does not keep the handle in a register, as in retail.
 inline void DeleteHooked(HLOCALOBJ &hObject)
