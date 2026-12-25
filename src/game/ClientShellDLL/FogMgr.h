@@ -14,6 +14,21 @@ struct FogSettings
 {
 	FogSettings();				// 0x200d27f0
 
+	FogSettings&	operator=(FogSettings &fog)
+	{
+		m_bFog = fog.m_bFog;
+		m_fNear = fog.m_fNear;
+		m_fFar = fog.m_fFar;
+		m_vColor.x = fog.m_vColor.x;
+		m_vColor.y = fog.m_vColor.y;
+		m_vColor.z = fog.m_vColor.z;
+		m_bSkyFog = fog.m_bSkyFog;
+		m_fSkyNear = fog.m_fSkyNear;
+		m_fSkyFar = fog.m_fSkyFar;
+		m_bClipping = fog.m_bClipping;
+		return *this;
+	}
+
 	char		m_bFog;			// +0x00
 	float		m_fNear;		// +0x04
 	float		m_fFar;			// +0x08

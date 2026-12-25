@@ -981,7 +981,9 @@ void PlayerView::ReadState()
 {
 	g_pClientDE->GetModelNodeTransform(m_hObject, "Waist", &m_vPos, &m_rWaist);
 	g_pClientDE->GetRotationVectors(&m_rWaist, &m_vUp, &m_vRight, &m_vForward);
-	m_vPos += m_vUp * 5.0f;
+	DVector vUp;
+	VEC_MULSCALAR(vUp, m_vUp, 5.0f);
+	VEC_ADD(m_vPos, vUp, m_vPos);
 
 	DDWORD dwFlags = g_pClientDE->GetObjectUserFlags(m_hObject);
 	bool bOldDead = m_bDead;

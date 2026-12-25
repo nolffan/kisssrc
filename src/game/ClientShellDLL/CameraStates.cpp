@@ -14,7 +14,7 @@
 #include "Random.h"
 #include "RayCast.h"
 #include "Settings.h"
-#include "../Shared/SaveLoad.h"
+#include "SaveLoad.h"
 #include "ShellParts.h"
 #include "TrigTable.h"
 
@@ -323,9 +323,9 @@ void ChaseCamera::Save(HMESSAGEWRITE hWrite)
 	CameraState::Save(hWrite);
 	g_pClientDE->WriteToLoadSaveMessageObject(hWrite, m_hTarget);
 	g_pClientDE->WriteToMessageByte(hWrite, m_nSide);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fSwayX);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fSwayY);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fSwayRoll);
+	SaveFloat(hWrite, m_fSwayX);
+	SaveFloat(hWrite, m_fSwayY);
+	SaveFloat(hWrite, m_fSwayRoll);
 	g_pClientDE->WriteToMessageByte(hWrite, m_bSway);
 }
 
@@ -575,13 +575,13 @@ float DeathCamera::Sway(float fTime, float *pFovX, float *pFovY)
 void DeathCamera::Save(HMESSAGEWRITE hWrite)
 {
 	CameraState::Save(hWrite);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fStartTime);
+	SaveFloat(hWrite, m_fStartTime);
 	g_pClientDE->WriteToMessageRotation(hWrite, &m_rStart);
 	g_pClientDE->WriteToMessageVector(hWrite, &m_vStart);
 	g_pClientDE->WriteToMessageByte(hWrite, m_bFirst);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fSwayX);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fSwayY);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fSwayRoll);
+	SaveFloat(hWrite, m_fSwayX);
+	SaveFloat(hWrite, m_fSwayY);
+	SaveFloat(hWrite, m_fSwayRoll);
 	g_pClientDE->WriteToMessageByte(hWrite, m_bSway);
 	for(int i=0; i < NUM_DEATH_PATHS; i++)
 		s_DeathPaths[i].Save(hWrite);
@@ -979,33 +979,33 @@ float PlayerCamera::Sway(float fTime, float *pFovX, float *pFovY)
 void PlayerCamera::Save(HMESSAGEWRITE hWrite)
 {
 	CameraState::Save(hWrite);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fStepFrom);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fStepSize);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fStepStart);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fStepTime);
+	SaveFloat(hWrite, m_fStepFrom);
+	SaveFloat(hWrite, m_fStepSize);
+	SaveFloat(hWrite, m_fStepStart);
+	SaveFloat(hWrite, m_fStepTime);
 	g_pClientDE->WriteToMessageByte(hWrite, m_bStep);
 	g_pClientDE->WriteToMessageVector(hWrite, &m_Unknown24);
 	g_pClientDE->WriteToMessageVector(hWrite, &m_vLast);
 	g_pClientDE->WriteToMessageByte(hWrite, m_bRollRight);
 	g_pClientDE->WriteToMessageByte(hWrite, m_bRollLeft);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fRollStart);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fRollStop);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fRoll);
+	SaveFloat(hWrite, m_fRollStart);
+	SaveFloat(hWrite, m_fRollStop);
+	SaveFloat(hWrite, m_fRoll);
 	g_pClientDE->WriteToMessageByte(hWrite, m_bMouseRight);
 	g_pClientDE->WriteToMessageByte(hWrite, m_bMouseLeft);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_Unknown50);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_Unknown54);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fMouse[0]);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fMouse[1]);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fMouse[2]);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fMouse[3]);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fMouse[4]);
+	SaveFloat(hWrite, m_Unknown50);
+	SaveFloat(hWrite, m_Unknown54);
+	SaveFloat(hWrite, m_fMouse[0]);
+	SaveFloat(hWrite, m_fMouse[1]);
+	SaveFloat(hWrite, m_fMouse[2]);
+	SaveFloat(hWrite, m_fMouse[3]);
+	SaveFloat(hWrite, m_fMouse[4]);
 	g_pClientDE->WriteToMessageByte(hWrite, m_Unknown6c);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fBobTime);
+	SaveFloat(hWrite, m_fBobTime);
 	g_pClientDE->WriteToMessageByte(hWrite, m_bBob);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fSwayX);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fSwayY);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fSwayRoll);
+	SaveFloat(hWrite, m_fSwayX);
+	SaveFloat(hWrite, m_fSwayY);
+	SaveFloat(hWrite, m_fSwayRoll);
 	g_pClientDE->WriteToMessageByte(hWrite, m_bSway);
 	g_EyeDrop.Save(hWrite);
 }
@@ -1364,15 +1364,15 @@ void SaveCamera(HMESSAGEWRITE hWrite)
 	g_pClientDE->WriteToMessageByte(hWrite, s_nOldState);
 	g_pClientDE->WriteToMessageVector(hWrite, &s_vPos);
 	g_pClientDE->WriteToMessageRotation(hWrite, &s_rRot);
-	g_pClientDE->WriteToMessageFloat(hWrite, s_fFovX);
-	g_pClientDE->WriteToMessageFloat(hWrite, s_fFovY);
+	SaveFloat(hWrite, s_fFovX);
+	SaveFloat(hWrite, s_fFovY);
 	g_pClientDE->WriteToMessageByte(hWrite, s_bInit);
-	g_pClientDE->WriteToMessageFloat(hWrite, s_fShakeTime);
-	g_pClientDE->WriteToMessageFloat(hWrite, s_fShiftX);
-	g_pClientDE->WriteToMessageFloat(hWrite, s_fShiftY);
-	g_pClientDE->WriteToMessageFloat(hWrite, s_fShiftZ);
+	SaveFloat(hWrite, s_fShakeTime);
+	SaveFloat(hWrite, s_fShiftX);
+	SaveFloat(hWrite, s_fShiftY);
+	SaveFloat(hWrite, s_fShiftZ);
 	g_pClientDE->WriteToMessageByte(hWrite, s_bShake);
-	g_pClientDE->WriteToMessageFloat(hWrite, s_fShakeSize);
+	SaveFloat(hWrite, s_fShakeSize);
 	SaveCameraState(hWrite, s_pPlayerCamera);
 	SaveCameraState(hWrite, s_pDeathCamera);
 	SaveCameraState(hWrite, s_pChaseCamera);
@@ -1439,13 +1439,13 @@ void SetCameraState(int nState)
 
 void SaveCameraState(HMESSAGEWRITE hWrite, CameraState *pState)
 {
-	if(pState)
+	if(!pState)
 	{
-		g_pClientDE->WriteToMessageByte(hWrite, 1);
-		pState->Save(hWrite);
-	}
-	else
 		g_pClientDE->WriteToMessageByte(hWrite, 0);
+		return;
+	}
+	g_pClientDE->WriteToMessageByte(hWrite, 1);
+	pState->Save(hWrite);
 }
 
 
@@ -1483,7 +1483,7 @@ KeyFrame::KeyFrame()
 
 void KeyFrame::Save(HMESSAGEWRITE hWrite)
 {
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fTime);
+	SaveFloat(hWrite, m_fTime);
 	g_pClientDE->WriteToMessageVector(hWrite, &m_vPos);
 	g_pClientDE->WriteToMessageRotation(hWrite, &m_rRot);
 }
@@ -1562,7 +1562,7 @@ void KeyFramePath::Update(float fTime, DVector *pPos, Rotation *pRot)
 	KeyFrame *pFrame = &m_pFrames[m_nFrame];
 	if(m_nFrame >= m_nFrames-1)
 	{
-		*pPos = pFrame->m_vPos;
+		VEC_COPY(*pPos, pFrame->m_vPos);
 		*pRot = pFrame->m_rRot;
 		m_bPlaying = false;
 		return;
@@ -1576,7 +1576,7 @@ void KeyFramePath::Update(float fTime, DVector *pPos, Rotation *pRot)
 		pFrame = pNext;
 		if(m_nFrame >= m_nFrames-1)
 		{
-			*pPos = pFrame->m_vPos;
+			VEC_COPY(*pPos, pFrame->m_vPos);
 			*pRot = pFrame->m_rRot;
 			m_bPlaying = false;
 			return;

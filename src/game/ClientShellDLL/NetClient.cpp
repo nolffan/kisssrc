@@ -196,7 +196,7 @@ void NetClient::ReadPlayerData(HMESSAGEREAD hRead)
 			pView->m_Title[TITLE_LEN] = 0;
 		}
 		if(bColor)
-			pView->m_vColor = vColor;
+			VEC_COPY(pView->m_vColor, vColor);
 		if(bPing)
 			pView->m_nPing = nPing;
 		if(bCharacter)
@@ -367,7 +367,7 @@ void NetClient::AddPlayer(char *pName, char *pTitle, DBYTE nID, float fScore, DD
 	pView->m_nColor = nColor;
 	pView->m_bGone = false;
 	GetTeamColor(nColor, &vColor);
-	pView->m_vColor = vColor;
+	VEC_COPY(pView->m_vColor, vColor);
 
 	if(pView->m_hObject)
 	{

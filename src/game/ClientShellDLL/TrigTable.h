@@ -5,6 +5,7 @@
 #ifndef __TRIGTABLE_H__
 #define __TRIGTABLE_H__
 
+#include <math.h>
 #include "ClientGlobals.h"
 
 #define NUM_SINES	1024
@@ -14,8 +15,30 @@ class TrigTable
 {
 	public:
 
-					TrigTable();			// 0x200dc300
-					~TrigTable();			// 0x200dc3a0
+					TrigTable()				// 0x200dc300
+		{
+			m_pSines = 0;
+			m_nSize = NUM_SINES;
+			m_pSines = new float[NUM_SINES];
+			m_nHalf = NUM_SINES / 2;
+			m_nQuarter = NUM_SINES / 4;
+			m_nThreeQuarters = NUM_SINES * 3 / 4;
+
+			for(int i=0; i < NUM_SINES; i++)
+				m_pSines[i] = (float)sin(i * (MATH_CIRCLE / NUM_SINES));
+
+			m_fDegrees = NUM_SINES / 360.0f;
+			m_fRadians = NUM_SINES / MATH_CIRCLE;
+		}
+
+					~TrigTable()			// 0x200dc3a0
+		{
+			if(m_pSines)
+			{
+				delete m_pSines;
+				m_pSines = 0;
+			}
+		}
 
 		int			m_nSize;				// +0x00
 		float		*m_pSines;				// +0x04

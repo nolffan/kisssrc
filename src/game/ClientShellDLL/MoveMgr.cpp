@@ -682,8 +682,9 @@ void MoveMgr::ApplyFriction(DVector *pVel, float fFriction)
 
 void MoveMgr::Accelerate(DVector *pWish, float fSpeed, DVector *pVel, float fAccel)
 {
-	DVector vDir = *pWish;
-	vDir *= VEC_INVMAG(vDir);
+	DVector vDir;
+	VEC_COPY(vDir, *pWish);
+	VEC_NORM(vDir);
 
 	float fAdd = fSpeed - VEC_DOT(vDir, *pVel);
 	if(fAdd > 0.0f)
@@ -694,7 +695,7 @@ void MoveMgr::Accelerate(DVector *pWish, float fSpeed, DVector *pVel, float fAcc
 
 		DVector vAdd;
 		VEC_MULSCALAR(vAdd, vDir, fNew);
-		*pVel += vAdd;
+		VEC_ADD(*pVel, vAdd, *pVel);
 	}
 }
 
@@ -705,8 +706,11 @@ void MoveMgr::MoveNoClip(DVector *pUp, DVector *pRight, DVector *pForward, DVect
 	float fSpeed;
 
 	GetWishMove(pForward, pRight, pUp, &vWish, &fSpeed);
-	ApplyFriction(pVel, (m_dwFlags & (CONTROL_DUCK | CONTROL_FORWARD | CONTROL_BACKWARD | CONTROL_STRAFERIGHT |
-							CONTROL_STRAFELEFT | CONTROL_MOVEUP)) ? 1.75f : 4.0f);
+	if(m_dwFlags & (CONTROL_DUCK | CONTROL_FORWARD | CONTROL_BACKWARD | CONTROL_STRAFERIGHT |
+							CONTROL_STRAFELEFT | CONTROL_MOVEUP))
+		ApplyFriction(pVel, 1.75f);
+	else
+		ApplyFriction(pVel, 4.0f);
 	if(VEC_MAG(vWish) != 0.0f)
 		Accelerate(&vWish, fSpeed, pVel, m_fAccelScale * m_fAccel);
 }
@@ -964,10 +968,9 @@ void MoveMgr::ApplyVelocity()
 
 	if(VEC_MAGSQR(info.m_Offset) > 0.01f)
 	{
-		DVector vPos, vNew;
+		DVector vPos, vMove;
 		g_pClientDE->GetObjectPos(m_hObject, &vPos);
-		VEC_ADD(vNew, vPos, info.m_Offset);
-		DVector vMove = vNew;
+		vMove = vPos + info.m_Offset;
 		g_pPhysicsLT->MoveObject(m_hObject, &vMove, 0);
 	}
 }
@@ -980,7 +983,7 @@ void MoveMgr::ApplyOffset()
 
 	DVector vPos;
 	g_pClientDE->GetObjectPos(m_hObject, &vPos);
-	vPos += m_vOffset;
+	VEC_ADD(vPos, vPos, m_vOffset);
 	g_pPhysicsLT->MoveObject(m_hObject, &vPos, MOVEOBJECT_TELEPORT);
 	m_bOffset = false;
 	m_bTeleported = true;
@@ -1489,11 +1492,13 @@ void MoveMgr::OnModelKey(HLOCALOBJ hObj, ArgList *pArgs)
 void MoveMgr::AddOffset(DVector *pOffset)
 {
 	if(m_bOffset == true)
-		m_vOffset += *pOffset;
+	{
+		VEC_ADD(m_vOffset, m_vOffset, *pOffset);
+	}
 	else
 	{
 		m_bOffset = true;
-		m_vOffset = *pOffset;
+		VEC_COPY(m_vOffset, *pOffset);
 	}
 }
 
@@ -1671,23 +1676,20 @@ bool MoveMgr::StopDuck()
 
 void MoveMgr::UpdateDuck()
 {
-	bool bDuck = m_bDuck;
-	DDWORD dwDuck = m_dwFlags & CONTROL_DUCK;
-
-	m_bOldDuck = bDuck;
-	if(dwDuck && !(m_dwOldFlags & CONTROL_DUCK) && !bDuck)
+	m_bOldDuck = m_bDuck;
+	if((m_dwFlags & CONTROL_DUCK) && !(m_dwOldFlags & CONTROL_DUCK) && !m_bDuck)
 	{
 		m_fDuckStart = m_fTime + 0.5f;
-		m_bDuck = bDuck;
+		m_bDuck = false;
 		return;
 	}
-	if(!dwDuck && (m_dwOldFlags & CONTROL_DUCK) && bDuck == true)
+	if(!(m_dwFlags & CONTROL_DUCK) && (m_dwOldFlags & CONTROL_DUCK) && m_bDuck == true)
 	{
 		m_fDuckEnd = m_fTime + 0.5f;
 		return;
 	}
 
-	if(dwDuck)
+	if(m_dwFlags & CONTROL_DUCK)
 	{
 		if(g_EyeDrop.m_nState == EyeDrop::UP)
 			m_bDuck = StartDuck();

@@ -9,6 +9,7 @@
 #include "MoveMgr.h"
 #include "Settings.h"
 #include "ShellParts.h"
+#include "SaveLoad.h"
 
 #define MAX_PITCH			1.55079639f
 #define MOUSE_SCALE			0.05f
@@ -204,11 +205,11 @@ float GetAxisOffset(int nAxis)
 
 void SaveLook(HMESSAGEWRITE hWrite)
 {
-	g_pClientDE->WriteToMessageFloat(hWrite, s_fYaw);
-	g_pClientDE->WriteToMessageFloat(hWrite, s_fPitch);
-	g_pClientDE->WriteToMessageFloat(hWrite, s_fOffsets[0]);
-	g_pClientDE->WriteToMessageFloat(hWrite, s_fOffsets[1]);
-	g_pClientDE->WriteToMessageFloat(hWrite, s_fOffsets[2]);
+	SaveFloat(hWrite, s_fYaw);
+	SaveFloat(hWrite, s_fPitch);
+	SaveFloat(hWrite, s_fOffsets[0]);
+	SaveFloat(hWrite, s_fOffsets[1]);
+	SaveFloat(hWrite, s_fOffsets[2]);
 	g_pClientDE->WriteToMessageByte(hWrite, s_bClear);
 	g_pClientDE->WriteToMessageByte(hWrite, s_bLimitPitch);
 }

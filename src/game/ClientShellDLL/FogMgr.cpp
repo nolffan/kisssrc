@@ -9,6 +9,7 @@
 #include "DisplayMgr.h"
 #include "FormatString.h"
 #include "Settings.h"
+#include "SaveLoad.h"
 
 FogMgr	g_FogMgr;
 
@@ -235,12 +236,12 @@ void FogMgr::ReadMessage(HMESSAGEREAD hRead)
 static inline void WriteFog(FogSettings *pFog, HMESSAGEWRITE hWrite)
 {
 	g_pClientDE->WriteToMessageByte(hWrite, pFog->m_bFog);
-	g_pClientDE->WriteToMessageFloat(hWrite, pFog->m_fNear);
-	g_pClientDE->WriteToMessageFloat(hWrite, pFog->m_fFar);
+	SaveFloat(hWrite, pFog->m_fNear);
+	SaveFloat(hWrite, pFog->m_fFar);
 	g_pClientDE->WriteToMessageVector(hWrite, &pFog->m_vColor);
 	g_pClientDE->WriteToMessageByte(hWrite, pFog->m_bSkyFog);
-	g_pClientDE->WriteToMessageFloat(hWrite, pFog->m_fSkyNear);
-	g_pClientDE->WriteToMessageFloat(hWrite, pFog->m_fSkyFar);
+	SaveFloat(hWrite, pFog->m_fSkyNear);
+	SaveFloat(hWrite, pFog->m_fSkyFar);
 	g_pClientDE->WriteToMessageByte(hWrite, pFog->m_bClipping);
 }
 
@@ -262,7 +263,7 @@ void FogMgr::Save(HMESSAGEWRITE hWrite)
 {
 	WriteFog(&m_Current, hWrite);
 	WriteFog(&m_Target, hWrite);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fTime);
+	SaveFloat(hWrite, m_fTime);
 }
 
 

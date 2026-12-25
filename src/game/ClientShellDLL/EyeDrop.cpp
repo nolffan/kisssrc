@@ -3,6 +3,7 @@
 // cshell.dll 0x200c56e0 to 0x200c58e0. The names are ours.
 
 #include "HeadBob.h"
+#include "SaveLoad.h"
 
 EyeDrop	g_EyeDrop;
 
@@ -96,9 +97,9 @@ void EyeDrop::Stop()
 
 void EyeDrop::Save(HMESSAGEWRITE hWrite)
 {
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fMoveTime);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fHeight);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fTime);
+	SaveFloat(hWrite, m_fMoveTime);
+	SaveFloat(hWrite, m_fHeight);
+	SaveFloat(hWrite, m_fTime);
 	g_pClientDE->WriteToMessageByte(hWrite, m_nState);
 }
 

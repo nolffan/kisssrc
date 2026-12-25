@@ -167,11 +167,11 @@ void ScreenText::FreeFonts()
 void ScreenText::SetArea(int x, int y, int nWidth, int nHeight)
 {
 	m_rcArea.left = x;
-	m_nWidth = nWidth;
-	m_rcArea.right = x + nWidth;
 	m_rcArea.top = y;
-	m_nHeight = nHeight;
+	m_rcArea.right = x + nWidth;
 	m_rcArea.bottom = y + nHeight;
+	m_nWidth = nWidth;
+	m_nHeight = nHeight;
 }
 
 

@@ -3210,7 +3210,8 @@ void CClientShell::SendFlags()
 		return;
 
 	HMESSAGEWRITE hWrite = g_pClientDE->StartMessage(MID_PLAYER_FLAGS);
-	g_pClientDE->WriteToMessageByte(hWrite, GetPlayerFlags(hObject));
+	DBYTE nFlags = GetPlayerFlags(hObject);
+	g_pClientDE->WriteToMessageByte(hWrite, nFlags);
 	g_pClientDE->EndMessage2(hWrite, 0);
 }
 
