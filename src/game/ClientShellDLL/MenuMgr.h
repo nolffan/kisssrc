@@ -79,7 +79,7 @@ class MenuMgr
 		void			FillRect(HSURFACE hDest, DDWORD x, DDWORD y, DDWORD nWidth, DDWORD nHeight, DVector *pColor);	// 0x2002bd10
 		void			DrawFrame(HSURFACE hDest, DDWORD x, DDWORD y, DDWORD nWidth, DDWORD nHeight);	// 0x2002bdb0
 		void			OnNewMode();					// 0x2002bea0
-		void			OpenDisplayMenu(bool bAsk);		// 0x2002bf40
+		void			OpenDisplayMenu(int bAsk);			// 0x2002bf40
 		void			OpenLoadMenu();					// 0x2002bf70
 		void			OpenSaveMenu();					// 0x2002bf90
 		void			OpenGameMenu();					// 0x2002bfb0

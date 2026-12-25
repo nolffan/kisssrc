@@ -16,7 +16,8 @@ MenuDialog::MenuDialog()
 	m_hWindow = 0;
 	m_nButton = 0;
 	m_bVisible = false;
-	memset(m_Lines, 0, sizeof(m_Lines));
+	for(int i=0; i < MAX_DIALOG_LINES; i++)
+		memset(m_Lines[i], 0, MAX_DIALOG_LINE);
 	m_nLines = 0;
 }
 
@@ -92,7 +93,8 @@ bool MenuDialog::Open(char *pName, int nType, int x, int y, char *pText)
 		sprintf(sGlow, "%s_yes_glow.pcx", pName);
 		m_Buttons[0].LoadGlow(sNormal, sHighlight, sCurrent, sGlow);
 		DDWORD nSpace = m_Buttons[0].m_nWidth / 4;
-		m_Buttons[0].SetPos(nCenterX - nSpace - m_Buttons[0].m_nWidth, nTop + m_Buttons[0].m_nHeight / 4);
+		m_Buttons[0].m_nX = nCenterX - nSpace - m_Buttons[0].m_nWidth;
+		m_Buttons[0].m_nY = nTop + m_Buttons[0].m_nHeight / 4;
 		m_Buttons[0].SetGlowPos(m_Buttons[0].m_nX, m_Buttons[0].m_nY);
 
 		sprintf(sNormal, "%s_no_n.pcx", pName);
@@ -100,7 +102,8 @@ bool MenuDialog::Open(char *pName, int nType, int x, int y, char *pText)
 		sprintf(sHighlight, "%s_no_mo.pcx", pName);
 		sprintf(sGlow, "%s_no_glow.pcx", pName);
 		m_Buttons[1].LoadGlow(sNormal, sHighlight, sCurrent, sGlow);
-		m_Buttons[1].SetPos(nCenterX + nSpace, m_Buttons[0].m_nY);
+		m_Buttons[1].m_nX = nCenterX + nSpace;
+		m_Buttons[1].m_nY = m_Buttons[0].m_nY;
 		m_Buttons[1].SetGlowPos(m_Buttons[1].m_nX, m_Buttons[1].m_nY);
 
 		m_Keys[0] = 'Y';
@@ -114,7 +117,8 @@ bool MenuDialog::Open(char *pName, int nType, int x, int y, char *pText)
 		sprintf(sHighlight, "%s_okay_mo.pcx", pName);
 		sprintf(sGlow, "%s_okay_glow.pcx", pName);
 		m_Buttons[0].LoadGlow(sNormal, sHighlight, sCurrent, sGlow);
-		m_Buttons[0].SetPos(nCenterX - m_Buttons[0].m_nWidth / 2, nTop + m_Buttons[0].m_nHeight / 4);
+		m_Buttons[0].m_nX = nCenterX - m_Buttons[0].m_nWidth / 2;
+		m_Buttons[0].m_nY = nTop + m_Buttons[0].m_nHeight / 4;
 		m_Buttons[0].SetGlowPos(m_Buttons[0].m_nX, m_Buttons[0].m_nY);
 		m_Keys[0] = 'O';
 	}
@@ -126,7 +130,8 @@ bool MenuDialog::Open(char *pName, int nType, int x, int y, char *pText)
 		sprintf(sHighlight, "%s_cancel_mo.pcx", pName);
 		sprintf(sHighlight, "%s_cancel_glow.pcx", pName);
 		m_Buttons[0].LoadGlow(sNormal, sHighlight, sCurrent, sGlow);
-		m_Buttons[0].SetPos(nCenterX - m_Buttons[0].m_nWidth / 2, nTop + m_Buttons[0].m_nHeight / 4);
+		m_Buttons[0].m_nX = nCenterX - m_Buttons[0].m_nWidth / 2;
+		m_Buttons[0].m_nY = nTop + m_Buttons[0].m_nHeight / 4;
 		m_Buttons[0].SetGlowPos(m_Buttons[0].m_nX, m_Buttons[0].m_nY);
 		m_Keys[0] = 'C';
 	}
@@ -211,12 +216,10 @@ int MenuDialog::OnDialogKey(int nKey)
 		}
 	}
 
-	if(nKey == VK_LBUTTON)
-	{
-		if(IsMouseOverItem() != true)
-			return ANSWER_NONE;
-	}
-	else if(nKey != VK_RETURN)
+	if(nKey == VK_LBUTTON && IsMouseOverItem() != true)
+		return ANSWER_NONE;
+
+	if(nKey != VK_LBUTTON && nKey != VK_RETURN)
 	{
 		if(nKey == VK_ESCAPE)
 		{
@@ -367,8 +370,8 @@ void MenuDialog::Draw(HSURFACE hDest)
 
 	DRect rect;
 	rect.left = x;
-	rect.top = y;
 	rect.right = x + nWidth;
+	rect.top = y;
 	rect.bottom = y + nHeight;
 	m_pClientDE->ScaleSurfaceToSurface(hDest, m_hWindow, &rect, 0);
 

@@ -16,8 +16,8 @@ CRotatingCamera::CRotatingCamera()
 {
 	m_hCamera = 0;
 	m_hTarget = 0;
-	m_vTarget.Init();
-	m_vOffset.Init();
+	VEC_INIT(m_vTarget);
+	VEC_INIT(m_vOffset);
 	m_fYaw = 0;
 	m_fPitch = 0;
 	m_nX = 0;

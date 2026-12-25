@@ -55,7 +55,7 @@ bool MenuCheckBox::LoadPictures(char *pChecked, char *pUnchecked)
 
 	m_pClientDE->GetSurfaceDims(m_hChecked, &m_nWidth, &m_nHeight);
 	if(m_pFont)
-		m_nTextX = m_nX + m_nWidth + m_pFont->m_Data.m_nSpaceWidth;
+		m_nTextX = m_nX + (m_nWidth + m_pFont->m_Data.m_nSpaceWidth);
 	m_bHighlight = false;
 	return true;
 }
@@ -85,8 +85,8 @@ void MenuCheckBox::Draw(HSURFACE hDest)
 
 	DRect rect;
 	rect.left = x;
-	rect.top = y;
 	rect.right = x + nWidth;
+	rect.top = y;
 	rect.bottom = y + nHeight;
 
 	if(m_bChecked == true)

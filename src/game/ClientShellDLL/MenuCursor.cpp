@@ -254,11 +254,12 @@ void MenuCursor::Draw(HSURFACE hDest)
 			rect.left = m_pDisplay->m_nWidth - m_nTextWidth - 1;
 		}
 
-		g_pClientDE->FillRect(hDest, &rect, g_pClientDE->SetupColor2(1.0f, 1.0f, 1.0f, DFALSE));
-		rect.left++;
+		HDECOLOR hWhite = g_pClientDE->SetupColor2(1.0f, 1.0f, 1.0f, DFALSE);
+		g_pClientDE->FillRect(hDest, &rect, hWhite);
 		rect.top++;
-		rect.right--;
 		rect.bottom--;
+		rect.left++;
+		rect.right--;
 		g_pClientDE->DrawStringToSurface(hDest, m_hFont, m_hText, &rect, m_hTextColor, m_hBackColor);
 	}
 

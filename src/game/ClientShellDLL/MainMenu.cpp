@@ -64,38 +64,48 @@ void MainMenu::Load()
 	m_bBracketOn = false;
 
 	m_Buttons[MAINMENU_GAME].LoadGlow("menu/main_g_n.pcx", "menu/main_g_mo.pcx", "menu/main_g_s.pcx", "menu/main_g_glow.pcx");
-	m_Buttons[MAINMENU_GAME].SetPos(54, 120);
+	m_Buttons[MAINMENU_GAME].m_nX = 54;
+	m_Buttons[MAINMENU_GAME].m_nY = 120;
 	m_Buttons[MAINMENU_GAME].SetToolTip(GetTableString(229));
 	m_Buttons[MAINMENU_GAME].m_pHighlightSound = "sounds/menu/mouseover2.wav";
 	m_Buttons[MAINMENU_GAME].SetHitRect(54, 120, 90, 48);
+	m_Buttons[MAINMENU_GAME].m_bUseHitRect = true;
 	m_Buttons[MAINMENU_GAME].SetGlowPos(54, 120);
 
 	m_Buttons[MAINMENU_SETUP].LoadGlow("menu/main_s_n.pcx", "menu/main_s_mo.pcx", "menu/main_s_s.pcx", "menu/main_s_glow.pcx");
-	m_Buttons[MAINMENU_SETUP].SetPos(54, 184);
+	m_Buttons[MAINMENU_SETUP].m_nX = 54;
+	m_Buttons[MAINMENU_SETUP].m_nY = 184;
 	m_Buttons[MAINMENU_SETUP].SetToolTip(GetTableString(230));
 	m_Buttons[MAINMENU_SETUP].m_pHighlightSound = "sounds/menu/mouseover2.wav";
 	m_Buttons[MAINMENU_SETUP].SetHitRect(54, 184, 90, 48);
+	m_Buttons[MAINMENU_SETUP].m_bUseHitRect = true;
 	m_Buttons[MAINMENU_SETUP].SetGlowPos(54, 184);
 
 	m_Buttons[MAINMENU_VIEW].LoadGlow("menu/main_v_n.pcx", "menu/main_v_mo.pcx", "menu/main_v_s.pcx", "menu/main_v_glow.pcx");
-	m_Buttons[MAINMENU_VIEW].SetPos(54, 248);
+	m_Buttons[MAINMENU_VIEW].m_nX = 54;
+	m_Buttons[MAINMENU_VIEW].m_nY = 248;
 	m_Buttons[MAINMENU_VIEW].SetToolTip(GetTableString(231));
 	m_Buttons[MAINMENU_VIEW].m_pHighlightSound = "sounds/menu/mouseover2.wav";
 	m_Buttons[MAINMENU_VIEW].SetHitRect(54, 248, 90, 48);
+	m_Buttons[MAINMENU_VIEW].m_bUseHitRect = true;
 	m_Buttons[MAINMENU_VIEW].SetGlowPos(54, 248);
 
 	m_Buttons[MAINMENU_CONTINUE].LoadGlow("menu/main_c_n.pcx", "menu/main_c_mo.pcx", "menu/main_c_s.pcx", "menu/main_c_glow.pcx");
-	m_Buttons[MAINMENU_CONTINUE].SetPos(8, 344);
+	m_Buttons[MAINMENU_CONTINUE].m_nX = 8;
+	m_Buttons[MAINMENU_CONTINUE].m_nY = 344;
 	m_Buttons[MAINMENU_CONTINUE].SetToolTip(GetTableString(232));
 	m_Buttons[MAINMENU_CONTINUE].m_pHighlightSound = "sounds/menu/mouseover2.wav";
 	m_Buttons[MAINMENU_CONTINUE].SetHitRect(8, 344, 136, 48);
+	m_Buttons[MAINMENU_CONTINUE].m_bUseHitRect = true;
 	m_Buttons[MAINMENU_CONTINUE].SetGlowPos(8, 344);
 
 	m_Buttons[MAINMENU_QUIT].LoadGlow("menu/main_q_n.pcx", "menu/main_q_mo.pcx", "menu/main_q_s.pcx", "menu/main_q_glow.pcx");
-	m_Buttons[MAINMENU_QUIT].SetPos(8, 408);
+	m_Buttons[MAINMENU_QUIT].m_nX = 8;
+	m_Buttons[MAINMENU_QUIT].m_nY = 408;
 	m_Buttons[MAINMENU_QUIT].SetToolTip(GetTableString(233));
 	m_Buttons[MAINMENU_QUIT].m_pHighlightSound = "sounds/menu/mouseover2.wav";
 	m_Buttons[MAINMENU_QUIT].SetHitRect(54, 408, 90, 48);
+	m_Buttons[MAINMENU_QUIT].m_bUseHitRect = true;
 	m_Buttons[MAINMENU_QUIT].SetGlowPos(8, 408);
 
 	m_nButton = 0;
@@ -131,15 +141,18 @@ void MainMenu::Term()
 
 void MainMenu::DrawBracket(HSURFACE hDest)
 {
-	int x, y, nWidth, nHeight;
-	m_pDisplay->ScalePos(144, 120, &x, &y);
+	DRect rect;
+	int nWidth, nHeight;
+	float fScaleX = m_pDisplay->GetScaleX();
+	int x = (int)(fScaleX * 144.0f);
+	float fScaleY = m_pDisplay->GetScaleY();
+	int y = (int)(fScaleY * 120.0f);
 	m_pMenuMgr->ScalePos(m_nBracketWidth, m_nBracketHeight, &nWidth, &nHeight);
 
-	DRect rect;
-	rect.left = x;
 	rect.top = y;
-	rect.right = x + nWidth;
+	rect.left = x;
 	rect.bottom = y + nHeight;
+	rect.right = x + nWidth;
 
 	if(m_bBracketOn == true)
 		g_pClientDE->ScaleSurfaceToSurface(hDest, m_hBracketOn, &rect, 0);
@@ -276,6 +289,7 @@ bool MainMenu::OnKey(int nKey, bool bFirst)
 		if(m_nButton < 0)
 			m_nButton = MAINMENU_QUIT;
 		m_Buttons[m_nButton].SetHighlight(true, true);
+		return true;
 	}
 	else if(nKey == VK_DOWN)
 	{
@@ -286,13 +300,17 @@ bool MainMenu::OnKey(int nKey, bool bFirst)
 		if(m_nButton >= NUM_MAINMENU_ITEMS)
 			m_nButton = 0;
 		m_Buttons[m_nButton].SetHighlight(true, true);
+		return true;
 	}
 	else if(nKey == VK_RETURN || (nKey == VK_LBUTTON && IsMouseOverItem()))
 	{
 Select:
 		m_Buttons[m_nButton].OnClick(true);
 		if(m_nButton == MAINMENU_QUIT)
-			m_pMenuMgr->ShowDialog(0);
+		{
+			m_pMenuMgr->ShowDialog(MENUDIALOG_QUIT);
+			return true;
+		}
 		else if(m_nButton == MAINMENU_CONTINUE)
 		{
 			switch(m_pMenuMgr->m_nOpenMode)
@@ -306,7 +324,7 @@ Select:
 					break;
 				case 2:
 					m_pMenuMgr->ChangeType(MENUTYPE_INTERMISSION);
-					break;
+					return true;
 			}
 		}
 		else
@@ -359,7 +377,7 @@ void MainMenu::OpenDisplayMenu()
 {
 	m_Buttons[m_nButton].SetHighlight(false, false);
 	m_nButton = MAINMENU_SETUP;
-	m_Buttons[MAINMENU_SETUP].SetHighlight(true, false);
+	m_Buttons[m_nButton].SetHighlight(true, false);
 	Unknown20();
 	m_Buttons[m_nButton].SetCurrent(true);
 	m_bBracketOn = true;
@@ -371,7 +389,7 @@ void MainMenu::OpenSaveMenu()
 {
 	m_Buttons[m_nButton].SetHighlight(false, false);
 	m_nButton = MAINMENU_GAME;
-	m_Buttons[MAINMENU_GAME].SetHighlight(true, false);
+	m_Buttons[m_nButton].SetHighlight(true, false);
 	Unknown20();
 	m_Buttons[m_nButton].SetCurrent(true);
 	m_bBracketOn = true;
@@ -383,7 +401,7 @@ void MainMenu::OpenLoadMenu()
 {
 	m_Buttons[m_nButton].SetHighlight(false, false);
 	m_nButton = MAINMENU_GAME;
-	m_Buttons[MAINMENU_GAME].SetHighlight(true, false);
+	m_Buttons[m_nButton].SetHighlight(true, false);
 	Unknown20();
 	m_Buttons[m_nButton].SetCurrent(true);
 	m_bBracketOn = true;
@@ -395,7 +413,7 @@ void MainMenu::OpenGameMenu()
 {
 	m_Buttons[m_nButton].SetHighlight(false, false);
 	m_nButton = MAINMENU_GAME;
-	m_Buttons[MAINMENU_GAME].SetHighlight(true, false);
+	m_Buttons[m_nButton].SetHighlight(true, false);
 	Unknown20();
 	m_Buttons[m_nButton].SetCurrent(true);
 	m_bBracketOn = true;
@@ -407,7 +425,7 @@ void MainMenu::OpenViewMenu()
 {
 	m_Buttons[m_nButton].SetHighlight(false, false);
 	m_nButton = MAINMENU_VIEW;
-	m_Buttons[MAINMENU_VIEW].SetHighlight(true, false);
+	m_Buttons[m_nButton].SetHighlight(true, false);
 	Unknown20();
 	m_Buttons[m_nButton].SetCurrent(true);
 	m_bBracketOn = true;

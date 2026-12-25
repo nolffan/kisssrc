@@ -40,7 +40,7 @@ void MouseCamera::Update()
 	if(m_hTarget)
 		g_pClientDE->GetObjectPos(m_hTarget, &vTarget);
 	else
-		vTarget = m_vTarget;
+		VEC_COPY(vTarget, m_vTarget);
 	VEC_ADD(vTarget, vTarget, m_vOffset);
 
 	g_pClientDE->GetObjectPos(m_hCamera, &vPos);
@@ -49,9 +49,10 @@ void MouseCamera::Update()
 
 	if(m_bZoom == true)
 	{
-		vNew.x = vDir.x * -32.0f * fOffsets[1] + vPos.x;
-		vNew.y = vDir.y * -32.0f * fOffsets[1] + vPos.y;
-		vNew.z = vDir.z * -32.0f * fOffsets[1] + vPos.z;
+		float fMove = fOffsets[1] * -32.0f;
+		vNew.x = vDir.x * fMove + vPos.x;
+		vNew.y = vDir.y * fMove + vPos.y;
+		vNew.z = vDir.z * fMove + vPos.z;
 
 		DVector vDist;
 		VEC_SUB(vDist, vNew, vTarget);
@@ -94,7 +95,7 @@ void MouseCamera::Update()
 			if(m_hTarget)
 				g_pClientDE->GetObjectPos(m_hTarget, &vTarget);
 			else
-				vTarget = m_vTarget;
+				VEC_COPY(vTarget, m_vTarget);
 			VEC_ADD(vTarget, vTarget, m_vOffset);
 		}
 		OrbitObject(m_hCamera, vTarget, &m_fPitch, 0.0f, &m_fYaw, 0.0f, true);

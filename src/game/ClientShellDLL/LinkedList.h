@@ -81,11 +81,9 @@ class LinkedList
 			for(Node *pNode=m_pHead; pNode; pNode=pNode->m_pNext)
 			{
 				if(CompareItems(pKey, pNode->m_pItem) == 0)
-					break;
+					return pNode->m_pItem;
 			}
-			if(!pNode)
-				return 0;
-			return pNode->m_pItem;
+			return 0;
 		}
 
 		Node	*m_pHead;		// +0x00

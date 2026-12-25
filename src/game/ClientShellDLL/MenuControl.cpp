@@ -128,10 +128,10 @@ void MenuControl::DrawPicture(HSURFACE hDest)
 	m_pDisplay->ScalePos(m_nWidth, m_nHeight, &nWidth, &nHeight);
 
 	DRect rect;
-	rect.left = x;
 	rect.top = y;
-	rect.right = x + nWidth;
+	rect.left = x;
 	rect.bottom = y + nHeight;
+	rect.right = x + nWidth;
 
 	int nState = GetState();
 	if(m_bTransparent == true)
@@ -187,10 +187,10 @@ void MenuControl::DrawClicked(HSURFACE hDest)
 	m_pDisplay->ScalePos(m_nWidth, m_nHeight, &nWidth, &nHeight);
 
 	DRect rect;
-	rect.left = x;
 	rect.top = y;
-	rect.right = x + nWidth;
+	rect.left = x;
 	rect.bottom = y + nHeight;
+	rect.right = x + nWidth;
 
 	int nState = (m_pClientDE->GetTime() - m_fClickTime < 0.25) ? CONTROL_CURRENT : CONTROL_NORMAL;
 	if(nState != m_nLastState || m_pDisplay->m_bClear == true)
@@ -233,10 +233,10 @@ void MenuControl::DrawNormal(HSURFACE hDest)
 	m_pDisplay->ScalePos(m_nWidth, m_nHeight, &nWidth, &nHeight);
 
 	DRect rect;
-	rect.left = x;
 	rect.top = y;
-	rect.right = x + nWidth;
+	rect.left = x;
 	rect.bottom = y + nHeight;
+	rect.right = x + nWidth;
 
 	if(m_pDisplay->m_bClear == true)
 		m_nRedraw = m_pDisplay->m_nBuffers;

@@ -67,7 +67,12 @@ class BitmapFont : public FontFile
 
 		void			GetTextSize(char *pText, int *pWidth, int *pHeight);			// 0x200b3180
 
-		DDWORD			GetHeight()		{return m_hSurface ? m_nHeight : 0;}
+		DDWORD			GetHeight()
+		{
+			if(!m_hSurface)
+				return 0;
+			return m_nHeight;
+		}
 
 		ClientDE		*m_pClientDE;			// +0x520
 		class DisplayMgr	*m_pDisplay;		// +0x524

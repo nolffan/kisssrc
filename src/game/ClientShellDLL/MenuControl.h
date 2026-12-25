@@ -53,22 +53,19 @@ class MenuControl
 			return m_bHighlight == true ? CONTROL_HIGHLIGHT : CONTROL_NORMAL;
 		}
 
-		void			SetPos(DDWORD x, DDWORD y)		{m_nX = x; m_nY = y;}
-
 		void			SetToolTip(char *pText)
 		{
 			if(pText && strlen(pText))
 				strncpy(m_ToolTip, pText, MAX_TOOLTIP);
 		}
 
-		// A part of the picture that is for the mouse.
+		// A part of the picture that is for the mouse, if m_bUseHitRect is true.
 		void			SetHitRect(DDWORD x, DDWORD y, DDWORD nWidth, DDWORD nHeight)
 		{
 			m_nHitX = x;
 			m_nHitY = y;
 			m_nHitWidth = nWidth;
 			m_nHitHeight = nHeight;
-			m_bUseHitRect = true;
 		}
 
 		ClientDE		*m_pClientDE;			// +0x04

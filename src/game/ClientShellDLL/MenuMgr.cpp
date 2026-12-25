@@ -99,15 +99,15 @@ bool MenuMgr::Init(ClientDE *pClientDE, CClientShell *pShell)
 
 	m_nWidth = m_pDisplay->m_nWidth;
 	m_nHeight = m_pDisplay->m_nHeight;
-	m_ScreenRect.left = 0;
 	m_ScreenRect.top = 0;
+	m_ScreenRect.left = 0;
 	m_ScreenRect.right = m_nWidth;
 	m_ScreenRect.bottom = m_nHeight;
 
 	DDWORD nWidth, nHeight;
 	m_pClientDE->GetSurfaceDims(m_hBackground, &nWidth, &nHeight);
-	m_BackgroundRect.left = 0;
 	m_BackgroundRect.top = 0;
+	m_BackgroundRect.left = 0;
 	m_BackgroundRect.right = nWidth;
 	m_BackgroundRect.bottom = nHeight;
 	m_pClientDE->DeleteSurface(m_hBackground);
@@ -123,59 +123,60 @@ bool MenuMgr::Init(ClientDE *pClientDE, CClientShell *pShell)
 
 bool MenuMgr::Open(int nType, int nMode)
 {
-	if(!m_pClientDE)
-		return false;
-	if(m_nState == MENUSTATE_NONE)
-		return false;
-	if(m_nState == MENUSTATE_OPEN)
+	if(m_pClientDE && m_nState != MENUSTATE_NONE)
 	{
-		m_pCursor->m_nPicture = 0;
-		return true;
+		if(m_nState == MENUSTATE_OPEN)
+		{
+			m_pCursor->m_nPicture = 0;
+			return true;
+		}
+
+		m_nOpenMode = nMode;
+		if(nMode == 1)
+			g_pClientDE->RenderUnknownEC("savescreen.pcx", (void*)242, (void*)182);
+
+		if(!m_hBackground)
+		{
+			m_Font.Init(m_pClientDE, m_pDisplay, "interface/menu_normal.pcf", true);
+			m_BoldFont.Init(m_pClientDE, m_pDisplay, "interface/menu_bold.pcf", true);
+			m_HighlightFont.Init(m_pClientDE, m_pDisplay, "interface/menu_mo.pcf", true);
+
+			m_pCursor = new MenuCursor;
+			if(m_pCursor && m_pCursor->Init(m_pDisplay, 0, 2))
+			{
+				bool bOpen;
+
+				m_nState = MENUSTATE_OPEN;
+				if(nType == MENUTYPE_TITLE)
+					bOpen = OpenTitle();
+				else if(nType == MENUTYPE_INTERMISSION)
+					bOpen = OpenIntermission();
+				else
+					bOpen = OpenMain();
+
+				if(bOpen)
+				{
+					m_bIgnoreKeys = false;
+					ResetCursor();
+					m_pDisplay->RequestClear();
+					m_pCursor->m_nPicture = 0;
+					m_pCursor->ForgetBackground();
+					m_pCursor->m_fX = 0;
+					m_pCursor->m_fY = 0;
+					m_pClientDE->SetConsoleEnabled(DFALSE);
+					if(nType != MENUTYPE_INTERMISSION)
+						StartMusic();
+
+					m_fFogEnable = GetVarFloat("FogEnable");
+					m_bFogSaved = true;
+					if(g_pClientShell->m_pCameraSway)
+						g_pClientShell->m_pCameraSway->m_bStop = true;
+					return true;
+				}
+			}
+		}
 	}
-
-	m_nOpenMode = nMode;
-	if(nMode == 1)
-		g_pClientDE->RenderUnknownEC("savescreen.pcx", (void*)242, (void*)182);
-	if(m_hBackground)
-		return false;
-
-	m_Font.Init(m_pClientDE, m_pDisplay, "interface/menu_normal.pcf", true);
-	m_BoldFont.Init(m_pClientDE, m_pDisplay, "interface/menu_bold.pcf", true);
-	m_HighlightFont.Init(m_pClientDE, m_pDisplay, "interface/menu_mo.pcf", true);
-
-	m_pCursor = new MenuCursor;
-	if(!m_pCursor)
-		return false;
-	if(!m_pCursor->Init(m_pDisplay, 0, 2))
-		return false;
-
-	m_nState = MENUSTATE_OPEN;
-	bool bOpen;
-	if(nType == MENUTYPE_TITLE)
-		bOpen = OpenTitle();
-	else if(nType == MENUTYPE_INTERMISSION)
-		bOpen = OpenIntermission();
-	else
-		bOpen = OpenMain();
-	if(!bOpen)
-		return false;
-
-	m_bIgnoreKeys = false;
-	ResetCursor();
-	m_pDisplay->RequestClear();
-	m_pCursor->m_nPicture = 0;
-	m_pCursor->ForgetBackground();
-	m_pCursor->m_fX = 0;
-	m_pCursor->m_fY = 0;
-	m_pClientDE->SetInputState(DFALSE);
-	if(nType != MENUTYPE_INTERMISSION)
-		StartMusic();
-
-	m_fFogEnable = GetVarFloat("FogEnable");
-	m_bFogSaved = true;
-	if(g_pClientShell->m_pCameraSway)
-		g_pClientShell->m_pCameraSway->m_bStop = true;
-	return true;
+	return false;
 }
 
 
@@ -276,49 +277,53 @@ bool MenuMgr::Close(bool bForce)
 {
 	g_pClientShell->m_pWeaponMgr->ReadSlots();
 
-	if(!m_hBackground)
-		return false;
-	if(!m_pClientDE)
-		return false;
-	if(m_nState == MENUSTATE_NONE)
-		return false;
-	if(m_nState == MENUSTATE_CLOSED)
-		return true;
-	if(!m_pClientShell->IsInWorld() && !bForce)
-		return false;
-
-	if(m_pCurrent)
+	if(m_hBackground && m_pClientDE && m_nState != MENUSTATE_NONE)
 	{
-		m_pCurrent->Apply();
-		m_pCurrent->Term();
+		if(m_nState == MENUSTATE_CLOSED)
+			return true;
+
+		if(m_pClientShell->IsInWorld() || bForce)
+		{
+			if(m_pCurrent)
+			{
+				m_pCurrent->Apply();
+				m_pCurrent->Term();
+			}
+			m_nState = MENUSTATE_CLOSED;
+			m_pDisplay->RequestClear();
+
+			if(m_pRoot)
+			{
+				delete m_pRoot;
+				m_pRoot = 0;
+			}
+
+			m_pClientDE->SetConsoleEnabled(DTRUE);
+			Term();
+			g_pClientShell->SaveProfile();
+			g_pClientShell->m_pHudMgr->ReadKeys();
+			StopMusic();
+
+			if(m_bFogSaved == true)
+				m_bFogSaved = false;
+			if(g_pClientShell->m_pCameraSway)
+				g_pClientShell->m_pCameraSway->m_bStop = false;
+			return true;
+		}
 	}
-	m_nState = MENUSTATE_CLOSED;
-	m_pDisplay->RequestClear();
-
-	if(m_pRoot)
-	{
-		delete m_pRoot;
-		m_pRoot = 0;
-	}
-
-	m_pClientDE->SetInputState(DTRUE);
-	Term();
-	g_pClientShell->SaveProfile();
-	g_pClientShell->m_pHudMgr->ReadKeys();
-	StopMusic();
-
-	if(m_bFogSaved == true)
-		m_bFogSaved = false;
-	if(g_pClientShell->m_pCameraSway)
-		g_pClientShell->m_pCameraSway->m_bStop = false;
-	return true;
+	return false;
 }
 
 
 void MenuMgr::ScalePos(DDWORD x, DDWORD y, int *pX, int *pY)
 {
 	if(m_pDisplay)
-		m_pDisplay->ScalePos(x, y, pX, pY);
+	{
+		float fScaleY = m_pDisplay->GetScaleY();
+		float fScaleX = m_pDisplay->GetScaleX();
+		*pX = (int)(x * fScaleX);
+		*pY = (int)(y * fScaleY);
+	}
 }
 
 
@@ -326,7 +331,7 @@ float MenuMgr::GetScaleX()
 {
 	if(!m_pDisplay)
 		return 1.0f;
-	return m_pDisplay->m_nWidth * (1.0f/640.0f);
+	return m_pDisplay->GetScaleX();
 }
 
 
@@ -334,7 +339,7 @@ float MenuMgr::GetScaleY()
 {
 	if(!m_pDisplay)
 		return 1.0f;
-	return m_pDisplay->m_nHeight * (1.0f/480.0f);
+	return m_pDisplay->GetScaleY();
 }
 
 
@@ -393,7 +398,7 @@ void MenuMgr::Draw()
 	}
 
 	HSURFACE hDest = m_pDisplay->m_hScreen;
-	if(m_pDisplay->m_bClear == true || m_bDrawBackground == true)
+	if(m_pDisplay->m_bClear == true && m_bDrawBackground == true)
 	{
 		if(m_hOtherBackground)
 			m_pClientDE->ScaleSurfaceToSurface(hDest, m_hOtherBackground, &m_ScreenRect, &m_BackgroundRect);
@@ -505,7 +510,9 @@ bool MenuMgr::OnKey(int nKey)
 	else if(nKey == VK_LBUTTON || nKey == KEY_MOUSE_FIRST)
 		m_bNewMenu = false;
 
-	return bRoot && bResult;
+	if(bRoot && bResult)
+		return true;
+	return false;
 }
 
 
@@ -517,7 +524,7 @@ void MenuMgr::Update()
 	m_pCursor->Move(m_nWidth, m_nHeight);
 	if(m_bKeys == true)
 	{
-		if(fabs(x - m_pCursor->m_fX) > 2.0 || fabs(y - m_pCursor->m_fY) > 2.0)
+		if(fabs(m_pCursor->m_fX - x) > 2.0 || fabs(m_pCursor->m_fY - y) > 2.0)
 		{
 			if(m_pCursor)
 			{
@@ -667,6 +674,9 @@ void MenuMgr::ShowDialog(int nDialog)
 		case 5:
 			m_pDialog->Open(DIALOG_PICTURES, DIALOG_YESNO, x, y, GetTableString(275));
 			break;
+		case 8:
+			m_pDialog->Open(DIALOG_PICTURES, DIALOG_OKAY, x, y, GetTableString(276));
+			break;
 		case 6:
 		{
 			int nOldType = m_nType;
@@ -676,9 +686,6 @@ void MenuMgr::ShowDialog(int nDialog)
 			m_pDialog->Open(DIALOG_PICTURES, DIALOG_NOYES, x, y, GetTableString(277));
 			break;
 		}
-		case 8:
-			m_pDialog->Open(DIALOG_PICTURES, DIALOG_OKAY, x, y, GetTableString(276));
-			break;
 		case 9:
 			m_pDialog->Open(DIALOG_PICTURES, DIALOG_WAIT, x, y, GetTableString(589));
 			break;
@@ -798,37 +805,39 @@ void MenuMgr::OnDialogAnswer(int nAnswer)
 
 void MenuMgr::FillRect(HSURFACE hDest, DDWORD x, DDWORD y, DDWORD nWidth, DDWORD nHeight, DVector *pColor)
 {
-	int nLeft, nTop;
+	int nLeft, nTop, nRealWidth, nRealHeight;
 	ScalePos(x, y, &nLeft, &nTop);
-	ScalePos(nWidth, nHeight, (int*)&nWidth, (int*)&nHeight);
+	ScalePos(nWidth, nHeight, &nRealWidth, &nRealHeight);
 
 	DRect rect;
-	rect.left = nLeft;
 	rect.top = nTop;
-	rect.right = nLeft + nWidth;
-	rect.bottom = nTop + nHeight;
-	g_pClientDE->FillRect(hDest, &rect, g_pClientDE->SetupColor2(pColor->x, pColor->y, pColor->z, DFALSE));
+	rect.bottom = nTop + nRealHeight;
+	rect.left = nLeft;
+	rect.right = nLeft + nRealWidth;
+	HDECOLOR hColor = g_pClientDE->SetupColor2(pColor->x, pColor->y, pColor->z, DFALSE);
+	g_pClientDE->FillRect(hDest, &rect, hColor);
 }
 
 
 void MenuMgr::DrawFrame(HSURFACE hDest, DDWORD x, DDWORD y, DDWORD nWidth, DDWORD nHeight)
 {
-	int nLeft, nTop;
+	int nLeft, nTop, nRealWidth, nRealHeight;
 	ScalePos(x, y, &nLeft, &nTop);
-	ScalePos(nWidth, nHeight, (int*)&nWidth, (int*)&nHeight);
+	ScalePos(nWidth, nHeight, &nRealWidth, &nRealHeight);
 
 	DRect rect;
-	rect.left = nLeft;
 	rect.top = nTop;
-	rect.right = nLeft + nWidth;
-	rect.bottom = nTop + nHeight;
-	g_pClientDE->FillRect(hDest, &rect, g_pClientDE->SetupColor2(1.0f, 0.5f, 0.0f, DFALSE));
+	rect.bottom = nTop + nRealHeight;
+	rect.left = nLeft;
+	rect.right = nLeft + nRealWidth;
+	HDECOLOR hBorder = g_pClientDE->SetupColor2(1.0f, 0.5f, 0.0f, DFALSE);
+	g_pClientDE->FillRect(hDest, &rect, hBorder);
 
 	HDECOLOR hBlack = g_pClientDE->SetupColor2(0.0f, 0.0f, 0.0f, DFALSE);
-	rect.left++;
 	rect.top++;
-	rect.right--;
 	rect.bottom--;
+	rect.left++;
+	rect.right--;
 	g_pClientDE->FillRect(hDest, &rect, hBlack);
 }
 
@@ -858,11 +867,11 @@ void MenuMgr::OnNewMode()
 }
 
 
-void MenuMgr::OpenDisplayMenu(bool bAsk)
+void MenuMgr::OpenDisplayMenu(int bAsk)
 {
 	if(m_nType == MENUTYPE_MAIN)
 		((MainMenu*)m_pRoot)->OpenDisplayMenu();
-	if(bAsk == true)
+	if(bAsk == 1)
 		ShowDialog(MENUDIALOG_KEEPMODE);
 }
 

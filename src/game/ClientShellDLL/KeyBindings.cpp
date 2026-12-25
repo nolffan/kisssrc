@@ -27,8 +27,9 @@ KeyAction* KeyBindings::FindAction(int nCode)
 {
 	for(LinkedList<KeyAction>::Node *pNode=m_Actions.m_pHead; pNode; pNode=pNode->m_pNext)
 	{
-		if(pNode->m_pItem->m_nCode == nCode)
-			return pNode->m_pItem;
+		KeyAction *pAction = pNode->m_pItem;
+		if(pAction->m_nCode == nCode)
+			return pAction;
 	}
 	return 0;
 }
@@ -142,9 +143,15 @@ KeyTrigger* KeyBindings::GetFirstTrigger(int nCode)
 	KeyAction key;
 	key.m_nCode = nCode;
 
-	KeyAction *pAction = m_Actions.Find(&key);
-	if(!pAction)
+	LinkedList<KeyAction>::Node *pNode;
+	for(pNode=m_Actions.m_pHead; pNode; pNode=pNode->m_pNext)
+	{
+		if(CompareItems(&key, pNode->m_pItem) == 0)
+			break;
+	}
+	if(!pNode)
 		return 0;
+	KeyAction *pAction = pNode->m_pItem;
 	return pAction->m_Triggers.m_pHead->m_pItem;
 }
 

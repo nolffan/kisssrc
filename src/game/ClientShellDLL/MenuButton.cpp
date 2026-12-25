@@ -72,15 +72,15 @@ void MenuButton::FindGlowPos()
 {
 	if(m_bGlowPos != true)
 	{
-		if(m_nWidth > m_nGlowWidth)
-			m_nGlowX = m_nX + (m_nWidth - m_nGlowWidth) / 2;
-		else
+		if(m_nWidth <= m_nGlowWidth)
 			m_nGlowX = m_nX - (m_nGlowWidth - m_nWidth) / 2;
-
-		if(m_nHeight > m_nGlowHeight)
-			m_nGlowY = m_nY + (m_nHeight - m_nGlowHeight) / 2;
 		else
+			m_nGlowX = m_nX + (m_nWidth - m_nGlowWidth) / 2;
+
+		if(m_nHeight <= m_nGlowHeight)
 			m_nGlowY = m_nY - (m_nGlowHeight - m_nHeight) / 2;
+		else
+			m_nGlowY = m_nY + (m_nHeight - m_nGlowHeight) / 2;
 	}
 }
 

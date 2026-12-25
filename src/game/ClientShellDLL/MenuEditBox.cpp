@@ -151,9 +151,9 @@ void MenuEditBox::MakePicture(HSURFACE *pSurface, MenuFont *pFont, char *pLabel,
 		return;
 
 	rect.top = 0;
+	rect.bottom = m_nHeight;
 	rect.left = 0;
 	rect.right = m_nWidth;
-	rect.bottom = m_nHeight;
 	hBlack = g_pClientDE->SetupColor2(0.0f, 0.0f, 0.0f, DFALSE);
 	g_pClientDE->FillRect(*pSurface, &rect, m_bTransparent == true ? m_hTransparent : hBlack);
 
@@ -168,10 +168,10 @@ void MenuEditBox::MakePicture(HSURFACE *pSurface, MenuFont *pFont, char *pLabel,
 		m_pBoldFont->Draw(*pSurface, 0, 2, pLabel);
 
 	HDECOLOR hBorder = g_pClientDE->SetupColor2(1.0f, 0.5f, 0.0f, DFALSE);
-	rect.left = m_nLabelWidth;
-	rect.right = m_nWidth;
 	rect.top = nTop;
 	rect.bottom = nTop + nHeight;
+	rect.left = m_nLabelWidth;
+	rect.right = m_nWidth;
 	g_pClientDE->FillRect(*pSurface, &rect, hBorder);
 
 	rect.top++;
@@ -224,9 +224,10 @@ int MenuEditBox::GetCursorWidth()
 void MenuEditBox::FindPlaces()
 {
 	int nLabelWidth = 0, nLabelHeight = 0;
-	int nWidth = 0, nHeight = 0;
 
 	m_pBoldFont->GetTextSize(m_Label, &nLabelWidth, &nLabelHeight);
+
+	int nWidth = 0, nHeight = 0;
 	m_pVisibleText = &m_Text[m_nFirst];
 	m_pBoldFont->GetTextSize(m_pVisibleText, &nWidth, &nHeight);
 	nHeight = m_pBoldFont->GetHeight();
@@ -336,7 +337,7 @@ void MenuEditBox::AddKey(int nKey)
 			{
 				for(int j=0; j < m_nCursor; j++)
 					sText[j] = m_Text[j];
-				sText[j] = c;
+				sText[m_nCursor] = c;
 				for(j=m_nCursor; m_Text[j] && j < MAX_EDIT_CHARS; j++)
 					sText[j+1] = m_Text[j];
 				sText[j+1] = 0;
@@ -365,8 +366,8 @@ void MenuEditBox::CursorHome()
 
 void MenuEditBox::CursorEnd()
 {
-	m_nFirst = 0;
 	m_nCursor = strlen(m_Text);
+	m_nFirst = 0;
 }
 
 
@@ -445,10 +446,10 @@ void MenuEditBox::Draw(HSURFACE hDest)
 	m_pMgr->ScalePos(m_nWidth, m_nHeight, &nWidth, &nHeight);
 
 	DRect rect;
-	rect.left = x;
 	rect.top = y;
-	rect.right = x + nWidth;
+	rect.left = x;
 	rect.bottom = y + nHeight;
+	rect.right = x + nWidth;
 
 	int nState;
 	if(m_bCurrent)
@@ -493,7 +494,8 @@ void MenuEditBox::Draw(HSURFACE hDest)
 				cursor.top = cursor.bottom - (int)(m_pMgr->GetScaleY() * -2.0f);
 			else
 				cursor.top = cursor.bottom - (int)(m_pMgr->GetScaleY() * 2.0f);
-			g_pClientDE->FillRect(hDest, &cursor, g_pClientDE->SetupColor2(1.0f, 1.0f, 1.0f, DFALSE));
+			HDECOLOR hWhite = g_pClientDE->SetupColor2(1.0f, 1.0f, 1.0f, DFALSE);
+			g_pClientDE->FillRect(hDest, &cursor, hWhite);
 		}
 	}
 }
