@@ -336,7 +336,7 @@ void pickupItem_t::Update()
 
 	if(m_bRemoveIfOwned)
 	{
-		if(!g_pServerShell->m_bNoPrintAll)
+		if(!g_pServerShell->GetGameInfo()->m_nType)
 		{
 			HOBJECT hPlayer = g_pCharMgr->GetFirst(CHAR_PLAYER);
 			CPlayerObj *pPlayer = CPlayerObj::FromHandle(hPlayer);

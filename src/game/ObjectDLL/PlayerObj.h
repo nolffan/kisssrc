@@ -17,7 +17,7 @@ class CPlayerObj : public CBaseClass
 
 		static CPlayerObj*	FromObject(CBaseClass *pObject);	// 0x100ee850
 
-		void		SendVector(DVector *pVec);					// 0x100eef50
+		void		AddVelocity(DVector *pVel);				// 0x100eef50
 		bool		GiveArmor(int nID);							// 0x100f2510
 		bool		GiveItem(int nID, int nCount, bool bSend);	// 0x100f3440
 		bool		AddHealth(float fHealth);					// 0x100f43c0: not more than the maximum
@@ -31,7 +31,7 @@ class CPlayerObj : public CBaseClass
 		DBYTE		m_Unknown058[0xc8];
 		HCLIENT		m_hClient;				// +0x120
 		DBYTE		m_Unknown124[0x74];
-		int			m_Unknown198;			// +0x198
+		int			m_nState;				// +0x198: 1 = alive
 		DBYTE		m_Unknown19c[0xc8];
 		int			m_nCharacter;			// +0x264: 0 to 3
 		DBYTE		m_Unknown268[0x50];

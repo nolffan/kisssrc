@@ -12,7 +12,7 @@ struct GameInfo
 {
 	DDWORD		m_nType;				// +0x00: 0 in a single-player game
 	DBYTE		m_Unknown04[0x38];
-	DDWORD		m_dwFlags3c;			// +0x3c: bits 0 to 5 remove the pieces of armor
+	DDWORD		m_Unknown3c;			// +0x3c: bits 0 to 5 remove the pieces of armor
 };
 
 // The size is 0x1b0c.

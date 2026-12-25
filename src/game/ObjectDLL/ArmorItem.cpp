@@ -96,7 +96,7 @@ void gauntletsArmorItem_t::PreCreate(ObjectCreate *pCreate, int nType)
 void gauntletsArmorItem_t::Update()
 {
 	GameInfo *pInfo = g_pServerShell->GetGameInfo();
-	if(pInfo->m_nType && pInfo && (pInfo->m_dwFlags3c & 0x1))
+	if(pInfo->m_nType && pInfo && (pInfo->m_Unknown3c & 0x1))
 	{
 		Remove(true);
 		return;
@@ -121,7 +121,7 @@ void bootsArmorItem_t::PreCreate(ObjectCreate *pCreate, int nType)
 void bootsArmorItem_t::Update()
 {
 	GameInfo *pInfo = g_pServerShell->GetGameInfo();
-	if(pInfo->m_nType && pInfo && (pInfo->m_dwFlags3c & 0x4))
+	if(pInfo->m_nType && pInfo && (pInfo->m_Unknown3c & 0x4))
 	{
 		Remove(true);
 		return;
@@ -146,7 +146,7 @@ void beltArmorItem_t::PreCreate(ObjectCreate *pCreate, int nType)
 void beltArmorItem_t::Update()
 {
 	GameInfo *pInfo = g_pServerShell->GetGameInfo();
-	if(pInfo->m_nType && pInfo && (pInfo->m_dwFlags3c & 0x2))
+	if(pInfo->m_nType && pInfo && (pInfo->m_Unknown3c & 0x2))
 	{
 		Remove(true);
 		return;
@@ -171,7 +171,7 @@ void breastplateArmorItem_t::PreCreate(ObjectCreate *pCreate, int nType)
 void breastplateArmorItem_t::Update()
 {
 	GameInfo *pInfo = g_pServerShell->GetGameInfo();
-	if(pInfo->m_nType && pInfo && (pInfo->m_dwFlags3c & 0x10))
+	if(pInfo->m_nType && pInfo && (pInfo->m_Unknown3c & 0x10))
 	{
 		Remove(true);
 		return;
@@ -196,7 +196,7 @@ void shoulderplatesArmorItem_t::PreCreate(ObjectCreate *pCreate, int nType)
 void shoulderplatesArmorItem_t::Update()
 {
 	GameInfo *pInfo = g_pServerShell->GetGameInfo();
-	if(pInfo->m_nType && pInfo && (pInfo->m_dwFlags3c & 0x8))
+	if(pInfo->m_nType && pInfo && (pInfo->m_Unknown3c & 0x8))
 	{
 		Remove(true);
 		return;
@@ -221,7 +221,7 @@ void maskArmorItem_t::PreCreate(ObjectCreate *pCreate, int nType)
 void maskArmorItem_t::Update()
 {
 	GameInfo *pInfo = g_pServerShell->GetGameInfo();
-	if(pInfo->m_nType && pInfo && (pInfo->m_dwFlags3c & 0x20))
+	if(pInfo->m_nType && pInfo && (pInfo->m_Unknown3c & 0x20))
 	{
 		Remove(true);
 		return;
