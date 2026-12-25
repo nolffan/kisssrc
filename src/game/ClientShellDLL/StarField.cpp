@@ -22,6 +22,32 @@ void StarField::SetRadius(float fRadius)
 }
 
 
+bool StarArray::Alloc(int nStars)
+{
+	Delete();
+	m_pStars = new Star[nStars];
+	if(m_pStars)
+	{
+		m_nStars = nStars;
+		m_pFree = 0;
+		for(int i=0; i < m_nStars; i++)
+		{
+			Star *pStar = &m_pStars[i];
+			if(pStar)
+			{
+				pStar->m_bUsed = false;
+				pStar->m_pNextFree = m_pFree;
+				m_pFree = pStar;
+			}
+		}
+		return true;
+	}
+	m_nStars = 0;
+	m_pFree = 0;
+	return false;
+}
+
+
 HLOCALOBJ Star::Create(DVector *pPos)
 {
 	ObjectCreate create(OT_SPRITE);

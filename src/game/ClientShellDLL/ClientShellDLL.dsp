@@ -407,5 +407,9 @@ SOURCE=.\Lightning.cpp
 
 SOURCE=.\StarField.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\CreditsMenu.cpp
+# End Source File
 # End Target
 # End Project

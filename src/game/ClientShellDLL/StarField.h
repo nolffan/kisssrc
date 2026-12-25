@@ -23,8 +23,8 @@ class Star
 							m_bUsed = false;
 							m_pNextFree = 0;
 							m_pNext = 0;
+							m_fStartTime = 0.0f;
 							m_vCell.x = m_vCell.y = m_vCell.z = 0.0f;
-							m_Unknown20 = 0;
 							m_hObject = Create(&g_vZero);
 						}
 						~Star()								// 0x200038d0
@@ -35,6 +35,7 @@ class Star
 
 		virtual void	Show()								// 0x200038f0
 						{
+							m_fStartTime = 0.0f;
 						}
 		virtual void	Hide()								// 0x20003900
 						{
@@ -47,38 +48,22 @@ class Star
 		Star			*m_pNext;				// +0x0c: in the list of the stars in use
 		HLOCALOBJ		m_hObject;				// +0x10
 		DVector			m_vCell;				// +0x14
-		int				m_Unknown20;
+		float			m_fStartTime;			// +0x20: not sure. Retail only writes 0.
 };
 
-// The size is 0x18.
-class StarPool
+// The size is 0x0c.
+class StarArray
 {
 	public:
 
-		StarPool(int nStars)
+		StarArray()
 		{
 			m_nStars = 0;
 			m_pStars = 0;
 			m_pFree = 0;
-			m_nMax = nStars;
-			m_nUsed = 0;
-			Alloc(nStars);
-			m_pUsed = 0;
 		}
 
-		~StarPool()											// 0x20003810
-		{
-			Star *pStar = m_pUsed;
-			while(pStar)
-			{
-				Star *pNext = pStar->m_pNext;
-				Free(pStar);
-				pStar = pNext;
-			}
-			m_nUsed = 0;
-			m_pUsed = 0;
-			Delete();
-		}
+		~StarArray()							{Delete();}
 
 		void Delete()										// 0x20003910
 		{
@@ -90,37 +75,11 @@ class StarPool
 			m_nStars = 0;
 		}
 
-		bool Alloc(int nStars)								// 0x20003950
-		{
-			Delete();
-			m_pStars = new Star[nStars];
-			if(!m_pStars)
-			{
-				m_nStars = 0;
-				m_pFree = 0;
-				return false;
-			}
-
-			m_nStars = nStars;
-			m_pFree = 0;
-			for(int i=0; i < m_nStars; i++)
-			{
-				Star *pStar = &m_pStars[i];
-				if(pStar)
-				{
-					pStar->m_bUsed = false;
-					pStar->m_pNextFree = m_pFree;
-					m_pFree = pStar;
-				}
-			}
-			return true;
-		}
+		bool			Alloc(int nStars);					// 0x20003950
 
 		// NULL if all the stars are in use.
 		Star* Take()
 		{
-			if(m_nUsed > m_nMax)
-				return 0;
 			Star *pStar = m_pFree;
 			if(!pStar)
 				return 0;
@@ -131,9 +90,58 @@ class StarPool
 			return pStar;
 		}
 
+		void Free(Star *pStar)
+		{
+			if(pStar - m_pStars < m_nStars)
+			{
+				pStar->Hide();
+				if(pStar)
+				{
+					pStar->m_bUsed = false;
+					pStar->m_pNextFree = m_pFree;
+					m_pFree = pStar;
+				}
+			}
+		}
+
+		int				m_nStars;				// +0x00
+		Star			*m_pStars;				// +0x04
+		Star			*m_pFree;				// +0x08
+};
+
+// The size is 0x18.
+class StarPool
+{
+	public:
+
+		StarPool(int nStars)
+		{
+			m_nMax = nStars;
+			m_nUsed = 0;
+			m_Array.Alloc(nStars);
+			m_pUsed = 0;
+		}
+
+		~StarPool()								{RemoveAll();}	// 0x20003810
+
+		void RemoveAll()
+		{
+			Star *pStar = m_pUsed;
+			while(pStar)
+			{
+				Star *pNext = pStar->m_pNext;
+				m_Array.Free(pStar);
+				pStar = pNext;
+			}
+			m_nUsed = 0;
+			m_pUsed = 0;
+		}
+
 		Star* Add()
 		{
-			Star *pStar = Take();
+			if(m_nUsed > m_nMax)
+				return 0;
+			Star *pStar = m_Array.Take();
 			if(pStar)
 			{
 				if(!m_pUsed)
@@ -151,26 +159,12 @@ class StarPool
 			return pStar;
 		}
 
-		void Free(Star *pStar)
-		{
-			if(pStar - m_pStars < m_nStars)
-			{
-				pStar->Hide();
-				if(pStar)
-				{
-					pStar->m_pNextFree = m_pFree;
-					pStar->m_bUsed = false;
-					m_pFree = pStar;
-				}
-			}
-		}
-
 		void Remove(Star *pStar)
 		{
 			Star *pPrev = 0;
 			Star *pSearch = m_pUsed;
 
-			if(!pStar || pStar < m_pStars || pStar - m_pStars >= m_nStars)
+			if(!pStar || pStar < m_Array.m_pStars || pStar - m_Array.m_pStars >= m_Array.m_nStars)
 				return;
 			while(pSearch)
 			{
@@ -181,7 +175,7 @@ class StarPool
 					else
 						pPrev->m_pNext = pSearch->m_pNext;
 					m_nUsed--;
-					Free(pSearch);
+					m_Array.Free(pSearch);
 					return;
 				}
 				pPrev = pSearch;
@@ -189,9 +183,7 @@ class StarPool
 			}
 		}
 
-		int				m_nStars;				// +0x00
-		Star			*m_pStars;				// +0x04
-		Star			*m_pFree;				// +0x08
+		StarArray		m_Array;				// +0x00
 		Star			*m_pUsed;				// +0x0c
 		int				m_nUsed;				// +0x10
 		int				m_nMax;					// +0x14

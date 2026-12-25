@@ -25,6 +25,7 @@ extern int				g_nDifficulty;			// 0x201c4cb0: SETTINGS_GAME 15, from 0 to 4
 extern HLOCALOBJ		g_hNewObject;			// 0x201d91fc: what NEW_OBJECT made last
 
 extern DVector			g_vUnitX;				// 0x201c8dc0: 1, 0, 0
+extern DVector			g_vAxisZ;				// 0x201c8da0: 0, 0, 1
 extern DVector			g_vZero;				// 0x201c8d80
 extern DVector			g_vHalf;				// 0x201c8d70: 0.5
 extern DVector			g_vQuarter;				// 0x201c8d60: 0.25
