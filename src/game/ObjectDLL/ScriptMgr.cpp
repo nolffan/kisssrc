@@ -75,13 +75,13 @@ void CScriptMgr::InitialUpdate(int nType)
 void CScriptMgr::Update()
 {
 	m_pMaster = new AIScript;
-	if(m_pMaster)
+	if(!m_pMaster)
+		PrintAll("Error:  could not load master script!");
+	else
 	{
 		m_pMaster->Load(m_MasterScript);
 		m_bLoaded = true;
 	}
-	else
-		PrintAll("Error:  could not load master script!");
 
 	g_pServerDE->SetNextUpdate(m_hObject, 0.0f);
 	g_pServerDE->SetObjectState(m_hObject, OBJSTATE_INACTIVE);
@@ -167,7 +167,7 @@ void CScriptRunner::Run()
 		{
 			for(HOBJECT hObject=pGroup->GetFirst(); hObject; hObject=pGroup->GetNext())
 			{
-				CBaseMonster *pMonster = CBaseMonster::FromHandle(hObject);
+				CBaseMonster *pMonster = CBaseMonster::Get(hObject);
 				if(pMonster)
 					pMonster->m_pScript->Start(pScript, pMonster);
 			}

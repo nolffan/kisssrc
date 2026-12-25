@@ -15,6 +15,9 @@
 #include "ScriptState.h"
 #include "Sound.h"
 
+// The constant is 0x3c8efa36.
+#define SCRIPT_RAD(a)	((a) * 0.0174532942f)
+
 
 ScriptState::ScriptState()
 {
@@ -61,14 +64,15 @@ ScriptState::ScriptState()
 
 bool ScriptState::IsInRange(HOBJECT hObject, float *pDist)
 {
-	if(!hObject)
-		return false;
-
-	DVector vPos;
-	g_pServerDE->GetObjectPos(hObject, &vPos);
-	VEC_SUB(vPos, vPos, m_pMonster->m_vPos);
-	*pDist = VEC_MAG(vPos);
-	return *pDist <= m_pMonster->m_fSightRange;
+	if(hObject)
+	{
+		DVector vPos;
+		g_pServerDE->GetObjectPos(hObject, &vPos);
+		*pDist = (vPos - m_pMonster->m_vPos).Mag();
+		if(*pDist <= m_pMonster->m_fSightRange)
+			return true;
+	}
+	return false;
 }
 
 
@@ -118,7 +122,9 @@ HOBJECT ScriptState::FindPlayer()
 			}
 		}
 	}
-	return hBest ? hBest : 0;
+	if(hBest)
+		return hBest;
+	return 0;
 }
 
 
@@ -148,7 +154,9 @@ HOBJECT ScriptState::FindInGroup()
 			}
 		}
 	}
-	return hBest ? hBest : 0;
+	if(hBest)
+		return hBest;
+	return 0;
 }
 
 
@@ -394,7 +402,7 @@ void ScriptState::CheckEnemies(bool bNow)
 
 void ScriptState::CheckTimer()
 {
-	if(m_nTimerLine != LINE_BAD && m_nTimerLine != LINE_DISABLE && m_fTimerEnd < m_pMonster->m_fTime)
+	if(m_nTimerLine != LINE_BAD && m_nTimerLine != LINE_DISABLE && m_pMonster->m_fTime > m_fTimerEnd)
 	{
 		m_nLine = m_nTimerLine;
 		m_nTimerLine = LINE_DISABLE;
@@ -510,14 +518,14 @@ bool ScriptState::GetGotoLine(ScriptLine *pLine, int *pnLine)
 		*pnLine = LINE_BAD;
 		return false;
 	}
-	if(nLine >= m_pScript->m_Lines.m_nItems)
+	if(nLine < m_pScript->m_Lines.m_nItems)
 	{
-		PrintAll("Bad line number, couldn't GOTO!");
-		*pnLine = LINE_BAD;
-		return false;
+		*pnLine = nLine;
+		return true;
 	}
-	*pnLine = nLine;
-	return true;
+	PrintAll("Bad line number, couldn't GOTO!");
+	*pnLine = LINE_BAD;
+	return false;
 }
 
 
@@ -541,18 +549,13 @@ int ScriptState::RunLine(ScriptLine *pLine)
 	switch(pLine->m_nCommand)
 	{
 		case CMD_ABORT_ON_DAMAGE:
-			m_bStopOnDamage = ((ScriptLineBool*)pLine)->m_bVal[0] != 0;
+			m_bStopOnDamage = ((ScriptLineBool*)pLine)->m_bVal[0];
 			DebugPrintf("AbortOnDamage %s", (m_bStopOnDamage == 1) ? "TRUE" : "FALSE");
 			break;
 
 		case CMD_SIGHT_RANGE:
 			m_pMonster->m_fSightRange = ((ScriptLineFloat*)pLine)->m_fVal[0];
-			DebugPrintf("SightRange %.2f", m_pMonster->m_fSightRange);
-			break;
-
-		case CMD_MOVE_TO_POS:
-			m_vMovePos = ((ScriptLineVector*)pLine)->m_vVal;
-			DebugPrintf("MoveToPos (%.2f %.2f %.2f)", m_vMovePos.x, m_vMovePos.y, m_vMovePos.z);
+			DebugPrintf("SightRange %.2f", ((ScriptLineFloat*)pLine)->m_fVal[0]);
 			break;
 
 		case CMD_TIME_OUT:
@@ -564,7 +567,7 @@ int ScriptState::RunLine(ScriptLine *pLine)
 			m_pMonster->m_fTurnTime = m_pMonster->m_fTime;
 			m_bFacePos = true;
 			m_bFaceMoveDir = false;
-			m_vFacePos = ((ScriptLineVector*)pLine)->m_vVal;
+			VEC_COPY(m_vFacePos, ((ScriptLineVector*)pLine)->m_vVal);
 			DebugPrintf("FacePos (%.2f %.2f %.2f)", m_vFacePos.x, m_vFacePos.y, m_vFacePos.z);
 			break;
 
@@ -586,7 +589,7 @@ int ScriptState::RunLine(ScriptLine *pLine)
 			break;
 
 		case CMD_ABORT_ON_ENEMY_SIGHTED:
-			m_bStopOnEnemySighted = ((ScriptLineBool*)pLine)->m_bVal[0] != 0;
+			m_bStopOnEnemySighted = ((ScriptLineBool*)pLine)->m_bVal[0];
 			DebugPrintf("AbortOnEnemySighted %s", (m_bStopOnEnemySighted == 1) ? "TRUE" : "FALSE");
 			break;
 
@@ -602,18 +605,23 @@ int ScriptState::RunLine(ScriptLine *pLine)
 
 		case CMD_TURN_TO_POS:
 			m_pMonster->m_fTurnTime = m_pMonster->m_fTime;
-			m_vFacePos = ((ScriptLineVector*)pLine)->m_vVal;
+			VEC_COPY(m_vFacePos, ((ScriptLineVector*)pLine)->m_vVal);
 			DebugPrintf("TurnToPos (%.2f %.2f %.2f)", m_vFacePos.x, m_vFacePos.y, m_vFacePos.z);
 			break;
 
 		case CMD_TURN_TO_ANGLE:
 			m_pMonster->m_fTurnTime = m_pMonster->m_fTime;
-			m_fTurnAngle = DEG_TO_RAD(((ScriptLineFloat*)pLine)->m_fVal[0]);
+			m_fTurnAngle = SCRIPT_RAD(((ScriptLineFloat*)pLine)->m_fVal[0]);
 			DebugPrintf("TurnToAngle %.2f degrees, %.2f radians", ((ScriptLineFloat*)pLine)->m_fVal[0], m_fTurnAngle);
 			break;
 
+		case CMD_MOVE_TO_POS:
+			VEC_COPY(m_vMovePos, ((ScriptLineVector*)pLine)->m_vVal);
+			DebugPrintf("MoveToPos (%.2f %.2f %.2f)", m_vMovePos.x, m_vMovePos.y, m_vMovePos.z);
+			break;
+
 		case CMD_LOOP_ANIM:
-			m_bLoopAnim = ((ScriptLineBool*)pLine)->m_bVal[0] != 0;
+			*(DBYTE*)&m_bLoopAnim = ((ScriptLineBool*)pLine)->m_bVal[0];
 			DebugPrintf("LoopAnim %s", (m_bLoopAnim == 1) ? "TRUE" : "FALSE");
 			break;
 
@@ -623,8 +631,8 @@ int ScriptState::RunLine(ScriptLine *pLine)
 			break;
 
 		case CMD_YAW_RATE:
-			m_pMonster->m_vTurnRate.y = DEG_TO_RAD(((ScriptLineFloat*)pLine)->m_fVal[0]);
-			DebugPrintf("YawRate %.2f", ((ScriptLineFloat*)pLine)->m_fVal[0]);
+			m_pMonster->m_vTurnRate.y = SCRIPT_RAD(((ScriptLineFloat*)pLine)->m_fVal[0]);
+			DebugPrintf("YawRate %.2f", m_pMonster->m_vTurnRate.y);
 			break;
 
 		case CMD_WALK_SPEED:
@@ -646,11 +654,16 @@ int ScriptState::RunLine(ScriptLine *pLine)
 			break;
 
 		case CMD_GRAVITY:
-			if(((ScriptLineBool*)pLine)->m_bVal[0] == 1)
-				SetFlags(m_pMonster->m_hObject, GetFlags(m_pMonster->m_hObject) | FLAG_GRAVITY);
-			else
-				SetFlags(m_pMonster->m_hObject, GetFlags(m_pMonster->m_hObject) & ~FLAG_GRAVITY);
-			DebugPrintf("Gravity %s", (((ScriptLineBool*)pLine)->m_bVal[0] == 1) ? "TRUE" : "FALSE");
+			{
+				DBYTE bGravity = ((ScriptLineBool*)pLine)->m_bVal[0];
+				DDWORD dwFlags = g_pServerDE->GetObjectFlags(m_pMonster->m_hObject);
+				if(bGravity == 1)
+					dwFlags |= FLAG_GRAVITY;
+				else
+					dwFlags &= ~FLAG_GRAVITY;
+				g_pServerDE->SetObjectFlags(m_pMonster->m_hObject, dwFlags);
+				DebugPrintf("Gravity %s", (bGravity == 1) ? "TRUE" : "FALSE");
+			}
 			break;
 
 		case CMD_JUMP:
@@ -664,28 +677,33 @@ int ScriptState::RunLine(ScriptLine *pLine)
 			break;
 
 		case CMD_FIELD_OF_VIEW:
-			m_pMonster->m_fSightCos = (float)cos(DEG_TO_RAD(((ScriptLineFloat*)pLine)->m_fVal[0]) * 0.5f);
+			m_pMonster->m_fSightCos = (float)cos(MATH_DEGREES_TO_RADIANS(((ScriptLineFloat*)pLine)->m_fVal[0]) * 0.5f);
 			DebugPrintf("FieldOfView %.2f", ((ScriptLineFloat*)pLine)->m_fVal[0]);
 			break;
 
 		case CMD_ALERT_GROUP:
 			m_pMonster->m_bAlertGroup = ((ScriptLineBool*)pLine)->m_bVal[0];
-			DebugPrintf("AlertGroup %s", (m_pMonster->m_bAlertGroup == 1) ? "TRUE" : "FALSE");
+			DebugPrintf("AlertGroup %s", (((ScriptLineBool*)pLine)->m_bVal[0] == 1) ? "TRUE" : "FALSE");
 			break;
 
 		case CMD_GROUP_ALERT_RANGE:
 			m_pMonster->m_fGroupAlertRange = ((ScriptLineFloat*)pLine)->m_fVal[0];
-			DebugPrintf("GroupAlertRange %.2f", m_pMonster->m_fGroupAlertRange);
+			DebugPrintf("GroupAlertRange %.2f", ((ScriptLineFloat*)pLine)->m_fVal[0]);
 			break;
 
 		case CMD_ALERT_NEAR:
 			m_pMonster->m_bAlertNear = ((ScriptLineBool*)pLine)->m_bVal[0];
-			DebugPrintf("AlertNear %s", (m_pMonster->m_bAlertNear == 1) ? "TRUE" : "FALSE");
+			DebugPrintf("AlertNear %s", (((ScriptLineBool*)pLine)->m_bVal[0] == 1) ? "TRUE" : "FALSE");
 			break;
 
 		case CMD_NEAR_ALERT_RANGE:
 			m_pMonster->m_fNearAlertRange = ((ScriptLineFloat*)pLine)->m_fVal[0];
-			DebugPrintf("NearAlertRange %.2f", m_pMonster->m_fNearAlertRange);
+			DebugPrintf("NearAlertRange %.2f", ((ScriptLineFloat*)pLine)->m_fVal[0]);
+			break;
+
+		case CMD_AMBIENT_SOUNDS:
+			m_bAmbientSounds = ((ScriptLineBool*)pLine)->m_bVal[0];
+			DebugPrintf("AmbientSounds %s", (((ScriptLineBool*)pLine)->m_bVal[0] == 1) ? "TRUE" : "FALSE");
 			break;
 
 		case CMD_PLAY_SOUND:
@@ -696,24 +714,19 @@ int ScriptState::RunLine(ScriptLine *pLine)
 		}
 			break;
 
-		case CMD_AMBIENT_SOUNDS:
-			m_bAmbientSounds = ((ScriptLineBool*)pLine)->m_bVal[0] != 0;
-			DebugPrintf("AmbientSounds %s", (m_bAmbientSounds == 1) ? "TRUE" : "FALSE");
-			break;
-
 		case CMD_IGNORE_ALERT_NEAR:
-			m_bIgnoreAlertNear = ((ScriptLineBool*)pLine)->m_bVal[0] != 0;
-			DebugPrintf("IgnoreAlertNear %s", (m_bIgnoreAlertNear == 1) ? "TRUE" : "FALSE");
+			m_bIgnoreAlertNear = ((ScriptLineBool*)pLine)->m_bVal[0];
+			DebugPrintf("IgnoreAlertNear %s", (((ScriptLineBool*)pLine)->m_bVal[0] == 1) ? "TRUE" : "FALSE");
 			break;
 
 		case CMD_IGNORE_ALERT_GROUP:
-			m_bIgnoreAlertGroup = ((ScriptLineBool*)pLine)->m_bVal[0] != 0;
-			DebugPrintf("IgnoreAlertGroup %s", (m_bIgnoreAlertGroup == 1) ? "TRUE" : "FALSE");
+			m_bIgnoreAlertGroup = ((ScriptLineBool*)pLine)->m_bVal[0];
+			DebugPrintf("IgnoreAlertGroup %s", (((ScriptLineBool*)pLine)->m_bVal[0] == 1) ? "TRUE" : "FALSE");
 			break;
 
 		case CMD_STOP_WHEN_GOAL_REACHED:
-			m_bStopWhenGoalReached = ((ScriptLineBool*)pLine)->m_bVal[0] != 0;
-			DebugPrintf("StopWhenGoalReached %s", (m_bStopWhenGoalReached == 1) ? "TRUE" : "FALSE");
+			m_bStopWhenGoalReached = ((ScriptLineBool*)pLine)->m_bVal[0];
+			DebugPrintf("StopWhenGoalReached %s", (((ScriptLineBool*)pLine)->m_bVal[0] == 1) ? "TRUE" : "FALSE");
 			break;
 
 		case CMD_TARGET_OBJECT:
@@ -722,7 +735,7 @@ int ScriptState::RunLine(ScriptLine *pLine)
 			m_nTargetType = TARGET_OBJECT;
 			m_hTarget.Clear();
 			CheckEnemies(true);
-			DebugPrintf("TargetObject %s", m_TargetName);
+			DebugPrintf("TargetObject %s", ((ScriptLineString*)pLine)->m_Val);
 			break;
 
 		case CMD_TARGET_PLAYER:
@@ -739,34 +752,7 @@ int ScriptState::RunLine(ScriptLine *pLine)
 			m_nTargetType = TARGET_GROUP;
 			m_hTarget.Clear();
 			CheckEnemies(true);
-			DebugPrintf("TargetGroup %s", m_TargetName);
-			break;
-
-		case CMD_RANGED_ATTACK_TARGET:
-			if(m_pMonster->CanShoot(m_hTarget))
-			{
-				m_pMonster->m_hEnemy.Set(m_hTarget);
-				m_pMonster->Unknown53();
-			}
-			break;
-
-		case CMD_MELEE_ATTACK_TARGET:
-			if(m_pMonster->CanHit(m_hTarget))
-			{
-				m_pMonster->m_hEnemy.Set(m_hTarget);
-				m_pMonster->Unknown54();
-			}
-			break;
-
-		case CMD_ATTACK_TARGET:
-			if(m_pMonster->CanSeeObject(m_hTarget, true) != -1.0f)
-			{
-				m_pMonster->m_hEnemy.Set(m_hTarget);
-				if(m_pMonster->CanHit(m_hTarget) == true)
-					m_pMonster->Unknown54();
-				else if(m_pMonster->CanShoot(m_hTarget) == true)
-					m_pMonster->Unknown53();
-			}
+			DebugPrintf("TargetGroup %s", ((ScriptLineString*)pLine)->m_Val);
 			break;
 
 		case CMD_IF_TARGET_VISIBLE_GOTO:
@@ -785,25 +771,41 @@ int ScriptState::RunLine(ScriptLine *pLine)
 			}
 			break;
 
+		case CMD_RANGED_ATTACK_TARGET:
+			if(m_pMonster->CanShoot(m_hTarget))
+			{
+				m_pMonster->m_hEnemy.Set(m_hTarget);
+				m_pMonster->Unknown53();
+			}
+			break;
+
+		case CMD_MELEE_ATTACK_TARGET:
+			if(m_pMonster->CanHit(m_hTarget))
+			{
+				m_pMonster->m_hEnemy.Set(m_hTarget);
+				m_pMonster->Unknown54();
+			}
+			break;
+
 		case CMD_ON_ENEMY_SIGHTED_GOTO:
 			if(GetGotoLine(pLine, &m_nSightedLine) == true)
 				DebugPrintf("OnEnemySighted_Goto line %i", m_nSightedLine);
 			break;
 
+		case CMD_ON_ENEMY_OUT_OF_RANGE_GOTO:
+			if(GetGotoLine(pLine, &m_nOutOfRangeLine) == true)
+				DebugPrintf("OnEnemyOutOfRange_Goto line %i", m_nOutOfRangeLine);
+			break;
+
 		case CMD_CHECK_FOR_ENEMY_INTERVAL:
 			m_fCheckInterval = ((ScriptLineFloat*)pLine)->m_fVal[0];
-			DebugPrintf("CheckForTargetInterval %.2f", m_fCheckInterval);
+			DebugPrintf("CheckForTargetInterval %.2f", ((ScriptLineFloat*)pLine)->m_fVal[0]);
 			break;
 
 		case CMD_TURN_TO_TARGET:
 			m_pMonster->m_fTurnTime = m_pMonster->m_fTime;
 			m_fEndTime = m_pMonster->m_fTime + ((ScriptLineFloat*)pLine)->m_fVal[0];
 			DebugPrintf("TurnToTarget %.2f", ((ScriptLineFloat*)pLine)->m_fVal[0]);
-			break;
-
-		case CMD_ON_ENEMY_OUT_OF_RANGE_GOTO:
-			if(GetGotoLine(pLine, &m_nOutOfRangeLine) == true)
-				DebugPrintf("OnEnemyOutOfRange_Goto line %i", m_nOutOfRangeLine);
 			break;
 
 		case CMD_IF_RANDOM_LESS_THAN25_GOTO:
@@ -828,9 +830,6 @@ int ScriptState::RunLine(ScriptLine *pLine)
 				m_nLine = nLine - 1;
 				DebugPrintf("===>>> If_RandomLessThan50_Goto line %i <<<===", nLine);
 			}
-			break;
-
-		case CMD_BREAK:
 			break;
 
 		case CMD_START_TIMER:
@@ -866,6 +865,17 @@ int ScriptState::RunLine(ScriptLine *pLine)
 			{
 				m_nLine = nLine - 1;
 				DebugPrintf("===>>> If_DamageFromMonster_Goto line %i <<<===", nLine);
+			}
+			break;
+
+		case CMD_ATTACK_TARGET:
+			if(m_pMonster->CanSeeObject(m_hTarget, true) != -1.0f)
+			{
+				m_pMonster->m_hEnemy.Set(m_hTarget);
+				if(m_pMonster->CanHit(m_hTarget) == true)
+					m_pMonster->Unknown54();
+				else if(m_pMonster->CanShoot(m_hTarget) == true)
+					m_pMonster->Unknown53();
 			}
 			break;
 
@@ -910,23 +920,26 @@ int ScriptState::RunLine(ScriptLine *pLine)
 			break;
 
 		case CMD_CAN_BE_MOVED:
-			m_bCanBeMoved = ((ScriptLineBool*)pLine)->m_bVal[0] != 0;
+			m_bCanBeMoved = ((ScriptLineBool*)pLine)->m_bVal[0];
 			DebugPrintf("CanBemoved %s", (m_bCanBeMoved == 1) ? "TRUE" : "FALSE");
 			break;
 
 		case CMD_INNER_ZONE:
 			m_pMonster->m_fMeleeRange = ((ScriptLineFloat*)pLine)->m_fVal[0];
-			DebugPrintf("InnerZone %.2f", m_pMonster->m_fMeleeRange);
+			DebugPrintf("InnerZone %.2f", ((ScriptLineFloat*)pLine)->m_fVal[0]);
 			break;
 
 		case CMD_MIDDLE_ZONE:
 			m_pMonster->m_Unknown1e8 = ((ScriptLineFloat*)pLine)->m_fVal[0];
-			DebugPrintf("MiddleZone %.2f", m_pMonster->m_Unknown1e8);
+			DebugPrintf("MiddleZone %.2f", ((ScriptLineFloat*)pLine)->m_fVal[0]);
 			break;
 
 		case CMD_OUTER_ZONE:
 			m_pMonster->m_fMaxRange = ((ScriptLineFloat*)pLine)->m_fVal[0];
-			DebugPrintf("OuterZone %.2f", m_pMonster->m_fMaxRange);
+			DebugPrintf("OuterZone %.2f", ((ScriptLineFloat*)pLine)->m_fVal[0]);
+			break;
+
+		case CMD_BREAK:
 			break;
 
 		default:
@@ -947,8 +960,10 @@ void ScriptState::RunLines()
 {
 	int nKind = KIND_NOW;
 
-	while(m_nLine < m_pScript->m_Lines.m_nItems)
+	do
 	{
+		if(m_nLine >= m_pScript->m_Lines.m_nItems)
+			break;
 		m_pScriptLine = m_pScript->m_Lines.m_pItems[m_nLine];
 		if(m_pScriptLine->m_nCommand == CMD_END)
 		{
@@ -958,9 +973,8 @@ void ScriptState::RunLines()
 		}
 		nKind = RunLine(m_pScriptLine);
 		m_nLine++;
-		if(!nKind)
-			break;
 	}
+	while(nKind);
 	if(m_nLine >= m_pScript->m_Lines.m_nItems && nKind)
 		Stop();
 }
@@ -984,22 +998,21 @@ int ScriptState::Start(char *pName, CBaseMonster *pMonster)
 		return SCRIPT_NOTREADY;
 
 	m_pScript = g_pScriptMgr->FindScript(pName);
-	if(!m_pScript)
+	if(m_pScript)
 	{
-		PrintAll("ERROR: could not start script %s.", pName);
-		return SCRIPT_FAILED;
+		m_pMonster = pMonster;
+		if(pMonster->m_nState != MSTATE_SCRIPT)
+		{
+			SaveMonster();
+			m_pMonster->m_nState = MSTATE_SCRIPT;
+		}
+		m_nLine = 0;
+		m_pScriptLine = m_pScript->m_Lines.m_pItems[0];
+		RunLines();
+		return SCRIPT_STARTED;
 	}
-
-	m_pMonster = pMonster;
-	if(pMonster->m_nState != MSTATE_SCRIPT)
-	{
-		SaveMonster();
-		m_pMonster->m_nState = MSTATE_SCRIPT;
-	}
-	m_nLine = 0;
-	m_pScriptLine = m_pScript->m_Lines.m_pItems[0];
-	RunLines();
-	return SCRIPT_STARTED;
+	PrintAll("ERROR: could not start script %s.", pName);
+	return SCRIPT_FAILED;
 }
 
 
@@ -1013,22 +1026,21 @@ int ScriptState::Start(AIScript *pScript, CBaseMonster *pMonster)
 		return SCRIPT_NOTREADY;
 
 	m_pScript = pScript;
-	if(!pScript)
+	if(pScript)
 	{
-		PrintAll("ERROR: got a NULL script.");
-		return SCRIPT_FAILED;
+		m_pMonster = pMonster;
+		if(pMonster->m_nState != MSTATE_SCRIPT)
+		{
+			SaveMonster();
+			m_pMonster->m_nState = MSTATE_SCRIPT;
+		}
+		m_nLine = 0;
+		m_pScriptLine = m_pScript->m_Lines.m_pItems[0];
+		RunLines();
+		return SCRIPT_STARTED;
 	}
-
-	m_pMonster = pMonster;
-	if(pMonster->m_nState != MSTATE_SCRIPT)
-	{
-		SaveMonster();
-		m_pMonster->m_nState = MSTATE_SCRIPT;
-	}
-	m_nLine = 0;
-	m_pScriptLine = m_pScript->m_Lines.m_pItems[0];
-	RunLines();
-	return SCRIPT_STARTED;
+	PrintAll("ERROR: got a NULL script.");
+	return SCRIPT_FAILED;
 }
 
 
@@ -1062,7 +1074,7 @@ void ScriptState::SaveMonster()
 	m_fSaved1e8 = m_pMonster->m_Unknown1e8;
 	m_fSavedMaxRange = m_pMonster->m_fMaxRange;
 	m_hSavedEnemy = m_pMonster->m_hEnemy;
-	m_vSavedTurnRate = m_pMonster->m_vTurnRate;
+	VEC_COPY(m_vSavedTurnRate, m_pMonster->m_vTurnRate);
 }
 
 
@@ -1082,7 +1094,7 @@ void ScriptState::RestoreMonster()
 	m_pMonster->m_Unknown1e8 = m_fSaved1e8;
 	m_pMonster->m_fMaxRange = m_fSavedMaxRange;
 	m_pMonster->m_hEnemy.Set(m_hSavedEnemy);
-	m_pMonster->m_vTurnRate = m_vSavedTurnRate;
+	VEC_COPY(m_pMonster->m_vTurnRate, m_vSavedTurnRate);
 }
 
 
@@ -1170,15 +1182,15 @@ void ScriptState::Load(HMESSAGEREAD hRead, HOBJECT hObject)
 	g_pServerDE->ReadFromMessageVector(hRead, &m_vFacePos);
 	m_fTurnAngle = g_pServerDE->ReadFromMessageFloat(hRead);
 	g_pServerDE->ReadFromMessageVector(hRead, &m_vMovePos);
-	LoadBool(hRead, &m_bStopOnDamage);
-	LoadBool(hRead, &m_bStopOnEnemySighted);
+	m_bStopOnDamage = g_pServerDE->ReadFromMessageByte(hRead);
+	m_bStopOnEnemySighted = g_pServerDE->ReadFromMessageByte(hRead);
 	LoadBool(hRead, &m_bWalk);
 	LoadBool(hRead, &m_bLoopAnim);
-	LoadBool(hRead, &m_bAmbientSounds);
-	LoadBool(hRead, &m_bIgnoreAlertNear);
-	LoadBool(hRead, &m_bIgnoreAlertGroup);
-	LoadBool(hRead, &m_bStopWhenGoalReached);
-	LoadBool(hRead, &m_bCanBeMoved);
+	m_bAmbientSounds = g_pServerDE->ReadFromMessageByte(hRead);
+	m_bIgnoreAlertNear = g_pServerDE->ReadFromMessageByte(hRead);
+	m_bIgnoreAlertGroup = g_pServerDE->ReadFromMessageByte(hRead);
+	m_bStopWhenGoalReached = g_pServerDE->ReadFromMessageByte(hRead);
+	m_bCanBeMoved = g_pServerDE->ReadFromMessageByte(hRead);
 	m_fReachedGoalDist = g_pServerDE->ReadFromMessageFloat(hRead);
 	m_fTimerEnd = g_pServerDE->ReadFromMessageFloat(hRead);
 	m_nTimerLine = g_pServerDE->ReadFromMessageDWord(hRead);

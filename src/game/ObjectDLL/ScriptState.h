@@ -85,15 +85,15 @@ class ScriptState
 		DVector			m_vFacePos;			// +0x28
 		float			m_fTurnAngle;		// +0x34
 		DVector			m_vMovePos;			// +0x38
-		bool			m_bStopOnDamage;	// +0x44
-		bool			m_bStopOnEnemySighted;	// +0x45
+		DBYTE			m_bStopOnDamage;	// +0x44
+		DBYTE			m_bStopOnEnemySighted;	// +0x45
 		bool			m_bWalk;			// +0x46: false: run
 		bool			m_bLoopAnim;		// +0x47
-		bool			m_bAmbientSounds;	// +0x48
-		bool			m_bIgnoreAlertNear;	// +0x49
-		bool			m_bIgnoreAlertGroup;	// +0x4a
-		bool			m_bStopWhenGoalReached;	// +0x4b
-		bool			m_bCanBeMoved;		// +0x4c
+		DBYTE			m_bAmbientSounds;	// +0x48
+		DBYTE			m_bIgnoreAlertNear;	// +0x49
+		DBYTE			m_bIgnoreAlertGroup;	// +0x4a
+		DBYTE			m_bStopWhenGoalReached;	// +0x4b
+		DBYTE			m_bCanBeMoved;		// +0x4c
 		float			m_fReachedGoalDist;	// +0x50
 		float			m_fTimerEnd;		// +0x54
 		int				m_nTimerLine;		// +0x58: the line numbers of the events

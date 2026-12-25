@@ -327,7 +327,7 @@ class AIScript
 		int				ParseLine(char *pText, ScriptLine **ppLine, int nLine, char *pFilename);	// 0x10096700
 		void			DoLoadCommand(int nCommand, ScriptLine *pLine, int nLine, char *pFilename);	// 0x10096870
 		void			DoObjectCommand(int nCommand, ScriptLine *pLine, int nLine, char *pFilename);	// 0x100969e0
-		void			AddGoto(int nCommand, ScriptLine *pLine);				// 0x10096c10
+		void			AddGoto(int nCommand, ScriptLine *pLine, int nLine, char *pFilename);		// 0x10096c10
 		void			DoGotoCommand(int nCommand, ScriptLine *pLine, int nLine, char *pFilename);	// 0x10096cc0
 		void			SetLabels();											// 0x10096d40
 

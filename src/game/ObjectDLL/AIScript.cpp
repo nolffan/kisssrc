@@ -545,21 +545,17 @@ void AIScript::PrintError(int nCommand, int nError, int nLine, char *pFilename)
 	switch(nError)
 	{
 		case SCRIPTERR_EXTRA:
+		case SCRIPTERR_PARAM1:
+		case SCRIPTERR_PARAM2:
+		case SCRIPTERR_PARAM3:
+		case SCRIPTERR_QUOTES:
 			sprintf(text, s_ErrorTexts[nError]);
 			break;
 		case SCRIPTERR_MISSING:
 			sprintf(text, s_ErrorTexts[nError], g_CommandNames[nCommand]);
 			break;
-		case SCRIPTERR_PARAM1:
-		case SCRIPTERR_PARAM2:
-		case SCRIPTERR_PARAM3:
-			sprintf(text, s_ErrorTexts[nError]);
-			break;
 		case SCRIPTERR_TOOLONG:
 			sprintf(text, s_ErrorTexts[nError], SCRIPTARG_LEN);
-			break;
-		case SCRIPTERR_QUOTES:
-			sprintf(text, s_ErrorTexts[nError]);
 			break;
 		case SCRIPTERR_NOOBJECT:
 			sprintf(text, s_ErrorTexts[nError]);
@@ -577,13 +573,16 @@ ScriptLine* AIScript::AllocLine(int nCommand)
 {
 	ScriptLine *pLine = 0;
 
-	if(nCommand < 0 || nCommand == CMD_COMMENT1 || nCommand == CMD_COMMENT2 || nCommand == CMD_REM || nCommand >= NUM_CMDS)
+	if(nCommand <= CMD_NONE || nCommand == CMD_COMMENT1 || nCommand == CMD_COMMENT2 || nCommand == CMD_REM || nCommand >= NUM_CMDS)
 		return 0;
 
 	switch(s_nLineTypes[nCommand])
 	{
 		case -1:
 			return 0;
+		case LINE_EMPTY:
+			pLine = new ScriptLineEmpty;
+			break;
 		case LINE_FLOAT:
 			pLine = new ScriptLineFloat;
 			break;
@@ -598,9 +597,6 @@ ScriptLine* AIScript::AllocLine(int nCommand)
 			break;
 		case LINE_BOOL:
 			pLine = new ScriptLineBool;
-			break;
-		case LINE_EMPTY:
-			pLine = new ScriptLineEmpty;
 			break;
 		default:
 			PrintAll("AllocateScriptLineForCommand: unknown command %i", nCommand);
@@ -650,18 +646,17 @@ Done:
 
 	ScriptLine *pLine = AllocLine(nCommand);
 	*ppLine = pLine;
-	if(!pLine)
-		return CMD_NONE;
-
-	int nError = pLine->Parse(args, nArgs);
-	if(nError)
+	if(pLine)
 	{
+		int nError = pLine->Parse(args, nArgs);
+		if(!nError)
+			return nCommand;
+
 		delete pLine;
 		*ppLine = 0;
 		PrintError(nCommand, nError, nLine, pFilename);
-		return CMD_NONE;
 	}
-	return nCommand;
+	return CMD_NONE;
 }
 
 
@@ -787,7 +782,7 @@ void AIScript::DoObjectCommand(int nCommand, ScriptLine *pLine, int nLine, char 
 //	PURPOSE:	Adds a line that goes to a label. SetLabels gives the number of the line.
 // ----------------------------------------------------------------------- //
 
-void AIScript::AddGoto(int nCommand, ScriptLine *pLine)
+void AIScript::AddGoto(int nCommand, ScriptLine *pLine, int nLine, char *pFilename)
 {
 	if(!pLine)
 		return;
@@ -821,7 +816,7 @@ void AIScript::DoGotoCommand(int nCommand, ScriptLine *pLine, int nLine, char *p
 		nCommand == CMD_IF_TARGETTING_OBJECT_GOTO ||
 		nCommand == CMD_IF_HEALTH_LESS_THAN_HALF_GOTO ||
 		nCommand == CMD_IF_HEALTH_LESS_THAN_QUARTER_GOTO)
-		AddGoto(nCommand, pLine);
+		AddGoto(nCommand, pLine, nLine, pFilename);
 }
 
 
@@ -865,7 +860,7 @@ bool AIScript::Load(char *pFilename)
 
 	m_pLabels = new ScriptLabels;
 	int nLine = 0;
-	while(pStream->ReadString(text, sizeof(text)) != 1)
+	while(pStream->ReadTextLine(text, sizeof(text)) != 1)
 	{
 		int nCommand = ParseLine(text, &pLine, nLine, pFilename);
 		if(nCommand == CMD_NONE)
