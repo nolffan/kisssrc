@@ -339,5 +339,13 @@ SOURCE=.\PauseTextScreen.cpp
 
 SOURCE=.\LoadingScreen.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\PolyStrip.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StripSphere.cpp
+# End Source File
 # End Target
 # End Project
