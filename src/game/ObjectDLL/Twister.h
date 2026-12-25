@@ -10,6 +10,15 @@
 
 #define MAX_TWISTER_TARGETS	5
 
+// An object in front of the player. The size is 0x20.
+struct TwisterTarget
+{
+	DVector		m_vPos;				// +0x00
+	float		m_fDist;			// +0x0c
+	DVector		m_vDir;				// +0x10
+	CBaseClass	*m_pObject;			// +0x1c
+};
+
 // The size is 0x144.
 class TwisterWeapon : public PlayerWeapon
 {
@@ -30,8 +39,8 @@ class TwisterWeapon : public PlayerWeapon
 		bool		m_bFire;		// +0x78
 		bool		m_bFired;		// +0x79
 		Timer		m_ShotTimer;		// +0x7c: each 0.5 seconds are one shot for the statistics
-		DBYTE		m_Unknown90[0xa0];		// +0x90
-		SafeRef		m_Targets[MAX_TWISTER_TARGETS];		// +0x130
+		TwisterTarget	m_Targets[MAX_TWISTER_TARGETS];		// +0x90: the nearest is the first
+		SafeRef		m_hTargets[MAX_TWISTER_TARGETS];		// +0x130: the targets of the last update
 };
 
 #endif  // __TWISTER_H__

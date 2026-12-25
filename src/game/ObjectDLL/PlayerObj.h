@@ -132,7 +132,8 @@ class CPlayerObj : public CBaseClass
 		Timer		m_ChaosHeartTimer;		// +0x16c
 		DBYTE		m_Unknown180[0x18];
 		int			m_nState;				// +0x198: 1 = alive
-		DBYTE		m_Unknown19c[0x30];
+		int			m_Unknown19c;
+		DBYTE		m_Unknown1a0[0x2c];
 		float		m_fHealth;				// +0x1cc
 		DBYTE		m_Unknown1d0[0x18];
 		char		m_Name[33];				// +0x1e8

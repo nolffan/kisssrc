@@ -147,11 +147,9 @@ void SpiritLanceWeapon::Fire(AimFrame *pAim, HOBJECT hIgnore)
 	float fHalf = hit.m_fDist * 0.5f;
 	DVector vMiddle = pAim->m_vForward * fHalf + pAim->m_vPos;
 	SphereList list(&vMiddle, fHalf * 1.2f);
-	ObjectLink *pLink;
-
-	while(pLink = list.GetNext())
+	HOBJECT hObject = 0;
+	while(list.Next(&hObject))
 	{
-		HOBJECT hObject = pLink->m_hObject;
 		CBaseClass *pObject = CBaseClass::FromHandle(hObject);
 		if(!pObject || pObject->m_hObject == hIgnore)
 			continue;
@@ -230,11 +228,9 @@ void SpiritLanceWeapon::Explode(DVector vPos, HOBJECT hIgnore)
 	float fRange = s_fDamageRadius * 4.0f;
 	HOBJECT hPlayer = m_pPlayer->m_hObject;
 	SphereList list(&vPos, s_fDamageRadius * 2.0f);
-	ObjectLink *pLink;
-
-	while(pLink = list.GetNext())
+	HOBJECT hObject = 0;
+	while(list.Next(&hObject))
 	{
-		HOBJECT hObject = pLink->m_hObject;
 		DVector vObject;
 		g_pServerDE->GetObjectPos(hObject, &vObject);
 

@@ -252,11 +252,9 @@ void jackInTheBox_t::Update()
 
 	float fRange = m_fActivateRange;
 	SphereList list(&vPos, fRange);
-	ObjectLink *pLink;
-
-	while(pLink = list.GetNext())
+	HOBJECT hObject = 0;
+	while(list.Next(&hObject))
 	{
-		HOBJECT hObject = pLink->m_hObject;
 		bool bActivate = false;
 
 		CPlayerObj *pPlayer = CPlayerObj::FromHandle(hObject);
@@ -364,11 +362,9 @@ void jackInTheBox_t::Explode()
 	SendExplosion(1, vPos, m_vHitNormal);
 
 	SphereList list(&vPos, m_fDamageRange);
-	ObjectLink *pLink;
-
-	while(pLink = list.GetNext())
+	HOBJECT hObject = 0;
+	while(list.Next(&hObject))
 	{
-		HOBJECT hObject = pLink->m_hObject;
 		CBaseClass::FromHandle(hObject);
 
 		DVector vObject;

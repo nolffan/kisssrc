@@ -787,5 +787,9 @@ SOURCE=.\SpiritLance.cpp
 
 SOURCE=.\Stargaze.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\Twister.cpp
+# End Source File
 # End Target
 # End Project
