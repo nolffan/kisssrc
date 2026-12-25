@@ -152,9 +152,12 @@ TARGETS = [
     dict(label="client.exe", what="the engine", kind="image",
          shipped=REFERENCE + "/client.exe", stem="client",
          built="src/engine/client/Release/client.exe", optional=True,
-         # 1.13 (2001-02-08). provisional: libcmt.lib (8799's) from
-         # onexit.obj (0x1d203ac) to .text's end; 429 unique hits, one run
-         app=[(0x01ca1000, 0x01d203ac)]),
+         # 1.13 (2001-02-08). Up to the import thunks (0x1d1fe80: winmm,
+         # DINPUT, DSOUND, ole32), which the linker writes. Then the data
+         # formats of dinput.lib (0x1d1fea0: a table of 16-byte
+         # elements), more import thunks, and libcmt.lib (8799's) from
+         # fpinit.obj (0x1d2034c)
+         app=[(0x01ca1000, 0x01d1fe80)]),
     dict(label="server.dll", what="the engine's server", kind="image",
          shipped=REFERENCE + "/server.dll", stem="server",
          built="src/engine/server/Release/server.dll", optional=True,

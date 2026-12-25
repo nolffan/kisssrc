@@ -1,0 +1,5 @@
+addr,reason
+0x1cc0064,"NOT A FUNCTION: interior block of 0x1cbfd60 (w_LoadWorldBsp): 0x1cc0062 is `test eax,eax` and 0x1cc0064 is the `je 0x1cc0077` after it; nothing calls or jumps to 0x1cc0064"
+0x1ccca47,"NOT A FUNCTION: interior block of 0x1ccc870 (sm_SaveObjectData): it is the return address of the call at 0x1ccca42, and `add esp,8` at 0x1ccca49 removes the arguments of that call; nothing calls or jumps to 0x1ccca47"
+0x1ce4e6c,"NOT A FUNCTION: interior block of 0x1ce4bd0: the code runs into it from the `je 0x1ce4e8c` at 0x1ce4e6a, and its two instructions read ebx and ebp of the function; nothing calls or jumps to 0x1ce4e6c"
+0x1ce7169,"NOT A FUNCTION: interior block of 0x1ce6f70 (DoSolidWMCollision): decoded from that start, 0x1ce7164 is `mov dword ptr [esp+0x94],eax` (89 84 24 94 00 00 00), so 0x1ce7169 is inside it; nothing calls or jumps to 0x1ce7169"
