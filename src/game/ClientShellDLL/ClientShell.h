@@ -23,6 +23,21 @@ class PlayerModel;			// 0x200b99b0, the size is 0x1c8
 class ScreenMgr;			// 0x200ad190, the size is 8
 class WeaponMgr;			// 0x2009d890, the size is 0x80
 
+// What the client shell does.
+enum ClientState
+{
+	CLIENTSTATE_NONE		= 0,
+	CLIENTSTATE_PLAY		= 1,
+	CLIENTSTATE_MENU		= 2,
+	CLIENTSTATE_MOVIES		= 3,		// the movies at the start of the game
+	CLIENTSTATE_LOADING		= 4,
+	CLIENTSTATE_LOADSCREEN	= 5,
+	CLIENTSTATE_PAUSED		= 6,
+	CLIENTSTATE_SCORES		= 7,		// the end of a level
+	CLIENTSTATE_SHUTDOWN	= 8,
+	CLIENTSTATE_ENDMOVIE	= 15
+};
+
 // A member of the client shell. The class is not written yet: the base class
 // is the menu of 0x200221d0. The size is 0x12f4.
 class MessageWindow
@@ -75,6 +90,8 @@ class CClientShell : public CClientShellDE
 		// pWorld is "" for a demo, and NULL for a saved game. pRecord is the
 		// file for a new demo, and pDemo is the demo to play: or NULL.
 		bool			StartGame(char *pWorld, char *pSave, int nMode, char *pRecord, char *pDemo, int p6);	// 0x200cd030
+		void			StartLoading(int bScreen);			// 0x200cdc80
+		void			StopLoading(int nState);			// 0x200cdcf0
 		void			SaveProfile();						// 0x200cc220: not sure
 		void			GetCameraPos(DVector *pPos);		// 0x200cd8f0
 		void			SetCameraPos(DVector *pPos);		// 0x200cd8d0

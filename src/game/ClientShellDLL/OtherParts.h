@@ -6,6 +6,8 @@
 #define __OTHERPARTS_H__
 
 #include "ClientGlobals.h"
+#include "ClientData.h"
+#include "GameInfo.h"
 
 // 0x200b73d0. The size is 0x10c.
 class CameraSway
@@ -56,5 +58,31 @@ class SoundSetup
 };
 
 extern SoundSetup	*g_pSoundSetup;		// 0x201d3104
+
+#ifndef __NETCLIENT_H__
+// The client in a network game. 0x200be850. The size is 0x2a98.
+class NetClient
+{
+	public:
+
+		bool			Init();								// 0x200bf6d0: finds the services
+		char*			GetServiceName(char *pText);		// 0x200bf850: from the text for the player; 0 if there is none
+		void			ReadGameSettings();					// 0x200bf990: from g_pSettings to m_Game
+
+		NetService		*m_pServices;			// +0x0000
+		NetHost			m_Host;					// +0x0004
+		GameInfo		m_Game;					// +0x1050
+		int				m_Unknown2964;
+		NetSession		*m_pSessions;			// +0x2968
+		DBYTE			m_Unknown296c[0x18];
+		DBYTE			m_nID;					// +0x2984: of this client
+		ClientData		m_Data;					// +0x2988
+};
+
+extern NetClient	g_NetClient;		// 0x201c5db0
+#endif
+
+// The names of the services in the string table: 4 items.
+extern int			g_nServiceTexts[];	// 0x201169d0
 
 #endif  // __OTHERPARTS_H__

@@ -339,5 +339,9 @@ SOURCE=.\MouseMenu.cpp
 
 SOURCE=.\JoystickMenu.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\HostMenu.cpp
+# End Source File
 # End Target
 # End Project
