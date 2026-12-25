@@ -1,7 +1,9 @@
 // MusicPlayer.cpp -- the objects of DirectMusic: the performance, the port, and lists of what is in memory.
 //
 // cshell.dll 0x200ce1b0 to 0x200d1970. The names are ours. The retail code
-// has no optimization (/Od).
+// has no optimization (/Od). Without optimization the names and the order of
+// the local variables give the layout of the stack (the
+// compiler uses a hash of the name), thus do not change them.
 
 #include <windows.h>
 #include <initguid.h>
@@ -156,10 +158,10 @@ bool MusicPlayer::CreatePerformance()
 // The default port, or the first port that has DLS.
 bool MusicPlayer::CreatePort()
 {
-	HRESULT hResult = S_OK;
-	DMUS_PORTPARAMS7 params;
-	DMUS_PORTCAPS caps;
+	HRESULT result = S_OK;
+	DMUS_PORTPARAMS params;
 	GUID guid;
+	DMUS_PORTCAPS portCaps;
 
 	m_hResult = m_pDirectMusic->GetDefaultPort(&guid);
 	if(m_hResult != S_OK)
@@ -169,35 +171,35 @@ bool MusicPlayer::CreatePort()
 	params.dwSize = sizeof(params);
 	params.dwChannelGroups = 1;
 	params.dwValidParams = DMUS_PORTPARAMS_CHANNELGROUPS;
-	m_hResult = m_pDirectMusic->CreatePort(guid, (DMUS_PORTPARAMS*)&params, &m_pPort, 0);
+	m_hResult = m_pDirectMusic->CreatePort(guid, &params, &m_pPort, 0);
 	if(m_hResult != S_OK)
 		return false;
 
-	memset(&caps, 0, sizeof(caps));
-	caps.dwSize = sizeof(caps);
-	m_hResult = m_pPort->GetCaps(&caps);
+	memset(&portCaps, 0, sizeof(portCaps));
+	portCaps.dwSize = sizeof(portCaps);
+	m_hResult = m_pPort->GetCaps(&portCaps);
 	if(m_hResult != S_OK)
 		return false;
 
-	if(caps.dwClass != DMUS_PC_OUTPUTCLASS || !(caps.dwFlags & DMUS_PC_DLS))
+	if(portCaps.dwClass != DMUS_PC_OUTPUTCLASS || !(portCaps.dwFlags & DMUS_PC_DLS))
 	{
 		m_pPort->Release();
 		m_pPort = 0;
 
-		for(int i=0; hResult == S_OK; i++)
+		for(int nPort=0; result == S_OK; nPort++)
 		{
-			memset(&caps, 0, sizeof(caps));
-			caps.dwSize = sizeof(caps);
-			hResult = m_pDirectMusic->EnumPort(i, &caps);
-			if(hResult == S_OK && caps.dwClass == DMUS_PC_OUTPUTCLASS && (caps.dwFlags & DMUS_PC_DLS))
+			memset(&portCaps, 0, sizeof(portCaps));
+			portCaps.dwSize = sizeof(portCaps);
+			result = m_pDirectMusic->EnumPort(nPort, &portCaps);
+			if(result == S_OK && portCaps.dwClass == DMUS_PC_OUTPUTCLASS && (portCaps.dwFlags & DMUS_PC_DLS))
 			{
-				memcpy(&guid, &caps.guidPort, sizeof(guid));
+				memcpy(&guid, &portCaps.guidPort, sizeof(guid));
 
 				// RETAIL BUG: dwSize stays 0.
 				memset(&params, 0, sizeof(params));
 				params.dwChannelGroups = 1;
 				params.dwValidParams = DMUS_PORTPARAMS_CHANNELGROUPS;
-				m_hResult = m_pDirectMusic->CreatePort(guid, (DMUS_PORTPARAMS*)&params, &m_pPort, 0);
+				m_hResult = m_pDirectMusic->CreatePort(guid, &params, &m_pPort, 0);
 				if(m_hResult != S_OK)
 					return false;
 				break;
@@ -224,13 +226,13 @@ bool MusicPlayer::CreateLoader()
 bool MusicPlayer::SetSong(char *pName)
 {
 	char path[0x80];
-	char *pFile;
+	char *pBase;
 
 	sprintf(m_Path, "music\\%s\\", pName);
-	pFile = "chordmap1.cdm";
-	sprintf(m_Text, "%s%s", m_Path, pFile);
+	pBase = "chordmap1.cdm";
+	sprintf(m_Text, "%s%s", m_Path, pBase);
 	g_pClientDE->GetFullFilename(m_Text, path, sizeof(path));
-	path[strlen(path) - strlen(pFile)] = 0;
+	path[strlen(path) - strlen(pBase)] = 0;
 	ToWide(path);
 
 	m_hResult = m_pLoader->SetSearchDirectory(GUID_DirectMusicAllTypes, m_WideText, FALSE);
@@ -322,7 +324,7 @@ void MusicPlayer::ReportError(bool bTerm)
 int MusicPlayer::AddSegment(int nType)
 {
 	MusicSegment *pItem = new MusicSegment;
-	char *pType;
+	char *pTypeName;
 
 	if(!m_Segments.Add(pItem))
 	{
@@ -334,38 +336,38 @@ int MusicPlayer::AddSegment(int nType)
 	switch(nType)
 	{
 		case MUSIC_SEGMENT:
-			pType = "segment";
+			pTypeName = "segment";
 			break;
 		case MUSIC_MIDI:
-			pType = "midi";
+			pTypeName = "midi";
 			break;
 		case MUSIC_MOTIF:
-			pType = "motif";
+			pTypeName = "motif";
 			break;
 		case MUSIC_TEMPLATE:
-			pType = "template";
+			pTypeName = "template";
 			break;
 		case MUSIC_BAND:
-			pType = "band";
+			pTypeName = "band";
 			break;
 		case MUSIC_COMPOSE:
-			pType = "compose";
+			pTypeName = "compose";
 			break;
 		case MUSIC_TRANSITION:
-			pType = "transition";
+			pTypeName = "transition";
 			break;
 		default:
-			pType = "gubs";
+			pTypeName = "gubs";
 			break;
 	}
-	DebugPrintf("(%s) SEGMENT added: %d (%d)", pType, m_Segments.Find(pItem), m_Segments.GetCount());
+	DebugPrintf("(%s) SEGMENT added: %d (%d)", pTypeName, m_Segments.Find(pItem), m_Segments.GetCount());
 	return m_Segments.Find(pItem);
 }
 
 
 void MusicPlayer::FreeSegment(int nSegment, bool bUnload)
 {
-	char *pType;
+	char *pTypeName;
 
 	MusicSegment *pItem = m_Segments.Get(nSegment);
 	if(!pItem)
@@ -381,31 +383,31 @@ void MusicPlayer::FreeSegment(int nSegment, bool bUnload)
 	switch(pItem->m_nType)
 	{
 		case MUSIC_SEGMENT:
-			pType = "segment";
+			pTypeName = "segment";
 			break;
 		case MUSIC_MIDI:
-			pType = "midi";
+			pTypeName = "midi";
 			break;
 		case MUSIC_MOTIF:
-			pType = "motif";
+			pTypeName = "motif";
 			break;
 		case MUSIC_TEMPLATE:
-			pType = "template";
+			pTypeName = "template";
 			break;
 		case MUSIC_BAND:
-			pType = "band";
+			pTypeName = "band";
 			break;
 		case MUSIC_COMPOSE:
-			pType = "compose";
+			pTypeName = "compose";
 			break;
 		case MUSIC_TRANSITION:
-			pType = "transition";
+			pTypeName = "transition";
 			break;
 		default:
-			pType = "gubs";
+			pTypeName = "gubs";
 			break;
 	}
-	DebugPrintf("(%s) SEGMENT removed: %d (%d)", pType, nSegment, m_Segments.GetCount() - 1);
+	DebugPrintf("(%s) SEGMENT removed: %d (%d)", pTypeName, nSegment, m_Segments.GetCount() - 1);
 	m_Segments.Remove(nSegment);
 }
 
@@ -424,29 +426,29 @@ IDirectMusicSegment* MusicPlayer::GetSegment(int nSegment)
 
 int MusicPlayer::LoadSegment(char *pName, int nType)
 {
-	DMUS_OBJECTDESC desc;
+	DMUS_OBJECTDESC dmDesc;
 
-	int nItem = AddSegment(nType);
-	if(nItem == -1)
+	int nIndex = AddSegment(nType);
+	if(nIndex == -1)
 		return -1;
 
-	MusicSegment *pItem = m_Segments.Get(nItem);
+	MusicSegment *pItem = m_Segments.Get(nIndex);
 	if(!pItem)
 		return -1;
 
-	desc.guidClass = CLSID_DirectMusicSegment;
-	desc.dwSize = sizeof(DMUS_OBJECTDESC);
+	dmDesc.guidClass = CLSID_DirectMusicSegment;
+	dmDesc.dwSize = sizeof(DMUS_OBJECTDESC);
 	ToWide(pName);
-	wcscpy(desc.wszFileName, m_WideText);
-	desc.dwValidData = DMUS_OBJ_CLASS | DMUS_OBJ_FILENAME;
+	wcscpy(dmDesc.wszFileName, m_WideText);
+	dmDesc.dwValidData = DMUS_OBJ_CLASS | DMUS_OBJ_FILENAME;
 
-	m_hResult = m_pLoader->GetObject(&desc, IID_IDirectMusicSegment, (void**)&pItem->m_pSegment);
+	m_hResult = m_pLoader->GetObject(&dmDesc, IID_IDirectMusicSegment, (void**)&pItem->m_pSegment);
 	if(m_hResult != S_OK && m_hResult != DMUS_S_PARTIALLOAD)
 	{
 		ReportError(true);
 		return -1;
 	}
-	return nItem;
+	return nIndex;
 }
 
 
@@ -562,23 +564,25 @@ IDirectMusicChordMap* MusicPlayer::GetChordMap(int nChordMap)
 
 int MusicPlayer::LoadChordMap(char *pName)
 {
-	DMUS_OBJECTDESC desc;
+	int nItem;
+	MusicChordMap *pItem;
+	DMUS_OBJECTDESC dmDesc;
 
-	int nItem = AddChordMap();
+	nItem = AddChordMap();
 	if(nItem == -1)
 		return 0;
 
-	MusicChordMap *pItem = m_ChordMaps.Get(nItem);
+	pItem = m_ChordMaps.Get(nItem);
 	if(!pItem)
 		return 0;
 
 	ToWide(pName);
-	desc.dwSize = sizeof(DMUS_OBJECTDESC);
-	desc.guidClass = CLSID_DirectMusicChordMap;
-	desc.dwValidData = DMUS_OBJ_CLASS | DMUS_OBJ_FILENAME;
-	wcscpy(desc.wszFileName, m_WideText);
+	dmDesc.dwSize = sizeof(DMUS_OBJECTDESC);
+	dmDesc.guidClass = CLSID_DirectMusicChordMap;
+	dmDesc.dwValidData = DMUS_OBJ_CLASS | DMUS_OBJ_FILENAME;
+	wcscpy(dmDesc.wszFileName, m_WideText);
 
-	m_hResult = m_pLoader->GetObject(&desc, IID_IDirectMusicChordMap, (void**)&pItem->m_pChordMap);
+	m_hResult = m_pLoader->GetObject(&dmDesc, IID_IDirectMusicChordMap, (void**)&pItem->m_pChordMap);
 	if(m_hResult != S_OK)
 	{
 		ReportError(false);
@@ -631,29 +635,31 @@ IDirectMusicCollection* MusicPlayer::GetDLS(int nDLS)
 
 int MusicPlayer::LoadDLS(char *pName)
 {
-	DMUS_OBJECTDESC desc;
+	int nIndex;
+	MusicDLS *pItem;
+	DMUS_OBJECTDESC dmDesc;
 
-	int nItem = AddDLS();
-	if(nItem == -1)
+	nIndex = AddDLS();
+	if(nIndex == -1)
 		return 0;
 
-	MusicDLS *pItem = m_DLS.Get(nItem);
+	pItem = m_DLS.Get(nIndex);
 	if(!pItem)
 		return 0;
 
 	ToWide(pName);
-	desc.dwSize = sizeof(DMUS_OBJECTDESC);
-	desc.guidClass = CLSID_DirectMusicCollection;
-	desc.dwValidData = DMUS_OBJ_CLASS | DMUS_OBJ_FILENAME;
-	wcscpy(desc.wszFileName, m_WideText);
+	dmDesc.dwSize = sizeof(DMUS_OBJECTDESC);
+	dmDesc.guidClass = CLSID_DirectMusicCollection;
+	dmDesc.dwValidData = DMUS_OBJ_CLASS | DMUS_OBJ_FILENAME;
+	wcscpy(dmDesc.wszFileName, m_WideText);
 
-	m_hResult = m_pLoader->GetObject(&desc, IID_IDirectMusicCollection, (void**)&pItem->m_pCollection);
+	m_hResult = m_pLoader->GetObject(&dmDesc, IID_IDirectMusicCollection, (void**)&pItem->m_pCollection);
 	if(m_hResult != S_OK)
 	{
 		ReportError(false);
 		return -1;
 	}
-	return nItem;
+	return nIndex;
 }
 
 
@@ -693,18 +699,18 @@ int MusicPlayer::AddBand()
 
 void MusicPlayer::FreeBand(int nBand)
 {
-	HRESULT hResult;
+	HRESULT hr;
 
 	MusicBand *pItem = m_Bands.Get(nBand);
 	if(!pItem)
 		return;
 
-	hResult = 1234;
+	hr = 1234;
 	if(pItem->m_pBand)
 	{
 		if(m_pPerformance)
-			hResult = pItem->m_pBand->Unload(m_pPerformance);
-		hResult = pItem->m_pBand->Release();
+			hr = pItem->m_pBand->Unload(m_pPerformance);
+		hr = pItem->m_pBand->Release();
 	}
 	DebugPrintf("BAND removed: %d (%d)", nBand, m_Bands.GetCount() - 1);
 	m_Bands.Remove(nBand);
@@ -843,78 +849,78 @@ int MusicPlayer::LoadMotifs(MusicStyle *pStyle, SongFile *pMotifs)
 
 int MusicPlayer::ComposeFromTemplate(int nStyle, int nTemplate, int nChordMap)
 {
-	IDirectMusicStyle *pStyle;
-	int nItem;
-	IDirectMusicSegment *pTemplate;
+	IDirectMusicStyle *lpStyle;
+	int nIndex;
+	IDirectMusicSegment *pTemplateSegment;
 	IDirectMusicChordMap *pChordMap;
 	MusicSegment *pItem;
 
-	pStyle = GetStyle(nStyle);
-	if(!pStyle)
+	lpStyle = GetStyle(nStyle);
+	if(!lpStyle)
 		return -1;
-	pTemplate = GetSegment(nTemplate);
-	if(!pTemplate)
+	pTemplateSegment = GetSegment(nTemplate);
+	if(!pTemplateSegment)
 		return -1;
 	pChordMap = GetChordMap(nChordMap);
 
-	nItem = AddSegment(MUSIC_COMPOSE);
-	if(nItem == -1)
+	nIndex = AddSegment(MUSIC_COMPOSE);
+	if(nIndex == -1)
 		return -1;
-	pItem = m_Segments.Get(nItem);
+	pItem = m_Segments.Get(nIndex);
 	if(!pItem)
 		return -1;
 
-	m_hResult = m_pComposer->ComposeSegmentFromTemplate(pStyle, pTemplate, 0, pChordMap, &pItem->m_pSegment);
+	m_hResult = m_pComposer->ComposeSegmentFromTemplate(lpStyle, pTemplateSegment, 0, pChordMap, &pItem->m_pSegment);
 	if(m_hResult != S_OK)
 	{
 		ReportError(false);
-		FreeSegment(nItem, true);
+		FreeSegment(nIndex, true);
 		return -1;
 	}
-	return nItem;
+	return nIndex;
 }
 
 
 int MusicPlayer::Compose(int nStyle, int nChordMap)
 {
-	IDirectMusicStyle *pStyle;
-	WORD wShape;
+	IDirectMusicStyle *lpStyle;
+	WORD wType;
 	WORD wMeasures;
-	int nItem;
+	int nIndex;
 	WORD wActivity;
-	BYTE bEnd;
+	BYTE bEnds;
 	IDirectMusicChordMap *pChordMap;
 	MusicSegment *pItem;
 	BYTE bIntro;
 
-	pStyle = GetStyle(nStyle);
-	if(!pStyle)
+	lpStyle = GetStyle(nStyle);
+	if(!lpStyle)
 		return -1;
 	pChordMap = GetChordMap(nChordMap);
 	if(!pChordMap)
 		return -1;
 
-	nItem = AddSegment(MUSIC_COMPOSE);
-	if(nItem == -1)
+	nIndex = AddSegment(MUSIC_COMPOSE);
+	if(nIndex == -1)
 		return -1;
-	pItem = m_Segments.Get(nItem);
+	pItem = m_Segments.Get(nIndex);
 	if(!pItem)
 		return -1;
 
 	wMeasures = 8;
-	wShape = DMUS_SHAPET_LOOPABLE;
+	wType = DMUS_SHAPET_LOOPABLE;
 	wActivity = 0;
 	bIntro = FALSE;
-	bEnd = FALSE;
+	bEnds = FALSE;
 	pItem->m_pSegment = 0;
-	m_hResult = m_pComposer->ComposeSegmentFromShape(pStyle, wMeasures, wShape, wActivity, bIntro, bEnd, pChordMap, &pItem->m_pSegment);
+	m_hResult = m_pComposer->ComposeSegmentFromShape(lpStyle, wMeasures, wType, wActivity, bIntro, bEnds, pChordMap, &pItem->m_pSegment);
 	if(m_hResult != S_OK)
 	{
 		ReportError(false);
-		FreeSegment(nItem, true);
+		FreeSegment(nIndex, true);
 		return -1;
 	}
-	return nItem;
+	return nIndex;
 }
 
 
@@ -939,8 +945,8 @@ void MusicPlayer::Stop(int nSegment)
 
 int MusicPlayer::ComposeTransition(int nFrom, MUSIC_TIME mtTime, int nTo, int nChordMap)
 {
-	IDirectMusicSegment *pTo;
-	int nItem;
+	IDirectMusicSegment *pNext;
+	int nIndex;
 	IDirectMusicSegment *pFrom;
 	IDirectMusicChordMap *pChordMap;
 	MusicSegment *pItem;
@@ -948,23 +954,23 @@ int MusicPlayer::ComposeTransition(int nFrom, MUSIC_TIME mtTime, int nTo, int nC
 	pFrom = GetSegment(nFrom);
 	if(!pFrom)
 		return -1;
-	pTo = GetSegment(nTo);
-	if(!pTo)
+	pNext = GetSegment(nTo);
+	if(!pNext)
 		return -1;
 	pChordMap = GetChordMap(nChordMap);
 	if(!pChordMap)
 		return -1;
 
-	nItem = AddSegment(MUSIC_TRANSITION);
-	if(nItem == -1)
+	nIndex = AddSegment(MUSIC_TRANSITION);
+	if(nIndex == -1)
 		return -1;
-	pItem = m_Segments.Get(nItem);
+	pItem = m_Segments.Get(nIndex);
 	if(!pItem)
 		return -1;
 
-	m_pComposer->ComposeTransition(pFrom, pTo, mtTime, DMUS_COMMANDT_ENDANDINTRO,
+	m_pComposer->ComposeTransition(pFrom, pNext, mtTime, DMUS_COMMANDT_ENDANDINTRO,
 		DMUS_COMPOSEF_MODULATE | DMUS_COMPOSEF_MEASURE, pChordMap, &pItem->m_pSegment);
-	return nItem;
+	return nIndex;
 }
 
 
@@ -976,28 +982,28 @@ int MusicPlayer::ComposeTransition(int nFrom, MUSIC_TIME mtTime, int nTo, int nC
 
 int MusicPlayer::PlayTransition(int nSegment, int nChordMap)
 {
-	int nItem;
-	IDirectMusicSegment *pSegment;
+	int nIndex;
+	IDirectMusicSegment *pSeg;
 	IDirectMusicChordMap *pChordMap;
 	MusicSegment *pItem;
 
-	pSegment = GetSegment(nSegment);
-	if(!pSegment)
+	pSeg = GetSegment(nSegment);
+	if(!pSeg)
 		return -1;
 	pChordMap = GetChordMap(nChordMap);
 	if(!pChordMap)
 		return -1;
 
-	nItem = AddSegment(MUSIC_TRANSITION);
-	if(nItem == -1)
+	nIndex = AddSegment(MUSIC_TRANSITION);
+	if(nIndex == -1)
 		return -1;
-	pItem = m_Segments.Get(nItem);
+	pItem = m_Segments.Get(nIndex);
 	if(!pItem)
 		return -1;
 
-	m_pComposer->AutoTransition(m_pPerformance, pSegment, DMUS_COMMANDT_END,
+	m_pComposer->AutoTransition(m_pPerformance, pSeg, DMUS_COMMANDT_END,
 		DMUS_COMPOSEF_MODULATE | DMUS_COMPOSEF_MEASURE, 0, &pItem->m_pSegment, 0, 0);
-	return nItem;
+	return nIndex;
 }
 
 
@@ -1058,11 +1064,11 @@ void MusicPlayer::Pause(int nSegment)
 void MusicPlayer::Resume(int nSegment)
 {
 	MusicSegment *pItem = m_Segments.Get(nSegment);
-	IDirectMusicSegment *pSegment = GetSegment(nSegment);
+	IDirectMusicSegment *pSeg = GetSegment(nSegment);
 
-	pSegment->SetStartPoint(pItem->m_mtPause);
+	pSeg->SetStartPoint(pItem->m_mtPause);
 	Play(nSegment);
-	pSegment->SetStartPoint(0);
+	pSeg->SetStartPoint(0);
 }
 
 

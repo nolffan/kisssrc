@@ -120,7 +120,8 @@ $(eval $(call project,launcher,$(SP3),$(DX6),$(DX6)))
 $(eval $(call project,dedicated,$(SP3),$(DX6),$(DX6)))
 # The game (SP4)
 $(eval $(call project,ObjectDLL,$(SP4),$(DX6),$(DX6)))
-$(eval $(call project,ClientShellDLL,$(SP4),$(DX6),$(DX6)))
+# cshell.dll has the GUIDs of the dmusici.h of the DirectX 8 SDK.
+$(eval $(call project,ClientShellDLL,$(SP4),$(DX8),$(DX8)))
 # The resource-only DLLs: one 8447 object each, and the C runtime
 $(foreach p,DE_Msg ClientRes ServerRes,$(eval $(call project,$(p),$(SP3),$(DX6),$(DX6))))
 # What a project that is not named above would get
