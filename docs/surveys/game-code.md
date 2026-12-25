@@ -50,6 +50,44 @@ one source file ends and the next one starts.
 properties, as source that you can put in a file. Each class has its
 addresses and its size.
 
+## How to work on the game code
+
+1. Read the retail code: `python3 progress/gamedis.py object 0xFROM 0xTO`.
+   `-c 0xADDR` shows who calls a function or uses a global.
+2. Get the data of a class: `python3 progress/gameclasses.py CLASS` gives the
+   property list as source. `python3 progress/gamevt.py CLASS` gives the
+   vtable and shows which functions the class replaces.
+3. Write the file in `src/game/ObjectDLL/`, with the functions in the retail
+   sequence. Add it to `ObjectDLL.dsp`.
+4. `python3 progress/gametry.py object [REGEX]` compiles the DLL, scores only
+   this DLL, and lists the functions that are not identical (8 seconds).
+5. `python3 progress/gamediff.py object REGEX` shows retail and ours side by
+   side. For an `unlinked` function, give the symbol and the retail address.
+
+Before a merge, run `make compile`, `make progress` and `make progress-ci`.
+
+### The shared files
+
+Use these. Do not write the same code again.
+
+| File | Contents |
+|---|---|
+| `BaseClass.h` | `CBaseClass` and its virtual functions, `ObjectRef`, the macros |
+| `ObjectCreate.h` | the data of a new object, for `PreCreate` |
+| `PropReader.h` | the properties of the level's object |
+| `ObjectMessage.h` | a message to the clients, with `SetSFXMessage` and `SendToAll` |
+| `Print.h` | text for the console and the clients; `DebugPrintf` does nothing |
+| `Sound.h` | `SoundInfo` (one sound) and `SoundPlayer` (a sound with an owner) |
+| `Timer.h`, `Random.h`, `Rotation.h` | a timer, random numbers, rotations |
+| `SafeRef.h` | a handle that follows an object |
+| `CharMgr.h` | the lists of the players and of the monsters |
+| `ExternalData.h` | the numbers of `external_data.txt` |
+| `IndexFile.h` | the lists of models, skins, sprites and sounds |
+| `CacheList.h` | the files to load before the level starts |
+| `AnimState.h` | a looping animation with a one-time animation on top |
+| `SaveLoad.h` | `SaveFloat`, for the save messages |
+| `ObjectGroup.h` | object groups, and the arrays that grow |
+
 ## Patterns of the source
 
 These are proved: the code that uses them compiles to the retail bytes.
@@ -65,6 +103,13 @@ These are proved: the code that uses them compiles to the retail bytes.
   registers.
 - **`ObjectRef`** (`BaseClass.h`), a handle that functions take by value. Its
   constructors are inline.
+- **A float that goes to a save message.** Retail uses `fld` and `fstp`. Our
+  compiler does this only if the value is a copy: use `SaveFloat`
+  (`SaveLoad.h`).
+- **A string copy with a limit.** `if(p && p[0]) {strncpy(d, p, n); d[n] = 0;}
+  else d[0] = 0;`, in an inline function. It is in nearly all of the files.
+- **`(state & flag)` and `bool`.** `b ? true : false` and `b != 0` give
+  different registers. Try the two.
 
 The code that the compiler makes can also depend on the functions that come
 before it in the file. `ObjectGroupMgr::AddGroup` (0x100dcad0) is near for

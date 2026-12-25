@@ -145,6 +145,26 @@ SOURCE=.\Timer.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\AnimState.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CharMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ExternalData.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\IndexFile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerObj.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ServerShell.cpp
 # End Source File
 # Begin Source File
@@ -193,11 +213,35 @@ SOURCE=.\Timer.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\AnimState.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\CharMgr.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ExternalData.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\IndexFile.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerObj.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\PickupItem.h
 # End Source File
 # Begin Source File
 
 SOURCE=.\PropReader.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\SaveLoad.h
 # End Source File
 # Begin Source File
 

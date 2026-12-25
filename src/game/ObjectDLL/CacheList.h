@@ -15,7 +15,12 @@ struct CacheNode
 	{
 		int nLen = strlen(pName);
 		for(int i=0; i <= nLen && i < 0x7e; i++)
-			m_Name[i] = (pName[i] == '\\') ? '/' : pName[i];
+		{
+			if(pName[i] == '\\')
+				m_Name[i] = '/';
+			else
+				m_Name[i] = pName[i];
+		}
 		m_Name[0x7e] = 0;
 		m_nType = nType;
 		m_pNext = 0;

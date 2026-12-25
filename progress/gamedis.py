@@ -98,11 +98,11 @@ def main():
             w=int(h,16)
             if w in N: e+=' <%s>'%N[w]
             elif w in G: e+=' <g_%s>'%G[w][0]
-            elif op[0]=='f' and s.flt(w,q) is not None: e+=' {%g}'%s.flt(w,q)
+            elif op[0]=='f' and s.flt(w,q) is not None: e+=' {%.9g}'%s.flt(w,q)
             elif w>s.base:
                 t=s.st(w)
                 if t and len(t)>1: e+=' "%s"'%t[:70].replace('\n','\\n')
-            elif not re.match('ds:',ar) and 0x3a000000<=w<0x48000000 or 0xba000000<=w<0xc8000000: e+=' {%g}'%struct.unpack('<f',struct.pack('<I',w))[0]
+            elif not re.match('ds:',ar) and 0x3a000000<=w<0x48000000 or 0xba000000<=w<0xc8000000: e+=' {%.9g}'%struct.unpack('<f',struct.pack('<I',w))[0]
         i=i.replace('DWORD PTR ','').replace('BYTE PTR ','b').replace('ds:0x','@').replace('QWORD PTR ','q')
         o.append('%x %s%s; '%(x&0xfffff,i,e))
     print(''.join(o))

@@ -14,6 +14,11 @@ static LMessage	*g_pNewMessage;			// 0x10168a64
 static char		g_szText[0x800];		// 0x10168a68
 
 
+void DebugPrintf(char *pFormat, ...)
+{
+}
+
+
 void ConsolePrintf(char *pFormat, ...)
 {
 	va_list args;

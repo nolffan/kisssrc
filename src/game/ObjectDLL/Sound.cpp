@@ -3,6 +3,7 @@
 // object.lto 0x10052840 to 0x10053340. The names are ours.
 
 #include "Sound.h"
+#include "SaveLoad.h"
 
 
 SoundInfo::SoundInfo()
@@ -137,8 +138,8 @@ void SoundInfo::Save(HMESSAGEWRITE hWrite)
 	g_pServerDE->WriteToMessageString(hWrite, m_szSoundName);
 	g_pServerDE->WriteToLoadSaveMessageObject(hWrite, m_hObject);
 	g_pServerDE->WriteToMessageByte(hWrite, m_nPriority);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fOuterRadius);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fInnerRadius);
+	SaveFloat(hWrite, m_fOuterRadius);
+	SaveFloat(hWrite, m_fInnerRadius);
 	g_pServerDE->WriteToMessageByte(hWrite, m_nVolume);
 	g_pServerDE->WriteToMessageVector(hWrite, &m_vPosition);
 }
@@ -249,13 +250,14 @@ void SoundPlayer::Play3D(char *pName, DVector *pPos, float fInner, float fOuter,
 
 void SoundPlayer::Save(HMESSAGEWRITE hWrite)
 {
-	if(m_hSound && m_bLoop)
+	if(!m_hSound || !m_bLoop)
 	{
-		g_pServerDE->WriteToMessageByte(hWrite, 1);
-		m_Info.Save(hWrite);
-	}
-	else
 		g_pServerDE->WriteToMessageByte(hWrite, 0);
+		return;
+	}
+
+	g_pServerDE->WriteToMessageByte(hWrite, 1);
+	m_Info.Save(hWrite);
 }
 
 

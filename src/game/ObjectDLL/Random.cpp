@@ -39,19 +39,21 @@ int RandomInt(int nMin, int nMax)
 
 float Random(float fMin, float fMax)
 {
-	return Random() * (fMax - fMin) + fMin;
+	float fRand = rand() * (1.0f / RAND_MAX);
+	return fRand * (fMax - fMin) + fMin;
 }
 
 
 float RandomOffset(float fRange, float fOffset)
 {
-	return Random() * fRange - fOffset;
+	float fRand = rand() * (1.0f / RAND_MAX);
+	return fRand * fRange - fOffset;
 }
 
 
 D_WORD ColorTo565(DVector *pColor)
 {
-	return (D_WORD)((((D_WORD)pColor->x >> 3) << 11) | ((((DDWORD)pColor->y >> 2) & 0x3f) << 5) | (((DDWORD)pColor->z >> 3) & 0x1f));
+	return (D_WORD)((((D_WORD)pColor->x & 0xfff8) << 8) | ((((DDWORD)pColor->y >> 2) & 0x3f) << 5) | (((DDWORD)pColor->z >> 3) & 0x1f));
 }
 
 
@@ -61,32 +63,35 @@ void HueToColor(float fHue, float *pR, float *pG, float *pB)
 	*pG = 0.0f;
 	*pB = 0.0f;
 
-	if(fHue <= 16.667f || fHue >= 83.333f)
-		*pR = 1.0f;
-	else if(fHue < 33.333f)
-		*pR = (33.333f - fHue) * 0.0600024f;
-	else if(fHue > 66.666f)
-		*pR = (fHue - 66.666f) * 0.0600024f;
+	if(fHue > 16.667f && fHue < 83.333f)
+	{
+		if(fHue >= 33.333f && fHue <= 66.666f)
+			*pR = 0.0f;
+		else if(fHue < 33.333f)
+			*pR = (33.333f - fHue) * (1.0f / 16.666f);
+		else
+			*pR = (fHue - 66.666f) * (1.0f / 16.666f);
+	}
 	else
-		*pR = 0.0f;
+		*pR = 1.0f;
 
 	if(fHue >= 16.666f && fHue <= 50.0f)
 		*pG = 1.0f;
 	else if(fHue >= 66.666f)
 		*pG = 0.0f;
 	else if(fHue < 16.666f)
-		*pG = fHue * 0.0600024f;
+		*pG = fHue * (1.0f / 16.666f);
 	else if(fHue > 50.0f)
-		*pG = (66.666f - fHue) * 0.0600024f;
+		*pG = (66.666f - fHue) * (1.0f / 16.666f);
 
 	if(fHue >= 50.0f && fHue <= 83.333f)
 		*pB = 1.0f;
 	else if(fHue <= 33.333f)
 		*pB = 0.0f;
 	else if(fHue < 50.0f)
-		*pB = (fHue - 33.333f) * 0.0600024f;
+		*pB = (fHue - 33.333f) * (1.0f / 16.666f);
 	else if(fHue > 83.333f)
-		*pB = (100.0f - fHue) * 0.0600024f;
+		*pB = (100.0f - fHue) * (1.0f / 16.666f);
 }
 
 
@@ -128,8 +133,9 @@ void HueToColor(float fHue, float fLight, DVector *pColor)
 float RandomSpread(float fCenter, float fLow, float fHigh)
 {
 	float fSin = (float)sin(Random(MATH_PI/2, MATH_PI*3/2));
+	float fRange = (fSin < 0.0f) ? fCenter * fLow : fCenter * fHigh - fCenter;
 
-	return Random(0.0f, (fSin < 0.0f) ? fCenter * fLow : fCenter * fHigh - fCenter) * fSin + fCenter;
+	return Random(0.0f, fRange) * fSin + fCenter;
 }
 
 

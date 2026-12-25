@@ -44,17 +44,17 @@
   },
   "ima.dll": {
    "cmd": "aaaf252c521339c0750daa185b2fe0e5f40ed6a54952152f51616946fcd84f47",
-   "image": "b0134b2721d0010e49d17238a19837fed2c5283112b67337688982a9cf34d577",
+   "image": "081df12cd4b389c3c382d5c6d60e84c220fd03bedb36e912d412b879bcf9172c",
    "link_command": "cd src/engine/ima && { printf '%s\\n' 'IMAMgr.lib' 'libs\\imusic25.lib' 'libs\\msynth25.lib' 'uuid.lib' '/nologo' '/subsystem:windows' '/dll' '/incremental:yes' '/machine:I386' '/libpath:..\\lib\\IMAMgr\\Release' '/out:Release/ima.dll' '/map:s:\\engine\\ima\\Release\\ima.map' 'Release\\ima.obj' > /repo/out/release-tree/src/engine/ima/Release/ima.dll.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8447\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8447\\INCLUDE;t:\\msvc-6.00-8447\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8447\\LIB;t:\\msvc-6.00-8447\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8447/link.exe '@s:\\engine\\ima\\Release\\ima.dll.rsp'",
-   "map": "c13bfbcd04f6599c1089b7404bedff2754bc7c6034df3171df19a60c6ef5615c",
+   "map": "07c34640a2af3ea8d944b73c231967e7d4c171df5217b50a7720ea8a3990d503",
    "rsp": "1d3cd7d414dfba8d718eb9ada96e33cb93e3b08e1121185a44b6db70651a0f56"
   },
   "object.lto": {
-   "cmd": "e36f1d15c528f0c5f0b1c1c7a4f0e83cf61a5f9a270a90243273b6a5df4b6659",
-   "image": "a27913d39599a6ca0d6056b36fce05e063fcda6d51096bd31b9182984f3fca62",
-   "link_command": "cd src/game/ObjectDLL && { printf '%s\\n' 'kernel32.lib' 'user32.lib' 'gdi32.lib' 'winspool.lib' 'comdlg32.lib' 'advapi32.lib' 'shell32.lib' 'ole32.lib' 'oleaut32.lib' 'uuid.lib' 'odbc32.lib' 'odbccp32.lib' '/nologo' '/subsystem:windows' '/dll' '/machine:I386' '/FORCE:UNRESOLVED' '/out:Release/object.lto' '/map:s:\\game\\ObjectDLL\\Release\\object.map' 'Release\\cpp_engineobjects_de.obj' 'Release\\BaseClass.obj' 'Release\\ObjectCreate.obj' 'Release\\ObjectGroup.obj' 'Release\\PropReader.obj' 'Release\\ServerShell.obj' > /repo/out/release-tree/src/game/ObjectDLL/Release/object.lto.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8799\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8799\\INCLUDE;t:\\msvc-6.00-8799\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8799\\LIB;t:\\msvc-6.00-8799\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8799/link.exe '@s:\\game\\ObjectDLL\\Release\\object.lto.rsp'",
-   "map": "d90039a89ab59c4fb19612a4f38f5ab6261b2c455bb8e9b986aec223b45a5982",
-   "rsp": "c24a5bcfb0c12b405bd80ea79e4d9936d2ba6c62db4da177058d3d32903fff0b"
+   "cmd": "71a05006391826b3c60727f3bcb7d9d94a6289cd0d406d6ef5ad67253f2601e6",
+   "image": "78152b0024ac6a38bd13812f7c68a23536e5a1462d86bea04721c6a48902dba6",
+   "link_command": "cd src/game/ObjectDLL && { printf '%s\\n' 'kernel32.lib' 'user32.lib' 'gdi32.lib' 'winspool.lib' 'comdlg32.lib' 'advapi32.lib' 'shell32.lib' 'ole32.lib' 'oleaut32.lib' 'uuid.lib' 'odbc32.lib' 'odbccp32.lib' '/nologo' '/subsystem:windows' '/dll' '/machine:I386' '/FORCE:UNRESOLVED' '/out:Release/object.lto' '/map:s:\\game\\ObjectDLL\\Release\\object.map' 'Release\\cpp_engineobjects_de.obj' 'Release\\BaseClass.obj' 'Release\\ObjectCreate.obj' 'Release\\ObjectGroup.obj' 'Release\\PropReader.obj' 'Release\\CacheList.obj' 'Release\\ObjectMessage.obj' 'Release\\Print.obj' 'Release\\Random.obj' 'Release\\Rotation.obj' 'Release\\SafeRef.obj' 'Release\\Sound.obj' 'Release\\Timer.obj' 'Release\\AnimState.obj' 'Release\\CharMgr.obj' 'Release\\ExternalData.obj' 'Release\\IndexFile.obj' 'Release\\PlayerObj.obj' 'Release\\ServerShell.obj' > /repo/out/release-tree/src/game/ObjectDLL/Release/object.lto.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8799\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8799\\INCLUDE;t:\\msvc-6.00-8799\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8799\\LIB;t:\\msvc-6.00-8799\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8799/link.exe '@s:\\game\\ObjectDLL\\Release\\object.lto.rsp'",
+   "map": "00e6ecb7842043ac420e32df955f6167e31fbb788f01110fe0265726a37350fb",
+   "rsp": "8156189f9d4bc531c5d38aa3237a196721c5545f2c9d943b23beddb08353556e"
   },
   "psycho.exe": {
    "cmd": "a16b40621a4a3b89ed23bcd574f6b5fc65efac92f189fe85ae30aeb4ad101e78",
@@ -83,6 +83,10 @@
   "progress/d3d-screen-exclude.csv": "490e54582534fd983d95ddec9240098fd820b4251ec8da550b058775bb7223d7",
   "progress/data-known.txt": "e0eb988dc68f766c03548f2ff6e313ddfbb4e6dca55106225b0745763c39f65b",
   "progress/gameclasses.py": "c44c3918cf93950a18bb822084d673ed1f3f67b511455228e9691627975e2418",
+  "progress/gamediff.py": "3543cb96b7bba413f44b0e0d1c92dc151f52664a27db7801f863c65bef8ea982",
+  "progress/gamedis.py": "b3e5eaa5771929b324654d69ae11dd500cf4d5db4b82e33ad4abb976c1c9b394",
+  "progress/gametry.py": "5e86495b2416a48543b23ba8b2cff686d21ff0a7173ca6c98621561b8ff1ddcd",
+  "progress/gamevt.py": "74b5d4eefd5e063c77c7aab1db5081cad7ea1a327ecefe3460a470afb766f0c7",
   "progress/reference.sha256": "feed15a091754e8bf0dd645acee62160495b5cd553cee5fb3c1683088193a564",
   "progress/targets.py": "ef1a81bbb01cc3169c0089eee0a17166f77a76020a1ea8437c63f762212e1381"
  },
@@ -101,12 +105,12 @@
   "out/reference/sres.dll": "fc0e1f80dfd9fe2ad69d5f8473271f0427a1c75abe88e816e4ed2ff5a178d590"
  },
  "result": {
-  "out/progress/functions.csv": "0be9fdc508052bc22dea41959412d62ee3f2e0eaf928573d32a4473809d74b60",
-  "out/progress/summary.json": "7ad33b9e4b3837165b813f1c1ca2303f934ac4f9a811a0ccc40d09e8594b4ab3"
+  "out/progress/functions.csv": "d566424950f0a6a2c9f933b40a069ed13d8aab94f37acf7b1ac63a3a39351084",
+  "out/progress/summary.json": "6dbc85aba66b286ace2ddb796dc606ef445987d3ec832a8f9bdf6959deaece78"
  },
  "source": {
-  "modified_files": 10,
-  "revision": "c57d5318ff09aad289e3de9e51d63b2c615385c8",
+  "modified_files": 14,
+  "revision": "69b0befebee8070b5c04801721c38e1cbdb06239",
   "submodule ext/toolchains": "b095032bbfb010b91a4e714fb8465311411c3d07",
   "submodule ext/tools": "867d51358890b730a02f8e1bd79ad26d0543428f"
  },

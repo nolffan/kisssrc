@@ -1,10 +1,13 @@
 """gamediff.py -- a function of the game DLLs side by side: retail | ours.
 
     python3 progress/gamediff.py object|cshell REGEX [-a] [-i]
+    python3 progress/gamediff.py object|cshell FILE.obj:SYMBOL 0xADDR   compare
+                                            a function that is not paired
 
 REGEX selects the functions of ours in out/progress/pairs.csv (the name of the
 object file and the symbol). Without -a it shows only the lines that differ,
 with one line of context. -i shows the identical functions too. Run
+progress/gametry.py or
 `make progress` first. Ours comes from the object files, because the linker
 removes a function that nothing calls.
 """
@@ -20,6 +23,7 @@ def main():
     P=[r for r in csv.DictReader(open('out/progress/pairs.csv')) if r['target']==ref and ':' in r['symbol']]
     N={int(r['shipped'],16):r['symbol'].split(':',1)[1] for r in P}; O={}
     sh=lambda s: '::'.join(q for q in reversed(s.lstrip('?_').split('@')[:2]) if q) if s[:1]=='?' else s.lstrip('_')
+    if len(A)>2: P=[dict(shipped=A[2],symbol=A[1],status='by hand')]; pat=re.compile('')
     for r in P:
         if not pat.search(r['symbol']) or r['status']=='identical' and '-i' not in sys.argv: continue
         a=int(r['shipped'],16); ob,sy=r['symbol'].split(':',1); x=[]; y=[]

@@ -11,6 +11,7 @@
 // The ID of the message with text. The first byte or word gives the type.
 #define MSG_TEXT	0x45
 
+void		DebugPrintf(char *pFormat, ...);				// 0x10001140: does nothing
 void		ConsolePrintf(char *pFormat, ...);			// 0x100f8890
 LMessage*	CreateMessage();							// 0x100f88c0
 DBYTE		TimeToByte(float fTime);					// 0x100f8bf0

@@ -45,11 +45,11 @@ size, that these functions make.
 | `psycho.exe` | the launcher | 180 / 193 | 24,066 / 24,187 bytes | `███████████████████░` 99.4% | 0 | 0 |
 | `dedicated.exe` | the dedicated server | 103 / 112 | 11,659 / 12,459 bytes | `██████████████████░░` 93.5% | 0 | 0 |
 | `cshell.dll` | the game: client | 0 / 5,666 | 0 / 892,498 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 5,666 | 0 |
-| `object.lto` | the game: server objects | 97 / 6,909 | 14,949 / 1,015,560 bytes | `░░░░░░░░░░░░░░░░░░░░` 1.4% | 6,753 | 0 |
+| `object.lto` | the game: server objects | 221 / 6,906 | 24,604 / 1,015,560 bytes | `░░░░░░░░░░░░░░░░░░░░` 2.4% | 6,608 | 0 |
 | `DE_Msg.dll` | the engine's messages, not in the total | 8 / 8 resources | 3,322 / 3,322 bytes | `████████████████████` 100.0% | 0 | -- |
 | `cres.dll` | the game's client resources, not in the total | 42 / 42 resources | 31,706 / 31,706 bytes | `████████████████████` 100.0% | 0 | -- |
 | `sres.dll` | the game's server resources, not in the total | 3 / 3 resources | 2,448 / 2,448 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **4,656 / 18,063** | **602,901 / 2,876,576 bytes** | `████░░░░░░░░░░░░░░░░` **20.9%** | **12,703** | **34** |
+| **All** | | **4,780 / 18,060** | **612,556 / 2,876,576 bytes** | `████░░░░░░░░░░░░░░░░` **21.2%** | **12,558** | **34** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `identical.txt`. `make

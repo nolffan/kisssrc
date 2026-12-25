@@ -3,6 +3,7 @@
 // object.lto 0x100dd280 to 0x100dd530. The names are ours.
 
 #include "Timer.h"
+#include "SaveLoad.h"
 
 extern ServerDE	*g_pServerDE;
 
@@ -126,10 +127,10 @@ void Timer::SetMaxStep(float fMaxStep)
 void Timer::Save(HMESSAGEWRITE hWrite)
 {
 	g_pServerDE->WriteToMessageByte(hWrite, m_bActive);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fLeft);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fOver);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fDuration);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fMaxStep);
+	SaveFloat(hWrite, m_fLeft);
+	SaveFloat(hWrite, m_fOver);
+	SaveFloat(hWrite, m_fDuration);
+	SaveFloat(hWrite, m_fMaxStep);
 }
 
 

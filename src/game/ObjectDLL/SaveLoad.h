@@ -1,0 +1,17 @@
+// SaveLoad.h -- inline helpers for the save messages. (The names are ours.)
+
+#ifndef __SAVELOAD_H__
+#define __SAVELOAD_H__
+
+#include "cpp_server_de.h"
+
+extern ServerDE	*g_pServerDE;
+
+// Use this for each float that goes to a save message. The value is a copy:
+// thus the compiler uses fld and fstp for it, as in the retail binary.
+inline void SaveFloat(HMESSAGEWRITE hWrite, float fVal)
+{
+	g_pServerDE->WriteToMessageFloat(hWrite, fVal);
+}
+
+#endif  // __SAVELOAD_H__

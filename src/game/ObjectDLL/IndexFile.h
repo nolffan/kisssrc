@@ -1,0 +1,41 @@
+// IndexFile.h -- a text file with a list of names. A message gives the index of a name.
+//
+// object.lto 0x100dcba0 to 0x100dd060. The names are ours.
+
+#ifndef __INDEXFILE_H__
+#define __INDEXFILE_H__
+
+#include "cpp_server_de.h"
+
+#define MAX_INDEX_FIELDS	4
+
+// Each line has a name and up to four fields. A ':' comes between them.
+// '//' and ';' start a comment. The size is 0x10.
+class IndexFile
+{
+	public:
+
+					IndexFile(char *pFilename);
+					~IndexFile();
+		DRESULT		Load(char *pFilename, DDWORD dwUnused);
+
+		char		**m_ppNames;		// +0x00
+		char		**m_ppFields;		// +0x04: m_nFields for each name
+		int			m_nNames;			// +0x08
+		int			m_nFields;			// +0x0c
+};
+
+extern IndexFile	*g_pNodeIndices;	// 0x1016428c
+extern IndexFile	*g_pModelIndices;	// 0x10164278
+extern IndexFile	*g_pSkinIndices;	// 0x1016426c
+extern IndexFile	*g_pMusicIndices;	// 0x10164290
+extern IndexFile	*g_pMessageIndices;	// 0x10164284
+extern IndexFile	*g_pSpriteIndices;	// 0x10164268
+extern IndexFile	*g_pPamphletIndices;	// 0x10164270
+extern IndexFile	*g_pGibIndices;		// 0x10164280
+extern IndexFile	*g_pWorldOrder;		// 0x10164294
+extern IndexFile	*g_pTextureIndices;	// 0x10164288
+extern IndexFile	*g_pQuestNames;		// 0x10164274
+extern IndexFile	*g_pMapMessages;	// 0x1016427c
+
+#endif  // __INDEXFILE_H__
