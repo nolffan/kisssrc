@@ -48,7 +48,7 @@ class ScreenLine : public PoolItem
 			m_pPrev = 0;
 		}
 
-		void			Set(char *pText, float fStart, float fLength, int nFlags, int nFont)	// 0x200d5980
+		void			Set(char *pText, float fStart, float fLength, D_WORD nFlags, int nFont)	// 0x200d5980
 		{
 			m_fAlpha = 1.0f;
 			m_fFadeLength = 1.0f;
@@ -145,7 +145,7 @@ class PoolList : public Pool<T>
 			m_pLast = pItem;
 		}
 
-		void			Unlink(T *pItem)
+		void			Remove(T *pItem)
 		{
 			if(pItem == m_pFirst && pItem == m_pLast)
 			{
@@ -170,11 +170,6 @@ class PoolList : public Pool<T>
 				m_pFirst = pItem->m_pNext;
 				m_pFirst->m_pPrev = 0;
 			}
-		}
-
-		void			Remove(T *pItem)
-		{
-			Unlink(pItem);
 			Free(pItem);
 		}
 
@@ -193,7 +188,11 @@ class ScreenText
 		void		Clear();											// 0x200d4fe0
 		void		ClearCaption();										// 0x200d50b0
 		void		Update();											// 0x200d50c0
-		bool		Remove(ScreenLine *pLine);							// 0x200d52d0
+		bool		Remove(ScreenLine *pLine)							// 0x200d52d0
+		{
+			m_Lines.Remove(pLine);
+			return true;
+		}
 		void		LoadFonts(char *pName, int nExtraSpace);			// 0x200d5380
 		void		FreeFonts();										// 0x200d5500
 		void		SetArea(int x, int y, int nWidth, int nHeight);		// 0x200d5540
@@ -225,7 +224,7 @@ class ScreenText
 				m_Lines.m_pFirst->m_fEnd = m_Lines.m_pFirst->m_fLength + fTime;
 		}
 
-		ScreenLine*	NewLine()
+		ScreenLine*	AddLine(char *pText, float fStart, float fLength, D_WORD nFlags, int nFont)
 		{
 			ScreenLine *pLine = GetFree();
 			if(!pLine)
@@ -237,6 +236,7 @@ class ScreenText
 					return 0;
 			}
 			m_Lines.AddLast(pLine);
+			pLine->Set(pText, fStart, fLength, nFlags, nFont);
 			return pLine;
 		}
 

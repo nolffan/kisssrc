@@ -126,13 +126,6 @@ void ScreenText::Update()
 }
 
 
-bool ScreenText::Remove(ScreenLine *pLine)
-{
-	m_Lines.Remove(pLine);
-	return true;
-}
-
-
 void ScreenText::LoadFonts(char *pName, int nExtraSpace)
 {
 	FreeFonts();
@@ -262,9 +255,7 @@ void ScreenText::Print(char *pText, float fTime, int nFlags, int nFont)
 	if(!(nFlags & SCREENTEXT_NOLIST))
 	{
 		float fNow = g_pClientDE->GetTime();
-		pLine = NewLine();
-		if(pLine)
-			pLine->Set(text, fNow, fTime, nFlags, nFont);
+		pLine = AddLine(text, fNow, fTime, nFlags, nFont);
 	}
 
 	if(nFlags & SCREENTEXT_CAPTION)
@@ -353,13 +344,13 @@ void ScreenText::DrawCaption(HSURFACE hDest)
 		if(m_Caption.m_bFadeIn == true)
 		{
 			float fAlpha = (fTime - m_Caption.m_fFadeStart) / m_Caption.m_fFadeLength;
-			if(fAlpha < 1.0f)
-				m_Caption.m_fAlpha = fAlpha;
-			else
+			if(fAlpha >= 1.0f)
 			{
 				m_Caption.m_fAlpha = 1.0f;
 				m_Caption.m_bFadeIn = false;
 			}
+			else
+				m_Caption.m_fAlpha = fAlpha;
 		}
 		else if(m_Caption.m_bFadeOut == true)
 		{
@@ -378,7 +369,7 @@ void ScreenText::DrawCaption(HSURFACE hDest)
 		}
 
 		if(m_Caption.m_bShown == true && IsSceneOn() == true)
-			DrawCentered(hDest, &m_Caption, 452 - m_pCaptionFont->GetHeight() * m_Caption.m_nLines / 2, 480, m_pCaptionFont);
+			DrawCentered(hDest, &m_Caption, 452 - m_pCaptionFont->GetTextHeight(m_Caption.m_nLines) / 2, 480, m_pCaptionFont);
 	}
 }
 
@@ -398,10 +389,7 @@ void ScreenText::Draw(HSURFACE hDest)
 		nMove = 36;
 
 	DRect rcOld;
-	rcOld.left = 0;
-	rcOld.top = 0;
-	rcOld.right = 0;
-	rcOld.bottom = 0;
+	memset(&rcOld, 0, sizeof(rcOld));
 	if(nMove)
 	{
 		rcOld = m_rcArea;
@@ -439,8 +427,9 @@ void ScreenText::DrawDown(HSURFACE hDest)
 	while(nUsed < m_nHeight && pLine)
 	{
 		DrawLine(hDest, pLine, y, m_nWidth);
-		nUsed += m_pFonts[0]->GetHeight() * pLine->m_nLines;
-		y += m_pFonts[0]->GetHeight() * pLine->m_nLines;
+		int nLines = pLine->m_nLines;
+		nUsed += m_pFonts[0]->GetHeight() * nLines;
+		y += m_pFonts[0]->GetHeight() * nLines;
 		pLine = pLine->m_pNext;
 	}
 }
@@ -455,8 +444,9 @@ void ScreenText::DrawUp(HSURFACE hDest)
 	while(nLines > 0 && pLine)
 	{
 		DrawLineUp(hDest, pLine, y, m_nWidth, nLines);
-		y -= m_pFonts[0]->GetHeight() * pLine->m_nLines;
-		nLines -= pLine->m_nLines;
+		int nCount = pLine->m_nLines;
+		y -= m_pFonts[0]->GetHeight() * nCount;
+		nLines -= nCount;
 		pLine = pLine->m_pPrev;
 	}
 }
@@ -471,7 +461,10 @@ void ScreenText::DrawLine(HSURFACE hDest, ScreenLine *pLine, int y, DDWORD nWidt
 	int nFont = pLine->m_nFont;
 
 	pLine->m_bShown = true;
-	g_pClientDE->SetSurfaceAlpha(m_pFonts[nFont]->m_hSurface, pLine->m_bFadeOut == true ? pLine->m_fAlpha : 1.0f, 0);
+	if(pLine->m_bFadeOut == true)
+		m_pFonts[nFont]->SetAlpha(pLine->m_fAlpha);
+	else
+		m_pFonts[nFont]->SetAlpha(1.0f);
 
 	for(int i=0; i < pLine->m_nLines; i++)
 	{
@@ -480,13 +473,21 @@ void ScreenText::DrawLine(HSURFACE hDest, ScreenLine *pLine, int y, DDWORD nWidt
 			nIndent = m_pFonts[nFont]->GetWidth(*pStart);
 
 		if(!pEnd)
-			m_pFonts[nFont]->DrawScaled(hDest, i ? m_rcArea.left + nIndent : m_rcArea.left, y, pStart);
+		{
+			if(i)
+				m_pFonts[nFont]->DrawScaled(hDest, m_rcArea.left + nIndent, y, pStart);
+			else
+				m_pFonts[nFont]->DrawScaled(hDest, m_rcArea.left, y, pStart);
+		}
 		else
 		{
 			char text[MAX_SCREEN_TEXT];
 			strncpy(text, pStart, pEnd - pStart);
 			text[pEnd - pStart] = 0;
-			m_pFonts[nFont]->DrawScaled(hDest, i ? m_rcArea.left + nIndent : m_rcArea.left, y, text);
+			if(i)
+				m_pFonts[nFont]->DrawScaled(hDest, m_rcArea.left + nIndent, y, text);
+			else
+				m_pFonts[nFont]->DrawScaled(hDest, m_rcArea.left, y, text);
 		}
 
 		pStart = pEnd;
@@ -513,7 +514,10 @@ void ScreenText::DrawLineUp(HSURFACE hDest, ScreenLine *pLine, int y, DDWORD nWi
 	int i;
 
 	pLine->m_bShown = true;
-	g_pClientDE->SetSurfaceAlpha(m_pFonts[nFont]->m_hSurface, pLine->m_bFadeOut == true ? pLine->m_fAlpha : 1.0f, 0);
+	if(pLine->m_bFadeOut == true)
+		m_pFonts[nFont]->SetAlpha(pLine->m_fAlpha);
+	else
+		m_pFonts[nFont]->SetAlpha(1.0f);
 
 	for(i=0; i < pLine->m_nLines && i < MAX_SCREEN_LINES; i++)
 	{
@@ -541,7 +545,10 @@ void ScreenText::DrawLineUp(HSURFACE hDest, ScreenLine *pLine, int y, DDWORD nWi
 			char text[MAX_SCREEN_TEXT];
 			strncpy(text, starts[i], ends[i] - starts[i]);
 			text[ends[i] - starts[i]] = 0;
-			m_pFonts[nFont]->DrawScaled(hDest, i ? m_rcArea.left + nIndent : m_rcArea.left, y, text);
+			if(i)
+				m_pFonts[nFont]->DrawScaled(hDest, m_rcArea.left + nIndent, y, text);
+			else
+				m_pFonts[nFont]->DrawScaled(hDest, m_rcArea.left, y, text);
 		}
 	}
 }
@@ -558,9 +565,9 @@ void ScreenText::DrawCentered(HSURFACE hDest, ScreenLine *pLine, int y, DDWORD n
 		pFont = m_pFonts[pLine->m_nFont];
 
 	if(pLine->m_bFadeOut == true || pLine->m_bFadeIn == true)
-		g_pClientDE->SetSurfaceAlpha(pFont->m_hSurface, pLine->m_fAlpha, 0);
+		pFont->SetAlpha(pLine->m_fAlpha);
 	else
-		g_pClientDE->SetSurfaceAlpha(pFont->m_hSurface, 1.0f, 0);
+		pFont->SetAlpha(1.0f);
 
 	for(int i=0; i < pLine->m_nLines; i++)
 	{
@@ -651,8 +658,9 @@ void ScreenText::ReplaceKeys(char *pText, char *pOut)
 			{
 				pResult = texts[nText];
 				ReplaceKey(pSource, p - 1, pResult);
-				p = (p - pSource - 1) + pResult;
+				int nDone = p - pSource - 1;
 				pSource = pResult;
+				p = pSource + nDone;
 				nText++;
 				if(nText >= 2)
 					nText = 0;
