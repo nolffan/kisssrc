@@ -42,6 +42,13 @@ class CharList
 
 		void		Add(HOBJECT hObject);
 
+		void		Copy(CharList *pOther)
+		{
+			Clear();
+			for(CharNode *pNode = pOther->m_pHead; pNode; pNode = pNode->m_pNext)
+				Add(pNode->m_hObject);
+		}
+
 		CharNode	*m_pHead;
 		int			m_nCount;
 };

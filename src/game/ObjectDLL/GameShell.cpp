@@ -644,7 +644,7 @@ void ServerShell::OnMessage(HCLIENT hSender, DBYTE messageID, HMESSAGEREAD hMess
 					hObject = g_pCharMgr->GetNext(hObject, CHAR_PLAYER);
 				}
 
-				pPlayer->Unknown_100f12a0(m_PlayerModel, 0);
+				pPlayer->Respawn(m_PlayerModel, 0);
 
 				if(m_bServerApp == true)
 				{
@@ -829,7 +829,7 @@ void ServerShell::HandleSaveGame(HCLIENT hClient, HMESSAGEREAD hMessage)
 			}
 
 			if(pPlayer)
-				pPlayer->Unknown_100f1cf0(m_SaveName, m_Level, m_PlayerName, 0);
+				pPlayer->SaveLevel(m_SaveName, m_Level, m_PlayerName, 0);
 		}
 	}
 
@@ -897,7 +897,7 @@ void ServerShell::HandleLoadGame(HCLIENT hClient, HMESSAGEREAD hMessage)
 	{
 		pPlayer = FindPlayer(hClient);
 		if(pPlayer)
-			pPlayer->Unknown_100f1cf0(m_SaveName, pLevel, m_PlayerName, m_nLoadType);
+			pPlayer->SaveLevel(m_SaveName, pLevel, m_PlayerName, m_nLoadType);
 		else
 			PrintColor(hClient, 1, 3.0f, GetTableString(11));
 	}

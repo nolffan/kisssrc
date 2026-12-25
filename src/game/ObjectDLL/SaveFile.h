@@ -8,6 +8,7 @@
 
 #include <windows.h>
 #include "LevelStats.h"
+#include "StrCopy.h"
 
 #define SAVEPATH_LEN		260
 
@@ -331,10 +332,19 @@ class SaveGameInfo
 
 					SaveGameInfo()			{m_LastWorld[0] = 0;}
 
+		void		Init()										// 0x100f1b30
+		{
+			m_fTime = g_pServerDE->GetTime();
+			m_Unknown80 = 0;
+			m_LastWorld[0] = 0;
+		}
+
 		bool		Read(HANDLE hFile);				// 0x100d0970
 		bool		Write(HANDLE hFile);			// 0x100d09a0
 
 		char		m_LastWorld[MAX_WORLDNAME];
+		int			m_Unknown80;
+		float		m_fTime;				// +0x84
 };
 
 
@@ -345,6 +355,29 @@ class SaveFile
 
 					SaveFile();						// 0x100d09d0
 					~SaveFile()				{}		// 0x100d0b80
+
+		void Clear()
+		{
+			m_Worlds.Clear();
+			m_Info.Init();
+			m_Directory.Clear();
+			m_Header.Init();
+		}
+
+		// The data of a level. Makes it if there is none.
+		CSaveWorldItem* AddWorld(char *pWorld)					// 0x100f1b50
+		{
+			CSaveWorldItem *pItem = m_Worlds.Find(pWorld);
+			if(!pItem)
+			{
+				pItem = new CSaveWorldItem;
+				if(!pItem)
+					return 0;
+				CopyPathName(pItem->m_World, pWorld);
+				m_Worlds.AddFirst(pItem);
+			}
+			return pItem;
+		}
 
 		bool		Save(char *pSaveName, char *pPlayer, char *pWorld, int nUnused);	// 0x100d0c00
 		bool		Load(char *pSaveName, char *pPlayer, int nUnused1, int nUnused2);	// 0x100d0d80
@@ -357,7 +390,6 @@ class SaveFile
 		SaveHeader		m_Header;		// +0x00
 		SaveDirectory	m_Directory;	// +0x100
 		SaveGameInfo	m_Info;			// +0x108
-		DDWORD			m_Unknown188[2];
 		SaveWorldList	m_Worlds;		// +0x190
 };
 

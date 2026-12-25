@@ -14,6 +14,7 @@ class ModelMgr
 
 		GibInfo*	AddKnown(int nModel);			// 0x100ddf30
 		void		Clear();						// 0x10100d10
+		void		AddSanjuro();					// 0x100e01a0
 
 		int			m_nMax;							// +0x00
 		int			m_nModels;						// +0x04

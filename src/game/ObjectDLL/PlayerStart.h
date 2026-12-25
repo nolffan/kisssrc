@@ -19,6 +19,7 @@ class PlayerStart : public CBaseClass
 
 		char		m_Name[0x180];			// +0x54
 		int			m_nGameType;			// +0x1d4
+		DVector		m_vAngles;				// +0x1d8
 };
 
 inline PlayerStart*	GetPlayerStart(HOBJECT hObject)		{return PlayerStart::FromHandle(hObject);}

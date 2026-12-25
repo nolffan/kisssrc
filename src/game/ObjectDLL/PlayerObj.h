@@ -42,6 +42,15 @@ enum
 
 #define LEVEL_UNDER	5			// CPlayerObj::m_nLiquidLevel
 
+// CPlayerObj::m_dwArmor: the parts of the armor.
+#define ARMOR_27	0x04000000
+#define ARMOR_28	0x08000000
+#define ARMOR_29	0x10000000
+#define ARMOR_2A	0x20000000
+#define ARMOR_2B	0x40000000
+#define ARMOR_2C	0x80000000
+#define ARMOR_ALL	0xfc000000
+
 // The size is 0x2b8.
 class CPlayerObj : public CBaseClass
 {
@@ -56,7 +65,10 @@ class CPlayerObj : public CBaseClass
 		virtual void	InitialUpdate(int nType);			// 0x100eee20
 		virtual void	Update();							// 0x100efbc0
 		virtual void	ModelStringKey(void *pData);		// 0x100f4310
+		virtual void	Crush(ObjectRef hObject);			// 0x100f5bf0
+		virtual void	Unknown16();						// 0x100f5d10
 		virtual void	Unknown20(DamageInfo *pDamage);		// 0x100f3bc0
+		virtual bool	Unknown21();						// 0x100f5d50: true in a multiplayer game
 		virtual bool	Unknown24();						// 0x100f5d30: true if dead
 
 		int			GetCharacter()	{return m_nCharacter;}
@@ -99,11 +111,11 @@ class CPlayerObj : public CBaseClass
 		void		WriteMoveParams(HMESSAGEWRITE hWrite);		// 0x100f0030: if MOVECHANGE is set
 		void		LoadCharacter(bool bLocal);					// 0x100f2090: the model of m_nCharacter
 		bool		CanTakeItem(class pickupItem_t *pItem);				// 0x100f37f0 (name ours)
-		bool		HasArmor(int nID);							// 0x100f25f0
-		bool		RemoveArmor(int nID);						// 0x100f2690
+		DBYTE		HasArmor(int nID);							// 0x100f25f0
+		void		RemoveArmor(int nID);						// 0x100f2690
 		void		RemoveHealth(float fHealth);				// 0x100f3400
 		void		SelectWeapon(DBYTE nID, int nUnused);			// 0x100f42a0
-		bool		GiveArmor(int nID);							// 0x100f2510
+		void		GiveArmor(int nID);							// 0x100f2510
 		bool		GiveItem(int nID, int nCount, bool bSend);	// 0x100f3440
 		bool		AddHealth(float fHealth);					// 0x100f43c0: not more than the maximum
 		bool		AddBonusHealth(float fHealth);				// 0x100f4410: not more than 250
@@ -114,9 +126,9 @@ class CPlayerObj : public CBaseClass
 
 		void		LoadDefaults(char *pModel, int nLoadType);			// 0x100f15d0
 		void		LoadSaved(char *pSaveName, int nLoadType);			// 0x100f17e0
-		void		Unknown_100f12a0(char *pModel, int nUnused);
-		void		Unknown_100f1cf0(char *pSaveName, char *pLevel, char *pPlayerName, int nLoadType);
-		void		Unknown_100f5d20(HMESSAGEREAD hMessage);
+		void		Respawn(char *pStartName, int nUnused);				// 0x100f12a0
+		bool		SaveLevel(char *pSaveName, char *pLevel, char *pPlayerName, int nLoadType);	// 0x100f1cf0
+		void		Unknown_100f5d20(HMESSAGEREAD hMessage);			// 0x100f5d20
 		void		OnNextLevel();										// 0x100f4d60
 		void		UpdateFrame();										// 0x100f3b00
 		class CNodeVolume*	GetNodeVolume();							// 0x100f39f0
@@ -154,24 +166,45 @@ class CPlayerObj : public CBaseClass
 		class PlayerStart*	RandomStart();							// 0x100f0ad0
 		class PlayerStart*	FarthestStart();						// 0x100f0b20
 		class PlayerStart*	HiddenStart();							// 0x100f0c10
+		class PlayerStart*	BestStart();							// 0x100f0d40
+		class PlayerStart*	NextStart();							// 0x100f1010
+		class PlayerStart*	SelectStart();							// 0x100f1070
+		void		KillInBox(DVector *pPos, DVector *pMin, DVector *pMax);	// 0x100f10c0
 		void		Respawn();											// 0x100f15c0
+		bool		LoadGame(char *pSaveName, char *pPlayerName, int nLoadType);	// 0x100f1e80
+		void		SetTimes(class CSaveWorldItem *pWorld, int nLoadType);	// 0x100f1ff0
+		void		UpdateArmor(DDWORD dwOld);							// 0x100f22e0
+		void		PackPitch(float fPitch, DDWORD *pFlags);			// 0x100f2770
+		void		PackYaw(float fYaw, DDWORD *pFlags);				// 0x100f27b0
+		void		UpdateLiquid();										// 0x100f32a0
+		bool		DropWeapon(int nID);								// 0x100f3660
+		void		SendHit(DamageInfo *pDamage);						// 0x100f3f30
+		void		SendDeath(DamageInfo *pDamage, bool bGib);			// 0x100f3f80
+		void		SaveStats(class PlayerStats *pStats);				// 0x100f4de0
+		void		SetFullStats(class PlayerStats *pStats);			// 0x100f4eb0
+		void		SetFirstStats(class PlayerStats *pStats);			// 0x100f50c0
+		void		LoadStats(class PlayerStats *pStats);				// 0x100f51c0
+		int			GetLiquidLevel(HOBJECT hLiquid);					// 0x100f5300
+		void		SendYaw();											// 0x100f59f0
+		void		SendForward(DVector *pForward, bool bForce);		// 0x100f5b10
+		void		SendAngles(float fPitch, float fYaw, float fRoll, DBYTE bForce);	// 0x100f5b80
 		void		Reload();											// 0x100f1770
 		void		SendDirection();									// 0x100f3130
-		void		Unknown_100f3250();
-		void		Unknown_100f3370();
-		void		Unknown_100f33e0();
+		void		Unknown_100f3250();							// 0x100f3250
+		void		Unknown_100f3370();							// 0x100f3370
+		void		Unknown_100f33e0();							// 0x100f33e0
 		bool		IsOutside(CharList *pList);							// 0x100f3950
 		void		UpdateNodeVolume();									// 0x100f39a0
 		void		SendWeaponReady(int nReady);						// 0x100f4260
 		HMESSAGEWRITE	StartMessage(DBYTE nMessage);					// 0x100f42e0
 		void		StopInvulnerability();								// 0x100f44f0
 		void		StopRage();											// 0x100f45f0
-		void		EnterLiquid(int nLiquid);							// 0x100f4600
+		bool		EnterLiquid(int nLiquid);							// 0x100f4600
 		void		LeaveLiquid(int nLiquid);							// 0x100f4670
 		void		StopChaosHeart();									// 0x100f4830
 		void		CreateWeapons();									// 0x100f48f0
 		void		DestroyWeapons();									// 0x100f4ba0
-		void		Unknown_100f5590();
+		void		Unknown_100f5590();							// 0x100f5590
 		void		InitContainers();									// 0x100f59c0
 		void		UpdateArmorEffects();								// 0x100f2840
 
@@ -191,7 +224,7 @@ class CPlayerObj : public CBaseClass
 		float		m_fCharge;				// +0x90: 1 - (1 - t)^30 or similar, from MID_WEAPON_ATTACK
 		float		m_fAttackTime;			// +0x94
 		PlayerCamera			*m_pCamera;		// +0x98
-		DDWORD		m_Unknown09c;
+		HMESSAGEREAD	m_hLoadMessage;		// +0x9c
 		float		m_fWalkVel;				// +0xa0
 		float		m_fRunVel;				// +0xa4
 		float		m_Unknown0a8;
@@ -235,20 +268,20 @@ class CPlayerObj : public CBaseClass
 		int			m_nNewState;			// +0x1a4
 		int			m_nLiquidLevel;			// +0x1a8: from LEVEL_UNDER, the head is in the liquid
 		int			m_nLastLiquidLevel;		// +0x1ac
-		bool		m_Unknown1b0;
-		DDWORD		m_Unknown1b4;
+		DBYTE		m_nPosIndex;			// +0x1b0: the client gives it back in MID_PLAYER_POSITION
+		float		m_Unknown1b4;
 		float		m_fAir;					// +0x1b8: 0 to 100
 		float		m_fLastAir;				// +0x1bc
 		ContainerTracker	*m_pContainers;	// +0x1c0
 		HOBJECT		m_hNodeVolume;			// +0x1c4
 		float		m_fMaxHealth;			// +0x1c8
 		float		m_fHealth;				// +0x1cc
-		DDWORD		m_Unknown1d0;
+		float		m_fGibDamage;			// +0x1d0
 		float		m_fSentHealth;			// +0x1d4
 		float		m_fSentAir;				// +0x1d8
 		float		m_fKeyTime;				// +0x1dc
 		DBYTE		m_nLastKey;				// +0x1e0
-		DDWORD		m_nModel;				// +0x1e4
+		struct GibInfo	*m_pGibInfo;		// +0x1e4
 		char		m_Name[33];				// +0x1e8
 		char		m_Title[67];			// +0x209
 		int			m_nTeam;				// +0x24c
@@ -270,7 +303,7 @@ class CPlayerObj : public CBaseClass
 		DDWORD		m_Unknown29c;
 		PlayerAnims	*m_pAnims;				// +0x2a0
 		bool		m_bCrouch;				// +0x2a4
-		DDWORD		m_Unknown2a8;
+		float		m_fNextPain;			// +0x2a8
 		float		m_fBlendInterval;		// +0x2ac
 		float		m_fBlend;				// +0x2b0: the damage for the next MID_BLEND_DAMAGE
 		float		m_fNextBlend;			// +0x2b4
