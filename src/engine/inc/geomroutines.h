@@ -147,6 +147,56 @@
 	}
 
 
+	// Three angles (pitch, yaw, roll) as one object (name ours). The
+	// engine calls its member on the parameters of ic_SetupEuler directly.
+	struct IC_Euler
+	{
+		void	ToMatrix(DMatrix *pMat);
+
+		float	m_Pitch, m_Yaw, m_Roll;
+	};
+
+
+	// Server 0x10010c95 (Client inline).
+	inline void IC_Euler::ToMatrix(DMatrix *pMat)
+	{
+		float cp, sp, cy, sy, cr, sr;
+
+		cy = (float)cos(m_Yaw);
+		sy = (float)sin(m_Yaw);
+		cp = (float)cos(m_Pitch);
+		sp = (float)sin(m_Pitch);
+		cr = (float)cos(m_Roll);
+		sr = (float)sin(m_Roll);
+
+		pMat->m[0][0] = sr*sp*sy + cr*cy;
+		pMat->m[0][1] = cr*sp*sy - sr*cy;
+		pMat->m[0][2] = cp*sy;
+		pMat->m[1][0] = sr*cp;
+		pMat->m[1][1] = cr*cp;
+		pMat->m[1][2] = -sp;
+		pMat->m[2][0] = sr*sp*cy - cr*sy;
+		pMat->m[2][1] = cr*sp*cy + sr*sy;
+		pMat->m[2][2] = cp*cy;
+
+		pMat->m[3][2] = 0.0f;
+		pMat->m[3][1] = 0.0f;
+		pMat->m[3][0] = 0.0f;
+		pMat->m[2][3] = 0.0f;
+		pMat->m[1][3] = 0.0f;
+		pMat->m[0][3] = 0.0f;
+		pMat->m[3][3] = 1.0f;
+	}
+
+
+	// No rotation (name ours).
+	inline void quat_Init(float *pQuat)
+	{
+		pQuat[0] = pQuat[1] = pQuat[2] = 0.0f;
+		pQuat[3] = 1.0f;
+	}
+
+
 	// The matrix that scales, then rotates, then moves. Each of pPos,
 	// pRot and pScale can be NULL. geomroutines.cpp: Client 0x425f00,
 	// server 0x1000e210.

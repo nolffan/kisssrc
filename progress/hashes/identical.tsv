@@ -1237,7 +1237,7 @@ C	client.exe	01ccf5a0	39	dplaydriver.obj:??1?$CMoArray@PAVCDPlaySession@@VDefaul
 C	client.exe	01ccf5d0	211	huffman.obj:?Insert@?$CMoArray@PAVCHuffBuildNode@@VDefaultCache@@@@QAEHKABQAVCHuffBuildNode@@@Z	38+4,123+4	adc434524603aced541c69a86055cd679b0797f5b1215bea0e156928717aa65b
 C	client.exe	01ccf6b0	98	huffman.obj:?SetSize@?$CMoArray@PAVCHuffBuildNode@@VDefaultCache@@@@QAEHK@Z	11+4,57+4	74b4bf2c2239b075c760531b7c72542785e8371852bffecd36add7d333cd1787
 C	client.exe	01ccf720	67	huffman.obj:?_AllocateTArray@?$CMoArray@VCHuffNode@@VDefaultCache@@@@AAEPAVCHuffNode@@K@Z	13+4,42+4	00cf74c6e7f5cbc09a1ffda846c6af4637accd1764ab0ea7ffddf3bcfcb67221
-C	client.exe	01ccf770	23	netmgr.obj:?_InitArray@?$CMoArray@EVDefaultCache@@@@AAEXG@Z	-	3891e792293c8beef0fbc9372a36367a73d66eb53d923fd4cd22db59d456c8d8
+C	client.exe	01ccf770	23	model.obj:?_InitArray@?$CMoArray@UTransformMap@@VDefaultCache@@@@AAEXG@Z	-	3891e792293c8beef0fbc9372a36367a73d66eb53d923fd4cd22db59d456c8d8
 C	client.exe	01ccf790	21	impl_common.obj:?Parse@CLTCommonShared@@UAEKPAVConParse@@@Z	5+4	0673dc4a293c050f015e9272974d0f22d20a801ecc91168e172cdd89de949443
 C	client.exe	01ccf7b0	80	impl_common.obj:?GetObjectType@CLTCommonShared@@UAEKPAVLTObject@@PAK@Z	11+4,16+4,29+4,34+4,39+4,44+4,50+4	c49dd131c7b5173ad9fe16e8471c5b7b83c6a0f20a4220aa28ed06cb12155d00
 C	client.exe	01ccf800	312	impl_common.obj:?GetModelAnimUserDims@CLTCommonShared@@UAEKPAVLTObject@@PAV?$_CVector@M@@1K@Z	44+4,49+4,66+4,71+4,76+4,81+4,87+4,117+4,147+4,174+4,256+4,261+4,275+4,280+4,285+4,290+4,296+4	f20924b31e49ef15b59e71cb866a395b8bb591ab6ce39b1b7a83c392b528ccbb
@@ -1308,7 +1308,7 @@ C	client.exe	01cd35d0	51	impl_common.obj:?ic_IsFileInList@@YAHPAUFileEntry_t@@PA
 C	client.exe	01cd3610	29	impl_common.obj:?ci_FreeFileList@@YAXPAUFileEntry_t@@@Z	14+4	24d958f188d7d04624f0ca83dea4bc725d6049411c03c534d2b084bf78b1daad
 C	client.exe	01cd3630	36	impl_common.obj:?ci_Random@@YAMMM@Z	2+4,16+4	3fc8817c5f178761edc1a29906dbff0df24d8c9876e26eaa1a573159b7af16d4
 C	client.exe	01cd3660	119	impl_common.obj:?DoReadType@CPacket@@QAEDD@Z	63+4,68+4,81+4,86+4,91+4,96+4,102+4	840fcefd88363e6c24eda616559d21c29824cd4be5ba36a756bd968a5194bcd5
-C	client.exe	01cd36e0	530	impl_common.obj:?Mul@IC_Matrix@@QAEXPAUDMatrix@@0@Z	-	07c18518a20dd4dbdbf27644c84ffdb6ffa03d035a485bf6368bc8eaba29d3b8
+C	client.exe	01cd36e0	530	impl_common.obj:?Mul@DMatrix@@QAEXPAU1@0@Z	-	07c18518a20dd4dbdbf27644c84ffdb6ffa03d035a485bf6368bc8eaba29d3b8
 C	client.exe	01cd3900	5	input.obj:_$E2	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	client.exe	01cd3910	16	input.obj:_$E1	1+4,6+4,11+4	0f02091e999f90c59410389dc46fcc62485e742587414b0db23097fc560b791a
 C	client.exe	01cd3920	10	input.obj:_$E7	1+4,6+4	1db2cfb482da387c49ebc1107870f443493c308a8615703854595be31329563a
@@ -1540,7 +1540,16 @@ C	client.exe	01cde970	41	model.obj:??0AnimKeyFrame@@QAE@XZ	27+4	7599c3ceee9e075c
 C	client.exe	01cdea20	88	model.obj:??1ModelAnim@@QAE@XZ	3+4,9+4,17+4,37+4,58+4,80+4	fe9baea8440e9e18100f106cff86bd03cf87302e8f7b15bc9b408ce63292e6f8
 C	client.exe	01cdea80	81	model.obj:?Term@ModelAnim@@QAEXXZ	15+4,37+4,56+4,71+4	e94a565ca9828c407e28cd2a4546c7b001d76b5db1bf013980de3a1929eef0da
 C	client.exe	01cdee90	90	model.obj:?FindNode@Model@@QAEPAUModelNode@@PADPAK@Z	35+4	5f941d0c2ab823cafb4456fba0055df5aa8bf09163177f4898ef3b1ff128c3ee
-C	client.exe	01cdf000	301	render.obj:?quat_ConvertToMatrix@@YAXPAMQAY03M@Z	42+4,168+4,213+4,290+4	3dcd4aa27f5a6369bc1e7a0942420e321ab1ad0170b087fa35c1c2239f4ff7a1
+C	client.exe	01cdeef0	98	model.obj:?FindParent@Model@@QAEPAUModelNode@@PAU2@0PAK@Z	49+4	d2c71dd9e64db0e2b92f7a16d64e0f1ed1a554c3ff63451187a78302988e152c
+C	client.exe	01cdf000	301	model.obj:?quat_ConvertToMatrix@@YAXPAMQAY03M@Z	42+4,168+4,213+4,290+4	3dcd4aa27f5a6369bc1e7a0942420e321ab1ad0170b087fa35c1c2239f4ff7a1
+C	client.exe	01cdf300	68	model.obj:?UnrotateNode@Model@@QAEXPAUModelNode@@@Z	47+4	1d89ce21f91dfcc26cc2122affbd0be4bfdfebcd79d27ba8cc83c227c23021bf
+C	client.exe	01cdf470	68	model.obj:?UntranslateNode@Model@@QAEXPAUModelNode@@@Z	47+4	1d89ce21f91dfcc26cc2122affbd0be4bfdfebcd79d27ba8cc83c227c23021bf
+C	client.exe	01cdf960	52	model.obj:?model_FindTransformMapByNode@@YAPAUTransformMap@@AAV?$CMoArray@UTransformMap@@VDefaultCache@@@@PAUModelNode@@@Z	-	7ee58d96d108f6d10249669627bdfc1a16cf91c648f63d79d99d856f6ede4cc9
+C	client.exe	01cdf9a0	50	model.obj:?model_FindTransformMapByOld@@YAPAUTransformMap@@AAV?$CMoArray@UTransformMap@@VDefaultCache@@@@K@Z	-	2a91e811c7fe372c029e2b473429516d956d4ca330476eb5bf319552b5d369ab
+C	client.exe	01cdf9e0	70	model.obj:?model_SetNodePointers@@YAXPAUModelNode@@PAUAnimNode@@@Z	44+4	86b1f3af4c5f8496b62321fe905c325902ddc6d2ac6a0527d66fa02aa062ad04
+C	client.exe	01cdfa30	77	model.obj:?RemoveRemovableNodes@Model@@QAEHXZ	42+4	ac6203c03a9036b81cffd1b31717883c287027c3ea7814a11b53b52af19ac771
+C	client.exe	01cdfa80	596	model.obj:?AddAnim@Model@@QAEHPAD@Z	3+4,9+4,17+4,36+4,43+4,69+4,110+4,121+4,159+4,309+4,381+4,402+4,419+4,430+4,449+4,518+4,532+4,552+4,586+4	ea25c43418fa972bef472f995c1f107e1ca6dec892e290753833d506bcefe9dc
+C	client.exe	01cdfce0	195	model.obj:?model_CreateAnimNodes@@YAHPAVModel@@PAUModelAnim@@PAUModelNode@@PAUAnimNode@@3@Z	49+4,99+4,148+4	edde4461ab5e3c35b43cc1ff66f85af18ad42a4b0b086f09c7b504ea89082693
 C	client.exe	01cdfdb0	52	model.obj:?ConvertRotations@Model@@QAEXXZ	31+4	370b868d9a39b06e24ee0e9a329501180266146bc5d21a32a8067c4a8d14cb64
 C	client.exe	01ce00c0	86	model.obj:?FindAnim@Model@@QAEPAUModelAnim@@PADPAK@Z	36+4	add07249f5893120cbc5c2f39b69d7c9ef13f3b55e2917cfac9235432e4672fe
 C	client.exe	01ce0120	499	model.obj:?model_SetupNormalRef@@YAXPAVModel@@@Z	223+4	aa21a892c1a89d5cbc5f17acb7edc4fa562fc21f06165778a9742c1c30dfe15e
@@ -1550,16 +1559,22 @@ C	client.exe	01ce05c0	33	model.obj:??1?$CMoArray@PAUModelAnim@@VNoCache@@@@QAE@X
 C	client.exe	01ce05f0	33	model.obj:??1?$CMoArray@UAnimKeyFrame@@VNoCache@@@@QAE@XZ	11+4	f4742f4c8775931b5c768d985aa39ddde9a99a47c4a2ecc27f2657415443f9d9
 C	client.exe	01ce0620	39	huffman.obj:??1?$CMoArray@PAVCHuffBuildNode@@VDefaultCache@@@@QAE@XZ	11+4	f85768724a2b06152611f17066bd7e71b43707763b846c78f78b8e51bb380e73
 C	client.exe	01ce0650	65	model.obj:?SetSize@?$CMoArray@UAnimKeyFrame@@VNoCache@@@@QAEHK@Z	11+4,39+4	c4b5dce56bb633dc008dafba2fb5504a25bac9fc9ba69d28ec1b3853324ed669
+C	client.exe	01ce06a0	140	model.obj:?Insert@?$CMoArray@PAUModelAnim@@VNoCache@@@@QAEHKABQAUModelAnim@@@Z	13+4,98+4	2b1c4729394c25af27c94becfea91723ffaa2d6c76f1cf1c1109bd053ba46b7e
 C	client.exe	01ce0730	69	model.obj:?SetSize@?$CMoArray@PAUModelAnim@@VNoCache@@@@QAEHK@Z	11+4,40+4	df76a123e8813f3521d031a99886866f195b76ddfdd95c960b0eaad5a6665a88
+C	client.exe	01ce0780	327	model.obj:?Insert@?$CMoArray@UTransformMap@@VDefaultCache@@@@QAEHKABUTransformMap@@@Z	41+4,194+4	de30a29fd2f23bb79b152f98ff85224b9422e99ad33da8a4e85368920bf13a2b
+C	client.exe	01ce08d0	94	model.obj:?SetSize@?$CMoArray@UTransformMap@@VDefaultCache@@@@QAEHK@Z	11+4,56+4	bdb3985d86dac26091e6ac7e0369be0bd89f1b1f73a735b3d0e6dc8a1026be3f
+C	client.exe	01ce0930	22	model.obj:?_DeleteAndDestroyArray@?$CMoArray@UAnimKeyFrame@@VNoCache@@@@AAEXXZ	7+4	a05fd5bc565e63e5b115e4be883d3a83b0ba8276224c1957bd8aa5612f608901
 C	client.exe	01ce0950	71	model.obj:?_AllocateTArray@?$CMoArray@UAnimKeyFrame@@VNoCache@@@@AAEPAUAnimKeyFrame@@K@Z	17+4,46+4	a6acefed42cb748e4f95873f5d4b2e0d682c815d77e35fbcad90b8e4183f85dc
-C	client.exe	01ce09a0	23	dplaydriver.obj:?_InitArray@?$CMoArray@KVDefaultCache@@@@AAEXG@Z	-	3891e792293c8beef0fbc9372a36367a73d66eb53d923fd4cd22db59d456c8d8
+C	client.exe	01ce09a0	23	netmgr.obj:?_InitArray@?$CMoArray@EVDefaultCache@@@@AAEXG@Z	-	3891e792293c8beef0fbc9372a36367a73d66eb53d923fd4cd22db59d456c8d8
 C	client.exe	01ce09c0	28	clientde_impl.obj:?_DeleteAndDestroyArray@?$CMoArray@EVDefaultCache@@@@AAEXXZ	7+4	4f818e6e7c8a6302c78a5e9536f878e6c3d68038bc64427a150cec5ce49def3c
+C	client.exe	01ce09e0	39	model.obj:?_AllocateTArray@?$CMoArray@UTransformMap@@VDefaultCache@@@@AAEPAUTransformMap@@K@Z	13+4	128d337f64abf97d8c8d45668359ec169635a974792ec1dfabe26cd16520f868
 C	client.exe	01ce0b10	253	model.obj:?model_SetupVertexUVs@@YAXPAVModel@@@Z	-	8f7826d7b47da44889c61c452e8fa30b3eab6bcde431ee0bf8b8ce7e98a7bc23
 C	client.exe	01ce0c10	103	model.obj:?model_Load@@YAPAVModel@@PAVDStream@@@Z	3+4,16+4,29+4,54+4,71+4,76+4,84+4,95+4	c591746d57e4c56aed7f97ea4560d43849fa425935bbb4a790b851255c6259c0
 C	client.exe	01ce1230	493	model.obj:?model_CalcTriUVs@@YAXPAVModel@@KK@Z	59+4,309+4,384+4,392+4,398+4,403+4,424+4,429+4	d2e08be859aa620fbf2657a8e1e1bdc99fd8664bf91dcc448f168a95f913850a
 C	client.exe	01ce1710	295	model.obj:?model_LoadNode@@YAXPAVModel@@PAUModelNode@@PAVDStream@@@Z	81+4,135+4,179+4,258+4	1f35162dc43622a749944ad392777c38c3e9e8751f3885a52e9f91388daeddbb
 C	client.exe	01ce1a80	377	model.obj:?model_LoadAnimNode@@YAXPAVModel@@PAUModelAnim@@PAUAnimNode@@2PAUModelNode@@PAVDStream@@@Z	45+4,127+4,237+4,331+4	3a6b3b2dd60f9cd77f4eef00e6d0cee1c006ac523855647afdaa4eeeb69c8b8b
 C	client.exe	01ce1c00	167	model.obj:?model_FindChunk@@YAHPAVDStream@@PAD@Z	-	5d6b741aaa9c80d72d665cbde40f45712559eecf3e37960bfad9a7082a0f069a
+C	client.exe	01ce1cb0	320	model.obj:?model_LoadDims@@YAGPAVDStream@@PAV?$_CVector@M@@@Z	39+4,45+4,106+4,112+4,288+4	b5e3a257ed039776d0b61092964aa5f13ada1d11debb69c6e425c63ab24456e0
 C	client.exe	01ce1df0	90	model.obj:?model_Create@@YAPAVModel@@XZ	3+4,9+4,17+4,28+4,54+4,65+4,82+4	7593ca326f8c7a4327ee8a86df5bf7c76a6878ac48d9bea2411ea0889c0366d0
 C	client.exe	01ce1e50	61	model.obj:?model_Delete@@YAXPAVModel@@@Z	14+4,20+4,28+4,41+4,46+4,52+4	9ac5d5e95457da1bfe2d87e904f1212a6e93d60b2c8d5c6f0e39b33c08dccd95
 C	client.exe	01ce1e90	86	model.obj:?model_TermNode@@YAXPAUModelNode@@@Z	17+4,52+4,76+4	c454fc5440de064e7097731ad81e7ffe8f8690b922245217b01fb7d45f598a3b
@@ -1577,9 +1592,24 @@ C	client.exe	01ce2320	78	model.obj:?model_SetupTransforms@@YAXPAVModel@@@Z	18+4,
 C	client.exe	01ce2370	221	model.obj:?model_SetupNodeTransforms@@YAXPAVModel@@PAUModelAnim@@1KKMPAUDMatrix@@PAUNodeDefInfo@@@Z	16+4,26+4,32+4,47+4,62+4,213+4	82a4022c5ed528cb79b78bd7e804a6a8a56912103391b6818b8e80dad74f5298
 C	client.exe	01ce2cd0	90	model.obj:?model_SetupNodeTransformsFrom@@YAXPAVModel@@PAUModelAnim@@1KKMPAUDMatrix@@2PAUNodeDefInfo@@@Z	13+4,23+4,29+4,44+4,59+4,82+4	52e40764f291bc2a6f53675402b9b90d5dd1fdd4511085df672c26e744ac7c6b
 C	client.exe	01ce3260	273	model.obj:?quat_Slerp@@YAXPAUDRotation_t@@00M@Z	46+4,130+4,136+4,152+4,172+4,204+4	ccc602c8bbd2a161792f70dc97e1671a03dd29e758ca5d34df35a41f9aee08dd
+C	client.exe	01ce3640	352	model.obj:?model_AddFrameBounds@@YAXPAVModel@@PAUModelAnim@@KKMPAV?$_CVector@M@@2@Z	43+4,58+4	2ec82bfc4e62ec76221f06a865d7b0fd0027582241193d10d85652eac0b2b63f
+C	client.exe	01ce37a0	179	model.obj:?model_GetAnimBounds@@YAXPAVModel@@PAUModelAnim@@PAV?$_CVector@M@@2@Z	74+4,128+4,138+4,151+4	14f296d3ba37cb5c448aa7af58f150fa30794bb8229c89336b236f9a0ba340ee
 C	client.exe	01ce3860	175	model.obj:?model_AddString@@YAPADPAVModel@@PAD@Z	97+4	2a6605191029a2215b51e01c2eae88a42ba439a8edd57e34797db8ef2dedfcf4
+C	client.exe	01ce3910	178	model.obj:?model_RemoveString@@YAHPAVModel@@PAD@Z	161+4	71663aa27b81b9f45165e8e3b29469d66e9f24030261c132ab4dc2925b8a3b9f
 C	client.exe	01ce39d0	88	model.obj:?model_FindAnim@@YAPAUModelAnim@@PAVModel@@PADPAK@Z	37+4	1185a7c2171b61dc3ece89e010715ae43ffac6d9cd7689c66ee75d174a9bea64
 C	client.exe	01ce3a30	31	model.obj:?model_GetAnimName@@YAPADPAVModel@@K@Z	-	3e3e805b9f2c998597fdc426f56bbf8a3069cd379c3333a68e9e85bcefb00587
+C	client.exe	01ce3a50	249	model.obj:?model_SetAnimTrans@@YAXPAVModel@@PAUModelAnim@@PAV?$_CVector@M@@@Z	77+4	4080831cfd5353b95e9e9b89ccc9c1cbf00826ab2c062068521873082c44d075
+C	client.exe	01ce3b50	260	model.obj:?model_OffsetAnimTrans@@YAXPAVModel@@PAUModelAnim@@PAV?$_CVector@M@@@Z	90+4	e235726c69af2dd993fc5cb6bdc588f396c70e30d6aa27b39292c05b4d27e561
+C	client.exe	01ce3f70	183	model.obj:?model_RemoveNodeKeyFrame@@YAXPAVModel@@PAUAnimNode@@K@Z	61+4,124+4,160+4	8f7caa570983cf9abc9b50260f369190f103219c64677e1cb1fa59ae2b36c4d4
+C	client.exe	01ce4030	259	model.obj:?model_RemoveKeyFrame@@YAXPAVModel@@KK@Z	53+4,71+4,177+4	728d6af1295a32483f83782961476fd5b96637e02212aaba6947b2db50a12691
+C	client.exe	01ce4140	67	model.obj:?model_AllocNodes@@YAPAUModelNode@@K@Z	14+4,51+4	d16d6c8cfc12fe5c8884cba2a9ce18c6d5efe78e40e8ca5ce5c963a4abfd0cb0
+C	client.exe	01ce4190	325	model.obj:?model_ParseCommandString@@YAXPAVModel@@@Z	70+4,98+4,103+4,120+4,144+4,149+4,166+4,187+4,192+4,209+4,230+4,235+4,252+4,273+4,278+4,295+4	3ebc1d55c1a4bde5681f6111f628fab77676f7db89358199851e01c5fa488972
+C	client.exe	01ce42e0	93	model.obj:?model_CopyTriUVs@@YAGPAVModel@@0@Z	-	a087e5bae671a801cd1721cc6a9fb29515e6be60bdd5ea624315bc61f0d53d59
+C	client.exe	01ce4340	78	model.obj:?model_IsSamePos@@YAHPAV?$_CVector@M@@0@Z	16+4,37+4,58+4	e4deabdf951e95876320e708c5368473a255e5a919eef7914e05ec45141896b9
+C	client.exe	01ce4390	250	model.obj:?model_FindTri@@YAPAUModelTri@@PAVModel@@PAV?$_CVector@M@@111PAH@Z	79+4,124+4,165+4	8652602c76025dd1da8ee93c5143fc6c3b7a9ccf4e7dae1ac73e58437ebc2152
+C	client.exe	01ce48b0	144	model.obj:?model_RemoveLODVertices@@YAXPAVModel@@@Z	38+4,92+4	5a7f2a6722395039a26de9a2c8a36c00451d50d89e37183b1ff2e49ff307f6ef
+C	client.exe	01ce4940	307	model.obj:?model_CopyAnim@@YAHPAVModel@@PAUModelAnim@@1@Z	11+4,28+4,57+4,81+4,154+4,262+4,276+4,283+4	d6b682c765784782948235d2bfc8939ad5f9e819f20dffb10731396363512efa
+C	client.exe	01ce4b90	59	model.obj:?model_SetAnimPointers@@YAXPAUModelAnim@@PAUAnimNode@@@Z	36+4	5066ec39e39f4c2c5ddf53032bd785f301427ff65b1ece48575ae4f5cbc5d75e
 C	client.exe	01ce5930	5	moveobject.obj:_$E2	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	client.exe	01ce5940	181	moveobject.obj:_$E1	2+4,12+4,22+4,32+4,42+4,52+4,62+4,72+4,82+4,92+4,102+4,112+4,122+4,132+4,142+4,152+4,162+4,172+4	2a49e27f51a8ba09bd31c90bab36b174fe72c314490f7ca5ccf08306f1ffb70d
 C	client.exe	01ce5a00	65	moveobject.obj:?DetachObjectStanding@@YAXPAVLTObject@@@Z	-	94efce57a8e98dc51f39ac3838e571121e0016b91bcc2c29b069633d9d8eda7d
@@ -1666,19 +1696,19 @@ C	client.exe	01ceda60	99	netmgr.obj:?NetDebugOut@CNetMgr@@QAAXHPADZZ	6+4,42+4,69
 C	client.exe	01cedad0	121	netmgr.obj:?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ	6+4,21+4,64+4,91+4,96+4,102+4,107+4	ac1361b9dc89599be6c87f26152dbb7d80457aefff1843010934aa9390f88288
 C	client.exe	01cedb50	14	netmgr.obj:??1?$CGLinkedList@PAVLatentPacket@@@@QAE@XZ	-	d60483e42786c75c0d41531ad730d8617076b9d340f231808bf6db67ebe8f425
 C	client.exe	01cedb60	14	netmgr.obj:??1CNetQueue@@QAE@XZ	-	d60483e42786c75c0d41531ad730d8617076b9d340f231808bf6db67ebe8f425
-C	client.exe	01cedb70	39	netmgr.obj:??1?$CMoArray@EVDefaultCache@@@@QAE@XZ	11+4	f85768724a2b06152611f17066bd7e71b43707763b846c78f78b8e51bb380e73
-C	client.exe	01cedba0	39	netmgr.obj:??1?$CMoArray@PAVCBaseConn@@VDefaultCache@@@@QAE@XZ	11+4	f85768724a2b06152611f17066bd7e71b43707763b846c78f78b8e51bb380e73
+C	client.exe	01cedb70	39	model.obj:??1?$CMoArray@UTransformMap@@VDefaultCache@@@@QAE@XZ	11+4	f85768724a2b06152611f17066bd7e71b43707763b846c78f78b8e51bb380e73
+C	client.exe	01cedba0	39	netmgr.obj:??1?$CMoArray@EVDefaultCache@@@@QAE@XZ	11+4	f85768724a2b06152611f17066bd7e71b43707763b846c78f78b8e51bb380e73
 C	client.exe	01cedbd0	34	netmgr.obj:?InsertAfter@?$CGLinkedList@PAVCNetQueueNode@@@@QAEPAVCGLLNode@@PAV2@PAVCNetQueueNode@@@Z	-	27ef715223591dd856dc554f16167664c164209ff510226809843448bc4cf504
 C	client.exe	01cedc00	12	netmgr.obj:??1?$ObjectBank@VLatentPacket@@VNullCS@@@@QAE@XZ	4+4	27044619adcbb2ded6b313460be1a98cbaf54a9cd575559259ec9bcfffc350aa
 C	client.exe	01cedc10	326	netmgr.obj:?Allocate@?$ObjectBank@VLatentPacket@@VNullCS@@@@QAEPAVLatentPacket@@XZ	2+4,9+4,17+4,44+4,70+4,115+4,135+4,159+4,168+4,176+4,187+4,237+4,254+4,272+4,298+4,318+4	f017aa4d1342f477b3eb5591c986c25037d718a7674f423ca372f37e414ae92a
 C	client.exe	01cedd60	30	netmgr.obj:??_GCPacket@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
-C	client.exe	01cedd80	39	netmgr.obj:??1?$CMoArray@PAVCBaseDriver@@VDefaultCache@@@@QAE@XZ	11+4	f85768724a2b06152611f17066bd7e71b43707763b846c78f78b8e51bb380e73
+C	client.exe	01cedd80	39	netmgr.obj:??1?$CMoArray@PAVCBaseConn@@VDefaultCache@@@@QAE@XZ	11+4	f85768724a2b06152611f17066bd7e71b43707763b846c78f78b8e51bb380e73
 C	client.exe	01ceddb0	98	netmgr.obj:?SetSize@?$CMoArray@PAVCBaseConn@@VDefaultCache@@@@QAEHK@Z	11+4,57+4	74b4bf2c2239b075c760531b7c72542785e8371852bffecd36add7d333cd1787
 C	client.exe	01cede20	98	netmgr.obj:?SetSize@?$CMoArray@PAVCBaseDriver@@VDefaultCache@@@@QAEHK@Z	11+4,57+4	74b4bf2c2239b075c760531b7c72542785e8371852bffecd36add7d333cd1787
 C	client.exe	01cede90	30	netmgr.obj:??_GLatentPacket@@QAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	client.exe	01cedeb0	86	netmgr.obj:??1LatentPacket@@QAE@XZ	3+4,9+4,17+4,46+4,69+4,78+4	88273bfc2f417c27249229fa9ede3de371da322f6f5ec3a5b77b23205b0d6ae0
 C	client.exe	01cedf10	68	netmgr.obj:?AddHead@?$CGLinkedList@PAVCNetQueueNode@@@@QAEPAVCGLLNode@@PAVCNetQueueNode@@@Z	-	67d57edd106f01ded478e09167f72eccc007244de250fa1eeb07bae4cc6719f4
-C	client.exe	01cedf60	28	netmgr.obj:?_DeleteAndDestroyArray@?$CMoArray@PAVCBaseConn@@VDefaultCache@@@@AAEXXZ	7+4	4f818e6e7c8a6302c78a5e9536f878e6c3d68038bc64427a150cec5ce49def3c
+C	client.exe	01cedf60	28	model.obj:?_DeleteAndDestroyArray@?$CMoArray@UTransformMap@@VDefaultCache@@@@AAEXXZ	7+4	4f818e6e7c8a6302c78a5e9536f878e6c3d68038bc64427a150cec5ce49def3c
 C	client.exe	01cedf80	14	nreflist.obj:??0ObjRefList@@QAE@XZ	6+4	23fa401f9f362579c287f2f983bf8d45cc4697b6b3249b820a38c592df2aaa31
 C	client.exe	01cedf90	5	nreflist.obj:??1ObjRefList@@QAE@XZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	client.exe	01cedfa0	21	nreflist.obj:?Init@ObjRefList@@QAEHPAX@Z	-	787436eebeef4f8b23d7a336a5f053b420c82ebd6173e3d2187c9666b8530d06
@@ -2699,6 +2729,8 @@ C	client.exe	01d1fb30	45	stdlith(stringholder.obj):?AddString@CStringHolder@@QAE
 C	client.exe	01d1fb60	427	stdlith(stringholder.obj):?AddString@CStringHolder@@QAEPADPBDHK@Z	23+4,108+4,180+4,287+4	5bba9a1e486f0f543dca65efe05ecd6cbb8c4b2c798af522f9fc305f34edcdce
 C	client.exe	01d1fd10	196	stdlith(stringholder.obj):?FindString@CStringHolder@@QAEPADPBD@Z	-	65b99d9ee925cd7769c02f46579e432626caf7e523bf9a89c8084e6dba90843a
 C	client.exe	01d1fde0	72	stdlith(stringholder.obj):?ClearStrings@CStringHolder@@QAEXXZ	20+4,43+4	33b08fb6d717a46aca3faec324f8c7ca4601053871445c5dcb3d43390f09513a
+C	client.exe	01d1fe30	39	netmgr.obj:??1?$CMoArray@PAVCBaseDriver@@VDefaultCache@@@@QAE@XZ	11+4	f85768724a2b06152611f17066bd7e71b43707763b846c78f78b8e51bb380e73
+C	client.exe	01d1fe60	28	netmgr.obj:?_DeleteAndDestroyArray@?$CMoArray@PAVCBaseConn@@VDefaultCache@@@@AAEXXZ	7+4	4f818e6e7c8a6302c78a5e9536f878e6c3d68038bc64427a150cec5ce49def3c
 R	cres.dll	rsrc:6/1/1033	798	453ed6a3356c7d4d1512c84589d39d2a1119fa25eeade3f8d16c6519661f126e
 R	cres.dll	rsrc:6/10/1033	680	b25792fb389e665f367f89845239c4277dcb67432f21718d88e5c9f4b5c55be2
 R	cres.dll	rsrc:6/11/1033	908	19dc7053d3d4e0c1f3d988583b0dae5889af2155a21f128b7443868ca22a6b94
@@ -12461,7 +12493,7 @@ C	server.dll	1000a315	4	dplaydriver.obj:?EndQuery@CBaseDriver@@UAEKXZ	-	f651dde2
 C	server.dll	1000a319	6	de_file.obj:?Write@BaseFileStream@@UAEKPAXK@Z	-	b93a111ee1ad67d14e4874521dec4f69ff67279648b0d954bcbb8dedf0363a34
 C	server.dll	1000a31f	3	dplaydriver.obj:?IsLobbyLaunched@CBaseDriver@@UAEHXZ	-	4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e
 C	server.dll	1000a322	5	dplaydriver.obj:?GetTcpIpAddress@CBaseDriver@@UAEKPADKAAG@Z	-	531db4852a682340f10d91199822e1a1aed030bae016ff1e2c9f32d13b9cc9a1
-C	server.dll	1000a327	5	tcpdriver.obj:?ConnectTCP@CBaseDriver@@UAEKPAD@Z	-	5fed5afb29946811bf02359627a94bc01d08d31b779528feaadde3866af9c855
+C	server.dll	1000a327	5	dplaydriver.obj:?ConnectTCP@CBaseDriver@@UAEKPAD@Z	-	5fed5afb29946811bf02359627a94bc01d08d31b779528feaadde3866af9c855
 C	server.dll	1000a32c	6	dplaydriver.obj:?SendTo@CBaseDriver@@UAEKPAXKPADK@Z	-	da0fc1b6727ca408f642caa695abe78173ffd5b6308e3762b6ea6ce68f27e36d
 C	server.dll	1000a332	29	dplaydriver.obj:??_GCBaseDriver@@UAEPAXI@Z	10+4,18+4	01dedea4e2b7bdc94013f57fb11748e40da9a30e6fe894946b175a2038b420cc
 C	server.dll	1000a34f	48	dplaydriver.obj:??0CDPlaySession@@QAE@XZ	5+4,10+4,29+4,34+4,40+4	a8eb9fdcfbbb78def5d667ee9b07d2c36eb77607d024b3d55fbc5b875e133291
@@ -12519,7 +12551,7 @@ C	server.dll	1000ba97	30	dplaydriver.obj:??0?$CMoArray@PAVCDPlayService@@VDefaul
 C	server.dll	1000bab5	30	dplaydriver.obj:??0?$CMoArray@PAVCDPlaySession@@VDefaultCache@@@@QAE@XZ	22+4	95a35dd75f1cf278f2364266b42cb3dc1aae55c2f699f351b0c157bd3a8a4df0
 C	server.dll	1000bad3	30	huffman.obj:??0?$CMoArray@PAVCHuffBuildNode@@VDefaultCache@@@@QAE@XZ	22+4	95a35dd75f1cf278f2364266b42cb3dc1aae55c2f699f351b0c157bd3a8a4df0
 C	server.dll	1000baf1	81	dplaydriver.obj:?SetSize@?$CMoArray@KVDefaultCache@@@@QAEHK@Z	11+4,46+4	dfbd1e31ca13bad2a40e563509c089a8ab828506f6bc256640b063692c7304a9
-C	server.dll	1000bb42	46	huffman.obj:?Init@?$CMoArray@KVDefaultCache@@@@QAEHKG@Z	6+4,38+4	0350fe45583d1a683c564851b7a7bfc6ce4b8808e4eb8719c25b02beb6066e46
+C	server.dll	1000bb42	46	dplaydriver.obj:?Init@?$CMoArray@KVDefaultCache@@@@QAEHKG@Z	6+4,38+4	0350fe45583d1a683c564851b7a7bfc6ce4b8808e4eb8719c25b02beb6066e46
 C	server.dll	1000bb70	46	dplaydriver.obj:?DeleteAndClearArray@@YAXAAV?$CMoArray@PAVCDPlaySession@@VDefaultCache@@@@@Z	39+4	2b9eb835ddde6b1d277c56b55e720032a787ea3b43a4e3e2365467dd392a4a9f
 C	server.dll	1000bb9e	186	dsys_interface.obj:?ReadString@DStream@@UAEKPADK@Z	-	dfc150b30f07961f21786e65d53e22f6e15623b1328291bfdc5209c89e2e4943
 C	server.dll	1000bcc5	55	dsys_interface.obj:?WriteString@DStream@@UAEKPAD@Z	12+4	a69dd13134ae9fe96c0eb6ac7eb477da3c656b70eea6f667a4567c541ed59052
@@ -12539,7 +12571,7 @@ C	server.dll	1000c2df	5	engine_vars.obj:_$E5	1+4	e8ebd827d1f36d7cfa5e5220610aa63
 C	server.dll	1000c2e4	25	engine_vars.obj:_$E4	4+4,12+4,20+4	02c409444cfaa350a8190506932fc3da55411175ec1453cdce0dbbd0a8949750
 C	server.dll	1000c2fd	6	engine_vars.obj:?GetEngineVars@@YAPAULTEngineVar@@XZ	1+4	fc9727eae305b45d1df8a58191610014e9104fa57b472dca0dbbded60cb84d82
 C	server.dll	1000c303	4	engine_vars.obj:?GetNumEngineVars@@YAHXZ	-	7a7401655d4c510b6afba74e6d629f6eb57117c9d2ce432df92c3e414ae69d96
-C	server.dll	1000c307	1	model.obj:?df_Term@@YAXXZ	-	ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
+C	server.dll	1000c307	1	visit_pvs.obj:?df_Term@@YAXXZ	-	ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 C	server.dll	1000c308	149	ftserv.obj:?fts_Init@@YAPAUFTServ@@PAUFTSInitStruct@@K@Z	6+4,20+4,74+4,85+4,100+4,115+4	e64de2cb8348c613fb0d997ba3acb07a51e374be57cc3a04ca3b55233d30ff28
 C	server.dll	1000c39d	28	ftserv.obj:??0FTServ@@QAE@XZ	4+4,17+4	9909544995741f96ebab30364c8feb11a5c27541844669b4bf54f132453c2e43
 C	server.dll	1000c3b9	34	ftserv.obj:?fts_Term@@YAXPAUFTServ@@@Z	7+4,13+4,28+4	852299d8e2f861547363c27d7292737e1e666a5ec693edc4986aa3268a3a44f1
@@ -12676,7 +12708,7 @@ C	server.dll	10012020	106	impl_common.obj:?DoReadType@CPacket@@QAEMM@Z	55+4,61+4
 C	server.dll	1001208a	141	impl_common.obj:?DoWriteType@CPacket@@QAEXD@Z	48+4,89+4,95+4,104+4,109+4,114+4,120+4,125+4	e123bfe226b85a19a15d9bd13a5d01a9de5afe7ad35cb67aa0bc8d33a1f13daa
 C	server.dll	10012117	148	impl_common.obj:?DoWriteType@CPacket@@QAEXM@Z	54+4,96+4,102+4,111+4,116+4,121+4,127+4,132+4	b155aa9d87c73cfba746c92935641250c527164fbe53d49786500a518bc0e46f
 C	server.dll	100121ab	252	impl_common.obj:?ToMatrix@IC_Euler@@QAEXPAUDMatrix@@@Z	18+4,32+4,45+4,58+4,72+4,86+4	35cd2b8a73a4b69bf7b4da710e5bc686e396eead279f111ee5c23451274b9f78
-C	server.dll	100122a7	530	impl_common.obj:?Mul@IC_Matrix@@QAEXPAUDMatrix@@0@Z	-	07c18518a20dd4dbdbf27644c84ffdb6ffa03d035a485bf6368bc8eaba29d3b8
+C	server.dll	100122a7	530	impl_common.obj:?Mul@DMatrix@@QAEXPAU1@0@Z	-	07c18518a20dd4dbdbf27644c84ffdb6ffa03d035a485bf6368bc8eaba29d3b8
 C	server.dll	100124b9	170	interlink.obj:?sm_BreakInterObjectLink@@YAXPAVCServerMgr@@PAVLTObject@@1@Z	93+4,101+4,128+4,136+4	78deb81cfa423d2a98dabac18c1c3634c628766462b1f1c6b557b6907b4b592f
 C	server.dll	10012563	210	interlink.obj:?BreakInterLinks@@YAXPAVCServerMgr@@PAVLTObject@@KH@Z	136+4,143+4,170+4,177+4	25aae4e21ecb856bf708e8afbf120a8642fbf39b1f63abadadcdf55f1a8715f2
 C	server.dll	10012635	172	interlink.obj:?sm_CreateInterObjectLink@@YAKPAVCServerMgr@@PAVLTObject@@1K@Z	15+4,55+4,60+4,68+4,130+4	43d850d1febfe50992a7c21d60992a9a82e885409b352234285d1749089d454a
@@ -12790,7 +12822,7 @@ C	server.dll	10014cb0	12	lthread.obj:_$E3	1+4,6+4	d14c85ec23aa5a976797b33da89c7e
 C	server.dll	10014cbc	10	lthread.obj:_$E2	1+4,6+4	ca34c0ed9d479badab9000276bbae84bbbea38ee18333947c45c888d68010f22
 C	server.dll	10014cc6	27	lthread.obj:??0LCriticalSection@@QAE@XZ	9+4,19+4	d61789a10b7a339a814cc6a7e1a85cd3d46bba7a45d822e1f7214f9065f7e0af
 C	server.dll	10014ce1	8	lthread.obj:??1LCriticalSection@@QAE@XZ	3+4	30301bfa8a11648d5a570bee8e09ebf51c04b1ace8da5983eebc707b50b8bb85
-C	server.dll	10014ce9	4	smoveabstract.obj:?IsValid@LCriticalSection@@QAEHXZ	-	f651dde26a4a05e16cab7a3b67cc8bbd020b506af00a2b3902c60de73749a596
+C	server.dll	10014ce9	4	visit_pvs.obj:?IsValid@LCriticalSection@@QAEHXZ	-	f651dde26a4a05e16cab7a3b67cc8bbd020b506af00a2b3902c60de73749a596
 C	server.dll	10014ced	8	lthread.obj:?Enter@LCriticalSection@@QAEXXZ	3+4	30301bfa8a11648d5a570bee8e09ebf51c04b1ace8da5983eebc707b50b8bb85
 C	server.dll	10014cf5	8	lthread.obj:?Leave@LCriticalSection@@QAEXXZ	3+4	30301bfa8a11648d5a570bee8e09ebf51c04b1ace8da5983eebc707b50b8bb85
 C	server.dll	10014cfd	11	lthread.obj:??0LThreadMessage@@QAE@XZ	-	0edba50b0dff44f69b169b024cd49babf6c369f0e499ed3fa6691f1b36a73d1e
@@ -12804,7 +12836,7 @@ C	server.dll	10014e8f	196	lthread.obj:?GetMessageA@LThreadQueue@@QAEKPAVLThreadM
 C	server.dll	10014f53	50	lthread.obj:?PeekMessageA@LThreadQueue@@QAEKPAVLThreadMessage@@@Z	19+4,38+4	0e255145e7f8f2e718977faeead00131ec6d9f41095e33c6d8dc125eca47c3fc
 C	server.dll	10014f85	71	lthread.obj:?RemoveMessage@LThreadQueue@@QAEXXZ	4+4,24+4,29+4,36+4,41+4,51+4,56+4,65+4	1a2fc11c6013cc87542c66ccf688e9fea685f4ecb39e08e9430eb5066d5612d7
 C	server.dll	10014fcc	43	lthread.obj:??0LThread@@QAE@XZ	7+4,15+4,23+4	57bdebf5a7521d618ba50c362564bd98b9c323f2fe8954f742e8b2363cf3841a
-C	server.dll	10014ff7	28	lthread.obj:??_GLThread@@UAEPAXI@Z	4+4,17+4	b1f2dfffceac86ab8070b4d17a9fcf4af9f50f15a3b19837426400bbb57a3a22
+C	server.dll	10014ff7	28	sloaderthread.obj:??_GLThread@@UAEPAXI@Z	4+4,17+4	b1f2dfffceac86ab8070b4d17a9fcf4af9f50f15a3b19837426400bbb57a3a22
 C	server.dll	10015013	27	lthread.obj:??1LThread@@UAE@XZ	8+4,13+4,21+4	067f2eda31a8e5b7cc8e287484f34ed8feb4046c06a76b36b0c003e9792ff598
 C	server.dll	1001502e	29	lthread.obj:?ThreadTerm@LThread@@UAEXXZ	15+4,23+4	3585c251fee2801884aa3f3db9b88739bcbdcf2b79415ad7cd39c3c2a17abe86
 C	server.dll	1001504b	174	lthread.obj:?Start@LThread@@QAEKH@Z	10+4,26+4,42+4,52+4,66+4,72+4,81+4,86+4,91+4,97+4,102+4,116+4,127+4,143+4,154+4,162+4	53a329ee69f4a3533b3e5fcc04082eef8c011cef3254077c57a2f1d6e3b66339
@@ -12815,7 +12847,7 @@ C	server.dll	10015185	74	lthread.obj:?ThreadRun@LThread@@UAEXXZ	14+4,28+4,50+4,6
 C	server.dll	100151cf	47	netmgr.obj:?AddTail@?$CGLinkedList@PAVLatentPacket@@@@QAEPAVCGLLNode@@PAVLatentPacket@@@Z	40+4	4508d7a9857f20165e33a0ec1cefb26e30a450dc4b605743e1bd4670836a5ac3
 C	server.dll	100151fe	25	lthread.obj:?Allocate@?$ObjectBank@VLThreadMessage@@VNullCS@@@@QAEPAVLThreadMessage@@XZ	3+4,17+4	b8cd0c6e47a12be2734924ab0db7c36b4e0dee82faf861759cde80ab27e0a68a
 C	server.dll	10015217	55	lthread.obj:?GDeleteAndRemoveElementsOB@@YAXAAV?$CGLinkedList@PAVLThreadMessage@@@@AAV?$ObjectBank@VLThreadMessage@@VNullCS@@@@@Z	-	44ccb32c43d97e713fb071d79bb70c403ca61f4b2d5e4795285328db047694b5
-C	server.dll	1001524e	59	lthread.obj:?AddHead@?$CGLinkedList@PAVLThreadMessage@@@@QAEPAVCGLLNode@@PAVLThreadMessage@@@Z	-	7f5b64e9bffaf138f15f1b6bd55314b04ec162df055a72193b5e2c47205429fc
+C	server.dll	1001524e	59	netmgr.obj:?AddHead@?$CGLinkedList@PAVLatentPacket@@@@QAEPAVCGLLNode@@PAVLatentPacket@@@Z	-	7f5b64e9bffaf138f15f1b6bd55314b04ec162df055a72193b5e2c47205429fc
 C	server.dll	10015289	24	lttimer.obj:??0LTTimer@@QAE@XZ	6+4	3d375c31c2b5c4dd6d2b970e812dccfc2726d7cb8c6a6cc7a25d320d61a2d825
 C	server.dll	100152a1	20	lttimer.obj:?SetUpdateRate@LTTimer@@QAEXM@Z	13+4	d7259570701fecbb43abdb1278a83394dd6b913057065eea79900571e1885e62
 C	server.dll	100152b5	4	lttimer.obj:?GetUpdateRate@LTTimer@@QAEMXZ	-	a4b7d4539fa03abbe69a398ca110f35831e031556ffd14e0089956276d803f49
@@ -12950,7 +12982,7 @@ C	server.dll	1001c88f	26	netmgr.obj:?Allocate@?$ObjectBank@VLatentPacket@@VNullC
 C	server.dll	1001c8a9	63	netmgr.obj:??0CPacket@@QAE@XZ	12+4,17+4,25+4,44+4,55+4	911e65c1df864bb387bf149bdd4b59a2c67421c4e21ca746af44886bf457c394
 C	server.dll	1001c8e8	4	netmgr.obj:?AddRef@CRefObject@@UAEXXZ	-	3ff8df4115042f97b1f321f549bbc629c8cad0cdd903c4a757abb62f112c7e56
 C	server.dll	1001c8ec	11	netmgr.obj:?Release@CRefObject@@UAEXXZ	-	f683f200ba7d84d579d395b420b025c4f7a5a686c03a110cec3494ed2f08398e
-C	server.dll	1001c8f7	11	netmgr.obj:?Free@CRefObject@@UAEXXZ	-	87956db89092b2e0797d42672f056ff7c01c2b2cf6a4716f6975fc6a0abf209e
+C	server.dll	1001c8f7	11	streamsim.obj:?Release@SSFile@@UAEXXZ	-	87956db89092b2e0797d42672f056ff7c01c2b2cf6a4716f6975fc6a0abf209e
 C	server.dll	1001c902	29	netmgr.obj:??_GCRefObject@@UAEPAXI@Z	10+4,18+4	01dedea4e2b7bdc94013f57fb11748e40da9a30e6fe894946b175a2038b420cc
 C	server.dll	1001c91f	39	netmgr.obj:??_GCPacket@@UAEPAXI@Z	9+4,20+4,28+4	bf3c5b60bf17886b84972704c4aa5fc105b7f0314c39913c9efee13f518e895b
 C	server.dll	1001c946	30	netmgr.obj:??0?$CMoArray@EVDefaultCache@@@@QAE@XZ	22+4	95a35dd75f1cf278f2364266b42cb3dc1aae55c2f699f351b0c157bd3a8a4df0
@@ -13016,7 +13048,7 @@ C	server.dll	1001da22	59	packet.obj:?ReadStringPtr@CPacket@@QAEPADXZ	-	6b21d9b8d
 C	server.dll	1001da5d	94	packet.obj:?ReadRaw@CPacket@@QAEXPAXG@Z	76+4	ec959eebe650318cdb1a4bfaa1de705e9398d075b7bf57da070039129395fcea
 C	server.dll	1001dabb	51	packet.obj:?WriteString@CPacket@@QAEXPAD@Z	17+4,42+4	58b81e65b3bdf3f45affbd77d400627c955121f1603d682b4c366562f4de8bef
 C	server.dll	1001daee	124	packet.obj:?WriteRaw@CPacket@@QAEXPAXG@Z	75+4,102+4	09e4ed8a51a03a01d950ce4953867feaeb719a2b1271a399b8be134054751e4f
-C	server.dll	1001db6a	45	netmgr.obj:?RemoveAt@?$CGLinkedList@PAVCNetQueueNode@@@@QAEXPAVCGLLNode@@@Z	-	f4cfac79be88991822a81d17849235c0bcb421a3799e6a37f8674117c603cc9d
+C	server.dll	1001db6a	45	lthread.obj:?RemoveAt@?$CGLinkedList@PAVLThreadMessage@@@@QAEXPAVCGLLNode@@@Z	-	f4cfac79be88991822a81d17849235c0bcb421a3799e6a37f8674117c603cc9d
 C	server.dll	1001db97	15	packet.obj:??0CPacketMeasure@@QAE@PAD@Z	-	d1c4dff2ac842b54faf8c5f281b3861af0f442032b5bd2f0a70d6a707bf82ebd
 C	server.dll	1001dba6	21	packet.obj:?Term@CPacketMeasure@@QAEXXZ	11+4	10e9debdd19b3d12423e56910f44e7516b4d180e961fe09bee206c81c5c66148
 C	server.dll	1001dbbb	32	packet.obj:?MeasurePacket@CPacketMeasure@@QAEXPAVCPacket@@@Z	25+4	0ee5b5fa3897c2c55059675a01687d0b326c1ea58f9ff5e8cb2c263fc62c0297
@@ -13639,7 +13671,7 @@ C	server.dll	1002fb30	178	rezmgr(rezmgr.obj):?ReadAllDirs@CRezDir@@AAEHPAVCBaseR
 C	server.dll	1002fbf0	759	rezmgr(rezmgr.obj):?ReadDirBlock@CRezDir@@AAEHPAVCBaseRezFile@@KKH@Z	3+4,9+4,17+4,52+4,99+4,208+4,219+4,274+4,297+4,412+4,441+4,462+4,529+4,581+4,637+4,650+4,703+4,726+4,749+4	8f4b126c082da954e413322edb8dca8c91c6c3aed82256add3d00f3e032ba655
 C	server.dll	1002fef0	194	rezmgr(rezmgr.obj):?GetOrMakeTyp@CRezDir@@AAEPAVCRezTyp@@K@Z	2+4,9+4,17+4,38+4,61+4,96+4,103+4,138+4,167+4,183+4	d1985abfc79aae2d98864c1057d14da649a07260cf0087808b1f8679ea86d497
 C	server.dll	1002ffc0	226	rezmgr(rezmgr.obj):??0CRezMgr@@QAE@XZ	3+4,9+4,17+4,41+4,58+4,91+4,218+4	c27a5f08bb5abd97c4148e6d1718b0eeba400cac7b22f830b3eabb31de99ca62
-C	server.dll	100300b0	7	rezmgr(rezfile.obj):??1CRezFileSingleFileList@@QAE@XZ	2+4	92eb3b367d6ee91190fb0a8be2e0959e6ee590dca281c332dfc805ffe6f846d2
+C	server.dll	100300b0	7	rezmgr(rezmgr.obj):??1CRezFileSingleFileList@@QAE@XZ	2+4	92eb3b367d6ee91190fb0a8be2e0959e6ee590dca281c332dfc805ffe6f846d2
 C	server.dll	100300c0	319	rezmgr(rezmgr.obj):??1CRezMgr@@QAE@XZ	3+4,9+4,17+4,34+4,57+4,75+4,116+4,122+4,141+4,160+4,247+4,258+4,264+4,289+4,300+4,311+4	1b7f0a38c2ebe70b130260f2b78d8fe37f0de94a2779fe31fff65a60214e397c
 C	server.dll	10030200	1018	rezmgr(rezmgr.obj):?Open@CRezMgr@@QAEHPBDHH@Z	2+4,9+4,21+4,57+4,84+4,131+4,162+4,192+4,222+4,247+4,301+4,336+4,346+4,356+4,389+4,403+4,433+4,463+4,488+4,563+4,602+4,612+4,622+4,889+4,936+4,946+4,982+4,1005+4	cddceda274613bde44c379488f65bbc02338a4dbe40cee76f9dabad9041d8774
 C	server.dll	10030600	1400	rezmgr(rezmgr.obj):?ReadEmulationDirectory@CRezMgr@@AAEHPAVCRezFileDirectoryEmulation@@PAVCRezDir@@PADH@Z	2+4,9+4,22+4,27+4,109+4,210+4,263+4,291+4,349+4,481+4,590+4,640+4,659+4,699+4,837+4,893+4,952+4,1005+4,1104+4,1121+4,1142+4,1150+4,1168+4,1204+4,1223+4,1250+4,1300+4,1333+4,1354+4,1387+4	84e2fc45c82eb43b28e176ad99501eb4efb8f581b646d9ff0026d3ba0e78bdf6

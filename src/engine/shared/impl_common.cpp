@@ -84,24 +84,14 @@ public:
 
 
 // The table of quat_ConvertFromMatrix (Client 0x483268, server
-// 0x10047798): g_QNext in geomroutines.h.
+// 0x10047798): g_QNext in geomroutines.h. IC_Euler is there too.
 
-
-// Three angles (pitch, yaw, roll) as one object (name ours). The
-// engine calls its member on the parameters of ic_SetupEuler directly.
-struct IC_Euler
-{
-	void	ToMatrix(DMatrix *pMat);
-
-	float	m_Pitch, m_Yaw, m_Roll;
-};
 
 // A matrix with C++ operations (name ours). The server keeps the members
 // out of line at the end of the file (0x10010bb2, 0x10010d91).
 struct IC_Matrix : public DMatrix
 {
 	void	SetupRot(DVector u, float a);
-	void	Mul(DMatrix *pOther, DMatrix *pDest);
 };
 
 
@@ -815,38 +805,6 @@ DBOOL ci_UpperStrcmp(char *pString1, char *pString2)
 // of the file).
 // ------------------------------------------------------------------ //
 
-// Server 0x10010c95 (Client inline).
-inline void IC_Euler::ToMatrix(DMatrix *pMat)
-{
-	float cp, sp, cy, sy, cr, sr;
-
-	cy = (float)cos(m_Yaw);
-	sy = (float)sin(m_Yaw);
-	cp = (float)cos(m_Pitch);
-	sp = (float)sin(m_Pitch);
-	cr = (float)cos(m_Roll);
-	sr = (float)sin(m_Roll);
-
-	pMat->m[0][0] = sr*sp*sy + cr*cy;
-	pMat->m[0][1] = cr*sp*sy - sr*cy;
-	pMat->m[0][2] = cp*sy;
-	pMat->m[1][0] = sr*cp;
-	pMat->m[1][1] = cr*cp;
-	pMat->m[1][2] = -sp;
-	pMat->m[2][0] = sr*sp*cy - cr*sy;
-	pMat->m[2][1] = cr*sp*cy + sr*sy;
-	pMat->m[2][2] = cp*cy;
-
-	pMat->m[3][2] = 0.0f;
-	pMat->m[3][1] = 0.0f;
-	pMat->m[3][0] = 0.0f;
-	pMat->m[2][3] = 0.0f;
-	pMat->m[1][3] = 0.0f;
-	pMat->m[0][3] = 0.0f;
-	pMat->m[3][3] = 1.0f;
-}
-
-
 // Server 0x10010bb2 (Client inline). Rotate 'a' radians around u (the
 // same as Mat_SetupRot).
 inline void IC_Matrix::SetupRot(DVector u, float a)
@@ -878,31 +836,6 @@ inline void IC_Matrix::SetupRot(DVector u, float a)
 	m[3][0] = 0.0f;	m[3][1] = 0.0f;	m[3][2] = 0.0f;
 	m[0][3] = 0.0f;	m[1][3] = 0.0f;	m[2][3] = 0.0f;
 	m[3][3] = 1.0f;
-}
-
-
-// Client 0x42a8c0, server 0x10010d91. pDest = this * pOther.
-inline void IC_Matrix::Mul(DMatrix *pOther, DMatrix *pDest)
-{
-	pDest->m[0][0] = m[0][0]*pOther->m[0][0] + m[0][1]*pOther->m[1][0] + m[0][2]*pOther->m[2][0] + m[0][3]*pOther->m[3][0];
-	pDest->m[0][1] = m[0][0]*pOther->m[0][1] + m[0][1]*pOther->m[1][1] + m[0][2]*pOther->m[2][1] + m[0][3]*pOther->m[3][1];
-	pDest->m[0][2] = m[0][0]*pOther->m[0][2] + m[0][1]*pOther->m[1][2] + m[0][2]*pOther->m[2][2] + m[0][3]*pOther->m[3][2];
-	pDest->m[0][3] = m[0][0]*pOther->m[0][3] + m[0][1]*pOther->m[1][3] + m[0][2]*pOther->m[2][3] + m[0][3]*pOther->m[3][3];
-
-	pDest->m[1][0] = m[1][0]*pOther->m[0][0] + m[1][1]*pOther->m[1][0] + m[1][2]*pOther->m[2][0] + m[1][3]*pOther->m[3][0];
-	pDest->m[1][1] = m[1][0]*pOther->m[0][1] + m[1][1]*pOther->m[1][1] + m[1][2]*pOther->m[2][1] + m[1][3]*pOther->m[3][1];
-	pDest->m[1][2] = m[1][0]*pOther->m[0][2] + m[1][1]*pOther->m[1][2] + m[1][2]*pOther->m[2][2] + m[1][3]*pOther->m[3][2];
-	pDest->m[1][3] = m[1][0]*pOther->m[0][3] + m[1][1]*pOther->m[1][3] + m[1][2]*pOther->m[2][3] + m[1][3]*pOther->m[3][3];
-
-	pDest->m[2][0] = m[2][0]*pOther->m[0][0] + m[2][1]*pOther->m[1][0] + m[2][2]*pOther->m[2][0] + m[2][3]*pOther->m[3][0];
-	pDest->m[2][1] = m[2][0]*pOther->m[0][1] + m[2][1]*pOther->m[1][1] + m[2][2]*pOther->m[2][1] + m[2][3]*pOther->m[3][1];
-	pDest->m[2][2] = m[2][0]*pOther->m[0][2] + m[2][1]*pOther->m[1][2] + m[2][2]*pOther->m[2][2] + m[2][3]*pOther->m[3][2];
-	pDest->m[2][3] = m[2][0]*pOther->m[0][3] + m[2][1]*pOther->m[1][3] + m[2][2]*pOther->m[2][3] + m[2][3]*pOther->m[3][3];
-
-	pDest->m[3][0] = m[3][0]*pOther->m[0][0] + m[3][1]*pOther->m[1][0] + m[3][2]*pOther->m[2][0] + m[3][3]*pOther->m[3][0];
-	pDest->m[3][1] = m[3][0]*pOther->m[0][1] + m[3][1]*pOther->m[1][1] + m[3][2]*pOther->m[2][1] + m[3][3]*pOther->m[3][1];
-	pDest->m[3][2] = m[3][0]*pOther->m[0][2] + m[3][1]*pOther->m[1][2] + m[3][2]*pOther->m[2][2] + m[3][3]*pOther->m[3][2];
-	pDest->m[3][3] = m[3][0]*pOther->m[0][3] + m[3][1]*pOther->m[1][3] + m[3][2]*pOther->m[2][3] + m[3][3]*pOther->m[3][3];
 }
 
 

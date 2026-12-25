@@ -165,10 +165,14 @@ LithTech 1.5 that the binaries show:
 - The world: surfaces, polygons and `MainWorld` have new layouts. The
   world file has version 127, or 57 for the older format.
 - The server and the client each have a thread that loads models
-  (`SLoaderThread`; the client's is not written yet). A model that is not
+  (`SLoaderThread`, `CLoaderThread`). A model that is not
   ready is shown as a default model.
 - The engine does not have the server's demo recording or the packet
   compression of Shogo.
+- `client.exe` also has functions that change a model: they remove nodes,
+  key frames and levels of detail, add an animation, and copy texture
+  coordinates (`model.cpp`). No code calls them. They are for the tools that
+  use the same library.
 - The interfaces for the game (`ServerDE`, `PhysicsLT`, `CommonLT`) have
   new functions, and the console-variable functions moved from `ServerDE`
   to `CommonLT`. The three are changed, and have

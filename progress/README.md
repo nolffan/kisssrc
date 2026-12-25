@@ -37,7 +37,7 @@ size, that these functions make.
 
 | Binary | | Byte-identical functions | Byte-identical code | | Unwritten | Unplaced |
 |---|---|--:|--:|---|--:|--:|
-| `client.exe` | the engine | 2,637 / 2,947 | 352,353 / 497,603 bytes | `██████████████░░░░░░` 70.8% | 43 | 16 |
+| `client.exe` | the engine | 2,669 / 2,949 | 357,619 / 497,586 bytes | `██████████████░░░░░░` 71.8% | 6 | 21 |
 | `server.dll` | the engine's server | 1,484 / 1,601 | 157,643 / 200,088 bytes | `███████████████░░░░░` 78.7% | 6 | 7 |
 | `d3d.ren` | the Direct3D renderer | 380 / 481 | 89,825 / 221,542 bytes | `████████░░░░░░░░░░░░` 40.5% | 0 | 24 |
 | `cdaudio.dll` | the engine's CD-audio music driver | 49 / 54 | 4,227 / 4,272 bytes | `███████████████████░` 98.9% | 0 | 0 |
@@ -49,7 +49,7 @@ size, that these functions make.
 | `DE_Msg.dll` | the engine's messages, not in the total | 8 / 8 resources | 3,322 / 3,322 bytes | `████████████████████` 100.0% | 0 | -- |
 | `cres.dll` | the game's client resources, not in the total | 42 / 42 resources | 31,706 / 31,706 bytes | `████████████████████` 100.0% | 0 | -- |
 | `sres.dll` | the game's server resources, not in the total | 3 / 3 resources | 2,448 / 2,448 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **13,651 / 18,018** | **1,702,143 / 2,873,724 bytes** | `███████████░░░░░░░░░` **59.2%** | **311** | **84** |
+| **All** | | **13,683 / 18,020** | **1,707,409 / 2,873,707 bytes** | `███████████░░░░░░░░░` **59.4%** | **274** | **89** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `identical.txt`. `make

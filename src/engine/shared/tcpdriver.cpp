@@ -313,6 +313,34 @@ BOOL tcp_BuildSockaddrFromString(char *pString, sockaddr_in *pAddr)
 }
 
 
+// Client 0x1d16900 (name ours). Inverts all of the bits of a block. No code
+// calls it.
+void tcp_InvertData(void *pIn, DDWORD size, void *pOut)
+{
+	DDWORD i, nLongs, nBytes;
+	DDWORD *pInLong, *pOutLong;
+	DBYTE *pInByte, *pOutByte;
+
+	pInLong = (DDWORD*)pIn;
+	pOutLong = (DDWORD*)pOut;
+	nLongs = size >> 2;
+	for(i=0; i < nLongs; i++)
+	{
+		*pOutLong = 0xFFFFFFFF - *pInLong;
+		pInLong++;
+		pOutLong++;
+	}
+
+	pInByte = (DBYTE*)pInLong;
+	pOutByte = (DBYTE*)pOutLong;
+	nBytes = size - nLongs*4;
+	for(i=0; i < nBytes; i++)
+	{
+		*pOutByte++ = 0xFF - *pInByte++;
+	}
+}
+
+
 // Client 0x460fd0, server 0x10029757. Reads one datagram if there is
 // one. Returns the length, or -1.
 int tcp_RecvFrom(TCPDriver *pDriver, SOCKET sock, void *pData, int maxLen, sockaddr_in *pFrom)

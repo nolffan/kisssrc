@@ -50,6 +50,34 @@ void		model_ConvertRotations(ModelAnim *pAnim, AnimNode *pNode);
 void		model_SetupNormalRef(Model *pModel);
 
 
+// The functions that change a model. No code of the game calls them: they
+// are for the tools that use the same library. Only client.exe has them. The
+// names of the methods follow the model library of the later engine.
+void*		dalloc_z(unsigned long size);		// de_memory.cpp
+#define MODEL_MAXTOKENS		30		// PARSE_MAXTOKENS of the older engine
+#define MODEL_ABS(x)		((x) > 0.0f ? (x) : -(x))
+
+int			cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);
+
+struct TransformMap;
+void		model_ApplyMatrixToKeyframes(AnimNode *pNode, DMatrix mat, DDWORD iKey);
+TransformMap*	model_FindTransformMapByNode(CMoArray<TransformMap> &tMap, ModelNode *pNode);
+TransformMap*	model_FindTransformMapByOld(CMoArray<TransformMap> &tMap, DDWORD iOld);
+void		model_SetNodePointers(ModelNode *pNode, AnimNode *pAnimNode);
+BOOL	model_CreateAnimNodes(Model *pModel, ModelAnim *pAnim, ModelNode *pNode, AnimNode *pAnimNode, AnimNode *pParent);
+void		model_GetDimsFromBounding(DVector *pMin, DVector *pMax, DVector *pDims);
+D_WORD	model_LoadDims(DStream *pStream, DVector *pDims);
+void		model_SetupDefVertices(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
+					DDWORD iKey1, DDWORD iKey2, float t);
+void		model_AddFrameBounds(Model *pModel, ModelAnim *pAnim, DDWORD iKey1, DDWORD iKey2,
+					float t, DVector *pMin, DVector *pMax);
+void		model_GetAnimBounds(Model *pModel, ModelAnim *pAnim, DVector *pMin, DVector *pMax);
+void		model_RemoveNodeKeyFrame(Model *pModel, AnimNode *pNode, DDWORD iKey);
+void		model_RemoveKeyFrame(Model *pModel, DDWORD iAnim, DDWORD iKey);
+BOOL	model_CopyAnimNode(Model *pModel, ModelNode *pNode, ModelAnim *pAnim,
+					AnimNode *pDest, AnimNode *pParent, AnimNode *pSrc);
+
+
 // Globals....
 
 DDWORD g_ModelGeometryMemory;	// Client 0x48bde0
@@ -151,6 +179,19 @@ inline void model_QuatToMatrix(float *pQuat, DMatrix *pMat)
 
 	pMat->m[0][3] = pMat->m[1][3] = pMat->m[2][3] = pMat->m[3][0] = pMat->m[3][1] = pMat->m[3][2] = 0.0f;
 	pMat->m[3][3] = 1.0f;
+}
+
+
+// The rotation of a key frame as a matrix, and back (names ours). Client.exe
+// expands these, but not the function that they call.
+inline void model_GetRotation(float *pQuat, DMatrix *pMat)
+{
+	quat_ConvertToMatrix(pQuat, pMat->m);
+}
+
+inline void model_SetRotation(float *pQuat, DMatrix *pMat)
+{
+	quat_ConvertFromMatrix(pQuat, pMat->m);
 }
 
 
@@ -402,6 +443,371 @@ ModelNode* Model::FindNode(char *pName, DDWORD *pIndex)
 }
 
 
+// Client 0x1cdeef0.
+ModelNode* Model::FindParent(ModelNode *pNode, ModelNode *pRoot, DDWORD *pIndex)
+{
+	DDWORD i;
+	ModelNode *pTest;
+
+	for(i=0; i < pRoot->m_nChildren; i++)
+	{
+		if(&pRoot->m_Children[i] == pNode)
+		{
+			if(pIndex)
+				*pIndex = i;
+
+			return pRoot;
+		}
+
+		pTest = FindParent(pNode, &pRoot->m_Children[i], pIndex);
+		if(pTest)
+			return pTest;
+	}
+
+	return NULL;
+}
+
+
+// Client 0x1cdef60. Moves the rotation of a node to its children.
+void Model::UnrotateAnimNode(ModelAnim *pAnim, AnimNode *pAnimNode)
+{
+	DDWORD i;
+	DMatrix mat;
+	NodeKeyFrame *pKey;
+
+	for(i=0; i < pAnim->m_KeyFrames.GetSize(); i++)
+	{
+		pKey = &pAnimNode->m_KeyFrames[i];
+		model_GetRotation(pKey->m_Quaternion, &mat);
+		model_ApplyMatrixToKeyframes(pAnimNode, mat, i);
+
+		quat_Init(pKey->m_Quaternion);
+	}
+}
+
+
+// Client 0x1cdf130. Applies a matrix to one key frame of a node, and to the
+// same key frame of its children.
+void model_ApplyMatrixToKeyframes(AnimNode *pNode, DMatrix mat, DDWORD iKey)
+{
+	DDWORD i;
+	DMatrix mNode, mOut;
+	DVector vPos, vRight, vUp, vForward;
+	NodeKeyFrame *pKey;
+
+	model_GetRotation(pNode->m_KeyFrames[iKey].m_Quaternion, &mNode);
+	MatMul(&mOut, &mat, &mNode);
+	model_SetRotation(pNode->m_KeyFrames[iKey].m_Quaternion, &mOut);
+
+	for(i=0; i < pNode->m_pNode->m_nChildren; i++)
+	{
+		pKey = &pNode->m_Children[i].m_KeyFrames[iKey];
+
+		model_GetRotation(pKey->m_Quaternion, &mNode);
+		MatMul(&mOut, &mNode, &mat);
+		model_SetRotation(pKey->m_Quaternion, &mOut);
+
+		vPos.x = mNode.m[0][0] * pKey->m_Translation.x;
+		vPos.y = mNode.m[1][0] * pKey->m_Translation.x;
+		vPos.z = mNode.m[2][0] * pKey->m_Translation.x;
+		vPos.x += mNode.m[0][1] * pKey->m_Translation.y;
+		vPos.y += mNode.m[1][1] * pKey->m_Translation.y;
+		vPos.z += mNode.m[2][1] * pKey->m_Translation.y;
+		vPos.x += mNode.m[0][2] * pKey->m_Translation.z;
+		vPos.y += mNode.m[1][2] * pKey->m_Translation.z;
+		vPos.z += mNode.m[2][2] * pKey->m_Translation.z;
+		mOut.GetBasisVectors(&vRight, &vUp, &vForward);
+		pKey->m_Translation.x = VEC_DOT(vPos, vRight);
+		pKey->m_Translation.y = VEC_DOT(vPos, vUp);
+		pKey->m_Translation.z = VEC_DOT(vPos, vForward);
+	}
+}
+
+
+// Client 0x1cdf300.
+void Model::UnrotateNode(ModelNode *pNode)
+{
+	DDWORD i;
+
+	for(i=0; i < m_Anims.GetSize(); i++)
+	{
+		UnrotateAnimNode(m_Anims[i], m_Anims[i]->m_AnimNodes[pNode->m_NodeIndex]);
+	}
+}
+
+
+// Client 0x1cdf350. Moves the translation of a node to its children.
+void Model::UntranslateAnimNode(ModelAnim *pAnim, AnimNode *pAnimNode)
+{
+	DDWORD i, j;
+	DMatrix mat;
+	DVector vTrans, vOut;
+	NodeKeyFrame *pKey, *pChildKey;
+
+	for(i=0; i < pAnim->m_KeyFrames.GetSize(); i++)
+	{
+		pKey = &pAnimNode->m_KeyFrames[i];
+		vTrans = pKey->m_Translation;
+		model_GetRotation(pKey->m_Quaternion, &mat);
+		MatVMul(&vOut, &mat, &vTrans);
+		pKey->m_Translation.Init();
+
+		for(j=0; j < pAnimNode->m_pNode->m_nChildren; j++)
+		{
+			pChildKey = &pAnimNode->m_Children[j].m_KeyFrames[i];
+			VEC_ADD(pChildKey->m_Translation, pChildKey->m_Translation, vOut);
+		}
+	}
+}
+
+
+// Client 0x1cdf470.
+void Model::UntranslateNode(ModelNode *pNode)
+{
+	DDWORD i;
+
+	for(i=0; i < m_Anims.GetSize(); i++)
+	{
+		UntranslateAnimNode(m_Anims[i], m_Anims[i]->m_AnimNodes[pNode->m_NodeIndex]);
+	}
+}
+
+
+// A node before and after RemoveNode changes the indices.
+struct TransformMap
+{
+					TransformMap() {}
+					TransformMap(DDWORD id, DDWORD iTransform)
+					{
+						m_ID = id;
+						m_OldTransform = m_NewTransform = iTransform;
+					}
+
+	DDWORD			m_ID;				// +0x00 ModelNode::m_ID
+	DDWORD			m_OldTransform;		// +0x04
+	DDWORD			m_NewTransform;		// +0x08
+};
+
+
+// Client 0x1cdf4c0. Removes a node, and gives its children to its parent. It
+// must not be the root node and must not have triangles or animated vertices.
+BOOL Model::RemoveNode(ModelNode *pNode)
+{
+	DDWORD i, j, nodeIndex;
+	AnimNode *pAnimNode, *pParentAnimNode, *pNewAnimNodes;
+	ModelNode *pParent, *pNewNodes;
+	CMoArray<TransformMap> tMap;
+	TransformMap *pMap;
+
+	if(!pNode || pNode == &m_RootNode || (pNode->m_Flags & ~MNODE_REMOVABLE))
+		return FALSE;
+
+	pParent = FindParent(pNode, &m_RootNode, &nodeIndex);
+	if(!pParent)
+		return FALSE;
+
+	UntranslateNode(pNode);
+	UnrotateNode(pNode);
+
+	// Keep the old indices of the nodes.
+	for(i=0; i < m_nNodes; i++)
+	{
+		m_FlatNodeList[i]->m_ID = (DBYTE)i;
+		tMap.Append(TransformMap(m_FlatNodeList[i]->m_ID, m_FlatNodeList[i]->m_NodeIndex));
+	}
+
+	// The nodes of the animations.
+	for(i=0; i < m_Anims.GetSize(); i++)
+	{
+		pAnimNode = m_Anims[i]->m_AnimNodes[pNode->m_NodeIndex];
+		pParentAnimNode = m_Anims[i]->m_AnimNodes[pParent->m_NodeIndex];
+
+		for(j=0; j < pNode->m_nChildren; j++)
+			pAnimNode->m_Children[j].m_pParent = pParentAnimNode;
+
+		pNewAnimNodes = (AnimNode*)dalloc((pParent->m_nChildren + pNode->m_nChildren) * sizeof(AnimNode));
+		memcpy(pNewAnimNodes, pParentAnimNode->m_Children, pParent->m_nChildren * sizeof(AnimNode));
+		memcpy(&pNewAnimNodes[pParent->m_nChildren], pAnimNode->m_Children, pNode->m_nChildren * sizeof(AnimNode));
+		dfree(pParentAnimNode->m_Children);
+		pParentAnimNode->m_Children = pNewAnimNodes;
+
+		memmove(&pNewAnimNodes[nodeIndex], &pNewAnimNodes[nodeIndex+1],
+			(pParent->m_nChildren + pNode->m_nChildren - (nodeIndex+1)) * sizeof(AnimNode));
+	}
+
+	// The nodes of the model.
+	pNewNodes = (ModelNode*)dalloc((pParent->m_nChildren + pNode->m_nChildren) * sizeof(ModelNode));
+	memcpy(pNewNodes, pParent->m_Children, pParent->m_nChildren * sizeof(ModelNode));
+	memcpy(&pNewNodes[pParent->m_nChildren], pNode->m_Children, pNode->m_nChildren * sizeof(ModelNode));
+	dfree(pParent->m_Children);
+	pParent->m_Children = pNewNodes;
+
+	pNode = &pNewNodes[nodeIndex];
+	pParent->m_nChildren += pNode->m_nChildren;
+	dfree(pNode->m_Children);
+	pNode->m_Children = NULL;
+	model_TermNode(pNode);
+
+	memmove(&pParent->m_Children[nodeIndex], &pParent->m_Children[nodeIndex+1],
+		(pParent->m_nChildren - (nodeIndex+1)) * sizeof(ModelNode));
+	pParent->m_nChildren--;
+
+	for(i=0; i < m_Anims.GetSize(); i++)
+		model_SetNodePointers(&m_RootNode, &m_Anims[i]->m_RootNode);
+
+	model_SetupFlatNodeList(this);
+	model_SetupDefNodeList(this);
+	model_SetupTransforms(this);
+
+	for(i=0; i < m_Anims.GetSize(); i++)
+	{
+		model_SetupAnimNodeList(this, m_Anims[i]);
+		model_SetupAnimDefNodeList(this, m_Anims[i]);
+	}
+
+	// Change the indices of the vertices and the triangles.
+	for(i=0; i < m_nNodes; i++)
+	{
+		pMap = model_FindTransformMapByNode(tMap, m_FlatNodeList[i]);
+		if(pMap)
+			pMap->m_NewTransform = m_FlatNodeList[i]->m_NodeIndex;
+	}
+
+	for(i=0; i < m_nVerts; i++)
+	{
+		pMap = model_FindTransformMapByOld(tMap, m_Verts[i].m_iNode);
+		if(pMap)
+			m_Verts[i].m_iNode = (DBYTE)pMap->m_NewTransform;
+	}
+
+	for(i=0; i < m_nTris; i++)
+	{
+		pMap = model_FindTransformMapByOld(tMap, m_Tris[i].m_iNode);
+		if(pMap)
+			m_Tris[i].m_iNode = (DBYTE)pMap->m_NewTransform;
+	}
+
+	return TRUE;
+}
+
+
+// Client 0x1cdf960.
+TransformMap* model_FindTransformMapByNode(CMoArray<TransformMap> &tMap, ModelNode *pNode)
+{
+	DDWORD i;
+
+	for(i=0; i < tMap.GetSize(); i++)
+	{
+		if(tMap[i].m_ID == pNode->m_ID)
+			return &tMap[i];
+	}
+
+	return NULL;
+}
+
+
+// Client 0x1cdf9a0.
+TransformMap* model_FindTransformMapByOld(CMoArray<TransformMap> &tMap, DDWORD iOld)
+{
+	DDWORD i;
+
+	for(i=0; i < tMap.GetSize(); i++)
+	{
+		if(tMap[i].m_OldTransform == iOld)
+			return &tMap[i];
+	}
+
+	return NULL;
+}
+
+
+// Client 0x1cdf9e0.
+void model_SetNodePointers(ModelNode *pNode, AnimNode *pAnimNode)
+{
+	DDWORD i;
+
+	pAnimNode->m_pNode = pNode;
+	for(i=0; i < pNode->m_nChildren; i++)
+		model_SetNodePointers(&pNode->m_Children[i], &pAnimNode->m_Children[i]);
+}
+
+
+// Client 0x1cdfa30.
+BOOL Model::RemoveRemovableNodes()
+{
+	DDWORD i;
+	ModelNode *pNode;
+
+	for(i=0; i < m_nNodes; i++)
+	{
+		pNode = m_FlatNodeList[i];
+		if(pNode != &m_RootNode && (pNode->m_Flags & MNODE_REMOVABLE))
+		{
+			if(!RemoveNode(pNode))
+				return FALSE;
+
+			// Start again.
+			i = (DDWORD)-1;
+		}
+	}
+
+	return TRUE;
+}
+
+
+// Client 0x1cdfa80. Adds an animation with one key frame that does not move
+// the nodes.
+BOOL Model::AddAnim(char *pName)
+{
+	AnimKeyFrame key;
+	ModelAnim *pAnim;
+
+	pAnim = new ModelAnim;
+	m_Anims.Append(pAnim);
+	pAnim->m_pName = model_AddString(this, pName);
+	key.m_Time = 1;
+	pAnim->m_KeyFrames.Append(key);
+	pAnim->m_AnimTime = 1;
+
+	if(!model_CreateAnimNodes(this, pAnim, &m_RootNode, &pAnim->m_RootNode, NULL))
+		return FALSE;
+
+	model_SetupAnimNodeList(this, pAnim);
+	model_SetupAnimDefNodeList(this, pAnim);
+	model_GetAnimBounds(this, pAnim, &pAnim->m_vMin, &pAnim->m_vMax);
+	pAnim->m_vDims = (pAnim->m_vMax - pAnim->m_vMin) * 0.5f;
+	return TRUE;
+}
+
+
+// Client 0x1cdfce0. For AddAnim: a node and the nodes below it.
+BOOL model_CreateAnimNodes(Model *pModel, ModelAnim *pAnim, ModelNode *pNode, AnimNode *pAnimNode, AnimNode *pParent)
+{
+	DDWORD i;
+
+	if(pNode->m_Flags & MNODE_DEFORMATION)
+		return FALSE;
+
+	pAnimNode->m_pDefVertexData = NULL;
+	pAnimNode->m_pNode = pNode;
+	pAnimNode->m_pAnim = pAnim;
+	pAnimNode->m_pParent = pParent;
+
+	pAnimNode->m_KeyFrames = (NodeKeyFrame*)dalloc(sizeof(NodeKeyFrame));
+	pAnimNode->m_KeyFrames->m_Translation.Init();
+	quat_Init(pAnimNode->m_KeyFrames->m_Quaternion);
+
+	pAnimNode->m_Children = (AnimNode*)dalloc_z(pNode->m_nChildren * sizeof(AnimNode));
+	for(i=0; i < pNode->m_nChildren; i++)
+	{
+		if(!model_CreateAnimNodes(pModel, pAnim, &pNode->m_Children[i], &pAnimNode->m_Children[i], pAnimNode))
+			return FALSE;
+	}
+
+	return TRUE;
+}
+
+
 void Model::ConvertRotations()
 {
 	DDWORD i;
@@ -526,6 +932,27 @@ void ModelNode::SetParents(DDWORD iParent)
 	{
 		m_Children[i].SetParents(m_FlatIndex);
 	}
+}
+
+
+// Client 0x1ce0a10. The half size of a box around the origin.
+void model_GetDimsFromBounding(DVector *pMin, DVector *pMax, DVector *pDims)
+{
+	DVector vMin;
+
+	pDims->x = MODEL_ABS(pMax->x);
+	pDims->y = MODEL_ABS(pMax->y);
+	pDims->z = MODEL_ABS(pMax->z);
+	vMin.x = MODEL_ABS(pMin->x);
+	vMin.y = MODEL_ABS(pMin->y);
+	vMin.z = MODEL_ABS(pMin->z);
+
+	if(pDims->x < vMin.x)
+		pDims->x = vMin.x;
+	if(pDims->y < vMin.y)
+		pDims->y = vMin.y;
+	if(pDims->z < vMin.z)
+		pDims->z = vMin.z;
 }
 
 
@@ -1043,6 +1470,50 @@ BOOL model_FindChunk(DStream *pStream, char *pName)
 }
 
 
+// Client 0x1ce1cb0. Reads the half size of a model file, and does not load the
+// model. Without the chunk, it is the size of the first animation.
+D_WORD model_LoadDims(DStream *pStream, DVector *pDims)
+{
+	DDWORD nCount;
+	DVector vMin, vMax;
+	char name[500];
+
+	if(!pStream || !pDims)
+		return FALSE;
+
+	if(model_FindChunk(pStream, "Dimensions"))
+	{
+		pStream->Read(&pDims->x, 4);
+		pStream->Read(&pDims->y, 4);
+		pStream->Read(&pDims->z, 4);
+		return TRUE;
+	}
+
+	if(model_FindChunk(pStream, "Animation"))
+	{
+		pStream->Read(&nCount, sizeof(nCount));
+		if(nCount)
+		{
+			pStream->ReadString(name, sizeof(name));
+			pStream->Read(&nCount, sizeof(nCount));
+			pStream->Read(&vMin, sizeof(vMin));
+			pStream->Read(&vMin, sizeof(vMin));
+			pStream->Read(&nCount, sizeof(nCount));
+			if(nCount)
+			{
+				pStream->Read(&nCount, sizeof(nCount));
+				pStream->Read(&vMin, sizeof(vMin));
+				pStream->Read(&vMax, sizeof(vMax));
+				model_GetDimsFromBounding(&vMin, &vMax, pDims);
+				return TRUE;
+			}
+		}
+	}
+
+	return FALSE;
+}
+
+
 // Server 0x10016bd4.
 Model* model_Create()
 {
@@ -1540,6 +2011,609 @@ char* model_GetAnimName(Model *pModel, DDWORD iAnim)
 }
 
 
+// Client 0x1ce3a50. Gives all of the key frames of the root node one position.
+void model_SetAnimTrans(Model *pModel, ModelAnim *pAnim, DVector *pNewTrans)
+{
+	DDWORD i;
+
+	for(i=0; i < pAnim->m_KeyFrames.GetSize(); i++)
+	{
+		VEC_COPY(pAnim->m_RootNode.m_KeyFrames[i].m_Translation, *pNewTrans);
+	}
+
+	model_GetAnimBounds(pModel, pAnim, &pAnim->m_vMin, &pAnim->m_vMax);
+	VEC_MIN(pModel->m_vMin, pModel->m_vMin, pAnim->m_vMin);
+	VEC_MAX(pModel->m_vMax, pModel->m_vMax, pAnim->m_vMax);
+}
+
+
+// Client 0x1ce3b50.
+void model_OffsetAnimTrans(Model *pModel, ModelAnim *pAnim, DVector *pOffset)
+{
+	DDWORD i;
+
+	for(i=0; i < pAnim->m_KeyFrames.GetSize(); i++)
+	{
+		VEC_ADD(pAnim->m_RootNode.m_KeyFrames[i].m_Translation, pAnim->m_RootNode.m_KeyFrames[i].m_Translation, *pOffset);
+	}
+
+	model_GetAnimBounds(pModel, pAnim, &pAnim->m_vMin, &pAnim->m_vMax);
+	VEC_MIN(pModel->m_vMin, pModel->m_vMin, pAnim->m_vMin);
+	VEC_MAX(pModel->m_vMax, pModel->m_vMax, pAnim->m_vMax);
+}
+
+
+// Client 0x1ce3c60. Turns the root node. pRot has the pitch, the yaw and the
+// roll.
+void model_RotateAnim(Model *pModel, ModelAnim *pAnim, DVector *pRot)
+{
+	DDWORD i;
+	DMatrix mRot, mKey, mOut, mTemp;
+	IC_Euler euler;
+	float *pQuat;
+
+	euler.m_Pitch = pRot->x;
+	euler.m_Yaw = pRot->y;
+	euler.m_Roll = pRot->z;
+	euler.ToMatrix(&mRot);
+
+	for(i=0; i < pAnim->m_KeyFrames.GetSize(); i++)
+	{
+		pQuat = pAnim->m_RootNode.m_KeyFrames[i].m_Quaternion;
+		model_GetRotation(pQuat, &mKey);
+		mRot.Mul(&mKey, &mTemp);
+		mOut = mTemp;
+		quat_ConvertFromMatrix(pQuat, mOut.m);
+	}
+
+	model_GetAnimBounds(pModel, pAnim, &pAnim->m_vMin, &pAnim->m_vMax);
+}
+
+
+// Client 0x1ce3f70. For model_RemoveKeyFrame: a node and the nodes below it.
+void model_RemoveNodeKeyFrame(Model *pModel, AnimNode *pNode, DDWORD iKey)
+{
+	DDWORD i, nVerts;
+
+	if(pNode->m_pDefVertexData)
+	{
+		nVerts = pNode->m_pNode->m_nDefVertices;
+		memmove(&pNode->m_pDefVertexData[iKey * nVerts * 3],
+			&pNode->m_pDefVertexData[(iKey+1) * nVerts * 3],
+			(pNode->m_pAnim->m_KeyFrames.GetSize() - iKey - 1) * nVerts * 3);
+	}
+
+	memmove(&pNode->m_KeyFrames[iKey], &pNode->m_KeyFrames[iKey+1],
+		(pNode->m_pAnim->m_KeyFrames.GetSize() - (iKey+1)) * sizeof(NodeKeyFrame));
+
+	for(i=0; i < pNode->m_pNode->m_nChildren; i++)
+		model_RemoveNodeKeyFrame(pModel, &pNode->m_Children[i], iKey);
+}
+
+
+// Client 0x1ce4030.
+void model_RemoveKeyFrame(Model *pModel, DDWORD iAnim, DDWORD iKey)
+{
+	ModelAnim *pAnim;
+
+	if(iAnim < pModel->m_Anims.GetSize())
+	{
+		pAnim = pModel->m_Anims[iAnim];
+		if(iKey < pAnim->m_KeyFrames.GetSize())
+		{
+			model_RemoveNodeKeyFrame(pModel, &pAnim->m_RootNode, iKey);
+			pAnim->m_KeyFrames.Remove(iKey);
+		}
+	}
+}
+
+
+// Client 0x1ce4140.
+ModelNode* model_AllocNodes(DDWORD nNodes)
+{
+	ModelNode *pNodes;
+	int i;
+
+	pNodes = (ModelNode*)dalloc(nNodes * sizeof(ModelNode));
+	memset(pNodes, 0, nNodes * sizeof(ModelNode));
+
+	for(i=0; i < (int)nNodes; i++)
+		pNodes[i].m_pName = g_EmptyString;
+
+	return pNodes;
+}
+
+
+// Client 0x1ce4190. An older copy of Model::ParseCommandString.
+void model_ParseCommandString(Model *pModel)
+{
+	char argBuffer[MODEL_MAXTOKENS*PARSE_MAXTOKENSIZE];
+	char *args[MODEL_MAXTOKENS];
+	char *pCommand;
+	int nArgs;
+	BOOL bMore;
+
+	if(!pModel || !pModel->m_CommandString)
+		return;
+
+	pCommand = pModel->m_CommandString;
+	do
+	{
+		bMore = cp_Parse(pCommand, &pCommand, argBuffer, args, &nArgs);
+		if(nArgs == 2)
+		{
+			if(stricmp("LODSTARTDIST", args[0]) == 0)
+				pModel->m_LODStartDist = (float)atof(args[1]);
+			else if(stricmp("LODINCREMENT", args[0]) == 0)
+				pModel->m_LODIncrement = (float)atof(args[1]);
+			else if(stricmp("LODMAXDIST", args[0]) == 0)
+				pModel->m_LODMaxDist = (float)atof(args[1]);
+			else if(stricmp("MIPMAPDISTADD", args[0]) == 0)
+				pModel->m_MipmapDistAdd = (float)atof(args[1]);
+			else if(stricmp("DrawIndexedDist", args[0]) == 0)
+				pModel->m_DrawIndexedDist = (float)atof(args[1]);
+		}
+	} while(bMore);
+}
+
+
+// Client 0x1ce42e0. Copies the texture coordinates of a model that has the
+// same triangles.
+D_WORD model_CopyTriUVs(Model *pDest, Model *pSrc)
+{
+	DDWORD i, nUVs;
+
+	if(pDest->m_nTris != pSrc->m_nTris)
+		return FALSE;
+
+	nUVs = pSrc->m_nTris * 3;
+	for(i=0; i < nUVs; i++)
+	{
+		((UVPair*)pDest->m_TriUVs)[i] = ((UVPair*)pSrc->m_TriUVs)[i];
+	}
+
+	return TRUE;
+}
+
+
+// Client 0x1ce4340.
+BOOL model_IsSamePos(DVector *pPos1, DVector *pPos2)
+{
+	return fabs(pPos1->x - pPos2->x) < 0.001f &&
+		fabs(pPos1->y - pPos2->y) < 0.001f &&
+		fabs(pPos1->z - pPos2->z) < 0.001f;
+}
+
+
+// Client 0x1ce4390. The triangle with the three positions. pFirst gets the
+// corner that has the first one.
+ModelTri* model_FindTri(Model *pModel, DVector *pVerts, DVector *pPos1, DVector *pPos2, DVector *pPos3, int *pFirst)
+{
+	DDWORD i;
+	int j;
+	ModelTri *pTri;
+
+	for(i=0; i < pModel->m_nTris; i++)
+	{
+		pTri = &pModel->m_Tris[i];
+		for(j=0; j < 3; j++)
+		{
+			if(model_IsSamePos(&pVerts[pTri->m_Indices[j % 3]], pPos1) &&
+				model_IsSamePos(&pVerts[pTri->m_Indices[(j+1) % 3]], pPos2) &&
+				model_IsSamePos(&pVerts[pTri->m_Indices[(j+2) % 3]], pPos3))
+			{
+				*pFirst = j;
+				return pTri;
+			}
+		}
+	}
+
+	return NULL;
+}
+
+
+// Client 0x1ce4490. Copies the texture coordinates of the triangles that are
+// at the same place in the two models. Returns how many.
+DDWORD model_MatchTriUVs(Model *pDest, Model *pSrc, ModelAnim *pDestAnim, ModelAnim *pSrcAnim)
+{
+	DDWORD i, iSrc, nMatches;
+	DVector *pDestVerts, *pSrcVerts;
+	ModelTri *pTri;
+	int iFirst;
+
+	model_SetupNodeTransforms(pDest, pDestAnim, pDestAnim, 0, 0, 0.0f, pDest->m_Transforms, NULL);
+	model_SetupNodeTransforms(pSrc, pSrcAnim, pSrcAnim, 0, 0, 0.0f, pSrc->m_Transforms, NULL);
+
+	nMatches = 0;
+	pDestVerts = (DVector*)dalloc(pDest->m_nNormalVerts * sizeof(DVector));
+	if(pDestVerts)
+	{
+		for(i=0; i < pDest->m_nNormalVerts; i++)
+		{
+			MatVMul_H(&pDestVerts[i], &pDest->m_Transforms[pDest->m_Verts[i].m_iNode], &pDest->m_Verts[i].m_Vec);
+		}
+
+		pSrcVerts = (DVector*)dalloc(pSrc->m_nNormalVerts * sizeof(DVector));
+		if(pSrcVerts)
+		{
+			for(i=0; i < pSrc->m_nNormalVerts; i++)
+			{
+				MatVMul_H(&pSrcVerts[i], &pSrc->m_Transforms[pSrc->m_Verts[i].m_iNode], &pSrc->m_Verts[i].m_Vec);
+			}
+
+			for(i=0; i < pDest->m_nTris; i++)
+			{
+				pTri = &pDest->m_Tris[i];
+				pTri = model_FindTri(pSrc, pSrcVerts, &pDestVerts[pTri->m_Indices[0]],
+					&pDestVerts[pTri->m_Indices[1]], &pDestVerts[pTri->m_Indices[2]], &iFirst);
+				if(pTri)
+				{
+					iSrc = pTri - pSrc->m_Tris;
+					pDest->m_TriUVs[i].m_UVs[0] = pSrc->m_TriUVs[iSrc].m_UVs[iFirst % 3];
+					pDest->m_TriUVs[i].m_UVs[1] = pSrc->m_TriUVs[iSrc].m_UVs[(iFirst+1) % 3];
+					pDest->m_TriUVs[i].m_UVs[2] = pSrc->m_TriUVs[iSrc].m_UVs[(iFirst+2) % 3];
+					nMatches++;
+				}
+			}
+
+			dfree(pSrcVerts);
+		}
+
+		dfree(pDestVerts);
+	}
+
+	return nMatches;
+}
+
+
+// Client 0x1ce4810. Removes the key frames that are less than fTime seconds
+// after the one in front of them. The last one stays.
+void model_RemoveCloseKeyFrames(Model *pModel, DDWORD iAnim, float fTime)
+{
+	DDWORD i, dwTime, dwLast;
+	ModelAnim *pAnim;
+
+	dwTime = (DDWORD)(fTime * 1000.0f);
+	if(dwTime == 0)
+		return;
+
+	pAnim = pModel->m_Anims[iAnim];
+	if(pAnim->m_KeyFrames.GetSize() == 0)
+		return;
+
+	dwLast = pAnim->m_KeyFrames[0].m_Time;
+	for(i=1; i < pAnim->m_KeyFrames.GetSize()-1; i++)
+	{
+		if(pAnim->m_KeyFrames[i].m_Time < dwLast + dwTime)
+		{
+			model_RemoveKeyFrame(pModel, iAnim, i);
+			i--;
+		}
+		else
+		{
+			dwLast = pAnim->m_KeyFrames[i].m_Time;
+		}
+	}
+}
+
+
+// Client 0x1ce48b0.
+void model_RemoveLODVertices(Model *pModel)
+{
+	ModelVert *pNewVerts;
+
+	if(pModel->m_nVerts != pModel->m_nNormalVerts)
+	{
+		pNewVerts = (ModelVert*)dalloc(pModel->m_nNormalVerts * sizeof(ModelVert));
+		memcpy(pNewVerts, pModel->m_Verts, pModel->m_nNormalVerts * sizeof(ModelVert));
+		dfree(pModel->m_Verts);
+		pModel->m_Verts = pNewVerts;
+		pModel->m_nVerts = pModel->m_nNormalVerts;
+	}
+
+	pModel->m_nLODs = 0;
+}
+
+
+// Client 0x1ce4940. Copies an animation of a different model that has the same
+// nodes.
+BOOL model_CopyAnim(Model *pModel, ModelAnim *pDest, ModelAnim *pSrc)
+{
+	DDWORD i;
+
+	pDest->Term();
+
+	pDest->m_pName = model_AddString(pModel, pSrc->m_pName);
+	pDest->m_AnimTime = pSrc->m_AnimTime;
+
+	pDest->m_KeyFrames.SetSize(pSrc->m_KeyFrames.GetSize());
+	for(i=0; i < pSrc->m_KeyFrames.GetSize(); i++)
+	{
+		pDest->m_KeyFrames[i] = pSrc->m_KeyFrames[i];
+		pDest->m_KeyFrames[i].m_pString = model_AddString(pModel, pSrc->m_KeyFrames[i].m_pString);
+	}
+
+	VEC_COPY(pDest->m_vMin, pSrc->m_vMin);
+	VEC_COPY(pDest->m_vMax, pSrc->m_vMax);
+	VEC_COPY(pDest->m_vDims, pSrc->m_vDims);
+
+	if(model_CopyAnimNode(pModel, &pModel->m_RootNode, pDest, &pDest->m_RootNode, NULL, &pSrc->m_RootNode))
+	{
+		model_SetupAnimNodeList(pModel, pDest);
+		model_SetupAnimDefNodeList(pModel, pDest);
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
+
+// Client 0x1ce4a80. For model_CopyAnim: a node and the nodes below it.
+BOOL model_CopyAnimNode(Model *pModel, ModelNode *pNode, ModelAnim *pAnim,
+	AnimNode *pDest, AnimNode *pParent, AnimNode *pSrc)
+{
+	DDWORD i, size;
+
+	*pDest = *pSrc;
+	pDest->m_pNode = pNode;
+	pDest->m_pAnim = pAnim;
+	pDest->m_pParent = pParent;
+
+	size = pNode->m_nDefVertices * pAnim->m_KeyFrames.GetSize() * 3;
+	pDest->m_pDefVertexData = (DBYTE*)dalloc(size);
+	memcpy(pDest->m_pDefVertexData, pSrc->m_pDefVertexData, size);
+
+	size = pAnim->m_KeyFrames.GetSize() * sizeof(NodeKeyFrame);
+	pDest->m_KeyFrames = (NodeKeyFrame*)dalloc(size);
+	memcpy(pDest->m_KeyFrames, pSrc->m_KeyFrames, size);
+
+	pDest->m_Children = (AnimNode*)dalloc_z(pSrc->m_pNode->m_nChildren * sizeof(AnimNode));
+	for(i=0; i < pSrc->m_pNode->m_nChildren; i++)
+	{
+		if(!model_CopyAnimNode(pModel, &pNode->m_Children[i], pAnim, &pDest->m_Children[i], pDest, &pSrc->m_Children[i]))
+			return FALSE;
+	}
+
+	return TRUE;
+}
+
+
+// Client 0x1ce4b90.
+void model_SetAnimPointers(ModelAnim *pAnim, AnimNode *pNode)
+{
+	DDWORD i;
+
+	pNode->m_pAnim = pAnim;
+	for(i=0; i < pNode->m_pNode->m_nChildren; i++)
+		model_SetAnimPointers(pAnim, &pNode->m_Children[i]);
+}
+
+
+// Client 0x1ce4bd0. Removes the first (most detailed) levels of detail. Each
+// level replaces two vertices by one and has two triangles less.
+// POSSIBLE RETAIL BUG: nothing frees pNewIndex.
+void model_RemoveLODs(Model *pModel, DDWORD nLODs)
+{
+	DDWORD i, j, nTris, nNewVerts, iNew, iLODVert;
+	DDWORD *pReplace, *pNewIndex;
+	DBYTE *pUsed;
+	ModelTri *pTri;
+	ModelVert *pVert;
+	D_WORD *pIndex;
+
+	if(nLODs > pModel->m_nLODs)
+		nLODs = pModel->m_nLODs;
+	if(nLODs == 0)
+		return;
+
+	// The vertex that each vertex becomes.
+	pReplace = (DDWORD*)dalloc(pModel->m_nVerts * sizeof(DDWORD));
+	for(i=0; i < pModel->m_nVerts; i++)
+		pReplace[i] = i;
+
+	iLODVert = pModel->m_nNormalVerts + nLODs - 1;
+	pVert = &pModel->m_Verts[iLODVert];
+	i = nLODs;
+	do
+	{
+		pReplace[pVert->m_Replacements[0]] = iLODVert;
+		pReplace[pVert->m_Replacements[1]] = iLODVert;
+		iLODVert--;
+		pVert--;
+		i--;
+	} while(i);
+
+	nTris = pModel->m_nTris;
+	pTri = pModel->m_Tris;
+	while(nTris--)
+	{
+		for(j=0; j < 3; j++)
+			pTri->m_Indices[j] = (D_WORD)pReplace[pTri->m_Indices[j]];
+		pTri++;
+	}
+
+	// The vertices that the other triangles and levels use.
+	pUsed = (DBYTE*)dalloc_z(pModel->m_nVerts/8 + 1);
+	pTri = &pModel->m_Tris[nLODs*2];
+	nTris = pModel->m_nTris - nLODs*2;
+	while(nTris--)
+	{
+		for(j=0; j < 3; j++)
+			pUsed[pTri->m_Indices[j] >> 3] |= 1 << (pTri->m_Indices[j] & 7);
+		pTri++;
+	}
+	for(i=pModel->m_nNormalVerts + nLODs; i < pModel->m_nVerts; i++)
+		pUsed[i >> 3] |= 1 << (i & 7);
+
+	// Remove the others.
+	pNewIndex = (DDWORD*)dalloc(pModel->m_nVerts * sizeof(DDWORD));
+	nNewVerts = 0;
+	iNew = 0;
+	for(i=0; i < pModel->m_nVerts; i++)
+	{
+		if(pUsed[i >> 3] & (1 << (i & 7)))
+		{
+			iNew = nNewVerts;
+			pModel->m_Verts[nNewVerts] = pModel->m_Verts[i];
+			nNewVerts++;
+		}
+		pNewIndex[i] = iNew;
+	}
+	pModel->m_nVerts = nNewVerts;
+
+	pModel->m_nTris -= nLODs*2;
+	memmove(pModel->m_Tris, &pModel->m_Tris[nLODs*2], pModel->m_nTris * sizeof(ModelTri));
+	if(pModel->m_TriUVs)
+		memmove(pModel->m_TriUVs, &pModel->m_TriUVs[nLODs*2], pModel->m_nTris * sizeof(ModelTriUVs));
+	if(pModel->m_GenTriUVs)
+		memmove(pModel->m_GenTriUVs, &pModel->m_GenTriUVs[nLODs*2], pModel->m_nTris * sizeof(ModelTriUVs));
+
+	// POSSIBLE RETAIL BUG: the size is not in bytes, so half of the table moves.
+	memmove(pModel->m_VertexStartNum, &pModel->m_VertexStartNum[nLODs], pModel->m_nLODs - nLODs);
+	for(i=0; i < pModel->m_nLODs - nLODs; i++)
+		pModel->m_VertexStartNum[i] = (D_WORD)pNewIndex[pModel->m_VertexStartNum[i]];
+
+	pModel->m_nLODs -= nLODs;
+	pModel->m_nNormalVerts = pModel->m_nVerts - pModel->m_nLODs;
+	for(i=pModel->m_nNormalVerts; i < pModel->m_nVerts; i++)
+	{
+		pModel->m_Verts[i].m_Replacements[0] = (D_WORD)pNewIndex[pReplace[pModel->m_Verts[i].m_Replacements[0]]];
+		pModel->m_Verts[i].m_Replacements[1] = (D_WORD)pNewIndex[pReplace[pModel->m_Verts[i].m_Replacements[1]]];
+	}
+
+	nTris = pModel->m_nTris;
+	pTri = pModel->m_Tris;
+	while(nTris--)
+	{
+		for(j=0; j < 3; j++)
+			pTri->m_Indices[j] = (D_WORD)pNewIndex[pTri->m_Indices[j]];
+		pTri++;
+	}
+
+	dfree(pUsed);
+	dfree(pReplace);
+}
+
+
+// Client 0x1ce3390. Moves the animated vertices to a time between two key
+// frames.
+void model_SetupDefVertices(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
+	DDWORD iKey1, DDWORD iKey2, float t)
+{
+	DDWORD i, nVerts;
+	int fixedT, x, y, z;
+	AnimNode *pNode1, *pNode2;
+	ModelNode *pModelNode;
+	DBYTE *pData1, *pData2;
+	D_WORD *pIndex;
+	ModelVert *pVert;
+	DVector v1, v2, vDelta;
+
+	for(i=0; i < pModel->m_nDefNodes; i++)
+	{
+		fixedT = (int)(t * 16384.0f);
+
+		pNode1 = pAnim1->m_DefAnimNodes[i];
+		pNode2 = pAnim2->m_DefAnimNodes[i];
+		pModelNode = pNode1->m_pNode;
+
+		nVerts = pModelNode->m_nDefVertices;
+		pData1 = &pNode1->m_pDefVertexData[iKey1 * nVerts * 3];
+		pData2 = &pNode2->m_pDefVertexData[iKey2 * pNode2->m_pNode->m_nDefVertices * 3];
+		pIndex = pModelNode->m_DefVertices;
+
+		if(pAnim1 == pAnim2)
+		{
+			while(nVerts--)
+			{
+				pVert = &pModel->m_Verts[*pIndex];
+
+				x = (int)(pData2[0] - pData1[0]) * fixedT + ((int)pData1[0] << 14);
+				pVert->m_Vec.x = (float)x * (1.0f / 16384.0f);
+				y = (int)(pData2[1] - pData1[1]) * fixedT + ((int)pData1[1] << 14);
+				pVert->m_Vec.y = (float)y * (1.0f / 16384.0f);
+				z = (int)(pData2[2] - pData1[2]) * fixedT + ((int)pData1[2] << 14);
+				pVert->m_Vec.z = (float)z * (1.0f / 16384.0f);
+
+				pIndex++;
+				pData1 += 3;
+				pData2 += 3;
+			}
+		}
+		else
+		{
+			// The two animations can have different scales.
+			while(nVerts--)
+			{
+				pVert = &pModel->m_Verts[*pIndex];
+
+				v1.x = pData1[0] * pNode1->m_DefScale.x + pNode1->m_DefTranslation.x;
+				v1.y = pData1[1] * pNode1->m_DefScale.y + pNode1->m_DefTranslation.y;
+				v1.z = pData1[2] * pNode1->m_DefScale.z + pNode1->m_DefTranslation.z;
+				v2.x = pData2[0] * pNode2->m_DefScale.x + pNode2->m_DefTranslation.x;
+				v2.y = pData2[1] * pNode2->m_DefScale.y + pNode2->m_DefTranslation.y;
+				v2.z = pData2[2] * pNode2->m_DefScale.z + pNode2->m_DefTranslation.z;
+				pVert->m_Vec = v1 + (v2 - v1) * t;
+
+				pIndex++;
+				pData1 += 3;
+				pData2 += 3;
+			}
+		}
+	}
+}
+
+
+// Client 0x1ce3640. Adds the vertices at a time to a box.
+void model_AddFrameBounds(Model *pModel, ModelAnim *pAnim, DDWORD iKey1, DDWORD iKey2,
+	float t, DVector *pMin, DVector *pMax)
+{
+	DDWORD i;
+	ModelVert *pVert;
+	DVector vPos;
+
+	model_SetupNodeTransforms(pModel, pAnim, pAnim, iKey1, iKey2, t, pModel->m_Transforms, NULL);
+	model_SetupDefVertices(pModel, pAnim, pAnim, iKey1, iKey2, t);
+
+	pVert = pModel->m_Verts;
+	for(i=0; i < pModel->m_nVerts; i++)
+	{
+		MatVMul(&vPos, &pModel->m_Transforms[pVert->m_iNode], &pVert->m_Vec);
+
+		VEC_MIN(*pMin, *pMin, vPos);
+		VEC_MAX(*pMax, *pMax, vPos);
+
+		pVert++;
+	}
+}
+
+
+// Client 0x1ce37a0. The box of an animation. It tests each key frame but the
+// last one: the step is 1, so there is no test between two key frames.
+void model_GetAnimBounds(Model *pModel, ModelAnim *pAnim, DVector *pMin, DVector *pMax)
+{
+	DDWORD i;
+	float t;
+
+	pMin->Init(100000.0f, 100000.0f, 100000.0f);
+	VEC_NEGATE(*pMax, *pMin);
+
+	if(pAnim->m_KeyFrames.GetSize() == 1)
+	{
+		model_AddFrameBounds(pModel, pAnim, 0, 0, 0.0f, pMin, pMax);
+		return;
+	}
+
+	for(i=0; i < pAnim->m_KeyFrames.GetSize()-1; i++)
+	{
+		for(t=0.0f; t < 1.0f; t += 1.0f)
+		{
+			model_AddFrameBounds(pModel, pAnim, i, i+1, t, pMin, pMax);
+		}
+	}
+}
+
+
 // Client 0x436890, server 0x10014fa0. Returns the copy of a string
 // in the string list of the model.
 char* model_AddString(Model *pModel, char *pString)
@@ -1562,4 +2636,33 @@ char* model_AddString(Model *pModel, char *pString)
 
 	strcpy(pCur->m_String, pString);
 	return pCur->m_String;
+}
+
+
+// Client 0x1ce3910.
+BOOL model_RemoveString(Model *pModel, char *pString)
+{
+	ModelString *pCur, *pPrev;
+
+	pPrev = NULL;
+	for(pCur=pModel->m_StringList; pCur; pCur=pCur->m_pNext)
+	{
+		if(strcmp(pCur->m_String, pString) == 0)
+			break;
+
+		pPrev = pCur;
+	}
+
+	if(!pCur)
+		return FALSE;
+
+	if(pPrev)
+		pPrev->m_pNext = pCur->m_pNext;
+
+	if(pCur == pModel->m_StringList)
+		pModel->m_StringList = pCur->m_pNext;
+
+	pModel->m_AnimationMemory -= strlen(pCur->m_String) + 1 + sizeof(ModelString*);
+	dfree(pCur);
+	return TRUE;
 }

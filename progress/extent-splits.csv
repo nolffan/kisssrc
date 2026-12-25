@@ -174,3 +174,5 @@ cshell.dll,0x200b5370,"a function that nothing calls: the function in front ends
 cshell.dll,0x200b8140,"a function that nothing calls: the function in front ends at 0x200b813d with `ret`"
 object.lto,0x1010c230,"a function that nothing calls: the function in front ends at 0x1010c22d with `ret`"
 object.lto,0x1010d6c0,"a function that nothing calls: the function in front ends at 0x1010d6bf with `ret`"
+client.exe,0x1cdfa80,"a function that nothing calls (model.cpp): 0x1cdfa7c is the last `ret` of Model::RemoveRemovableNodes; 0x1cdfa80 makes its own exception frame"
+client.exe,0x1ce4810,"a function that nothing calls (model.cpp): the function in front ends with `ret`, then padding to 16; 0x1ce4810 has its own stack arguments"

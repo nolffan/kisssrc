@@ -72,6 +72,8 @@
 
 		inline DMatrix operator*(DMatrix &other);		// d3d.ren 0x10012f60
 
+		inline void Mul(DMatrix *pOther, DMatrix *pDest);	// client 0x1cd36e0 (name ours)
+
 		float m[4][4];
 	};
 
@@ -158,6 +160,31 @@
 
 
 	// Mat2 = Mat1 * Mat2
+	// Client 0x42a8c0, server 0x10010d91. pDest = this * pOther.
+	inline void DMatrix::Mul(DMatrix *pOther, DMatrix *pDest)
+	{
+		pDest->m[0][0] = m[0][0]*pOther->m[0][0] + m[0][1]*pOther->m[1][0] + m[0][2]*pOther->m[2][0] + m[0][3]*pOther->m[3][0];
+		pDest->m[0][1] = m[0][0]*pOther->m[0][1] + m[0][1]*pOther->m[1][1] + m[0][2]*pOther->m[2][1] + m[0][3]*pOther->m[3][1];
+		pDest->m[0][2] = m[0][0]*pOther->m[0][2] + m[0][1]*pOther->m[1][2] + m[0][2]*pOther->m[2][2] + m[0][3]*pOther->m[3][2];
+		pDest->m[0][3] = m[0][0]*pOther->m[0][3] + m[0][1]*pOther->m[1][3] + m[0][2]*pOther->m[2][3] + m[0][3]*pOther->m[3][3];
+
+		pDest->m[1][0] = m[1][0]*pOther->m[0][0] + m[1][1]*pOther->m[1][0] + m[1][2]*pOther->m[2][0] + m[1][3]*pOther->m[3][0];
+		pDest->m[1][1] = m[1][0]*pOther->m[0][1] + m[1][1]*pOther->m[1][1] + m[1][2]*pOther->m[2][1] + m[1][3]*pOther->m[3][1];
+		pDest->m[1][2] = m[1][0]*pOther->m[0][2] + m[1][1]*pOther->m[1][2] + m[1][2]*pOther->m[2][2] + m[1][3]*pOther->m[3][2];
+		pDest->m[1][3] = m[1][0]*pOther->m[0][3] + m[1][1]*pOther->m[1][3] + m[1][2]*pOther->m[2][3] + m[1][3]*pOther->m[3][3];
+
+		pDest->m[2][0] = m[2][0]*pOther->m[0][0] + m[2][1]*pOther->m[1][0] + m[2][2]*pOther->m[2][0] + m[2][3]*pOther->m[3][0];
+		pDest->m[2][1] = m[2][0]*pOther->m[0][1] + m[2][1]*pOther->m[1][1] + m[2][2]*pOther->m[2][1] + m[2][3]*pOther->m[3][1];
+		pDest->m[2][2] = m[2][0]*pOther->m[0][2] + m[2][1]*pOther->m[1][2] + m[2][2]*pOther->m[2][2] + m[2][3]*pOther->m[3][2];
+		pDest->m[2][3] = m[2][0]*pOther->m[0][3] + m[2][1]*pOther->m[1][3] + m[2][2]*pOther->m[2][3] + m[2][3]*pOther->m[3][3];
+
+		pDest->m[3][0] = m[3][0]*pOther->m[0][0] + m[3][1]*pOther->m[1][0] + m[3][2]*pOther->m[2][0] + m[3][3]*pOther->m[3][0];
+		pDest->m[3][1] = m[3][0]*pOther->m[0][1] + m[3][1]*pOther->m[1][1] + m[3][2]*pOther->m[2][1] + m[3][3]*pOther->m[3][1];
+		pDest->m[3][2] = m[3][0]*pOther->m[0][2] + m[3][1]*pOther->m[1][2] + m[3][2]*pOther->m[2][2] + m[3][3]*pOther->m[3][2];
+		pDest->m[3][3] = m[3][0]*pOther->m[0][3] + m[3][1]*pOther->m[1][3] + m[3][2]*pOther->m[2][3] + m[3][3]*pOther->m[3][3];
+	}
+
+
 	INLINE_FN void MatMul_InPlace(DMatrix *pMat1, DMatrix *pMat2)
 	{
 		DMatrix temp;

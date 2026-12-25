@@ -153,7 +153,7 @@
 		D_WORD			m_NodeIndex;		// +0x28 (model_FillFlatNodeList server 0x10016dd6)
 		DBYTE			m_Flags;			// +0x2a MNODE_
 		DBYTE			m_Unknown_0x2b;		// +0x2b
-		DDWORD			m_Unknown_0x2c;		// +0x2c
+		DDWORD			m_ID;				// +0x2c KISS: Model::RemoveNode finds the node with it. Name ours.
 		ModelNode		*m_Children;		// +0x30
 		DDWORD			m_nChildren;		// +0x34
 		D_WORD			m_FlatIndex;		// +0x38 KISS: the same value as m_NodeIndex (0x10016ddd). Name ours.
@@ -225,6 +225,17 @@
 		void			ConvertRotations();	// server 0x10015729
 
 		void			ParseCommandString();	// server 0x1001598f
+
+		// KISS: the functions that change a model (client.exe only; no code
+		// calls them). The names are from the later engine.
+		ModelNode*		FindParent(ModelNode *pNode, ModelNode *pRoot, DDWORD *pIndex);	// client 0x1cdeef0
+		void			UnrotateAnimNode(ModelAnim *pAnim, AnimNode *pAnimNode);		// client 0x1cdef60
+		void			UnrotateNode(ModelNode *pNode);									// client 0x1cdf300
+		void			UntranslateAnimNode(ModelAnim *pAnim, AnimNode *pAnimNode);		// client 0x1cdf350
+		void			UntranslateNode(ModelNode *pNode);								// client 0x1cdf470
+		BOOL			RemoveNode(ModelNode *pNode);									// client 0x1cdf4c0
+		BOOL			RemoveRemovableNodes();											// client 0x1cdfa30
+		BOOL			AddAnim(char *pName);											// client 0x1cdfa80
 
 		DLink			m_Link;				// +0x00 m_pData is the model
 		char			*m_pFilename;		// +0x0c = g_EmptyString
