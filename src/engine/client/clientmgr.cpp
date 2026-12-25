@@ -1102,15 +1102,31 @@ DRESULT CClientMgr::ClearInput()
 }
 
 
+// KISS client 0x1d4acd4 (name ours). The console was on the screen in the
+// last frame.
+static BOOL g_bConsoleWasUp;
+
+
 // Client 0x40eaf0.
 void CClientMgr::ShowDrawSurface(DDWORD flags)
 {
 	if (flags)
 	{
 		if (CM_DEMOMGR(this)->IsConsoleUp())
+		{
 			con_Draw();
+		}
 		else if (g_CV_NumConsoleLines > 0)
+		{
 			con_DrawTextOnly(g_CV_NumConsoleLines);
+			m_pClientShell->OnEvent(m_pClientShell, LTEVENT_CONSOLETEXT, 0);
+		}
+		else if (g_bConsoleWasUp == TRUE)
+		{
+			m_pClientShell->OnEvent(m_pClientShell, LTEVENT_CONSOLETEXT, 0);
+		}
+
+		g_bConsoleWasUp = CM_DEMOMGR(this)->IsConsoleUp();
 	}
 
 	if (g_RenderStruct.m_bInitted)
@@ -1572,6 +1588,7 @@ BOOL cm_Render(CClientMgr *pClientMgr, LTObject *pCameraObj, int drawMode, LTObj
 
 	pClientMgr->m_Unknown_0x1058 = FALSE;
 	CM_DEMOMGR(pClientMgr)->m_nFrames++;
+	g_RenderStruct.m_ObjectChanges = 0;
 
 	return TRUE;
 }
@@ -1644,6 +1661,7 @@ DRESULT cm_AddObjectToClientWorld(CClientMgr *pClientMgr, D_WORD objectID, Inter
 	}
 
 	*ppObject = pObject;
+	g_RenderStruct.m_ObjectChanges |= OBJECTS_ADDED;
 	return DE_OK;
 }
 
@@ -1651,6 +1669,10 @@ DRESULT cm_AddObjectToClientWorld(CClientMgr *pClientMgr, D_WORD objectID, Inter
 // Removes a client object (name ours). Client 0x40f930.
 DRESULT cm_RemoveObject(CClientMgr *pClientMgr, LTObject *pObject)
 {
+	// KISS: a breakpoint when an object is removed two times.
+	if (pObject->m_Flags2 & 0x80000000)
+		__asm int 3
+
 	DetachObjectStanding(pObject);
 	DetachObjectsStandingOn(pObject);
 
@@ -1671,6 +1693,9 @@ DRESULT cm_RemoveObject(CClientMgr *pClientMgr, LTObject *pObject)
 	}
 
 	om_DestroyObject(CM_OBJECTMGR(pClientMgr), pObject);
+
+	pObject->m_Flags2 |= 0x80000000;
+	g_RenderStruct.m_ObjectChanges |= OBJECTS_REMOVED;
 	return DE_OK;
 }
 

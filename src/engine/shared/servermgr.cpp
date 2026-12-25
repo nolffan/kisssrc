@@ -1785,11 +1785,18 @@ DRESULT sm_CacheEasyStuff(CServerMgr *pServerMgr)
 	{
 		pObject = (LTObject*)pCur->m_pData;
 
+		// KISS: the model of the object is not loaded yet.
+		if (((ModelInstance*)pObject)->m_AnimTracker.m_pModel == pServerMgr->m_pDefaultModel)
+			continue;
+
 		if (pObject->sd->m_pModelFile)
 			sm_CacheFile(pServerMgr, FT_MODEL, sfm_GetUsedFilename(&pServerMgr->m_FileMgr, (UsedFile*)pObject->sd->m_pModelFile));
 
 		if (pObject->sd->m_pSkinFile)
 			sm_CacheFile(pServerMgr, FT_TEXTURE, sfm_GetUsedFilename(&pServerMgr->m_FileMgr, (UsedFile*)pObject->sd->m_pSkinFile));
+
+		if (pObject->sd->m_pEnvMapFile)
+			sm_CacheFile(pServerMgr, FT_TEXTURE, sfm_GetUsedFilename(&pServerMgr->m_FileMgr, (UsedFile*)pObject->sd->m_pEnvMapFile));
 	}
 
 	// The sprites.
@@ -1825,8 +1832,7 @@ DRESULT CServerMgr::DoStartWorld(char *pWorldName, DDWORD flags, float curTime)
 {
 	char worldName[256];
 	char *pStr;
-	BOOL bSameWorld, bSwitchingWorlds, bFlushOld;
-	DDWORD bNoReload;
+	BOOL bSameWorld, bSwitchingWorlds;
 	DStream *pStream;
 	DRESULT dResult;
 	ServerShellDE *pShell;
@@ -1837,8 +1843,7 @@ DRESULT CServerMgr::DoStartWorld(char *pWorldName, DDWORD flags, float curTime)
 	pShell->SRand(pShell);
 
 	bSameWorld = FALSE;
-	bNoReload = flags & LOADWORLD_NORELOADGEOMETRY;
-	if (bNoReload && m_Unknown_0x1a4)
+	if ((flags & LOADWORLD_NORELOADGEOMETRY) && m_pWorldData && m_Unknown_0x1a4)
 	{
 		strncpy(worldName, sfm_GetUsedFilename(&m_FileMgr, (UsedFile*)m_Unknown_0x1a4), 253);
 		strupr(worldName);
@@ -1908,11 +1913,7 @@ DRESULT CServerMgr::DoStartWorld(char *pWorldName, DDWORD flags, float curTime)
 		}
 	}
 
-	bFlushOld = TRUE;
-	if (bNoReload && bSameWorld)
-		bFlushOld = FALSE;
-
-	sm_StartCachingFiles(this, bFlushOld);
+	sm_StartCachingFiles(this, TRUE);
 
 	// Load the objects of the world.
 	sm_LoadObjects(this, pStream, pWorldName, (DBYTE)(flags & LOADWORLD_LOADWORLDOBJECTS));
@@ -1987,9 +1988,6 @@ void CServerMgr::DoEndWorld(BOOL bKeepGeometryAround)
 	CPacket *pPacket;
 	int i, j;
 
-	// The world is not loaded.
-	m_Unknown_0x1a0 = FALSE;
-
 	// Empty the packets of each client.
 	for (pCur=m_Clients.m_Head.m_pNext; pCur != &m_Clients.m_Head; pCur=pCur->m_pNext)
 	{
@@ -2039,8 +2037,15 @@ void CServerMgr::DoEndWorld(BOOL bKeepGeometryAround)
 			w_DeleteWorld(m_pWorldData);
 			m_pWorldData = DNULL;
 		}
+		else
+		{
+			// KISS: the polygon data of the renderer goes.
+			w_DeleteWorldPolyData(m_pWorldData);
+		}
 	}
 
+	// The world is not loaded.
+	m_Unknown_0x1a0 = FALSE;
 	m_State = SERV_NOSTATE;
 	dsi_PrintToConsole("World ended");
 }
@@ -2695,12 +2700,7 @@ DRESULT sm_CacheFile(CServerMgr *pServerMgr, DDWORD fileType, char *pFilename)
 	if (!g_CV_CacheFiles)
 		return DE_OK;
 
-	if (!pFilename)
-	{
-		RETURN_ERROR(1, ServerDE::CacheFile, LT_ERROR);
-	}
-
-	if ((pServerMgr->m_InternalFlags & SIF_BUILDINGCACHELIST) == 0)
+	if (!pFilename || !(pServerMgr->m_InternalFlags & SIF_BUILDINGCACHELIST))
 	{
 		RETURN_ERROR(1, ServerDE::CacheFile, LT_ERROR);
 	}
@@ -2719,7 +2719,7 @@ DRESULT sm_CacheFile(CServerMgr *pServerMgr, DDWORD fileType, char *pFilename)
 			}
 			else
 			{
-				goto NotFound;
+				RETURN_ERROR_PARAM(1, ServerDE::CacheFile, DE_NOTFOUND, pFilename);
 			}
 		}
 		break;
@@ -2728,7 +2728,9 @@ DRESULT sm_CacheFile(CServerMgr *pServerMgr, DDWORD fileType, char *pFilename)
 		case FT_TEXTURE:
 		{
 			if (!sfm_AddUsedFile(&pServerMgr->m_FileMgr, pFilename, 0, &pFile))
-				goto NotFound;
+			{
+				RETURN_ERROR_PARAM(1, ServerDE::CacheFile, DE_NOTFOUND, pFilename);
+			}
 
 			// No duplicates.
 			for (i=0; i < pServerMgr->m_CacheListSize; i++)
@@ -2757,7 +2759,9 @@ DRESULT sm_CacheFile(CServerMgr *pServerMgr, DDWORD fileType, char *pFilename)
 		case FT_SOUND:
 		{
 			if (!sfm_AddUsedFile(&pServerMgr->m_FileMgr, pFilename, 0, &pFile))
-				goto NotFound;
+			{
+				RETURN_ERROR_PARAM(1, ServerDE::CacheFile, DE_NOTFOUND, pFilename);
+			}
 
 			pSoundData = pServerMgr->GetSoundData(pFile);
 			if (pSoundData)
@@ -2767,9 +2771,6 @@ DRESULT sm_CacheFile(CServerMgr *pServerMgr, DDWORD fileType, char *pFilename)
 	}
 
 	return DE_OK;
-
-NotFound:
-	RETURN_ERROR_PARAM(1, ServerDE::CacheFile, DE_NOTFOUND, pFilename);
 }
 
 

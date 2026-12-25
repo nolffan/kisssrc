@@ -25,6 +25,11 @@
 	#include "reflist.h"
 
 
+	// RenderStruct::m_ObjectChanges (names ours): what the client did
+	// since the last frame.
+	#define OBJECTS_ADDED		(1<<0)
+	#define OBJECTS_REMOVED		(1<<1)
+
 	// The argument of Init (0x1a8 bytes). Client.exe gives the mode that
 	// the user selected and the main window. There is no version field.
 	struct RenderStructInit
@@ -140,7 +145,7 @@
 		DWORD		m_DataFC;			// 0xfc
 		DWORD		m_pEnvMap;			// 0x100 the environment map, a SharedTexture (consolecommands.cpp)
 		DWORD		m_GlobalPans[10];	// 0x104 two GlobalPanInfo (clientde_impl.cpp RENDER_GLOBALPANS)
-		DWORD		m_Data12C;			// 0x12c r_InitRenderStruct: 0
+		DWORD		m_ObjectChanges;	// 0x12c KISS: OBJECTS_ flags, 0 after each frame (client 0x1cb4bb1, 0x1cb4c5d, 0x1cb49e7). Name ours.
 		DWORD		m_Data130;			// 0x130
 	};
 

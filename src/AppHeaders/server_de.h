@@ -872,8 +872,9 @@
 			// Change the object filenames (works on models and sprites.. SetModelFilenames
 			// is the same as SetObjectFilenames).  Even if it fails on the server and
 			// returns an error, it'll still send a message to the clients.
-			DRESULT	(*SetModelFilenames)(HOBJECT hObj, char *pFilename, char *pSkinName);
-			DRESULT	(*SetObjectFilenames)(HOBJECT hObj, char *pFilename, char *pSkinName);
+			// KISS: pEnvMapName is new (DNULL for no environment map).
+			DRESULT	(*SetModelFilenames)(HOBJECT hObj, char *pFilename, char *pSkinName, char *pEnvMapName);
+			DRESULT	(*SetObjectFilenames)(HOBJECT hObj, char *pFilename, char *pSkinName, char *pEnvMapName);
 
 			// Get the endpoints of the model's extents for its current animation frame.
 			// This is in world space so if you just want the dimensions, take (pMax - pMin) / 2.

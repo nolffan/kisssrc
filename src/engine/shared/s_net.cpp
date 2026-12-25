@@ -1167,12 +1167,12 @@ static DRESULT OnHelloPacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *p
 static DRESULT OnConsoleVarPacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient)
 {
 	char *pName, *pValue;
-	DBYTE owner, varFlags;
+	DDWORD owner, varFlags;
 
 	pName = pPacket->ReadStringPtr();
 	pValue = pPacket->ReadStringPtr();
-	pPacket->ReadType(owner);
-	pPacket->ReadType(varFlags);
+	owner = pPacket->ReadType((DBYTE)0);
+	varFlags = pPacket->ReadType((DBYTE)0);
 
 	cc_SetConsoleVariable(&pServerMgr->m_ConsoleState, pName, pValue, owner,
 		VARSETTER_FROMCLIENT, VARCREATE_ALL, varFlags);

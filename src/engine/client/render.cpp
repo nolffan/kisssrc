@@ -306,7 +306,7 @@ void r_InitRenderStruct(BOOL bFullClear)
 	g_RenderStruct.Unused30 = r_EmptyFn;
 	g_RenderStruct.AllocDword = r_AllocDword;
 	g_RenderStruct.FreeDword = r_FreeDword;
-	g_RenderStruct.m_Data12C = 0;
+	g_RenderStruct.m_ObjectChanges = 0;
 	g_RenderStruct.GetNextFrameCode = r_GetNextFrameCode;
 }
 
@@ -519,7 +519,7 @@ DRESULT r_InitRender(CClientMgr *pClientMgr, RMode *pMode)
 {
 	RenderStructInit init;
 	HWND hWnd;
-	char cmd[200];
+	char cmd[200], dllPath[260];
 	void (*pSetup)(RenderStruct *pStruct);
 
 	// Don't get in here recursively.
@@ -539,6 +539,10 @@ DRESULT r_InitRender(CClientMgr *pClientMgr, RMode *pMode)
 	memset(&init, 0, sizeof(init));
 	init.m_hWnd = hWnd;
 	memcpy(&init.m_Mode, pMode, sizeof(RMode));
+
+	// RETAIL BUG: the full path of the render DLL is made, but not used.
+	if (g_pLocalDir)
+		sprintf(dllPath, "%s\\%s", g_pLocalDir, pMode->m_RenderDLL);
 
 	g_hRenderDLL = LoadLibrary(pMode->m_RenderDLL);
 	if (!g_hRenderDLL)
@@ -607,6 +611,9 @@ DRESULT r_InitRender(CClientMgr *pClientMgr, RMode *pMode)
 	pClientMgr->BindSharedTextures();
 
 	RS_UNKNOWN58(pClientMgr->m_Unknown_0x1020);
+	g_RenderStruct.SetShadowTexture(pClientMgr->m_Unknown_0x1138);
+	g_RenderStruct.SetSkyBoxTextures(pClientMgr->m_Unknown_0x1038);
+	g_RenderStruct.UnknownF8(*(DBYTE*)&g_RenderStruct.m_Data130);
 
 	// Store this config..
 	memcpy(&g_RMode, &init.m_Mode, sizeof(RMode));

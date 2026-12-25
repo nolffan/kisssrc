@@ -29,6 +29,7 @@
 #include "model.h"
 #include "filemgr.h"
 #include "sprite.h"
+#include "spritecontrolimpl.h"
 #include "objectmgr.h"
 
 
@@ -118,20 +119,32 @@ DRESULT spr_Load(CClientMgr *pClientMgr, FileRef *pFilename, Sprite **ppSprite)
 		}
 		else
 		{
-			// Create the sprite.
-			pStream = cfm_OpenFile(pClientMgr->m_hFileMgr, pFilename);
-			if (!pStream)
+			// KISS: "&" and the name of a texture makes a sprite of this
+			// texture.
+			if (pFilename->m_FileType != FILE_SERVERFILE && pFilename->m_pFilename &&
+				pFilename->m_pFilename[0] == '&')
 			{
-				cm_SetupError(pClientMgr, DE_MISSINGSPRITEFILE, pFilenameString);
-				RETURN_ERROR_PARAM(1, LoadSprite, DE_MISSINGSPRITEFILE, pFilenameString);
+				pSprite = spr_CreateFromTexture(pClientMgr, pFilename->m_pFilename+1);
+			}
+			else
+			{
+				// Create the sprite.
+				pStream = cfm_OpenFile(pClientMgr->m_hFileMgr, pFilename);
+				if (!pStream)
+				{
+					cm_SetupError(pClientMgr, DE_MISSINGSPRITEFILE, pFilenameString);
+					RETURN_ERROR_PARAM(1, LoadSprite, DE_MISSINGSPRITEFILE, pFilenameString);
+				}
+
+				if (g_DebugLevel >= 2)
+				{
+					dsi_ConsolePrint("Loading sprite: %s\n", cfm_GetFilename(pClientMgr->m_hFileMgr, pFilename));
+				}
+
+				pSprite = spr_Create(pClientMgr, pStream);
+				pStream->Release();
 			}
 
-			if (g_DebugLevel >= 2)
-			{
-				dsi_ConsolePrint("Loading sprite: %s\n", cfm_GetFilename(pClientMgr->m_hFileMgr, pFilename));
-			}
-
-			pSprite = spr_Create(pClientMgr, pStream);
 			if (!pSprite)
 			{
 				cm_SetupError(pClientMgr, DE_INVALIDSPRITEFILE, pFilenameString);
@@ -141,7 +154,6 @@ DRESULT spr_Load(CClientMgr *pClientMgr, FileRef *pFilename, Sprite **ppSprite)
 			// Successfully created...
 			pFileData->m_pData = pSprite;
 			dl_AddHead(&pClientMgr->m_Sprites, &pSprite->m_Link, pSprite);
-			pStream->Release();
 		}
 	}
 	else
@@ -406,6 +418,11 @@ static DRESULT SpriteExtraInit(CClientMgr *pClientMgr, LTObject *pObject,
 		return dResult;
 
 	spr_InitTracker(&((SpriteInstance*)pObject)->m_SpriteTracker, pSprite);
+
+	// The object has no constructor: copy the vtable pointer of the
+	// SpriteControl of the object.
+	static SpriteControlImpl s_Control;
+	((SpriteInstance*)pObject)->m_SpriteControl_vfptr = *(void**)&s_Control;
 	return DE_OK;
 }
 

@@ -208,6 +208,15 @@ DRESULT LMessageImpl::ReadObjectFL(HOBJECT &hObj)
 {
 	DRESULT dResult;
 
+	// KISS: a message with no object reader. The ID of the object is not used.
+	if(!m_pObjectIO)
+	{
+		m_pPacket->ReadType((D_WORD)0);
+		hObj = DNULL;
+		lmsg_AfterRead(this);
+		return LT_OK;
+	}
+
 	dResult = m_pObjectIO->ReadObject(this, hObj);
 	if(dResult == LT_OK)
 	{

@@ -266,6 +266,7 @@ DRESULT w_LoadWorld(WorldLoadInfo *pInfo)
 	pStream->Read(&dummy, 4);
 	pStream->Read(&dummy, 4);
 	pStream->Read(&dummy, 4);
+	pStream->Read(&dummy, 4);
 
 	pStream->SeekTo(blindDataPos);
 	pStream->Read(&nextPos, 4);

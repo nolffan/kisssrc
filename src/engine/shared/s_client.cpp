@@ -966,9 +966,15 @@ DRESULT sm_ConnectClientToWorld(CServerMgr *pServerMgr, Client *pClient)
 
 			pCurVar = (LTCommandVar*)hs_GetElementUserData(hElement);
 
+			// KISS: not the variables of the server only.
+			if (pCurVar->m_Owner == VAROWNER_SERVERONLY)
+				continue;
+
 			packet->Reset();
 			packet->WriteString(pCurVar->pVarName);
 			packet->WriteString(pCurVar->pStringVal);
+			packet->WriteType((DBYTE)pCurVar->m_Owner);
+			packet->WriteType((DBYTE)pCurVar->m_VarFlags);
 			sm_SendToClient(pServerMgr, pClient, SMSG_CONSOLEVAR, packet, FALSE, MESSAGE_GUARANTEED);
 		}
 

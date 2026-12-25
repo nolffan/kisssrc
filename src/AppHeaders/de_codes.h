@@ -58,6 +58,10 @@
 	#define LTEVENT_RENDERTERM		4	// The renderer is being shutdown.  This happens when
 										// ShutdownRender is called or if the app loses focus.
 
+	// KISS (name ours). The engine draws text of the console on the screen, or
+	// did so in the last frame. The client shell must draw its borders again.
+	#define LTEVENT_CONSOLETEXT		6
+
 	#define LTEVENT_RENDERALMOSTINITTED	5	// Called when the renderer has switched into
 											// the new mode but before it reloads all the textures
 											// so you can display a loading screen.

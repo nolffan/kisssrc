@@ -471,6 +471,10 @@ SOURCE=.\sprite.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\spritecontrolimpl.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\shared\streamsim.cpp
 # End Source File
 # Begin Source File

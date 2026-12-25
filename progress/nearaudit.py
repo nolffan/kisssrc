@@ -44,6 +44,8 @@ def main():
                 if v: C['vcall'+(v[1] or '+0x0')]+=1
                 else: C['call']+=1
                 continue
+            # A store to a global: only their number.
+            if re.match(r'(mov|fstp?|add|sub|or|and|inc|dec|xor)\b (?:\w+ PTR )?(ds:[@0]|<[^>]*>(?:,|$)|\[(@|0x0,|<))',t) and (not retail or '@' in t): C['gset']+=1
             m=re.search(r'\[(?!esp|ebp-)(e..)(?:\+(e..)(?:\*\d)?)?\+(0x[0-9a-f]+)\]',t)
             if m and int(m[3],16)<0x100000:
                 w=re.match(r'(mov|fstp?|add|sub|or|and|inc|dec|xor)\b[^,]*\[',t)

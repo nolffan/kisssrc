@@ -24,9 +24,8 @@
 	class FileRef;
 
 
-	// SpriteTracker::m_Flags (3.x SC_ values).
-	#define SC_PLAY		(1<<0)	// Client 0x460497
-	#define SC_LOOP		(1<<1)	// Client 0x4604b2
+	// SpriteTracker::m_Flags: the SC_ flags.
+	#include "spritecontrol_de.h"
 
 
 	// One frame of a sprite animation. 4 bytes (Client 0x4602c1
@@ -82,6 +81,10 @@
 
 	// Client 0x4601f0. Reads a sprite file. Returns DNULL for a bad file.
 	Sprite*	spr_Create(CClientMgr *pClientMgr, DStream *pStream);
+
+	// KISS client 0x1d15820 (name ours). Makes a sprite with one frame
+	// from a texture file.
+	Sprite*	spr_CreateFromTexture(CClientMgr *pClientMgr, char *pFilename);
 
 	// Client 0x4603e0. The caller takes the sprite out of its list.
 	void	spr_Destroy(Sprite *pSprite);

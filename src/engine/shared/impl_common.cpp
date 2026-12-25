@@ -442,15 +442,16 @@ BOOL model_FindNode(Model *pModel, char *pName, DDWORD *pIndex)
 }
 
 
-// The model code has the Z axis the other way: this changes the sign of
-// the Z column of a matrix (name ours).
-#define MAT_FLIPZ(mat) \
-	{ \
-		(mat).m[0][2] = -(mat).m[0][2]; \
-		(mat).m[1][2] = -(mat).m[1][2]; \
-		(mat).m[2][2] = -(mat).m[2][2]; \
-		(mat).m[3][2] = -(mat).m[3][2]; \
-	}
+// Server 0x10010a54 (name ours). KISS: a model with a mirrored root node
+// has nodes with the Z axis the other way: this changes the sign of the Z
+// column of the matrix of a node.
+inline void Model::FlipNode(DMatrix *pMat)
+{
+	pMat->m[0][2] = -pMat->m[0][2];
+	pMat->m[1][2] = -pMat->m[1][2];
+	pMat->m[2][2] = -pMat->m[2][2];
+	pMat->m[3][2] = -pMat->m[3][2];
+}
 
 
 // Client 0x427620, server 0x1000f2c6 (name ours). The position and the
@@ -458,22 +459,33 @@ BOOL model_FindNode(Model *pModel, char *pName, DDWORD *pIndex)
 void ic_GetModelNodeTransform(LTObject *pObj, DDWORD iNode, DVector *pPos, DRotation *pRot)
 {
 	ModelInstance *pInstance;
+	LTAnimTracker *pTracker;
 	Model *pModel;
 	DMatrix mat, nodeMat;
-	DVector right, up, forward;
+	DVector right, up, forward, pos;
 	float mag;
 
 	pInstance = (ModelInstance*)pObj;
-	pModel = pInstance->m_AnimTracker.m_pModel;
+	pTracker = &pInstance->m_AnimTracker;
+	pModel = pTracker->m_pModel;
 
-	gr_SetupTransformation(&pObj->m_Pos, &pObj->m_Rotation, &pObj->m_Scale, &mat);
-	MAT_FLIPZ(mat);
+	if (!pTracker->IsValid())
+	{
+		pPos->Init();
+		ROT_INIT(*pRot);
+		return;
+	}
+
+	VEC_ADD(pos, pInstance->m_Unknown_0x1a0, pObj->m_Pos);
+	gr_SetupTransformation(&pos, &pObj->m_Rotation, &pObj->m_Scale, &mat);
 
 	model_GetNodeTransform(pModel,
-		pModel->m_Anims[pInstance->m_AnimTracker.m_Prev.m_iAnim], pModel->m_Anims[pInstance->m_AnimTracker.m_Cur.m_iAnim],
-		pInstance->m_AnimTracker.m_Prev.m_iFrame, pInstance->m_AnimTracker.m_Cur.m_iFrame,
-		pInstance->m_AnimTracker.m_Percent, iNode, &mat, &nodeMat);
-	MAT_FLIPZ(nodeMat);
+		pTracker->m_pModel->m_Anims[pTracker->m_Prev.m_iAnim], pTracker->m_pModel->m_Anims[pTracker->m_Cur.m_iAnim],
+		pTracker->m_Prev.m_iFrame, pTracker->m_Cur.m_iFrame,
+		pTracker->m_Percent, iNode, &mat, &nodeMat);
+
+	if (pModel->m_bFlipRoot)
+		pModel->FlipNode(&nodeMat);
 
 	pPos->x = nodeMat.m[0][3];
 	pPos->y = nodeMat.m[1][3];
@@ -529,18 +541,27 @@ void ic_GetModelNodeMatrix(LTObject *pObj, DVector *pPos, DRotation *pRot, DVect
 	ModelInstance *pInstance;
 	Model *pModel;
 	DMatrix mat;
+	DVector pos;
 
 	pInstance = (ModelInstance*)pObj;
 	pModel = pInstance->m_AnimTracker.m_pModel;
 
-	gr_SetupTransformation(pPos, pRot, pScale, &mat);
-	MAT_FLIPZ(mat);
+	// KISS: the position is an offset from the object, or DNULL.
+	VEC_ADD(pos, pInstance->m_Unknown_0x1a0, pObj->m_Pos);
+	if (pPos)
+	{
+		VEC_ADD(pos, pos, *pPos);
+	}
+
+	gr_SetupTransformation(&pos, pRot, pScale, &mat);
 
 	model_GetNodeTransform(pModel,
 		pModel->m_Anims[pInstance->m_AnimTracker.m_Prev.m_iAnim], pModel->m_Anims[pInstance->m_AnimTracker.m_Cur.m_iAnim],
 		pInstance->m_AnimTracker.m_Prev.m_iFrame, pInstance->m_AnimTracker.m_Cur.m_iFrame,
 		pInstance->m_AnimTracker.m_Percent, iNode, &mat, pMat);
-	MAT_FLIPZ(*pMat);
+
+	if (pModel->m_bFlipRoot)
+		pModel->FlipNode(pMat);
 }
 
 
@@ -1001,15 +1022,6 @@ void ic_ReadCompPos(CPacket *pPacket, DVector *pPos, MainWorld *pWorld)
 	DDWORD n[3];
 	DVector vScale;
 
-	if (!pWorld)
-	{
-		if (pPos)
-		{
-			VEC_INIT(*pPos);
-		}
-		return;
-	}
-
 	n[0] = pPacket->ReadType((D_WORD)0);
 	n[1] = pPacket->ReadType((D_WORD)0);
 	n[2] = pPacket->ReadType((D_WORD)0);
@@ -1017,6 +1029,9 @@ void ic_ReadCompPos(CPacket *pPacket, DVector *pPos, MainWorld *pWorld)
 	vScale.x = (float)n[0] / 65536.0f;
 	vScale.y = (float)n[1] / 65536.0f;
 	vScale.z = (float)n[2] / 65536.0f;
+
+	if (!pWorld)
+		return;
 
 	// DLERP loads both box values before the subtraction and the
 	// minimum again for the add, as retail. The frame has the vector

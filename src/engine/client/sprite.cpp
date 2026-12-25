@@ -105,6 +105,66 @@ Sprite* spr_Create(CClientMgr *pClientMgr, DStream *pStream)
 }
 
 
+// KISS client 0x1d15820 (name ours).
+Sprite* spr_CreateFromTexture(CClientMgr *pClientMgr, char *pFilename)
+{
+	DDWORD i, iAnim;
+	char s[1024];
+	Sprite *pSprite;
+	SpriteAnim *pAnim;
+	D_WORD strLen;
+	FileRef ref;
+
+
+	// Setup the Sprite.
+	pSprite = (Sprite*)dalloc(sizeof(Sprite));
+	memset(pSprite, 0, sizeof(Sprite));
+	pSprite->m_Link.m_pData = pSprite;
+
+	pSprite->m_nAnims = 1;
+
+	pSprite->m_Anims = (SpriteAnim*)dalloc(sizeof(SpriteAnim) * pSprite->m_nAnims);
+	memset(pSprite->m_Anims, 0, sizeof(SpriteAnim) * pSprite->m_nAnims);
+
+	for (iAnim=0; iAnim < pSprite->m_nAnims; iAnim++)
+	{
+		pAnim = &pSprite->m_Anims[iAnim];
+
+		pAnim->m_Frames = (SpriteEntry*)dalloc(sizeof(SpriteEntry) * 1);
+
+		// Record the name of the animation
+		strncpy(pAnim->m_sName, "Untitled", 31);
+
+		// One frame at 15 frames per second.
+		pAnim->m_nFrames = 1;
+		pAnim->m_MsFrameRate = 15;
+		pAnim->m_MsAnimLength = (1000 / 15) * 1;
+
+		pAnim->m_bKeyed = FALSE;
+		pAnim->m_bTranslucent = FALSE;
+		pAnim->m_ColourKey = 0xFFFFFFFF;
+
+		for (i=0; i < 1; i++)
+		{
+			strLen = (D_WORD)strlen(pFilename);
+			if (strLen > 1000)
+			{
+				spr_Destroy(pSprite);
+				return DNULL;
+			}
+
+			strcpy(s, pFilename);
+
+			ref.m_FileType = FILE_CLIENTFILE;
+			ref.m_pFilename = s;
+			pAnim->m_Frames[i].m_pTex = cm_GetSharedTexture(pClientMgr, &ref, TRUE);
+		}
+	}
+
+	return pSprite;
+}
+
+
 // Client 0x4603e0. The caller takes the sprite out of its list.
 void spr_Destroy(Sprite *pSprite)
 {

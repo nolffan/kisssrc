@@ -1985,7 +1985,7 @@ DDWORD      si_GetModelPlaybackState(HOBJECT hObj);
 void        si_SetModelLooping(HOBJECT hObj, DBOOL bLoop);
 DBOOL       si_GetModelLooping(HOBJECT hObj);
 DBOOL       si_GetModelFilenames(HOBJECT hObj, char *pFilename, int fileBufLen, char *pSkinName, int skinBufLen);
-DRESULT     si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName);
+DRESULT     si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName, char *pEnvMapName);
 DRESULT     si_GetModelFrameBox(HOBJECT hObj, DVector *pMin, DVector *pMax);
 int         si_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);
 DBOOL       si_GetContainerCode(HOBJECT hObj, D_WORD *pCode);
@@ -4647,7 +4647,7 @@ inline void si_SendToClient(Client *pClient, DBYTE packetID, CPacket *pPacket, D
 // arguments of model_FindNode are pushed in the order of a plain call.
 // The object type is read from hObj at each test, and the client loop
 // keeps the list head in a local (the 3.x form, server_iltcommon.cpp).
-DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName)
+DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName, char *pEnvMapName)
 {
 	CPacketRef packet;
 	ExtraDataBackup backup;
@@ -4662,7 +4662,7 @@ DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName)
 	DLink *pListHead;
 
 	// The debug level of this error is 0: it always goes to the console.
-	if (!hObj || (hObj->m_ObjectType != OT_MODEL && hObj->m_ObjectType != OT_SPRITE) || !pFilename)
+	if (!hObj || (hObj->m_ObjectType != OT_MODEL && hObj->m_ObjectType != OT_SPRITE && hObj->m_ObjectType != OT_CANVAS) || !pFilename)
 		RETURN_ERROR(0, SetObjectFilenames, DE_INVALIDPARAMS);
 
 	pOldModel = DNULL;
@@ -4674,6 +4674,7 @@ DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName)
 	INIT_OBJECTCREATESTRUCT(ocs);
 	strncpy(ocs.m_Filename, pFilename, MAX_CS_FILENAME_LEN);
 	strncpy(ocs.m_SkinName, pSkinName ? pSkinName : "", MAX_CS_FILENAME_LEN);
+	strncpy(ocs.m_EnvMapName, pEnvMapName ? pEnvMapName : "", MAX_CS_FILENAME_LEN);
 
 	BackupExtraData(hObj, &backup);
 	sm_TermExtraData(g_pServerMgr, hObj);

@@ -736,13 +736,15 @@ inline BOOL DoSolidWMCollision(MoveState *pState, LTObject *pTestObj,
 			moveState.Inherit(pState, pTestObj);
 			MoveObject(&moveState, pos2, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
 
-			minBox.x = pTestObj->m_MinBox.x + 0.03125f;
-			minBox.y = pTestObj->m_MinBox.y + 0.03125f;
-			minBox.z = pTestObj->m_MinBox.z + 0.03125f;
+			minBox = pTestObj->m_MinBox;
+			minBox.x += 0.03125f;
+			minBox.y += 0.03125f;
+			minBox.z += 0.03125f;
 
-			maxBox.x = pTestObj->m_MaxBox.x - 0.03125f;
-			maxBox.y = pTestObj->m_MaxBox.y - 0.03125f;
-			maxBox.z = pTestObj->m_MaxBox.z - 0.03125f;
+			maxBox = pTestObj->m_MaxBox;
+			maxBox.x -= 0.03125f;
+			maxBox.y -= 0.03125f;
+			maxBox.z -= 0.03125f;
 
 			if (!DoObjectsIntersect(pState->m_pObj, pTestObj,
 				&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox,
@@ -787,13 +789,15 @@ inline BOOL DoSolidWMCollision(MoveState *pState, LTObject *pTestObj,
 		moveState.Inherit(pState, pTestObj);
 		MoveObject(&moveState, pos1, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
 
-		minBox.x = pTestObj->m_MinBox.x + 0.03125f;
-		minBox.y = pTestObj->m_MinBox.y + 0.03125f;
-		minBox.z = pTestObj->m_MinBox.z + 0.03125f;
+		minBox = pTestObj->m_MinBox;
+		minBox.x += 0.03125f;
+		minBox.y += 0.03125f;
+		minBox.z += 0.03125f;
 
-		maxBox.x = pTestObj->m_MaxBox.x - 0.03125f;
-		maxBox.y = pTestObj->m_MaxBox.y - 0.03125f;
-		maxBox.z = pTestObj->m_MaxBox.z - 0.03125f;
+		maxBox = pTestObj->m_MaxBox;
+		maxBox.x -= 0.03125f;
+		maxBox.y -= 0.03125f;
+		maxBox.z -= 0.03125f;
 
 		if (!DoObjectsIntersect(pState->m_pObj, pTestObj,
 			&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox,

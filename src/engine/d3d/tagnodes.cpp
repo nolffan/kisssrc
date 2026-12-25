@@ -583,7 +583,7 @@ void d3d_TagAndDrawWorld(BOOL bNoPVS, BOOL bDraw)
 		if (bNoPVS || g_CV_VisInterval == 0.0f ||
 			!((int)g_nVisPasses % (int)g_CV_VisInterval) ||
 			pViewLeaf != g_VisibleSet.m_pViewLeaf ||
-			(g_pStruct->m_Data12C & 3))
+			(g_pStruct->m_ObjectChanges & (OBJECTS_ADDED | OBJECTS_REMOVED)))
 		{
 			g_VisibleSet.ClearSet();
 			g_VisibleSet.m_pViewLeaf = g_pViewLeaf;

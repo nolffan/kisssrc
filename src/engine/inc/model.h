@@ -218,6 +218,7 @@
 		ModelNode*		FindNode(char *pName, DDWORD *pIndex);	// server 0x100156dc
 		ModelAnim*		FindAnim(char *pName, DDWORD *pIndex);	// server 0x100158e4
 		void			FlipRoot(DMatrix *pMat);				// server 0x100173b2 (name ours)
+		void			FlipNode(DMatrix *pMat);				// server 0x10010a54 (name ours)
 
 		// Makes all the rotations of the key frames again from their
 		// matrices.
