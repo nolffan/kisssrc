@@ -101,6 +101,10 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\ClientWeapon.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\Shared\ExternalData.cpp
 # End Source File
 # Begin Source File

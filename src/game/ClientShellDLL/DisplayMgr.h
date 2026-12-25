@@ -29,7 +29,12 @@ class DisplayMgr
 			*pY = (int)(y * fScaleY);
 		}
 
-		DBYTE			m_Unknown000[0x20c];
+		DBYTE			m_Unknown000[0x1e8];
+		HLOCALOBJ		m_hAimObject;			// +0x1e8: the object that the player looks at
+		int				m_nAimType;				// +0x1ec: 3 for an object that the weapons can aim at
+		DBYTE			m_Unknown1f0[8];
+		HSURFACE		m_hScreen;				// +0x1f8
+		DBYTE			m_Unknown1fc[0x10];
 		DDWORD			m_nWidth;				// +0x20c
 		DDWORD			m_nHeight;				// +0x210
 		DBYTE			m_Unknown214[0x374];

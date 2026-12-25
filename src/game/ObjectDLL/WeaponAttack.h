@@ -1,51 +1,13 @@
 // WeaponAttack.h -- the data of a shot.
 //
-// object.lto 0x10059df0 and 0x10059e10. ServerShell::OnMessage (0x100fe3a0)
+// ServerShell::OnMessage (0x100fe3a0)
 // makes a WeaponAttack from MID_WEAPON_ATTACK. The names are ours.
 
 #ifndef __WEAPONATTACK_H__
 #define __WEAPONATTACK_H__
 
 #include "cpp_server_de.h"
-#include "Rotation.h"
-
-extern ServerDE	*g_pServerDE;
-
-// A position with a direction. The size is 0x40.
-struct AimFrame
-{
-				AimFrame()			{}						// 0x10059df0
-				AimFrame(DVector *pPos, DRotation *pRot)
-	{
-		g_pServerDE->GetRotationVectors(pRot, &m_vUp, &m_vRight, &m_vForward);
-		m_vPos = *pPos;
-		m_rRot = *(Rotation*)pRot;
-	}
-	void		Set(DVector *pPos, DRotation *pRot)
-	{
-		g_pServerDE->GetRotationVectors(pRot, &m_vUp, &m_vRight, &m_vForward);
-		m_vPos = *pPos;
-		m_rRot = *(Rotation*)pRot;
-	}
-	void		Save(HMESSAGEWRITE hWrite)
-	{
-		g_pServerDE->WriteToMessageVector(hWrite, &m_vPos);
-		g_pServerDE->WriteToMessageRotation(hWrite, &m_rRot);
-	}
-	void		Load(HMESSAGEREAD hRead)
-	{
-		g_pServerDE->ReadFromMessageVector(hRead, &m_vPos);
-		g_pServerDE->ReadFromMessageRotation(hRead, &m_rRot);
-		g_pServerDE->GetRotationVectors(&m_rRot, &m_vUp, &m_vRight, &m_vForward);
-	}
-	void		Move(DVector vMove)	{m_vPos += vMove;}		// 0x10059e10
-
-	DVector		m_vPos;				// +0x00
-	Rotation	m_rRot;				// +0x0c
-	DVector		m_vForward;			// +0x1c
-	DVector		m_vRight;			// +0x28
-	DVector		m_vUp;				// +0x34
-};
+#include "AimFrame.h"
 
 enum
 {

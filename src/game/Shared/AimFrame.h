@@ -1,0 +1,47 @@
+// AimFrame.h -- a position with a direction, for a weapon that a player aims.
+//
+// object.lto 0x10059df0 and 0x10059e10. The names are ours.
+
+#ifndef __AIMFRAME_H__
+#define __AIMFRAME_H__
+
+#include "GameEngine.h"
+#include "Rotation.h"
+
+// A position with a direction. The size is 0x40.
+struct AimFrame
+{
+				AimFrame()			{}						// 0x10059df0
+				AimFrame(DVector *pPos, DRotation *pRot)
+	{
+		g_pGameDE->GetRotationVectors(pRot, &m_vUp, &m_vRight, &m_vForward);
+		m_vPos = *pPos;
+		m_rRot = *(Rotation*)pRot;
+	}
+	void		Set(DVector *pPos, DRotation *pRot)
+	{
+		g_pGameDE->GetRotationVectors(pRot, &m_vUp, &m_vRight, &m_vForward);
+		m_vPos = *pPos;
+		m_rRot = *(Rotation*)pRot;
+	}
+	void		Save(HMESSAGEWRITE hWrite)
+	{
+		g_pGameDE->WriteToMessageVector(hWrite, &m_vPos);
+		g_pGameDE->WriteToMessageRotation(hWrite, &m_rRot);
+	}
+	void		Load(HMESSAGEREAD hRead)
+	{
+		g_pGameDE->ReadFromMessageVector(hRead, &m_vPos);
+		g_pGameDE->ReadFromMessageRotation(hRead, &m_rRot);
+		g_pGameDE->GetRotationVectors(&m_rRot, &m_vUp, &m_vRight, &m_vForward);
+	}
+	void		Move(DVector vMove)	{m_vPos += vMove;}		// 0x10059e10
+
+	DVector		m_vPos;				// +0x00
+	Rotation	m_rRot;				// +0x0c
+	DVector		m_vForward;			// +0x1c
+	DVector		m_vRight;			// +0x28
+	DVector		m_vUp;				// +0x34
+};
+
+#endif  // __AIMFRAME_H__
