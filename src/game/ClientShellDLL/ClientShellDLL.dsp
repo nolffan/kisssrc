@@ -101,6 +101,10 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\ZeroCannonShot.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\WindBladeShot.cpp
 # End Source File
 # Begin Source File

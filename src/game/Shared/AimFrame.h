@@ -7,6 +7,9 @@
 
 #include "GameEngine.h"
 #include "Rotation.h"
+#ifdef CLIENTSHELL
+#include "Random.h"
+#endif
 
 // A position with a direction. The size is 0x40.
 struct AimFrame
@@ -26,7 +29,22 @@ struct AimFrame
 	}
 #ifdef CLIENTSHELL
 	// Random turns and a random move, as MagmaCannonWeapon::Attack of the server makes them.
-	void		Spread(DVector vSpread, float fAngle, DVector vOffset);		// 0x2008a4e0
+	void		Spread(DVector vSpread, float fAngle, DVector vOffset)		// 0x2008a4e0
+	{
+		DVector vForward = m_vForward;
+		DVector vRight = m_vRight;
+		DVector vUp = m_vUp;
+
+		float fRight = Random(0.0f, vSpread.x) - vSpread.x * 0.5f;
+		float fUp = Random(0.0f, vSpread.y) - vSpread.y * 0.5f;
+		g_pGameDE->EulerRotateX(&m_rRot, DEG_TO_RAD(-(fUp * fAngle)));
+		g_pGameDE->EulerRotateY(&m_rRot, DEG_TO_RAD(fRight * fAngle));
+		g_pGameDE->GetRotationVectors(&m_rRot, &m_vUp, &m_vRight, &m_vForward);
+
+		m_vPos += vRight * (vOffset.x + fRight);
+		m_vPos += vUp * (vOffset.y + fUp);
+		m_vPos += vForward * vOffset.z;
+	}
 #endif
 	void		Save(HMESSAGEWRITE hWrite)
 	{

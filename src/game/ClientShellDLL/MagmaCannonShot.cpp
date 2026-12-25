@@ -418,24 +418,6 @@ void FireMagmaBlast(int nID, DVector vPos, DVector vDir, int nSeed)
 }
 
 
-void AimFrame::Spread(DVector vSpread, float fAngle, DVector vOffset)
-{
-	DVector vForward = m_vForward;
-	DVector vRight = m_vRight;
-	DVector vUp = m_vUp;
-
-	float fRight = Random(0.0f, vSpread.x) - vSpread.x * 0.5f;
-	float fUp = Random(0.0f, vSpread.y) - vSpread.y * 0.5f;
-	g_pClientDE->EulerRotateX(&m_rRot, DEG_TO_RAD(-(fUp * fAngle)));
-	g_pClientDE->EulerRotateY(&m_rRot, DEG_TO_RAD(fRight * fAngle));
-	g_pClientDE->GetRotationVectors(&m_rRot, &m_vUp, &m_vRight, &m_vForward);
-
-	m_vPos += vRight * (vOffset.x + fRight);
-	m_vPos += vUp * (vOffset.y + fUp);
-	m_vPos += vForward * vOffset.z;
-}
-
-
 void FireMagmaShot(DBYTE nID, AimFrame frame)
 {
 	float fLeft = g_MagmaCannon.m_fRange;

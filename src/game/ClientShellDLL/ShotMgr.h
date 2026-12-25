@@ -57,15 +57,15 @@ class Shot : public ObjectEffect
 		virtual			~Shot();								// 0x2009d780
 
 		virtual void	Update(float fTime)			{}			// slot 1: 0x2009d7b0
-		virtual bool	IsDone()					{return false;}	// slot 2: 0x2009d7c0
-		virtual void	Init(va_list args)			{}			// slot 3: 0x2009d790
+		virtual bool	IsDone();					// slot 2: 0x2009d7c0
+		virtual void	Init(va_list args);					// slot 3: 0x2009d790
 		// bServer is false if a weapon of this client makes the shot.
-		virtual bool	Start(bool bServer)			{return true;}	// slot 4: 0x2009d7a0
+		virtual bool	Start(bool bServer);			// slot 4: 0x2009d7a0
 		virtual void	UpdateShot(float fTime) = 0;			// slot 5
-		virtual void	Stop()						{m_bDone = true;}	// slot 6: 0x2009d7d0
-		virtual void	OnClear()					{}			// slot 7: 0x2009d820
-		virtual void	OnObjectRemove(ObjectRef &object)	{}	// slot 8: 0x2009d830: for each object of the client
-		virtual bool	CanRemove()					{return true;}	// slot 9: 0x2009d810: the owner is gone
+		virtual void	Stop();						// slot 6: 0x2009d7d0
+		virtual void	OnClear();					// slot 7: 0x2009d820
+		virtual void	OnObjectRemove(ObjectRef &object);	// slot 8: 0x2009d830: for each object of the client
+		virtual bool	CanRemove();				// slot 9: 0x2009d810: the owner is gone
 
 		int				GetIndex();								// 0x2009d7e0: in the list, or -1
 

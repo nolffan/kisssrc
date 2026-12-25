@@ -128,6 +128,7 @@ struct StripPoly : public StripQuad
 
 	StripQuad*	Create(HLOCALOBJ hContainer);						// 0x200b5b40
 	StripQuad*	Create(HLOCALOBJ hContainer, char *pSprite);		// 0x200b5d10
+	void		SetSprite(char *pSprite);							// 0x200b66d0: of the polygon of the engine
 	void		Remove();											// 0x200b5d40
 	void		MoveContainer();									// 0x200b5d80: to the camera, so that the engine draws it
 
@@ -295,13 +296,81 @@ class Visual
 		virtual ObjectRef	GetObject()					{return ObjectRef();}						// 0x20067dc0
 };
 
+// The arguments of a FadeVisual. The size is 0x148. The effects have the first part as a base class.
+class FadeVisualInfo
+{
+	public:
+
+						FadeVisualInfo();			// 0x20068620
+
+		DVector			m_vScale;					// +0x000: 1, 1, 1
+		char			m_Filename[0x100];			// +0x00c
+		bool			m_bLoop;					// +0x10c: true
+		bool			m_bRandomFrame;				// +0x10d
+		DDWORD			m_dwFlags;					// +0x110: 0x201
+		DVector			m_vEndScale;				// +0x114
+		DVector			m_vPos;						// +0x120
+		float			m_fAlpha;					// +0x12c
+		float			m_fEndAlpha;				// +0x130
+		float			m_fTime;					// +0x134
+		float			m_fAngle;					// +0x138
+		float			m_fSpin;					// +0x13c
+		Canvas			*m_pCanvas;					// +0x140: 0 makes an object
+		CanvasSprite	*m_pSprite;					// +0x144
+};
+
+class FadeVisual;
+
+FadeVisual*		CreateFadeVisual(FadeVisualInfo *pInfo);			// 0x20068750
+
 #endif  // __VISUAL_H__
+
+
+#ifndef __MOTION_H__
+#define __MOTION_H__
+
+// How a particle moves. The size is 4.
+class Motion
+{
+	public:
+
+		virtual			~Motion();										// 0x2006bf10
+		virtual void	Update(float fTime) = 0;
+		virtual bool	IsDone() = 0;
+		virtual void	GetPos(DVector *pPos, DRotation *pRot) = 0;		// not all motions give a rotation
+		virtual bool	CanDelete()			{return true;}				// 0x2006a350
+		virtual void	Release()			{}							// 0x2006a360: in place of a delete
+};
+
+// The arguments of a PoolFallMotion. The size is 0x54.
+class FallMotionInfo
+{
+	public:
+
+						FallMotionInfo();			// 0x2006a2d0, 0x2006a760
+
+		DVector			m_vPos;						// +0x00
+		DVector			m_vVel;						// +0x0c
+		DVector			m_vAccel;					// +0x18: 0, -1200, 0
+		float			m_fTime;					// +0x24
+		DVector			m_vUnknown28[3];			// +0x28
+		MotionPathFn	m_pfnPath;					// +0x4c
+		void			*m_pPathUser;				// +0x50
+};
+
+// A motion with a constant acceleration, that also follows a point.
+class PoolFallMotion : public Motion
+{
+};
+
+PoolFallMotion*	CreatePoolFallMotion(FallMotionInfo *pInfo);			// 0x2006a3a0
+
+#endif  // __MOTION_H__
 
 
 #ifndef __PARTICLE_H__
 #define __PARTICLE_H__
 
-class Motion;
 class Trail;
 
 // The size is 0x10.
