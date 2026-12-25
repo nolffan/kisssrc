@@ -1410,6 +1410,21 @@ DMatrix* model_SetupNodeTransform(AnimNode *pNode1, AnimNode *pNode2, DMatrix *p
 }
 
 
+// KISS client 0x1ce2cd0 (name ours; no caller). As
+// model_SetupNodeTransforms, but the caller gives the start matrix.
+void model_SetupNodeTransformsFrom(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
+	DDWORD iKey1, DDWORD iKey2, float percent, DMatrix *pStart, DMatrix *pMats, NodeDefInfo *pDefInfo)
+{
+	g_iTransformKey1 = iKey1;
+	g_iTransformKey2 = iKey2;
+	g_TransformPercent = percent;
+	g_bFlipRoot = pModel->m_bFlipRoot;
+	g_pTransformModel = pModel;
+
+	model_SetupNodeTransform(&pAnim1->m_RootNode, &pAnim2->m_RootNode, pStart, pMats, pDefInfo);
+}
+
+
 // KISS server 0x100173b2. Changes the sign of the Z row.
 void Model::FlipRoot(DMatrix *pMat)
 {

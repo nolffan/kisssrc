@@ -1924,6 +1924,51 @@ void CClientShell::SendConsoleVar(char *pName, char *pValue, DBYTE owner, DBYTE 
 }
 
 
+// ------------------------------------------------------------------ //
+// The file transfer. Nothing calls these functions, and most are empty.
+// The names are from LithTech 3.x (client/src/shelltransfer.cpp).
+// ------------------------------------------------------------------ //
+
+// KISS client 0x1d0e410.
+BOOL CClientShell::DoYouHaveThisFile(char *pFilename, DDWORD size, void *pTimeMeasure)
+{
+	return TRUE;
+}
+
+
+// KISS client 0x1d0e420.
+BOOL CClientShell::OpenFile(char *pFilename, void **ppFile)
+{
+	return FALSE;
+}
+
+
+// KISS client 0x1d0e430.
+void CClientShell::CloseFile(char *pFilename, DBYTE *pFileTime, void *pFile, BOOL bValidFile)
+{
+}
+
+
+// KISS client 0x1d0e440.
+void CClientShell::OnFileTransferDone(CBaseConn *pConn)
+{
+	con_PrintString(CONRGB(100,100,250), 1, "File transfer/list done");
+}
+
+
+// KISS client 0x1d0e460.
+void CClientShell::OnKilledTransfer(CBaseConn *pConn, int reason)
+{
+}
+
+
+// KISS client 0x1d0e470.
+BOOL CClientShell::MakeDirectoryExist(char *pHeader, char *pDirName)
+{
+	return TRUE;
+}
+
+
 // Client 0x459910.
 LTObject* CClientShell::GetClientObject()
 {

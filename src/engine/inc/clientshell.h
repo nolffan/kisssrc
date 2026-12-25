@@ -61,6 +61,15 @@
 		void			SendGoodbye();
 		void			SendConsoleVar(char *pName, char *pValue, DBYTE owner, DBYTE varFlags);	// KISS 0x1d0e1a0 (name ours)
 
+		// The file transfer (shellnet.cpp); no callers. KISS client
+		// 0x1d0e410..0x1d0e475.
+		BOOL			DoYouHaveThisFile(char *pFilename, DDWORD size, void *pTimeMeasure);
+		BOOL			OpenFile(char *pFilename, void **ppFile);
+		void			CloseFile(char *pFilename, DBYTE *pFileTime, void *pFile, BOOL bValidFile);
+		void			OnFileTransferDone(CBaseConn *pConn);
+		void			OnKilledTransfer(CBaseConn *pConn, int reason);
+		BOOL			MakeDirectoryExist(char *pHeader, char *pDirName);
+
 		// Loads the world of the SMSG_LOADWORLD packet (name ours;
 		// thiscall, `ret 8`). Client 0x410690.
 		DRESULT			DoLoadWorld(CPacket *pPacket, DBOOL bLocal);

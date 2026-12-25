@@ -103,6 +103,8 @@ public:
 	virtual void		DoConnection(CLocalDriver *pDriver);	// slot 28
 	virtual void		RecvPacket(void *pData, int dataLen);	// slot 29
 
+	int					Unknown_0x1cdda10(void *pUnknown);
+
 public:
 
 	DDWORD				m_bPendingConnection;	// +0x50 Update tells the net manager
@@ -251,6 +253,13 @@ void CLocalDriver::Update()
 		m_pBaseConn = DNULL;
 		m_pConnection = DNULL;
 	}
+}
+
+
+// KISS client 0x1cdda10 (name ours; no caller).
+int CLocalDriver::Unknown_0x1cdda10(void *pUnknown)
+{
+	return 2;
 }
 
 

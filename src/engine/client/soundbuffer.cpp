@@ -105,6 +105,55 @@ static BOOL GetWaveInfo(DStream *pStream, WAVEFORMATEX *pWaveFormat, DDWORD *pDa
 }
 
 
+// KISS client 0x1d0fa70 (name ours; no caller). The same for a wave file
+// in memory. It skips the chunks that it does not know.
+BOOL GetWaveInfoFromMemory(DBYTE *pData, WAVEFORMATEX **ppWaveFormat, DDWORD *pDataPos, DDWORD *pDataSize)
+{
+	DBYTE *pCur, *pEnd;
+	DDWORD dwRiff, dwTag, dwLen;
+
+	pCur = pData;
+	dwRiff = *(DDWORD*)pCur;
+	pCur += 4;
+	dwLen = *(DDWORD*)pCur;
+	pCur += 4;
+	dwTag = *(DDWORD*)pCur;
+	pCur += 4;
+
+	pEnd = pCur + dwLen - 4;
+
+	if (dwRiff == mmioFOURCC('R', 'I', 'F', 'F') && dwTag == mmioFOURCC('W', 'A', 'V', 'E'))
+	{
+		*ppWaveFormat = DNULL;
+		*pDataPos = 0;
+
+		while (pCur < pEnd)
+		{
+			dwTag = *(DDWORD*)pCur;
+			pCur += 4;
+			dwLen = *(DDWORD*)pCur;
+			pCur += 4;
+
+			if (dwTag == mmioFOURCC('f', 'm', 't', ' '))
+			{
+				*ppWaveFormat = (WAVEFORMATEX*)pCur;
+			}
+			else if (dwTag == mmioFOURCC('d', 'a', 't', 'a'))
+			{
+				*pDataPos = pCur - pData;
+				*pDataSize = dwLen;
+				return *ppWaveFormat != DNULL;
+			}
+
+			// Chunks start on an even byte.
+			pCur += (dwLen + 1) & ~1;
+		}
+	}
+
+	return FALSE;
+}
+
+
 //------------------------------------------------------------------
 // CSoundBuffer
 //------------------------------------------------------------------

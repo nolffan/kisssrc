@@ -102,6 +102,7 @@
 		long		__declspec(dllimport) __stdcall AIL_waveOutOpen(HDIGDRIVER *drvr, void *lphWaveOut, long wDeviceID, void *lpFormat);
 		void		__declspec(dllimport) __stdcall AIL_waveOutClose(HDIGDRIVER drvr);
 
+		void		__declspec(dllimport) __stdcall AIL_get_DirectSound_info(HSAMPLE hSample, void **ppDirectSound, void **ppBuffer);
 		long		__declspec(dllimport) __stdcall AIL_enumerate_3D_providers(HPROENUM *next, HPROVIDER *dest, char **name);
 		long		__declspec(dllimport) __stdcall AIL_open_3D_provider(HPROVIDER lib);
 		void		__declspec(dllimport) __stdcall AIL_close_3D_provider(HPROVIDER lib);
@@ -483,6 +484,9 @@
 		H3DSAMPLE		GetFree3DSample();								// Client 0x45f6e0
 		void			SetMilesPreferences();							// Client 0x45d370 (name ours)
 		DRESULT			FreeSoundBuffer(CSoundBuffer *pSoundBuffer);	// Client 0x45e790 (name ours)
+		CProvider*		MakeProviderList(BOOL bVerify);					// KISS 0x1d12fa0 (name ours)
+		void*			GetDirectSound();								// KISS 0x1d13820 (name ours)
+		DRESULT			FreeFileSoundBuffer(ClientFileIdent *pFileIdent);	// KISS 0x1d13a00 (name ours)
 		void			UpdateStreams();								// Client 0x45f7e0 (name ours)
 		DRESULT			ClearSoundBufferFlags();						// Client 0x45f850 (name ours)
 		DRESULT			RemoveServerSounds();							// Client 0x45f890 (name ours)

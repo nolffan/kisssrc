@@ -29,6 +29,7 @@
 	// HINSTANCE) and formats it with the arguments. Free the result
 	// with str_FreeString. Client 0x460bb0, server 0x100293ff.
 	void*	str_FormatString(void *hModule, int stringCode, va_list *marker, int *bufferLen);
+	BOOL	str_LoadString(void *hModule, int stringCode, char *pBuffer, int bufferLen, int *pDataLen);	// KISS client 0x1d16560 (name ours)
 	void	str_FreeString(void *pBuffer);										// Client 0x460c70, server 0x1002948e
 
 	HSTRING	str_CreateStringAnsi(char *pBuffer);								// Client 0x460c80, server 0x100294a0

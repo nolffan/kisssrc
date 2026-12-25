@@ -1157,7 +1157,7 @@ static BOOL FAR PASCAL dp_EnumGroupPlayersCallback(DPID dpId, DWORD dwPlayerType
 
 // KISS client 0x1cc6900 (name ours; no caller). Finds the first player of
 // the group "HOST_GROUP".
-static BOOL FAR PASCAL dp_EnumGroupsCallback(DPID dpId, DWORD dwPlayerType,
+BOOL FAR PASCAL dp_EnumGroupsCallback(DPID dpId, DWORD dwPlayerType,
 	LPCDPNAME lpName, DWORD dwFlags, LPVOID lpContext)
 {
 	CDPlayDriver2 *pDriver = (CDPlayDriver2*)lpContext;

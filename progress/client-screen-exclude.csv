@@ -4,7 +4,8 @@ addr,reason
 0x1ce4e6c,"NOT A FUNCTION: interior block of 0x1ce4bd0: the code runs into it from the `je 0x1ce4e8c` at 0x1ce4e6a, and its two instructions read ebx and ebp of the function; nothing calls or jumps to 0x1ce4e6c"
 0x1ce7169,"NOT A FUNCTION: interior block of 0x1ce6f70 (DoSolidWMCollision): decoded from that start, 0x1ce7164 is `mov dword ptr [esp+0x94],eax` (89 84 24 94 00 00 00), so 0x1ce7169 is inside it; nothing calls or jumps to 0x1ce7169"
 0x1ca5334,interior block of 0x1ca5320 (cm_UntagAllTextures)
-0x1cdfc1c,interior block of 0x1cdfa30
-0x1ce06bf,interior block of 0x1ce06a0
-0x1cf9982,interior block of 0x1cf9970
+0x1cdfc1c,"NOT A FUNCTION: interior block of 0x1cdfa30: a jump of that function goes to it; nothing calls it"
+0x1ce06bf,"NOT A FUNCTION: interior block of 0x1ce06a0: a jump of that function goes to it; nothing calls it"
+0x1cf9982,"NOT A FUNCTION: interior block of 0x1cf9970: a jump of that function goes to it; nothing calls it"
 0x1ce7891,"NOT A FUNCTION: interior block of 0x1ce7870 (CollideAgainstWorld): the `je` at 0x1ce7885 jumps to it; nothing calls it"
+0x1cecdff,"NOT A FUNCTION: interior block of 0x1cecda0 (HandleInternalPacket): a jump of that function goes to it; nothing calls it"

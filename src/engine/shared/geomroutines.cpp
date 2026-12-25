@@ -35,6 +35,101 @@
 // Functions.
 // ------------------------------------------------------------------ //
 
+// The octant of an angle: the index is 4*(x > 0) + 2*(y > 0) +
+// (|y| > |x|). A static object with a constructor fills the table. Its
+// destructor is empty and out of line (the atexit thunk jumps to a
+// shared `ret`: Client 0x446920, server 0x1001d6f4). Names ours.
+// Object: Client 0x48b308, server 0x1004df08.
+static DBYTE g_Octants[8];		// Client 0x48b30c, server 0x1004df0c
+
+class COctantInit
+{
+public:
+	COctantInit();
+	~COctantInit();
+};
+
+// Client 0x425ec0, server 0x1000e1d5.
+COctantInit::COctantInit()
+{
+	g_Octants[7] = 0;
+	g_Octants[6] = 1;
+	g_Octants[2] = 2;
+	g_Octants[3] = 3;
+	g_Octants[1] = 4;
+	g_Octants[0] = 5;
+	g_Octants[4] = 6;
+	g_Octants[5] = 7;
+}
+
+COctantInit::~COctantInit()
+{
+}
+
+static COctantInit g_OctantInit;
+
+
+// KISS client 0x1cce450 (name ours; no caller). The angle of the vector
+// (x, y), from 0 to 2*PI. It is not exact: in each octant the angle is
+// linear in the ratio of the components.
+float gr_FastAngle(float x, float y)
+{
+	DBYTE octant;
+	int bXPos, bYPos, bYLarger;
+	float fRatio, fAbsX, fAbsY;
+
+	if (x == 0.0f)
+	{
+		if (y == 0.0f)
+			return 0.0f;
+
+		return y > 0.0f ? MATH_HALFPI : (MATH_PI + MATH_HALFPI);
+	}
+	else if (y == 0.0f)
+	{
+		return x > 0.0f ? 0.0f : MATH_PI;
+	}
+
+	bXPos = x > 0.0f;
+	bYPos = y > 0.0f;
+	fAbsX = x < 0.0f ? -x : x;
+	fAbsY = y < 0.0f ? -y : y;
+	bYLarger = fAbsY > fAbsX;
+
+	octant = g_Octants[bXPos*4 + bYPos*2 + bYLarger];
+	switch (octant)
+	{
+		case 0:
+		case 4:
+			fRatio = y / x;
+			break;
+
+		case 1:
+		case 5:
+			fRatio = 1.0f - x / y;
+			break;
+
+		case 2:
+			fRatio = (x < 0.0f ? -x : x) / y;
+			break;
+
+		case 3:
+			fRatio = 1.0f - y / (x < 0.0f ? -x : x);
+			break;
+
+		case 6:
+			fRatio = x / (y < 0.0f ? -y : y);
+			break;
+
+		case 7:
+			fRatio = 1.0f - (y < 0.0f ? -y : y) / x;
+			break;
+	}
+
+	return (octant + fRatio) * (MATH_PI * 2.0f) / 8.0f;
+}
+
+
 // Client 0x4271b0, server 0x1000eec8 (the 3.x name). A vector at right
 // angles to pVec, near pRef (or near the Y axis if pRef is 0).
 void gr_GetPerpendicularVector(DVector *pVec, DVector *pRef, DVector *pPerp)

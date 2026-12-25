@@ -123,6 +123,22 @@ void sm_ClearWorldUnknown(CServerMgr *pServerMgr)
 }
 
 
+// KISS client 0x1cfb0e0 (name ours; no caller). Is the object in the list
+// of the changed objects?
+BOOL sm_IsInChangedList(CServerMgr *pServerMgr, LTObject *pObject)
+{
+	LTObject *pCur;
+
+	for (pCur=pServerMgr->m_ChangedObjectHead; pCur; pCur=pCur->sd->m_pChangedNext)
+	{
+		if (pCur == pObject)
+			return TRUE;
+	}
+
+	return FALSE;
+}
+
+
 // Puts the object in the world tree, or takes it out if the server
 // need not send it. Server 0x1001eadd, Client 0x4493b0 (3.x:
 // sm_UpdateInBspStatus).

@@ -773,3 +773,22 @@ void cm_TagAndFreeSprites(CClientMgr *pClientMgr)
 {
 	r_ForEachPalette(g_pPaletteTable, r_FreePaletteIfUnused, pClientMgr);
 }
+
+
+// KISS client 0x1cf3b90 (name ours; no caller).
+void r_ClearRMode()
+{
+	memset(&g_RMode, 0, sizeof(g_RMode));
+}
+
+
+// KISS client 0x1cf3bb0 (name ours; no caller). It does not free the
+// palettes of the table.
+void r_FreePaletteTable()
+{
+	if (g_pPaletteTable)
+	{
+		dfree(g_pPaletteTable);
+		g_pPaletteTable = DNULL;
+	}
+}

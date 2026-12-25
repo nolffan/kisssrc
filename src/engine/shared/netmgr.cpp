@@ -1205,6 +1205,7 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pConn, BOOL bMay
 // internal packet (the caller then drops it).
 BOOL CNetMgr::HandleInternalPacket(CBaseConn *pConn, CPacket *pPacket)
 {
+	CPacketRef cUnused;		// KISS: as in HandleReceivedPacket.
 	CPacketRef cReply;
 	CPacketRef cResend;
 	CNetQueueNode *pNode;

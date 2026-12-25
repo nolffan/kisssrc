@@ -589,6 +589,41 @@ void CSoundMgr::ReleaseProviderList(CProvider *pList)
 }
 
 
+// KISS client 0x1d12fa0 (name ours; no caller). Makes a list of the 3D
+// providers. It does not set the ID and the capabilities.
+CProvider* CSoundMgr::MakeProviderList(BOOL bVerify)
+{
+	HPROVIDER hProvider;
+	HPROENUM hEnum;
+	char *pName;
+	CProvider *pList, *pProvider;
+
+	pList = DNULL;
+	hEnum = HPROENUM_FIRST;
+	AIL_lock();
+	while (AIL_enumerate_3D_providers(&hEnum, &hProvider, &pName))
+	{
+		if (bVerify)
+		{
+			if (AIL_open_3D_provider(hProvider))
+				continue;
+
+			AIL_close_3D_provider(hProvider);
+		}
+
+		pProvider = new CProvider;
+		pProvider->m_pNextProvider = pList;
+		pList = pProvider;
+		pProvider->m_hProvider = hProvider;
+		strncpy(pProvider->m_szProviderName, pName, _MAX_PATH);
+		pProvider->m_szProviderName[_MAX_PATH] = 0;
+	}
+	AIL_unlock();
+
+	return pList;
+}
+
+
 // Makes the list of the 3D providers of Miles (once). With bVerify,
 // each provider is opened to test it and to get its caps. Client
 // 0x45de70.
@@ -863,6 +898,23 @@ DRESULT CSoundMgr::FreeSWSamples()
 }
 
 
+// KISS client 0x1d13820 (name ours; no caller). The DirectSound object of
+// Miles.
+void* CSoundMgr::GetDirectSound()
+{
+	void *pDirectSound;
+
+	if (!m_bValid)
+		return DNULL;
+
+	AIL_lock();
+	AIL_get_DirectSound_info(DNULL, &pDirectSound, DNULL);
+	AIL_unlock();
+
+	return pDirectSound;
+}
+
+
 // Gives the sound buffer of the file. The buffer is made and loaded
 // if the file does not have one. Client 0x45e640. The two tests of
 // the stream flag give retail's spilled common value.
@@ -939,6 +991,17 @@ DRESULT CSoundMgr::FreeSoundBuffer(CSoundBuffer *pSoundBuffer)
 	pSoundBuffer->Term();
 	m_SoundBufferBank.Free(pSoundBuffer);
 	return 0;
+}
+
+
+// KISS client 0x1d13a00 (name ours; no caller). Frees the sound buffer of
+// a file.
+DRESULT CSoundMgr::FreeFileSoundBuffer(ClientFileIdent *pFileIdent)
+{
+	if (!pFileIdent->m_pData)
+		return 1;
+
+	return FreeSoundBuffer((CSoundBuffer*)pFileIdent->m_pData);
 }
 
 

@@ -1,2 +1,4 @@
 image,addr,reason
 client.exe,0x1ca3c60,"a function that nothing calls: 0x1ca3c5e is the `ret` of trk_SetCurTime and 0x1ca3c5f is padding; 0x1ca3c60 has its own stack arguments"
+client.exe,0x1cce450,"a function that nothing calls: 0x1cce440 is the `ret` of the empty destructor of the octant table (geomroutines.cpp); 0x1cce450 has its own stack arguments"
+client.exe,0x1ce2cd0,"a function that nothing calls: 0x1ce2cc0 is the `ret` of an empty destructor (model.cpp); 0x1ce2cd0 has its own stack arguments"

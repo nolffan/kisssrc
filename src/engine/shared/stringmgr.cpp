@@ -192,6 +192,26 @@ void str_FreeString(void *pBuffer)
 }
 
 
+// KISS client 0x1d16560 (name ours; no caller). Loads a string into the
+// buffer of the caller. *pDataLen is the largest size in bytes.
+BOOL str_LoadString(void *hModule, int stringCode, char *pBuffer, int bufferLen, int *pDataLen)
+{
+	int nChars;
+
+	nChars = LoadString(*(HINSTANCE*)hModule, stringCode, pBuffer, bufferLen);
+	if (nChars == 0)
+	{
+		if (g_bDebugStrings)
+			dsi_ConsolePrint("Couldn't get string %d", stringCode);
+
+		return FALSE;
+	}
+
+	*pDataLen = nChars*3 + 1;
+	return TRUE;
+}
+
+
 // Client 0x460c80, server 0x100294a0. Counts the characters with
 // _mbsinc. The 3.x name is str_CreateString (DBYTE*).
 HSTRING str_CreateStringAnsi(char *pBuffer)

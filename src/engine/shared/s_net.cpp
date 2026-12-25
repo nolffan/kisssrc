@@ -654,6 +654,29 @@ SMessage* sm_AllocateMessage(CServerMgr *pServerMgr, void *pType)
 }
 
 
+// KISS client 0x1cf9970 (name ours; no caller). The same for one client.
+SMessage* sm_AllocateClientMessage(CServerMgr *pServerMgr, void *pType, Client *pClient)
+{
+	SMessage *pRet;
+	SMessageNode *pNode;
+
+	if (pClient->m_State != CLIENT_INWORLD)
+		return DNULL;
+
+	pRet = (SMessage*)sb_Allocate(&pServerMgr->m_MessageBank);
+	memset(pRet, 0, sizeof(*pRet));
+	dl_InitList(&pRet->m_Clients);
+
+	pNode = (SMessageNode*)sb_Allocate(&pServerMgr->m_MessageNodeBank);
+	dl_AddHead(&pRet->m_Clients, &pNode->m_MessageLink, pNode);
+	dl_AddHead(&pClient->m_Messages, &pNode->m_ClientLink, pRet);
+
+	pRet->m_pUnknown_0x0 = pType;
+	pRet->m_RefCount = 1;
+	return pRet;
+}
+
+
 // Writes what changed in the sound track (3.x:
 // FillSoundTrackPacketFromInfo_Internal). Client 0x447f10, server
 // 0x1001e0fd.
