@@ -41,8 +41,8 @@ float WeaponType::GetDamage(float fMin, float fMax)
 }
 
 
-// True if the world or an object of the game is between two points.
-bool WeaponType::IsBlocked(DVector vFrom, DVector vTo, float fDistance)
+// True if something other than hTarget is between two points.
+bool WeaponType::IsBlocked(DVector vFrom, DVector vTo, HOBJECT hTarget)
 {
 	bool bBlocked = false;
 	DVector vDir;
@@ -52,13 +52,13 @@ bool WeaponType::IsBlocked(DVector vFrom, DVector vTo, float fDistance)
 
 	RayHit hit;
 	hit.Cast(vFrom, vDir, fLength, INTERSECT_OBJECTS | INTERSECT_HPOLY | IGNORE_NONSOLID, FilterWorld, 0, 0x4043);
-	if(hit.m_hObject)
+	if(hit.m_hObject != hTarget)
 	{
-		HOBJECT hObject = hit.m_hObject;
-		CBaseClass *pObject = CBaseClass::FromHandle(hObject);
+		CBaseClass *pObject = GetObjectOf(hit.m_hObject);
 		if(pObject && !pObject->Unknown22())
 			bBlocked = true;
-		if(hit.m_hObject == g_pServerDE->GetWorldObject())
+		HOBJECT hObject = hit.m_hObject;
+		if(hObject == g_pServerDE->GetWorldObject())
 			return true;
 	}
 

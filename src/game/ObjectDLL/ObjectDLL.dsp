@@ -747,5 +747,13 @@ SOURCE=.\BossBlackwell.h
 
 SOURCE=.\NightmareHead.h
 # End Source File
+# Begin Source File
+
+SOURCE=.\BeastClaws.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Fists.cpp
+# End Source File
 # End Target
 # End Project

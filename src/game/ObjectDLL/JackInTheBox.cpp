@@ -378,7 +378,7 @@ void jackInTheBox_t::Explode()
 		float fDistance = vDir.Mag();
 		Normalize(&vDir);
 
-		if(g_Draco.IsBlocked(vPos, vObject, fDistance))
+		if(g_Draco.IsBlocked(vPos, vObject, hObject))
 			continue;
 
 		float fScale = 1.0f - fDistance / m_fDamageRange;

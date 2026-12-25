@@ -29,8 +29,8 @@ class RayHit : public TraceInfo
 			}
 
 			query.m_From = vFrom;
-			query.m_Direction = vDir * fLength;
-			query.m_To = vFrom + query.m_Direction;
+			VEC_MULSCALAR(query.m_To, vDir, fLength);
+			VEC_ADD(query.m_To, query.m_To, vFrom);
 			query.m_Flags = dwFlags;
 			query.m_FilterFn = pFilter;
 			query.m_pUserData = pUserData;
@@ -40,23 +40,19 @@ class RayHit : public TraceInfo
 			{
 				DVector vHit;
 				VEC_SUB(vHit, info.m_Point, vFrom);
-				m_vPoint = info.m_Point;
-				m_Plane = info.m_Plane;
-				m_hObject = info.m_hObject;
-				m_hPoly = info.m_hPoly;
+				VEC_COPY(m_vPoint, info.m_Point);
 				m_SurfaceFlags = info.m_SurfaceFlags;
-				if(fLength < 0.0001f)
-					m_fFraction = 0.0f;
-				else
-					m_fFraction = VEC_MAG(vHit) / fLength;
+				m_Plane = info.m_Plane;
+				m_hPoly = info.m_hPoly;
+				m_hObject = info.m_hObject;
+				m_fFraction = (fLength < 0.0001f) ? 0.0f : VEC_MAG(vHit) / fLength;
 				m_fDist = m_fFraction * fLength;
 			}
 			else
 			{
-				m_vPoint = query.m_To;
-				m_Plane.m_Normal.Init();
-				m_Plane.m_Dist = 0.0f;
+				VEC_COPY(m_vPoint, query.m_To);
 				m_SurfaceFlags = 0;
+				memset(&m_Plane, 0, sizeof(m_Plane));
 				m_hPoly = (HPOLY)INVALID_HPOLY;
 				m_hObject = 0;
 				m_fFraction = 1.0f;

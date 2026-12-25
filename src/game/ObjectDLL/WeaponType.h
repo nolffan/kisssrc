@@ -36,7 +36,7 @@ class WeaponType
 		void		ClearAnims();								// 0x10053a90
 		float		GetDamage();								// 0x10053ad0
 		float		GetDamage(float fMin, float fMax);			// 0x10053af0
-		bool		IsBlocked(DVector vFrom, DVector vTo, float fDistance);	// 0x10053b20
+		bool		IsBlocked(DVector vFrom, DVector vTo, HOBJECT hTarget);	// 0x10053b20
 		void		Cache();									// 0x10053eb0
 
 		int			m_nID;				// +0x00: an ItemID

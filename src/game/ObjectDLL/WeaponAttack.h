@@ -9,10 +9,18 @@
 #include "cpp_server_de.h"
 #include "Rotation.h"
 
+extern ServerDE	*g_pServerDE;
+
 // A position with a direction. The size is 0x40.
 struct AimFrame
 {
 				AimFrame()			{}						// 0x10059df0
+	void		Set(DVector *pPos, DRotation *pRot)
+	{
+		g_pServerDE->GetRotationVectors(pRot, &m_vUp, &m_vRight, &m_vForward);
+		m_vPos = *pPos;
+		(DRotation&)m_rRot = *pRot;
+	}
 	void		Move(DVector vMove)	{m_vPos += vMove;}		// 0x10059e10
 
 	DVector		m_vPos;				// +0x00

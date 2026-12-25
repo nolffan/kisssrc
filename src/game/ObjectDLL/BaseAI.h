@@ -37,7 +37,6 @@ class CBaseAI : public CBaseClass
 						~CBaseAI();										// 0x1006b7f0
 
 		DECLARE_GAMECLASS(CBaseAI)										// 0x1006b440
-		static CBaseAI*	FromObject(CBaseClass *pObject);				// 0x1006b4c0
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x1006b8b0
 		virtual void	InitialUpdate(int nType);						// 0x1006b960

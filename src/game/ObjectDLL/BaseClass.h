@@ -12,19 +12,27 @@
 #include "physics_lt.h"
 #include "common_de.h"
 
+class CBaseClass;
 class ObjectCreate;
 struct DamageInfo;			// Damage.h
 
 // Each class has these two functions. (The names are ours.)
 // FromHandle gives NULL if the object is not of the class.
+// FromObject is the same for an object. Only some classes use it: IMPLEMENT_FROMOBJECT.
 #define DECLARE_GAMECLASS(name) \
+		static HCLASS&	GetClassHandle() \
+		{ \
+			static HCLASS hClass = g_pServerDE->GetClass(#name); \
+			return hClass; \
+		} \
 		static name*	FromHandle(HOBJECT &hObject); \
+		static name*	FromObject(CBaseClass *pObject); \
 		static name*	Create(ObjectCreateStruct *pStruct);
 
 #define IMPLEMENT_GAMECLASS(name) \
 	name* name::FromHandle(HOBJECT &hObject) \
 	{ \
-		static HCLASS hClass = g_pServerDE->GetClass(#name); \
+		HCLASS &hClass = GetClassHandle(); \
 		HCLASS hObjClass = g_pServerDE->GetObjectClass(hObject); \
 		bool bIsClass = false; \
 		if(hClass) \
@@ -39,10 +47,24 @@ struct DamageInfo;			// Damage.h
 		return (name*)g_pServerDE->CreateObject(hClass, pStruct); \
 	}
 
+#define IMPLEMENT_FROMOBJECT(name) \
+	name* name::FromObject(CBaseClass *pObject) \
+	{ \
+		if(pObject) \
+		{ \
+			HCLASS &hClass = GetClassHandle(); \
+			HCLASS hObjClass = g_pServerDE->GetObjectClass(pObject->m_hObject); \
+			if(g_pServerDE->IsKindOf(hObjClass, hClass)) \
+				return (name*)pObject; \
+		} \
+		return 0; \
+	}
+
 extern PhysicsLT	*g_pPhysicsLT;				// 0x1016de64
 extern CommonLT		*g_pCommonLT;				// 0x1016de68
 
 extern DVector		g_vZero;					// 0x1016ddf8 (name ours): 0, 0, 0
+extern DVector		g_vUnitX;					// 0x1016de38 (name ours): 1, 0, 0
 
 #define GROUPNAME_LEN		64
 
