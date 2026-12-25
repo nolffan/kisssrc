@@ -164,6 +164,14 @@ class HudItem
 		virtual void	Draw(float fTime);								// slot 2: 0x200a0530
 		virtual void	GetSize(int *pWidth, int *pHeight);				// slot 3: 0x200a01f0
 		virtual void	Command(char *pCommand, void *pData);			// slot 4: 0x200a0220
+
+		bool			IsVisible()		{return (m_bOn || m_nSlide) && m_bEnabled;}
+
+		DBYTE			m_Unknown04[0x40];
+		bool			m_bEnabled;				// +0x44
+		bool			m_bOn;					// +0x45
+		DBYTE			m_Unknown46[0x0a];
+		int				m_nSlide;				// +0x50: 1 or -1 when the item slides
 };
 
 // The data of the command "timer".
@@ -202,6 +210,11 @@ class HudMgr
 		bool			IsVisible();							// 0x2009fda0
 		void			Save(HMESSAGEWRITE hWrite);				// 0x2009fea0
 		void			Load(HMESSAGEREAD hRead);				// 0x2009fed0
+
+		bool			IsItemVisible(int nItem)
+		{
+			return m_pItems[nItem] && m_pItems[nItem]->IsVisible();
+		}
 
 		CClientShell	*m_pShell;				// +0x000
 		HudItem			*m_pItems[NUM_HUDITEMS];	// +0x004

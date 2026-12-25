@@ -386,7 +386,8 @@ STDMETHODIMP MusicFileStream::Seek(LARGE_INTEGER nMove, DWORD nOrigin, ULARGE_IN
 		if(pNewPos)
 		{
 			m_pStream->GetPos(&nPos);
-			pNewPos->QuadPart = nPos;
+			pNewPos->HighPart = 0;
+			pNewPos->LowPart = nPos;
 		}
 		return S_OK;
 	}

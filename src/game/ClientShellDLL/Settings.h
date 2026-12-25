@@ -69,6 +69,13 @@ struct Setting
 		return m_fValue;
 	}
 
+	bool			IsOn()
+	{
+		if(m_bLinked == true && m_pInfo && m_pInfo->m_pValue)
+			return *m_pInfo->m_pValue != 0.0f;
+		return m_fValue != 0.0f;
+	}
+
 	float			GetFloat()		{return m_fValue;}
 
 	bool			m_bIsText;				// +0x00

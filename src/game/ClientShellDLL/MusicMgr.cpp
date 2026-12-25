@@ -107,35 +107,43 @@ bool Song::Load()
 
 	pFile = m_pFiles->m_DLS;
 	m_pFiles->m_nDLS = 0;
-	for(; pFile->m_Name[0]; pFile++)
+	while(pFile->m_Name[0])
 	{
 		pFile->m_nItem = g_MusicPlayer.LoadDLS(pFile->m_Name);
+		pFile++;
 		m_pFiles->m_nDLS++;
 	}
 
 	pFile = m_pFiles->m_ChordMaps;
 	m_pFiles->m_nChordMaps = 0;
-	for(; pFile->m_Name[0]; pFile++)
+	while(pFile->m_Name[0])
 	{
 		pFile->m_nItem = g_MusicPlayer.LoadChordMap(pFile->m_Name);
+		pFile++;
 		m_pFiles->m_nChordMaps++;
 	}
 
 	pFile = m_pFiles->m_Templates;
 	m_pFiles->m_nTemplates = 0;
-	for(; pFile->m_Name[0]; pFile++)
+	while(pFile->m_Name[0])
 	{
 		pFile->m_nItem = g_MusicPlayer.LoadSegment(pFile->m_Name, MUSIC_TEMPLATE);
+		pFile++;
 		m_pFiles->m_nTemplates++;
 	}
 
 	SongSegment *pSegment = m_pFiles->m_Segments;
 	m_pFiles->m_nSegments = 0;
-	for(; pSegment->m_Name[0]; pSegment++)
+	while(pSegment->m_Name[0])
 	{
 		pSegment->m_nSegment = g_MusicPlayer.LoadSegment(pSegment->m_Name, pSegment->m_nType);
-		if(pSegment->m_nType == MUSIC_MIDI)
-			g_MusicPlayer.SetStandardMIDI(pSegment->m_nSegment);
+		switch(pSegment->m_nType)
+		{
+			case MUSIC_MIDI:
+				g_MusicPlayer.SetStandardMIDI(pSegment->m_nSegment);
+				break;
+		}
+		pSegment++;
 		m_pFiles->m_nSegments++;
 	}
 	return true;
@@ -208,11 +216,9 @@ int Song::Compose(int nStyle, int nTemplate, int nChordMap)
 	if(IsReady() && nStyle >= 0 && m_pFiles->m_Styles[nStyle].m_nItem != -1 &&
 		nTemplate < m_pFiles->m_nTemplates && nTemplate >= 0 && nChordMap >= 0)
 	{
-		if(nChordMap != -1 && nChordMap < m_pFiles->m_nChordMaps)
-			return g_MusicPlayer.ComposeFromTemplate(m_pFiles->m_Styles[nStyle].m_nItem,
-				m_pFiles->m_Templates[nTemplate].m_nItem, m_pFiles->m_ChordMaps[nChordMap].m_nItem);
-		return g_MusicPlayer.ComposeFromTemplate(m_pFiles->m_Styles[nStyle].m_nItem,
-			m_pFiles->m_Templates[nTemplate].m_nItem, -1);
+		int nItem = m_pFiles->m_Templates[nTemplate].m_nItem;
+		int nMap = nChordMap != -1 && nChordMap < m_pFiles->m_nChordMaps ? m_pFiles->m_ChordMaps[nChordMap].m_nItem : -1;
+		return g_MusicPlayer.ComposeFromTemplate(m_pFiles->m_Styles[nStyle].m_nItem, nItem, nMap);
 	}
 	return 0;
 }
@@ -390,7 +396,7 @@ void MusicMgr::Init()
 		m_pReady = 0;
 		memset(m_pSongs, 0, sizeof(m_pSongs));
 
-		if(g_pSettings->m_Group1110[7].GetValue() == 0.0f)
+		if(g_pSettings->m_Group1110[7].IsOn())
 			return;
 
 		g_MusicPlayer.Init();
@@ -1011,7 +1017,10 @@ void MusicMgr::Save(HMESSAGEWRITE hWrite)
 		if(pState)
 		{
 			g_pClientDE->WriteToMessageDWord(hWrite, pState->m_nIntensity);
-			g_pClientDE->WriteToMessageString(hWrite, pState->m_pPlaying ? pState->m_pPlaying->m_pFiles->m_Name : empty);
+			if(pState->m_pPlaying)
+				g_pClientDE->WriteToMessageString(hWrite, pState->m_pPlaying->m_pFiles->m_Name);
+			else
+				g_pClientDE->WriteToMessageString(hWrite, empty);
 			if(pState->m_pReady)
 				g_pClientDE->WriteToMessageString(hWrite, pState->m_pReady->m_pFiles->m_Name);
 			else

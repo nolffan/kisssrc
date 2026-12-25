@@ -416,5 +416,9 @@ SOURCE=.\MusicLoader.cpp
 
 SOURCE=.\MusicMgr.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\ScreenText.cpp
+# End Source File
 # End Target
 # End Project
