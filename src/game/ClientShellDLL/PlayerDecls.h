@@ -113,6 +113,24 @@ bool	IsPlayerCamera();								// 0x200ab020
 #endif  // __CAMERASTATES_H__
 
 
+#ifndef __MOVEMGR_H__
+#define __MOVEMGR_H__
+
+// Moves the player. The size is 0x1ec.
+class MoveMgr
+{
+	public:
+
+		void			SetTarget(DVector vPos);					// 0x200be630: the player goes to this point
+		void			ClearTarget();								// 0x200be650
+		bool			IsBlocked();								// 0x200be670: the speed is not that of the target
+		void			SetTargetSpeed(float fSpeed);				// 0x200be6f0
+		bool			IsAtTarget(float fDist, bool bMove);		// 0x200be720
+};
+
+#endif  // __MOVEMGR_H__
+
+
 // The two models of a weapon in the hand of another player: a weapon can have one for each hand.
 struct WeaponEffectModel
 {

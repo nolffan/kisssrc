@@ -101,6 +101,14 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\SpiritLanceShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScourgeShot.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\PunisherWeapon.cpp
 # End Source File
 # Begin Source File

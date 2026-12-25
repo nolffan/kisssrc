@@ -79,6 +79,30 @@ void	SetRemoveHidden(bool bRemove);								// 0x20080290
 #ifndef __POLYSTRIP_H__
 #define __POLYSTRIP_H__
 
+// Red, green, blue, alpha. The size is 0x10.
+class StripColor
+{
+	public:
+
+					// A colour that is more than 1 goes from 0 to 255.
+					StripColor(float r, float g, float b, float a)		// 0x2004cf80
+					{
+						m_Color[0] = (r > 1.0f) ? r * (1.0f/255.0f) : r;
+						m_Color[1] = (g > 1.0f) ? g * (1.0f/255.0f) : g;
+						m_Color[2] = (b > 1.0f) ? b * (1.0f/255.0f) : b;
+						m_Color[3] = a;
+					}
+		void		operator=(const StripColor &other)					// 0x2004d010
+					{
+						m_Color[0] = other.m_Color[0];
+						m_Color[1] = other.m_Color[1];
+						m_Color[2] = other.m_Color[2];
+						m_Color[3] = other.m_Color[3];
+					}
+
+		float		m_Color[4];
+};
+
 // A corner of a polygon. The size is 0x28.
 struct StripVertex
 {
@@ -160,7 +184,7 @@ class PolyStrip
 		void			DeletePoly(StripPoly *pPoly);						// 0x200b5260
 		void			DeleteAll();										// 0x200b5480
 		void			Clear();											// 0x200b5510: DeleteAll and DeleteContainer
-		void			SetContainer(HLOCALOBJ hContainer);					// 0x200b5530
+		void			SetContainer(ObjectRef container);					// 0x200b5530
 		void			CreateContainer(char *pSprite);						// 0x200b5550
 		void			DeleteContainer();									// 0x200b56f0
 		void			Show(bool bShow);									// 0x200b5750
@@ -383,6 +407,23 @@ class WallMark
 // nKind: 0 to 2. It is not known what it does.
 ObjectRef	AddWallMark(DVector vPos, DVector vNormal, char *pSprite, HPOLY hPoly, int nKind);					// 0x20066560
 WallMark*	AddTimedWallMark(DVector vPos, DVector vNormal, char *pSprite, HPOLY hPoly, int nKind, float fTime);	// 0x200665e0
+
+// A sprite on the world that becomes larger and goes away. The size is 0x24.
+class GrowingMark : public Effect
+{
+	public:
+
+		virtual void	Update(float fTime);							// 0x200668f0
+		virtual bool	IsDone();										// 0x20066970
+
+		HLOCALOBJ		m_hObject;			// +0x04
+		Timer			m_Timer;			// +0x08
+		float			m_fGrow;			// +0x1c
+		float			m_fScale;			// +0x20: at the start
+};
+
+GrowingMark*	AddGrowingMark(DVector vPos, DVector vNormal, char *pSprite, HPOLY hPoly, int nKind,
+							float fTime, float fScale, float fEndScale);				// 0x20066790
 
 #endif  // __WALLMARK_H__
 
