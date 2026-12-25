@@ -499,5 +499,17 @@ SOURCE=.\JackInTheBox.cpp
 
 SOURCE=.\PickupTrigger.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\SaveFile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LevelStats.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MotionMath.cpp
+# End Source File
 # End Target
 # End Project

@@ -7,15 +7,20 @@
 #include <math.h>
 #include "cpp_server_de.h"
 
-inline float DotVec(const DVector &a, const DVector &b)
+// The same data as a DVector.
+class Vector3 : public DVector
 {
-	return a.Dot(b);
-}
+	public:
+
+		float	DotPtr(const DVector *p) const	{return x*p->x + y*p->y + z*p->z;}	// 0x1001ca40
+		void	Cross(DVector *pA, DVector *pB);						// 0x100d2c30
+		void	Combine(DVector *pA, float fA, DVector *pB, float fB);	// 0x100d2be0
+};
 
 // A vector that is too short becomes 0, 0, 1.
 inline void Normalize(DVector *pVec)
 {
-	float fMagSqr = pVec->Dot(*pVec);
+	float fMagSqr = ((Vector3*)pVec)->DotPtr(pVec);
 	if(fMagSqr < 0.0001f)
 		pVec->Init(0.0f, 0.0f, 1.0f);
 	else
