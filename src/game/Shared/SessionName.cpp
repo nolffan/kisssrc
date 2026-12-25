@@ -3,6 +3,7 @@
 // object.lto 0x10100dd0 to 0x10101060.
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "SessionName.h"
 
@@ -39,6 +40,22 @@ int GetSessionValue(char *pValue, char *pSession, char *pKey)
 
 	return 1;
 }
+
+
+#ifdef CLIENTSHELL
+int GetSessionInt(int *pValue, char *pSession, char *pKey)
+{
+	char szValue[256];
+
+	if(GetSessionValue(szValue, pSession, pKey) == 1)
+	{
+		*pValue = atoi(szValue);
+		return 1;
+	}
+	*pValue = 0;
+	return 0;
+}
+#endif
 
 
 int AddSessionValue(char *pSession, char *pKey, char *pValue)

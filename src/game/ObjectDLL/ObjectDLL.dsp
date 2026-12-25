@@ -577,6 +577,10 @@ SOURCE=.\DamageBars.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\Shared\GameInfo.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Gibs.cpp
 # End Source File
 # Begin Source File

@@ -1,6 +1,6 @@
-// SoundStart.h -- starts the sounds of the engine. This is only the part that the shell uses.
+// SoundStart.h -- starts the sounds of the engine.
 //
-// cshell.dll 0x200dc4e0 to 0x200dcb00. The names are ours.
+// cshell.dll 0x200dc4e0 to 0x200dc8d0. The names are ours.
 
 #ifndef __SOUNDSTART_H__
 #define __SOUNDSTART_H__
@@ -17,7 +17,11 @@ class SoundStart
 		void		Init();					// 0x200dc510
 		void		Term();					// 0x200dc8c0
 
-		DDWORD		m_Unknown00[5];
+		DRESULT		m_nResult;				// +0x00: of InitSound
+		bool		m_bReverb;				// +0x04: the provider has reverb
+		float		m_fReverb;				// +0x08: the volume of the reverb
+		bool		m_bInit;				// +0x0c
+		int			m_nVolume;				// +0x10: 0 to 100
 };
 
 extern SoundStart	*g_pSoundStart;		// 0x201d3104

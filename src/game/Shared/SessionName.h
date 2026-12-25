@@ -6,6 +6,7 @@
 #define __SESSIONNAME_H__
 
 int		GetSessionValue(char *pValue, char *pSession, char *pKey);		// 0x10100dd0
+int		GetSessionInt(int *pValue, char *pSession, char *pKey);		// 0x200dc9a0: only cshell.dll has it
 int		AddSessionValue(char *pSession, char *pKey, char *pValue);		// 0x10100ea0
 int		AddSessionInt(char *pSession, char *pKey, int nValue);			// 0x10100f90, 0x200dcaf0
 

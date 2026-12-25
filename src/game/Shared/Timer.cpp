@@ -137,3 +137,36 @@ void Timer::Load(HMESSAGEREAD hRead)
 	m_fDuration = g_pGameDE->ReadFromMessageFloat(hRead);
 	m_fMaxStep = g_pGameDE->ReadFromMessageFloat(hRead);
 }
+
+
+#ifdef CLIENTSHELL
+float Timer::GetLeft()
+{
+	return m_fLeft;
+}
+
+
+void Timer::SetFraction(float fPart)
+{
+	if(fPart >= 0.0f && fPart <= 1.0f)
+		m_fLeft = m_fDuration - fPart * m_fDuration;
+}
+
+
+bool Timer::IsDone()
+{
+	return GetFraction(0.0f) == 1.0f;
+}
+
+
+void Timer::Reverse()
+{
+	m_fLeft = m_fDuration - m_fLeft;
+}
+
+
+float Timer::GetMaxStep()
+{
+	return m_fMaxStep;
+}
+#endif

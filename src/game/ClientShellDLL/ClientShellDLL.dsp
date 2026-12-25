@@ -420,5 +420,21 @@ SOURCE=.\MusicMgr.cpp
 
 SOURCE=.\ScreenText.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=..\Shared\GameInfo.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SoundStart.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Interval.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ObjectCache.cpp
+# End Source File
 # End Target
 # End Project

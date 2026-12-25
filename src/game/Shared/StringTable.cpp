@@ -71,3 +71,37 @@ int StringTable::Load(char *pFilename)
 	m_bLoaded = 1;
 	return 1;
 }
+
+
+#ifdef CLIENTSHELL
+int StringTable::SetModule(void *hModule)
+{
+	m_bLoaded = 0;
+	m_hModule = hModule;
+	return m_hModule != 0;
+}
+
+
+int SetStringTable(void *hModule)
+{
+	return g_StringTable.SetModule(hModule);
+}
+
+
+static char	s_TextFormat[MAX_TABLE_LENGTH];		// 0x201d8de0
+
+void FormatTableText(int nId, char *pBuffer, int nLen, ...)
+{
+	va_list args;
+	va_start(args, nLen);
+
+	LoadString((HINSTANCE)g_StringTable.m_hModule, nId, s_TextFormat, MAX_TABLE_LENGTH);
+	FormatMessage(FORMAT_MESSAGE_FROM_STRING, s_TextFormat, 0, 0, pBuffer, nLen, &args);
+}
+
+
+int LoadTableString(int nId, char *pBuffer, int nLen)
+{
+	return LoadString((HINSTANCE)g_StringTable.m_hModule, nId, pBuffer, nLen);
+}
+#endif
