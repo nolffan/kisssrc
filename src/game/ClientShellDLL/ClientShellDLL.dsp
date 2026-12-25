@@ -367,5 +367,17 @@ SOURCE=.\MenuListBox.cpp
 
 SOURCE=.\JoinTcpMenu.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\NewGameMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\UserMapsMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TitleMenu.cpp
+# End Source File
 # End Target
 # End Project

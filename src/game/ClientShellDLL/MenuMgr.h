@@ -8,6 +8,7 @@
 #include "ClientGlobals.h"
 #include "DisplayMgr.h"
 #include "KeyBindings.h"
+#include "MenuCursor.h"
 #include "MenuFont.h"
 
 class Menu;
@@ -38,6 +39,7 @@ enum MenuDialogNumber
 	MENUDIALOG_NEWGAME = 2,		// write over the old games of the player
 	MENUDIALOG_MESSAGE = 7,
 	MENUDIALOG_LOADING = 10,
+	MENUDIALOG_STARTING = 11,
 	MENUDIALOG_CONNECTING = 12,
 	MENUDIALOG_JOINING = 13
 };
@@ -96,6 +98,28 @@ class MenuMgr
 		void			StopMusic();					// 0x2002c090
 
 		HSURFACE		GetBackground()		{return m_hOtherBackground ? m_hOtherBackground : m_hBackground;}
+
+		// The menus do not get the keys.
+		void			SetIgnoreKeys(bool bIgnore)
+		{
+			m_bIgnoreKeys = bIgnore;
+			if(!m_pClientDE)
+				m_fKeyTime = 0;
+			else if(!bIgnore)
+				m_fKeyTime = m_pClientDE->GetTime();
+		}
+
+		// Puts the cursor back after the player used keys.
+		void			ShowCursor()
+		{
+			if(m_pCursor)
+			{
+				m_pCursor->m_bHidden = false;
+				m_pCursor->m_fX = (float)m_nMouseX;
+				m_pCursor->m_fY = (float)m_nMouseY;
+				m_bKeys = false;
+			}
+		}
 
 		// The next Draw does it.
 		void			ChangeType(int nType)

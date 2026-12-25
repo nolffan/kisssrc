@@ -79,9 +79,12 @@ class CClientShell : public CClientShellDE
 		// pWorld is "" for a demo, and NULL for a saved game. pRecord is the
 		// file for a new demo, and pDemo is the demo to play: or NULL.
 		bool			StartGame(char *pWorld, char *pSave, int nMode, char *pRecord, char *pDemo, int p6);	// 0x200cd030
+		void			LoadProfile();						// 0x200cc0a0
+		int				GetWorldRealm(char *pWorld);		// 0x200ccde0
+		void			Draw();								// 0x200cd990
 		void			StartLoading(int bScreen);			// 0x200cdc80
 		void			StopLoading(int nState);			// 0x200cdcf0
-		void			SaveProfile();						// 0x200cc220: not sure
+		void			SaveProfile();						// 0x200cc220
 		void			GetCameraPos(DVector *pPos);		// 0x200cd8f0
 		void			SetCameraPos(DVector *pPos);		// 0x200cd8d0
 		MoveMgr*		GetMoveMgr()			{return m_pMoveMgr;}	// 0x200cde10

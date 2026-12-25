@@ -24,6 +24,7 @@ class DisplayMgr
 		void			Flip(DDWORD dwFlags);							// 0x200e2c60
 
 		// From 640 x 480 to the size of the screen.
+		void			SetModeFromSettings(int nReason);				// 0x200e2a20
 		void			ScalePos(DDWORD x, DDWORD y, int *pX, int *pY);	// 0x200e2cc0
 		float			GetScaleX()		{return m_nWidth * (1.0f/640.0f);}
 		float			GetScaleY()		{return m_nHeight * (1.0f/480.0f);}

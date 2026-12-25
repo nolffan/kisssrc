@@ -128,6 +128,18 @@ class LinkedList
 			return 0;
 		}
 
+		T* GetItem(int nItem)
+		{
+			Node *pNode = m_pHead;
+			for(int i=0; pNode; i++)
+			{
+				if(i == nItem)
+					return pNode->m_pItem;
+				pNode = pNode->m_pNext;
+			}
+			return 0;
+		}
+
 		int GetCount()
 		{
 			int nCount = 0;
