@@ -20,4 +20,12 @@ inline void LoadBool(HMESSAGEREAD hRead, bool *pVal)
 	*(DBYTE*)pVal = g_pServerDE->ReadFromMessageByte(hRead);
 }
 
+// Reads the handle of an object from a saved game. NULL if the engine does not give one.
+inline HOBJECT ReadHandle(HMESSAGEREAD hRead)
+{
+	HOBJECT hObject = 0;
+	g_pServerDE->ReadFromLoadSaveMessageObject(hRead, &hObject);
+	return hObject;
+}
+
 #endif  // __SAVELOAD_H__

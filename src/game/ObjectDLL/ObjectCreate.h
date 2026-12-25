@@ -41,6 +41,13 @@ class ObjectCreate : public ObjectCreateStruct
 			m_pName[MAX_CS_FILENAME_LEN] = 0;
 		}
 
+		// The file of a brush has the name of the object.
+		void				CopyFilename()
+		{
+			strncpy(m_pFilename, m_pName, MAX_CS_FILENAME_LEN);
+			m_pFilename[MAX_CS_FILENAME_LEN] = 0;
+		}
+
 		void				SetFilename(char *pName)
 		{
 			if(pName && pName[0])

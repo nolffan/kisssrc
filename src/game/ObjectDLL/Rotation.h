@@ -5,6 +5,7 @@
 #ifndef __ROTATION_H__
 #define __ROTATION_H__
 
+#include <math.h>
 #include "cpp_server_de.h"
 
 // The cast is necessary for the retail code: it has two multiplications.
@@ -40,5 +41,12 @@ class ObjectFinder
 
 		HOBJECT		m_hObject;
 };
+
+// Gives an angle from 0 to a full circle.
+inline float WrapAngle(float fAngle)
+{
+	fAngle -= (float)(floor(fAngle * (1.0f / MATH_CIRCLE)) * MATH_CIRCLE);
+	return fAngle;
+}
 
 #endif  // __ROTATION_H__

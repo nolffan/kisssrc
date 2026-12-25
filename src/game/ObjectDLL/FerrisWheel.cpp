@@ -60,7 +60,7 @@ void CFerrisWheel::PreCreate(ObjectCreate *pCreate, int nType)
 			m_pAxis->Setup(&vPivot0, &vPivot1);
 			*pCreate->m_pFlags |= FLAG_VISIBLE | FLAG_FULLPOSITIONRES | FLAG_BOXPHYSICS | FLAG_GOTHRUWORLD;
 			*pCreate->m_pFlags &= ~FLAG_SOLID;
-			CopyPathName(pCreate->m_pFilename, pCreate->m_pName);
+			pCreate->CopyFilename();
 			pCreate->SetSkinName("");
 		}
 	}
@@ -71,14 +71,6 @@ void CFerrisWheel::InitialUpdate(int nType)
 {
 	SetNextUpdate(0.001f);
 	g_pServerDE->GetObjectPos(m_hObject, &m_vPos);
-}
-
-
-// Gives an angle from 0 to a full circle.
-inline float WrapAngle(float fAngle)
-{
-	fAngle -= (float)(floor(fAngle * (1.0f / MATH_CIRCLE)) * MATH_CIRCLE);
-	return fAngle;
 }
 
 
