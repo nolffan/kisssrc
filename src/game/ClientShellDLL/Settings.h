@@ -69,6 +69,8 @@ struct Setting
 		return m_fValue;
 	}
 
+	float			GetFloat()		{return m_fValue;}
+
 	bool			m_bIsText;				// +0x00
 	char			m_Command[MAX_SETTING_TEXT];	// +0x01: the name of the console variable
 	HCONSOLEVAR		m_hVar;					// +0x24

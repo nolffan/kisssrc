@@ -186,6 +186,7 @@ class ScreenMgr
 		void			Delete();						// 0x200ad3a0
 		void			Close();						// 0x200ad3c0
 		void			OnKey(int *pKey);				// 0x200ad3e0
+		bool			IsOpen(int nType)	{return m_nType == nType;}
 
 		Screen			*m_pScreen;				// +0x00
 		int				m_nType;				// +0x04: SCREEN_

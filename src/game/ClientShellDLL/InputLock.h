@@ -48,6 +48,13 @@ class InputLock
 		void		Unlock(int nType, DDWORD dwFlags, float fDelay);	// 0x200d4070
 		void		Update();											// 0x200d4150
 
+		void		Clear()
+		{
+			for(int i=0; i < MAX_TIMED_LOCKS; i++)
+				m_Timed[i].m_bUsed = false;
+			memset(m_dwLocks, 0, sizeof(m_dwLocks));
+		}
+
 		DDWORD		m_dwLocks[NUM_INPUT_LOCKS];		// +0x00
 		TimedLock	m_Timed[MAX_TIMED_LOCKS];		// +0x10
 };

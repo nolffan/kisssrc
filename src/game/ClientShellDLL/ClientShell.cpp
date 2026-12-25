@@ -446,7 +446,7 @@ void CClientShell::ShowMenu(bool bMenu, int nMenu, bool bSound)
 		if(m_nState != CLIENTSTATE_MENU)
 		{
 			m_nState = CLIENTSTATE_MENU;
-			m_pMenuMgr->Open(0, bSound);
+			m_pMenuMgr->Open(0, nMenu);
 			PauseServer(true, true);
 		}
 	}
@@ -491,19 +491,15 @@ void CClientShell::InitConsoleVars()
 	g_pCommonLT->SetConVar2("c_ClearScreen", "0", 0);
 	g_pCommonLT->SetConVar2("CanvasParticles", "1", 0);
 
+	float fGamma;
 	HCONSOLEVAR hVar = g_pCommonLT->GetConVar("Gamma");
-	if(hVar)
+	if(!hVar || (fGamma = g_pCommonLT->GetVarValueFloat(hVar)) == 0.0f)
+		g_pCommonLT->SetConVar2("+Gamma", "1.0f", 0);
+	else
 	{
-		float fGamma = g_pCommonLT->GetVarValueFloat(hVar);
-		if(fGamma != 0.0f)
-		{
-			char gamma[0x40];
-			sprintf(gamma, "+Gamma %f", fGamma);
-			g_pCommonLT->RunConsoleString(gamma);
-			return;
-		}
+		sprintf(text, "+Gamma %f", fGamma);
+		g_pCommonLT->RunConsoleString(text);
 	}
-	g_pCommonLT->SetConVar2("+Gamma", "1.0f", 0);
 }
 
 
@@ -511,7 +507,7 @@ void CClientShell::UpdateFOV()
 {
 	if(g_pSettings->m_Group2220[10].m_fValue < 10.0f || g_pSettings->m_Group2220[10].m_fValue > 170.0f)
 		g_pSettings->SetFloat(SETTINGS_HUD, 10, 90.0f);
-	SetFOV(g_pSettings->m_Group2220[10].m_fValue);
+	SetFOV(g_pSettings->m_Group2220[10].GetFloat());
 }
 
 
@@ -524,14 +520,14 @@ void CClientShell::SetFOV(float fDegrees)
 // Finds the server and starts the game. pAddress is "address" or "address:port".
 bool CClientShell::Connect(char *pAddress)
 {
-	char address[16];
+	char address[32];
 	char message[256];
 	StartGameRequest request;
 	char *pError;
 	int nPort;
 
 	timeGetTime();
-	char *pPort = strchr(pAddress, ':');
+	char *pPort = strstr(pAddress, ":");
 	memset(&request, 0, sizeof(request));
 
 	if(!g_NetClient.Init())
@@ -544,17 +540,17 @@ bool CClientShell::Connect(char *pAddress)
 		else
 		{
 			g_pClientDE->SelectService(pService->m_handle);
-			if(pPort)
+			if(!pPort)
+			{
+				nPort = (int)g_pSettings->m_Group1458[16].m_fValue;
+				_snprintf(address, 15, "%s", pAddress);
+			}
+			else
 			{
 				nPort = atoi(pPort + 1);
 				int nLen = pPort - pAddress;
 				strncpy(address, pAddress, nLen);
 				address[nLen] = 0;
-			}
-			else
-			{
-				nPort = (int)g_pSettings->m_Group1458[16].m_fValue;
-				_snprintf(address, sizeof(address)-1, "%s", pAddress);
 			}
 
 			g_pClientDE->StartQuery(pAddress);
@@ -823,7 +819,7 @@ void CClientShell::OnExitWorld()
 	m_pWeaponMgr->Term();
 	m_pInventory->Clear();
 	StopScene();
-	g_InputLock.Reset();
+	g_InputLock.Clear();
 }
 
 
@@ -835,7 +831,7 @@ void CClientShell::OnEvent(DDWORD dwEventID, DDWORD dwParam)
 		{
 			if(m_nState != CLIENTSTATE_SHUTDOWN)
 			{
-				if((dwParam & 0xfdffffff) == DE_CANTLOADGAMERESOURCES)
+				if((dwParam & 0xfdffffff) == LT_INVALIDNETVERSION)
 				{
 					if(IsNetClient() == true)
 					{
@@ -929,15 +925,13 @@ void CClientShell::OnEvent(DDWORD dwEventID, DDWORD dwParam)
 }
 
 
-// NULL is possible.
-static inline void SetEnvMap(char *pName)
+static inline void ReadVar(float *pValue, char *pName)
 {
-	char text[200];
-
-	if(!pName)
-		return;
-	sprintf(text, "EnvMap %s", pName[0] ? pName : "Textures\\metal2.dtx");
-	g_pCommonLT->RunConsoleString(text);
+	HCONSOLEVAR hVar = g_pCommonLT->GetConVar(pName);
+	if(!hVar)
+		*pValue = 0.0f;
+	else
+		*pValue = g_pCommonLT->GetVarValueFloat(hVar);
 }
 
 
@@ -961,10 +955,10 @@ void CClientShell::ReadLevelVars()
 		m_bPanSky = false;
 
 	// The second name is wrong in retail.
-	m_fPanSkyOffsetX = GetVarFloat("PanSkyOffsetX");
-	m_fPanSkyOffsetZ = GetVarFloat("PanSkyOffsetX");
-	m_fPanSkyScaleX = GetVarFloat("PanSkyScaleX");
-	m_fPanSkyScaleZ = GetVarFloat("PanSkyScaleZ");
+	ReadVar(&m_fPanSkyOffsetX, "PanSkyOffsetX");
+	ReadVar(&m_fPanSkyOffsetZ, "PanSkyOffsetX");
+	ReadVar(&m_fPanSkyScaleX, "PanSkyScaleX");
+	ReadVar(&m_fPanSkyScaleZ, "PanSkyScaleZ");
 
 	hVar = g_pCommonLT->GetConVar("PanSkyTexture");
 	if(!hVar)
@@ -979,12 +973,17 @@ void CClientShell::ReadLevelVars()
 		envMap[0] = 0;
 	else
 		_snprintf(envMap, 0x103, "%s", g_pCommonLT->GetVarValueString(hVar));
-	SetEnvMap(envMap);
+	char *pEnvMap = envMap;
+	if(pEnvMap)
+	{
+		sprintf(text, "EnvMap %s", !pEnvMap[0] ? "Textures\\metal2.dtx" : pEnvMap);
+		g_pCommonLT->RunConsoleString(text);
+	}
 	g_pCommonLT->RunConsoleString("EnvMapEnable 1");
 
-	m_vWind.x = GetVarFloat("WindX");
-	m_vWind.y = GetVarFloat("WindY");
-	m_vWind.z = GetVarFloat("WindZ");
+	ReadVar(&m_vWind.x, "WindX");
+	ReadVar(&m_vWind.y, "WindY");
+	ReadVar(&m_vWind.z, "WindZ");
 
 	sprintf(text, "saturate %d", (int)GetVarFloat("ServerSaturate"));
 	g_pCommonLT->RunConsoleString(text);
@@ -1018,13 +1017,13 @@ void CClientShell::SendPlayerUpdate()
 	if(!g_pClientDE->GetClientObject())
 		return;
 
-	float fYaw, fPitch, fTime;
+	float fYaw, fPitch, fTime, fOldYaw, fOldPitch;
 	DRotation rot;
 	DVector vPos;
 	bool bSend;
 
 	m_wUpdateFlags |= 1;
-	GetLookAngles(&fYaw, &fPitch);
+	GetLookAngles(&fOldYaw, &fOldPitch);
 	GetLookAngles(&fYaw, &fPitch);
 	g_pClientDE->SetupEuler(&rot, 0.0f, fYaw, 0.0f);
 
@@ -1045,8 +1044,8 @@ void CClientShell::SendPlayerUpdate()
 			g_pClientDE->WriteToMessageByte(hWrite, 1);
 		if(m_wUpdateFlags & 1)
 		{
-			g_pClientDE->WriteToMessageFloat(hWrite, fYaw);
 			g_pClientDE->WriteToMessageFloat(hWrite, fPitch);
+			g_pClientDE->WriteToMessageFloat(hWrite, fYaw);
 			GetCameraPos(&vPos);
 			g_pClientDE->WriteToMessageCompPosition(hWrite, &vPos);
 		}
@@ -1976,22 +1975,26 @@ void CClientShell::Unknowncab70()
 
 bool CClientShell::IsNetClient()
 {
-	if(!g_pClientDE)
-		return false;
-
-	int nMode = 0;
-	g_pClientDE->GetGameMode(&nMode);
-	return nMode != STARTGAME_NORMAL && nMode != GAMEMODE_NONE;
+	if(g_pClientDE)
+	{
+		int nMode = 0;
+		g_pClientDE->GetGameMode(&nMode);
+		if(nMode != STARTGAME_NORMAL && nMode != GAMEMODE_NONE)
+			return true;
+	}
+	return false;
 }
 
 
 bool CClientShell::IsInWorld()
 {
-	if(!g_pClientDE)
-		return false;
-
-	HLOCALOBJ hObject = g_pClientDE->GetClientObject();
-	return m_bInWorld && m_nPlayerState && hObject;
+	if(g_pClientDE)
+	{
+		HLOCALOBJ hObject = g_pClientDE->GetClientObject();
+		if(m_bInWorld && m_nPlayerState && hObject)
+			return true;
+	}
+	return false;
 }
 
 
@@ -1999,7 +2002,8 @@ void CClientShell::SendReady()
 {
 	if(!g_pClientDE || IsNetClient() == true)
 		return;
-	g_pClientDE->EndMessage(g_pClientDE->StartMessage(MID_SINGLEPLAYER_START));
+	HMESSAGEWRITE hWrite = g_pClientDE->StartMessage(MID_SINGLEPLAYER_START);
+	g_pClientDE->EndMessage(hWrite);
 }
 
 
@@ -2712,7 +2716,7 @@ void CClientShell::OnMessage(DBYTE messageID, HMESSAGEREAD hMessage)
 // Runs the file "configs\<user>.cfg".
 void CClientShell::RunConfig()
 {
-	char path[0x100];
+	char path[0x110];
 	DWORD nLen = sizeof(m_ConfigName);
 
 	GetUserName(m_ConfigName, &nLen);
@@ -2720,10 +2724,10 @@ void CClientShell::RunConfig()
 		return;
 
 	sprintf(path, "configs\\%s.cfg", m_ConfigName);
-	if(g_pClientDE->ReadConfigFile(path) != DE_ERROR)
-		g_pClientDE->CPrint("Executed %s", path);
-	else
+	if(g_pClientDE->ReadConfigFile(path) == DE_ERROR)
 		g_pClientDE->CPrint("Could not execute %s", path);
+	else
+		g_pClientDE->CPrint("Executed %s", path);
 
 	if(g_pSettings)
 		g_pSettings->ReadAll();
@@ -3001,26 +3005,26 @@ void CClientShell::OnKeyUp(int key)
 
 bool CClientShell::IsSpectator()
 {
-	if(!m_pMoveMgr)
-		return false;
-	return m_pMoveMgr->m_bSpectator;
+	if(m_pMoveMgr)
+		return m_pMoveMgr->m_bSpectator;
+	return false;
 }
 
 
 bool CClientShell::IsNoClip()
 {
-	if(!m_pMoveMgr)
-		return false;
-	return m_pMoveMgr->m_bNoClip;
+	if(m_pMoveMgr)
+		return m_pMoveMgr->m_bNoClip;
+	return false;
 }
 
 
 // The value of an item in the information of a level.
 bool CClientShell::GetWorldName(char *pWorld, char *pBuffer, int nLen)
 {
-	char file[256];
+	char file[260];
 	char info[260];
-	char args[400];
+	char args[408];
 	char *pArgs[5];
 	char *pPos, *pNext;
 	DDWORD nInfo;
@@ -3039,17 +3043,17 @@ bool CClientShell::GetWorldName(char *pWorld, char *pBuffer, int nLen)
 	}
 
 	pPos = info;
-	bool bMore;
-	do
+	bool bMore = true;
+	while(bMore)
 	{
-		bMore = (bool)g_pClientDE->Parse(pPos, &pNext, args, pArgs, &nArgs);
+		*(DBYTE*)&bMore = (DBYTE)g_pClientDE->Parse(pPos, &pNext, args, pArgs, &nArgs);
 		if(nArgs > 1 && stricmp(pArgs[0], "WORLDNAME") == 0)
 		{
 			strncpy(pBuffer, pArgs[1], nLen);
 			return true;
 		}
 		pPos = pNext;
-	} while(bMore);
+	}
 
 	return false;
 }
@@ -3058,9 +3062,9 @@ bool CClientShell::GetWorldName(char *pWorld, char *pBuffer, int nLen)
 // 0 to 4.
 int CClientShell::GetWorldRealm(char *pWorld)
 {
-	char file[256];
+	char file[260];
 	char info[260];
-	char args[400];
+	char args[408];
 	char *pArgs[5];
 	char *pPos, *pNext;
 	DDWORD nInfo;
@@ -3079,10 +3083,10 @@ int CClientShell::GetWorldRealm(char *pWorld)
 	}
 
 	pPos = info;
-	bool bMore;
-	do
+	bool bMore = true;
+	while(bMore)
 	{
-		bMore = (bool)g_pClientDE->Parse(pPos, &pNext, args, pArgs, &nArgs);
+		*(DBYTE*)&bMore = (DBYTE)g_pClientDE->Parse(pPos, &pNext, args, pArgs, &nArgs);
 		if(nArgs > 1 && stricmp(pArgs[0], "REALM") == 0)
 		{
 			int nRealm = atoi(pArgs[1]) - 1;
@@ -3091,7 +3095,7 @@ int CClientShell::GetWorldRealm(char *pWorld)
 			return nRealm;
 		}
 		pPos = pNext;
-	} while(bMore);
+	}
 
 	return 0;
 }
@@ -3334,7 +3338,8 @@ void CClientShell::PauseServer(bool bPause, bool p2)
 {
 	if(IsNetClient())
 		return;
-	g_pClientDE->EndMessage(g_pClientDE->StartMessage(bPause ? MID_GAME_PAUSE : MID_GAME_UNPAUSE));
+	HMESSAGEWRITE hWrite = g_pClientDE->StartMessage(bPause ? MID_GAME_PAUSE : MID_GAME_UNPAUSE);
+	g_pClientDE->EndMessage(hWrite);
 }
 
 
@@ -3351,7 +3356,7 @@ void CClientShell::UpdateCamera()
 		return;
 
 	float fFovX = DEG_TO_RAD(g_pSettings->m_Group2220[10].m_fValue);
-	float fFovY = g_pClientShell->m_pDisplay->m_nHeight * fFovX / (int)g_pClientShell->m_pDisplay->m_nWidth;
+	float fFovY = fFovX * g_pClientShell->m_pDisplay->m_nHeight / g_pClientShell->m_pDisplay->m_nWidth;
 	UpdateCameraState(&m_vCameraPos, &m_rCamera, &fFovX, &fFovY);
 
 	g_pClientDE->SetObjectPos(m_hCamera, &m_vCameraPos);
@@ -3362,19 +3367,21 @@ void CClientShell::UpdateCamera()
 
 void CClientShell::GetCameraRotation(DRotation *pRot)
 {
-	*pRot = m_rCamera;
+	ROT_COPY(*pRot, m_rCamera);
 }
 
 
 void CClientShell::GetCameraPos(DVector *pPos)
 {
-	VEC_COPY(*pPos, m_vCameraPos);
+	*pPos = m_vCameraPos;
 }
 
 
 void CClientShell::ClearScreen()
 {
-	if((g_FogMgr.m_Current.m_bFog == 1 && g_FogMgr.m_Current.m_bClipping == 1) || GetVarFloat("c_ClearScreen") != 0.0f)
+	if(g_FogMgr.m_Current.m_bFog == true && g_FogMgr.m_Current.m_bClipping == true)
+		m_pDisplay->Clear();
+	else if(GetVarFloat("c_ClearScreen") != 0.0f)
 		m_pDisplay->Clear();
 	else
 		g_pClientDE->ClearScreen(DNULL, CLEARSCREEN_RENDER, 0);
@@ -3500,7 +3507,7 @@ void CClientShell::ReadDisconnect(HMESSAGEREAD hRead)
 
 
 // Each buffer gets the picture of the state.
-void CClientShell::StartLoading(bool bScreen)
+void CClientShell::StartLoading(int bScreen)
 {
 	if(!g_pClientDE || m_nState == CLIENTSTATE_LOADSCREEN)
 		return;
@@ -3547,7 +3554,7 @@ bool CClientShell::AreScoresOn()
 {
 	if(!m_pScreenMgr)
 		return false;
-	return m_pScreenMgr->m_nType == SCREEN_SCORES;
+	return m_pScreenMgr->IsOpen(SCREEN_SCORES);
 }
 
 

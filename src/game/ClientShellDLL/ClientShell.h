@@ -181,7 +181,7 @@ class CClientShell : public CClientShellDE
 		void			ClearScreen();						// 0x200cd910
 		void			Draw();								// 0x200cd990
 		void			ReadDisconnect(HMESSAGEREAD hRead);	// 0x200cdc00
-		void			StartLoading(bool bScreen);			// 0x200cdc80
+		void			StartLoading(int bScreen);			// 0x200cdc80
 		void			StopLoading(int nState);			// 0x200cdcf0
 		void			ShowIntermission();					// 0x200cdd50
 		void			ShowPauseText();					// 0x200cdd80
