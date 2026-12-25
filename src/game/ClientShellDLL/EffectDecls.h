@@ -178,6 +178,8 @@ class PolyStrip
 		void			ShortenStart(int nSides, float fDist);				// 0x200b42b0
 		// m_nMax polygons between two rings.
 		void			AddCylinder(StripRing *pStart, StripRing *pEnd);	// 0x200b4490
+		// Also between two rings. It is not known what is different.
+		void			AddDisc(StripRing *pStart, StripRing *pEnd);		// 0x200b4c70
 		StripPoly*		GetLast();											// 0x200b51d0
 		StripPoly*		GetPoly(int i);										// 0x200b5210
 		StripPoly*		GetFirst();											// 0x200b51f0

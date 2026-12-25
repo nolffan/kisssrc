@@ -88,6 +88,18 @@ inline void DeleteHooked(HLOCALOBJ &hObject)
 	hObject = 0;
 }
 
+// The same with the test. Retail uses it after a test of the handle.
+inline void DestroyObject(HLOCALOBJ &hObject)
+{
+	if(hObject)
+	{
+		if(g_pObjectHook)
+			g_pObjectHook->OnDelete(ObjectRef(hObject));
+		g_pClientDE->DeleteObject(hObject);
+		hObject = 0;
+	}
+}
+
 #define DELETE_OBJECT(object)	{if((object).m_hObject) DeleteHooked((object).m_hObject);}
 
 #endif  // __CLIENTOBJECT_H__

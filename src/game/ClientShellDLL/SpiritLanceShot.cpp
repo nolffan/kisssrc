@@ -179,7 +179,7 @@ LanceBeam::~LanceBeam()
 	m_Strip.Clear();
 	if(m_hContainer.m_hObject)
 	{
-		DELETE_OBJECT(m_hContainer);
+		DestroyObject(m_hContainer.m_hObject);
 		m_hContainer.m_hObject = 0;
 	}
 }

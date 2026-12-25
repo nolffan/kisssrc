@@ -101,6 +101,10 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\StargazeShot.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\SpiritLanceShot.cpp
 # End Source File
 # Begin Source File
