@@ -395,5 +395,18 @@ SOURCE=.\PlayerView.cpp
 
 SOURCE=.\NetClient.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\MusicPlayer.cpp
+
+!IF  "$(CFG)" == "ClientShellDLL - Win32 Release"
+
+# ADD CPP /Od
+
+!ELSEIF  "$(CFG)" == "ClientShellDLL - Win32 Debug"
+
+!ENDIF 
+
+# End Source File
 # End Target
 # End Project

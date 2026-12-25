@@ -7,6 +7,7 @@
 
 #include "GameEngine.h"
 
+void		DebugPrintf(char *pFormat, ...);					// 0x20041790: empty in this version
 void		ConsolePrintf(char *pFormat, ...);				// 0x200dab00
 SpriteControl*	GetSpriteControl(HLOCALOBJ *pObject);		// 0x200dab30
 DBYTE		GetPlayerFlags(HLOCALOBJ hObject);				// 0x200dab60
