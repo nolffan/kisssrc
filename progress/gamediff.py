@@ -35,6 +35,7 @@ def main():
         if ob not in O: O[ob]=dis(['-dr',R+ob]).splitlines()
         on=False
         for l in O[ob]:
+            if l.endswith('>:') and '<$L' in l: continue
             if l.endswith('>:'): on=l.split('<',1)[1][:-2]==sy; b=int(l.split()[0],16); continue
             if not on: continue
             m=re.match(r'\s*[0-9a-f]+: (dir32|DISP32|\S*)\s*(\S+)',l)

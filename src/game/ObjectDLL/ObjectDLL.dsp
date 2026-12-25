@@ -169,6 +169,10 @@ SOURCE=.\ServerShell.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BaseAI.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseClass.h
 # End Source File
 # Begin Source File
@@ -246,6 +250,26 @@ SOURCE=.\SaveLoad.h
 # Begin Source File
 
 SOURCE=.\ServerShell.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\MonsterAnims.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\AIGoal.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Intersect.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseAI.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Damage.h
 # End Source File
 # End Target
 # End Project

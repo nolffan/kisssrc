@@ -14,4 +14,10 @@ inline void SaveFloat(HMESSAGEWRITE hWrite, float fVal)
 	g_pServerDE->WriteToMessageFloat(hWrite, fVal);
 }
 
+// Use this for a bool that retail loads without a test of the value.
+inline void LoadBool(HMESSAGEREAD hRead, bool *pVal)
+{
+	*(DBYTE*)pVal = g_pServerDE->ReadFromMessageByte(hRead);
+}
+
 #endif  // __SAVELOAD_H__
