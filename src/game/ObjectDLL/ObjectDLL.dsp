@@ -491,5 +491,9 @@ SOURCE=.\Starburst.h
 
 SOURCE=.\Stargrave.h
 # End Source File
+# Begin Source File
+
+SOURCE=.\JackInTheBox.cpp
+# End Source File
 # End Target
 # End Project

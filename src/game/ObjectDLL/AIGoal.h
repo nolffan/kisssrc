@@ -1,0 +1,196 @@
+// AIGoal.h -- where a monster goes to, and the check that it moves. (The names are ours.)
+//
+// object.lto. The functions are inline. A copy of some of them is in the
+// binary: 0x100043a0, 0x1006f550, 0x100720d0, 0x10072d60.
+
+#ifndef __AIGOAL_H__
+#define __AIGOAL_H__
+
+#include <float.h>
+#include <math.h>
+#include "SafeRef.h"
+
+enum GoalType
+{
+	GOAL_NONE,
+	GOAL_AVOID,			// a step to the side; the goal before it comes back
+	GOAL_NODE,			// the link to the next node volume
+	GOAL_NODE2,			// the other end of that link
+	GOAL_ENEMY,
+	GOAL_START			// the position where the monster started
+};
+
+// The size is 0x4c.
+class AIGoal
+{
+	public:
+
+						AIGoal()		{Reset();}
+
+		void			Clear()								// 0x100043a0
+		{
+			m_nType = GOAL_NONE;
+			m_bSet = false;
+			m_Object.Clear();
+			m_fDist = 0.0f;
+			m_fRadius = 64.0f;
+			m_fTime = 0.0f;
+			m_vDir.z = m_vDir.y = m_vDir.x = 0.0f;
+			m_vPos.z = m_vPos.y = m_vPos.x = 0.0f;
+		}
+
+		// Retail does not copy the radius here.
+		void			Reset()
+		{
+			Clear();
+			m_nOldType = m_nType;
+			m_bOldSet = m_bSet;
+			m_OldObject.Set(m_Object);
+			m_vOldPos = m_vPos;
+		}
+
+		void			Push()
+		{
+			if(m_nType != GOAL_AVOID)
+			{
+				m_nOldType = m_nType;
+				m_bOldSet = m_bSet;
+				m_OldObject.Set(m_Object);
+				m_vOldPos = m_vPos;
+				m_fOldRadius = m_fRadius;
+			}
+		}
+
+		void			CheckPos()
+		{
+			_isnan(m_vPos.x);
+			_isnan(m_vPos.y);
+			_isnan(m_vPos.z);
+		}
+
+		void			Pop()								// 0x100720d0
+		{
+			m_nType = m_nOldType;
+			m_bSet = m_bOldSet;
+			m_Object.Set(m_OldObject);
+			m_vPos = m_vOldPos;
+			m_fRadius = m_fOldRadius;
+			CheckPos();
+			if(m_Object)
+				g_pServerDE->GetObjectPos(m_Object, &m_vPos);
+			m_fTime = g_pServerDE->GetTime();
+		}
+
+		void			Set(int nType, DVector vPos, HOBJECT hObject, float fRadius)	// 0x10072d60
+		{
+			if(nType == GOAL_NONE)
+				return;
+
+			Push();
+			Clear();
+			m_nType = nType;
+			m_Object.Set(hObject);
+			m_fRadius = fRadius;
+			m_vPos = vPos;
+			m_bSet = true;
+			m_fTime = g_pServerDE->GetTime();
+			CheckPos();
+		}
+
+		void			Update()
+		{
+			if(m_Object)
+				g_pServerDE->GetObjectPos(m_Object, &m_vPos);
+		}
+
+		// The direction and the distance to the goal, without the height.
+		void			UpdateDir(DVector &vPos)
+		{
+			m_vDir.x = m_vPos.x - vPos.x;
+			m_vDir.y = 0.0f;
+			m_vDir.z = m_vPos.z - vPos.z;
+			m_vDir.y = 0.0f;
+			m_fDist = VEC_MAG(m_vDir);
+			float fScale = 1.0f / m_fDist;
+			VEC_MULSCALAR(m_vDir, m_vDir, fScale);
+			_isnan(m_vDir.x);
+			_isnan(m_vDir.y);
+			_isnan(m_vDir.z);
+		}
+
+		int				m_nType;			// +0x00
+		bool			m_bSet;				// +0x04
+		SafeRef			m_Object;			// +0x08
+		DVector			m_vPos;				// +0x0c
+		DVector			m_vDir;				// +0x18
+		float			m_fDist;			// +0x24
+		float			m_fRadius;			// +0x28
+		float			m_fTime;			// +0x2c
+
+		int				m_nOldType;			// +0x30
+		bool			m_bOldSet;			// +0x34
+		SafeRef			m_OldObject;		// +0x38
+		DVector			m_vOldPos;			// +0x3c
+		float			m_fOldRadius;		// +0x48
+};
+
+
+// Finds if the monster is stuck: it does not move 120 units or turn 90
+// degrees in one second. The size is 0x3c.
+class AIStuck
+{
+	public:
+
+						AIStuck()
+		{
+			m_fTime = 0.0f;
+			m_fDist = 0.0f;
+			m_fMinDist = 120.0f;
+			m_fMaxTime = 1.0f;
+			m_bStuck = false;
+			m_fMinCos = (float)cos(MATH_HALFPI);
+		}
+
+		void			Reset(DVector *pPos, DVector *pForward, float fTime)		// 0x1006f550
+		{
+			m_vPos = *pPos;
+			m_vForward = *pForward;
+			m_fTime = fTime;
+			m_bStuck = false;
+		}
+
+		void			Update(DVector *pPos, DVector *pForward, float fTime)
+		{
+			if(m_vVel.x == 0.0f && m_vVel.z == 0.0f)
+			{
+				Reset(pPos, pForward, fTime);
+				return;
+			}
+
+			DVector vDiff;
+			VEC_SUB(vDiff, m_vPos, *pPos);
+			m_fDist = VEC_MAG(vDiff);
+			if(m_fDist >= m_fMinDist)
+				Reset(pPos, pForward, fTime);
+			else if(VEC_DOT(m_vForward, *pForward) < m_fMinCos)
+				Reset(pPos, pForward, fTime);
+
+			if(fTime - m_fTime > m_fMaxTime && m_fDist < m_fMinDist)
+				m_bStuck = true;
+		}
+
+		void			Save(HMESSAGEWRITE hWrite);
+		void			Load(HMESSAGEREAD hRead);
+
+		DVector			m_vPos;				// +0x00
+		DVector			m_vForward;			// +0x0c
+		float			m_fMinCos;			// +0x18
+		float			m_fMaxTime;			// +0x1c
+		float			m_fTime;			// +0x20
+		float			m_fDist;			// +0x24
+		float			m_fMinDist;			// +0x28
+		bool			m_bStuck;			// +0x2c
+		DVector			m_vVel;				// +0x30: the velocity that the monster gets
+};
+
+#endif  // __AIGOAL_H__
