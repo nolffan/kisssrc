@@ -51,11 +51,4 @@ class PlayerWeapon
 		int			m_Unknown74;
 };
 
-class PlayerInventory
-{
-	public:
-
-		void			Add(int nItem, int nCount, int nUnused);	// 0x101025f0
-};
-
 #endif  // __WEAPONATTACK_H__

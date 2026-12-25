@@ -13,11 +13,11 @@ struct Marker
 	DDWORD		m_Unknown00;
 };
 
-class MarkerList : public PtrList<Marker>
+class MarkerList : public OwnerPtrList<Marker>
 {
 	public:
 
-					MarkerList() : PtrList<Marker>(16)	{}
+					MarkerList() : OwnerPtrList<Marker>(16)	{}
 					~MarkerList()						{DeleteAll();}
 };
 

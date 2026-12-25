@@ -6,6 +6,7 @@
 #define __PLAYEROBJ_H__
 
 #include "BaseClass.h"
+#include "Inventory.h"
 #include "PlayerCamera.h"
 #include "WeaponAttack.h"
 
@@ -32,6 +33,18 @@ class CPlayerObj : public CBaseClass
 		int			GetTeam()		{return m_nTeam;}
 		int			GetUnknownf4()	{return m_Unknown0f4;}
 
+		static CPlayerObj*	FromObject(CBaseClass *pObject);	// 0x100ee850
+
+		void		SendVector(DVector *pVec);					// 0x100eef50
+		bool		GiveArmor(int nID);							// 0x100f2510
+		bool		GiveItem(int nID, int nCount, bool bSend);	// 0x100f3440
+		bool		AddHealth(float fHealth);					// 0x100f43c0: not more than the maximum
+		bool		AddBonusHealth(float fHealth);				// 0x100f4410: not more than 250
+		void		StartInvulnerability(float fTime);			// 0x100f4460
+		void		StartRage(float fTime);						// 0x100f4540
+		bool		StartPurifier(float fTime);					// 0x100f46d0
+		void		StartChaosHeart(float fTime);				// 0x100f4720
+
 		void		LoadDefaults(char *pModel, int nLoadType);			// 0x100f15d0
 		void		LoadSaved(char *pSaveName, int nLoadType);			// 0x100f17e0
 		void		Unknown_100f12a0(char *pModel, int nUnused);
@@ -50,7 +63,7 @@ class CPlayerObj : public CBaseClass
 		void		HandleMultiplayerInit(HCLIENT hClient, HMESSAGEREAD hMessage);	// 0x100f4be0
 		void		HandleInvUse(int nItem, DVector vPos, DRotation rRot);		// 0x100f3750
 
-		class PlayerInventory	*m_pInventory;	// +0x54
+		PlayerInventory			*m_pInventory;	// +0x54
 		class PlayerWeapon		*m_pWeapon;		// +0x58
 		DBYTE		m_Unknown05c[0x34];
 		float		m_fCharge;				// +0x90: 1 - (1 - t)^30 or similar, from MID_WEAPON_ATTACK

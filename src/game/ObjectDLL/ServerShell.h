@@ -153,6 +153,7 @@ class ServerShell : public CServerShellDE
 		bool			GetWorldTitle(char *pWorld, char *pTitle, int nLen);	// 0x10100840
 		void			UpdateSessionName();				// 0x101009a0
 
+		GameInfo*		GetGameInfo()			{return &m_GameInfo;}
 		bool			IsMultiplayer()			{return m_GameInfo.m_nType != GAMETYPE_SINGLEPLAYER;}
 
 		char			m_PlayerModel[127];		// +0x4c: "DEFAULT"

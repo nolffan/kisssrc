@@ -41,6 +41,8 @@ class ObjectCreate;
 extern PhysicsLT	*g_pPhysicsLT;				// 0x1016de64
 extern CommonLT		*g_pCommonLT;				// 0x1016de68
 
+extern DVector		g_vZero;					// 0x1016ddf8 (name ours): 0, 0, 0
+
 #define GROUPNAME_LEN		64
 
 // A handle to an object, which the functions get by value. (Name ours.)

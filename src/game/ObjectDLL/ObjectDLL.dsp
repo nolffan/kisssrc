@@ -295,5 +295,13 @@ SOURCE=.\SessionName.h
 
 SOURCE=.\ServerShell.h
 # End Source File
+# Begin Source File
+
+SOURCE=.\ItemTypes.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PickupItem.cpp
+# End Source File
 # End Target
 # End Project

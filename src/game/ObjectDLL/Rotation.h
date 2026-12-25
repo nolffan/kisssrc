@@ -7,12 +7,19 @@
 
 #include "cpp_server_de.h"
 
+// The cast is necessary for the retail code: it has two multiplications.
+#define DEG_TO_RAD(a)	((float)((a) * MATH_PI) * (1.0f/180.0f))
+
 // The same data as a DRotation.
 class Rotation : public DRotation
 {
 	public:
 
-					Rotation()			{m_Vec.x = m_Vec.y = m_Vec.z = 0.0f; m_Spin = 1.0f;}
+					Rotation()
+					{
+						m_Vec.x = m_Vec.y = m_Vec.z = 0.0f;
+						m_Spin = 1.0f;
+					}
 					Rotation(DVector *pAxis, float fAngle);
 		void		SetAxis(DVector *pAxis, float fAngle);
 		void		SetEuler(float fYaw, float fPitch, float fRoll);
