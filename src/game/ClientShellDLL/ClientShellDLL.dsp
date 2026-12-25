@@ -295,5 +295,13 @@ SOURCE=.\SetupMenu.cpp
 
 SOURCE=.\ViewMenu.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\MenuSlider.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuOptionList.cpp
+# End Source File
 # End Target
 # End Project
