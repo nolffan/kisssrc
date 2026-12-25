@@ -130,10 +130,15 @@ class CClientShell : public CClientShellDE
 		void			GetCameraRotation(DRotation *pRot);	// 0x200cd8d0
 		void			GetCameraPos(DVector *pPos);		// 0x200cd8f0
 		void			GetPlayerPos(DVector *pPos);		// 0x200cddf0
+		void			OnDeathCameraEnd();					// 0x200cd600
+		DDWORD			GetControlFlags();					// 0x200cddd0: CONTROL_
+		void			SetPlayerSpeed(float fSpeed)	{m_fPlayerSpeed = fSpeed;}	// 0x200cdde0
+		bool			IsInWater();						// 0x200cde20: the camera is in a container with effects
+		void			StartSavePicture();					// 0x200cdfc0
 		MoveMgr*		GetMoveMgr()			{return m_pMoveMgr;}	// 0x200cde10
 
 		MoveMgr			*m_pMoveMgr;			// +0x5c
-		DDWORD			m_Unknown60;			// see 0x200cdde0
+		float			m_fPlayerSpeed;			// +0x60
 		DVector			m_vCameraPos;			// +0x64
 		Rotation		m_rCamera;				// +0x70
 		HLOCALOBJ		m_hCamera;				// +0x80

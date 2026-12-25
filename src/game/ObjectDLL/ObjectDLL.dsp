@@ -661,7 +661,7 @@ SOURCE=.\TextUtil.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\PlayerSounds.cpp
+SOURCE=..\Shared\PlayerSounds.cpp
 # End Source File
 # Begin Source File
 

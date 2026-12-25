@@ -1,9 +1,12 @@
 // PlayerSounds.cpp -- the sounds of the players.
 //
-// object.lto 0x100f7070 to 0x100f72f0, and the tables from 0x10148e60. The
-// names are ours, but for the names of the files.
+// object.lto 0x100f7070 to 0x100f72f0, and the tables from 0x10148e60.
+// cshell.dll has only the tables, from 0x2011dfb8. The names are ours, but for
+// the names of the files.
 
+#ifndef CLIENTSHELL
 #include "CacheList.h"
+#endif
 #include "PlayerSounds.h"
 
 WaterSounds	g_WaterSounds[NUM_WATERSOUNDS] =
@@ -191,6 +194,7 @@ CharacterSounds	g_CharacterSounds[4] =
 };
 
 
+#ifndef CLIENTSHELL
 void CacheCharacterSounds(int nCharacter)
 {
 	int i, j;
@@ -245,3 +249,4 @@ void CacheCharacterSounds(int nCharacter)
 		g_CacheList.Add(FT_SOUND, g_CharacterSounds[nCharacter].m_PainWater[i]);
 	g_CacheList.Add(FT_SOUND, g_CharacterSounds[nCharacter].m_pLockedDoor);
 }
+#endif

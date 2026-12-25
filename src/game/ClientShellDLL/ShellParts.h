@@ -44,14 +44,41 @@ inline HLOCALOBJ MakeObject(ObjectCreateStruct *pStruct)
 #endif
 
 #ifndef __WEAPONMGR_H__
+// The size is 0x24.
+class CameraZoom
+{
+	public:
+
+		bool		IsOn();										// 0x2009f030
+		void		Update(float fTime, float *pFovX, float *pFovY);	// 0x2009f350
+
+		DBYTE		m_Unknown00[0x24];
+};
+
 // 0x2009d890. The size is 0x80.
 class WeaponMgr
 {
 	public:
 
-		DBYTE		m_Unknown00[0x6c];
+		void		Show(bool bShow);	// 0x2009ea80
+
+		DBYTE		m_Unknown00[0x3c];
+		CameraZoom	m_Zoom;				// +0x3c
+		DVector		m_vRecoil;			// +0x60: in degrees: pitch, yaw, roll
 		DVector		m_vAimPoint;		// +0x6c: what the crosshair is on
 		DBYTE		m_Unknown78[8];
+};
+#endif
+
+#ifndef __HUDMGR_H__
+// 0x2009f5b0. The size is 0x11c.
+class HudMgr
+{
+	public:
+
+		void		SetOn(bool bOn);	// 0x2009fb40
+
+		DBYTE		m_Unknown00[0x11c];
 };
 #endif
 

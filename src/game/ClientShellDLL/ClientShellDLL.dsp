@@ -251,5 +251,41 @@ SOURCE=.\Projection.cpp
 
 SOURCE=.\Matrix.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\CameraStates.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EyeDrop.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HeadBob.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\InputLock.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MouseLook.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MoveMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TrigTable.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ViewSize.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\PlayerSounds.cpp
+# End Source File
 # End Target
 # End Project
