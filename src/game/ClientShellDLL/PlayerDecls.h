@@ -18,10 +18,25 @@
 
 class WeaponEffect;
 
+// A model at a node of the player. The size is 0x0c.
+struct ViewAttachment
+{
+	HLOCALOBJ		m_hObject;				// +0x00
+	DDWORD			m_Unknown04[2];
+};
+
+#define NUM_VIEW_ATTACHMENTS	5
+
 // The size is 0x458.
 class PlayerView
 {
 	public:
+
+						~PlayerView();							// 0x200c0060
+
+		void			UpdateArmor(DDWORD dwNew, DDWORD dwOld);	// 0x200c0990
+		void			Update();								// 0x200c1560
+		void			Term();									// 0x200c1ca0
 
 		DBYTE			m_nID;					// +0x00
 		float			m_fScore;				// +0x04
@@ -36,9 +51,10 @@ class PlayerView
 		char			m_Name[0x21];			// +0x30
 		char			m_Title[0x41];			// +0x51
 		HLOCALOBJ		m_hParts[NUM_VIEW_PARTS];	// +0x94
-		DBYTE			m_Unknownd4[0x3c];
+		ViewAttachment	m_Attachments[NUM_VIEW_ATTACHMENTS];	// +0xd4
 		HLOCALOBJ		m_hObject;				// +0x110
-		DBYTE			m_Unknown114[0x70];
+		HLOCALOBJ		m_hTorso;				// +0x114
+		DBYTE			m_Unknown118[0x6c];
 		WeaponEffect	*m_pWeapons[NUM_VIEW_WEAPONS];	// +0x184
 		DBYTE			m_Unknown1b8[0x2a0];
 };

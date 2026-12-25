@@ -101,6 +101,30 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\HudInfo.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HudInventory.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HudMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HudItems.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HudItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HudView.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\WeaponMgr.cpp
 # End Source File
 # Begin Source File

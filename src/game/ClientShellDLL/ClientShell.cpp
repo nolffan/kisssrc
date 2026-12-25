@@ -258,5 +258,5 @@ CClientShell::CClientShell()
 	m_vCameraPos.Init();
 	g_pSettings = 0;
 	m_Unknown84 = 0;
-	m_Unknown1398 = 0;
+	m_nState = 0;
 }

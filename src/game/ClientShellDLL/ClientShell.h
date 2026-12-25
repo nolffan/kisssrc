@@ -93,7 +93,7 @@ class CClientShell : public CClientShellDE
 		ScreenMgr		*m_pScreenMgr;			// +0x138c
 		D_WORD			m_Unknown1390;
 		int				m_nPlayerState;			// +0x1394: PLAYERSTATE_
-		int				m_Unknown1398;
+		int				m_nState;				// +0x1398: CLIENTSTATE_; 1 play, 6 paused
 		bool			m_bInWorld;				// +0x139c
 		bool			m_Unknown139d;
 		bool			m_Unknown139e;
@@ -122,7 +122,9 @@ class CClientShell : public CClientShellDE
 		HudMgr			*m_pHudMgr;				// +0x17b8
 		ClientInventory	*m_pInventory;			// +0x17bc
 		WeaponMgr		*m_pWeaponMgr;			// +0x17c0
-		DDWORD			m_Unknown17c4[3];
+		int				m_nScore;				// +0x17c4: from MID_HUD_SCORE
+		float			m_fLevelTime;			// +0x17c8
+		float			m_Unknown17cc;
 };
 
 #endif  // __CLIENTSHELL_H__
