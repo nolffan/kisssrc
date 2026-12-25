@@ -345,6 +345,10 @@ SOURCE=.\TriggerTeleportStealth.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\BaseMonster.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseClass.h
 # End Source File
 # Begin Source File
@@ -498,6 +502,30 @@ SOURCE=.\Starburst.h
 # Begin Source File
 
 SOURCE=.\Stargrave.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseMonster.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseSpawner.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\DeadList.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Gibs.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\NodeVolume.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScriptState.h
 # End Source File
 # End Target
 # End Project

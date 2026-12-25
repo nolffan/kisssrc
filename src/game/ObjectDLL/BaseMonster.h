@@ -77,7 +77,7 @@ class CBaseMonster : public CBaseAI
 		virtual void	UpdateSpecial()		{}							// 39
 		virtual void	ClearEnemy();									// 0x1006ef70: 40
 		virtual void	ScaleDamage(DamageInfo *pDamage);				// 0x10070ce0: 41
-		virtual int		DamageLimb(DamageInfo damage, float fMin, float fMinDead, int nChance, bool bGib);	// 0x100757a0: 42
+		virtual bool	DamageLimb(DamageInfo damage, float fMin, float fMinDead, int nChance, bool bGib);	// 0x100757a0: 42
 		virtual void	SetEnemy(HOBJECT hObject);						// 0x10071650: 43
 		virtual void	DropItem(DVector *pVel);						// 0x10070d30: 44
 		virtual void	Unknown45();									// 0x10071950: 45
@@ -135,7 +135,24 @@ class CBaseMonster : public CBaseAI
 		void			ChaseObject(HOBJECT hObject);					// 0x10071780
 		void			UpdateAmbientSound();							// 0x100719c0
 		int				FindHuntPath(bool bNewTarget);					// 0x10073850
-		void			SetPathTimes(DVector *pPos);					// 0x10074030
+		void			SlowDown();
+		void			StopMoving();
+		void			MoveSmooth();
+
+		bool			IsEnemyType(CBaseMonster *pMonster)
+						{return (m_dwEnemyTypes & pMonster->m_dwType) != 0;}
+
+		// Gives the monster the time to go to a position.
+		void			SetPathTimes(DVector *pPos)						// 0x10074030
+		{
+			DVector vDiff;
+			VEC_SUB(vDiff, *pPos, m_vPos);
+			float fTime = VEC_MAG(vDiff) / m_fRunSpeed;
+			fTime = fTime + fTime + m_fTime;
+			m_fPathEndTime = fTime + 12.0f;
+			m_fPathRetryTime = fTime + 5.0f;
+		}
+
 		void			FadeOut();										// 0x10075ca0
 		void			UpdateFade();									// 0x10075cf0
 

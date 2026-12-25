@@ -67,6 +67,70 @@ class CNodeVolume : public CBaseClass
 			return false;
 		}
 
+		// The link that this volume uses for a volume on a different path.
+		CNodeVolume*	SelectLink(DVector vPos, CNodeVolume *pGoal, CNodeVolume *pNot)
+		{
+			if(!m_nLinks)
+				return 0;
+
+			int nGoal = pGoal->m_nIndex;
+			int nBestCount = 0;
+			int nDirect = -1;
+			bool bDirect = false;
+			int nBest = 0;
+			int nBestLinks = 0;
+			float fBestDist = 99999.0f;
+
+			for(int i=0; i < m_nLinks; i++)
+			{
+				CNodeVolume *pLink = m_pLinks[i];
+				if(!pLink || pLink == pNot)
+					continue;
+
+				NodePath *pPath = &pLink->m_pPaths[nGoal];
+				if(pPath->m_nNext == -1)
+				{
+					if(pLink->m_nIndex == nGoal)
+					{
+						nDirect = i;
+						bDirect = true;
+					}
+				}
+				else if(pPath->m_nCount > nBestCount)
+				{
+					DVector vStart, vDiff;
+					pLink->GetLinkStart(pGoal, &vStart);
+					VEC_SUB(vDiff, vStart, vPos);
+					fBestDist = VEC_MAG(vDiff);
+					nBest = i;
+					nBestLinks = pLink->m_nLinks;
+					nBestCount = pLink->m_pPaths[nGoal].m_nCount;
+				}
+				else if(pPath->m_nCount == nBestCount && nBestCount)
+				{
+					DVector vStart, vDiff;
+					pLink->GetLinkStart(pGoal, &vStart);
+					VEC_SUB(vDiff, vStart, vPos);
+					float fDist = VEC_MAG(vDiff);
+					if(fDist < fBestDist)
+					{
+						nBest = i;
+						fBestDist = fDist;
+						nBestLinks = pLink->m_nLinks;
+						nBestCount = pLink->m_pPaths[nGoal].m_nCount;
+					}
+				}
+			}
+
+			if(bDirect == true && nBestLinks < 2)
+			{
+				if(m_pLinks[nDirect]->m_nLinks > 1)
+					nBest = nDirect;
+			}
+
+			return m_pLinks[nBest];
+		}
+
 		DDWORD		m_Unknown54;
 		CNodeVolume	*m_pLinks[NODE_LINKS];		// +0x58
 		DVector		m_vStart[NODE_LINKS];		// +0x78

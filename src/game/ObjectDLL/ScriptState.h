@@ -12,16 +12,22 @@ class ScriptState
 {
 	public:
 
-						ScriptState(HOBJECT hObject);	// 0x10097a60
+						ScriptState();					// 0x10097a60
 
 		virtual void	Unknown0();
-		virtual int		Start(char *pName);
+		virtual int		Start(char *pName, class CBaseMonster *pMonster);
 		virtual void	Stop();
 		virtual void	Update();
 		virtual void	Save(HMESSAGEWRITE hWrite);
 		virtual void	Load(HMESSAGEREAD hRead, HOBJECT hObject);
 
 		void			OnLoaded();						// 0x1009a250
+
+		void			SetAttacker(HOBJECT hObject)
+		{
+			m_hAttacker.Set(hObject);
+			m_bDamaged = true;
+		}
 
 		DBYTE			m_Unknown004[0x40];
 		bool			m_bStopOnDamage;	// +0x44: a hit stops the script

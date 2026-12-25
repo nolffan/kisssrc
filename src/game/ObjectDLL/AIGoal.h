@@ -36,8 +36,8 @@ class AIGoal
 			m_fDist = 0.0f;
 			m_fRadius = 64.0f;
 			m_fTime = 0.0f;
-			m_vDir.z = m_vDir.y = m_vDir.x = 0.0f;
-			m_vPos.z = m_vPos.y = m_vPos.x = 0.0f;
+			VEC_INIT(m_vDir);
+			VEC_INIT(m_vPos);
 		}
 
 		// Retail does not copy the radius here.
@@ -97,6 +97,8 @@ class AIGoal
 			m_fTime = g_pServerDE->GetTime();
 			CheckPos();
 		}
+
+		DVector			GetPos()		{return m_vPos;}
 
 		void			Update()
 		{

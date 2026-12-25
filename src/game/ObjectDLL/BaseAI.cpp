@@ -47,7 +47,7 @@ CBaseAI* CBaseAI::FromObject(CBaseClass *pObject)
 
 CBaseAI::CBaseAI(DBYTE nType) : CBaseClass(nType)
 {
-	m_vPos.z = m_vPos.y = m_vPos.x = 0.0f;
+	VEC_INIT(m_vPos);
 	m_vForward.x = 0.0f;
 	m_vForward.y = 0.0f;
 	m_vForward.z = -1.0f;
@@ -66,7 +66,7 @@ CBaseAI::CBaseAI(DBYTE nType) : CBaseClass(nType)
 	m_fSightRange = 512.0f;
 	m_fSightCos = (float)cos(MATH_DEGREES_TO_RADIANS(90.0f));
 	m_fSightLight = 1.0f;
-	m_vEye.z = m_vEye.y = m_vEye.x = 0.0f;
+	VEC_INIT(m_vEye);
 	m_vTurnRate.x = MATH_PI;
 	m_vTurnRate.y = MATH_CIRCLE;
 	m_vTurnRate.z = MATH_PI;
@@ -133,9 +133,7 @@ void CBaseAI::InitialUpdate(int nType)
 		g_pPhysicsLT->SetClipToFlags(m_hObject, 0x403b);
 		g_pPhysicsLT->SetClipFlags(m_hObject, 2);
 
-		HOBJECT hObject = m_hObject;
-		g_pServerDE->GetModelAnimUserDims(hObject, &vMin, &vMax, g_pServerDE->GetModelAnimation(hObject));
-		g_pPhysicsLT->SetObjectDims(hObject, &vMin, &vMax, 0);
+		SetDimsToAnim(m_hObject, &vMin, &vMax);
 	}
 }
 
