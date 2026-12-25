@@ -15,9 +15,11 @@ void		GetCharacterFiles(int nCharacter, char **ppModel, char **ppSkin, bool bMas
 void		SendCommand(int nCommand, bool bTell);						// 0x200c3680
 void		SendCommandFloat(int nCommand, float fVal, bool bTell);		// 0x200c36d0
 void		SendCommandByte(int nCommand, DBYTE nVal, bool bTell);		// 0x200c3730
-void		SendCommandWord(int nCommand, D_WORD nVal, bool bTell);		// 0x200c3790
+void		SendCommandWord(int nCommand, short nVal, bool bTell);		// 0x200c3790
 void		SendCommandString(int nCommand, char *pVal, bool bTell);	// 0x200c37f0
 
+
+int			FindInputCommand(char *pName);	// 0x200c3640
 
 void		SendNoClip();				// 0x200c3900
 void		SendSpectator();			// 0x200c39d0
@@ -26,8 +28,8 @@ void		CmdInvulnerable();			// 0x200c3a00: empty
 void		CmdChaseCam();				// 0x200c40e0
 void		CmdNextArmor();				// 0x200c4120
 void		CmdPrevArmor();				// 0x200c4140
-void		CmdNextPlayerClass();		// 0x200c4c90
-void		CmdGimme();					// 0x200c4cb0
+void		CmdNextPlayerClass();		// 0x200c4cb0
+void		CmdGimme();					// 0x200c4c90
 void		RegisterConsoleCommands(ClientDE *pClientDE);	// 0x200c50f0
 void		ReadConfirmCommand(HMESSAGEREAD hRead);			// 0x200c5640
 

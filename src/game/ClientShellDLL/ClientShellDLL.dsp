@@ -291,5 +291,21 @@ SOURCE=..\Shared\PlayerSounds.cpp
 
 SOURCE=..\Shared\MessageNames.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\ConsoleCommands.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BitmapFont.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FontFile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\KeyNames.cpp
+# End Source File
 # End Target
 # End Project

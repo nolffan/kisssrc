@@ -74,8 +74,8 @@ class MusicMgr
 		void			Stop();								// 0x200d9980
 		void			SetVolume(char nIntensity);			// 0x200d99a0: the intensity, 0 to 19. 0 = silence
 		void			SetTransition(int nTransition);		// 0x200d9a30
-		void			SetLoop(bool bGroove);				// 0x200d9a50: the groove level
-		bool			GetGroove();						// 0x200d9a70
+		void			SetLoop(char nGroove);				// 0x200d9a50: the groove level
+		char			GetGroove();						// 0x200d9a70
 		void			SetMasterVolume(int nVolume);		// 0x200d9a90
 		int				GetMasterVolume();					// 0x200d9ab0
 		void			Pause();							// 0x200d9ad0
