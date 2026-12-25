@@ -19,4 +19,16 @@ inline char* FormatString(char *pDest, char *pFormat, ...)
 	return pDest;
 }
 
+#ifdef CLIENTSHELL
+// cshell.dll has a second function, 0x2009b790, which gives no result.
+inline void FormatText(char *pDest, char *pFormat, ...)
+{
+	va_list marker;
+	va_start(marker, pFormat);
+	_vsnprintf(pDest, FORMATSTRING_LEN, pFormat, marker);
+	va_end(marker);
+	pDest[FORMATSTRING_LEN-1] = 0;
+}
+#endif
+
 #endif  // __FORMATSTRING_H__

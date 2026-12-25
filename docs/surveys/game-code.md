@@ -135,6 +135,29 @@ These headers of `src/game/ClientShellDLL/` are for all the parts:
 | `BitmapFont.h` | the fonts |
 | `DisplayMgr.h` | the size of the screen and the main surface |
 
+### The link
+
+Retail keeps functions of `cshell.dll` that nothing calls: its link had a
+debug directory. The project thus has `/OPT:NOREF`.
+
+## How to find different behaviour in a near function
+
+The score does not show if a near function does the same work as the retail
+one. These tools in `progress/` compare the behaviour. Start `gametry.py`
+first, because they read its pairs. Each argument `K` is `object` or `cshell`.
+
+| Tool | What it compares |
+|---|---|
+| `nearaudit.py K` | the calls, the constants and the members that each function uses |
+| `constaudit.py K` | the constants, with the data that the operands point to |
+| `flagaudit.py K` | the bits that a function tests, sets and clears |
+| `emudiff.py K` | the result of the two functions in an emulator, with the same input |
+| `datadiff.py K` | the initial data of the global variables |
+
+The last three rows found mistakes that the other tools did not show, for
+example a wrong bit of a surface flag. Read each row that a tool prints: most
+of them are only a different form of the same code.
+
 ## Patterns of the source
 
 These are proved: the code that uses them compiles to the retail bytes.
@@ -178,10 +201,13 @@ bytes. Write the functions of a file in the retail sequence.
 - `ObjectCreate`'s constructors (0x100525d0, 0x10052780) call
   `ObjectCreateStruct::Clear` (0x1000a480). Our compiler expands it. The
   cause is not known.
-- All of the functions of `object.lto` are written, and the DLL links. About
-  740 of them are near: we wrote them from the disassembly, but the compiler
-  makes different code, so the comparison does not prove their logic. We did
-  not start the game with this DLL yet.
+- All of the functions of the two DLLs are written, and the DLLs link. About
+  720 functions of `object.lto` and 820 of `cshell.dll` are near: the
+  compiler makes different code for them. We examined them with the tools
+  above, but only a test of the game can prove their logic. We did not start
+  the game with these DLLs yet.
+- `cshell.dll` 0x2004cae0 to 0x2004cf20 is a second copy of the ribbon of
+  Blackwell. Nothing uses it, and we did not write it.
 - Retail has functions that our compiler expands in the function that calls
   them (for example `Pool::Clear`, `TickCounterMgr::Take`). They show as not
   written.
@@ -225,3 +251,14 @@ in `docs/RETAIL_BUGS.md` when the function is identical.
   `CLeveleffectTrain::Update`). The first function uses the node "#back" of
   the model, and the second one uses "#rear". One of the two does not find
   its node.
+
+In `cshell.dll`:
+
+- 0x200c71d0 (`CClientShell::Connect`). The function returns false when the
+  connection succeeds.
+- 0x200c8910 (`CClientShell::PlayNextMovie`). Case 3 has no `break`.
+- 0x200ab990 (`KeyFramePath::Load`). The function returns false when it
+  loaded the file.
+- 0x200bbb00 (`MoveMgr::ApplyFriction`). The function uses the
+  friction as a factor two times.
+- 0x200da290 (`FreeModels::Make`). The function makes a sprite, not a model.

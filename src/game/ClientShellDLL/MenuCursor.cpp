@@ -35,6 +35,12 @@ MenuCursor::MenuCursor()
 }
 
 
+MenuCursor::~MenuCursor()
+{
+	Term();
+}
+
+
 void MenuCursor::ForgetBackground()
 {
 	for(int i=0; i < MAX_CURSOR_BUFFERS; i++)

@@ -691,3 +691,238 @@ Not fixed, because there is no modern build yet.
 number from 1.1 to 1.0: the larger limit is the first one.
 
 Not fixed, because there is no modern build yet.
+
+### The air realm on the world map keeps its background
+
+`cshell.dll` 0x20036ff0 (`IntermissionMenu::LoadPictures`,
+`src/game/ClientShellDLL/IntermissionMenu.cpp`). The function loads the glow
+picture of each realm and tells the engine which color is transparent. After
+it loads the glow of the air realm, it gives the engine the glow of the fire
+realm, which is not loaded yet. Thus the glow of the air realm gets no
+transparent color.
+
+Not fixed, because there is no modern build yet.
+
+### The main menu measures the wrong picture
+
+`cshell.dll` 0x20021320 (`MainMenu::Load`,
+`src/game/ClientShellDLL/MainMenu.cpp`). The menu has two pictures of a
+bracket, on and off. If the second picture is there, the function reads the
+size of the first one again. If only the second picture is there, it reads
+the size of a null surface.
+
+Not fixed, because there is no modern build yet.
+
+### An axis without an action stops the joystick menu
+
+`cshell.dll` 0x2001b530 (`JoystickMenu::SelectAxisAction`,
+`src/game/ClientShellDLL/JoystickMenu.cpp`). The function looks for the
+action of an axis in the list of the bindings. If the binding has no
+applicable action, the pointer is null, and the function reads the name of
+the action through it.
+
+Not fixed, because there is no modern build yet.
+
+### The display menu forgets the new mode
+
+`cshell.dll` 0x20032000 (`OnMode`,
+`src/game/ClientShellDLL/DisplayMenu.cpp`). When the player selects a
+different resolution, the function sets the color depth for the new mode,
+but it does not store the mode in the menu (`m_nMode`).
+
+Not fixed, because there is no modern build yet.
+
+### The display menu uses a mode that does not exist
+
+`cshell.dll` 0x200341e0 (`DisplayMenu::SelectDepth`,
+`src/game/ClientShellDLL/DisplayMenu.cpp`). The function tests if the
+renderer and the device exist, but not the mode. If the device does not have
+the mode, it reads the color depth through a null pointer.
+
+Not fixed, because there is no modern build yet.
+
+### Each search for servers loses memory
+
+`cshell.dll` 0x20018730 (`JoinTcpMenu::StartQuery`,
+`src/game/ClientShellDLL/JoinTcpMenu.cpp`). The function allocates the text
+of the query and does not free it. If the menu has no address list, the text
+also has no value when the function reads it.
+
+Not fixed, because there is no modern build yet.
+
+### The lists of files are not released
+
+`cshell.dll` 0x200ae840 (`SaveFolder::DeleteGame`,
+`src/game/Shared/SaveFile.cpp`). The engine gives a list of the files in a
+folder, and the game must release it with `FreeFileList`. This function does
+not. The menus that load and save a game (0x20020d60, 0x20020e60,
+0x2002e100, 0x2002e200) and `MusicMgr::CreateSong` (0x200d9050) have the
+same mistake. Thus the game loses memory each time the player opens these
+menus.
+
+Not fixed, because there is no modern build yet.
+
+### A long text on the screen writes past the end of a table
+
+`cshell.dll` 0x200d6150 (`ScreenText::DrawLineUp`,
+`src/game/ClientShellDLL/ScreenText.cpp`). The function divides a text into
+lines and keeps the starts and the ends of the first 24 lines. It then draws
+all of the lines of the text, and reads past the end of the two tables if
+there are more than 24.
+
+Not fixed, because there is no modern build yet.
+
+### A font without a picture stops the game
+
+`cshell.dll` 0x200d4f70 (`ScreenText::Init`,
+`src/game/ClientShellDLL/ScreenText.cpp`). The function divides the height
+of the area by the height of the first font. If the picture of the font is
+not found, the height is zero.
+
+Not fixed, because there is no modern build yet.
+
+### The music is not closed correctly
+
+`cshell.dll` 0x200ce469 (`MusicPlayer::Term`,
+`src/game/ClientShellDLL/MusicPlayer.cpp`). The function stops the
+DirectMusic performance and sets its pointer to null. Later it tests the
+same pointer before it removes the port, closes the performance and releases
+it. Thus it never does these three steps.
+
+Not fixed, because there is no modern build yet.
+
+### A sound card without DLS gets no music
+
+`cshell.dll` 0x200ce869 (`MusicPlayer::CreatePort`,
+`src/game/ClientShellDLL/MusicPlayer.cpp`). If the default port of
+DirectMusic does not have DLS, the function looks for a different port. It
+clears the parameters for that port and does not set `dwSize` again.
+DirectMusic refuses a structure with the size zero.
+
+Not fixed, because there is no modern build yet.
+
+### A motif that does not load damages the table of the motifs
+
+`cshell.dll` 0x200d015b (`MusicPlayer::LoadMotifs`,
+`src/game/ClientShellDLL/MusicPlayer.cpp`). The function goes to the next
+entry of the table after each motif, but it counts only the motifs that
+load. If one does not load, the function tries the same motif again with the
+next entry, until it writes past the end of the table.
+
+Not fixed, because there is no modern build yet.
+
+### The size of a wide text is in bytes
+
+`cshell.dll` 0x200d09ee (`MusicPlayer::ToWide`,
+`src/game/ClientShellDLL/MusicPlayer.cpp`). `MultiByteToWideChar` needs the
+size of the buffer in characters. The function gives the size in bytes,
+which is two times too large. It also gives a constant for the length of the
+source, and thus reads past the end of a short name.
+
+Not fixed, because there is no modern build yet.
+
+### The music loader does not release its objects
+
+`cshell.dll` 0x200d19b0 (`MusicLoader::~MusicLoader`,
+`src/game/ClientShellDLL/MusicLoader.cpp`). The destructor is empty. The
+objects in the cache of the loader and its critical section stay in use.
+
+Not fixed, because there is no modern build yet.
+
+### A failed seek in a music file shows no error
+
+`cshell.dll` 0x200d2150 (`MusicFileStream::Seek`,
+`src/game/ClientShellDLL/MusicLoader.cpp`). The function returns `S_OK` also
+when the engine cannot go to the position. DirectMusic then reads data from
+the wrong place.
+
+Not fixed, because there is no modern build yet.
+
+### The offset of the sky in Z is the offset in X
+
+`cshell.dll` 0x200c8290 (`CClientShell::ReadLevelVars`,
+`src/game/ClientShellDLL/ClientShell.cpp`). The function reads the console
+variable `PanSkyOffsetX` for the two offsets of the moving sky. It never
+reads `PanSkyOffsetZ`.
+
+Not fixed, because there is no modern build yet.
+
+### The LeakFile command does not test its argument
+
+`cshell.dll` 0x200c3be0 (`LeakFile`,
+`src/game/ClientShellDLL/ConsoleCommands.cpp`). The function shows its help
+if the number of arguments is less than zero, which cannot occur. Without an
+argument, it copies the file name from an entry that is not there.
+
+Not fixed, because there is no modern build yet.
+
+### A muzzle flash uses its model as its skin
+
+`cshell.dll` 0x200956c0 (`ClientWeapon::CreateFlash`,
+`src/game/ClientShellDLL/ClientWeapon.cpp`). For a flash that is a model,
+the function copies the file name of the model to the name of the skin.
+
+Not fixed, because there is no modern build yet.
+
+### A shot of the Zero Cannon can play a sound without a name
+
+`cshell.dll` 0x2009a4e0 (`ZeroCannonShot::Start`,
+`src/game/ClientShellDLL/ZeroCannonShot.cpp`). The function makes the name
+of the sound for metal and for a shot that bounces. For the other surfaces
+the buffer has no value, but the function plays the sound with it.
+
+Not fixed, because there is no modern build yet.
+
+### The lines of the Tickler go to an unknown position
+
+`cshell.dll` 0x200453c0 (`TicklerShot::Update`,
+`src/game/ClientShellDLL/TicklerShot.cpp`). The function moves the object of
+the lines to a position that nothing sets.
+
+Not fixed, because there is no modern build yet.
+
+### The light of the unicycle fire changes in each frame
+
+`cshell.dll` 0x20045790 (`FireLight::Update`,
+`src/game/ClientShellDLL/UnicycleFire.cpp`). The light must change its
+brightness after 0.01 to 0.1 seconds. The function does not add the current
+time to this interval, so the next time is always in the past.
+
+Not fixed, because there is no modern build yet.
+
+### The time counter of the blood does not stop
+
+`cshell.dll` 0x2005e3d0 (`BloodSplatCreator::Create`,
+`src/game/ClientShellDLL/BloodSplat.cpp`). The function starts a time
+counter. If the player sets the game to no blood, it returns and does not
+stop the counter. `GibCloudCreator::CreateCloud` (0x20060540) has the same
+mistake. Only the measurements of the developers are wrong.
+
+Not fixed, because there is no modern build yet.
+
+### A loaded game does not read the timer of the flash
+
+`cshell.dll` 0x200b7ca0 (`CameraSway::Load`,
+`src/game/ClientShellDLL/CameraSway.cpp`). The function calls `Save` for the
+timer of the camera flash, not `Load`. It thus writes to the message that it
+reads, and the value after the timer comes from the wrong position.
+
+Not fixed, because there is no modern build yet.
+
+### The claws of the Beast use the wrong ribbon
+
+`cshell.dll` 0x200e08d0 (`BeastClawsEffect::GetEdge`,
+`src/game/ClientShellDLL/WeaponEffects.cpp`). The function calculates the
+number of a ribbon from its address, but it uses the size of the base class,
+which is smaller. For the last ribbons the number is too large: the ribbon
+goes to the wrong node, and the number of the last one is not in the table.
+
+Not fixed, because there is no modern build yet.
+
+### A test of the joystick writes past a variable
+
+`cshell.dll` 0x200d4500 (`Joystick::IsOn`,
+`src/game/ClientShellDLL/Joystick.cpp`). The engine writes a value of four
+bytes. The function gives it the address of a variable of one byte.
+
+Not fixed, because there is no modern build yet.

@@ -111,6 +111,15 @@ void MessageWindow::LoadBox(char *pLabel, char *pText, DDWORD nWidth, int nType,
 }
 
 
+void MessageWindow::Unload()
+{
+	m_NormalFont.Term();
+	m_BoldFont.Term();
+	m_HighlightFont.Term();
+	MenuControl::Term();
+}
+
+
 void MessageWindow::SetLabel(char *pLabel, bool bLabelAbove)
 {
 	if(!pLabel)

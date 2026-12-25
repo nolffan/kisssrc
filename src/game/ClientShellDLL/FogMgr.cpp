@@ -93,7 +93,7 @@ void FogMgr::Apply(FogSettings *pFog)
 	char text[256];
 	text[0] = 0;
 
-	FormatString(text, "FogEnable %d", pFog->m_bFog);
+	FormatText(text, "FogEnable %d", pFog->m_bFog);
 	g_pCommonLT->RunConsoleString(text);
 
 	if(pFog->m_bFog == 0)
@@ -103,32 +103,32 @@ void FogMgr::Apply(FogSettings *pFog)
 		return;
 	}
 
-	FormatString(text, "FogNearZ %d", (int)pFog->m_fNear);
+	FormatText(text, "FogNearZ %d", (int)pFog->m_fNear);
 	g_pCommonLT->RunConsoleString(text);
-	FormatString(text, "FogFarZ %d", (int)pFog->m_fFar);
+	FormatText(text, "FogFarZ %d", (int)pFog->m_fFar);
 	g_pCommonLT->RunConsoleString(text);
 
 	float fRed = pFog->m_vColor.x;
-	FormatString(text, "FogR %d", (int)fRed);
+	FormatText(text, "FogR %d", (int)fRed);
 	g_pCommonLT->RunConsoleString(text);
 	float fGreen = pFog->m_vColor.y;
-	FormatString(text, "FogG %d", (int)fGreen);
+	FormatText(text, "FogG %d", (int)fGreen);
 	g_pCommonLT->RunConsoleString(text);
 	float fBlue = pFog->m_vColor.z;
-	FormatString(text, "FogB %d", (int)fBlue);
+	FormatText(text, "FogB %d", (int)fBlue);
 	g_pCommonLT->RunConsoleString(text);
 
 	if(g_pClientShell->m_pDisplay)
 		g_pClientShell->m_pDisplay->SetClearColor(fRed * (1.0f/256.0f), fGreen * (1.0f/256.0f), fBlue * (1.0f/256.0f));
 
-	FormatString(text, "SkyFog %d", pFog->m_bSkyFog);
+	FormatText(text, "SkyFog %d", pFog->m_bSkyFog);
 	g_pCommonLT->RunConsoleString(text);
 
 	if(pFog->m_bSkyFog == 1)
 	{
-		FormatString(text, "SkyFogNearZ %d", (int)pFog->m_fSkyNear);
+		FormatText(text, "SkyFogNearZ %d", (int)pFog->m_fSkyNear);
 		g_pCommonLT->RunConsoleString(text);
-		FormatString(text, "SkyFogFarZ %d", (int)pFog->m_fSkyFar);
+		FormatText(text, "SkyFogFarZ %d", (int)pFog->m_fSkyFar);
 		g_pCommonLT->RunConsoleString(text);
 	}
 }

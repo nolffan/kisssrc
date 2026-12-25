@@ -19,7 +19,7 @@ class MenuCursor
 	public:
 
 						MenuCursor();					// 0x20023df0
-						~MenuCursor()	{Term();}		// 0x20023e60
+						~MenuCursor();					// 0x20023e60
 
 		void			ForgetBackground();				// 0x20023e70: the screen is new
 		bool			CreateBackground();				// 0x20023ea0

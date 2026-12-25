@@ -122,7 +122,7 @@ the Aphex installer that the 1.12 patch adds.
 | 1 | `scaffold`: submodules (`ext/toolchains`, `ext/tools`), the install from the disc image and the patches (`build/discs.py`, `build/rtpatch.py`), the build image, `make retail`/`reference`/`progress`, `targets.py` | -- | done (below) |
 | 2 | `import`: the SDK headers of LithTech 1.5, reconstructed from the binaries (exports, the interface tables of `ClientDE`/`ServerDE`, the message IDs), from the Shogo release's `AppHeaders` and the 1998 SDK as a start; `docs/LICENSE_NOTES.md` for what comes from those releases | 1 | done: `src/AppHeaders/` (below) |
 | 3 | `build`: `build/env.sh`, `build/build.mk` and `build/compile.sh` (nolfsrc's, with each binary's revision), `build/all.sh` to assemble a game directory, `build/variant.sh` (debug, modern) | 2 | `make compile` done; no game directory and no variants yet (below) |
-| 4 | `game`: `cshell.dll` and `object.lto` (8799), `cres.dll` and `sres.dll` (resource scripts from the retail resources; `ext/tools/rsrcdiff.py`), from the disassembly (`docs/surveys/game-code.md`: the Shogo game code is not a pattern for it) | 3 | the resource DLLs are written; `object.lto` is started; `cshell.dll` is not |
+| 4 | `game`: `cshell.dll` and `object.lto` (8799), `cres.dll` and `sres.dll` (resource scripts from the retail resources; `ext/tools/rsrcdiff.py`), from the disassembly (`docs/surveys/game-code.md`: the Shogo game code is not a pattern for it) | 3 | written, not run yet (below) |
 | 5 | `engine`: `client.exe` (8799), `server.dll` and `d3d.ren` (8447), `cdaudio.dll`, `ima.dll` and `DE_Msg.dll`, with shogosrc's and blood2src's LithTech 1.0 engine | 3 | started: shogosrc's engine is imported (below) |
 | 6 | `launcher`: `psycho.exe` (MFC) and the dedicated server `dedicated.exe` | 3 | `psycho.exe` is written (`src/launcher/`); `dedicated.exe` is written (below) |
 | 7 | `boot`: the built binaries in the game under Wine, to the menu, a level, saving and loading (`make test`, `ext/tools/playtest.sh`) | 4-6 | |
@@ -208,9 +208,7 @@ measurement that led to this. Next:
   manager in `client/videomgr.cpp`, which replaces Shogo's
   `de_smacker.cpp`), `ClientDE` (the order of its functions, the video
   interface `LVideoMgr`, the canvas objects), the console, the bindings of
-  the input, the polygrid objects, and the pause of the client. Three
-  functions of `ClientDE` are not written: 0xb0 and 0xb4 (the DirectMusic
-  loader, client 0x1ca1000 to 0x1ca2830) and 0x40c (client 0x1ca8290).
+  the input, the polygrid objects, and the pause of the client.
   The client shell and its packet handlers (`clientshell.cpp`,
   `shellnet.cpp`) are byte-identical but for four functions:
   `CloseWorlds`, `ReadObjectSubPacket`, `OnLightGridPacket` and
@@ -227,8 +225,6 @@ measurement that led to this. Next:
   frames in the engine's own functions. In `server.dll` and `d3d.ren`
   only the libraries and the C runtime have them, thus those projects do
   not use it.
-- **`IntersectBox`** (server 0x100202ed) and the class that it uses
-  (0x10001100 to 0x10002300) are not written.
 - **`cdaudio.dll` and `ima.dll`** are written. All of the functions of
   `cdaudio.dll` are byte-identical. In `ima.dll`, two functions are near:
   `ima_OnSongEnd` (0x100013c0) and `ima_GetPlayList` (0x10001ba0). The
@@ -263,8 +259,8 @@ of the link time in the PE header.
   data in the retail file. If you add a string, do not change this
   sequence.
 - The names of the string ids are ours, but for those that Shogo also has.
-  When `cshell.dll` and `object.lto` are written, they must use these names
-  (`resource.h`, `ServerRes.h`). Correct a name if the code shows a
+  `cshell.dll` and `object.lto` do not use these names (`resource.h`,
+  `ServerRes.h`) in all places yet. Correct a name if the code shows a
   different use.
 
 **The game DLLs**: `docs/surveys/game-code.md` gives the map of the code, the

@@ -988,7 +988,7 @@ void PlayerView::ReadState()
 	if(!m_bDead)
 	{
 		m_fPitch = (float)((float)(signed char)dwFlags * (MATH_HALFPI/127.0f)) * -1.0f;
-		m_fYaw = (float)(int)((dwFlags >> 8) & 0xff) * (MATH_CIRCLE/255.0f);
+		m_fYaw = (float)(int)((dwFlags >> 8) & 0xff) * (float)(6.283185307179586/255.0);
 	}
 	else if(!bOldDead)
 	{

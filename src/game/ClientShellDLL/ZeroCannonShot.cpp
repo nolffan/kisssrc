@@ -572,7 +572,7 @@ void ZeroCannonShot::AddPiece(DVector vPos, DVector vDir)
 	fade.m_fEndAlpha = 0.0f;
 	fade.m_fTime = fall.m_fTime;
 	fade.m_vScale.x = fade.m_vScale.y = fade.m_vScale.z = 0.04125f;
-	FormatString(fade.m_Filename, m_pType->m_pSprites[3]);
+	FormatText(fade.m_Filename, m_pType->m_pSprites[3]);
 	fade.m_bLoop = false;
 	fade.m_bRandomFrame = false;
 	fade.m_dwFlags = FLAG_VISIBLE;

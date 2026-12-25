@@ -26,6 +26,7 @@ class MessageWindow : public MenuControl
 		virtual void	Reset();						// 0x200d7550: puts the old text back
 		virtual void	OnClick(bool bSound);			// 0x200d84c0
 		virtual void	LoadBox(char *pLabel, char *pText, DDWORD nWidth, int nType, bool bLabelAbove);	// 0x200d7620
+		virtual void	Unload();						// 0x200d7820: nothing calls it
 
 		void			SetLabel(char *pLabel, bool bLabelAbove);	// 0x200d7850
 		void			SetText(char *pText);			// 0x200d78a0

@@ -1014,7 +1014,7 @@ static void LevelVar(int argc, char **argv)
 			text[0] = 0;
 	}
 	else
-		FormatString(text, "%s %s", argv[0], argv[1]);
+		FormatText(text, "%s %s", argv[0], argv[1]);
 	SendCommandString(CMD_LEVELVAR, text, true);
 }
 
