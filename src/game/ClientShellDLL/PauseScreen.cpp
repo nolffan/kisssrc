@@ -30,7 +30,7 @@ void PauseScreen::SetDisplay()
 void PauseScreen::Init()
 {
 	if(!m_pDisplay)
-		m_pDisplay = g_pClientShell->m_pDisplay;
+		m_pDisplay = g_pClientShell->GetDisplay();
 	m_hPicture = g_pClientDE->CreateSurfaceFromBitmap("Screens/Pause/Paused.pcx");
 }
 

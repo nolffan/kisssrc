@@ -27,7 +27,7 @@ void PauseTextScreen::SetDisplay()
 void PauseTextScreen::Init()
 {
 	if(!m_pDisplay)
-		m_pDisplay = g_pClientShell->m_pDisplay;
+		m_pDisplay = g_pClientShell->GetDisplay();
 	m_pFont = new BitmapFont;
 	m_pFont->Init(g_pClientDE, m_pDisplay, "Screens/Pause/Pause.pcf", true);
 }

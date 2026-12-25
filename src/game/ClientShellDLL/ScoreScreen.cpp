@@ -37,7 +37,7 @@ void ScoreScreen::SetDisplay()
 void ScoreScreen::Init()
 {
 	if(!m_pDisplay)
-		m_pDisplay = g_pClientShell->m_pDisplay;
+		m_pDisplay = g_pClientShell->GetDisplay();
 	m_pFont = new BitmapFont;
 	m_pFont->Init(g_pClientDE, m_pDisplay, "Screens/MultiLoad/MultiLoad.pcf", true);
 
@@ -154,33 +154,43 @@ void ScoreScreen::DrawPlayer(HSURFACE hDest, DDWORD x, DDWORD y, int nIcon, int 
 
 void ScoreScreen::DrawPlayers(HSURFACE hDest, DDWORD x, DDWORD y)
 {
-	DDWORD nMax = m_pDisplay->m_nHeight - 32;
-	int nPlace = 1;
+	DDWORD nHeight = m_pDisplay->m_nHeight;
+	PlayerViewItem *pItem = g_NetClient.m_Views.m_pFirst;
+	if(!pItem)
+		return;
 
-	for(PlayerViewItem *pItem = g_NetClient.m_Views.m_pFirst; pItem; pItem = pItem->m_pNext, nPlace++)
+	int nPlace = 1;
+	do
 	{
 		PlayerView *pView = &pItem->m_View;
 		if(pView)
 			DrawPlayer(hDest, x, y, g_CharacterIcons[pView->m_nCharacter], nPlace, pView->m_Name, (int)pView->m_fScore, pView->m_nPing);
 		y += m_pFont->GetHeight() + 4;
-		if(y > nMax)
+		if(y > nHeight - 32)
 			break;
-	}
+		nPlace++;
+		pItem = pItem->m_pNext;
+	} while(pItem);
 }
 
 
 void ScoreScreen::DrawTeamPlayers(HSURFACE hDest, DDWORD x, DDWORD y)
 {
-	DDWORD nMax = m_pDisplay->m_nHeight - 32;
-	int nPlace = 1;
+	DDWORD nHeight = m_pDisplay->m_nHeight;
+	PlayerViewItem *pItem = g_NetClient.m_Views.m_pFirst;
+	if(!pItem)
+		return;
 
-	for(PlayerViewItem *pItem = g_NetClient.m_Views.m_pFirst; pItem; pItem = pItem->m_pNext, nPlace++)
+	int nPlace = 1;
+	do
 	{
 		PlayerView *pView = &pItem->m_View;
 		if(pView)
 			DrawPlayer(hDest, x, y, pView->m_nColor, nPlace, pView->m_Name, (int)pView->m_fScore, pView->m_Unknown08);
 		y += m_pFont->GetHeight() + 4;
-		if(y > nMax)
+		if(y > nHeight - 32)
 			break;
-	}
+		nPlace++;
+		pItem = pItem->m_pNext;
+	} while(pItem);
 }

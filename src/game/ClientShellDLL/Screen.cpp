@@ -28,7 +28,7 @@ void Screen::SetDisplay()
 void Screen::Init()
 {
 	if(!m_pDisplay)
-		m_pDisplay = g_pClientShell->m_pDisplay;
+		m_pDisplay = g_pClientShell->GetDisplay();
 }
 
 

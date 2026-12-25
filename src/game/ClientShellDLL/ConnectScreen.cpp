@@ -30,7 +30,7 @@ void ConnectScreen::SetDisplay()
 void ConnectScreen::Init()
 {
 	if(!m_pDisplay)
-		m_pDisplay = g_pClientShell->m_pDisplay;
+		m_pDisplay = g_pClientShell->GetDisplay();
 	m_pFont = new BitmapFont;
 	m_pFont->Init(g_pClientDE, m_pDisplay, "Screens/MultiLoad/MultiLoad.pcf", true);
 	m_hBackground = g_pClientDE->CreateSurfaceFromBitmap("menu/titlescreen.pcx");

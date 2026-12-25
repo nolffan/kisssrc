@@ -39,7 +39,7 @@ void IntermissionScreen::SetDisplay()
 void IntermissionScreen::Init()
 {
 	if(!m_pDisplay)
-		m_pDisplay = g_pClientShell->m_pDisplay;
+		m_pDisplay = g_pClientShell->GetDisplay();
 	m_pFont = new BitmapFont;
 	m_hTransparent = g_pClientDE->SetupColor2(1.0f, 0.0f, 1.0f, DTRUE);
 	m_pFont->Init(g_pClientDE, m_pDisplay, "Screens/MultiLoad/MultiLoad.pcf", true);
@@ -93,9 +93,9 @@ void IntermissionScreen::Draw(HSURFACE hDest)
 	DRect rect;
 
 	m_hTransparent = g_pClientDE->SetupColor2(1.0f, 0.0f, 1.0f, DTRUE);
-	rect.left = 0;
-	rect.bottom = (int)(SCALE_Y(m_pDisplay) * 480.0f);
 	rect.top = 0;
+	rect.bottom = (int)(SCALE_Y(m_pDisplay) * 480.0f);
+	rect.left = 0;
 	rect.right = (int)(SCALE_X(m_pDisplay) * 640.0f);
 	g_pClientDE->ScaleSurfaceToSurfaceTransparent(hDest, m_hBackground, &rect, 0, m_hTransparent);
 
@@ -170,33 +170,43 @@ void IntermissionScreen::DrawPlayer(HSURFACE hDest, DDWORD x, DDWORD y, int nIco
 
 void IntermissionScreen::DrawPlayers(HSURFACE hDest, DDWORD x, DDWORD y)
 {
-	DDWORD nMax = m_pDisplay->m_nHeight - 32;
-	int nPlace = 1;
+	DDWORD nHeight = m_pDisplay->m_nHeight;
+	PlayerViewItem *pItem = g_NetClient.m_Views.m_pFirst;
+	if(!pItem)
+		return;
 
-	for(PlayerViewItem *pItem = g_NetClient.m_Views.m_pFirst; pItem; pItem = pItem->m_pNext, nPlace++)
+	int nPlace = 1;
+	do
 	{
 		PlayerView *pView = &pItem->m_View;
 		if(pView)
 			DrawPlayer(hDest, x, y, g_CharacterIcons[pView->m_nCharacter], nPlace, pView->m_Name, (int)pView->m_fScore, pView->m_nPing);
 		y += m_pFont->GetHeight() + 4;
-		if(y > nMax)
+		if(y > nHeight - 32)
 			break;
-	}
+		nPlace++;
+		pItem = pItem->m_pNext;
+	} while(pItem);
 }
 
 
 void IntermissionScreen::DrawTeamPlayers(HSURFACE hDest, DDWORD x, DDWORD y)
 {
-	DDWORD nMax = m_pDisplay->m_nHeight - 32;
-	int nPlace = 1;
+	DDWORD nHeight = m_pDisplay->m_nHeight;
+	PlayerViewItem *pItem = g_NetClient.m_Views.m_pFirst;
+	if(!pItem)
+		return;
 
-	for(PlayerViewItem *pItem = g_NetClient.m_Views.m_pFirst; pItem; pItem = pItem->m_pNext, nPlace++)
+	int nPlace = 1;
+	do
 	{
 		PlayerView *pView = &pItem->m_View;
 		if(pView)
 			DrawPlayer(hDest, x, y, pView->m_nColor, nPlace, pView->m_Name, (int)pView->m_fScore, pView->m_nPing);
 		y += m_pFont->GetHeight() + 4;
-		if(y > nMax)
+		if(y > nHeight - 32)
 			break;
-	}
+		nPlace++;
+		pItem = pItem->m_pNext;
+	} while(pItem);
 }

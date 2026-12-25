@@ -195,6 +195,7 @@ class CClientShell : public CClientShellDE
 		void			ToggleNoClip();						// 0x200c3850
 		void			ToggleSpectator();					// 0x200c3920
 		void			Unknowncab70();						// 0x200cab70
+		DisplayMgr*		GetDisplay()			{return m_pDisplay;}
 		MoveMgr*		GetMoveMgr();						// 0x200cde10
 
 		MoveMgr			*m_pMoveMgr;			// +0x5c

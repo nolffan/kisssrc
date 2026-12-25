@@ -85,7 +85,7 @@ static HSURFACE LoadLevelPicture(char *pWorld)	// 0x200ad7b0
 void LoadingScreen::Init()
 {
 	if(!m_pDisplay)
-		m_pDisplay = g_pClientShell->m_pDisplay;
+		m_pDisplay = g_pClientShell->GetDisplay();
 	m_pFont = new BitmapFont;
 	m_pFont->Init(g_pClientDE, m_pDisplay, "Menu/Menu_Bold.pcf", true);
 	m_hPicture = LoadLevelPicture(g_LevelStats.m_NextWorld);
