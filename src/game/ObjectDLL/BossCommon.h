@@ -43,6 +43,12 @@ void	AddSpriteTrail(CBaseClass *pObject, DVector *pVec, char *pSprite, float fVa
 void	AddSpinSprite(CBaseClass *pObject, DVector *pSpin, char *pSprite);				// 0x100daa00
 void	AddBurst(DVector *pPos, char *pSprite, float fVal, DBYTE nVal);					// 0x100dab00
 
+// Throws a part of a body. The velocity is pVel, the position is random in the box.
+void	SpawnGib(HOBJECT hObject, DVector *pPos, DVector *pMin, DVector *pMax, float fUnknown, DVector *pVel,
+			float fTime, int nUnknown, int nUnknown2);							// 0x100d9890
+// Copies pIn to pOut, and turns it by a random angle that is not more than fAngle.
+void	SpreadRotation(DRotation *pIn, DRotation *pOut, float fAngle);			// 0x100d2c70
+
 // Turns pFrom to pTo with a limited rate.
 void	TurnVector(DVector *pFrom, DVector *pTo, float fRate, float fTime, DVector *pOut);	// 0x100d2910
 

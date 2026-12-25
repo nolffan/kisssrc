@@ -473,6 +473,14 @@ SOURCE=.\StargraveGib.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BrainShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EyeTurret.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseStargrave.h
 # End Source File
 # Begin Source File
@@ -518,6 +526,18 @@ SOURCE=.\StargraveGib.h
 # Begin Source File
 
 SOURCE=.\Trace.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BrainShot.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\NightmareFetus.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\EyeTurret.h
 # End Source File
 # End Target
 # End Project
