@@ -26,7 +26,7 @@ static char *s_ServiceNames[NUM_SERVICES] =			// 0x201169c0
 	"IPX Connection For DirectPlay"
 };
 
-static int s_nServiceTexts[NUM_SERVICES] = {6, 7, 8, 9};	// 0x201169d0
+int g_nServiceTexts[NUM_SERVICES] = {6, 7, 8, 9};	// 0x201169d0
 
 struct TeamColor
 {
@@ -411,7 +411,7 @@ char* NetClient::GetServiceText(char *pName)
 	for(int i=0; i < NUM_SERVICES; i++)
 	{
 		char *pServiceName = s_ServiceNames[i];
-		char *pText = GetTableString(s_nServiceTexts[i]);
+		char *pText = GetTableString(g_nServiceTexts[i]);
 		if(!stricmp(pName, pServiceName))
 			return pText;
 	}
@@ -424,7 +424,7 @@ char* NetClient::GetServiceName(char *pText)
 	for(int i=0; i < NUM_SERVICES; i++)
 	{
 		char *pName = s_ServiceNames[i];
-		if(!stricmp(pText, GetTableString(s_nServiceTexts[i])))
+		if(!stricmp(pText, GetTableString(g_nServiceTexts[i])))
 			return pName;
 	}
 	return 0;

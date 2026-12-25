@@ -6,6 +6,7 @@
 #define __MOUSELOOK_H__
 
 #include "ClientGlobals.h"
+#include "Joystick.h"
 #include "Rotation.h"
 
 void	SetPitchLimit(bool bLimit);						// 0x200e4810
@@ -19,16 +20,7 @@ float	GetAxisOffset(int nAxis);						// 0x200e4de0
 void	SaveLook(HMESSAGEWRITE hWrite);					// 0x200e4e00
 void	LoadLook(HMESSAGEREAD hRead);					// 0x200e4ea0
 
-// These belong to other files.
+// This belongs to another file.
 bool	GetSceneAngles(float *pYaw, float *pPitch);		// 0x200a7fb0: false if no scene turns the player
-
-class Joystick
-{
-	public:
-
-		bool		IsOn();			// 0x200d4500
-};
-
-extern Joystick	g_Joystick;			// 0x201d2450
 
 #endif  // __MOUSELOOK_H__

@@ -586,10 +586,10 @@ void HudInventory::DrawItems(float fTime)
 		float fAlpha = 0.5f;
 		if(m_bInfo)
 			fAlpha = 0.1f;
-		pLine->m_Corners[0].m_Color[3] = fAlpha;
-		pLine->m_Corners[1].m_Color[3] = fAlpha;
-		pLine->m_Corners[2].m_Color[3] = fAlpha;
-		pLine->m_Corners[3].m_Color[3] = fAlpha;
+		pLine->m_Corners[0].m_Color.m_Color[3] = fAlpha;
+		pLine->m_Corners[1].m_Color.m_Color[3] = fAlpha;
+		pLine->m_Corners[2].m_Color.m_Color[3] = fAlpha;
+		pLine->m_Corners[3].m_Color.m_Color[3] = fAlpha;
 	}
 
 	if(pView->m_pLight)
@@ -716,8 +716,8 @@ HudItemModel *HudInventory::CreateModel(int nItem)
 	pModel->m_Poly.m_Corners[2].SetColor(1.0f, 1.0f, 1.0f, 1.0f);
 	pModel->m_Poly.m_Corners[3].SetColor(1.0f, 1.0f, 1.0f, 1.0f);
 	pModel->m_Poly.Create(m_hContainer.m_hObject, BACKGROUND_SPRITE);
-	DDWORD dwFlags = g_pClientDE->GetObjectFlags(pModel->m_Poly.m_hContainer);
-	g_pClientDE->SetObjectFlags(pModel->m_Poly.m_hContainer, dwFlags | FLAG_REALLYCLOSE);
+	DDWORD dwFlags = g_pClientDE->GetObjectFlags(pModel->m_Poly.m_Container.m_hObject);
+	g_pClientDE->SetObjectFlags(pModel->m_Poly.m_Container.m_hObject, dwFlags | FLAG_REALLYCLOSE);
 	if(pModel->m_hModel.m_hObject)
 		g_pClientDE->SetModelLooping(pModel->m_hModel.m_hObject, DFALSE);
 	pModel->m_hUnknown04.m_hObject = 0;
@@ -758,8 +758,8 @@ HudItemModel *HudInventory::CreateEmpty()
 	pModel->m_Poly.m_Corners[2].SetColor(1.0f, 1.0f, 1.0f, 1.0f);
 	pModel->m_Poly.m_Corners[3].SetColor(1.0f, 1.0f, 1.0f, 1.0f);
 	pModel->m_Poly.Create(m_hContainer.m_hObject, BACKGROUND_SPRITE);
-	DDWORD dwFlags = g_pClientDE->GetObjectFlags(pModel->m_Poly.m_hContainer);
-	g_pClientDE->SetObjectFlags(pModel->m_Poly.m_hContainer, dwFlags | FLAG_REALLYCLOSE);
+	DDWORD dwFlags = g_pClientDE->GetObjectFlags(pModel->m_Poly.m_Container.m_hObject);
+	g_pClientDE->SetObjectFlags(pModel->m_Poly.m_Container.m_hObject, dwFlags | FLAG_REALLYCLOSE);
 	return pModel;
 }
 

@@ -23,7 +23,8 @@ float g_fTwisterDamageRange = 256.0f;		// 0x20112918: only Twister.cpp of the se
 float g_fTwisterMaxDamageList = 4.0f;		// 0x2011291c
 
 
-static inline void AddObjectFlags(HLOCALOBJ hObject, DDWORD dwFlags)
+// A function and not the macro AddObjectFlags: the compiler keeps the handle.
+static inline void AddFlags(HLOCALOBJ hObject, DDWORD dwFlags)
 {
 	DDWORD dwOld = g_pClientDE->GetObjectFlags(hObject);
 	g_pClientDE->SetObjectFlags(hObject, dwOld | dwFlags);
@@ -139,9 +140,9 @@ void TwisterClientWeapon::StopAttack(bool b)
 void TwisterClientWeapon::CreateSpheres()
 {
 	m_RightSphere.Create(4, 6, g_Twister.m_pSprites[1]);
-	AddObjectFlags(m_RightSphere.m_hObject, 0x10 | FLAG_REALLYCLOSE);
+	AddFlags(m_RightSphere.m_hObject, 0x10 | FLAG_REALLYCLOSE);
 	m_LeftSphere.Create(4, 6, g_Twister.m_pSprites[1]);
-	AddObjectFlags(m_LeftSphere.m_hObject, 0x10 | FLAG_REALLYCLOSE);
+	AddFlags(m_LeftSphere.m_hObject, 0x10 | FLAG_REALLYCLOSE);
 }
 
 
@@ -305,14 +306,14 @@ void TwisterShot::GetViewNodes(DVector *pLeft, DVector *pRight)
 		return;
 
 	WeaponEffect *pEffect = pView->m_pWeapons[4];
-	if(pEffect && pEffect->m_pModel)
+	if(pEffect && pEffect->m_pParts)
 	{
 		Rotation rRot;
-		ObjectHandle left(pEffect->m_pModel->m_hModels[2]);
+		ObjectHandle left(pEffect->m_pParts[2]);
 		char *pNode = left.FindNode("#lnode");
 		if(pNode)
 			g_pClientDE->GetModelNodeTransform(left, pNode, pLeft, &rRot);
-		ObjectHandle right(pEffect->m_pModel->m_hModels[0]);
+		ObjectHandle right(pEffect->m_pParts[0]);
 		pNode = right.FindNode("#rnode");
 		if(pNode)
 			g_pClientDE->GetModelNodeTransform(right, pNode, pRight, &rRot);

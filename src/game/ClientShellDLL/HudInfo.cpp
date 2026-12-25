@@ -462,7 +462,7 @@ void HudInfo::Draw(float fTime)
 		pLine->m_Corners[2].m_vPos = vCamera + vForward * 150.0f + vUp * fHalfHeight - vRight * fHalfWidth;
 		pLine->m_Corners[3].m_vPos = vCamera + vForward * 150.0f + vUp * fHalfHeight + vRight * fHalfWidth;
 	}
-	pView->AddObject(m_Background.m_hContainer, true);
+	pView->AddObject(m_Background.m_Container, true);
 
 	DVector vPos = vCamera;
 	if(!m_bPlayer)

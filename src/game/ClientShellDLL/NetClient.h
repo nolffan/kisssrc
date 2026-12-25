@@ -45,9 +45,9 @@ class NetClient
 		void			ReadGameSettings();					// 0x200bf990: into m_Game
 
 		NetService		*m_pServices;			// +0x0000
-		DBYTE			m_Unknown0004[0x104c];
+		NetHost			m_Host;					// +0x0004
 		GameInfo		m_Game;					// +0x1050
-		DDWORD			m_Unknown2964;
+		NetSession		*m_pJoin;				// +0x2964: the game to join
 		NetSession		*m_pSessions;			// +0x2968
 		PlayerViewList	m_Views;				// +0x296c
 		int				m_nCharacter;			// +0x2980: of this client

@@ -176,4 +176,11 @@ class MusicMgr
 		int				m_Unknown500;
 };
 
+// The console variable music_test keeps the music of the game in the menus.
+inline bool IsMenuMusicOn()
+{
+	HCONSOLEVAR hVar = g_pCommonLT->GetConVar("music_test");
+	return !hVar || g_pCommonLT->GetVarValueFloat(hVar) == 0.0f;
+}
+
 #endif  // __MUSICMGR_H__

@@ -85,6 +85,12 @@ struct Setting
 
 	float			GetFloat()		{return m_fValue;}
 	bool			IsSet()			{return m_fValue != 0.0f;}
+	char*			GetText()
+	{
+		if(m_bLinked == true && m_pInfo && m_pInfo->m_pText)
+			return m_pInfo->m_pText;
+		return m_Text;
+	}
 
 	bool			m_bIsText;				// +0x00
 	char			m_Command[MAX_SETTING_TEXT];	// +0x01: the name of the console variable
@@ -126,6 +132,20 @@ class ClientSettings
 
 		void			Apply();											// 0x200dbc90
 
+		void			SetBool(int nGroup, int nItem, DBOOL bVal)
+		{
+			if(bVal == true)
+				SetFloat(nGroup, nItem, 1.0f);
+			else
+				SetFloat(nGroup, nItem, 0.0f);
+		}
+
+		void			SetAndApply(int nGroup, int nItem, float fVal)
+		{
+			SetFloat(nGroup, nItem, fVal);
+			Apply();
+		}
+
 		bool			HasVar(char *pName);								// 0x200dbf40
 		float			GetVar(char *pName);								// 0x200dbf60
 		void			LinkVars();											// 0x200dbf90
@@ -136,7 +156,7 @@ class ClientSettings
 		void			Save(DStream *pStream);								// 0x200dc250
 		void			Load(DStream *pStream);								// 0x200dc2a0
 
-		bool			IsOn(Setting *pSetting)								// 0x20007c70
+		DBOOL			IsOn(Setting *pSetting)								// 0x20007c70
 		{
 			return pSetting->GetValue() != 0.0f;
 		}

@@ -69,6 +69,7 @@ CClientShell	*g_pClientShell;		// 0x201c8de8
 void			*g_hLTDLLInstance;		// 0x201c8df8
 
 ClientSettings	*g_pSettings;			// 0x201d30e4
+SoundStart		*g_pSoundStart;			// 0x201d3104
 MusicMgr		*g_pMusicMgr;			// 0x201d2788
 HLOCALOBJ		g_hNewObject;			// 0x201d91fc
 
@@ -124,7 +125,7 @@ void			LoadWeaponData();				// 0x200d6b30
 
 extern char		*g_MessageNames[];				// 0x2011ca6c
 
-int				g_nFrame;						// 0x201d2f98
+DDWORD			g_nFrame;						// 0x201d2f98
 
 static bool		g_bUnlockAfterLoad = false;		// 0x201c8dec: the next picture releases the keys
 static bool		g_bDisconnected = false;		// 0x201c8ded
@@ -180,7 +181,7 @@ static int	g_DeathTextTypes[] =	// 0x2011dde8
 	0, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4, 4
 };
 
-static void	OnMessageDone(void *pWindow);
+static void	OnMessageDone(MessageWindow *pWindow);
 
 
 extern "C"
@@ -3282,7 +3283,7 @@ void CClientShell::ReadInfoChange(HMESSAGEREAD hRead)
 	switch(g_pClientDE->ReadFromMessageByte(hRead))
 	{
 		case 1:
-			m_pHudMgr->m_Unknown110 = g_pClientDE->ReadFromMessageFloat(hRead);
+			m_pHudMgr->m_fHealth = g_pClientDE->ReadFromMessageFloat(hRead);
 			break;
 
 		case 2:
@@ -3661,7 +3662,7 @@ void CClientShell::UpdateSavePicture()
 
 
 // The player completed the line of a message.
-static void OnMessageDone(void *pWindow)		// 0x200ce110
+static void OnMessageDone(MessageWindow *pWindow)		// 0x200ce110
 {
 	g_pClientShell->m_Messages.SetOpen(false);
 	g_InputLock.Unlock(IT_COMMANDS, 0x20, 0.1f);

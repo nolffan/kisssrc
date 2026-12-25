@@ -213,7 +213,59 @@ SOURCE=.\ClientWeapon.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\KeyBindings.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MainMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Menu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuButton.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuCheckBox.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuControl.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuCursor.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuDialog.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuEditBox.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MouseCamera.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\RotatingCamera.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\Shared\ExternalData.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\GameTables.cpp
 # End Source File
 # Begin Source File
 
@@ -530,6 +582,14 @@ SOURCE=.\MusicMgr.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Joystick.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WorldNames.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ScreenText.cpp
 # End Source File
 # Begin Source File
@@ -551,6 +611,174 @@ SOURCE=.\ObjectCache.cpp
 # Begin Source File
 
 SOURCE=.\PamphletViewer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GameMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\JoinMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MultiplayerMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PreferencesMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SetupMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ViewMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuSlider.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuOptionList.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GameOptionsMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ViolenceMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponOptionsMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\InterfaceMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DetailMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SoundMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ActionNames.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MouseMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\JoystickMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HostMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MessageWindow.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SceneLight.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SceneLights.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuListBox.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\JoinTcpMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NewGameMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\UserMapsMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TitleMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SaveGameMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LoadGameMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\KeysMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\KeysListBox.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DisplayMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Lightning.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StarField.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CreditsMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CharacterModels.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CharacterMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ChangeCharacterMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StatsPage.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\IntermissionMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponEffect.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponEffects.cpp
 # End Source File
 # End Target
 # End Project

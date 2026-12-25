@@ -11,6 +11,7 @@
 #include "cpp_clientshell_de.h"
 #include "Rotation.h"
 #include <string.h>
+#include "MessageWindow.h"
 
 void	InitEffects();			// 0x2007ffb0
 
@@ -47,55 +48,6 @@ enum PlayerState
 };
 
 typedef void (*ClientTouchFn)(HOBJECT hMain, CollisionInfo *pInfo, float fForce);
-
-typedef void (*MessageDoneFn)(void *pWindow);
-
-// The line for a message to the other players. The class is not written yet:
-// the base class is the menu control of 0x200221d0. The size is 0x12f4.
-class MessageWindow
-{
-	public:
-
-						MessageWindow();				// 0x200d7420
-		virtual			~MessageWindow();				// slot 0: 0x200d75a0
-		virtual bool	InitCursor(ClientDE *pClientDE, DisplayMgr *pDisplay, void *pCursor);	// slot 1
-		virtual bool	Init(ClientDE *pClientDE, MenuMgr *pMenuMgr, DisplayMgr *pDisplay);		// slot 2
-		virtual void	Draw(HSURFACE hDest);			// slot 3
-		virtual void	DrawPicture(HSURFACE hDest);
-		virtual void	DrawClicked(HSURFACE hDest);
-		virtual void	DrawNormal(HSURFACE hDest);
-		virtual void	Load(char *pNormal, char *pHighlight, char *pCurrent);
-		virtual void	Term();
-		virtual void	OnMouseMove(DDWORD x, DDWORD y);
-		virtual bool	IsInside(DDWORD x, DDWORD y);
-		virtual bool	OnKey(int nKey, bool bFirst);	// slot 11
-		virtual void	Reset();						// slot 12: 0x200d7550
-		virtual void	OnClick(bool bSound);
-		virtual void	SetHighlight(bool bHighlight, bool bSound);
-		virtual void	SetCurrent(bool bCurrent);
-		virtual void	LoadBox(char *pLabel, char *pText, DDWORD nWidth, int nType, bool b5);	// slot 16: 0x200d7620
-
-		bool			IsOpen();						// 0x200d85f0
-		void			SetOpen(bool bOpen);			// 0x200d8600
-
-		void			SetToolTip(char *pText)
-		{
-			if(pText && strlen(pText))
-				strncpy(m_ToolTip, pText, sizeof(m_ToolTip));
-		}
-
-		char			m_Unknown0004[0x24];
-		DDWORD			m_nX;					// +0x0028
-		DDWORD			m_nY;					// +0x002c
-		char			m_Unknown0030[0x10];
-		char			m_ToolTip[0x80];		// +0x0040
-		char			m_Unknown00c0[0xb8];
-		char			m_Text[0x80];			// +0x0178
-		char			m_Unknown01f8[0x10f0];
-		MessageDoneFn	m_pfnDone;				// +0x12e8
-		char			m_Unknown12ec[4];
-		float			m_fCloseTime;			// +0x12f0
-};
 
 // The size is 0x17d0.
 class CClientShell : public CClientShellDE

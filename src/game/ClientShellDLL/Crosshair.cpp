@@ -13,7 +13,7 @@
 #include "ShellParts.h"
 #include "Trace.h"
 
-extern int		g_nFrame;					// 0x201d2f98
+extern DDWORD		g_nFrame;					// 0x201d2f98
 
 // Where the trace ended, and the position of it on the screen.
 static DVector	s_vAim;						// 0x201d89e0

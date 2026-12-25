@@ -35,6 +35,27 @@ struct GameInfo
 
 	char		IsAutoRespawn()		{return (m_bAutoRespawn == 1) ? 1 : 0;}
 
+	char*		GetLevel(int nLevel)
+	{
+		if(nLevel >= m_nLevels)
+			return 0;
+		return m_Levels[nLevel];
+	}
+
+	void		AddLevel(char *pName)
+	{
+		if(m_nLevels >= MAX_GAME_LEVELS)
+			return;
+		if(!pName)
+			m_Levels[m_nLevels][0] = 0;
+		else
+		{
+			strncpy(m_Levels[m_nLevels], pName, MAX_LEVEL_NAME-1);
+			m_Levels[m_nLevels][MAX_LEVEL_NAME-1] = 0;
+		}
+		m_nLevels++;
+	}
+
 	int			m_nType;				// +0x00: GAMETYPE_
 	int			m_nFragLimit;			// +0x04
 	float		m_fTimeLimit;			// +0x08: minutes

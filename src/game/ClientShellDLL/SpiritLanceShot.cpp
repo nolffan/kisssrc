@@ -202,7 +202,7 @@ bool LanceBeam::Update(float fTime)
 	if(m_Strip.m_fU < 0.0f)
 		m_Strip.m_fU += 1.0f;
 
-	HLOCALOBJ hContainer = m_Strip.m_hContainer;
+	HLOCALOBJ hContainer = m_Strip.m_hStrip;
 	g_pClientDE->SetObjectFlags(hContainer, g_pClientDE->GetObjectFlags(hContainer) | FLAG_SOLIDLIGHT);
 	g_pClientDE->SetObjectFlags2(hContainer, g_pClientDE->GetObjectFlags2(hContainer) | 0x10);
 	g_pClientDE->SetObjectPos(hContainer, &m_Frame.m_vPos);

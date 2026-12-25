@@ -121,7 +121,7 @@ void ReadScene(HMESSAGEREAD hRead)
 				g_bDrawBiased = true;
 				StopLetterbox();
 				s_SceneName[0] = 0;
-				g_ScreenText.Stop();
+				g_ScreenText.ClearCaption();
 			}
 			break;
 		}
@@ -187,7 +187,7 @@ void StopScene()
 	StopLetterbox();
 	g_InputLock.Unlock(IT_COMMANDS, DISABLE_CINEMATIC, 0.0f);
 	g_InputLock.Unlock(IT_SERVER_COMMANDS, DISABLE_CINEMATIC, 0.0f);
-	g_ScreenText.Stop();
+	g_ScreenText.ClearCaption();
 }
 
 bool IsSceneOn()

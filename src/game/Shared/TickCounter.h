@@ -36,8 +36,8 @@ class TickCounter
 			DDWORD nTicks = g_pGameDE->EndCounter(&m_Counter);
 			m_nLast = nTicks;
 			m_nTicks += nTicks;
-			if(nTicks > m_nMaxLast)
-				m_nMaxLast = nTicks;
+			if(m_nLast > m_nMaxLast)
+				m_nMaxLast = m_nLast;
 			if(m_nTicks > m_nMaxTicks)
 				m_nMaxTicks = m_nTicks;
 			return m_nLast;

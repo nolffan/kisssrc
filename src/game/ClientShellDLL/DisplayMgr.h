@@ -31,6 +31,8 @@ class DisplayMgr : public Crosshair
 		void			ScalePos(DDWORD x, DDWORD y, int *pX, int *pY);	// 0x200e2cc0
 
 		void			SetClearColor(float r, float g, float b);		// 0x200e3fb0: 0 to 1
+		float			GetScaleX()		{return m_nWidth * (1.0f/640.0f);}
+		float			GetScaleY()		{return m_nHeight * (1.0f/480.0f);}
 
 		// Each buffer needs a clear.
 		void			RequestClear()
@@ -39,6 +41,14 @@ class DisplayMgr : public Crosshair
 			m_nClears = m_nBuffers;
 			m_nBuffer = 0;
 			m_nLastBuffer = -1;
+		}
+
+		// The shell sets the mode after the frame.
+		void SetNewMode(RMode *pMode, int nReason)
+		{
+			m_NewMode = *pMode;
+			m_bNewMode = true;
+			m_nReason = nReason;
 		}
 
 		DDWORD			m_nHeight;				// +0x20c

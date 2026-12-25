@@ -17,6 +17,16 @@ class SoundStart
 		void		Init();					// 0x200dc510
 		void		Term();					// 0x200dc8c0
 
+		void		SetVolume(int nVolume)
+		{
+			if(nVolume < 0)
+				nVolume = 0;
+			else if(nVolume > 100)
+				nVolume = 100;
+			m_nVolume = nVolume;
+			g_pClientDE->SetSoundVolume(nVolume);
+		}
+
 		DRESULT		m_nResult;				// +0x00: of InitSound
 		bool		m_bReverb;				// +0x04: the provider has reverb
 		float		m_fReverb;				// +0x08: the volume of the reverb

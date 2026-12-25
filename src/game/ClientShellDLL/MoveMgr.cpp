@@ -27,8 +27,8 @@
 
 // The box of the player: standing and crouched.
 static DVector	s_vLadder;							// 0x201c5d98: the direction to the ladder
-static DVector	s_vMin(-20.0f, -46.0f, -20.0f);		// 0x201c5d88
-static DVector	s_vMax(20.0f, 46.0f, 20.0f);		// 0x201c5d78
+DVector			g_vPlayerMin(-20.0f, -46.0f, -20.0f);		// 0x201c5d88
+DVector			g_vPlayerMax(20.0f, 46.0f, 20.0f);		// 0x201c5d78
 static DVector	s_vDuckMax(20.0f, 14.0f, 20.0f);	// 0x201c5d68
 
 static float	s_fDepthDrag[6] = {0.0f, 0.2f, 0.4f, 0.6f, 0.8f, 1.0f};		// 0x20118ab0
@@ -558,7 +558,7 @@ int MoveMgr::GetDepth(HLOCALOBJ hContainer)
 	HLOCALOBJ hList[8];
 
 	g_pClientDE->GetObjectPos(m_hObject, &vPos);
-	VEC_SET(vFeet, vPos.x, vPos.y + s_vMin.y, vPos.z);
+	VEC_SET(vFeet, vPos.x, vPos.y + g_vPlayerMin.y, vPos.z);
 	g_pClientDE->GetPointContainers(&vFeet, hList, 8);
 
 	for(int i=0; i < 8; i++)
@@ -573,7 +573,7 @@ int MoveMgr::GetDepth(HLOCALOBJ hContainer)
 			if(!(fDepth > 0.0f))
 				return 0;
 
-			float fHeight = s_vMax.y - s_vMin.y;
+			float fHeight = g_vPlayerMax.y - g_vPlayerMin.y;
 			if(fDepth > fHeight)
 				return 5;
 			int nDepth = (int)(fDepth / (fHeight * 0.2f)) + 1;
@@ -932,13 +932,13 @@ void MoveMgr::UpdateModel(bool bForce)
 		g_pClientDE->SetModelAnimation(m_hObject, nAnim);
 		if(m_bDuck == true)
 		{
-			g_pPhysicsLT->SetObjectDims(m_hObject, &s_vMin, &s_vDuckMax, 0);
-			g_pPhysicsLT->SetObjectDims(hClient, &s_vMin, &s_vDuckMax, 0);
+			g_pPhysicsLT->SetObjectDims(m_hObject, &g_vPlayerMin, &s_vDuckMax, 0);
+			g_pPhysicsLT->SetObjectDims(hClient, &g_vPlayerMin, &s_vDuckMax, 0);
 		}
 		else
 		{
-			g_pPhysicsLT->SetObjectDims(m_hObject, &s_vMin, &s_vMax, 0);
-			g_pPhysicsLT->SetObjectDims(hClient, &s_vMin, &s_vMax, 0);
+			g_pPhysicsLT->SetObjectDims(m_hObject, &g_vPlayerMin, &g_vPlayerMax, 0);
+			g_pPhysicsLT->SetObjectDims(hClient, &g_vPlayerMin, &g_vPlayerMax, 0);
 		}
 	}
 }
@@ -952,10 +952,10 @@ bool MoveMgr::Unknownbc9b0()
 
 void MoveMgr::SetStandDims(int p1)
 {
-	g_pPhysicsLT->SetObjectDims(m_hObject, &s_vMin, &s_vMax, 0);
+	g_pPhysicsLT->SetObjectDims(m_hObject, &g_vPlayerMin, &g_vPlayerMax, 0);
 	HLOCALOBJ hClient = g_pClientDE->GetClientObject();
 	if(hClient)
-		g_pPhysicsLT->SetObjectDims(hClient, &s_vMin, &s_vMax, 0);
+		g_pPhysicsLT->SetObjectDims(hClient, &g_vPlayerMin, &g_vPlayerMax, 0);
 }
 
 
@@ -1654,9 +1654,9 @@ char* MoveMgr::GetLandSound()
 
 bool MoveMgr::StartDuck()
 {
-	g_pPhysicsLT->SetObjectDims(m_hObject, &s_vMin, &s_vDuckMax, 0);
+	g_pPhysicsLT->SetObjectDims(m_hObject, &g_vPlayerMin, &s_vDuckMax, 0);
 	HLOCALOBJ hClient = g_pClientDE->GetClientObject();
-	g_pPhysicsLT->SetObjectDims(hClient, &s_vMin, &s_vDuckMax, 0);
+	g_pPhysicsLT->SetObjectDims(hClient, &g_vPlayerMin, &s_vDuckMax, 0);
 	g_EyeDrop.Start();
 	return true;
 }
@@ -1667,7 +1667,7 @@ bool MoveMgr::StopDuck()
 	DVector vPos;
 
 	g_pClientDE->GetObjectPos(m_hObject, &vPos);
-	if(g_pPhysicsLT->TestBoxInWorld(&vPos, &s_vMin, &s_vMax) == 0x40)
+	if(g_pPhysicsLT->TestBoxInWorld(&vPos, &g_vPlayerMin, &g_vPlayerMax) == 0x40)
 		return false;
 	g_EyeDrop.Stop();
 	return true;

@@ -198,7 +198,7 @@ bool GalaxionBeam::Update(float fTime)
 	end.m_vCenter = m_Frame.m_vPos + m_Frame.m_vForward * m_fLength;
 	m_Strip.AddCylinder(&start, &end);
 
-	HLOCALOBJ hContainer = m_Strip.m_hContainer;
+	HLOCALOBJ hContainer = m_Strip.m_hStrip;
 	g_pClientDE->SetObjectFlags(hContainer, g_pClientDE->GetObjectFlags(hContainer) | FLAG_SOLIDLIGHT);
 	g_pClientDE->SetObjectFlags2(hContainer, g_pClientDE->GetObjectFlags2(hContainer) | 0x10);
 	g_pClientDE->SetObjectPos(hContainer, &m_Frame.m_vPos);

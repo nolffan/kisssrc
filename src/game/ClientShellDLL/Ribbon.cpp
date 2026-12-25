@@ -205,14 +205,14 @@ float FadeRibbon::Update(float fTime)
 		if(m_nEdges <= 1)
 			return 0.0f;
 		StripPoly *pNew = AddQuad(m_vLast1, m_vLast2, m_vPos1, m_vPos2);
-		m_fLength += pNew->m_fLength[pNew->m_nLongSide];
+		m_fLength += pNew->m_fLength[pNew->m_nShortSide];
 	}
 
-	float fCut = m_Strip.m_Unknown118[0] - m_fLength * fPartLeft;
+	float fCut = m_Strip.m_fShortTotal - m_fLength * fPartLeft;
 	StripPoly *pPoly = m_Strip.GetFirst();
-	while(pPoly && fCut >= pPoly->m_fLength[pPoly->m_nLongSide])
+	while(pPoly && fCut >= pPoly->m_fLength[pPoly->m_nShortSide])
 	{
-		fCut -= pPoly->m_fLength[pPoly->m_nLongSide];
+		fCut -= pPoly->m_fLength[pPoly->m_nShortSide];
 		m_Strip.DeletePoly(pPoly);
 		pPoly = m_Strip.GetFirst();
 		if(m_hParent.m_hObject)
@@ -292,7 +292,7 @@ float TimedRibbon::Update(float fTime)
 			if(m_nEdges <= 1)
 				return 0.0f;
 			StripPoly *pNew = AddQuad(m_vLast1, m_vLast2, m_vPos1, m_vPos2);
-			m_fLength += pNew->m_fLength[pNew->m_nLongSide];
+			m_fLength += pNew->m_fLength[pNew->m_nShortSide];
 		}
 	}
 
@@ -318,7 +318,7 @@ float TimedRibbon::Update(float fTime)
 			{
 				if(pPoly && fCut != 0.0f)
 				{
-					m_Strip.ShortenStart(3, fCut / m_fTimes[0] * pPoly->m_fLength[pPoly->m_nLongSide]);
+					m_Strip.ShortenStart(3, fCut / m_fTimes[0] * pPoly->m_fLength[pPoly->m_nShortSide]);
 					m_fTimes[0] -= fCut;
 					m_fLeft -= fCut;
 				}

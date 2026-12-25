@@ -677,10 +677,10 @@ bool ClientWeapon::AimAtTarget(DVector vFrom, Rotation *pRot)
 		return false;
 
 	DisplayMgr *pDisplay = g_pClientShell->m_pDisplay;
-	if(pDisplay->m_nAimType != 3)
+	if(pDisplay->m_nTarget != 3)
 		return false;
 
-	HLOCALOBJ hObject = pDisplay->m_hAimObject;
+	HLOCALOBJ hObject = pDisplay->m_hTarget;
 	if(g_pClientDE->GetObjectUserFlags2(hObject) & 0x20000000)
 		return false;
 
@@ -927,9 +927,9 @@ void ClientWeapon::SendAttack(int nIndex, DVector vPos, Rotation rRot, DDWORD dw
 	if((DBOOL)g_pSettings->m_Group0444[14].m_fValue && !m_Unknown310)
 	{
 		DisplayMgr *pDisplay = g_pClientShell->m_pDisplay;
-		if(pDisplay->m_nAimType == 3)
+		if(pDisplay->m_nTarget == 3)
 		{
-			hTarget = pDisplay->m_hAimObject;
+			hTarget = pDisplay->m_hTarget;
 			dwFlags |= 0x80;
 		}
 	}

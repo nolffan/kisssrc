@@ -62,7 +62,7 @@ static void GetLevelPrefix(char *pName, char *pPrefix)	// 0x200ad750
 }
 
 
-static HSURFACE LoadLevelPicture(char *pWorld)	// 0x200ad7b0
+HSURFACE LoadLevelPicture(char *pWorld)	// 0x200ad7b0
 {
 	char prefix[0x100];
 	char name[0x100];

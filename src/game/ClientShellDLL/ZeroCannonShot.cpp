@@ -441,10 +441,10 @@ void ZeroCannonShot::Init(va_list args)
 	if((m_nHitFlags & HIT_FIRST) && !(nID == (char)g_NetClient.m_nID && IsPlayerCamera()))
 	{
 		PlayerView *pView = g_NetClient.m_Views.Find(nID);
-		if(pView && pView->m_pWeapons[7] && pView->m_pWeapons[7]->m_pModel)
+		if(pView && pView->m_pWeapons[7] && pView->m_pWeapons[7]->m_pParts)
 		{
 			Rotation rRot;
-			ObjectHandle model(pView->m_pWeapons[7]->m_pModel->m_hModels[1]);
+			ObjectHandle model(pView->m_pWeapons[7]->m_pParts[1]);
 			char *pMuzzles[6] = {"#muzzle1", "#muzzle2", "#muzzle3", "#muzzle4", "#muzzle5", "#muzzle6"};
 			char *pNode = model.FindNode(pMuzzles[RandomInt(5)]);
 			if(pNode)
@@ -627,8 +627,8 @@ void ZeroCannonShot::UpdateLine(float fPart)
 	pLine->m_Corners[1].m_vPos = vStart + DVector(fHalf, 0.0f, 0.0f);
 	pLine->m_Corners[2].m_vPos = vEnd - DVector(fHalf, 0.0f, 0.0f);
 	pLine->m_Corners[3].m_vPos = vEnd + DVector(fHalf, 0.0f, 0.0f);
-	pLine->m_Corners[2].m_Color[3] = pLine->m_Corners[3].m_Color[3] = fAlpha;
-	pLine->m_Corners[0].m_Color[3] = pLine->m_Corners[1].m_Color[3] = fAlpha * 0.5f;
+	pLine->m_Corners[2].m_Color.m_Color[3] = pLine->m_Corners[3].m_Color.m_Color[3] = fAlpha;
+	pLine->m_Corners[0].m_Color.m_Color[3] = pLine->m_Corners[1].m_Color.m_Color[3] = fAlpha * 0.5f;
 }
 
 

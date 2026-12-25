@@ -181,7 +181,7 @@ void ScourgeWeapon::UpdateChain()
 
 	DVector vScale;
 	g_pClientDE->GetObjectScale(m_Model, &vScale);
-	m_Chain.m_fScaleV = m_Chain.m_fMidLength * 0.8f / vScale.y;
+	m_Chain.m_fScaleV = m_Chain.m_fMidTotal * 0.8f / vScale.y;
 	m_Chain.UpdateColors();
 }
 
@@ -313,10 +313,10 @@ void ScourgeWeapon::AddLink(DVector v1, DVector v2, DVector v3, DVector v4, floa
 	m_Chain.m_Corners[2].m_vPos = v3;
 	m_Chain.m_Corners[3].m_vPos = v4;
 	StripColor color(0.8f, 0.8f, 0.8f, 1.0f);
-	*(StripColor*)m_Chain.m_Corners[0].m_Color = color;
-	*(StripColor*)m_Chain.m_Corners[1].m_Color = color;
-	*(StripColor*)m_Chain.m_Corners[2].m_Color = color;
-	*(StripColor*)m_Chain.m_Corners[3].m_Color = color;
+	m_Chain.m_Corners[0].m_Color = color;
+	m_Chain.m_Corners[1].m_Color = color;
+	m_Chain.m_Corners[2].m_Color = color;
+	m_Chain.m_Corners[3].m_Color = color;
 	m_Chain.m_dwFlags |= 0x12;
 	m_Chain.AddPoly(m_hContainer);
 }
@@ -434,8 +434,8 @@ void ScourgeShot::Init(va_list args)
 		return;
 
 	PlayerView *pView = g_NetClient.m_Views.Find(nID);
-	if(pView && pView->m_pWeapons[5] && pView->m_pWeapons[5]->m_pModel)
-		g_pClientDE->GetObjectPos(pView->m_pWeapons[5]->m_pModel->m_hModels[0], &m_vStart);
+	if(pView && pView->m_pWeapons[5] && pView->m_pWeapons[5]->m_pParts)
+		g_pClientDE->GetObjectPos(pView->m_pWeapons[5]->m_pParts[0], &m_vStart);
 }
 
 
@@ -525,14 +525,14 @@ void ScourgeShot::AddPolys(float fRoll)
 		m_Strip.AddPoly(g_Scourge.m_pSprites[3]);
 	}
 
-	if(m_Strip.m_hContainer)
-		g_pClientDE->SetObjectPos(m_Strip.m_hContainer, &m_vStart);
-	HLOCALOBJ hContainer = m_Strip.m_hContainer;
+	if(m_Strip.m_hStrip)
+		g_pClientDE->SetObjectPos(m_Strip.m_hStrip, &m_vStart);
+	HLOCALOBJ hContainer = m_Strip.m_hStrip;
 	g_pClientDE->SetObjectFlags(hContainer, g_pClientDE->GetObjectFlags(hContainer) | FLAG_SOLIDLIGHT);
 	if(m_bFirst)
 	{
 		m_bFirst = false;
-		m_Unknown1c4 = m_Strip.m_Unknown118[0];
+		m_Unknown1c4 = m_Strip.m_fShortTotal;
 	}
 }
 
@@ -553,12 +553,12 @@ void ScourgeShot::UpdateShot(float fTime)
 	StripColor color(1.0f, 1.0f, 1.0f, fAlpha * 0.9f);
 	StripColor color2(1.0f, 1.0f, 1.0f, fAlpha * 0.45f);
 	if(m_bFade)
-		*(StripColor*)m_Strip.m_Corners[0].m_Color = color;
+		m_Strip.m_Corners[0].m_Color = color;
 	else
-		*(StripColor*)m_Strip.m_Corners[0].m_Color = color;
-	*(StripColor*)m_Strip.m_Corners[1].m_Color = color;
-	*(StripColor*)m_Strip.m_Corners[2].m_Color = color2;
-	*(StripColor*)m_Strip.m_Corners[3].m_Color = color2;
+		m_Strip.m_Corners[0].m_Color = color;
+	m_Strip.m_Corners[1].m_Color = color;
+	m_Strip.m_Corners[2].m_Color = color2;
+	m_Strip.m_Corners[3].m_Color = color2;
 	m_Strip.UpdateColors();
 
 	if(fPart == 1.0f)

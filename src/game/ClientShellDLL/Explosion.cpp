@@ -503,7 +503,7 @@ bool WindRing::Update(float fTime)
 	end.m_fWidth = end.m_fHeight = fRadius * 1.2f;
 	m_Strip.AddCylinder(&start, &end);
 
-	HLOCALOBJ hStrip = m_Strip.m_hContainer;
+	HLOCALOBJ hStrip = m_Strip.m_hStrip;
 	DDWORD dwFlags = g_pClientDE->GetObjectFlags(hStrip);
 	g_pClientDE->SetObjectFlags(hStrip, dwFlags | 0x10);
 	dwFlags = g_pClientDE->GetObjectFlags2(hStrip);

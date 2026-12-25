@@ -160,10 +160,10 @@ void StargazeWeapon::UpdateGlow(float fTime)
 	if(m_ShowTimer.IsActive())
 		fAlpha *= m_ShowTimer.GetFraction();
 	StripColor color(1.0f, 1.0f, 1.0f, fAlpha);
-	*(StripColor*)m_Glow.m_Corners[0].m_Color = color;
-	*(StripColor*)m_Glow.m_Corners[1].m_Color = color;
-	*(StripColor*)m_Glow.m_Corners[2].m_Color = color;
-	*(StripColor*)m_Glow.m_Corners[3].m_Color = color;
+	m_Glow.m_Corners[0].m_Color = color;
+	m_Glow.m_Corners[1].m_Color = color;
+	m_Glow.m_Corners[2].m_Color = color;
+	m_Glow.m_Corners[3].m_Color = color;
 
 	DVector vModel;
 	g_pClientDE->GetObjectPos(m_Model, &vModel);
@@ -610,10 +610,10 @@ void FlyingStar::UpdatePoly()
 	m_Poly.m_Corners[2].m_vPos = m_Frame.m_vPos + m_Frame.m_vForward * m_fSize - m_Frame.m_vRight * m_fSize;
 	m_Poly.m_Corners[3].m_vPos = m_Frame.m_vPos + m_Frame.m_vForward * m_fSize + m_Frame.m_vRight * m_fSize;
 	StripColor color(1.0f, 1.0f, 1.0f, m_fAlpha);
-	*(StripColor*)m_Poly.m_Corners[0].m_Color = color;
-	*(StripColor*)m_Poly.m_Corners[1].m_Color = color;
-	*(StripColor*)m_Poly.m_Corners[2].m_Color = color;
-	*(StripColor*)m_Poly.m_Corners[3].m_Color = color;
+	m_Poly.m_Corners[0].m_Color = color;
+	m_Poly.m_Corners[1].m_Color = color;
+	m_Poly.m_Corners[2].m_Color = color;
+	m_Poly.m_Corners[3].m_Color = color;
 	g_pClientDE->SetObjectPos(m_hContainer.m_hObject, &m_Frame.m_vPos);
 	m_Poly.Create(m_hContainer.m_hObject);
 }
@@ -731,8 +731,8 @@ bool StarHit::Update(float fTime)
 	m_Bottom.m_fHeight *= 0.8f;
 	m_Bottom.m_fWidth *= 0.8f;
 	m_Bottom.m_vCenter = m_vBottomPos + m_vPos;
-	m_Strip.AddDisc(&m_Top, &m_Bottom);
-	g_pClientDE->SetObjectPos(m_Strip.m_hContainer, &vTarget);
+	m_Strip.AddStar(&m_Top, &m_Bottom);
+	g_pClientDE->SetObjectPos(m_Strip.m_hStrip, &vTarget);
 
 	m_Top.m_fAngle += 10.0f;
 	if(m_Top.m_fAngle >= 360.0f)

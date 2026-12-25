@@ -69,6 +69,7 @@ struct StripVertex
 {
 				StripVertex()						{}				// 0x20005f30
 	void		SetColor(float r, float g, float b, float a)	{m_Color.Set(r, g, b, a);}
+	void		SetColor(const StripColor &color)				{m_Color = color;}
 
 	DVector		m_vPos;				// +0x00
 	DVector		m_vUV;				// +0x0c: the place of the texture. z is not known.

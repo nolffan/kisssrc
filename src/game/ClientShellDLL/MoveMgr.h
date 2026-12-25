@@ -270,4 +270,7 @@ class MoveMgr
 		int					m_Unknown1e8;
 };
 
+extern DVector			g_vPlayerMin;			// 0x201c5d88: the box of the player
+extern DVector			g_vPlayerMax;			// 0x201c5d78
+
 #endif  // __MOVEMGR_H__

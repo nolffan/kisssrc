@@ -214,6 +214,11 @@ class HudMgr
 		void			Save(HMESSAGEWRITE hWrite);				// 0x2009fea0
 		void			Load(HMESSAGEREAD hRead);				// 0x2009fed0
 
+		bool			IsItemVisible(int nItem)
+		{
+			return m_pItems[nItem] && m_pItems[nItem]->IsVisible();
+		}
+
 		HudTimers*		GetTimers()		{return (HudTimers*)m_pItems[HUD_TIMERS];}
 
 		CClientShell	*m_pShell;				// +0x00

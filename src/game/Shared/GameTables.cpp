@@ -1,9 +1,10 @@
 // GameTables.cpp -- the names of the types of game, the teams and the characters, and the
 // values of the volumes.
 //
-// object.lto 0x1013fed4 to 0x1013ffc4 (data). The names are ours.
+// object.lto 0x1013fed4 to 0x1013ffc4 (data), cshell.dll 0x20118a18. The names are ours.
 
-#include "cpp_server_de.h"
+#include "GameEngine.h"
+#include "GameTables.h"
 
 char	*g_GameTypeNames[5] =				// 0x1013fed4
 {
@@ -14,7 +15,7 @@ char	*g_GameTypeNames[5] =				// 0x1013fed4
 	"DeathTag",
 };
 
-char	*g_TeamNames[8] =					// 0x1013fee8
+char	*g_TeamNames[8] =					// 0x1013fee8, 0x20118a2c
 {
 	"Earth",
 	"Wind",
@@ -26,7 +27,7 @@ char	*g_TeamNames[8] =					// 0x1013fee8
 	"Epsilon",
 };
 
-char	*g_CharacterNames[4] =				// 0x1013ff08
+char	*g_CharacterNames[4] =				// 0x1013ff08, 0x20118a4c
 {
 	"Pablo",
 	"Patrick",
@@ -34,7 +35,7 @@ char	*g_CharacterNames[4] =				// 0x1013ff08
 	"Gabe",
 };
 
-char	*g_CharacterLastNames[4] =			// 0x1013ff18: no code uses it
+char	*g_CharacterLastNames[4] =			// 0x1013ff18, 0x20118a5c
 {
 	"Ramirez",
 	"Scott",
@@ -42,7 +43,7 @@ char	*g_CharacterLastNames[4] =			// 0x1013ff18: no code uses it
 	"Gordo",
 };
 
-char	*g_CharacterTitles[4] =				// 0x1013ff28
+char	*g_CharacterTitles[4] =				// 0x1013ff28, 0x20118a6c
 {
 	"The Starbearer",
 	"The Beast King",

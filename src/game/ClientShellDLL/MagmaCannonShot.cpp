@@ -264,10 +264,10 @@ void MagmaCannonShot::Init(va_list args)
 		return;
 
 	PlayerView *pView = g_NetClient.m_Views.Find(nID);
-	if(pView && pView->m_pWeapons[6] && pView->m_pWeapons[6]->m_pModel)
+	if(pView && pView->m_pWeapons[6] && pView->m_pWeapons[6]->m_pParts)
 	{
 		Rotation rRot;
-		ObjectHandle model(pView->m_pWeapons[6]->m_pModel->m_hModels[1]);
+		ObjectHandle model(pView->m_pWeapons[6]->m_pParts[1]);
 		char *pNode = model.FindNode("#muzzle");
 		if(pNode)
 			g_pClientDE->GetModelNodeTransform(model.m_hObject, pNode, &m_vStart, &rRot);
@@ -344,8 +344,8 @@ void MagmaCannonShot::UpdateShot(float fTime)
 	pLine->m_Corners[1].m_vPos = DVector(vPos.x + 4.0f, vPos.y, vPos.z);
 
 	float fAlpha = 1.0f - fPart;
-	pLine->m_Corners[2].m_Color[3] = pLine->m_Corners[3].m_Color[3] = fAlpha;
-	pLine->m_Corners[0].m_Color[3] = pLine->m_Corners[1].m_Color[3] = fAlpha * 0.75f;
+	pLine->m_Corners[2].m_Color.m_Color[3] = pLine->m_Corners[3].m_Color.m_Color[3] = fAlpha;
+	pLine->m_Corners[0].m_Color.m_Color[3] = pLine->m_Corners[1].m_Color.m_Color[3] = fAlpha * 0.75f;
 
 	if(fPart >= 1.0f || fPart < 0.0f)
 		Remove();
