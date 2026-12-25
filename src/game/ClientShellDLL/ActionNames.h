@@ -12,7 +12,7 @@
 #define ACTION_BUTTON		0x02	// a button can start it
 #define ACTION_SLIDER		0x08	// a slider of the joystick can start it
 
-extern char		g_ActionNames[NUM_ACTIONS][MAX_ACTION_NAME];	// 0x20118c88: the index is the number of the action
+extern char		g_InputCommands[NUM_ACTIONS][MAX_ACTION_NAME];	// 0x20118c88: InputCommands.h. The index is the number of the action.
 extern int		g_nActionTexts[NUM_ACTIONS];	// 0x201199a8: the string for the player
 extern int		g_nActionFlags[NUM_ACTIONS];	// 0x20119b4c: ACTION_
 

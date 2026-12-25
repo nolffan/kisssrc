@@ -529,8 +529,9 @@ void CenterFire::Update(float fTime)
 		AddEffect(spawn.Create());
 	}
 
-	// The server gives the size of the ball.
-	float fSize = (float)g_pClientDE->GetObjectUserFlags(m_Object.m_hObject);
+	// The server gives the size of the ball: the flags are the bits of a float.
+	DDWORD dwFlags = g_pClientDE->GetObjectUserFlags(m_Object.m_hObject);
+	float fSize = *(float*)&dwFlags;
 	m_fBallTime += fTime;
 	if(fSize == 0.0f)
 	{

@@ -2751,7 +2751,7 @@ void CClientShell::LoadProfile()
 	{
 		if(GetGameFolder(folder, sizeof(folder)) != 0)
 		{
-			ConsolePrintf("Error: Could not find path to \"default.cfg\" while looking for \"Profile\"");
+			ConsolePrintf("Error: Could not find path to \"default.cfg\" while looking for \"Profiles\" directory.");
 			return;
 		}
 	}
@@ -2786,7 +2786,7 @@ void CClientShell::SaveProfile()
 	{
 		if(GetGameFolder(path, sizeof(path)) != 0)
 		{
-			ConsolePrintf("Error: Could not find path to \"default.cfg\" while looking for \"Profile\"");
+			ConsolePrintf("Error: Could not find path to \"default.cfg\" while looking for \"Profiles\" directory.");
 			return;
 		}
 	}

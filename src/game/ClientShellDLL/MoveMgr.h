@@ -132,7 +132,7 @@ class MoveMgr
 		void			UpdateGround(DVector *pVel);				// 0x200bad10
 
 		// The argument names are not sure: no code calls it.
-		void			StepUp(bool bStep, DVector *pPos, bool bUp, bool bDown, bool p5, bool p6, float fHeight, int p8);	// 0x200bae00
+		void			StepUp(bool p1, bool p2, bool bUp, bool p4, bool p5, bool bDown, float fHeight, DVector *pPos);	// 0x200baf00: nothing calls it
 		bool			IsInLiquid();								// 0x200baf90
 
 		// The velocity that the player wants, and its size.

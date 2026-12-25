@@ -23,7 +23,8 @@ float			g_fAimAngle;				// 0x201d89f4: the angle of the aim over the center, in 
 
 static bool		s_bShow = true;				// 0x20123f88
 
-static char *s_PictureNames[NUM_CROSSHAIR_SETS * NUM_CROSSHAIRS] =		// 0x20123f8c
+// Nothing uses the last set.
+static char *s_PictureNames[(NUM_CROSSHAIR_SETS+1) * NUM_CROSSHAIRS] =		// 0x20123f8c
 {
 	"", 0, 0, 0, 0, 0, 0, 0,
 	"interface/crosshairs/default/neutral.pcx",
@@ -41,7 +42,15 @@ static char *s_PictureNames[NUM_CROSSHAIR_SETS * NUM_CROSSHAIRS] =		// 0x20123f8
 	"interface/crosshairs/triangle/target_locked_center.pcx",
 	"interface/crosshairs/triangle/clue_near.pcx",
 	"interface/crosshairs/triangle/clue_locked.pcx",
-	"interface/crosshairs/triangle/timer.pcx"
+	"interface/crosshairs/triangle/timer.pcx",
+	"interface/crosshairs/custom/neutral.pcx",
+	"interface/crosshairs/custom/target_near.pcx",
+	"interface/crosshairs/custom/target_near_center.pcx",
+	"interface/crosshairs/custom/target_locked.pcx",
+	"interface/crosshairs/custom/target_locked_center.pcx",
+	"interface/crosshairs/custom/clue_near.pcx",
+	"interface/crosshairs/custom/clue_locked.pcx",
+	"interface/crosshairs/custom/timer.pcx"
 };
 
 

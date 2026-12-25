@@ -69,7 +69,7 @@ static void OnWheel(MenuOptionList *pList)
 
 	int nUp = FindAction(g_pWheelUpList->GetText());
 	int nDown = FindAction(g_pWheelDownList->GetText());
-	RunCommand("rangebind \"##mouse\" \"Wheel\" -120.0 -10.0 \"%s\" 10.0 120.0 \"%s\"", g_ActionNames[nUp], g_ActionNames[nDown]);
+	RunCommand("rangebind \"##mouse\" \"Wheel\" -120.0 -10.0 \"%s\" 10.0 120.0 \"%s\"", g_InputCommands[nUp], g_InputCommands[nDown]);
 }
 
 

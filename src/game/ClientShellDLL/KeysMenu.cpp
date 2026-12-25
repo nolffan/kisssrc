@@ -112,7 +112,7 @@ void KeysMenu::FillList()
 			KeyAction *pAction = m_pBindings->FindAction(i);
 			if(!pAction)
 			{
-				if(g_ActionNames[i][0] && IsActionInGroup(i, nGroup) == true)
+				if(g_InputCommands[i][0] && IsActionInGroup(i, nGroup) == true)
 					m_List.AddKey(i, GetTableString(202));
 			}
 			else if(pAction->m_nCode >= 0 && IsActionInGroup(pAction->m_nCode, nGroup))
@@ -231,18 +231,18 @@ void KeysMenu::BindRange(DeviceInput *pInput)
 		{
 			sprintf(sCommand, "rangebind \"%s\" \"%s\" %f %f \"%s\" %f %f \"%s\"", pInput->m_DeviceName, pInput->m_ControlName,
 				pActions[0]->nRangeLow, pActions[0]->nRangeHigh, pActions[0]->strActionName,
-				fLow, fHigh, g_ActionNames[m_Key.m_nAction]);
+				fLow, fHigh, g_InputCommands[m_Key.m_nAction]);
 		}
 		else if(nActions > 0 && pActions[0]->nRangeHigh > 32767.5f && fHigh < 32767.5f)
 		{
 			sprintf(sCommand, "rangebind \"%s\" \"%s\" %f %f \"%s\" %f %f \"%s\"", pInput->m_DeviceName, pInput->m_ControlName,
-				fLow, fHigh, g_ActionNames[m_Key.m_nAction],
+				fLow, fHigh, g_InputCommands[m_Key.m_nAction],
 				pActions[0]->nRangeLow, pActions[0]->nRangeHigh, pActions[0]->strActionName);
 		}
 		else
 		{
 			sprintf(sCommand, "rangebind \"%s\" \"%s\" %f %f \"%s\"", pInput->m_DeviceName, pInput->m_ControlName,
-				fLow, fHigh, g_ActionNames[m_Key.m_nAction]);
+				fLow, fHigh, g_InputCommands[m_Key.m_nAction]);
 		}
 		g_pCommonLT->RunConsoleString(sCommand);
 	}
@@ -263,14 +263,14 @@ void KeysMenu::BindRange(DeviceInput *pInput)
 		if(fHigh < pActions[nHigh]->nRangeHigh)
 		{
 			sprintf(sCommand, "rangebind \"%s\" \"%s\" %f %f \"%s\" %f %f \"%s\"", pInput->m_DeviceName, pInput->m_ControlName,
-				fLow, fHigh, g_ActionNames[m_Key.m_nAction],
+				fLow, fHigh, g_InputCommands[m_Key.m_nAction],
 				pActions[nHigh]->nRangeLow, pActions[nHigh]->nRangeHigh, pActions[nHigh]->strActionName);
 		}
 		else
 		{
 			sprintf(sCommand, "rangebind \"%s\" \"%s\" %f %f \"%s\" %f %f \"%s\"", pInput->m_DeviceName, pInput->m_ControlName,
 				pActions[nLow]->nRangeLow, pActions[nLow]->nRangeHigh, pActions[nLow]->strActionName,
-				fLow, fHigh, g_ActionNames[m_Key.m_nAction]);
+				fLow, fHigh, g_InputCommands[m_Key.m_nAction]);
 		}
 		g_pCommonLT->RunConsoleString(sCommand);
 	}
@@ -295,13 +295,13 @@ void KeysMenu::Bind(DeviceInput *pInput)
 	{
 		sprintf(sCommand, "bind \"%s\" \"%s\" \"\"", pInput->m_DeviceName, pInput->m_ControlName);
 		g_pCommonLT->RunConsoleString(sCommand);
-		sprintf(sCommand, "bind \"%s\" \"%s\" \"%s\"", pInput->m_DeviceName, pInput->m_ControlName, g_ActionNames[m_Key.m_nAction]);
+		sprintf(sCommand, "bind \"%s\" \"%s\" \"%s\"", pInput->m_DeviceName, pInput->m_ControlName, g_InputCommands[m_Key.m_nAction]);
 		g_pCommonLT->RunConsoleString(sCommand);
 	}
 
 	sprintf(sCommand, "rangebind \"%s\" \"%s\" 0 0 \"\"", pInput->m_DeviceName, pInput->m_ControlName);
 	g_pCommonLT->RunConsoleString(sCommand);
-	sprintf(sCommand, "rangebind \"%s\" \"%s\" 0 0 \"%s\"", pInput->m_DeviceName, pInput->m_ControlName, g_ActionNames[m_Key.m_nAction]);
+	sprintf(sCommand, "rangebind \"%s\" \"%s\" 0 0 \"%s\"", pInput->m_DeviceName, pInput->m_ControlName, g_InputCommands[m_Key.m_nAction]);
 	g_pCommonLT->RunConsoleString(sCommand);
 }
 

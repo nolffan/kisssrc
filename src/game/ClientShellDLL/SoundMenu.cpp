@@ -22,8 +22,8 @@ static int	g_nSliders[] = {SOUNDMENU_MUSICVOLUME, SOUNDMENU_SOUNDVOLUME};
 static int	g_nProviders[] = {29, 30, 656, 31};
 
 
-// 0x20006e40
-static void OnMusicType(MenuOptionList *pList)
+// Nothing uses it. 0x20006e40
+void OnMusicType(MenuOptionList *pList)
 {
 	if(pList->m_nValue == 0)
 		g_pSettings->SetText(SETTINGS_MUSIC, 2, "DirectMusic");

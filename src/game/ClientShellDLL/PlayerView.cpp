@@ -53,12 +53,16 @@ static PlayerGib s_PartGibs[NUM_VIEW_PARTS] =		// 0x20117418
 };
 
 // The head of each character.
-static PlayerGib s_HeadGibs[4] =					// 0x20117498
+static PlayerGib s_HeadGibs[8] =					// 0x20117498
 {
 	{"models/player/starbearer/pablo_head.abc", "skins/player/headgib_pablo.dtx"},
 	{"models/player/beastking/patrick_head.abc", "skins/player/headgib_patrick.dtx"},
 	{"models/player/starbearer/andy_head.abc", "skins/player/headgib_andy.dtx"},
 	{"models/player/starbearer/gabe_head.abc", "skins/player/headgib_gabe.dtx"},
+	{"models/player/starbearer/starbearer_head.abc", "skins/player/headgib_starbearer.dtx"},
+	{"models/player/beastking/beastking_head.abc", "skins/player/headgib_beast.dtx"},
+	{"models/player/starbearer/celestial_head.abc", "skins/player/headgib_celest.dtx"},
+	{"models/player/starbearer/demon_head.abc", "skins/player/headgib_demon.dtx"},
 };
 
 #define NAME_LEN			0x20

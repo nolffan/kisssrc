@@ -199,7 +199,7 @@ LinkedList<KeyItem>::Node* KeysListBox::FindNode(char *pName)
 	for(pNode=m_Keys.m_pHead; pNode; pNode=pNode->m_pNext)
 	{
 		KeyItem *pItem = pNode->m_pItem;
-		if(!pItem->m_bTitle && stricmp(g_ActionNames[pItem->m_nAction], pName) == 0)
+		if(!pItem->m_bTitle && stricmp(g_InputCommands[pItem->m_nAction], pName) == 0)
 			break;
 	}
 	return pNode;
@@ -262,7 +262,7 @@ bool KeysListBox::RemoveItem(char *pName)
 	{
 		KeyItem *pItem = pNode->m_pItem;
 		if((pItem->m_bTitle == true && stricmp(pItem->m_Text, pName) == 0) ||
-			(!pItem->m_bTitle && stricmp(g_ActionNames[pItem->m_nAction], pName) == 0))
+			(!pItem->m_bTitle && stricmp(g_InputCommands[pItem->m_nAction], pName) == 0))
 		{
 			m_Keys.Remove(pNode);
 			return true;
@@ -283,7 +283,7 @@ char* KeysListBox::GetText(int nItem)
 			KeyItem *pItem = pNode->m_pItem;
 			if(pItem->m_bTitle == true)
 				return pItem->m_Text;
-			return g_ActionNames[pItem->m_nAction];
+			return g_InputCommands[pItem->m_nAction];
 		}
 		pNode = pNode->m_pNext;
 	}

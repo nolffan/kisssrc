@@ -11,7 +11,7 @@
 #include "CommandIds.h"
 #include "ConsoleCommands.h"
 #include "FormatString.h"
-#include "InputCommands.h"
+#include "ActionNames.h"
 #include "MoveMgr.h"
 #include "MsgIds.h"
 #include "MusicMgr.h"
@@ -76,7 +76,7 @@ int FindInputCommand(char *pName)		// 0x200c3640
 	if(!pName)
 		return -1;
 
-	for(int i=0; i < NUM_INPUT_COMMANDS; i++)
+	for(int i=0; i < NUM_ACTIONS; i++)
 	{
 		if(stricmp(pName, g_InputCommands[i]) == 0)
 			return i;

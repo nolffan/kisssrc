@@ -76,7 +76,7 @@ int FindAction(char *pName)
 {
 	for(int i=0; i < NUM_ACTIONS; i++)
 	{
-		if(stricmp(pName, g_ActionNames[i]) == 0)
+		if(stricmp(pName, g_InputCommands[i]) == 0)
 			return i;
 	}
 	return NUM_ACTIONS;
@@ -138,7 +138,7 @@ static bool BindAxis(MenuOptionList *pList, int nItem, char *pTrigger)
 
 static inline char* GetActionName(int nAction)
 {
-	return nAction < NUM_ACTIONS ? g_ActionNames[nAction] : "";
+	return nAction < NUM_ACTIONS ? g_InputCommands[nAction] : "";
 }
 
 
@@ -191,7 +191,7 @@ static void BindButton(MenuOptionList *pList, int nItem, char *pTrigger)
 	if(stricmp(pList->GetText(), "None") == 0)
 		return;
 
-	RunCommand("rangebind \"##joystick\" \"%s\" 0.0 0.0 \"%s\"", pTrigger, g_ActionNames[FindAction(pList->GetText())]);
+	RunCommand("rangebind \"##joystick\" \"%s\" 0.0 0.0 \"%s\"", pTrigger, g_InputCommands[FindAction(pList->GetText())]);
 }
 
 
@@ -203,7 +203,7 @@ void BindFullRange(MenuOptionList *pList, int nItem, char *pTrigger)
 	if(stricmp(pList->GetText(), "None") == 0)
 		return;
 
-	RunCommand("rangebind \"##joystick\" \"%s\" 0.0 0.0 \"%s\"", pTrigger, g_ActionNames[FindAction(pList->GetText())]);
+	RunCommand("rangebind \"##joystick\" \"%s\" 0.0 0.0 \"%s\"", pTrigger, g_InputCommands[FindAction(pList->GetText())]);
 	RunCommand("rangescale \"##joystick\" \"%s\" 1.0 -1.0 1.0 0.0", pTrigger);
 }
 
@@ -234,22 +234,22 @@ static void BindPov(MenuOptionList *pList, int nItem, char *pTrigger)
 
 	if(nUp < NUM_ACTIONS)
 	{
-		_snprintf(sPart, sizeof(sPart)-1, " %.2f %.2f \"%s\" %.2f %.2f \"%s\"", 35000.0, 36000.0, g_ActionNames[nUp], 0.0, 1000.0, g_ActionNames[nUp]);
+		_snprintf(sPart, sizeof(sPart)-1, " %.2f %.2f \"%s\" %.2f %.2f \"%s\"", 35000.0, 36000.0, g_InputCommands[nUp], 0.0, 1000.0, g_InputCommands[nUp]);
 		strcat(sCommand, sPart);
 	}
 	if(nRight < NUM_ACTIONS)
 	{
-		_snprintf(sPart, sizeof(sPart)-1, " %.2f %.2f \"%s\"", 8000.0, 10000.0, g_ActionNames[nRight]);
+		_snprintf(sPart, sizeof(sPart)-1, " %.2f %.2f \"%s\"", 8000.0, 10000.0, g_InputCommands[nRight]);
 		strcat(sCommand, sPart);
 	}
 	if(nDown < NUM_ACTIONS)
 	{
-		_snprintf(sPart, sizeof(sPart)-1, " %.2f %.2f \"%s\"", 17000.0, 19000.0, g_ActionNames[nDown]);
+		_snprintf(sPart, sizeof(sPart)-1, " %.2f %.2f \"%s\"", 17000.0, 19000.0, g_InputCommands[nDown]);
 		strcat(sCommand, sPart);
 	}
 	if(nLeft < NUM_ACTIONS)
 	{
-		_snprintf(sPart, sizeof(sPart)-1, " %.2f %.2f \"%s\"", 26000.0, 28000.0, g_ActionNames[nLeft]);
+		_snprintf(sPart, sizeof(sPart)-1, " %.2f %.2f \"%s\"", 26000.0, 28000.0, g_InputCommands[nLeft]);
 		strcat(sCommand, sPart);
 	}
 
@@ -414,7 +414,7 @@ void FillActionList(MenuOptionList *pList, OptionChangeFn pfnChange, int nFlags)
 	for(int i=0; i < NUM_ACTIONS; i++)
 	{
 		if(g_nActionFlags[i] & nFlags)
-			pList->AddOption(g_ActionNames[i]);
+			pList->AddOption(g_InputCommands[i]);
 	}
 
 	pList->m_pfnChange = pfnChange;

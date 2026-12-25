@@ -172,7 +172,7 @@ HRESULT MusicLoader::LoadFromFile(LPDMUS_OBJECTDESC pDesc, IDirectMusicObject **
 			}
 			ToChar(path);
 
-			ConsolePrintf(" LoadFromFile() %s", m_Text);
+			ConsolePrintf("     LoadFromFile() %s", m_Text);
 			if(pStream->Open(m_Text) == S_OK)
 			{
 				IPersistStream *pPersist;

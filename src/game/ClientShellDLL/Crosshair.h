@@ -7,7 +7,7 @@
 
 #include "ClientGlobals.h"
 
-#define NUM_CROSSHAIR_SETS	3		// none, triangle, custom
+#define NUM_CROSSHAIR_SETS	3		// none, default, triangle
 #define NUM_CROSSHAIRS		8		// the pictures of a set
 
 // A picture. The size is 0x14.

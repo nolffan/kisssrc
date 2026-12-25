@@ -225,7 +225,7 @@ SettingLink g_SettingLinks[] =				// 0x20121c08
 	{"MapDir", SETTINGS_FILE, 0, SETTINGTYPE_TEXT, 0},
 	{"DisableMirrors", SETTINGS_DISPLAY, 17, SETTINGTYPE_BOOL, 0},
 	{"EnableDx7Cmds", SETTINGS_DISPLAY, 18, SETTINGTYPE_BOOL, 0},
-	{0, 0, 0, 0, 0}
+	{0, 11, 0, 4, 0}
 };
 
 

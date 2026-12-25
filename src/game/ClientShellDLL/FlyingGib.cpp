@@ -23,12 +23,13 @@ static SfxRegister	g_RegisterFlyingGibs(SFX_FLYINGGIB, &g_FlyingGibs);
 
 int					g_nGibs;
 
-static char *s_pSplats[4] =						// 0x2010e124
+static char *s_pSplats[5] =						// 0x2010e124
 {
 	"sprites/surface/Splat1.spr",
 	"sprites/surface/Splat2.spr",
 	"sprites/surface/Splat3.spr",
-	"sprites/surface/Splat4.spr"
+	"sprites/surface/Splat4.spr",
+	"sprites/surface/Splat5.spr"
 };
 
 

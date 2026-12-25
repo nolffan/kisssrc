@@ -46,7 +46,6 @@ static char s_ArmorIcons[NUM_SAVE_ARMOR][32] =
 // Water, earth, air and fire: the characters 0 to 3.
 static char *s_pArmorKinds[NUM_CHARACTERS] = {"w", "e", "a", "f"};
 
-static char s_NameCharacters[] = "-0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 static int			g_nEditBoxes[] = {SAVEGAMEMENU_NAME};		// 0x201286c0
 static SaveGameMenu	*g_pSaveMenu;								// 0x201286c4
@@ -121,7 +120,7 @@ void SaveGameMenu::Load()
 
 	MenuEditBox *pName = (MenuEditBox*)m_pItems[SAVEGAMEMENU_NAME];
 	pName->LoadBox(GetTableString(279), g_pSettings->m_Group0444[13].m_Text, m_pMenuMgr, 180, EDITBOX_ALL, true);
-	pName->SetCharacters(s_NameCharacters);
+	pName->SetCharacters("-0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
 	pName->m_nX = 436;
 	pName->m_nY = 356;
 	pName->SetToolTip(GetTableString(280));

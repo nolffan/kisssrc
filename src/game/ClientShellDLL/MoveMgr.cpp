@@ -242,22 +242,22 @@ void MoveMgr::UpdateGround(DVector *pVel)
 }
 
 
-void MoveMgr::StepUp(bool bStep, DVector *pPos, bool bUp, bool bDown, bool p5, bool p6, float fHeight, int p8)
+void MoveMgr::StepUp(bool p1, bool p2, bool bUp, bool p4, bool p5, bool bDown, float fHeight, DVector *pPos)
 {
-	if(!bStep && !p5)
+	if(!p1 && !p2)
 	{
 		m_bWasUnderWater = false;
 		return;
 	}
 
 	DVector vPos = *pPos;
-	if(!p6 && !p5)
+	if(p5 || p4)
 	{
-		if(!bDown)
-			vPos.y -= fHeight;
+		if(bUp)
+			vPos.y += fHeight;
 	}
-	else if(bUp)
-		vPos.y += fHeight;
+	else if(bDown)
+		vPos.y -= fHeight;
 	if(bUp)
 		m_bWasUnderWater = true;
 	*pPos = vPos;
