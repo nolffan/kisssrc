@@ -13,7 +13,7 @@ class MultiMgr
 {
 	public:
 
-		void		SetLevel(int nLevel)	{m_nLevel = nLevel;}	// 0x100dd450
+		void		SetLevel(int nLevel);	// 0x100dd450
 		void		SendPlayer(HCLIENT hClient, CPlayerObj *pPlayer);	// 0x100fbe20
 		void		SendRemoved(HCLIENT hClient);			// 0x100fc210
 		void		Update();								// 0x100fc520

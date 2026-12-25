@@ -199,31 +199,31 @@ void SendCanRender(HCLIENT hClient)
 }
 
 
-DBOOL GetGameFolder(char *pBuf, int nLen)
+int GetGameFolder(char *pBuf, int nLen)
 {
 	if(pBuf && nLen > 1)
 	{
-		if(g_pServerDE->GetFullFilename("client.exe", pBuf, nLen) == LT_OK)
-			return DFALSE;
-		if(g_pServerDE->GetFullFilename("psycho.exe", pBuf, nLen) == LT_OK)
-			return DFALSE;
-		if(g_pServerDE->GetFullFilename("default.cfg", pBuf, nLen) == LT_OK)
-			return DFALSE;
+		if(g_pServerDE->GetFullFilename("client.exe", pBuf, nLen) == LT_OK ||
+			g_pServerDE->GetFullFilename("psycho.exe", pBuf, nLen) == LT_OK ||
+			g_pServerDE->GetFullFilename("default.cfg", pBuf, nLen) == LT_OK)
+			return 0;
 
 		pBuf[0] = 0;
 	}
 
-	return DTRUE;
+	return 1;
 }
 
 
-DBOOL EndWorld(DBYTE nExit)
+int EndWorld(int nExit)
 {
-	if(g_pServerDE->EndWorld() != LT_OK)
-		return DTRUE;
+	if(g_pServerDE->EndWorld() == LT_OK)
+	{
+		HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(0, MID_ENDWORLD);
+		g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)nExit);
+		g_pServerDE->EndMessage(hWrite);
+		return 0;
+	}
 
-	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(0, MID_ENDWORLD);
-	g_pServerDE->WriteToMessageByte(hWrite, nExit);
-	g_pServerDE->EndMessage(hWrite);
-	return DFALSE;
+	return 1;
 }

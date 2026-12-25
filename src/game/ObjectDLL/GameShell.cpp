@@ -85,7 +85,7 @@ class SaveFolder
 		void	Prepare(char *pSaveName);		// 0x100cffa0
 		void	GetFolder(char *pSaveName, char *pBuf, int nLen);	// 0x100d0040
 
-		DDWORD	m_Unknown00[68];
+		DDWORD	m_Unknown00[132];
 };
 
 // 0x10156ed8: a list with a fixed number of items.
@@ -378,7 +378,7 @@ void ServerShell::InitClient(CPlayerObj *pPlayer, HCLIENT hClient)
 	}
 
 	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(hClient, nMsg);
-	g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)pPlayer->m_nCharacter);
+	g_pServerDE->WriteToMessageByte(hWrite, pPlayer->GetCharacter());
 	DBYTE nId = (DBYTE)g_pServerDE->GetClientID(pPlayer->m_hClient);
 	g_pServerDE->WriteToMessageByte(hWrite, nId);
 	if(nMsg == MID_PLAYER_MULTIPLAYER_INIT)
@@ -389,10 +389,11 @@ void ServerShell::InitClient(CPlayerObj *pPlayer, HCLIENT hClient)
 
 CPlayerObj* ServerShell::CreatePlayer(HCLIENT hClient)
 {
-	char szName[100] = "";
+	char szName[100];
 	char szRefName[100];
 	CPlayerObj *pPlayer;
 
+	szRefName[0] = 0;
 	szName[0] = 0;
 	g_pServerDE->GetClientName(hClient, szName, 99);
 
@@ -417,7 +418,7 @@ CPlayerObj* ServerShell::CreatePlayer(HCLIENT hClient)
 		hRef = g_pServerDE->GetNextClientRef(hRef);
 	}
 
-	ObjectCreateStruct create;
+	ObjectCreate create;
 	pPlayer = CPlayerObj::Create(&create);
 	if(pPlayer)
 	{
@@ -425,7 +426,7 @@ CPlayerObj* ServerShell::CreatePlayer(HCLIENT hClient)
 		msg.WriteByte(12);
 		DBYTE nId = (DBYTE)g_pServerDE->GetClientID(hClient);
 		msg.WriteByte(nId);
-		msg.WriteByte((DBYTE)pPlayer->m_nCharacter);
+		msg.WriteByte(pPlayer->GetCharacter());
 		msg.SetSFXMessage();
 
 		ServerAppPrintf(1, "Created Player with id #%d\n", nId);
@@ -1427,42 +1428,40 @@ int ServerShell::LoadLevel(char *pLevel)
 	if(m_bServerApp == true)
 		g_pCommonLT->RunConsoleString("mapname none");
 
-	DBYTE nError;
 	if(!pLevel || !pLevel[0])
-		nError = 3;
-	else if(g_pServerDE->LoadWorld(pLevel, 3) != LT_OK)
-		nError = 2;
-	else
 	{
-		if(m_bServerApp == true)
-		{
-			char szName[256];
-			char szCommand[256];
-			_splitpath(pLevel, 0, 0, szName, 0);
-			_snprintf(szCommand, 255, "mapname %s", szName);
-			g_pCommonLT->RunConsoleString(szCommand);
-		}
-		return 0;
+		SendDialog(0, 3);
+		return 1;
 	}
 
-	SendDialog(0, nError);
-	return 1;
+	if(g_pServerDE->LoadWorld(pLevel, 3) != LT_OK)
+	{
+		SendDialog(0, 2);
+		return 1;
+	}
+
+	if(m_bServerApp == true)
+	{
+		char szName[256];
+		char szCommand[256];
+		_splitpath(pLevel, 0, 0, szName, 0);
+		_snprintf(szCommand, 255, "mapname %s", szName);
+		g_pCommonLT->RunConsoleString(szCommand);
+	}
+
+	return 0;
 }
 
 
 void ServerShell::CheckNextLevel()
 {
-	if(m_bNextLevel != true)
-		return;
+	if(m_bNextLevel == true)
+	{
+		if(m_GameInfo.m_nType)
+			NextLevel();
+		else
+			Unknown_1009c0e0();
 
-	if(m_GameInfo.m_nType == GAMETYPE_SINGLEPLAYER)
-	{
-		Unknown_1009c0e0();
-		m_bNextLevel = false;
-	}
-	else
-	{
-		NextLevel();
 		m_bNextLevel = false;
 	}
 }
@@ -1516,9 +1515,10 @@ bool ServerShell::GetWorldTitle(char *pWorld, char *pTitle, int nLen)
 {
 	char szFile[256];
 	char szInfo[260];
-	char szBuffer[400];
+	char szBuffer[412];
 	char *pArgs[5];
 	char *pPos;
+	char *pNext;
 	int nArgs;
 	DDWORD nInfoLen;
 
@@ -1540,12 +1540,13 @@ bool ServerShell::GetWorldTitle(char *pWorld, char *pTitle, int nLen)
 	DBYTE bMore;
 	do
 	{
-		bMore = (DBYTE)g_pServerDE->Parse(pPos, &pPos, szBuffer, pArgs, &nArgs);
+		bMore = (DBYTE)g_pServerDE->Parse(pPos, &pNext, szBuffer, pArgs, &nArgs);
 		if(nArgs > 1 && stricmp(pArgs[0], "WORLDNAME") == 0)
 		{
 			strncpy(pTitle, pArgs[1], nLen);
 			return true;
 		}
+		pPos = pNext;
 	} while(bMore);
 
 	return false;
@@ -1555,7 +1556,7 @@ bool ServerShell::GetWorldTitle(char *pWorld, char *pTitle, int nLen)
 void ServerShell::UpdateSessionName()
 {
 	char szSession[256];
-	char szName[256];
+	char szName[128];
 
 	g_pServerDE->GetSessionName(szSession, 256);
 	GetSessionValue(szName, szSession, "NAME");

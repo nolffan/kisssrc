@@ -1,6 +1,6 @@
 // CacheList.h -- a list of the files that the engine must load before the level starts.
 //
-// object.lto 0x100d6500 to 0x100d66d0. The names are ours.
+// object.lto 0x100d64e0 to 0x100d66d0. The names are ours.
 
 #ifndef __CACHELIST_H__
 #define __CACHELIST_H__
@@ -46,13 +46,7 @@ class CacheList : public CacheHead
 {
 	public:
 
-		void		Start()				// 0x100d64e0
-		{
-			if(m_pFirst)
-				Clear();
-			m_bActive = true;
-		}
-
+		void		Start();			// 0x100d64e0
 		void		Add(DDWORD nType, char *pName);
 		void		CacheAll();
 		bool		Find(char *pName);

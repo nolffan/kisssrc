@@ -26,7 +26,7 @@ DBOOL		IsPrintAllOn();								// 0x100f8fe0
 
 // These send the messages of the shell.
 void		SendCanRender(HCLIENT hClient);				// 0x100f9070
-DBOOL		GetGameFolder(char *pBuf, int nLen);		// 0x100f90e0: a file in the folder of the game
-DBOOL		EndWorld(DBYTE nExit);						// 0x100f9150
+int			GetGameFolder(char *pBuf, int nLen);		// 0x100f90e0: a file in the folder of the game
+int			EndWorld(int nExit);						// 0x100f9150
 
 #endif  // __PRINT_H__

@@ -17,6 +17,8 @@ class CPlayerObj : public CBaseClass
 
 		virtual bool	IsDead();							// slot 24: name ours, from ServerShell::HandleSaveGame
 
+		int			GetCharacter()	{return m_nCharacter;}
+
 		void		LoadDefaults(char *pModel, int nLoadType);			// 0x100f15d0
 		void		LoadSaved(char *pSaveName, int nLoadType);			// 0x100f17e0
 		void		Unknown_100f12a0(char *pModel, int nUnused);
