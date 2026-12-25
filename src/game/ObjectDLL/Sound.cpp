@@ -35,7 +35,7 @@ HSOUNDDE SoundInfo::PlayVolume(char *pName, DVector *pPos, DBYTE nPriority, int 
 {
 	m_dwFlags = PLAYSOUND_3D | PLAYSOUND_CTRL_VOL;
 	SetRadius(nRadius);
-	m_nPriority = nPriority;
+	m_nPriority = (DBYTE)nPriority;
 	SetName(pName);
 	m_vPosition = *pPos;
 	m_nVolume = nVolume;
@@ -48,7 +48,7 @@ HSOUNDDE SoundInfo::Play3D(char *pName, DVector *pPos, DBYTE nPriority, int nRad
 {
 	m_dwFlags = dwFlags | PLAYSOUND_3D;
 	SetRadius(nRadius);
-	m_nPriority = nPriority;
+	m_nPriority = (DBYTE)nPriority;
 	SetName(pName);
 	m_vPosition = *pPos;
 	return Start();
@@ -59,7 +59,7 @@ HSOUNDDE SoundInfo::PlayAmbient(char *pName, DVector *pPos, DBYTE nPriority, int
 {
 	m_dwFlags = dwFlags | PLAYSOUND_AMBIENT;
 	SetRadius(nRadius);
-	m_nPriority = nPriority;
+	m_nPriority = (DBYTE)nPriority;
 	SetName(pName);
 	m_vPosition = *pPos;
 	return Start();
@@ -78,7 +78,7 @@ HSOUNDDE SoundInfo::Play(char *pName, DVector *pPos)
 HSOUNDDE SoundInfo::PlayLocalVolume(char *pName, DBYTE nPriority, DBYTE nVolume, DDWORD dwFlags)
 {
 	m_dwFlags = PLAYSOUND_CTRL_VOL;
-	m_nPriority = nPriority;
+	m_nPriority = (DBYTE)nPriority;
 	SetName(pName);
 	m_nVolume = nVolume;
 	m_dwFlags |= dwFlags;
@@ -89,7 +89,7 @@ HSOUNDDE SoundInfo::PlayLocalVolume(char *pName, DBYTE nPriority, DBYTE nVolume,
 HSOUNDDE SoundInfo::PlayLocal(char *pName, DBYTE nPriority, DDWORD dwFlags)
 {
 	m_dwFlags = dwFlags;
-	m_nPriority = nPriority;
+	m_nPriority = (DBYTE)nPriority;
 	SetName(pName);
 	return Start();
 }
@@ -100,18 +100,18 @@ HSOUNDDE SoundInfo::PlayClientLocal(HOBJECT hObject, char *pName, DVector *pPos,
 	m_dwFlags = dwFlags | PLAYSOUND_CLIENTLOCAL | PLAYSOUND_3D;
 	SetRadius(nRadius);
 	m_hObject = hObject;
-	m_nPriority = nPriority;
+	m_nPriority = (DBYTE)nPriority;
 	SetName(pName);
 	m_vPosition = *pPos;
 	return Start();
 }
 
 
-HSOUNDDE SoundInfo::PlayAttached(char *pName, HOBJECT hObject, DBYTE nPriority, int nRadius, DDWORD dwFlags)
+HSOUNDDE SoundInfo::PlayAttached(char *pName, HOBJECT hObject, int nPriority, int nRadius, DDWORD dwFlags)
 {
 	m_dwFlags = dwFlags | PLAYSOUND_ATTACHED | PLAYSOUND_3D;
 	SetRadius(nRadius);
-	m_nPriority = nPriority;
+	m_nPriority = (DBYTE)nPriority;
 	SetName(pName);
 	m_hObject = hObject;
 	return Start();
@@ -174,7 +174,7 @@ SoundPlayer::~SoundPlayer()
 }
 
 
-void SoundPlayer::PlayAttachedTimed(char *pName, HOBJECT hObject, DBYTE nPriority, int nRadius)
+void SoundPlayer::PlayAttachedTimed(char *pName, HOBJECT hObject, int nPriority, int nRadius)
 {
 	Stop();
 	m_Info.m_dwFlags = PLAYSOUND_ATTACHED | PLAYSOUND_GETHANDLE;
@@ -194,7 +194,7 @@ void SoundPlayer::Stop()
 }
 
 
-void SoundPlayer::PlayLoop(char *pName, HOBJECT hObject, DBYTE nPriority, int nRadius)
+void SoundPlayer::PlayLoop(char *pName, HOBJECT hObject, int nPriority, int nRadius)
 {
 	Stop();
 	m_Info.m_dwFlags = PLAYSOUND_ATTACHED | PLAYSOUND_GETHANDLE | PLAYSOUND_LOOP;

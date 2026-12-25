@@ -31,6 +31,9 @@ class TickCounter
 
 		void	Reset()				{m_nLast = 0; m_nTicks = 0;}
 
+		void	Start()				{g_pServerDE->StartCounter(&m_Counter);}
+		void	Stop()				{Add(g_pServerDE->EndCounter(&m_Counter));}		// 0x100f8bb0
+
 		void	Add(DDWORD nTicks)
 		{
 			m_nLast = nTicks;
@@ -92,14 +95,14 @@ class TickCounterMgr
 		{
 			TickCounter *pCounter = Get(i);
 			if(pCounter)
-				g_pServerDE->StartCounter(&pCounter->m_Counter);
+				pCounter->Start();
 		}
 
 		void Stop(int i)
 		{
 			TickCounter *pCounter = Get(i);
 			if(pCounter)
-				pCounter->Add(g_pServerDE->EndCounter(&pCounter->m_Counter));
+				pCounter->Stop();
 		}
 
 		int Grow()					// 0x100fd690

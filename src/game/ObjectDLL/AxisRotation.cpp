@@ -14,7 +14,7 @@ extern DVector	g_vUp;					// 0x1016de48
 
 AxisRotation::AxisRotation()
 {
-	VEC_SET(m_vPoint, 0.0f, 0.0f, 0.0f);
+	VEC_INIT(m_vPoint);
 	VEC_SET(m_vUnknown0c, 1.0f, 0.0f, 0.0f);
 	VEC_SET(m_vUnknown18, 0.0f, 0.0f, 1.0f);
 	VEC_SET(m_vAxis, 0.0f, 1.0f, 0.0f);

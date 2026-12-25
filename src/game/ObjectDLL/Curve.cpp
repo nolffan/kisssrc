@@ -61,7 +61,7 @@ void Curve::AddPoint(float x, float y)
 {
 	if(!m_nPoints)
 	{
-		m_pPoints = new CurvePoint;
+		m_pPoints = new CurvePoint[1];
 		m_pPoints->x = x;
 		m_pPoints->y = y;
 		m_nPoints = 1;
@@ -109,7 +109,7 @@ float Curve::Get(float x)
 			return m_pPoints[nLow].Get(x);
 		}
 
-		int nMid = (nHigh + nLow) / 2;
+		int nMid = (nLow + nHigh) / 2;
 		if(x >= m_pPoints[nMid].x)
 			nLow = nMid;
 		else

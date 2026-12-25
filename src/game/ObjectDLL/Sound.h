@@ -33,7 +33,7 @@ class SoundInfo : public PlaySoundInfo
 		HSOUNDDE	PlayLocalVolume(char *pName, DBYTE nPriority, DBYTE nVolume, DDWORD dwFlags);
 		HSOUNDDE	PlayLocal(char *pName, DBYTE nPriority, DDWORD dwFlags);
 		HSOUNDDE	PlayClientLocal(HOBJECT hObject, char *pName, DVector *pPos, DBYTE nPriority, int nRadius, DDWORD dwFlags);
-		HSOUNDDE	PlayAttached(char *pName, HOBJECT hObject, DBYTE nPriority, int nRadius, DDWORD dwFlags);
+		HSOUNDDE	PlayAttached(char *pName, HOBJECT hObject, int nPriority, int nRadius, DDWORD dwFlags);
 
 		void		PrepareName();
 		void		Save(HMESSAGEWRITE hWrite);
@@ -87,9 +87,9 @@ class SoundPlayer
 						SoundPlayer();
 						~SoundPlayer();
 
-		void			PlayAttachedTimed(char *pName, HOBJECT hObject, DBYTE nPriority, int nRadius);
+		void			PlayAttachedTimed(char *pName, HOBJECT hObject, int nPriority, int nRadius);
 		void			Stop();
-		void			PlayLoop(char *pName, HOBJECT hObject, DBYTE nPriority, int nRadius);
+		void			PlayLoop(char *pName, HOBJECT hObject, int nPriority, int nRadius);
 		void			Play3D(char *pName, DVector *pPos, DBYTE nPriority, int nRadius, DDWORD dwFlags);
 		bool			IsDone();
 		void			PlayAmbient(char *pName, DVector *pPos, float fInner, float fOuter, bool bLoop);

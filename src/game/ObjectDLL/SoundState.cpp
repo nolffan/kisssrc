@@ -4,6 +4,7 @@
 
 #include "SoundState.h"
 #include "SaveLoad.h"
+#include "VecMath.h"
 
 
 SoundStateFiles::SoundStateFiles(char *pName, char *pStart, char *pLoop, char *pEnd, int nPriority, int nRadius)
@@ -101,46 +102,42 @@ void SoundState::SetState(int nState)
 	if(!m_pFiles || !m_hObject)
 		return;
 
-	switch(nState)
+	if(nState == SOUNDSTATE_OFF)
 	{
-		case SOUNDSTATE_OFF:
-			Stop();
-			break;
+		Stop();
+	}
+	else if(nState == SOUNDSTATE_START)
+	{
+		if(m_pFiles->m_Start.IsEmpty())
+			SetState(SOUNDSTATE_LOOP);
 
-		case SOUNDSTATE_START:
+		SoundInfo info;
+		HSOUNDDE hSound = info.PlayAttached(m_pFiles->m_Start, m_hObject, m_pFiles->m_nPriority, m_pFiles->m_nRadius, PLAYSOUND_GETHANDLE);
+		m_fTime = 0.0f;
+		if(g_pServerDE->GetSoundDuration(hSound, &m_fDuration) == DE_OK)
+			m_fDuration -= 0.55f;
+		else
+			m_fDuration = 1.0f;
+	}
+	else if(nState == SOUNDSTATE_LOOP)
+	{
+		if(m_pFiles->m_Loop.IsEmpty())
 		{
-			if(m_pFiles->m_Start.IsEmpty())
-				SetState(SOUNDSTATE_LOOP);
-
-			SoundInfo info;
-			HSOUNDDE hSound = info.PlayAttached(m_pFiles->m_Start, m_hObject, m_pFiles->m_nPriority, m_pFiles->m_nRadius, PLAYSOUND_GETHANDLE);
-			m_fTime = 0.0f;
-			if(g_pServerDE->GetSoundDuration(hSound, &m_fDuration) == DE_OK)
-				m_fDuration -= 0.55f;
-			else
-				m_fDuration = 1.0f;
-			break;
+			SetState(SOUNDSTATE_END);
+			return;
 		}
-
-		case SOUNDSTATE_LOOP:
-			if(m_pFiles->m_Loop.IsEmpty())
-			{
-				SetState(SOUNDSTATE_END);
-				return;
-			}
-			if(m_nState == SOUNDSTATE_START)
-				PlayLoop(m_pFiles->m_Loop, m_hObject, m_pFiles->m_nPriority, m_pFiles->m_nRadius);
-			break;
-
-		case SOUNDSTATE_END:
-			if(m_pFiles->m_End.IsEmpty())
-			{
-				SetState(SOUNDSTATE_OFF);
-				return;
-			}
-			if(m_nState != SOUNDSTATE_OFF && m_nState != SOUNDSTATE_END)
-				PlayAttachedTimed(m_pFiles->m_End, m_hObject, m_pFiles->m_nPriority, m_pFiles->m_nRadius);
-			break;
+		if(m_nState == SOUNDSTATE_START)
+			PlayLoop(m_pFiles->m_Loop, m_hObject, m_pFiles->m_nPriority, m_pFiles->m_nRadius);
+	}
+	else if(nState == SOUNDSTATE_END)
+	{
+		if(m_pFiles->m_End.IsEmpty())
+		{
+			SetState(SOUNDSTATE_OFF);
+			return;
+		}
+		if(m_nState != SOUNDSTATE_OFF && m_nState != SOUNDSTATE_END)
+			PlayAttachedTimed(m_pFiles->m_End, m_hObject, m_pFiles->m_nPriority, m_pFiles->m_nRadius);
 	}
 
 	m_nState = nState;

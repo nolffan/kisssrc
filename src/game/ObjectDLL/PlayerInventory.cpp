@@ -10,8 +10,9 @@
 void PlayerInventory::AddAndSend(int nID)
 {
 	ServerDE *pServerDE = g_pServerDE;
+	HCLIENT hClient = m_pPlayer->m_hClient;
 
-	HMESSAGEWRITE hMessage = pServerDE->StartMessage(m_pPlayer->m_hClient, MID_INVENTORY_ADD);
+	HMESSAGEWRITE hMessage = pServerDE->StartMessage(hClient, MID_INVENTORY_ADD);
 	if(hMessage)
 	{
 		pServerDE->WriteToMessageByte(hMessage, (DBYTE)nID);
@@ -25,8 +26,9 @@ void PlayerInventory::AddAndSend(int nID)
 void PlayerInventory::Add(int nID, int nCount)
 {
 	ServerDE *pServerDE = g_pServerDE;
+	HCLIENT hClient = m_pPlayer->m_hClient;
 
-	HMESSAGEWRITE hMessage = pServerDE->StartMessage(m_pPlayer->m_hClient, MID_INVENTORY_ADD_MULTI);
+	HMESSAGEWRITE hMessage = pServerDE->StartMessage(hClient, MID_INVENTORY_ADD_MULTI);
 	if(hMessage)
 	{
 		pServerDE->WriteToMessageByte(hMessage, (DBYTE)nID);
@@ -51,7 +53,8 @@ bool PlayerInventory::Remove(int nID, int nCount)
 
 	if(Inventory::Remove(nID, nCount))
 	{
-		HMESSAGEWRITE hMessage = pServerDE->StartMessage(pPlayer->m_hClient, MID_INVENTORY_REMOVE_MULTI);
+		HCLIENT hClient = pPlayer->m_hClient;
+		HMESSAGEWRITE hMessage = pServerDE->StartMessage(hClient, MID_INVENTORY_REMOVE_MULTI);
 		if(hMessage)
 		{
 			pServerDE->WriteToMessageByte(hMessage, (DBYTE)nID);
