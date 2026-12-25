@@ -27,9 +27,9 @@
 
 // The box of the player: standing and crouched.
 static DVector	s_vLadder;							// 0x201c5d98: the direction to the ladder
-static DVector	s_vMin(-20.0f, -48.0f, -20.0f);		// 0x201c5d88
-static DVector	s_vMax(20.0f, 48.0f, 20.0f);		// 0x201c5d78
-static DVector	s_vDuckMax(20.0f, 10.0f, 20.0f);	// 0x201c5d68
+static DVector	s_vMin(-20.0f, -46.0f, -20.0f);		// 0x201c5d88
+static DVector	s_vMax(20.0f, 46.0f, 20.0f);		// 0x201c5d78
+static DVector	s_vDuckMax(20.0f, 14.0f, 20.0f);	// 0x201c5d68
 
 static float	s_fDepthDrag[6] = {0.0f, 0.2f, 0.4f, 0.6f, 0.8f, 1.0f};		// 0x20118ab0
 static float	s_fGravity[8] = {0.0f, -300.0f, -600.0f, -1200.0f, -2400.0f, -3600.0f, -4800.0f, -6000.0f};	// 0x20118ac8
@@ -437,7 +437,7 @@ float MoveMgr::GetFriction()
 
 void MoveMgr::ApplyLadder(MoveContainer *pItem, DVector *pVel)
 {
-	g_pClientDE->SetObjectFlags(m_hObject, g_pClientDE->GetObjectFlags(m_hObject) & ~FLAG_GRAVITY);
+	RemoveObjectFlags(m_hObject, FLAG_GRAVITY);
 }
 
 
@@ -460,7 +460,7 @@ void MoveMgr::ApplyLiquid(MoveContainer *pItem, DVector *pVel)
 	{
 		if(nDepth > 3)
 		{
-			g_pClientDE->SetObjectFlags(m_hObject, g_pClientDE->GetObjectFlags(m_hObject) & ~FLAG_GRAVITY);
+			RemoveObjectFlags(m_hObject, FLAG_GRAVITY);
 			if(!m_bClimbing && ((!(m_dwFlags & (CONTROL_JUMP | CONTROL_MOVEUP)) && !m_bSwimming) || m_bSticky == true))
 				pVel->y += s_fGravity[pItem->m_nGravity] * m_fFrameTime;
 		}
@@ -527,7 +527,7 @@ void MoveMgr::ApplyLiquid(MoveContainer *pItem, DVector *pVel)
 	}
 	else
 	{
-		g_pClientDE->SetObjectFlags(m_hObject, g_pClientDE->GetObjectFlags(m_hObject) & ~FLAG_GRAVITY);
+		RemoveObjectFlags(m_hObject, FLAG_GRAVITY);
 
 		float fSpeed = VEC_MAG(*pVel);
 		if(fSpeed > fMax)
@@ -759,7 +759,7 @@ bool MoveMgr::CanJumpOut(DVector *pUp, DVector *pRight, DVector *pForward, DVect
 
 void MoveMgr::JumpOut(DVector *pUp, DVector *pRight, DVector *pForward, DVector *pVel)
 {
-	g_pClientDE->SetObjectFlags(m_hObject, g_pClientDE->GetObjectFlags(m_hObject) | FLAG_GRAVITY);
+	AddObjectFlags(m_hObject, FLAG_GRAVITY);
 	pForward->y = 0.0f;
 	*pForward *= VEC_INVMAG(*pForward);
 	VEC_MULSCALAR(*pVel, *pForward, 240.0f);
@@ -843,9 +843,9 @@ void MoveMgr::Move()
 	g_pPhysicsLT->SetAcceleration(m_hObject, &g_vZero);
 
 	if(!m_bSpectator && !m_bNoClip && !m_bTarget)
-		g_pClientDE->SetObjectFlags(m_hObject, g_pClientDE->GetObjectFlags(m_hObject) | FLAG_GRAVITY);
+		AddObjectFlags(m_hObject, FLAG_GRAVITY);
 	else
-		g_pClientDE->SetObjectFlags(m_hObject, g_pClientDE->GetObjectFlags(m_hObject) & ~FLAG_GRAVITY);
+		RemoveObjectFlags(m_hObject, FLAG_GRAVITY);
 
 	Rotation rView;
 	DVector vUp, vRight, vForward, vVel;
@@ -1055,7 +1055,7 @@ void MoveMgr::UpdateClientObject()
 {
 	HLOCALOBJ hClient = g_pClientDE->GetClientObject();
 	if(hClient)
-		g_pClientDE->SetObjectFlags(hClient, g_pClientDE->GetObjectFlags(hClient) | FLAG_CLIENTNONSOLID);
+		AddObjectFlags(hClient, FLAG_CLIENTNONSOLID);
 }
 
 
@@ -1149,16 +1149,16 @@ void MoveMgr::SetNoClip(bool bOn)
 		SetSpectator(false);
 		if(m_hObject)
 		{
-			g_pClientDE->SetObjectFlags(m_hObject, g_pClientDE->GetObjectFlags(m_hObject) & ~FLAG_SOLID);
-			g_pClientDE->SetObjectFlags(m_hObject, g_pClientDE->GetObjectFlags(m_hObject) | FLAG_GOTHRUWORLD);
+			RemoveObjectFlags(m_hObject, FLAG_SOLID);
+			AddObjectFlags(m_hObject, FLAG_GOTHRUWORLD);
 		}
 		m_bSwimming = false;
 		m_bUnderWater = false;
 	}
 	else if(m_hObject)
 	{
-		g_pClientDE->SetObjectFlags(m_hObject, g_pClientDE->GetObjectFlags(m_hObject) | FLAG_SOLID | FLAG_GRAVITY);
-		g_pClientDE->SetObjectFlags(m_hObject, g_pClientDE->GetObjectFlags(m_hObject) & ~FLAG_GOTHRUWORLD);
+		AddObjectFlags(m_hObject, FLAG_SOLID | FLAG_GRAVITY);
+		RemoveObjectFlags(m_hObject, FLAG_GOTHRUWORLD);
 		m_bOnGround = false;
 	}
 }
@@ -1171,13 +1171,13 @@ void MoveMgr::SetSpectator(bool bOn)
 	{
 		SetNoClip(false);
 		if(m_hObject)
-			g_pClientDE->SetObjectFlags(m_hObject, g_pClientDE->GetObjectFlags(m_hObject) & ~FLAG_SOLID);
+			RemoveObjectFlags(m_hObject, FLAG_SOLID);
 		m_bSwimming = false;
 		m_bUnderWater = false;
 	}
 	else if(m_hObject)
 	{
-		g_pClientDE->SetObjectFlags(m_hObject, g_pClientDE->GetObjectFlags(m_hObject) | FLAG_SOLID | FLAG_GRAVITY);
+		AddObjectFlags(m_hObject, FLAG_SOLID | FLAG_GRAVITY);
 		m_bOnGround = false;
 	}
 }
@@ -1415,7 +1415,7 @@ void MoveMgr::ReadImpulse(HMESSAGEREAD hRead)
 	DVector vVel, vAdd;
 	g_pClientDE->ReadFromMessageVector(hRead, &vAdd);
 	g_pPhysicsLT->GetVelocity(m_hObject, &vVel);
-	vVel += vAdd;
+	VEC_ADD(vVel, vAdd, vVel);
 	g_pPhysicsLT->SetVelocity(m_hObject, &vVel);
 	m_bOnGround = false;
 }

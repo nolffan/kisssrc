@@ -85,4 +85,16 @@ inline HLOCALOBJ CreateObject(ObjectCreateStruct *pStruct)
 	return g_hNewObject;
 }
 
+inline void AddObjectFlags(HLOCALOBJ hObject, DDWORD dwFlags)
+{
+	DDWORD dwOld = g_pClientDE->GetObjectFlags(hObject);
+	g_pClientDE->SetObjectFlags(hObject, dwOld | dwFlags);
+}
+
+inline void RemoveObjectFlags(HLOCALOBJ hObject, DDWORD dwFlags)
+{
+	DDWORD dwOld = g_pClientDE->GetObjectFlags(hObject);
+	g_pClientDE->SetObjectFlags(hObject, dwOld & ~dwFlags);
+}
+
 #endif  // __CLIENTGLOBALS_H__

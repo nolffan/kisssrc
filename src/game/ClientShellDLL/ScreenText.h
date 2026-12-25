@@ -145,7 +145,7 @@ class PoolList : public Pool<T>
 			m_pLast = pItem;
 		}
 
-		void			Remove(T *pItem)
+		bool			Remove(T *pItem)						// 0x200d52d0
 		{
 			if(pItem == m_pFirst && pItem == m_pLast)
 			{
@@ -171,6 +171,7 @@ class PoolList : public Pool<T>
 				m_pFirst->m_pPrev = 0;
 			}
 			Free(pItem);
+			return true;
 		}
 
 		T				*m_pFirst;				// +0x0c
@@ -190,8 +191,7 @@ class ScreenText
 		void		Update();											// 0x200d50c0
 		bool		Remove(ScreenLine *pLine)							// 0x200d52d0
 		{
-			m_Lines.Remove(pLine);
-			return true;
+			return m_Lines.Remove(pLine);
 		}
 		void		LoadFonts(char *pName, int nExtraSpace);			// 0x200d5380
 		void		FreeFonts();										// 0x200d5500

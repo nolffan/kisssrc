@@ -363,7 +363,7 @@ void ClientSettings::Link(int nGroup, int nItem, bool bLinked, float fVal, char 
 	if(pInfo->m_pText && pText)
 	{
 		int nLen = strlen(pText);
-		if(nLen > sizeof(g_MapDir)-1)
+		if(nLen > (int)sizeof(g_MapDir)-1)
 			nLen = sizeof(g_MapDir)-1;
 		strncpy(pInfo->m_pText, pText, nLen);
 		pInfo->m_pText[nLen] = 0;
@@ -617,7 +617,7 @@ void ClientSettings::Apply()
 
 bool ClientSettings::HasVar(char *pName)
 {
-	return g_pCommonLT->GetConVar(pName) != 0;
+	return g_pCommonLT->GetConVar(pName) ? true : false;
 }
 
 

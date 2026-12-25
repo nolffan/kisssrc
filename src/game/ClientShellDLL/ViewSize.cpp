@@ -45,7 +45,7 @@ void SetViewFOV(float fFov, HLOCALOBJ *phCamera)
 	else if(fFov > MAX_FOV)
 		fFov = MAX_FOV;
 
-	if(fFov != MATH_HALFPI)
+	if(fFov != g_fViewFOV)
 	{
 		g_fViewFOV = fFov;
 		g_pClientShell->m_pDisplay->RequestClear();

@@ -307,7 +307,7 @@ void Crosshair::FindTarget()
 
 	g_pClientShell->GetCameraPos(&vCamera);
 	g_pClientShell->GetCameraRotation(&rCamera);
-	g_pClientDE->EulerRotateX(&rCamera, -fAngle * MATH_PI * (1.0f/180.0f));
+	g_pClientDE->EulerRotateX(&rCamera, (float)(-fAngle * MATH_PI) * (1.0f/180.0f));
 	rCamera.GetVectors(&vForward, &vUp, &vRight);
 
 	HLOCALOBJ hLocked = 0;

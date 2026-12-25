@@ -1123,7 +1123,7 @@ void PlayerView::PlaceTorso()
 
 	float fPart = 0.5f;
 	if(m_fPitch <= 0.0f)
-		fPart = ((float)sin(fabs(m_fPitch) / MATH_HALFPI * MATH_HALFPI) + 1.0f) * 0.5f;
+		fPart = ((float)sin(fabs(m_fPitch) * MATH_HALFPI) + 1.0f) * 0.5f;
 	rRot.RotateAroundAxis(&vRight, fPart * m_fPitch + TORSO_PITCH);
 	g_pClientDE->SetObjectPosAndRotation(m_hTorso, &m_vPos, &rRot);
 
@@ -1153,7 +1153,7 @@ void PlayerView::PlaceHead(HLOCALOBJ hHead, DVector *pPos, DRotation *pRot)
 		return;
 	}
 
-	float fPart = (float)cos(fabs(m_fPitch) / MATH_HALFPI * MATH_HALFPI) * 0.75f + 1.0f;
+	float fPart = (float)cos(fabs(m_fPitch) * MATH_HALFPI) * 0.75f + 1.0f;
 	if(!m_bDead)
 	{
 		DVector vForward, vUp, vRight;
@@ -1293,7 +1293,7 @@ void PlayerView::Gib()
 		{
 			g_pClientDE->GetObjectPos(m_hParts[i], &vPos);
 			GetGibSpeed(&vPos, &vCenter, &vDir, &fSpeed);
-			g_pClientDE->SetObjectFlags(m_hParts[i], g_pClientDE->GetObjectFlags(m_hParts[i]) | FLAG_GRAVITY);
+			AddObjectFlags(m_hParts[i], FLAG_GRAVITY);
 			g_GibMgr.Add(m_hParts[i], &vDir, 0, fSpeed, 1.0f, 0.85f, 5.0f, 0);
 			m_hParts[i] = 0;
 			nDone++;
@@ -1346,7 +1346,7 @@ static inline void MakeLightning(PolyStrip *pStrip, StripColor *pColor, StripRin
 	pStrip->AddCylinder(pStart, pEnd);
 
 	HLOCALOBJ hStrip = pStrip->m_hStrip;
-	g_pClientDE->SetObjectFlags(hStrip, g_pClientDE->GetObjectFlags(hStrip) | 0x10);
+	AddObjectFlags(hStrip, 0x10);
 }
 
 

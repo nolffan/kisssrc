@@ -712,7 +712,7 @@ void PamphletViewer::DrawModel()
 		{
 			DRotation rRot;
 			ROT_INIT(rRot);
-			g_pClientDE->EulerRotateY(&rRot, (fYRot * MATH_PI) * (1.0f/180.0f));
+			g_pClientDE->EulerRotateY(&rRot, (float)(fYRot * MATH_PI) * (1.0f/180.0f));
 			g_pClientDE->SetObjectRotation(m_hModel, &rRot);
 		}
 	}

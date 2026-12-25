@@ -33,9 +33,9 @@ bool Projection::Project(DVector *pPos, float *pX, float *pY, DVector *pView)
 void Projection::Init(DDWORD nWidth, DDWORD nHeight, int x, int y, float fFovX, float fFovY)
 {
 	float fWidth = (float)(int)nWidth;
-	m_fScaleX = fWidth / ((float)tan(fFovX * MATH_PI * (1.0f/180.0f) * 0.5f) * 2.0f);
+	m_fScaleX = fWidth / ((float)tan((float)((float)(fFovX * MATH_PI) * (1.0f/180.0f)) * 0.5f) * 2.0f);
 	float fHeight = (float)(int)nHeight;
-	m_fScaleY = fHeight / ((float)tan(fFovY * MATH_PI * (1.0f/180.0f) * 0.5f) * 2.0f);
+	m_fScaleY = fHeight / ((float)tan((float)((float)(fFovY * MATH_PI) * (1.0f/180.0f)) * 0.5f) * 2.0f);
 	m_fCenterX = fWidth * 0.5f + x;
 	m_fCenterY = fHeight * 0.5f + y;
 }

@@ -24,7 +24,7 @@ void Interval::Add(float fTime)
 
 bool Interval::Take(float fStep, float *pLeft)
 {
-	if(m_fTime >= fStep)
+	if(fStep <= m_fTime)
 	{
 		m_fTime -= fStep;
 		*pLeft = m_fTime;

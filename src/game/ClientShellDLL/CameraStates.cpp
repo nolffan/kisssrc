@@ -27,7 +27,7 @@
 #define SWAY_RATE_Y			0.680678427f
 #define SWAY_RATE_ROLL		0.994837701f
 
-#define DEGREES(a)			((a) * MATH_PI * (1.0f/180.0f))
+#define DEGREES(a)			((float)((float)((a) * MATH_PI) * (1.0f/180.0f)))
 
 
 CameraState::CameraState()
@@ -1312,11 +1312,8 @@ void UpdateCameraShift(float fTime)
 		fSize = s_fShakeSize;
 		s_fShakeSize -= fTime * 0.4f;
 		if(s_fShakeSize < 0.0f)
-		{
 			s_fShakeSize = 0.0f;
-			s_bShake = false;
-		}
-		else if(!(s_fShakeSize > 0.0f))
+		if(!(s_fShakeSize > 0.0f))
 			s_bShake = false;
 	}
 
@@ -1336,10 +1333,10 @@ void ShakeCamera(DVector *pPos, float fSize)
 	VEC_SUB(vDist, *pPos, vPos);
 
 	float fDist = VEC_MAGSQR(vDist);
-	if(fDist > 0.00001)
-		fDist = (float)sqrt(fDist);
-	else
+	if(fDist <= 0.00001)
 		fDist = 0.0f;
+	else
+		fDist = (float)sqrt(fDist);
 
 	fSize = (fSize - fDist * (1.0f/1024.0f)) * 0.5f;
 	if(fSize < s_fShakeSize)
