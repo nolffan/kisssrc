@@ -56,19 +56,44 @@ extern DVector	g_vUp;					// 0x1016de48
 
 #define SPR_LIGHTNING	"sprites/credits/lightning.spr"
 
-// Makes a vector of length 1, and gives the old length. A short vector becomes 0, 0, 1.
-inline float NormalizeXZ(DVector &vDir)
+// A direction. (The name is ours.)
+class Direction : public DVector
 {
-	float fLen = vDir.x*vDir.x + vDir.z*vDir.z;
-	if(fLen < 0.0001f)
-	{
-		vDir.Init(0.0f, 0.0f, 1.0f);
-		return 0.0f;
-	}
-	fLen = (float)sqrt(fLen);
-	vDir *= 1.0f / fLen;
-	return fLen;
-}
+	public:
+
+		// Makes the length 1, and gives the old length. A short vector
+		// becomes 0, 0, 1. (0x10018a20)
+		float		Normalize()
+		{
+			float fLen = MagSqr();
+			if(fLen < 0.0001f)
+			{
+				Init(0.0f, 0.0f, 1.0f);
+				return 0.0f;
+			}
+			fLen = (float)sqrt(fLen);
+			*this *= 1.0f / fLen;
+			return fLen;
+		}
+};
+
+// A function that some points give, with a line between two points.
+class Curve
+{
+	public:
+
+					Curve();										// 0x10002c40
+					~Curve();										// 0x10002c50
+
+		void		SetLine(float x1, float y1, float x2, float y2);	// 0x10102c70
+		void		AddPoint(float x, float y);						// 0x10102ca0
+		float		Get(float x);									// 0x10102db0
+
+		DDWORD		m_Unknown00;
+		DDWORD		m_Unknown04;
+};
+
+void	AddExplosion(DVector *pPos);									// 0x100da3c0 (name ours)
 
 // A string property goes to an array of 127 characters.
 #define COPY_SCRIPTNAME(dest, src) \

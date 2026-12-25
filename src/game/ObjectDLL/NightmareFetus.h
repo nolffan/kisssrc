@@ -82,6 +82,8 @@ class CNightmareFetus : public CBaseClass
 
 		DBYTE			m_Unknown054[0x11c];
 		EyeCountList	m_Eyes;						// +0x170
+		HOBJECT			m_hHead;					// +0x174
+		HATTACHMENT		m_hHeadAttachment;			// +0x178
 };
 
 #endif  // __NIGHTMAREFETUS_H__

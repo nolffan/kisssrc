@@ -493,6 +493,18 @@ SOURCE=.\BossObstruction.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BossBlackwell.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossBlackwellMissile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NightmareHead.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseStargrave.h
 # End Source File
 # Begin Source File
@@ -562,6 +574,14 @@ SOURCE=.\BossEffectBattlePoint.h
 # Begin Source File
 
 SOURCE=.\BossObstruction.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossBlackwell.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\NightmareHead.h
 # End Source File
 # End Target
 # End Project

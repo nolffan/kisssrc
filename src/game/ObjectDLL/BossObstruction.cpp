@@ -101,12 +101,13 @@ void CBossObstructionCircle::InitialUpdate(int nType)
 // True if the circle is in the path from pFrom to pTo. The height is not important.
 bool CBossObstructionCircle::IsBlocking(DVector *pFrom, DVector *pTo)
 {
-	DVector vDir, vCenter, vDiff;
+	Direction vDir;
+	DVector vCenter, vDiff;
 
 	vDir.x = pTo->x - pFrom->x;
 	vDir.y = 0.0f;
 	vDir.z = pTo->z - pFrom->z;
-	float fLen = NormalizeXZ(vDir);
+	float fLen = vDir.Normalize();
 	if(fLen < 5.0f)
 	{
 		vDiff.x = pFrom->x - m_vPos.x;
@@ -142,12 +143,13 @@ bool CBossObstructionCircle::IsBlocking(DVector *pFrom, DVector *pTo)
 // Gives the two points at the sides of the circle where a line from pPos touches it.
 void CBossObstructionCircle::GetSides(DVector *pPos, DVector *pUnused, DVector *pSide1, DVector *pSide2)
 {
-	DVector vDir, vPerp;
+	Direction vDir;
+	DVector vPerp;
 
 	vDir.x = pPos->x - m_vPos.x;
 	vDir.y = 0.0f;
 	vDir.z = pPos->z - m_vPos.z;
-	float fLen = NormalizeXZ(vDir);
+	float fLen = vDir.Normalize();
 	if(fLen < m_fRadius + SIDE_SPACE)
 		fLen = m_fRadius + SIDE_SPACE;
 
