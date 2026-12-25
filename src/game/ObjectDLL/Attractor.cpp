@@ -204,6 +204,11 @@ COrbiter::COrbiter(DBYTE nType) : CBaseClass(nType), m_hAttractor(0)
 }
 
 
+COrbiter::~COrbiter()		// 0x10067840
+{
+}
+
+
 void COrbiter::PreCreate(ObjectCreate *pCreate, int nType)
 {
 	CBaseClass::PreCreate(pCreate, nType);
