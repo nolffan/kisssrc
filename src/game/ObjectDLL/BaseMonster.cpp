@@ -60,6 +60,13 @@ static char	*s_SplatterSounds[] =			// 0x10134edc
 	"sounds/damage/splatter3.wav"
 };
 
+static inline void ScaleVector(DVector &vDest, const DVector &vSrc, float fScale)
+{
+	vDest.x = vSrc.x * fScale;
+	vDest.y = vSrc.y * fScale;
+	vDest.z = vSrc.z * fScale;
+}
+
 static bool	s_bInvisible;					// 0x10156ef0
 
 
@@ -622,14 +629,12 @@ void CBaseMonster::UpdateStuck()
 	{
 		if(m_Goal.m_nType == MOVEGOAL_ENEMY || m_Goal.m_nType == MOVEGOAL_POS)
 		{
-			float fZ = m_Goal.GetPos().z - m_vPos.z;
-			fZ *= fZ;
-			float fX = m_Goal.GetPos().x - m_vPos.x;
-			fX *= fX;
-			if(m_fReachedGoalDist * m_fReachedGoalDist >= fX + fZ)
+			DVector vDiff;
+			VEC_SUB(vDiff, m_Goal.GetPos(), m_vPos);
+			float fDist = vDiff.x * vDiff.x + vDiff.z * vDiff.z;
+			if(m_fReachedGoalDist * m_fReachedGoalDist >= fDist)
 			{
-				float fY = m_Goal.GetPos().y - m_vPos.y;
-				if(fY * fY + fX + fZ > 192.0f * 192.0f)
+				if(vDiff.y * vDiff.y + fDist > 192.0f * 192.0f)
 					m_Stuck.m_bStuck = true;
 			}
 		}
@@ -763,10 +768,7 @@ void CBaseMonster::AccelerateTo(DVector vDir, float fSpeed, DVector *pVel, float
 		ResetStuck();
 
 	DVector vNorm;
-	float fScale = 1.0f / VEC_MAG(vDir);
-	vNorm.x = fScale * vDir.x;
-	vNorm.y = fScale * vDir.y;
-	vNorm.z = fScale * vDir.z;
+	ScaleVector(vNorm, vDir, 1.0f / VEC_MAG(vDir));
 	float fAdd = fSpeed - VEC_DOT(vNorm, *pVel);
 	if(fAdd <= 0.0f)
 		return;
@@ -785,11 +787,10 @@ void CBaseMonster::AccelerateTo(DVector vDir, float fSpeed, DVector *pVel, float
 
 void CBaseMonster::AccelerateLimited(DVector vDir, float fMax, DVector *pVel, float fAccel, float fTime)
 {
-	VEC_NORM(vDir);
-	float fAdd = fAccel * fTime;
-	pVel->x += fAdd * vDir.x;
-	pVel->y += fAdd * vDir.y;
-	pVel->z += fAdd * vDir.z;
+	DVector vNorm;
+	ScaleVector(vNorm, vDir, 1.0f / VEC_MAG(vDir));
+	ScaleVector(vDir, vNorm, fAccel * fTime);
+	VEC_ADD(*pVel, *pVel, vDir);
 
 	float fSpeed = VEC_MAG(*pVel);
 	if(fSpeed > fMax)
@@ -911,8 +912,6 @@ static inline bool IsLevelStarted()
 
 void CBaseMonster::Update()
 {
-	DVector vVel;
-
 	m_fTime = g_pServerDE->GetTime();
 	m_fFrameTime = g_pServerDE->GetFrameTime();
 	g_pServerDE->GetObjectPos(m_hObject, &m_vPos);
@@ -954,6 +953,7 @@ void CBaseMonster::Update()
 		m_pLastVolume = CNodeVolume::FromHandle(hVolume);
 		m_pScript->OnLoaded();
 
+		DVector vVel;
 		g_pServerDE->Physics()->GetVelocity(m_hObject, &vVel);
 		if(vVel.x == 0.0f && vVel.y == 0.0f && vVel.z == 0.0f)
 		{
@@ -1003,6 +1003,7 @@ void CBaseMonster::Update()
 	else
 	{
 		m_bPaused = true;
+		DVector vVel;
 		g_pServerDE->GetVelocity(m_hObject, &vVel);
 		vVel.x = 0.0f;
 		vVel.z = 0.0f;
@@ -1300,8 +1301,8 @@ void CBaseMonster::DropItem(DVector *pVel)
 		pItem->m_nCount = m_nDropCount;
 
 		DVector vMax, vMin;
-		VEC_SET(vMax, 24.0f, 24.0f, 24.0f);
-		VEC_SET(vMin, -24.0f, -24.0f, -24.0f);
+		vMax.x = vMax.y = vMax.z = 24.0f;
+		vMin.x = vMin.y = vMin.z = -24.0f;
 		pItem->SetDims(&vMin, &vMax, false);
 		SetUserFlags(pItem->m_hObject, GetUserFlags(pItem->m_hObject) | 2);
 
@@ -1664,7 +1665,7 @@ __forceinline void CBaseMonster::MoveSmooth()
 		if(m_bOnGround == true || m_bJump == true)
 		{
 			m_Goal.UpdateDir(m_vPos);
-			if(m_Goal.m_fDist < m_Goal.m_fRadius)
+			if(m_Goal.m_fRadius > m_Goal.GetDist())
 			{
 				AIPrintf(this, "  Reached Goal");
 				AIPrintf(this, "    m_Goal.GetDistance = %.2f", m_Goal.m_fDist);
@@ -1675,13 +1676,14 @@ __forceinline void CBaseMonster::MoveSmooth()
 			DVector vOld, vVel, vMove;
 			g_pPhysicsLT->GetVelocity(m_hObject, &vOld);
 			vVel = vOld;
-			if(m_Goal.m_nType == MOVEGOAL_TEMP)
+			if(m_Goal.m_nType != MOVEGOAL_TEMP)
 			{
-				DVector vDir = m_Goal.m_vDir;
-				VEC_MULSCALAR(vMove, vDir, m_fRunSpeed);
+				VEC_MULSCALAR(vMove, m_vForward, m_fRunSpeed);
 			}
 			else
-				VEC_MULSCALAR(vMove, m_vForward, m_fRunSpeed);
+			{
+				VEC_MULSCALAR(vMove, m_Goal.GetDir(), m_fRunSpeed);
+			}
 			AccelerateTo(vMove, m_fRunSpeed, &vVel, FRICTION, m_fMoveInterval);
 			vVel.y = vOld.y;
 			m_Stuck.SetVel(m_hObject, &vVel);
@@ -1709,21 +1711,20 @@ void CBaseMonster::UpdateMovement_Aggressive()
 		if(m_bOnGround == true)
 		{
 			m_Goal.UpdateDir(m_vPos);
-			if(m_Goal.m_fDist < m_fReachedGoalDist)
+			if(m_Goal.GetDist() < m_fReachedGoalDist)
 				GoalReached();
 
 			DVector vOld, vVel;
 			g_pPhysicsLT->GetVelocity(m_hObject, &vOld);
-			if(m_Goal.m_nType == MOVEGOAL_TEMP)
-			{
-				DVector vDir = m_Goal.m_vDir;
-				vVel.x = m_fRunSpeed * vDir.x;
-				vVel.z = m_fRunSpeed * vDir.z;
-			}
-			else
+			if(m_Goal.m_nType != MOVEGOAL_TEMP)
 			{
 				vVel.x = m_fRunSpeed * m_vForward.x;
 				vVel.z = m_fRunSpeed * m_vForward.z;
+			}
+			else
+			{
+				vVel.x = m_fRunSpeed * m_Goal.GetDir().x;
+				vVel.z = m_fRunSpeed * m_Goal.GetDir().z;
 			}
 			vVel.y = vOld.y;
 			m_Stuck.SetVel(m_hObject, &vVel);
@@ -1879,7 +1880,7 @@ void CBaseMonster::UpdateMovement_Defensive()
 			}
 			else
 			{
-				if(m_Goal.m_fDist < m_fReachedGoalDist)
+				if(m_Goal.GetDist() < m_fReachedGoalDist)
 					GoalReached();
 				vVel.x = m_fRunSpeed * m_vForward.x;
 				vVel.z = m_fRunSpeed * m_vForward.z;
@@ -2109,7 +2110,7 @@ void CBaseMonster::UpdateMovement_Hunt()
 		if(m_bOnGround == true)
 		{
 			m_Goal.UpdateDir(m_vPos);
-			if(m_Goal.m_fDist < m_fReachedGoalDist)
+			if(m_Goal.GetDist() < m_fReachedGoalDist)
 			{
 				GoalReached();
 				return;
@@ -2117,16 +2118,15 @@ void CBaseMonster::UpdateMovement_Hunt()
 
 			DVector vOld, vVel;
 			g_pPhysicsLT->GetVelocity(m_hObject, &vOld);
-			if(m_Goal.m_nType == MOVEGOAL_TEMP)
-			{
-				DVector vDir = m_Goal.m_vDir;
-				vVel.x = m_fRunSpeed * vDir.x;
-				vVel.z = m_fRunSpeed * vDir.z;
-			}
-			else
+			if(m_Goal.m_nType != MOVEGOAL_TEMP)
 			{
 				vVel.x = m_fRunSpeed * m_vForward.x;
 				vVel.z = m_fRunSpeed * m_vForward.z;
+			}
+			else
+			{
+				vVel.x = m_fRunSpeed * m_Goal.GetDir().x;
+				vVel.z = m_fRunSpeed * m_Goal.GetDir().z;
 			}
 			vVel.y = vOld.y;
 			m_Stuck.SetVel(m_hObject, &vVel);
@@ -2370,10 +2370,23 @@ void CBaseMonster::UpdateAI_Pain()
 
 void CBaseMonster::UpdateMovement_Pain()
 {
+	DVector vVel;
+
 	if(m_dwFlags & AIF_ACCELERATE)
-		SlowDown();
+	{
+		DVector vOld;
+
+		g_pPhysicsLT->GetVelocity(m_hObject, &vOld);
+		vVel = vOld;
+		AccelerateTo(DVector(0.0f, 0.0f, 0.0f), 0.0f, &vVel, FRICTION, m_fMoveInterval);
+		vVel.y = vOld.y;
+		m_Stuck.SetVel(m_hObject, &vVel);
+	}
 	else
-		StopMoving();
+	{
+		g_pPhysicsLT->GetVelocity(m_hObject, &vVel);
+		m_Stuck.Stop(m_hObject, &vVel, &m_vPos, &m_vForward, m_fTime);
+	}
 }
 
 
@@ -2583,7 +2596,7 @@ void CBaseMonster::UpdateMovement_Jump()
 	if(m_Goal.m_bSet == true)
 	{
 		m_Goal.UpdateDir(m_vPos);
-		if(m_Goal.m_fDist < m_Goal.m_fRadius)
+		if(m_Goal.m_fRadius > m_Goal.GetDist())
 		{
 			AIPrintf(this, "  Reached Goal");
 			AIPrintf(this, "    m_Goal.GetDistance = %.2f", m_Goal.m_fDist);
@@ -2599,13 +2612,14 @@ void CBaseMonster::UpdateMovement_Jump()
 		}
 		else
 		{
-			if(m_Goal.m_nType == MOVEGOAL_TEMP)
+			if(m_Goal.m_nType != MOVEGOAL_TEMP)
 			{
-				DVector vDir = m_Goal.m_vDir;
-				VEC_MULSCALAR(vMove, vDir, m_fRunSpeed);
+				VEC_MULSCALAR(vMove, m_vForward, m_fRunSpeed);
 			}
 			else
-				VEC_MULSCALAR(vMove, m_vForward, m_fRunSpeed);
+			{
+				VEC_MULSCALAR(vMove, m_Goal.GetDir(), m_fRunSpeed);
+			}
 			AccelerateLimited(vMove, m_fRunSpeed, &vVel, FRICTION, m_fMoveInterval);
 		}
 		m_Stuck.SetVel(m_hObject, &vVel);

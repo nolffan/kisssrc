@@ -99,6 +99,8 @@ class AIGoal
 		}
 
 		DVector			GetPos()		{return m_vPos;}
+		DVector			GetDir()		{return m_vDir;}
+		float			GetDist()		{return m_fDist;}
 
 		void			Update()
 		{
