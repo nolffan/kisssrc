@@ -101,6 +101,54 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\KeyBindings.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MainMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Menu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuButton.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuCheckBox.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuControl.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuCursor.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuDialog.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuEditBox.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MenuMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MouseCamera.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\RotatingCamera.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\Shared\ExternalData.cpp
 # End Source File
 # Begin Source File

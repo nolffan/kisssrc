@@ -15,7 +15,10 @@ class DisplayMgr
 						DisplayMgr();									// 0x200e2720
 						~DisplayMgr();									// 0x200e2740
 
+		int				InitScreen();									// 0x200e2770: after each new mode
+		void			SaveMode();										// 0x200e2800: puts the mode in the settings
 		int				Init(struct RMode_t *pMode, int p2);			// 0x200e28d0
+		int				RestoreMode(int nReason);						// 0x200e29b0: the last mode
 		void			ShowTitle(HLOCALOBJ hCamera);					// 0x200e2b50
 		void			Clear();										// 0x200e2c30
 		void			Flip(DDWORD dwFlags);							// 0x200e2c60
@@ -23,16 +26,33 @@ class DisplayMgr
 		// From 640 x 480 to the size of the screen.
 		void			ScalePos(DDWORD x, DDWORD y, int *pX, int *pY)	// 0x200e2cc0
 		{
-			float fScaleX = m_nWidth * (1.0f/640.0f);
 			float fScaleY = m_nHeight * (1.0f/480.0f);
+			float fScaleX = m_nWidth * (1.0f/640.0f);
 			*pX = (int)(x * fScaleX);
 			*pY = (int)(y * fScaleY);
 		}
 
-		DBYTE			m_Unknown000[0x20c];
-		DDWORD			m_nWidth;				// +0x20c
-		DDWORD			m_nHeight;				// +0x210
-		DBYTE			m_Unknown214[0x374];
+		// Each buffer needs a clear.
+		void			RequestClear()
+		{
+			m_bClear = true;
+			m_nClears = m_nBuffers;
+			m_nBuffer = 0;
+			m_nLastBuffer = -1;
+		}
+
+		DBYTE			m_Unknown000[0x1f8];
+		HSURFACE		m_hScreen;				// +0x1f8
+		DBYTE			m_Unknown1fc[0x10];
+		DDWORD			m_nHeight;				// +0x20c
+		DDWORD			m_nWidth;				// +0x210
+		int				m_nClears;				// +0x214: the buffers that still need a clear
+		bool			m_bClear;				// +0x218
+		int				m_nBuffers;				// +0x21c
+		int				m_nBuffer;				// +0x220
+		int				m_nLastBuffer;			// +0x224: or -1
+		bool			m_bAlwaysClear;			// +0x228
+		DBYTE			m_Unknown22c[0x35c];
 };
 
 #endif  // __DISPLAYMGR_H__

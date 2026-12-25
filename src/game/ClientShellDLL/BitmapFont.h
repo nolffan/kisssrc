@@ -50,6 +50,7 @@ class BitmapFont : public FontFile
 						~BitmapFont();					// 0x200b2450
 
 		virtual int		Read(char *pFilename);			// 0x200b24f0: with the files of the engine
+		virtual short	GetWidth(char c);				// 0x200b36b0: with the extra space
 
 		void			Term();							// 0x200b24a0
 		bool			Init(ClientDE *pClientDE, DisplayMgr *pDisplay, char *pName, bool bOptimize);	// 0x200b2550
@@ -65,6 +66,8 @@ class BitmapFont : public FontFile
 		bool			DrawClear(HSURFACE hDest, int x, int y, char *pText);			// 0x200b3300: not sure
 
 		void			GetTextSize(char *pText, int *pWidth, int *pHeight);			// 0x200b3180
+
+		DDWORD			GetHeight()		{return m_hSurface ? m_nHeight : 0;}
 
 		ClientDE		*m_pClientDE;			// +0x520
 		class DisplayMgr	*m_pDisplay;		// +0x524
