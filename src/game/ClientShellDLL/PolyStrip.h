@@ -92,6 +92,22 @@ struct StripQuad
 	StripVertex	m_Corners[4];		// +0x04: 0 and 1 are the start, 2 and 3 the end; 0 and 2 are one long side
 };
 
+// A line system. pSprite can be NULL.
+inline HLOCALOBJ MakeLineSystem(DDWORD dwFlags, char *pSprite)
+{
+	ObjectCreateStruct create;
+	INIT_OBJECTCREATESTRUCT(create);
+	create.m_ObjectType = OT_LINESYSTEM;
+	create.m_Flags = dwFlags | FLAG_VISIBLE;
+	create.m_Flags2 = 0x10;
+	if(pSprite)
+	{
+		create.m_Flags |= FLAG_LINESYSTEMSPRITE;
+		strcpy(create.m_SkinName, pSprite);
+	}
+	return MakeObject(&create);
+}
+
 // Which corners a function moves.
 enum
 {
@@ -127,7 +143,7 @@ struct StripPoly : public StripQuad
 	void		SetSprite(char *pSprite);							// 0x200b66d0: of the polygon of the engine
 
 	StripQuad	*m_pLine;			// +0xa4: the data of the engine
-	HLOCALOBJ	m_hContainer;		// +0xa8
+	ObjectRef	m_Container;		// +0xa8
 	DVector		m_vSide[2];			// +0xac: the direction of the long sides
 	DVector		m_vAcross[2];		// +0xc4: the direction of the start and of the end
 	float		m_fLength[2];		// +0xdc: of the long sides
@@ -142,7 +158,7 @@ struct StripRing
 {
 				StripRing()			{m_fAngle = 0.0f; m_fHeight = 10.0f; m_fWidth = 10.0f;}
 
-	void		Set(DVector vPos, DVector vDir, float fRadius, float fAngle);			// 0x200b57b0
+	void		Set(DVector vPos, DVector vDir, float fHeight, float fWidth, float fAngle);	// 0x200b57b0
 	void		Set(AimFrame frame, float fRadius, float fAngle);						// 0x200b58f0
 	void		Set(AimFrame frame, float fHeight, float fWidth, float fAngle);			// 0x200b5950
 
@@ -183,20 +199,15 @@ class StripPolyList
 						}
 					}
 
-		static int	Limit(int nMax)
-					{
-						if(nMax < 1)
-							return 1;
-						if(nMax > 10000)
-							return 10000;
-						return nMax;
-					}
-
 		void SetSize(int nMax)
 		{
 			if(!m_nMax)
 			{
-				m_nMax = Limit(nMax);
+				if(nMax < 1)
+					nMax = 1;
+				else if(nMax > 10000)
+					nMax = 10000;
+				m_nMax = nMax;
 				if(m_pItems)
 				{
 					delete[] m_pItems;
@@ -208,7 +219,11 @@ class StripPolyList
 			}
 			else
 			{
-				m_nMax = Limit(nMax);
+				if(nMax < 1)
+					nMax = 1;
+				else if(nMax > 10000)
+					nMax = 10000;
+				m_nMax = nMax;
 				StripPoly **pNew = new StripPoly*[m_nMax];
 				memset(pNew, 0, m_nMax * sizeof(StripPoly*));
 

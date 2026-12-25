@@ -137,6 +137,21 @@ class OwnerPtrList
 			}
 		}
 
+		// The same, and it deletes the item.
+		void DeleteItem(int i)
+		{
+			if(i >= 0 && i < m_nItems)
+			{
+				if(m_pItems[i])
+				{
+					delete m_pItems[i];
+					m_pItems[i] = 0;
+				}
+				m_pItems[i] = m_pItems[m_nItems-1];
+				m_nItems--;
+			}
+		}
+
 		OwnerPtrList()
 		{
 			m_nMax = 0;

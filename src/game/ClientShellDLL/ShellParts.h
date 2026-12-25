@@ -23,6 +23,21 @@ class ObjectRef
 		HLOCALOBJ	m_hObject;
 };
 
+// A handle that is a member of a class. ClientObject.cpp has the functions.
+class ObjectHandle
+{
+	public:
+
+					ObjectHandle()						{m_hObject = 0;}
+
+		// These are for a model.
+		void		HideNode(char *pName, bool bHide);		// 0x200b95d0
+		char*		FindNode(char *pName);					// 0x200b96c0: the name in the model, or NULL
+		void		SetScale(float fScale);					// 0x200b9820
+
+		HLOCALOBJ	m_hObject;
+};
+
 // Something that must know when the client deletes an object.
 class ObjectHook
 {

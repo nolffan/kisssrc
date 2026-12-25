@@ -78,7 +78,11 @@ StripPoly* PolyStrip::AddPoly(HLOCALOBJ hContainer)
 		return 0;
 
 	StripPoly *pPoly = new StripPoly;
-	*(StripQuad*)pPoly = *this;
+	pPoly->m_dwFlags = m_dwFlags;
+	pPoly->m_Corners[0] = m_Corners[0];
+	pPoly->m_Corners[1] = m_Corners[1];
+	pPoly->m_Corners[2] = m_Corners[2];
+	pPoly->m_Corners[3] = m_Corners[3];
 	pPoly->Create(hContainer);
 
 	m_fTotal[0] += pPoly->m_fLength[0];
@@ -135,17 +139,17 @@ void PolyStrip::UpdateGradient()
 {
 	float fDist0 = 0.0f;
 	float fDist1 = 0.0f;
-	float fDelta0[4];
-	float fDelta1[4];
+	StripColor delta0;
+	StripColor delta1;
 
-	fDelta0[0] = m_Corners[2].m_Color.m_Color[0] - m_Corners[0].m_Color.m_Color[0];
-	fDelta0[1] = m_Corners[2].m_Color.m_Color[1] - m_Corners[0].m_Color.m_Color[1];
-	fDelta0[2] = m_Corners[2].m_Color.m_Color[2] - m_Corners[0].m_Color.m_Color[2];
-	fDelta0[3] = m_Corners[2].m_Color.m_Color[3] - m_Corners[0].m_Color.m_Color[3];
-	fDelta1[0] = m_Corners[3].m_Color.m_Color[0] - m_Corners[1].m_Color.m_Color[0];
-	fDelta1[1] = m_Corners[3].m_Color.m_Color[1] - m_Corners[1].m_Color.m_Color[1];
-	fDelta1[2] = m_Corners[3].m_Color.m_Color[2] - m_Corners[1].m_Color.m_Color[2];
-	fDelta1[3] = m_Corners[3].m_Color.m_Color[3] - m_Corners[1].m_Color.m_Color[3];
+	delta0.m_Color[0] = m_Corners[2].m_Color.m_Color[0] - m_Corners[0].m_Color.m_Color[0];
+	delta0.m_Color[1] = m_Corners[2].m_Color.m_Color[1] - m_Corners[0].m_Color.m_Color[1];
+	delta0.m_Color[2] = m_Corners[2].m_Color.m_Color[2] - m_Corners[0].m_Color.m_Color[2];
+	delta0.m_Color[3] = m_Corners[2].m_Color.m_Color[3] - m_Corners[0].m_Color.m_Color[3];
+	delta1.m_Color[0] = m_Corners[3].m_Color.m_Color[0] - m_Corners[1].m_Color.m_Color[0];
+	delta1.m_Color[1] = m_Corners[3].m_Color.m_Color[1] - m_Corners[1].m_Color.m_Color[1];
+	delta1.m_Color[2] = m_Corners[3].m_Color.m_Color[2] - m_Corners[1].m_Color.m_Color[2];
+	delta1.m_Color[3] = m_Corners[3].m_Color.m_Color[3] - m_Corners[1].m_Color.m_Color[3];
 
 	for(int i=0; i < m_nItems; i++)
 	{
@@ -154,16 +158,18 @@ void PolyStrip::UpdateGradient()
 		if(pLine)
 		{
 			float fPart;
+			StripColor color;
 
 			fPart = fDist0 / m_fTotal[0];
 			if(fPart < 0.0f)
 				fPart = 0.0f;
 			else if(fPart > 1.0f)
 				fPart = 1.0f;
-			pLine->m_Corners[0].SetColor(fPart * fDelta0[0] + m_Corners[0].m_Color.m_Color[0],
-				fPart * fDelta0[1] + m_Corners[0].m_Color.m_Color[1],
-				fPart * fDelta0[2] + m_Corners[0].m_Color.m_Color[2],
-				fPart * fDelta0[3] + m_Corners[0].m_Color.m_Color[3]);
+			color.m_Color[0] = fPart * delta0.m_Color[0] + m_Corners[0].m_Color.m_Color[0];
+			color.m_Color[1] = fPart * delta0.m_Color[1] + m_Corners[0].m_Color.m_Color[1];
+			color.m_Color[2] = fPart * delta0.m_Color[2] + m_Corners[0].m_Color.m_Color[2];
+			color.m_Color[3] = fPart * delta0.m_Color[3] + m_Corners[0].m_Color.m_Color[3];
+			pLine->m_Corners[0].m_Color = color;
 			pLine->m_Corners[0].m_vUV.x = m_fU;
 			pLine->m_Corners[0].m_vUV.y = (1.0f - fPart) * m_fScaleV + m_fV;
 
@@ -172,10 +178,11 @@ void PolyStrip::UpdateGradient()
 				fPart = 0.0f;
 			else if(fPart > 1.0f)
 				fPart = 1.0f;
-			pLine->m_Corners[1].SetColor(fPart * fDelta1[0] + m_Corners[1].m_Color.m_Color[0],
-				fPart * fDelta1[1] + m_Corners[1].m_Color.m_Color[1],
-				fPart * fDelta1[2] + m_Corners[1].m_Color.m_Color[2],
-				fPart * fDelta1[3] + m_Corners[1].m_Color.m_Color[3]);
+			color.m_Color[0] = fPart * delta1.m_Color[0] + m_Corners[1].m_Color.m_Color[0];
+			color.m_Color[1] = fPart * delta1.m_Color[1] + m_Corners[1].m_Color.m_Color[1];
+			color.m_Color[2] = fPart * delta1.m_Color[2] + m_Corners[1].m_Color.m_Color[2];
+			color.m_Color[3] = fPart * delta1.m_Color[3] + m_Corners[1].m_Color.m_Color[3];
+			pLine->m_Corners[1].m_Color = color;
 			pLine->m_Corners[1].m_vUV.x = m_fU + m_fScaleU;
 			pLine->m_Corners[1].m_vUV.y = (1.0f - fPart) * m_fScaleV + m_fV;
 
@@ -186,10 +193,11 @@ void PolyStrip::UpdateGradient()
 				fPart = 0.0f;
 			else if(fPart > 1.0f)
 				fPart = 1.0f;
-			pLine->m_Corners[2].SetColor(fPart * fDelta0[0] + m_Corners[0].m_Color.m_Color[0],
-				fPart * fDelta0[1] + m_Corners[0].m_Color.m_Color[1],
-				fPart * fDelta0[2] + m_Corners[0].m_Color.m_Color[2],
-				fPart * fDelta0[3] + m_Corners[0].m_Color.m_Color[3]);
+			color.m_Color[0] = fPart * delta0.m_Color[0] + m_Corners[0].m_Color.m_Color[0];
+			color.m_Color[1] = fPart * delta0.m_Color[1] + m_Corners[0].m_Color.m_Color[1];
+			color.m_Color[2] = fPart * delta0.m_Color[2] + m_Corners[0].m_Color.m_Color[2];
+			color.m_Color[3] = fPart * delta0.m_Color[3] + m_Corners[0].m_Color.m_Color[3];
+			pLine->m_Corners[2].m_Color = color;
 			pLine->m_Corners[2].m_vUV.x = m_fU;
 			pLine->m_Corners[2].m_vUV.y = (1.0f - fPart) * m_fScaleV + m_fV;
 
@@ -200,10 +208,11 @@ void PolyStrip::UpdateGradient()
 				fPart = 0.0f;
 			else if(fPart > 1.0f)
 				fPart = 1.0f;
-			pLine->m_Corners[3].SetColor(fPart * fDelta1[0] + m_Corners[1].m_Color.m_Color[0],
-				fPart * fDelta1[1] + m_Corners[1].m_Color.m_Color[1],
-				fPart * fDelta1[2] + m_Corners[1].m_Color.m_Color[2],
-				fPart * fDelta1[3] + m_Corners[1].m_Color.m_Color[3]);
+			color.m_Color[0] = fPart * delta1.m_Color[0] + m_Corners[1].m_Color.m_Color[0];
+			color.m_Color[1] = fPart * delta1.m_Color[1] + m_Corners[1].m_Color.m_Color[1];
+			color.m_Color[2] = fPart * delta1.m_Color[2] + m_Corners[1].m_Color.m_Color[2];
+			color.m_Color[3] = fPart * delta1.m_Color[3] + m_Corners[1].m_Color.m_Color[3];
+			pLine->m_Corners[3].m_Color = color;
 			pLine->m_Corners[3].m_vUV.x = m_fU + m_fScaleU;
 			pLine->m_Corners[3].m_vUV.y = (1.0f - fPart) * m_fScaleV + m_fV;
 
@@ -237,7 +246,7 @@ void PolyStrip::Shorten(int nCorners, float fDist)
 
 			if(nCorners & CORNERS_START)
 			{
-				pPoly = GetFirst();
+				pPoly = Get(0);
 				fLength0 = pPoly->m_fLength[0];
 				fLength1 = pPoly->m_fLength[1];
 				fShort = pPoly->m_fShortLength;
@@ -564,17 +573,7 @@ void PolyStrip::CreateContainer(char *pSprite)
 	if(m_hStrip)
 		return;
 
-	ObjectCreateStruct create;
-	create.m_ObjectType = OT_LINESYSTEM;
-	create.m_Flags = m_dwObjectFlags | FLAG_VISIBLE;
-	create.m_Flags2 = 0x10;
-	if(pSprite)
-	{
-		create.m_Flags |= FLAG_LINESYSTEMSPRITE;
-		strcpy(create.m_Filename, pSprite);
-	}
-
-	m_hStrip = MakeObject(&create);
+	m_hStrip = MakeLineSystem(m_dwObjectFlags, pSprite);
 	m_bOwner = true;
 }
 
@@ -583,10 +582,7 @@ void PolyStrip::DeleteContainer()
 {
 	if(m_hStrip && m_bOwner)
 	{
-		if(g_pObjectHook)
-			g_pObjectHook->OnDelete(ObjectRef(m_hStrip));
-		g_pClientDE->DeleteObject(m_hStrip);
-		m_hStrip = 0;
+		DeleteHooked(m_hStrip);
 		m_bOwner = false;
 	}
 }
@@ -596,12 +592,9 @@ void PolyStrip::Show(bool bShow)
 {
 	if(m_hStrip)
 	{
-		DDWORD dwFlags;
-		if(bShow)
-			dwFlags = g_pClientDE->GetObjectFlags(m_hStrip) | FLAG_VISIBLE;
-		else
-			dwFlags = g_pClientDE->GetObjectFlags(m_hStrip) & ~FLAG_VISIBLE;
-		g_pClientDE->SetObjectFlags(m_hStrip, dwFlags);
+		g_pClientDE->SetObjectFlags(m_hStrip, bShow ?
+			g_pClientDE->GetObjectFlags(m_hStrip) | FLAG_VISIBLE :
+			g_pClientDE->GetObjectFlags(m_hStrip) & ~FLAG_VISIBLE);
 	}
 }
 
@@ -616,11 +609,11 @@ void PolyStrip::SetColorMode(int nMode)
 //	StripRing   [0x200b57b0 to 0x200b59b0]
 // ----------------------------------------------------------------------- //
 
-void StripRing::Set(DVector vPos, DVector vDir, float fRadius, float fAngle)
+void StripRing::Set(DVector vPos, DVector vDir, float fHeight, float fWidth, float fAngle)
 {
 	m_vCenter = vPos;
-	m_fHeight = fRadius;
-	m_fWidth = fRadius;
+	m_fHeight = fHeight;
+	m_fWidth = fWidth;
 
 	if(vDir.y > 0.95f || vDir.y < -0.95f)
 	{
@@ -645,7 +638,7 @@ void StripRing::Set(DVector vPos, DVector vDir, float fRadius, float fAngle)
 void StripRing::Set(AimFrame frame, float fRadius, float fAngle)
 {
 	m_vCenter = frame.m_vPos;
-	m_fHeight = m_fWidth = fRadius;
+	m_fWidth = m_fHeight = fRadius;
 	m_vRight = frame.m_vRight;
 	m_vUp = frame.m_vUp;
 	m_fAngle = fAngle;
@@ -669,7 +662,6 @@ void StripRing::Set(AimFrame frame, float fHeight, float fWidth, float fAngle)
 
 StripPoly::StripPoly()
 {
-	m_hContainer = 0;
 	m_Corners[0].m_vUV = DVector(0.01f, 0.98f, 0.0f);
 	m_Corners[1].m_vUV = DVector(0.98f, 0.98f, 0.0f);
 	m_Corners[2].m_vUV = DVector(0.01f, 0.01f, 0.0f);
@@ -678,7 +670,7 @@ StripPoly::StripPoly()
 	m_Corners[1].SetColor(1.0f, 1.0f, 1.0f, 1.0f);
 	m_Corners[2].SetColor(1.0f, 1.0f, 1.0f, 1.0f);
 	m_Corners[3].SetColor(1.0f, 1.0f, 1.0f, 1.0f);
-	m_hContainer = 0;
+	m_Container.m_hObject = 0;
 	m_pLine = 0;
 	m_dwFlags = 1;
 }
@@ -696,7 +688,7 @@ StripQuad* StripPoly::Create(HLOCALOBJ hContainer)
 	m_pLine = (StripQuad*)g_pClientDE->AddLine(hContainer, (DELine*)&line);
 	if(m_pLine)
 	{
-		m_hContainer = hContainer;
+		m_Container.m_hObject = hContainer;
 		SetSprite(0);
 	}
 	return m_pLine;
@@ -714,9 +706,9 @@ StripQuad* StripPoly::Create(HLOCALOBJ hContainer, char *pSprite)
 
 void StripPoly::Remove()
 {
-	if(m_pLine && m_hContainer)
+	if(m_pLine && m_Container.m_hObject)
 	{
-		g_pClientDE->RemoveLine2((HDELINE)m_pLine, m_hContainer);
+		g_pClientDE->RemoveLine2((HDELINE)m_pLine, m_Container.m_hObject);
 		m_pLine = 0;
 	}
 }
@@ -724,7 +716,7 @@ void StripPoly::Remove()
 
 void StripPoly::MoveContainer()
 {
-	if(m_hContainer)
+	if(m_Container.m_hObject)
 	{
 		DVector vPos;
 		Rotation rRot;
@@ -734,21 +726,39 @@ void StripPoly::MoveContainer()
 		g_pClientShell->GetCameraRotation(&rRot);
 		rRot.GetForward(&vForward);
 		vPos += vForward * 2.0f;
-		g_pClientDE->SetObjectPos(m_hContainer, &vPos);
-		g_pClientDE->SetObjectRotation(m_hContainer, &rRot);
+		g_pClientDE->SetObjectPos(m_Container.m_hObject, &vPos);
+		g_pClientDE->SetObjectRotation(m_Container.m_hObject, &rRot);
 	}
+}
+
+
+static inline float Length(DVector &v)
+{
+	return (float)sqrt(VEC_MAGSQR(v));
+}
+
+
+// The same work as Normalize, but retail reads the vector in another way.
+static inline void NormalizeSide(DVector &v)
+{
+	float f = VEC_MAGSQR(v);
+
+	if(f < 0.0001f)
+		v.Init(0.0f, 0.0f, 1.0f);
+	else
+		v *= 1.0f / (float)sqrt(f);
 }
 
 
 void StripPoly::CalcSides()
 {
 	m_vSide[0] = m_Corners[2].m_vPos - m_Corners[0].m_vPos;
-	m_fLength[0] = VEC_MAG(m_vSide[0]);
-	Normalize(&m_vSide[0]);
+	m_fLength[0] = Length(m_vSide[0]);
+	NormalizeSide(m_vSide[0]);
 
 	m_vSide[1] = m_Corners[3].m_vPos - m_Corners[1].m_vPos;
-	m_fLength[1] = VEC_MAG(m_vSide[1]);
-	Normalize(&m_vSide[1]);
+	m_fLength[1] = Length(m_vSide[1]);
+	NormalizeSide(m_vSide[1]);
 
 	m_vAcross[0] = m_Corners[1].m_vPos - m_Corners[0].m_vPos;
 	Normalize(&m_vAcross[0]);
@@ -776,9 +786,9 @@ void StripPoly::Shorten(int nCorners, float fDist)
 		return;
 
 	float fShort = 0.0f;
-	float fLong = 0.0f;
 	DVector vMove0 = m_vSide[0] * fDist;
 	DVector vMove1 = m_vSide[1] * fDist;
+	float fLong = 0.0f;
 
 	if(nCorners & CORNER_START0)
 		m_pLine->m_Corners[0].m_vPos += vMove0;

@@ -6,6 +6,7 @@
 #define __PLAYERVIEW_H__
 
 #include "ClientGlobals.h"
+#include "PolyStrip.h"
 #include "Rotation.h"
 #include "Pool.h"
 
@@ -22,15 +23,6 @@ struct ViewAttachment
 	HLOCALOBJ		m_hObject;			// +0x00
 	int				m_nNode;			// +0x04: PART_
 	bool			m_bCopyAnim;		// +0x08: it has the animation of the torso
-};
-
-// A lightning between two parts of the body: a model instance. The class is
-// that of 0x200b36e0. The size is 0x140.
-struct ViewLightning
-{
-	DBYTE			m_Unknown00[0x134];
-	float			m_fWidth;			// +0x134
-	DBYTE			m_Unknown138[8];
 };
 
 // The size is 0x458.
@@ -82,7 +74,7 @@ class PlayerView
 		WeaponEffect	*m_pWeapons[NUM_VIEW_WEAPONS];	// +0x184
 		bool			m_Unknown1b8;
 		bool			m_bGone;				// +0x1b9
-		ViewLightning	m_Lightning[2];			// +0x1bc
+		PolyStrip		m_Lightning[2];			// +0x1bc
 		float			m_fLightning[7];		// +0x43c
 };
 

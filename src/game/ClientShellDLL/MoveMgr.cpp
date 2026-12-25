@@ -1294,14 +1294,14 @@ void MoveMgr::ReadOldContainers(HMESSAGEREAD hRead)
 // The number of errors that retail counts, for each list. Nothing reads it.
 static int s_nModelErrors = 1;		// 0x20116974
 static int s_nSkinErrors = 1;		// 0x20116978
-static char s_NoName[1];		// 0x20128134
+char g_EmptyText[1];		// 0x20128134
 
 static inline char* GetIndexName(IndexFile *pFile, DBYTE nName, int &nErrors)
 {
 	if(nName >= pFile->m_nNames)
 	{
 		nErrors--;
-		return s_NoName;
+		return g_EmptyText;
 	}
 	return pFile->m_ppNames[nName];
 }

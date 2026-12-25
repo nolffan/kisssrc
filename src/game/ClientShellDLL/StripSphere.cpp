@@ -159,17 +159,7 @@ void StripSphere::CreateObject(char *pSprite)
 	if(m_hObject)
 		return;
 
-	ObjectCreateStruct create;
-	create.m_ObjectType = OT_LINESYSTEM;
-	create.m_Flags = FLAG_VISIBLE | FLAG_LINESYSTEMSPRITE;
-	create.m_Flags2 = 0x10;
-	if(pSprite)
-	{
-		create.m_Flags |= FLAG_LINESYSTEMSPRITE;
-		strcpy(create.m_Filename, pSprite);
-	}
-
-	m_hObject = MakeObject(&create);
+	m_hObject = MakeLineSystem(FLAG_LINESYSTEMSPRITE, pSprite);
 	m_bOwner = true;
 }
 
@@ -178,10 +168,7 @@ void StripSphere::DeleteObject()
 {
 	if(m_hObject && m_bOwner)
 	{
-		if(g_pObjectHook)
-			g_pObjectHook->OnDelete(ObjectRef(m_hObject));
-		g_pClientDE->DeleteObject(m_hObject);
-		m_hObject = 0;
+		DeleteHooked(m_hObject);
 		m_bOwner = false;
 	}
 }

@@ -347,5 +347,45 @@ SOURCE=.\PolyStrip.cpp
 
 SOURCE=.\StripSphere.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\ColorCurve.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WheelTracker.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CameraSway.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BouncingObject.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MovingObject.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ClientInventory.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MapErrors.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MonsterHealth.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ClientObject.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ClientData.cpp
+# End Source File
 # End Target
 # End Project
