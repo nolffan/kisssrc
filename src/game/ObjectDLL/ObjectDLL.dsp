@@ -105,6 +105,10 @@ SOURCE=.\AmmoItem.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\ArachniClown.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ArmorItem.cpp
 # End Source File
 # Begin Source File
