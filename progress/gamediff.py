@@ -41,7 +41,7 @@ def main():
         for l in dis(['-d','--start-address=%d'%a,'--stop-address=%d'%(a+Z[a]),'out/reference/'+ref]).splitlines():
             m=re.match(r'\s*([0-9a-f]+):\t(.*?)\s*$',l)
             if m and m[2] not in('nop','int3'):
-                t=re.sub(r'0x([0-9a-f]{8})',lambda m:(sh(N[int(m[1],16)]) if int(m[1],16) in N else 'L%x'%(int(m[1],16)-a) if a<=int(m[1],16)<a+Z[a] else '@%s'%m[1] if 0x10000000<=int(m[1],16)<0x10180000 else '0x%x'%int(m[1],16)),m[2])
+                t=re.sub(r'0x([0-9a-f]{8})',lambda m:(sh(N[int(m[1],16)]) if int(m[1],16) in N else 'L%x'%(int(m[1],16)-a) if a<=int(m[1],16)<a+Z[a] else '@%s'%m[1] if 0x10000000<=int(m[1],16)<0x10180000 or 0x20000000<=int(m[1],16)<0x201e0000 else '0x%x'%int(m[1],16)),m[2])
                 x.append(re.sub(r' +',' ',t).replace('DWORD PTR ',''))
         if ob not in O: O[ob]=disobj(R+ob)
         on=False
