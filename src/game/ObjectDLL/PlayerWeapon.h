@@ -27,9 +27,7 @@ class DamageList
 	public:
 
 					DamageList()	{m_nMax = m_nCount = 0;}
-					~DamageList()	{delete[] m_pEntries;}
 
-		void		SetSize(int nMax)	{m_pEntries = new DamageEntry[nMax]; m_nMax = nMax;}
 		void		Clear();										// 0x10060250
 		void		Add(CBaseClass *pObject, DamageInfo *pDamage);	// 0x100602e0
 		void		Send();											// 0x100603a0
@@ -66,7 +64,7 @@ class PlayerWeapon
 	public:
 
 						PlayerWeapon();							// 0x1005fbd0
-						~PlayerWeapon()		{}					// 0x1005fc10
+						~PlayerWeapon();					// 0x1005fc10
 
 		virtual void	Unknown0()			{}					// slot 0: 0x1009c0e0
 		virtual bool	Select(int nWeapon, bool bSend);		// slot 1: 0x1005fc50
@@ -83,7 +81,7 @@ class PlayerWeapon
 		void			SetDamageList(int nMax);				// 0x100600a0
 		int				UseAmmo(int nCount);					// 0x10060130
 		int				GetAmmo();								// 0x10060170
-		void			SendSelect(DBYTE nWeapon);				// 0x10060190
+		void			SendSelect(int nWeapon);				// 0x10060190
 
 		CPlayerObj		*m_pPlayer;			// +0x04
 		WeaponType		*m_pType;			// +0x08

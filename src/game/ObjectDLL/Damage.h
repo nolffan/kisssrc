@@ -8,8 +8,10 @@
 // CBaseClass::Unknown20 gets a pointer to this. The size is 0x34.
 struct DamageInfo
 {
-				DamageInfo() : m_vDir(0.0f, 0.0f, 0.0f), m_vPos(0.0f, 0.0f, 0.0f)
+				DamageInfo()
 	{
+		m_vDir.x = m_vDir.y = m_vDir.z = 0.0f;
+		m_vPos.x = m_vPos.y = m_vPos.z = 0.0f;
 		m_fDamage = 0.0f;
 		m_nType = 0;
 		m_hInflictor = m_hAttacker = 0;

@@ -26,6 +26,13 @@ PlayerWeapon::PlayerWeapon()
 }
 
 
+PlayerWeapon::~PlayerWeapon()
+{
+	if(m_DamageList.m_pEntries)
+		delete[] m_DamageList.m_pEntries;
+}
+
+
 void PlayerWeapon::SetPlayer(CPlayerObj *pPlayer)
 {
 	m_Unknown14 = -1;
@@ -66,7 +73,7 @@ bool PlayerWeapon::Attack(WeaponAttack *pAttack)
 		if(m_RefireTimer.IsActive())
 			return false;
 		m_RefireTimer.Start(m_pType->m_fRefireTime);
-		m_RefireTimer.SetMaxStep(10000.0f);
+		m_RefireTimer.SetMaxStep(9999.0f);
 	}
 
 	if(IsOutOfAmmo())
@@ -85,7 +92,8 @@ bool PlayerWeapon::Attack(WeaponAttack *pAttack)
 			g_pServerDE->Physics()->GetObjectDims(pTarget->m_hObject, &vMin, &vMax);
 			vPos.y += vMax.y * 0.8f;
 
-			DVector vDir = vPos - pAttack->m_Aim.m_vPos;
+			DVector vDir;
+			vDir = vPos - pAttack->m_Aim.m_vPos;
 			pAttack->m_Aim.m_rRot.Align(&vDir, &g_vUp);
 			g_pServerDE->GetRotationVectors(&pAttack->m_Aim.m_rRot, &pAttack->m_Aim.m_vUp,
 				&pAttack->m_Aim.m_vRight, &pAttack->m_Aim.m_vForward);
@@ -123,13 +131,17 @@ CBaseClass* PlayerWeapon::Launch(CPlayerObj *pPlayer, WeaponAttack *pAttack, DBY
 	switch(m_pType->m_nID)
 	{
 		case ITEM_ZEROCANNON:
-			return LaunchZeroCannon(pPlayer, pAttack, nFlags, m_pPlayer->m_hObject);
+			pProjectile = LaunchZeroCannon(pPlayer, pAttack, nFlags, m_pPlayer->m_hObject);
+			break;
 		case ITEM_WINDBLADE:
-			return LaunchWindBlade(pPlayer, pAttack, nFlags);
+			pProjectile = LaunchWindBlade(pPlayer, pAttack, nFlags);
+			break;
 		case ITEM_STARGAZE:
-			return LaunchStargaze(pPlayer, pAttack, nFlags);
+			pProjectile = LaunchStargaze(pPlayer, pAttack, nFlags);
+			break;
 		case ITEM_GALAXION:
-			return LaunchGalaxion(pPlayer, pAttack, nFlags);
+			pProjectile = LaunchGalaxion(pPlayer, pAttack, nFlags);
+			break;
 		default:
 			DebugPrintf("I don't know how to launch this projectile, ass!");
 	}
@@ -185,7 +197,8 @@ void PlayerWeapon::SetDamageList(int nMax)
 	if(nMax)
 	{
 		m_bDamageList = true;
-		m_DamageList.SetSize(nMax);
+		m_DamageList.m_pEntries = new DamageEntry[nMax];
+		m_DamageList.m_nMax = nMax;
 	}
 	else
 		m_bDamageList = false;
@@ -206,9 +219,10 @@ int PlayerWeapon::GetAmmo()
 }
 
 
-void PlayerWeapon::SendSelect(DBYTE nWeapon)
+void PlayerWeapon::SendSelect(int nWeapon)
 {
-	HMESSAGEWRITE hMessage = g_pServerDE->StartMessage(m_pPlayer->m_hClient, 0x2c);
+	HCLIENT hClient = m_pPlayer->m_hClient;
+	HMESSAGEWRITE hMessage = g_pServerDE->StartMessage(hClient, MID_WEAPON_SELECT);
 	g_pServerDE->WriteToMessageByte(hMessage, nWeapon);
 	g_pServerDE->EndMessage(hMessage);
 }
@@ -248,7 +262,7 @@ void DamageList::Add(CBaseClass *pObject, DamageInfo *pDamage)
 
 	for(int i = 0; i < m_nCount; i++)
 	{
-		if(m_pEntries[i].m_pObject == pObject)
+		if(pObject == m_pEntries[i].m_pObject)
 			break;
 	}
 	if(i == m_nCount)
@@ -297,7 +311,8 @@ ShotCounter::ShotCounter()
 
 void ShotCounter::Reset()
 {
-	m_fShots = m_fHits = 0.0f;
+	m_fShots = 0.0f;
+	m_fHits = 0.0f;
 	m_bOn = false;
 	m_pHit = 0;
 	m_bHit = false;
@@ -348,16 +363,18 @@ void ShotCounter::OnHit(CBaseClass *pObject)
 		{
 			if(!m_bHit)
 			{
-				if(pMonster)
+				if(!pMonster)
+				{
+					m_pHit = pObject;
+					m_bHit = true;
+				}
+				else
 				{
 					bool bDead = pMonster->Unknown24();
 					m_pHit = pObject;
-					if(bDead)
-						return;
+					if(!bDead)
+						m_bHit = true;
 				}
-				else
-					m_pHit = pObject;
-				m_bHit = true;
 			}
 		}
 		else if(!pMonster || !pMonster->Unknown24())

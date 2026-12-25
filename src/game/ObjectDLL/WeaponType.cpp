@@ -46,8 +46,8 @@ bool WeaponType::IsBlocked(DVector vFrom, DVector vTo, float fDistance)
 {
 	bool bBlocked = false;
 	DVector vDir;
-	VEC_SUB(vDir, vTo, vFrom);
-	float fLength = VEC_MAG(vDir);
+	vDir = vTo - vFrom;
+	float fLength = vDir.Mag();
 	Normalize(&vDir);
 
 	RayHit hit;
