@@ -6,7 +6,7 @@
 
 #include <math.h>
 #include "BaseMonster.h"
-#include "BaseSpawner.h"
+#include "MonsterSpawner.h"
 #include "CacheList.h"
 #include "CharMgr.h"
 #include "DeadList.h"
@@ -1386,11 +1386,11 @@ void CBaseMonster::Unknown20(DamageInfo *pDamage)
 			if(pPlayer)
 				pPlayer->AddKillScore(m_nScore);
 
-			CBaseSpawner *pSpawner = CBaseSpawner::Get(m_hSpawner);
+			CMonsterSpawner *pSpawner = CMonsterSpawner::Get(m_hSpawner);
 			if(pSpawner)
 				pSpawner->OnMonsterDead(m_hObject);
 			if(m_pGroup)
-				m_pGroup->OnMonsterDead();
+				m_pGroup->AddDead();
 
 			m_fHealth = 0.0f;
 			m_nState = MSTATE_DEAD;

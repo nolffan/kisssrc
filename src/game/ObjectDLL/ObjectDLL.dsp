@@ -125,6 +125,10 @@ SOURCE=.\BaseProjectile.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BaseSpawner.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Blood.cpp
 # End Source File
 # Begin Source File
@@ -241,6 +245,10 @@ SOURCE=.\MeaniePin.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\MonsterSpawner.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\MotionMath.cpp
 # End Source File
 # Begin Source File
@@ -350,6 +358,10 @@ SOURCE=.\SoulSoup.cpp
 # Begin Source File
 
 SOURCE=.\Sound.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Spawner.cpp
 # End Source File
 # Begin Source File
 
