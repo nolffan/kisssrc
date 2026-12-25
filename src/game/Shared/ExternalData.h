@@ -30,6 +30,9 @@ class ExternalData
 	public:
 
 					ExternalData();
+#ifdef CLIENTSHELL
+					ExternalData(char *pName);	// 0x200d2300
+#endif
 					~ExternalData();
 
 		bool		Load(char *pFilename);

@@ -17,6 +17,17 @@ ExternalData::ExternalData()
 }
 
 
+#ifdef CLIENTSHELL
+// Retail does not call this one.
+ExternalData::ExternalData(char *pName)
+{
+	m_nHeaders = 0;
+	m_pLast = 0;
+	Load(pName);
+}
+#endif
+
+
 ExternalData::~ExternalData()
 {
 	Free();
