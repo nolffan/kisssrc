@@ -418,6 +418,7 @@ static BOOL						g_bObjectFound;			// Client 0x48b4a0
 static BOOL						g_bLookingForSpecial;	// Client 0x48b4a4
 static DWORD					g_nSpecialType;			// Client 0x48b49c
 static DWORD					g_nSpecialOffset;		// Client 0x48b45c
+static DWORD					g_nSpecialInstance = 0xFFFFFFFF;	// KISS client 0x1d42b08 (name ours)
 static GUID						g_SpecialGuid;			// Client 0x48b460
 static BOOL						g_bSpecialGuid;			// Client 0x48b4a8
 static DIDEVICEOBJECTINSTANCE	g_FoundObject;			// Client 0x48b4b0
@@ -530,6 +531,15 @@ static DeviceDef* input_FindDeviceByName( char *pName )
 
 		return pDev;
 	}
+	else if(stricmp(pName, "##joystick") == 0)
+	{
+		// KISS: new.
+		pDev = input_FindDeviceByType(DIDEVTYPE_JOYSTICK);
+		if(pDev)
+			pDev->m_pSpecialName = "##joystick";
+
+		return pDev;
+	}
 
 	return NULL;
 }
@@ -563,13 +573,19 @@ static BOOL CALLBACK DeviceObjectEnumCallback( LPCDIDEVICEOBJECTINSTANCE pObj, L
 		{
 			if( pObj->guidType == g_SpecialGuid )
 			{
-				// Make sure we have the right offset.
-				if( g_nSpecialOffset != 0xFFFFFFFF )
+				// Make sure we have the right offset. KISS: or the right instance.
+				if( g_nSpecialOffset != 0xFFFFFFFF || g_nSpecialInstance != 0xFFFFFFFF )
 				{
-					if( pObj->dwOfs != g_nSpecialOffset )
-					{
+					BOOL bMatch = FALSE;
+
+					if( g_nSpecialInstance != 0xFFFFFFFF && LOBYTE(pObj->dwType >> 8) == g_nSpecialInstance )
+						bMatch = TRUE;
+
+					if( g_nSpecialOffset != 0xFFFFFFFF && pObj->dwOfs == g_nSpecialOffset )
+						bMatch = TRUE;
+
+					if( !bMatch )
 						return DIENUM_CONTINUE;
-					}
 				}
 
 				g_bObjectFound = TRUE;
@@ -629,6 +645,7 @@ static TriggerObject* input_AddTrigger(DeviceDef *pDevice, char *pTriggerName)
 			g_bLookingForSpecial = TRUE;
 			g_nSpecialType = g_nSpecialOffset = 0xFFFFFFFF;
 			g_bSpecialGuid = FALSE;
+			g_nSpecialInstance = 0xFFFFFFFF;
 
 			if(stricmp(&pTriggerName[2], "x-axis") == 0)
 			{
@@ -668,36 +685,53 @@ static TriggerObject* input_AddTrigger(DeviceDef *pDevice, char *pTriggerName)
 				g_bSpecialGuid = TRUE;
 				g_SpecialGuid = GUID_Slider;
 				g_nSpecialOffset = DIJOFS_SLIDER(0);
+				g_nSpecialInstance = 0;
 			}
 			else if(stricmp(&pTriggerName[2], "Slider 1") == 0)
 			{
 				g_bSpecialGuid = TRUE;
 				g_SpecialGuid = GUID_Slider;
 				g_nSpecialOffset = DIJOFS_SLIDER(1);
+				g_nSpecialInstance = 1;
 			}
 			else if(stricmp(&pTriggerName[2], "POV 0") == 0)
 			{
 				g_bSpecialGuid = TRUE;
 				g_SpecialGuid = GUID_POV;
 				g_nSpecialOffset = DIJOFS_POV(0);
+				g_nSpecialInstance = 0;
 			}
 			else if(stricmp(&pTriggerName[2], "POV 1") == 0)
 			{
 				g_bSpecialGuid = TRUE;
 				g_SpecialGuid = GUID_POV;
 				g_nSpecialOffset = DIJOFS_POV(1);
+				g_nSpecialInstance = 1;
 			}
 			else if(stricmp(&pTriggerName[2], "POV 2") == 0)
 			{
 				g_bSpecialGuid = TRUE;
 				g_SpecialGuid = GUID_POV;
 				g_nSpecialOffset = DIJOFS_POV(2);
+				g_nSpecialInstance = 2;
 			}
 			else if(stricmp(&pTriggerName[2], "POV 3") == 0)
 			{
 				g_bSpecialGuid = TRUE;
 				g_SpecialGuid = GUID_POV;
 				g_nSpecialOffset = DIJOFS_POV(3);
+				g_nSpecialInstance = 3;
+			}
+			else if(strstr(&pTriggerName[2], "joybutton ") == &pTriggerName[2])
+			{
+				// KISS: a button of a joystick.
+				DWORD nButton;
+
+				nButton = (DWORD)atoi(&pTriggerName[12]);
+				g_bSpecialGuid = TRUE;
+				g_SpecialGuid = GUID_Button;
+				g_nSpecialOffset = DIJOFS_BUTTON(nButton);
+				g_nSpecialInstance = nButton;
 			}
 			else if(isalnum(pTriggerName[2]))
 			{
@@ -1198,14 +1232,23 @@ static BOOL input_EnableDevice( InputMgr *pMgr, char *pDeviceName )
 			return FALSE;
 		}
 
-		// Set cooperative level.
-		if(pDevice->IsJoystick())
+		// KISS: the version of Windows 2000 and later. The game does not use it.
+		if( LOBYTE(LOWORD(GetVersion())) == 5 )
 		{
-			hResult = pDevice->m_pDevice->SetCooperativeLevel( g_InputHWND, DISCL_EXCLUSIVE|DISCL_FOREGROUND );
+			OSVERSIONINFO osInfo;
+
+			osInfo.dwOSVersionInfoSize = sizeof(osInfo);
+			GetVersionEx( &osInfo );
+		}
+
+		// Set cooperative level.
+		if(!pDevice->IsJoystick())
+		{
+			hResult = pDevice->m_pDevice->SetCooperativeLevel( g_InputHWND, DISCL_NONEXCLUSIVE|DISCL_FOREGROUND );
 		}
 		else
 		{
-			hResult = pDevice->m_pDevice->SetCooperativeLevel( g_InputHWND, DISCL_NONEXCLUSIVE|DISCL_FOREGROUND );
+			hResult = pDevice->m_pDevice->SetCooperativeLevel( g_InputHWND, DISCL_EXCLUSIVE|DISCL_FOREGROUND );
 		}
 
 		if( hResult != DI_OK )

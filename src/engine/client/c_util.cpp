@@ -445,7 +445,7 @@ static void cm_UpdateLineSystems(CClientMgr *pClientMgr)
 		{
 			for (pLine=pSystem->m_LineHead.m_pNext; pLine != &pSystem->m_LineHead; pLine=pLine->m_pNext)
 			{
-				if (pLine->m_Unknown_0x00 & 1)
+				if (pLine->m_Flags & LINEFLAG_QUAD)
 					spr_UpdateTracker(&pLine->m_SpriteTracker, msFrameTime);
 			}
 		}
@@ -612,7 +612,7 @@ static void cm_UpdateLineSystemsPaused(CClientMgr *pClientMgr)
 		{
 			for (pLine=pSystem->m_LineHead.m_pNext; pLine != &pSystem->m_LineHead; pLine=pLine->m_pNext)
 			{
-				if (pLine->m_Unknown_0x00 & 1)
+				if (pLine->m_Flags & LINEFLAG_QUAD)
 					spr_UpdateTracker(&pLine->m_SpriteTracker, msFrameTime);
 			}
 		}

@@ -132,11 +132,6 @@ DRESULT sm_ModelLoaded(CServerMgr *pServerMgr, Model *pModel, UsedFile *pFile)
 	hElement = hs_AddElement(pServerMgr->m_hUnknownTable, pModel->m_pFilename, strlen(pModel->m_pFilename));
 	hs_SetElementUserData(hElement, pModel);
 
-#ifdef LT_CLIENT_BUILD
-	// The client uses the models of the local server.
-	clienthack_InheritModel(pModel);
-#endif
-
 	if (pFile->m_Flags & UFF_WAITINGOBJECTS)
 	{
 		pListHead = &pServerMgr->m_ObjectMgr.m_ObjectLists[OT_MODEL].m_Head;
@@ -152,6 +147,11 @@ DRESULT sm_ModelLoaded(CServerMgr *pServerMgr, Model *pModel, UsedFile *pFile)
 	}
 
 	pFile->m_Flags &= ~UFF_WAITINGOBJECTS;
+
+#ifdef LT_CLIENT_BUILD
+	// The client uses the models of the local server.
+	clienthack_InheritModel(pModel);
+#endif
 
 	return hElement == DNULL;
 }

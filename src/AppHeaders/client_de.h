@@ -37,7 +37,7 @@
 	typedef struct DELinePt_t
 	{
 		DVector		m_Pos;
-		DVector		m_Unknown_0x0c;	// KISS: new, not known.
+		DVector		m_TexCoord;		// KISS: new. x and y are u and v. Name ours.
 		float		r, g, b, a;	// Values 0-1.
 	} DELinePt;
 
@@ -45,7 +45,7 @@
 	{
 		// KISS: 0xa4 bytes; 1.0 has only two points (ci_GetLineInfo,
 		// Client 0x1cdae50).
-		DDWORD		m_Unknown_0x00;	// not known
+		DDWORD		m_Flags;		// LINEFLAG_ (name ours)
 		DELinePt	m_Points[4];
 	} DELine;
 
@@ -989,9 +989,11 @@
 
 			void		(*GetLineInfo)(HDELINE hLine, DELine *pLine);
 
+			// KISS has these two functions in this sequence.
+			void		(*SetLineInfo)(HDELINE hLine, DELine *pLine);
+
 			// Adds a line to the end of the line system's list.
 			HDELINE		(*AddLine)(HLOCALOBJ hObj, DELine *pLine);
-			void		(*SetLineInfo)(HDELINE hLine, DELine *pLine);
 			void		(*RemoveLine)(HLOCALOBJ hObj, HDELINE hLine);
 
 			// KISS: RemoveLine with the parameters in the other order.

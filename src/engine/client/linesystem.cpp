@@ -36,17 +36,17 @@ inline void linesystem_CopyDELineToLSLine(DELine *pIn, LSLine *pFillIn)
 {
 	int i;
 
-	pFillIn->m_Unknown_0x00 = pIn->m_Unknown_0x00;
+	pFillIn->m_Flags = pIn->m_Flags;
 
 	for(i=0; i < 4; i++)
 	{
-		VEC_COPY(pFillIn->m_Points[i].m_Pos, pIn->m_Points[i].m_Pos);
+		pFillIn->m_Points[i].m_Pos = pIn->m_Points[i].m_Pos;
 
 		pFillIn->m_Points[i].r = pIn->m_Points[i].r;
 		pFillIn->m_Points[i].g = pIn->m_Points[i].g;
 		pFillIn->m_Points[i].b = pIn->m_Points[i].b;
 		pFillIn->m_Points[i].a = pIn->m_Points[i].a;
-		VEC_COPY(pFillIn->m_Points[i].m_Unknown_0x0c, pIn->m_Points[i].m_Unknown_0x0c);
+		pFillIn->m_Points[i].m_TexCoord = pIn->m_Points[i].m_TexCoord;
 	}
 }
 
@@ -55,21 +55,22 @@ inline void linesystem_CopyLSLineToDELine(LSLine *pIn, DELine *pFillIn)
 {
 	int i;
 
-	pFillIn->m_Unknown_0x00 = pIn->m_Unknown_0x00;
+	pFillIn->m_Flags = pIn->m_Flags;
 
 	for(i=0; i < 4; i++)
 	{
-		VEC_COPY(pFillIn->m_Points[i].m_Pos, pIn->m_Points[i].m_Pos);
+		pFillIn->m_Points[i].m_Pos = pIn->m_Points[i].m_Pos;
 
 		pFillIn->m_Points[i].r = pIn->m_Points[i].r;
 		pFillIn->m_Points[i].g = pIn->m_Points[i].g;
 		pFillIn->m_Points[i].b = pIn->m_Points[i].b;
 		pFillIn->m_Points[i].a = pIn->m_Points[i].a;
-		VEC_COPY(pFillIn->m_Points[i].m_Unknown_0x0c, pIn->m_Points[i].m_Unknown_0x0c);
+		pFillIn->m_Points[i].m_TexCoord = pIn->m_Points[i].m_TexCoord;
 	}
 }
 
 
+// KISS client 0x1cdb480 (the out-of-line copy that AddLine calls).
 inline void linesystem_ExtendBounds(LineSystem *pSystem, DVector *pPt)
 {
 	VEC_MIN(pSystem->m_MinPos, pSystem->m_MinPos, *pPt);
@@ -137,7 +138,7 @@ void ci_GetLineInfo(HDELINE hLine, DELine *pFillIn)
 }
 
 
-// Client 0x4315a0.
+// Client 0x4315a0, KISS client 0x1cdaed0.
 void ci_SetLineInfo(HDELINE hLine, DELine *pInput)
 {
 	LSLine *pLine;
@@ -157,7 +158,7 @@ void ci_SetLineInfo(HDELINE hLine, DELine *pInput)
 }
 
 
-// Client 0x431850.
+// Client 0x431850, KISS client 0x1cdb1b0.
 HDELINE ci_AddLine(HLOCALOBJ hObj, DELine *pInput)
 {
 	LSLine *pLine;
@@ -176,6 +177,14 @@ HDELINE ci_AddLine(HLOCALOBJ hObj, DELine *pInput)
 	linesystem_CopyDELineToLSLine(pInput, pLine);
 	linesystem_ExtendBounds(pSystem, &pLine->m_Points[0].m_Pos);
 	linesystem_ExtendBounds(pSystem, &pLine->m_Points[1].m_Pos);
+
+	// KISS: a line with four points. ci_SetLineInfo does not do this.
+	if(pInput->m_Flags & LINEFLAG_QUAD)
+	{
+		linesystem_ExtendBounds(pSystem, &pLine->m_Points[2].m_Pos);
+		linesystem_ExtendBounds(pSystem, &pLine->m_Points[3].m_Pos);
+	}
+
 	linesystem_CalcExtents(pSystem);
 
 	pSystem->m_bChanged = TRUE;

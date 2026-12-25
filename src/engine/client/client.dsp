@@ -123,7 +123,7 @@ SOURCE=..\shared\adpolydata.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\boxtrace.cpp
+SOURCE=..\shared\boxtrace.cpp
 # End Source File
 # Begin Source File
 

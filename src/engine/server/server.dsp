@@ -108,6 +108,10 @@ SOURCE=..\shared\adpolydata.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\shared\boxtrace.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\shared\animtracker.cpp
 # End Source File
 # Begin Source File

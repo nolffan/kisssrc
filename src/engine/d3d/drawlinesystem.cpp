@@ -51,13 +51,6 @@ void	d3d_UnsetTexture();						// 0x1001c7c0 (d3d_draw.cpp)
 
 #define MAX_LINE_VERTS			60
 
-// The flags of a line (LSLine +0x00). The names are ours.
-#define LINEFLAG_QUAD			(1<<0)	// a textured quad, not a line
-#define LINEFLAG_FACECAMERA		(1<<1)	// turn the quad to the camera
-#define LINEFLAG_TRIANGLE		(1<<2)	// draw only the first triangle
-#define LINEFLAG_OBJECTSPACE	(1<<3)	// use the transform of the object
-#define LINEFLAG_CONNECT		(1<<4)	// start at the end of the last quad
-
 #define SYSFLAG_ONETEXTURE		(1<<1)	// all the lines use the sprite of the system
 
 
@@ -234,10 +227,10 @@ static void d3d_DrawLineSystem(ViewParams *pParams, LTObject *pObject)
 	for(pLine=pSystem->m_LineHead.m_pNext; pLine != &pSystem->m_LineHead; )
 	{
 		pMat = &pParams->m_mWorldToCamera;
-		if(pLine->m_Unknown_0x00 & LINEFLAG_OBJECTSPACE)
+		if(pLine->m_Flags & LINEFLAG_OBJECTSPACE)
 			pMat = &mFull;
 
-		if(pLine->m_Unknown_0x00 & LINEFLAG_QUAD)
+		if(pLine->m_Flags & LINEFLAG_QUAD)
 		{
 			ClipVert verts2[MAX_LINE_VERTS];
 			SharedTexture **ppFrame;
@@ -255,7 +248,7 @@ static void d3d_DrawLineSystem(ViewParams *pParams, LTObject *pObject)
 			else
 				d3d_DisableStageTexture();
 
-			if(pLine->m_Unknown_0x00 & LINEFLAG_FACECAMERA)
+			if(pLine->m_Flags & LINEFLAG_FACECAMERA)
 			{
 				DVector vHalf0, vHalf1, vCenter0, vCenter1, vDir, vView, vWide, vWide0, vWide1;
 				float radius0, radius1;
@@ -275,7 +268,7 @@ static void d3d_DrawLineSystem(ViewParams *pParams, LTObject *pObject)
 				vWide0 = vWide * radius0;
 				vWide1 = vWide * radius1;
 
-				if((pLine->m_Unknown_0x00 & LINEFLAG_CONNECT) && !bFirst)
+				if((pLine->m_Flags & LINEFLAG_CONNECT) && !bFirst)
 				{
 					vQuad[0] = vLast[0];
 					vQuad[1] = vLast[1];
@@ -291,7 +284,7 @@ static void d3d_DrawLineSystem(ViewParams *pParams, LTObject *pObject)
 			}
 			else
 			{
-				if((pLine->m_Unknown_0x00 & LINEFLAG_CONNECT) && !bFirst)
+				if((pLine->m_Flags & LINEFLAG_CONNECT) && !bFirst)
 				{
 					vQuad[0] = vLast[0];
 					vQuad[1] = vLast[1];
@@ -311,47 +304,47 @@ static void d3d_DrawLineSystem(ViewParams *pParams, LTObject *pObject)
 			verts[0].m_Color[1] = (BYTE)RoundF(pLine->m_Points[0].g * 255.0f);
 			verts[0].m_Color[0] = (BYTE)RoundF(pLine->m_Points[0].b * 255.0f);
 			verts[0].m_Color[3] = (BYTE)RoundF(pLine->m_Points[0].a * alphaScale);
-			d3d_SetVertUV(&verts[0], pLine->m_Points[0].m_Unknown_0x0c.x, pLine->m_Points[0].m_Unknown_0x0c.y);
+			d3d_SetVertUV(&verts[0], pLine->m_Points[0].m_TexCoord.x, pLine->m_Points[0].m_TexCoord.y);
 
 			verts[1].m_fRHW = MatVMul_H(&verts[1].m_vPos, pMat, &vQuad[1]);
 			verts[1].m_Color[2] = (BYTE)RoundF(pLine->m_Points[1].r * 255.0f);
 			verts[1].m_Color[1] = (BYTE)RoundF(pLine->m_Points[1].g * 255.0f);
 			verts[1].m_Color[0] = (BYTE)RoundF(pLine->m_Points[1].b * 255.0f);
 			verts[1].m_Color[3] = (BYTE)RoundF(pLine->m_Points[1].a * alphaScale);
-			d3d_SetVertUV(&verts[1], pLine->m_Points[1].m_Unknown_0x0c.x, pLine->m_Points[1].m_Unknown_0x0c.y);
+			d3d_SetVertUV(&verts[1], pLine->m_Points[1].m_TexCoord.x, pLine->m_Points[1].m_TexCoord.y);
 
 			verts[2].m_fRHW = MatVMul_H(&verts[2].m_vPos, pMat, &vQuad[3]);
 			verts[2].m_Color[2] = (BYTE)RoundF(pLine->m_Points[3].r * 255.0f);
 			verts[2].m_Color[1] = (BYTE)RoundF(pLine->m_Points[3].g * 255.0f);
 			verts[2].m_Color[0] = (BYTE)RoundF(pLine->m_Points[3].b * 255.0f);
 			verts[2].m_Color[3] = (BYTE)RoundF(pLine->m_Points[3].a * alphaScale);
-			d3d_SetVertUV(&verts[2], pLine->m_Points[3].m_Unknown_0x0c.x, pLine->m_Points[3].m_Unknown_0x0c.y);
+			d3d_SetVertUV(&verts[2], pLine->m_Points[3].m_TexCoord.x, pLine->m_Points[3].m_TexCoord.y);
 
 
 			d3d_DrawLineTri(verts);
 
-			if(!(pLine->m_Unknown_0x00 & LINEFLAG_TRIANGLE))
+			if(!(pLine->m_Flags & LINEFLAG_TRIANGLE))
 			{
 				verts2[0].m_fRHW = MatVMul_H(&verts2[0].m_vPos, pMat, &vQuad[3]);
 				verts2[0].m_Color[2] = (BYTE)RoundF(pLine->m_Points[3].r * 255.0f);
 				verts2[0].m_Color[1] = (BYTE)RoundF(pLine->m_Points[3].g * 255.0f);
 				verts2[0].m_Color[0] = (BYTE)RoundF(pLine->m_Points[3].b * 255.0f);
 				verts2[0].m_Color[3] = (BYTE)RoundF(pLine->m_Points[3].a * alphaScale);
-				d3d_SetVertUV(&verts2[0], pLine->m_Points[3].m_Unknown_0x0c.x, pLine->m_Points[3].m_Unknown_0x0c.y);
+				d3d_SetVertUV(&verts2[0], pLine->m_Points[3].m_TexCoord.x, pLine->m_Points[3].m_TexCoord.y);
 
 				verts2[1].m_fRHW = MatVMul_H(&verts2[1].m_vPos, pMat, &vQuad[2]);
 				verts2[1].m_Color[2] = (BYTE)RoundF(pLine->m_Points[2].r * 255.0f);
 				verts2[1].m_Color[1] = (BYTE)RoundF(pLine->m_Points[2].g * 255.0f);
 				verts2[1].m_Color[0] = (BYTE)RoundF(pLine->m_Points[2].b * 255.0f);
 				verts2[1].m_Color[3] = (BYTE)RoundF(pLine->m_Points[2].a * alphaScale);
-				d3d_SetVertUV(&verts2[1], pLine->m_Points[2].m_Unknown_0x0c.x, pLine->m_Points[2].m_Unknown_0x0c.y);
+				d3d_SetVertUV(&verts2[1], pLine->m_Points[2].m_TexCoord.x, pLine->m_Points[2].m_TexCoord.y);
 
 				verts2[2].m_fRHW = MatVMul_H(&verts2[2].m_vPos, pMat, &vQuad[0]);
 				verts2[2].m_Color[2] = (BYTE)RoundF(pLine->m_Points[0].r * 255.0f);
 				verts2[2].m_Color[1] = (BYTE)RoundF(pLine->m_Points[0].g * 255.0f);
 				verts2[2].m_Color[0] = (BYTE)RoundF(pLine->m_Points[0].b * 255.0f);
 				verts2[2].m_Color[3] = (BYTE)RoundF(pLine->m_Points[0].a * alphaScale);
-				d3d_SetVertUV(&verts2[2], pLine->m_Points[0].m_Unknown_0x0c.x, pLine->m_Points[0].m_Unknown_0x0c.y);
+				d3d_SetVertUV(&verts2[2], pLine->m_Points[0].m_TexCoord.x, pLine->m_Points[0].m_TexCoord.y);
 
 
 				d3d_DrawLineTri(verts2);
@@ -384,7 +377,7 @@ static void d3d_DrawLineSystem(ViewParams *pParams, LTObject *pObject)
 		// RETAIL BUG: a plain line does not set vQuad. A quad with
 		// LINEFLAG_CONNECT after a plain line starts at old points.
 		pLine = pLine->m_pNext;
-		if(pLine->m_Unknown_0x00 & LINEFLAG_CONNECT)
+		if(pLine->m_Flags & LINEFLAG_CONNECT)
 		{
 			vLast[0] = vQuad[2];
 			vLast[1] = vQuad[3];

@@ -1175,7 +1175,7 @@ inline void sm_MeasurePacket(CPacketMeasure *pMeasure, CPacket *pPacket)
 
 
 inline void sm_AddObjectChangeInfo(UpdateInfo *pInfo, LTObject *pObject, ObjInfo *pObjInfo);
-BOOL ShouldSendToClient(CServerMgr *pServerMgr, LTObject *pObject);
+inline BOOL ShouldSendToClient(CServerMgr *pServerMgr, LTObject *pObject);
 
 // The object callback of the PVS visit: the object and its attachments
 // (name ours). Server 0x1001c670, Client 0x444a90.
@@ -1290,7 +1290,7 @@ void sm_WriteUnguaranteedInfo(UpdateInfo *pInfo, LTObject *pObject, ObjInfo *pOb
 
 // TRUE if the client must know about the object (3.x name). Server
 // 0x1001c8b7, Client: inline.
-BOOL ShouldSendToClient(CServerMgr *pServerMgr, LTObject *pObject)
+inline BOOL ShouldSendToClient(CServerMgr *pServerMgr, LTObject *pObject)
 {
 	DVector vDist;
 
@@ -1615,7 +1615,8 @@ inline Leaf* FindLeaf(Node *pRoot, DVector *pPos)
 
 
 // The list callback of the PVS visit: adds the objects that the client
-// must know about (name ours). Server 0x1001cee7, Client: inline?
+// must know about (name ours). Server 0x1001cee7,
+// KISS client 0x1cf6fb0.
 inline void sm_VisListFn(DLink *pListHead, LTObject ***pppList, DDWORD *pCount)
 {
 	DLink *pCur;

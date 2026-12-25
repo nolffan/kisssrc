@@ -36,7 +36,8 @@ def main():
     # starts that are not functions: their bytes are of the function in front
     if os.path.exists(f'progress/{f}-screen-exclude.csv'):
         for r in csv.DictReader(open(f'progress/{f}-screen-exclude.csv')):
-            a=int(r['addr'],16); b=max(z for z in Z if z<a); Z[b]=a+Z.pop(a)-b
+            a=int(r['addr'],16)
+            if a in Z: b=max(z for z in Z if z<a); Z[b]=a+Z.pop(a)-b
     N={int(r['shipped'],16):r['symbol'].split(':',1)[1] for r in P}; O={}
     sh=lambda s: '::'.join(q for q in reversed(s.lstrip('?_').split('@')[:2]) if q) if s[:1]=='?' else s.lstrip('_')
     if len(A)>2: P=[dict(shipped=A[2],symbol=A[1],status='by hand')]; pat=re.compile('')

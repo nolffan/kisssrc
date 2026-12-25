@@ -153,6 +153,9 @@ DRESULT sm_SetPortalFlags(CServerMgr *pServerMgr, char *pPortalName, DDWORD flag
 // s_intersect: ServerDE::IntersectSegment. Client 0x446bf0, server 0x1001d947.
 DBOOL si_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo);
 
+// s_intersect: ServerDE::IntersectBox. KISS server 0x100202ed.
+DBOOL si_IntersectBox(DVector *pFrom, DVector *pTo, DVector *pMin, DVector *pMax, D_WORD mask, BoxTraceInfo *pInfo);
+
 // counter.cpp: Counter, cnt_StartCounter (Client 0x4171a0, server
 // 0x10004847), cnt_EndCounter (Client 0x4171b0, server 0x10004850).
 #include "counter.h"
@@ -1117,7 +1120,7 @@ DRESULT CLTServer::UnloadFile(char *pFilename, DDWORD type)
 
 
 // KISS server 0x10024917.
-DRESULT CLTServer::ThreadLoadModel(char *pFilename)
+inline DRESULT CLTServer::ThreadLoadModel(char *pFilename)
 {
 	Model *pModel;
 	UsedFile *pFile;
@@ -1157,7 +1160,7 @@ void CLTServer::SendFileMessage(DBYTE type, DBYTE msgID, D_WORD fileID, BOOL bLo
 
 
 // KISS server 0x10024a0c.
-DRESULT CLTServer::ThreadLoadTexture(char *pFilename)
+inline DRESULT CLTServer::ThreadLoadTexture(char *pFilename)
 {
 	UsedFile *pFile;
 
@@ -1170,7 +1173,7 @@ DRESULT CLTServer::ThreadLoadTexture(char *pFilename)
 
 
 // KISS server 0x10024a81. The error has the name of ThreadLoadTexture.
-DRESULT CLTServer::UnloadModel(char *pFilename)
+inline DRESULT CLTServer::UnloadModel(char *pFilename)
 {
 	UsedFile *pFile;
 	DRESULT dResult;
@@ -1188,7 +1191,7 @@ DRESULT CLTServer::UnloadModel(char *pFilename)
 
 
 // KISS server 0x10024b0d.
-DRESULT CLTServer::UnloadTexture(char *pFilename)
+inline DRESULT CLTServer::UnloadTexture(char *pFilename)
 {
 	UsedFile *pFile;
 
@@ -2017,16 +2020,11 @@ DRESULT		si_GetSpriteUnknown_0x160(HOBJECT hObj, float *pVal);
 DRESULT		si_EndWorld();
 DRESULT		si_GetWorldInfoString(char *pFilename, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen);
 DDWORD		ci_GetModelUnknown_0xc(HOBJECT hObj);
+char*		ci_GetModelSkinFilename(HOBJECT hObj);
 char*		ci_GetAnimName(HOBJECT hObj, HMODELANIM hAnim);
 DRESULT		ci_GetAnimTime(HOBJECT hObj, HMODELANIM hAnim, DDWORD *pTime);
 void		ci_SetModelUnknown_0x1a0(HOBJECT hObj, DVector *pVec);
 void		ci_GetModelUnknown_0x1a0(HOBJECT hObj, DVector *pVec);
-
-// KISS server 0x1003cf84: the linker has one copy with other functions.
-static DDWORD si_Unknown_0x1b4(HOBJECT hObj)
-{
-	return 0;
-}
 
 
 
@@ -2073,7 +2071,7 @@ void si_SetupServerDE(ServerDE *pServerDE)
 	pServerDE->SetPortalFlags              = si_SetPortalFlags;
 	pServerDE->IntersectSegment            = si_IntersectSegment;
 	pServerDE->CastRay                     = si_CastRay;
-	pServerDE->IntersectBox                = DNULL;	// NOT WRITTEN YET: KISS server 0x100202ed (the box query class at 0x10001212)
+	pServerDE->IntersectBox                = si_IntersectBox;
 	pServerDE->GetPointShade               = si_GetPointShade;
 	pServerDE->FindNamedObjects            = si_FindNamedObjects;
 	pServerDE->FindObjectsTouchingSphere   = si_FindObjectsTouchingSphere;
@@ -2142,7 +2140,7 @@ void si_SetupServerDE(ServerDE *pServerDE)
 	pServerDE->GetObjectUserFlags2         = si_GetObjectUserFlags2;
 	pServerDE->SetObjectUserFlags2         = si_SetObjectUserFlags2;
 	pServerDE->GetModelUnknown_0xc         = ci_GetModelUnknown_0xc;
-	pServerDE->Unknown_0x1b4               = si_Unknown_0x1b4;
+	pServerDE->GetModelSkinFilename        = ci_GetModelSkinFilename;
 	pServerDE->GetNextObject               = si_GetNextObject;
 	pServerDE->GetNextInactiveObject       = si_GetNextInactiveObject;
 	pServerDE->GetObjectName               = si_GetObjectName;
@@ -4661,60 +4659,62 @@ DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName, ch
 	D_WORD fileID;
 	DLink *pListHead;
 
-	// The debug level of this error is 0: it always goes to the console.
-	if (!hObj || (hObj->m_ObjectType != OT_MODEL && hObj->m_ObjectType != OT_SPRITE && hObj->m_ObjectType != OT_CANVAS) || !pFilename)
-		RETURN_ERROR(0, SetObjectFilenames, DE_INVALIDPARAMS);
-
-	pOldModel = DNULL;
-	if (hObj->m_ObjectType == OT_MODEL)
-		pOldModel = ((ModelInstance*)hObj)->m_AnimTracker.m_pModel;
-
-	packet = packet_Get();
-
-	INIT_OBJECTCREATESTRUCT(ocs);
-	strncpy(ocs.m_Filename, pFilename, MAX_CS_FILENAME_LEN);
-	strncpy(ocs.m_SkinName, pSkinName ? pSkinName : "", MAX_CS_FILENAME_LEN);
-	strncpy(ocs.m_EnvMapName, pEnvMapName ? pEnvMapName : "", MAX_CS_FILENAME_LEN);
-
-	BackupExtraData(hObj, &backup);
-	sm_TermExtraData(g_pServerMgr, hObj);
-	dResult = sm_InitExtraData(g_pServerMgr, hObj, &ocs);
-	if (dResult != DE_OK)
+	if (hObj && (hObj->m_ObjectType == OT_MODEL || hObj->m_ObjectType == OT_SPRITE || hObj->m_ObjectType == OT_CANVAS) && pFilename)
 	{
-		RestoreExtraData(hObj, &backup);
-		return dResult;
-	}
+		pOldModel = DNULL;
+		if (hObj->m_ObjectType == OT_MODEL)
+			pOldModel = ((ModelInstance*)hObj)->m_AnimTracker.m_pModel;
 
-	// Tell the clients.
-	packet->Reset();
-	packet->WriteType(hObj->m_ObjectID);
-	packet->WriteType((D_WORD)SD_MODELFILE(hObj)->m_FileID);
-	fileID = SD_SKINFILE(hObj) ? (D_WORD)SD_SKINFILE(hObj)->m_FileID : (D_WORD)0xFFFF;
-	packet->WriteType(fileID);
+		packet = packet_Get();
 
-	pListHead = &g_pServerMgr->m_Clients.m_Head;
-	for (pCur = pListHead->m_pNext; pCur != pListHead; pCur = pCur->m_pNext)
-	{
-		pClient = (Client*)pCur->m_pData;
-		if (pClient->m_ObjInfos[hObj->m_ObjectID].m_ChangeFlags & 0x1000)
-			si_SendToClient(pClient, SMSG_CHANGEOBJECTFILENAMES, packet, MESSAGE_GUARANTEED);
-	}
+		INIT_OBJECTCREATESTRUCT(ocs);
+		strncpy(ocs.m_Filename, pFilename, MAX_CS_FILENAME_LEN);
+		strncpy(ocs.m_SkinName, pSkinName ? pSkinName : "", MAX_CS_FILENAME_LEN);
+		strncpy(ocs.m_EnvMapName, pEnvMapName ? pEnvMapName : "", MAX_CS_FILENAME_LEN);
 
-	// Find the node of each attachment in the new model.
-	if (pOldModel)
-	{
-		pNewModel = ((ModelInstance*)hObj)->m_AnimTracker.m_pModel;
-		for (pAttachment = hObj->m_Attachments; pAttachment; pAttachment = pAttachment->m_pNext)
+		BackupExtraData(hObj, &backup);
+		sm_TermExtraData(g_pServerMgr, hObj);
+		dResult = sm_InitExtraData(g_pServerMgr, hObj, &ocs);
+		if (dResult != DE_OK)
 		{
-			if (pAttachment->m_iSocket != (DDWORD)-1 && pAttachment->m_iSocket < pOldModel->m_nNodes)
+			RestoreExtraData(hObj, &backup);
+			return dResult;
+		}
+
+		// Tell the clients.
+		packet->Reset();
+		packet->WriteType(hObj->m_ObjectID);
+		packet->WriteType((D_WORD)SD_MODELFILE(hObj)->m_FileID);
+		fileID = SD_SKINFILE(hObj) ? (D_WORD)SD_SKINFILE(hObj)->m_FileID : (D_WORD)0xFFFF;
+		packet->WriteType(fileID);
+
+		pListHead = &g_pServerMgr->m_Clients.m_Head;
+		for (pCur = pListHead->m_pNext; pCur != pListHead; pCur = pCur->m_pNext)
+		{
+			pClient = (Client*)pCur->m_pData;
+			if (pClient->m_ObjInfos[hObj->m_ObjectID].m_ChangeFlags & 0x1000)
+				si_SendToClient(pClient, SMSG_CHANGEOBJECTFILENAMES, packet, MESSAGE_GUARANTEED);
+		}
+
+		// Find the node of each attachment in the new model.
+		if (pOldModel)
+		{
+			pNewModel = ((ModelInstance*)hObj)->m_AnimTracker.m_pModel;
+			for (pAttachment = hObj->m_Attachments; pAttachment; pAttachment = pAttachment->m_pNext)
 			{
-				if (si_FindNode(pNewModel, pOldModel, pAttachment->m_iSocket, &index))
-					pAttachment->m_iSocket = index;
+				if (pAttachment->m_iSocket != (DDWORD)-1 && pAttachment->m_iSocket < pOldModel->m_nNodes)
+				{
+					if (si_FindNode(pNewModel, pOldModel, pAttachment->m_iSocket, &index))
+						pAttachment->m_iSocket = index;
+				}
 			}
 		}
+
+		return DE_OK;
 	}
 
-	return DE_OK;
+	// The debug level of this error is 0: it always goes to the console.
+	RETURN_ERROR(0, SetObjectFilenames, DE_INVALIDPARAMS);
 }
 
 

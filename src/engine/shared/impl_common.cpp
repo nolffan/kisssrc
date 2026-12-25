@@ -1415,19 +1415,20 @@ DDWORD ci_GetModelUnknown_0xc(HOBJECT hObj)
 }
 
 
-#ifdef LT_CLIENT_BUILD
-// KISS client 0x1cd3340 (name ours).
+// KISS client 0x1cd3340, server 0x1003cf84 (name ours). The server has no
+// textures.
 char* ci_GetModelSkinFilename(HOBJECT hObj)
 {
+#ifdef LT_CLIENT_BUILD
 	SharedTexture *pSkin;
 
 	pSkin = (SharedTexture*)((ModelInstance*)hObj)->m_Unknown_0x128;
 	if (pSkin && pSkin->m_pFile)
 		return pSkin->m_pFile->m_Filename;
+#endif
 
 	return DNULL;
 }
-#endif
 
 
 // KISS server 0x10011c90 (name ours).

@@ -3,7 +3,7 @@
 //	FILE	  : boxtrace.h
 //
 //	PURPOSE	  : The trace of a box through the BSP of the world
-//              (client/boxtrace.cpp, client only).
+//              (shared/boxtrace.cpp).
 //
 //	NOTE	  : The names are ours, after CM_BoxTrace of Quake II: the
 //              code has its form.

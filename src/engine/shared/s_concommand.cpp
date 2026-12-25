@@ -28,6 +28,7 @@
 #include "dhashtable.h"
 #include "filemgr.h"
 #include "intersect_line.h"
+#include "boxtrace.h"
 
 
 // Defined in other files (to headers at integration)
@@ -410,6 +411,46 @@ DBOOL si_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo)
 	if (g_pServerMgr && g_pServerMgr->m_pWorldData)
 	{
 		return i_IntersectSegment(pQuery, pInfo, g_pServerMgr->m_pWorldData->m_pWorldBsp, TRUE);
+	}
+
+	return FALSE;
+}
+
+
+// KISS client 0x1d4c778, server 0x10049d28.
+static BoxTrace g_BoxTrace;
+
+
+// KISS client 0x1cf8110, server 0x100202ed (name ours). It is the same as
+// ci_TraceBox of the client.
+DBOOL si_IntersectBox(DVector *pFrom, DVector *pTo, DVector *pMin, DVector *pMax,
+	D_WORD mask, BoxTraceInfo *pInfo)
+{
+	MainWorld *pWorld;
+	WorldBsp *pBsp;
+
+	if (g_pServerMgr && (pWorld = g_pServerMgr->m_pWorldData))
+	{
+		BoxTraceResult result;
+
+		pBsp = pWorld->m_pWorldBsp;
+		g_BoxTrace.Trace(pFrom, pTo, pMin, pMax, pBsp, pBsp->m_RootNode, mask, &result);
+
+		pInfo->m_bAllSolid = (DBYTE)result.m_bAllSolid;
+		pInfo->m_bStartSolid = (DBYTE)result.m_bStartSolid;
+		pInfo->m_Fraction = result.m_Fraction;
+		pInfo->m_EndPos.x = result.m_EndPos.x;
+		pInfo->m_EndPos.y = result.m_EndPos.y;
+		pInfo->m_EndPos.z = result.m_EndPos.z;
+		pInfo->m_Normal.x = result.m_Normal.x;
+		pInfo->m_Normal.y = result.m_Normal.y;
+		pInfo->m_Normal.z = result.m_Normal.z;
+		pInfo->m_Dist = result.m_Dist;
+		pInfo->m_Unknown_0x28 = result.m_Unknown_0x34;
+		pInfo->m_hPoly = (HPOLY)((pBsp->m_Index << 16) | (result.m_pNode - pBsp->m_Nodes));
+		pInfo->m_SurfaceFlags = result.m_SurfaceFlags;
+		pInfo->m_SurfaceMask = result.m_SurfaceMask;
+		return TRUE;
 	}
 
 	return FALSE;

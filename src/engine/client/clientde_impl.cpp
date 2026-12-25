@@ -2180,8 +2180,8 @@ void ci_SetupClientDE(ClientDE *pClientDE)
 	pClientDE->OptimizeParticles = ci_OptimizeParticles;
 	pClientDE->GetNextLine = ci_GetNextLine;
 	pClientDE->GetLineInfo = ci_GetLineInfo;
-	pClientDE->AddLine = ci_AddLine;
 	pClientDE->SetLineInfo = ci_SetLineInfo;
+	pClientDE->AddLine = ci_AddLine;
 	pClientDE->RemoveLine = ci_RemoveLine;
 	pClientDE->RemoveLine2 = ci_RemoveLine2;
 	pClientDE->SetLineSpriteFlags = ci_SetLineSpriteFlags;
@@ -4761,13 +4761,29 @@ void	cf_Term();
 typedef DRESULT (*BlitFn)(D_WORD *pSrc, D_WORD *pDest, DDWORD srcPitch, DDWORD destPitch, DRect *pSrcRect, CisPoint *pDestPt);
 
 // The parameters of RenderStruct::BlitToScreen (Client 0x40bdcc).
+// KISS: options and an alpha value (the renderer has the same structure:
+// d3d_state.h). The names of the options are ours.
+#define BLIT_TRANSPARENT	1
+#define BLIT_TRANSLUCENT	2
+#define BLIT_ADDITIVE		4
+
 struct BlitRequest
 {
+				BlitRequest()
+				{
+					m_hBuffer = DNULL;
+					m_BlitOptions = BLIT_TRANSLUCENT;
+					m_pSrcRect = DNULL;
+					m_pDestRect = DNULL;
+					m_Alpha = 1.0f;
+				}
+
 	void		*m_hBuffer;			// +0x00
-	DDWORD		m_bTransparent;		// +0x04
+	DDWORD		m_BlitOptions;		// +0x04 BLIT_
 	DDWORD		m_TransparentColor;	// +0x08
 	DRect		*m_pSrcRect;		// +0x0c
 	void		*m_pDestRect;		// +0x10
+	float		m_Alpha;			// +0x14
 };
 
 // LockScreen and OptimizeSurface return a byte (render.h).
@@ -4871,6 +4887,8 @@ CisSurface* cis_CreateSurface(DDWORD width, DDWORD height)
 	pSurface->m_Pitch = pitch >> 1;
 	pSurface->m_Flags = 0;
 	pSurface->m_pUserData = DNULL;
+	pSurface->m_Alpha = 1.0f;
+	pSurface->m_AlphaFlags = 0;
 
 	g_Surfaces.AddHead(pSurface);
 	return pSurface;
@@ -5535,7 +5553,14 @@ DRESULT cis_DrawSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DRect *pSr
 		request.m_TransparentColor = g_TransparentColor16;
 		request.m_pSrcRect = &srcRect;
 		request.m_pDestRect = &destRect;
-		request.m_bTransparent = (fn == cis_BlitTransparent);
+		request.m_BlitOptions = (fn == cis_BlitTransparent);
+		request.m_Alpha = pSrc->m_Alpha;
+		switch (pSrc->m_AlphaFlags)
+		{
+			case 0: request.m_BlitOptions |= BLIT_TRANSLUCENT; break;
+			case 1: request.m_BlitOptions |= BLIT_ADDITIVE; break;
+		}
+
 		g_RenderStruct.BlitToScreen(&request);
 		return DE_OK;
 	}
@@ -5764,7 +5789,14 @@ DRESULT cis_ScaleSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DRect *pD
 			request.m_TransparentColor = g_TransparentColor16;
 			request.m_pSrcRect = &srcRect;
 			request.m_pDestRect = &destRect;
-			request.m_bTransparent = (mode == SCALE_TRANSPARENT);
+			request.m_BlitOptions = (mode == SCALE_TRANSPARENT);
+			request.m_Alpha = pSrc->m_Alpha;
+			switch (pSrc->m_AlphaFlags)
+			{
+				case 0: request.m_BlitOptions |= BLIT_TRANSLUCENT; break;
+				case 1: request.m_BlitOptions |= BLIT_ADDITIVE; break;
+			}
+
 			g_RenderStruct.BlitToScreen(&request);
 			return DE_OK;
 		}

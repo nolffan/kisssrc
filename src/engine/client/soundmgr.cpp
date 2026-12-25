@@ -1378,16 +1378,16 @@ DRESULT CSoundMgr::Update()
 			h3DSample = GetFree3DSample();
 			if (h3DSample)
 			{
-				if (pInstance->Set3DSample(h3DSample) == DE_OK)
-					continue;
+				pInstance->Set3DSample(h3DSample);
+				continue;
 			}
 		}
 
 		hSample = GetFreeSWSample();
 		if (hSample)
 		{
-			if (pInstance->SetSample(hSample) == DE_OK)
-				continue;
+			pInstance->SetSample(hSample);
+			continue;
 		}
 
 		// Take the sample of a sound that is less important.

@@ -509,13 +509,13 @@
 	struct LSLinePoint
 	{
 		DVector		m_Pos;				// +0x00
-		DVector		m_Unknown_0x0c;		// +0x0c KISS: new, not known (ci_GetLineInfo Client 0x1cdaea1)
+		DVector		m_TexCoord;			// +0x0c KISS: new, x and y are u and v (d3d_DrawLineSystem; name ours)
 		float		r, g, b, a;			// +0x18 0-1
 	};
 
 	struct LSLine
 	{
-		DDWORD		m_Unknown_0x00;		// +0x00 KISS: from DELine, not known (Client 0x1cdaeec)
+		DDWORD		m_Flags;			// +0x00 KISS: LINEFLAG_ (client_de.h; name ours)
 		LSLinePoint	m_Points[4];		// +0x04 (ci_GetLineInfo Client 0x1cdae50)
 		class LineSystem *m_pSystem;	// +0xa4 (LithTech 3.x name; ci_SetLineInfo Client 0x1cdaf56)
 		LSLine		*m_pPrev;			// +0xa8 (line system init server 0x1001d062)

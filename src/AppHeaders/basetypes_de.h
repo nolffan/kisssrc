@@ -430,6 +430,14 @@
 	#define NUM_OBJECTTYPES		11	// NOTE: the high bit of the object type is reserved
 									// for the engine's networking.
 
+	// KISS: the flags of a line. The names are ours; d3d.ren (d3d_DrawLineSystem)
+	// shows what they do.
+	#define LINEFLAG_QUAD			(1<<0)	// a textured quad, not a line
+	#define LINEFLAG_FACECAMERA		(1<<1)	// turn the quad to the camera
+	#define LINEFLAG_TRIANGLE		(1<<2)	// draw only the first triangle
+	#define LINEFLAG_OBJECTSPACE	(1<<3)	// use the transform of the object
+	#define LINEFLAG_CONNECT		(1<<4)	// start at the end of the last quad
+
 	// Size defines used for Parse functions
 	// Use these to size your argument buffer and argument pointer
 	// buffer accordingly.

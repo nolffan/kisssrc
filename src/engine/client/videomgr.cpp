@@ -351,7 +351,7 @@ DRESULT SmackVideoMgr::CreateVideo(char *pFilename, DDWORD flags, CVideoInst **p
 		return dResult;
 	}
 
-	m_Videos.AddHead(pVideo, &pVideo->m_Link);
+	m_Videos.AddTail(pVideo, &pVideo->m_Link);
 	*ppVideo = pVideo;
 	return DE_OK;
 }
@@ -619,16 +619,16 @@ DRESULT SmackVideoInst::BindToSurface(Surface *pSurface)
 	CVideoSurface *pNew;
 
 	pNew = new CVideoSurface(this);
-	if (!pNew)
+	if (pNew)
 	{
-		RETURN_ERROR(1, SmackVideoInst::BindToSurface, DE_OUTOFMEMORY);
+		pNew->SetSurface(pSurface);
+		pNew->SetTexture(SURF_TEXTURE(pSurface));
+		SURF_TEXTURE(pSurface) = &m_Texture;
+		m_Surfaces.AddTail(pNew, &pNew->m_Link);
+		return DE_OK;
 	}
 
-	pNew->SetSurface(pSurface);
-	pNew->SetTexture(SURF_TEXTURE(pSurface));
-	SURF_TEXTURE(pSurface) = &m_Texture;
-	m_Surfaces.AddHead(pNew, &pNew->m_Link);
-	return DE_OK;
+	RETURN_ERROR(1, SmackVideoInst::BindToSurface, DE_OUTOFMEMORY);
 }
 
 

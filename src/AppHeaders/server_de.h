@@ -136,19 +136,6 @@
 	// functionality. 
 	// ---------------------------------------------------------------------- //
 
-	// KISS: the result of ServerDE::IntersectBox (server 0x100202ed; names
-	// ours). 0x34 bytes.
-	struct BoxIntersectInfo
-	{
-		DBYTE		m_bHit;				// +0x00
-		DBYTE		m_Unknown_0x1;		// +0x01 not known
-		DDWORD		m_Unknown_0x4[8];	// +0x04 not known
-		HPOLY		m_hPoly;			// +0x24
-		DDWORD		m_Unknown_0x28;		// +0x28 not known
-		DDWORD		m_Unknown_0x2c;		// +0x2c not known
-		D_WORD		m_Unknown_0x30;		// +0x30 not known
-	};
-
 	class ServerDE : public CSBase
 	{	
 	friend class CServerMgr;
@@ -317,10 +304,10 @@
 			// in the direction of pQuery->m_Dir.
 			DBOOL		(*CastRay)(IntersectQuery *pQuery, IntersectInfo *pInfo);
 
-			// KISS: new (server 0x100202ed; name ours). Moves a box from pFrom to
-			// pTo through the world.
+			// KISS: new (server 0x100202ed; name ours, the client has TraceBox).
+			// Moves a box from pFrom to pTo through the world.
 			DBOOL		(*IntersectBox)(DVector *pFrom, DVector *pTo, DVector *pMin, DVector *pMax,
-				D_WORD clipFlags, BoxIntersectInfo *pInfo);
+				D_WORD mask, BoxTraceInfo *pInfo);
 			
 			///////////////// NOT IMPLEMENTED YET /////////////////
 			// Find out what's at a given point (is it inside the world, outside, what
@@ -651,10 +638,13 @@
 			DDWORD	(*GetObjectUserFlags2)(HOBJECT hObj);
 			DRESULT	(*SetObjectUserFlags2)(HOBJECT hObj, DDWORD flags);
 
-			// KISS: new (server 0x10011c82, 0x1003cf84; names ours). The first
-			// gives a field of the model (+0x0c). The second returns 0.
+			// KISS: new (server 0x10011c82; name ours). A field of the model
+			// (+0x0c).
 			DDWORD	(*GetModelUnknown_0xc)(HOBJECT hObj);
-			DDWORD	(*Unknown_0x1b4)(HOBJECT hObj);
+
+			// KISS: new (name ours). The file name of the skin. Only a local
+			// server gives it: server.dll has no textures and gives DNULL.
+			char*	(*GetModelSkinFilename)(HOBJECT hObj);
 
 			// OBSOLETE: use the CommonLT ones.
 			virtual float	GetObjectMass(HOBJECT hObj)=0;
