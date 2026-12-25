@@ -33,6 +33,11 @@ class SoundInfo : public PlaySoundInfo
 		HSOUNDDE	PlayClientLocal(HOBJECT hObject, char *pName, DVector *pPos, DBYTE nPriority, int nRadius, DDWORD dwFlags);
 		HSOUNDDE	PlayAttachedVolume(char *pName, HOBJECT hObject, DBYTE nPriority, int nRadius, DBYTE nVolume, DDWORD dwFlags);	// 0x20082090: only in cshell.dll
 		HSOUNDDE	PlayAttached(char *pName, HOBJECT hObject, int nPriority, int nRadius, DDWORD dwFlags);
+#ifdef CLIENTSHELL
+		// Nothing calls these two.
+		HSOUNDDE	PlayAttachedAmbientVolume(char *pName, HOBJECT hObject, DBYTE nPriority, int nRadius, DBYTE nVolume, DDWORD dwFlags);	// 0x20082220
+		HSOUNDDE	PlayAttachedAmbient(char *pName, HOBJECT hObject, DBYTE nPriority, int nRadius);	// 0x200822f0
+#endif
 
 		void		PrepareName();
 		void		Save(HMESSAGEWRITE hWrite);
@@ -78,7 +83,8 @@ class SoundInfo : public PlaySoundInfo
 		char		*m_pName;			// +0x130
 };
 
-// A sound that has an owner. The size is 0x140.
+// A sound that has an owner. The size is 0x140 in object.lto. In cshell.dll it
+// has no virtual functions: the members are 4 bytes nearer, and the size is 0x13c.
 class SoundPlayer
 {
 	public:
@@ -90,12 +96,18 @@ class SoundPlayer
 		void			Stop();
 		void			PlayLoop(char *pName, HOBJECT hObject, int nPriority, int nRadius);
 		void			Play3D(char *pName, DVector *pPos, DBYTE nPriority, int nRadius, DDWORD dwFlags);
+#ifdef CLIENTSHELL
+		DBYTE			IsDone();
+#else
 		bool			IsDone();
+#endif
 		void			PlayAmbient(char *pName, DVector *pPos, float fInner, float fOuter, bool bLoop);
 		void			Play3D(char *pName, DVector *pPos, float fInner, float fOuter, bool bLoop);
 
+#ifndef CLIENTSHELL
 		virtual void	Save(HMESSAGEWRITE hWrite);
 		virtual void	Load(HMESSAGEREAD hRead);
+#endif
 
 		HSOUNDDE		m_hSound;			// +0x04
 		bool			m_bLoop;			// +0x08

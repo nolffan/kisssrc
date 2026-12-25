@@ -131,6 +131,32 @@ HSOUNDDE SoundInfo::PlayAttached(char *pName, HOBJECT hObject, int nPriority, in
 }
 
 
+#ifdef CLIENTSHELL
+HSOUNDDE SoundInfo::PlayAttachedAmbientVolume(char *pName, HOBJECT hObject, DBYTE nPriority, int nRadius, DBYTE nVolume, DDWORD dwFlags)
+{
+	m_dwFlags = PLAYSOUND_ATTACHED | PLAYSOUND_AMBIENT | PLAYSOUND_CTRL_VOL;
+	SetRadius(nRadius);
+	m_nPriority = (DBYTE)nPriority;
+	SetName(pName);
+	m_nVolume = nVolume;
+	m_hObject = hObject;
+	m_dwFlags |= dwFlags;
+	return Start();
+}
+
+
+HSOUNDDE SoundInfo::PlayAttachedAmbient(char *pName, HOBJECT hObject, DBYTE nPriority, int nRadius)
+{
+	m_dwFlags = PLAYSOUND_ATTACHED | PLAYSOUND_AMBIENT;
+	SetRadius(nRadius);
+	m_nPriority = (DBYTE)nPriority;
+	SetName(pName);
+	m_hObject = hObject;
+	return Start();
+}
+#endif
+
+
 // Makes the name lower case. The sounds of one directory are streams.
 void SoundInfo::PrepareName()
 {
@@ -224,12 +250,12 @@ void SoundPlayer::Play3D(char *pName, DVector *pPos, DBYTE nPriority, int nRadiu
 
 
 #ifdef CLIENTSHELL
-bool SoundPlayer::IsDone()
+DBYTE SoundPlayer::IsDone()
 {
 	if(!m_hSound)
 		return true;
 
-	return g_pClientDE->IsDone(m_hSound) ? true : false;
+	return (DBYTE)g_pClientDE->IsDone(m_hSound);
 }
 #else
 // The engine writes a DBOOL, but the variable is a bool.
@@ -271,6 +297,7 @@ void SoundPlayer::Play3D(char *pName, DVector *pPos, float fInner, float fOuter,
 }
 
 
+#ifndef CLIENTSHELL
 void SoundPlayer::Save(HMESSAGEWRITE hWrite)
 {
 	if(!m_hSound || !m_bLoop)
@@ -294,3 +321,4 @@ void SoundPlayer::Load(HMESSAGEREAD hRead)
 		m_hSound = m_Info.m_hSound;
 	}
 }
+#endif
