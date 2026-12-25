@@ -7,13 +7,23 @@
 
 #include "cpp_server_de.h"
 
+// The settings of the game. The start is not known.
+struct GameInfo
+{
+	DDWORD		m_nType;				// +0x00: 0 in a single-player game
+	DBYTE		m_Unknown04[0x38];
+	DDWORD		m_dwFlags3c;			// +0x3c: bits 0 to 5 remove the pieces of armor
+};
+
 // The size is 0x1b0c.
 class ServerShell
 {
 	public:
 
+		GameInfo*	GetGameInfo()	{return (GameInfo*)&m_bNoPrintAll;}
+
 		DBYTE		m_Unknown000[0x1d0];
-		DDWORD		m_bNoPrintAll;			// +0x1d0
+		DDWORD		m_bNoPrintAll;			// +0x1d0: GameInfo::m_nType
 		DBYTE		m_Unknown1d4[0x1936];
 		bool		m_bEchoText;			// +0x1b0a
 		bool		m_Unknown1b0b;
