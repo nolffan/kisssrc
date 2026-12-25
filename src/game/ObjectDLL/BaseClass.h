@@ -70,6 +70,12 @@ class CBaseClass : public BaseClass
 
 		DRESULT			SetClipFlags(D_WORD flags);
 		DRESULT			SetClipToFlags(D_WORD flags);
+		DRESULT			SetDims(DVector *pMin, DVector *pMax, bool bPush)	// 0x100187f0
+		{
+			HOBJECT hObject = m_hObject;
+			PhysicsLT *pPhysics = g_pServerDE->Physics();
+			return pPhysics->SetObjectDims(hObject, pMin, pMax, bPush ? 1 : 0);
+		}
 
 		virtual DDWORD	EngineMessageFn(DDWORD messageID, void *pData, DFLOAT fData);
 		virtual DDWORD	ObjectMessageFn(HOBJECT hSender, DDWORD messageID, HMESSAGEREAD hRead);

@@ -280,6 +280,7 @@ class ObjectGroup : public GrowArray<HOBJECT>
 				~ObjectGroup()	{if(m_pItems) delete[] m_pItems;}	// 0x100fda10
 
 		char*	GetName()		{return m_Name;}
+		bool	OnMonsterDead();		// 0x100dc710
 
 		void	SetName(char *pName)
 		{

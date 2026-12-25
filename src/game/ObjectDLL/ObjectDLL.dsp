@@ -505,6 +505,14 @@ SOURCE=.\NightmareHead.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BossWalker.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossCharacterBlackwell.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseStargrave.h
 # End Source File
 # Begin Source File
@@ -582,6 +590,58 @@ SOURCE=.\BossBlackwell.h
 # Begin Source File
 
 SOURCE=.\NightmareHead.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\AIGoal.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseAI.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseMonster.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossWalker.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Gibs.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\MonsterAnims.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\MotionMath.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\NodeVolume.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerAnims.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScriptState.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\SphereList.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\VectorNorm.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ObjectCalls.h
 # End Source File
 # End Target
 # End Project

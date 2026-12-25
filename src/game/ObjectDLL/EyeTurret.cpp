@@ -713,7 +713,7 @@ void CEyeBall::TurnToPoint(DVector *pPoint, float fRate, float fTime, DVector *p
 	VEC_NORM(vTo);
 	g_pServerDE->GetObjectRotation(m_hObject, &rRot);
 	g_pServerDE->GetRotationVectors(&rRot, &vUp, &vRight, &vForward);
-	TurnVector(&vForward, &vTo, fRate, fTime, pDir);
+	TurnDirection(&vForward, &vTo, fRate, fTime, pDir);
 	g_pServerDE->AlignRotation(&rRot, pDir, 0);
 	g_pServerDE->SetObjectRotation(m_hObject, &rRot);
 }
@@ -758,7 +758,7 @@ void CEyeBall::TurnToRotation(DRotation *pRot, float fRate, float fTime)
 	g_pServerDE->GetRotationVectors(pRot, &vTo, &vRight, &vUnused);
 	g_pServerDE->GetObjectRotation(m_hObject, &rRot);
 	g_pServerDE->GetRotationVectors(&rRot, &vUp, &vRight, &vForward);
-	TurnVector(&vForward, &vTo, fRate, fTime, &vDir);
+	TurnDirection(&vForward, &vTo, fRate, fTime, &vDir);
 	g_pServerDE->AlignRotation(&rNew, &vDir, 0);
 	g_pServerDE->SetObjectRotation(m_hObject, &rNew);
 }

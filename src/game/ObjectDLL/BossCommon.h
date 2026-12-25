@@ -9,6 +9,7 @@
 #include <string.h>
 #include "BaseClass.h"
 #include "Damage.h"
+#include "MotionMath.h"
 
 // The health bar of a boss. A bar shows if the console variable DamageBars is
 // not less than m_nLevel. The size is 0x2c.
@@ -49,9 +50,6 @@ void	SpawnGib(HOBJECT hObject, DVector *pPos, DVector *pMin, DVector *pMax, floa
 // Copies pIn to pOut, and turns it by a random angle that is not more than fAngle.
 void	SpreadRotation(DRotation *pIn, DRotation *pOut, float fAngle);			// 0x100d2c70
 
-// Turns pFrom to pTo with a limited rate.
-void	TurnVector(DVector *pFrom, DVector *pTo, float fRate, float fTime, DVector *pOut);	// 0x100d2910
-
 extern DVector	g_vUp;					// 0x1016de48
 
 #define SPR_LIGHTNING	"sprites/credits/lightning.spr"
@@ -75,7 +73,39 @@ class Direction : public DVector
 			*this *= 1.0f / fLen;
 			return fLen;
 		}
+
+		// The same, but without the height.
+		float		NormalizeXZ()
+		{
+			float fLen = x*x + z*z;
+			if(fLen < 0.0001f)
+			{
+				Init(0.0f, 0.0f, 1.0f);
+				return 0.0f;
+			}
+			y = 0.0f;
+			fLen = (float)sqrt(fLen);
+			float fScale = 1.0f / fLen;
+			x *= fScale;
+			z *= fScale;
+			return fLen;
+		}
 };
+
+// The commands of MID_CINEMATIC to the clients. (The names are ours.)
+void	StartCinematic();											// 0x100c5880: command 4
+void	SetCinematicCamera(DVector *pPos, DRotation *pRot);			// 0x100c58c0: command 5
+void	EndCinematic();												// 0x100c5960: command 7
+void	SetCinematicFlag0(bool bFlag);								// 0x100c59a0: command 0
+void	SetCinematicFlag1(bool bFlag);								// 0x100c5a10: command 1
+
+// Sets a flag at +0x13e. Its meaning is not known.
+inline void SetPlayerFlag13e(void *pPlayer)
+{
+	((bool*)pPlayer)[0x13e] = true;
+}
+
+void	SetAIPaused(bool bPaused);									// 0x1006bd20
 
 // A function that some points give, with a line between two points.
 class Curve
