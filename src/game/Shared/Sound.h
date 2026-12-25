@@ -30,11 +30,14 @@ class SoundInfo : public PlaySoundInfo
 		HSOUNDDE	Play(char *pName, DVector *pPos);
 		HSOUNDDE	PlayLocalVolume(char *pName, DBYTE nPriority, DBYTE nVolume, DDWORD dwFlags);
 		HSOUNDDE	PlayLocal(char *pName, DBYTE nPriority, DDWORD dwFlags);
+#ifndef CLIENTSHELL
 		HSOUNDDE	PlayClientLocal(HOBJECT hObject, char *pName, DVector *pPos, DBYTE nPriority, int nRadius, DDWORD dwFlags);
+#endif
 		HSOUNDDE	PlayAttachedVolume(char *pName, HOBJECT hObject, DBYTE nPriority, int nRadius, DBYTE nVolume, DDWORD dwFlags);	// 0x20082090: only in cshell.dll
 		HSOUNDDE	PlayAttached(char *pName, HOBJECT hObject, int nPriority, int nRadius, DDWORD dwFlags);
 #ifdef CLIENTSHELL
-		// Nothing calls these two.
+		// Nothing calls these three.
+		HSOUNDDE	PlayAmbientVolume(char *pName, DVector *pPos, DBYTE nPriority, int nRadius, DBYTE nVolume, DDWORD dwFlags);	// 0x20081d60
 		HSOUNDDE	PlayAttachedAmbientVolume(char *pName, HOBJECT hObject, DBYTE nPriority, int nRadius, DBYTE nVolume, DDWORD dwFlags);	// 0x20082220
 		HSOUNDDE	PlayAttachedAmbient(char *pName, HOBJECT hObject, DBYTE nPriority, int nRadius);	// 0x200822f0
 #endif

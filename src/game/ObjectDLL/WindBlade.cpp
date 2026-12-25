@@ -16,7 +16,7 @@
 #include "VectorNorm.h"
 
 #define WINDBLADE_UPDATE	0.05f
-#define SURF_NOIMPACT		0x80		// a flag of the texture
+#define SURF_NOIMPACT		0x8000		// a flag of the texture
 
 // From the external data.
 static float	s_fDirectMinDamage = 50.0f;		// 0x10133720

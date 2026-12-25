@@ -13,7 +13,7 @@
 #define ZEROCANNON_RANGE	2000.0f
 #define ZEROCANNON_RAYS		4			// the first ray, and three after a hit on the world
 #define SURF_UNKNOWN02		0x02		// a flag of the texture; the meaning is not known
-#define SURF_NOIMPACT		0x80		// a flag of the texture
+#define SURF_NOIMPACT		0x8000		// a flag of the texture
 
 
 ZeroCannonWeapon::ZeroCannonWeapon(CPlayerObj *pPlayer)

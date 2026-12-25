@@ -55,6 +55,21 @@ HSOUNDDE SoundInfo::Play3D(char *pName, DVector *pPos, DBYTE nPriority, int nRad
 }
 
 
+#ifdef CLIENTSHELL
+HSOUNDDE SoundInfo::PlayAmbientVolume(char *pName, DVector *pPos, DBYTE nPriority, int nRadius, DBYTE nVolume, DDWORD dwFlags)
+{
+	m_dwFlags = PLAYSOUND_AMBIENT | PLAYSOUND_CTRL_VOL;
+	SetRadius(nRadius);
+	m_nPriority = (DBYTE)nPriority;
+	SetName(pName);
+	m_vPosition = *pPos;
+	m_nVolume = nVolume;
+	m_dwFlags |= dwFlags;
+	return Start();
+}
+#endif
+
+
 HSOUNDDE SoundInfo::PlayAmbient(char *pName, DVector *pPos, DBYTE nPriority, int nRadius, DDWORD dwFlags)
 {
 	m_dwFlags = dwFlags | PLAYSOUND_AMBIENT;
@@ -95,6 +110,7 @@ HSOUNDDE SoundInfo::PlayLocal(char *pName, DBYTE nPriority, DDWORD dwFlags)
 }
 
 
+#ifndef CLIENTSHELL
 HSOUNDDE SoundInfo::PlayClientLocal(HOBJECT hObject, char *pName, DVector *pPos, DBYTE nPriority, int nRadius, DDWORD dwFlags)
 {
 	m_dwFlags = dwFlags | PLAYSOUND_CLIENTLOCAL | PLAYSOUND_3D;
@@ -105,6 +121,7 @@ HSOUNDDE SoundInfo::PlayClientLocal(HOBJECT hObject, char *pName, DVector *pPos,
 	m_vPosition = *pPos;
 	return Start();
 }
+#endif
 
 
 HSOUNDDE SoundInfo::PlayAttachedVolume(char *pName, HOBJECT hObject, DBYTE nPriority, int nRadius, DBYTE nVolume, DDWORD dwFlags)

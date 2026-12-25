@@ -2693,7 +2693,7 @@ void CPlayerObj::Unknown20(DamageInfo *pDamage)
 		if(!(g_pServerDE->GetTime() < m_fNextPain) && !(m_fHealth < 1.0f))
 		{
 			char *pName;
-			if(pDamage->m_nType & 2)
+			if(pDamage->m_nType & 0x200)
 				pName = g_CharacterSounds[m_nCharacter].m_PainWater[0];
 			else
 				pName = g_CharacterSounds[m_nCharacter].m_Pain[RandomInt(0, 2)];

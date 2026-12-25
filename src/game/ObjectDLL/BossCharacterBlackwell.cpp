@@ -1093,7 +1093,7 @@ void CBossCharacterBlackwell::SetState(int nState)
 			break;
 		case BLACKWELL_DEAD:
 			m_Anim.PlayFinal(m_hAnims[BLACKWELLANIM_DEATH], this);
-			SetFlags(m_hObject, GetFlags(m_hObject) & ~FLAG_GRAVITY);
+			SetFlags(m_hObject, GetFlags(m_hObject) & ~FLAG_SOLID);
 			SetClipToFlags(0);
 			SetClipFlags(0);
 			HideDamageBar(&m_hObject);

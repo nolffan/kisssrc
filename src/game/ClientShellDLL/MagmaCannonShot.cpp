@@ -16,7 +16,7 @@ typedef char CheckMagmaShot[sizeof(MagmaCannonShot) == 0x17c ? 1 : -1];
 
 #define SOUND_FAILED		((HSOUNDDE)-1)
 #define MAX_MAGMA_HITS		4		// the objects that one shot can go through
-#define SURF_NOIMPACT		0x80
+#define SURF_NOIMPACT		0x8000
 
 static DVector	s_vExhausts[2];		// 0x201c0560: relative to the weapon
 static int		s_nSeed;			// 0x201c067c

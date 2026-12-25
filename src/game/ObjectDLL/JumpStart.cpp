@@ -56,7 +56,7 @@ void CJumpStart::PreCreate(ObjectCreate *pCreate, int nType)
 		}
 		else if(fArc > 360.0f)
 			fArc = 360.0f;
-		fArc = DEG_TO_RAD(fArc);
+		fArc *= MATH_PI / 180.0f;
 		m_fArcCos = (float)cos(fArc * 0.5f);
 
 		props.GetString(&pName, "JumpTarget");

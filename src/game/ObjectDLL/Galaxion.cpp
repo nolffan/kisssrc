@@ -16,7 +16,7 @@
 #include "VectorNorm.h"
 
 #define GALAXION_UPDATE		0.05f
-#define SURF_NOVORTEX		0x80		// a flag of the texture: no vortex can start here
+#define SURF_NOVORTEX		0x8000		// a flag of the texture: no vortex can start here
 
 // From the external data.
 static float	s_fVacuumTime = 2.0f;			// 0x10131b48

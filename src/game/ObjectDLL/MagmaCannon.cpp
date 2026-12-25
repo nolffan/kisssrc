@@ -12,7 +12,7 @@
 
 #define MAX_MAGMA_SHOTS		20
 #define MAX_MAGMA_HITS		4		// the objects that one shot can go through
-#define SURF_NOIMPACT		0x80	// a flag of the texture
+#define SURF_NOIMPACT		0x8000	// a flag of the texture
 
 
 MagmaCannonWeapon::MagmaCannonWeapon(CPlayerObj *pPlayer)

@@ -15,7 +15,7 @@ identical functions: a control, there must be almost no difference. In each
 second seed of them, the calls to other functions with a pair are stubs too:
 thus a bad pointer in a base class does not end the run.
 
-Needs unicorn and capstone, out/reference/, a build, and out/progress/pairs.csv.
+Needs unicorn and capstone, out/reference/, a build, and out/progress/pairs-KIND.csv (gametry.py writes it).
 Results: out/emudiff-<dll>.txt, one block for each function that differs.
 """
 import bisect,collections,csv,os,re,struct,sys,random,multiprocessing,pickle
@@ -159,7 +159,7 @@ def load(kind):
     for l in open(K['built']+'.map',errors='replace'):
         m=re.match(r'\s*[0-9a-f]{4}:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8}) (.*)',l)
         if m: a=int(m[2],16); sym.setdefault(m[1],a); names.setdefault(a,m[1]); objsym[(m[3].split()[-1],m[1])]=a
-    P=[r for r in csv.DictReader(open('out/progress/pairs.csv')) if r['target']==K['ref'] and ':' in r['symbol']]
+    P=[r for r in csv.DictReader(open('out/progress/pairs-%s.csv'%kind)) if r['target']==K['ref'] and ':' in r['symbol']]
     size={int(r[0],16):int(r[1]) for r in list(csv.reader(open('out/reference/%s-functions.csv'%kind)))[1:]}
     md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32); md.detail=True
     m={};rn={};F=[]
