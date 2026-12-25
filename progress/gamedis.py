@@ -1,6 +1,6 @@
-"""gamedis.py -- compact disassembly of the game DLLs, with names.
+"""gamedis.py -- compact disassembly of the game DLLs and client.exe, with names.
 
-    python3 progress/gamedis.py object|cshell 0xFROM [0xTO]
+    python3 progress/gamedis.py object|cshell|client 0xFROM [0xTO]
     python3 progress/gamedis.py object|cshell -c 0xADDR   who calls it, or uses this global
 
 One line per instruction run, `;` between instructions. It shows the names of
@@ -41,7 +41,7 @@ class PE:
         o=s.off(a); return struct.unpack_from('<d' if q else '<f',s.d,o)[0] if o is not None else None
 def main():
     if len(sys.argv)<3: sys.exit(__doc__)
-    f=sys.argv[1]; ref='out/reference/'+{'object':'object.lto','cshell':'cshell.dll'}[f]; lst=f'out/gamedis-{f}.txt'
+    f=sys.argv[1]; ref='out/reference/'+{'object':'object.lto','cshell':'cshell.dll','client':'client.exe'}[f]; lst=f'out/gamedis-{f}.txt'
     if not os.path.exists(lst):
         t=subprocess.run(['objdump','-d','-Mintel','--no-show-raw-insn',ref],capture_output=True,text=True,check=True).stdout
         open(lst+'.%d'%os.getpid(),'w').write(t); os.replace(lst+'.%d'%os.getpid(),lst)
@@ -59,7 +59,7 @@ def main():
     if f=='object':
         fp,vt,_=cls(H+'server_de.h','ServerDE',4,n); vt.update(cb)
         G={0x1016de80:('server',fp,vt),0x1016de64:('physics',{},cls(H+'physics_lt.h','PhysicsLT',0,0)[1]),0x1016de68:('common',{},cls(H+'common_de.h','CommonLT',0,0)[1])}
-    else:
+    elif f=='cshell':
         fp,vt,_=cls(H+'client_de.h','ClientDE',4,n); vt.update(cb)
         G={0x201c8dfc:('client',fp,vt),0x201c8de0:('common',{},cls(H+'common_de.h','CommonLT',0,0)[1]),0x201c8de4:('physics',{},cls(H+'physics_lt.h','PhysicsLT',0,0)[1])}
         N.update({0x200e541e:'delete',0x200e547a:'new',0x200e5580:'strncpy',0x200e5dd9:'rand',0x200e666e:'atexit',0x200e5558:'_ftol',0x200e5d7c:'_vsnprintf',0x200e5429:'_snprintf',0x200e5a8a:'atoi',0x200e5b4f:'atof'})

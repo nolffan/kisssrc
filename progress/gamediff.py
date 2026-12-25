@@ -1,6 +1,6 @@
 """gamediff.py -- a function of the game DLLs side by side: retail | ours.
 
-    python3 progress/gamediff.py object|cshell REGEX [-a] [-i]
+    python3 progress/gamediff.py object|cshell|client REGEX [-a] [-i]
     python3 progress/gamediff.py object|cshell FILE.obj:SYMBOL 0xADDR [SIZE]   compare
                                             a function that is not paired
 
@@ -27,8 +27,8 @@ def disobj(p):
 def main():
     A=[x for x in sys.argv[1:] if x not in('-a','-i')]
     if len(A)<2: sys.exit(__doc__)
-    f=A[0]; pat=re.compile(A[1]); ref={'object':'object.lto','cshell':'cshell.dll'}[f]
-    R='src/game/%s/Release/'%{'object':'ObjectDLL','cshell':'ClientShellDLL'}[f]
+    f=A[0]; pat=re.compile(A[1]); ref={'object':'object.lto','cshell':'cshell.dll','client':'client.exe'}[f]
+    R='src/%s/Release/'%{'object':'game/ObjectDLL','cshell':'game/ClientShellDLL','client':'engine/client'}[f]
     Z={int(r[0],16):int(r[1]) for r in list(csv.reader(open(f'out/reference/{f}-functions.csv')))[1:]}
     P=[r for r in csv.DictReader(open('out/progress/pairs.csv')) if r['target']==ref and ':' in r['symbol']]
     N={int(r['shipped'],16):r['symbol'].split(':',1)[1] for r in P}; O={}
@@ -41,7 +41,7 @@ def main():
         for l in dis(['-d','--start-address=%d'%a,'--stop-address=%d'%(a+Z[a]),'out/reference/'+ref]).splitlines():
             m=re.match(r'\s*([0-9a-f]+):\t(.*?)\s*$',l)
             if m and m[2] not in('nop','int3'):
-                t=re.sub(r'0x([0-9a-f]{8})',lambda m:(sh(N[int(m[1],16)]) if int(m[1],16) in N else 'L%x'%(int(m[1],16)-a) if a<=int(m[1],16)<a+Z[a] else '@%s'%m[1] if 0x10000000<=int(m[1],16)<0x10180000 or 0x20000000<=int(m[1],16)<0x201e0000 else '0x%x'%int(m[1],16)),m[2])
+                t=re.sub(r'0x([0-9a-f]{8})',lambda m:(sh(N[int(m[1],16)]) if int(m[1],16) in N else 'L%x'%(int(m[1],16)-a) if a<=int(m[1],16)<a+Z[a] else '@%s'%m[1] if 0x10000000<=int(m[1],16)<0x10180000 or 0x20000000<=int(m[1],16)<0x201e0000 or f=='client' and 0x1ca0000<=int(m[1],16)<0x1f00000 else '0x%x'%int(m[1],16)),m[2])
                 x.append(re.sub(r' +',' ',t).replace('DWORD PTR ',''))
         if ob not in O: O[ob]=disobj(R+ob)
         on=False
