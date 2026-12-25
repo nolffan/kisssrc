@@ -1,6 +1,6 @@
-"""nearaudit.py -- the near functions of a game DLL that can behave differently.
+"""nearaudit.py -- the near functions of a binary that can behave differently.
 
-    python3 progress/nearaudit.py object|cshell [REGEX] [-s]
+    python3 progress/nearaudit.py object|cshell|client [REGEX] [-s]
 
 A near function is not byte-identical. Often only the registers or the sequence
 are different, and it does the same. This program compares what does not depend
@@ -31,7 +31,7 @@ def main():
     global SHORT
     SHORT='-s' in sys.argv; sys.argv=[x for x in sys.argv if x!='-s']
     f=sys.argv[1]; pat=sys.argv[2] if len(sys.argv)>2 else '.'
-    rd=load({'object':'object.lto','cshell':'cshell.dll'}[f])
+    rd=load({'object':'object.lto','cshell':'cshell.dll','client':'client.exe'}[f])
     src=open('progress/gamediff.py').read().replace('%-46.46s','%-160.160s').replace('[:40]','[:150]')
     out=io.StringIO(); sys.argv=['x',f,pat,'-a']
     with contextlib.redirect_stdout(out): exec(compile(src,'gamediff','exec'),{'__name__':'x'})
@@ -50,15 +50,16 @@ def main():
                 C[('set' if w else 'get')+' +'+m[3]]+=1
             if re.match(r'f\w+ ',t):
                 if retail:
-                    m=re.search(r'(?:@|ds:0x)([0-9a-f]{8})',t)
+                    m=re.search(r'(?:@|ds:0x)([0-9a-f]{7,8})\b',t)
                     if m:
                         b=rd(int(m[1],16),8)
-                        if b and int(m[1],16)<(0x10129000 if f=='object' else 0x20109000):
+                        if b and int(m[1],16)<{'object':0x10129000,'cshell':0x20109000,'client':0x1d42000}[f]:
                             q='QWORD' in t; C['float %.6g'%struct.unpack('<d' if q else '<f',b[:8 if q else 4])[0]]+=1
                 else:
                     m=re.search(r'real@\d@([0-9a-f]{20})',t)
                     if m: C['float %.6g'%real(m[1])]+=1
             m=re.search(r'(?:,|push )(0x[0-9a-f]+)$',t)
+            if m and f=='client' and 0x1ca0000<=int(m[1],16)<0x1f00000: m=None
             if m and not re.match(r'(add|sub|lea|and) esp',t) and int(m[1],16)<0x10000000 or m and int(m[1],16)>=0x20200000: 
                 i=int(m[1],16)
                 if 0x38000000<=i&0x7fffffff<0x50000000: C['float %.6g'%struct.unpack('<f',struct.pack('<I',i))[0]]+=1

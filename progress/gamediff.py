@@ -30,7 +30,11 @@ def main():
     f=A[0]; pat=re.compile(A[1]); ref={'object':'object.lto','cshell':'cshell.dll','client':'client.exe'}[f]
     R='src/%s/Release/'%{'object':'game/ObjectDLL','cshell':'game/ClientShellDLL','client':'engine/client'}[f]
     Z={int(r[0],16):int(r[1]) for r in list(csv.reader(open(f'out/reference/{f}-functions.csv')))[1:] if r}
-    P=[r for r in csv.DictReader(open('out/progress/pairs.csv')) if r['target']==ref and ':' in r['symbol']]
+    P=[r for r in csv.DictReader(open('out/progress/pairs.csv')) if r['target']==ref and ':' in r['symbol'] and '(' not in r['symbol'].split(':')[0]]
+    # starts that are not functions: their bytes are of the function in front
+    if os.path.exists(f'progress/{f}-screen-exclude.csv'):
+        for r in csv.DictReader(open(f'progress/{f}-screen-exclude.csv')):
+            a=int(r['addr'],16); b=max(z for z in Z if z<a); Z[b]=a+Z.pop(a)-b
     N={int(r['shipped'],16):r['symbol'].split(':',1)[1] for r in P}; O={}
     sh=lambda s: '::'.join(q for q in reversed(s.lstrip('?_').split('@')[:2]) if q) if s[:1]=='?' else s.lstrip('_')
     if len(A)>2: P=[dict(shipped=A[2],symbol=A[1],status='by hand')]; pat=re.compile('')
@@ -41,7 +45,7 @@ def main():
         for l in dis(['-d','--start-address=%d'%a,'--stop-address=%d'%(a+Z[a]),'out/reference/'+ref]).splitlines():
             m=re.match(r'\s*([0-9a-f]+):\t(.*?)\s*$',l)
             if m and m[2] not in('nop','int3'):
-                t=re.sub(r'0x([0-9a-f]{8})',lambda m:(sh(N[int(m[1],16)]) if int(m[1],16) in N else 'L%x'%(int(m[1],16)-a) if a<=int(m[1],16)<a+Z[a] else '@%s'%m[1] if 0x10000000<=int(m[1],16)<0x10180000 or 0x20000000<=int(m[1],16)<0x201e0000 or f=='client' and 0x1ca0000<=int(m[1],16)<0x1f00000 else '0x%x'%int(m[1],16)),m[2])
+                t=re.sub(r'0x([0-9a-f]{7,8})\b',lambda m:(sh(N[int(m[1],16)]) if int(m[1],16) in N else 'L%x'%(int(m[1],16)-a) if a<=int(m[1],16)<a+Z[a] else '@%s'%m[1] if 0x10000000<=int(m[1],16)<0x10180000 or 0x20000000<=int(m[1],16)<0x201e0000 or f=='client' and 0x1ca0000<=int(m[1],16)<0x1f00000 else '0x%x'%int(m[1],16)),m[2])
                 x.append(re.sub(r' +',' ',t).replace('DWORD PTR ',''))
         if ob not in O: O[ob]=disobj(R+ob)
         on=False
@@ -59,7 +63,7 @@ def main():
                 m=re.search(r'(?:dir32|DISP32|DIR32\S*|REL32)\s+(\S+)',l)
                 if m: y[-1]=re.sub(r'(ds:)?0x0\b|L[0-9a-f]+$|(?<=\[)0x0','<%s>'%sh(m[1])[:40],y[-1],count=1) if re.search(r'0x0\b|L[0-9a-f]+$',y[-1]) else y[-1]+' <%s>'%sh(m[1])[:40]
         print('=== %s %s  retail 0x%x (%d) %s'%(ob,sy,a,Z[a],r['status']))
-        k=lambda t: re.sub(r'<[^>]*>|@[0-9a-f]{8}|\bL[0-9a-f]+\b|ds:|\w+::~?\w+','A',t).replace('AA','A')
+        k=lambda t: re.sub(r'<[^>]*>|@[0-9a-f]{7,8}|\bL[0-9a-f]+\b|ds:|\w+::~?\w+','A',t).replace('AA','A')
         kx=[k(t) for t in x]; ky=[k(t) for t in y]; G=[]
         for op,i1,i2,j1,j2 in difflib.SequenceMatcher(None,kx,ky,autojunk=False).get_opcodes():
             for n in range(max(i2-i1,j2-j1)):
