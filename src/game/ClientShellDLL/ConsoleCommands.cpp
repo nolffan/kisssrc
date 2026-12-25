@@ -549,7 +549,13 @@ static void AutoRespawn(int argc, char **argv)
 	}
 	DBYTE nVal = (DBYTE)atof(argv[0]);
 	if(nVal < 2)
-		g_pSettings->SetFloat(SETTINGS_SERVER, 0, nVal == 1 ? 1.0f : 0.0f);
+	{
+		ClientSettings *pSettings = g_pSettings;
+		if(nVal == 1)
+			pSettings->SetFloat(SETTINGS_SERVER, 0, 1.0f);
+		else
+			pSettings->SetFloat(SETTINGS_SERVER, 0, 0.0f);
+	}
 	else
 		ConsolePrintf("Can't set AutoRespawn to %i.", nVal);
 }
@@ -605,7 +611,13 @@ static void Hand2Hand(int argc, char **argv)
 	}
 	DBYTE nVal = atoi(argv[0]);
 	if(nVal < 2)
-		g_pSettings->SetFloat(SETTINGS_SERVER, 4, nVal == 1 ? 1.0f : 0.0f);
+	{
+		ClientSettings *pSettings = g_pSettings;
+		if(nVal == 1)
+			pSettings->SetFloat(SETTINGS_SERVER, 4, 1.0f);
+		else
+			pSettings->SetFloat(SETTINGS_SERVER, 4, 0.0f);
+	}
 	else
 		ConsolePrintf("Can't set Hand2Hand to %i.", nVal);
 }
@@ -813,7 +825,13 @@ static void AllowFOVChange(int argc, char **argv)
 	}
 	DBYTE nVal = atoi(argv[0]);
 	if(nVal < 2)
-		g_pSettings->SetFloat(SETTINGS_SERVER, 10, nVal == 1 ? 1.0f : 0.0f);
+	{
+		ClientSettings *pSettings = g_pSettings;
+		if(nVal == 1)
+			pSettings->SetFloat(SETTINGS_SERVER, 10, 1.0f);
+		else
+			pSettings->SetFloat(SETTINGS_SERVER, 10, 0.0f);
+	}
 	else
 		ConsolePrintf("Can't set AllowFOVChange to %i.", nVal);
 }
@@ -941,7 +959,13 @@ static void KeepItems(int argc, char **argv)
 	}
 	DBYTE nVal = atoi(argv[0]);
 	if(nVal < 2)
-		g_pSettings->SetFloat(SETTINGS_SERVER, 17, nVal == 1 ? 1.0f : 0.0f);
+	{
+		ClientSettings *pSettings = g_pSettings;
+		if(nVal == 1)
+			pSettings->SetFloat(SETTINGS_SERVER, 17, 1.0f);
+		else
+			pSettings->SetFloat(SETTINGS_SERVER, 17, 0.0f);
+	}
 	else
 		ConsolePrintf("Can't set KeepItems to %i.", nVal);
 }

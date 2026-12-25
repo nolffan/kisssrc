@@ -454,9 +454,7 @@ bool BitmapFont::DrawRight(HSURFACE hDest, int x, int y, char *pText)
 		DBYTE c = pText[i];
 		if(c == '\n')
 			continue;
-		if(c == ' ')
-			fX -= (float)m_Data.m_nSpaceWidth * fScaleX;
-		else
+		if(c != ' ')
 		{
 			int nWidth = m_Data.m_Widths[c];
 			src.left = m_Data.m_Places[c];
@@ -466,6 +464,8 @@ bool BitmapFont::DrawRight(HSURFACE hDest, int x, int y, char *pText)
 			m_pClientDE->ScaleSurfaceToSurfaceTransparent(hDest, m_hSurface, &dest, &src, m_hTransparent);
 			fX -= (float)(m_nExtraSpace + nWidth + 1) * fScaleX;
 		}
+		else
+			fX -= (float)m_Data.m_nSpaceWidth * fScaleX;
 	}
 	return true;
 }

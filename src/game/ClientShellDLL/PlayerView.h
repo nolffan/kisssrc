@@ -53,7 +53,7 @@ class PlayerView
 		int				m_nWeapon;				// +0x10
 		DDWORD			m_dwFlags;				// +0x14
 		int				m_nColor;				// +0x18
-		D_WORD			m_nPing;				// +0x1c
+		int				m_nPing;				// +0x1c
 		DDWORD			m_dwUserFlags;			// +0x20
 		DVector			m_vColor;				// +0x24
 		char			m_Name[0x21];			// +0x30
@@ -115,6 +115,8 @@ class PlayerViewList
 			}
 			return 0;
 		}
+
+		void			Sort();						// 0x200bfd40: with the scores
 
 		void			DeleteAll()
 		{

@@ -8,7 +8,7 @@
 #include "ClientGlobals.h"
 #include "BitmapFont.h"
 
-class DisplayMgr;
+#include "DisplayMgr.h"
 
 enum ScreenType
 {
@@ -45,11 +45,22 @@ class Screen
 struct ScoreColumn
 {
 						ScoreColumn()			{m_nState = 0; m_Unknown00 = 0; m_nTime = 0; m_nIcon = 0;}
+		void			Init(int nIcon)			{m_nIcon = nIcon; m_Unknown00 = 0; m_nTime = 0;}
 
 		int				m_Unknown00;
 		int				m_nIcon;				// +0x04
 		int				m_nTime;				// +0x08
 		int				m_nState;				// +0x0c
+};
+
+// The size is 0xa4.
+struct ScoreColumns
+{
+						ScoreColumns()			{m_Unknowna0 = 0;}
+
+		ScoreColumn		m_Columns[NUM_SCORE_ICONS];	// +0x00
+		DBYTE			m_Unknown80[0x20];
+		int				m_Unknowna0;
 };
 
 // The scores at the end of a level. The size is 0xdc.
@@ -65,18 +76,16 @@ class IntermissionScreen : public Screen
 		virtual void	Term();							// 0x200ac170
 		virtual void	Close();						// 0x200ac1e0
 
-		void			DrawPlayer(HSURFACE hDest, int nPlace, int x, int y, int nIcon, char *pName, int nScore, int nPing);	// 0x200ac210
-		void			DrawPlayers(HSURFACE hDest, int x, int y);		// 0x200ac3d0
-		void			DrawTeamPlayers(HSURFACE hDest, int x, int y);	// 0x200ac480
+		void			DrawPlayer(HSURFACE hDest, DDWORD x, DDWORD y, int nIcon, int nPlace, char *pName, int nScore, int nPing);	// 0x200ac210
+		void			DrawPlayers(HSURFACE hDest, DDWORD x, DDWORD y);		// 0x200ac3d0
+		void			DrawTeamPlayers(HSURFACE hDest, DDWORD x, DDWORD y);	// 0x200ac480
 
 		BitmapFont		*m_pFont;				// +0x08
 		HSURFACE		m_hBackground;			// +0x0c
 		HSURFACE		m_hIcons[NUM_SCORE_ICONS];	// +0x10
 		HDECOLOR		m_hTransparent;			// +0x30
 		bool			m_bHud;					// +0x34: the HUD was on
-		ScoreColumn		m_Columns[NUM_SCORE_ICONS];	// +0x38
-		DBYTE			m_Unknownb8[0x20];
-		int				m_Unknownd8;
+		ScoreColumns	m_Columns;				// +0x38
 };
 
 // The size is 0x10.
@@ -126,17 +135,15 @@ class ScoreScreen : public Screen
 		virtual void	Term();							// 0x200ace00
 		virtual void	Close();						// 0x200ace70
 
-		void			DrawPlayer(HSURFACE hDest, int nPlace, int x, int y, int nIcon, char *pName, int nScore, int nPing);	// 0x200ace80
-		void			DrawPlayers(HSURFACE hDest, int x, int y);		// 0x200ad040
-		void			DrawTeamPlayers(HSURFACE hDest, int x, int y);	// 0x200ad0f0
+		void			DrawPlayer(HSURFACE hDest, DDWORD x, DDWORD y, int nIcon, int nPlace, char *pName, int nScore, int nPing);	// 0x200ace80
+		void			DrawPlayers(HSURFACE hDest, DDWORD x, DDWORD y);		// 0x200ad040
+		void			DrawTeamPlayers(HSURFACE hDest, DDWORD x, DDWORD y);	// 0x200ad0f0
 
 		BitmapFont		*m_pFont;				// +0x08
 		HSURFACE		m_hBar;					// +0x0c
 		HSURFACE		m_hIcons[NUM_SCORE_ICONS];	// +0x10
 		HDECOLOR		m_hTransparent;			// +0x30
-		ScoreColumn		m_Columns[NUM_SCORE_ICONS];	// +0x34
-		DBYTE			m_Unknownb4[0x20];
-		int				m_Unknownd4;
+		ScoreColumns	m_Columns;				// +0x34
 };
 
 // The size is 0x0c.
@@ -191,5 +198,16 @@ class ScreenMgr
 		Screen			*m_pScreen;				// +0x00
 		int				m_nType;				// +0x04: SCREEN_
 };
+
+inline void DrawFullScreen(DisplayMgr *pDisplay, HSURFACE hDest, HSURFACE hPicture)
+{
+	DRect rect;
+
+	rect.left = 0;
+	rect.top = 0;
+	rect.right = pDisplay->m_nWidth;
+	rect.bottom = pDisplay->m_nHeight;
+	g_pClientDE->ScaleSurfaceToSurface(hDest, hPicture, &rect, 0);
+}
 
 #endif  // __SCREENMGR_H__

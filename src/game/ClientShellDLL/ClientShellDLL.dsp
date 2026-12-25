@@ -307,5 +307,37 @@ SOURCE=.\FontFile.cpp
 
 SOURCE=.\KeyNames.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\ScreenMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Screen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\IntermissionScreen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ConnectScreen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PauseScreen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScoreScreen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PauseTextScreen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LoadingScreen.cpp
+# End Source File
 # End Target
 # End Project

@@ -79,6 +79,13 @@ class BitmapFont : public FontFile
 		void			GetScaledTextSize(char *pText, int *pWidth, int *pHeight);	// 0x200b3230
 		virtual short	GetWidth(char c);												// 0x200b36b0: with the extra space
 
+		DDWORD			GetHeight()
+		{
+			if(!m_hSurface)
+				return 0;
+			return m_nHeight;
+		}
+
 		ClientDE		*m_pClientDE;			// +0x520
 		class DisplayMgr	*m_pDisplay;		// +0x524
 		HSURFACE		m_hSurface;				// +0x528
