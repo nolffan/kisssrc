@@ -113,11 +113,23 @@ SOURCE=.\Motion.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Particle.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ParticleSpawn.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\SfxMgr.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\VelocityTracker.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Visual.cpp
 # End Source File
 # Begin Source File
 

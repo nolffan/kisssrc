@@ -114,7 +114,7 @@ ModelEffect::~ModelEffect()
 ModelEffect* CreateModelEffect(EffectFiles *pFiles)
 {
 	ObjectCreate create(OT_MODEL);
-	*create.m_pPos = pFiles->m_vPos;
+	create.SetPos(pFiles->m_vPos);
 	*create.m_pFlags = FLAG_VISIBLE;
 	create.SetFilename(pFiles->m_Filename);
 	create.SetSkinName(pFiles->m_SkinName);

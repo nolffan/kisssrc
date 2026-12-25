@@ -44,8 +44,8 @@ void	UpdateEffects();											// 0x20080120
 void	OnSfxObjectRemove(ObjectRef object, bool bKeepItems);		// 0x20080180
 void	OnSfxObjectDelete(ObjectRef object);						// 0x20080240
 void	ClearEffects();												// 0x20080260
-void	SetRemoveHidden(bool bRemove);								// 0x20080290
-bool	GetRemoveHidden();											// 0x200802a0
+void	SetRemoveBiased(bool bRemove);								// 0x20080290
+bool	GetRemoveBiased();											// 0x200802a0
 
 
 // A creator with a list of effects. T is an Effect.

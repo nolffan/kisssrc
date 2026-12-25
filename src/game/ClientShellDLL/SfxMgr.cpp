@@ -20,7 +20,7 @@ extern StreamSoundMgr	g_StreamSounds;		// 0x201c5db0
 
 static EffectList	*g_pEffects;							// 0x201bf948
 static SfxCreator	*g_pCreators[MAX_SFX_CREATORS];			// 0x201bf94c
-static bool			g_bRemoveHidden;						// 0x201bfd4c
+static bool			g_bRemoveBiased;						// 0x201bfd4c
 
 
 void RegisterSfx(DBYTE nId, SfxCreator *pCreator)
@@ -108,7 +108,7 @@ void UpdateEffects()
 			g_pCreators[i]->Update(fTime);
 	}
 
-	g_bRemoveHidden = false;
+	g_bRemoveBiased = false;
 }
 
 
@@ -158,13 +158,13 @@ void ClearEffects()
 }
 
 
-void SetRemoveHidden(bool bRemove)
+void SetRemoveBiased(bool bRemove)
 {
-	g_bRemoveHidden = bRemove;
+	g_bRemoveBiased = bRemove;
 }
 
 
-bool GetRemoveHidden()
+bool GetRemoveBiased()
 {
-	return g_bRemoveHidden;
+	return g_bRemoveBiased;
 }

@@ -42,4 +42,12 @@ inline void DeleteObjectRef(ObjectRef &object)
 	}
 }
 
+inline void SetObjectAlpha(HLOCALOBJ hObject, float fAlpha)
+{
+	float r, g, b, a;
+	g_pClientDE->GetObjectColor(hObject, &r, &g, &b, &a);
+	a = fAlpha;
+	g_pClientDE->SetObjectColor(hObject, r, g, b, a);
+}
+
 #endif  // __CLIENTOBJECT_H__
