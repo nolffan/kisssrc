@@ -68,6 +68,8 @@ class CBaseClass : public BaseClass
 
 		DECLARE_GAMECLASS(CBaseClass)
 
+		void			SetNextUpdate(float fTime)		{g_pServerDE->SetNextUpdate(m_hObject, fTime);}
+
 		DRESULT			SetClipFlags(D_WORD flags);
 		DRESULT			SetClipToFlags(D_WORD flags);
 		DRESULT			SetDims(DVector *pMin, DVector *pMax, bool bPush)	// 0x100187f0
@@ -103,11 +105,14 @@ class CBaseClass : public BaseClass
 		virtual bool	Unknown22()						{return false;}
 		virtual bool	Unknown23()						{return false;}
 		virtual bool	Unknown24()						{return true;}
-		virtual bool	Unknown25()						{return false;}
+		virtual DBYTE	Unknown25()						{return false;}		// can a player use it?
 		virtual DBYTE	Unknown26();
 		virtual DBYTE	Unknown27();
 
 		char			m_GroupName[GROUPNAME_LEN];	// +0x14
 };
+
+// These give the object of a handle, or NULL. The handle is a copy, as in retail.
+inline CBaseClass*	GetObjectOf(HOBJECT hObject)		{return CBaseClass::FromHandle(hObject);}
 
 #endif  // __BASECLASS_H__

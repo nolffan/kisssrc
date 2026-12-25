@@ -1623,8 +1623,8 @@ DRESULT ServerShell::GetClientInfo(int index, void *pData)
 
 	strncpy(pInfo->m_Name, pPlayer->m_Name, 32);
 	pInfo->m_Name[32] = 0;
-	strncpy(pInfo->m_Skin, pPlayer->m_Skin, 64);
-	pInfo->m_Skin[64] = 0;
+	strncpy(pInfo->m_Title, pPlayer->m_Title, 64);
+	pInfo->m_Title[64] = 0;
 
 	return LT_OK;
 }

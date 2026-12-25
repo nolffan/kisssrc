@@ -101,7 +101,59 @@ SOURCE=.\BaseClass.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Blood.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BoilingTar.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ColdTar.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ColdWater.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Door.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotating2WayVertical.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotatingStayOpen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotatingStayOpenAxis.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorSliding.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ElectrifiedWater.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Ladder.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Lava.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\MultiMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Commands.cpp
 # End Source File
 # Begin Source File
 
@@ -137,6 +189,10 @@ SOURCE=.\Print.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\QuickSand.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Random.cpp
 # End Source File
 # Begin Source File
@@ -146,6 +202,14 @@ SOURCE=.\Rotation.cpp
 # Begin Source File
 
 SOURCE=.\SafeRef.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Slime.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SoulSoup.cpp
 # End Source File
 # Begin Source File
 
@@ -181,6 +245,10 @@ SOURCE=.\IndexFile.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\PlayerAnims.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\PlayerCamera.cpp
 # End Source File
 # Begin Source File
@@ -194,6 +262,10 @@ SOURCE=.\SessionName.cpp
 # Begin Source File
 
 SOURCE=.\ServerShell.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseAI.cpp
 # End Source File
 # Begin Source File
 
@@ -230,6 +302,10 @@ SOURCE=.\TriggerCommand.cpp
 # Begin Source File
 
 SOURCE=.\TriggerTeleportStealth.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Volume.cpp
 # End Source File
 # Begin Source File
 
@@ -341,6 +417,10 @@ SOURCE=.\TriggerTeleportStealth.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\BaseMonster.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseClass.h
 # End Source File
 # Begin Source File
@@ -421,6 +501,10 @@ SOURCE=.\IndexFile.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\PlayerAnims.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\PlayerCamera.h
 # End Source File
 # Begin Source File
@@ -449,11 +533,39 @@ SOURCE=.\ServerShell.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\MonsterAnims.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\AIGoal.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Intersect.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseAI.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\ItemTypes.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\PickupItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\AmmoItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ArmorItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponItem.cpp
 # End Source File
 # Begin Source File
 
@@ -525,6 +637,10 @@ SOURCE=.\BossFortunadoEffects.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Water.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseStargrave.h
 # End Source File
 # Begin Source File
@@ -549,15 +665,55 @@ SOURCE=.\Stargrave.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\JackInTheBox.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PickupTrigger.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SaveFile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LevelStats.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MotionMath.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseMonster.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseSpawner.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\DeadList.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Gibs.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\NodeVolume.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScriptState.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseNightmareChild.h
 # End Source File
 # Begin Source File
 
 SOURCE=.\BossNode.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\Intersect.h
 # End Source File
 # Begin Source File
 
@@ -605,43 +761,11 @@ SOURCE=.\NightmareHead.h
 # End Source File
 # Begin Source File
 
-SOURCE=.\AIGoal.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\BaseAI.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\BaseMonster.h
-# End Source File
-# Begin Source File
-
 SOURCE=.\BossWalker.h
 # End Source File
 # Begin Source File
 
-SOURCE=.\Gibs.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\MonsterAnims.h
-# End Source File
-# Begin Source File
-
 SOURCE=.\MotionMath.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\NodeVolume.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\PlayerAnims.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\ScriptState.h
 # End Source File
 # Begin Source File
 
@@ -674,6 +798,134 @@ SOURCE=.\CinematicPoint.h
 # Begin Source File
 
 SOURCE=.\SoundState.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\AmmoItem.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ArmorItem.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\AxisRotation.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Blood.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BoilingTar.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ClassName.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ColdTar.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ColdWater.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Door.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotating2WayVertical.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotatingStayOpen.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotatingStayOpenAxis.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ElectrifiedWater.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\JackInTheBox.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Ladder.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Lava.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\LevelStats.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\LevelVars.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ObjectPool.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\PickupTrigger.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\PolyGrid.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\QuickSand.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\RayCast.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\SaveFile.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Slime.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\SoulSoup.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Spawner.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\VecMath.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Volume.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Water.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponItem.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponType.h
 # End Source File
 # End Target
 # End Project

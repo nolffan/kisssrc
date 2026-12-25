@@ -56,6 +56,73 @@ nolf2src did. No third-party library is placed inside `app` yet
 (docs/PLAN.md, open questions).
 """
 
+import glob
+import os
+import re
+
+
+class SourceAddresses(dict):
+    """The retail address of a symbol, from the comments of the game's source.
+
+    Many functions of the game DLLs are copies of one pattern (Create,
+    FromHandle, the destructors): their bytes agree but for the relocated
+    operands, thus the scorer can pair a copy with the function of another
+    class. Our headers give the address after the declaration of a method:
+
+        virtual void    Update();       // 0x10005fd0
+
+    and for the free functions after the first line of the definition. This
+    is only a preference: a pair needs bytes that agree. A name with two
+    addresses in one class (an overload) gives no address.
+    """
+
+    ADDR = r"//\s*(0x[0-9a-f]{8})\b"
+
+    def __init__(self, path):
+        dict.__init__(self)
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", path)
+        twice = set()
+
+        def put(key, addr):
+            if self.setdefault(key, addr) != addr:
+                twice.add(key)
+
+        for name in sorted(glob.glob(root + "/*.h") + glob.glob(root + "/*.cpp")):
+            cls = None
+            for line in open(name, encoding="latin-1"):
+                m = re.match(r"class (\w+)\s*(:|$)", line)
+                if m:
+                    cls = m[1]
+                elif line.startswith("};"):
+                    cls = None
+                m = re.match(r"\s*(?:DECLARE|IMPLEMENT)_GAMECLASS\((\w+)\).*" + self.ADDR, line)
+                if m:
+                    put("?FromHandle@%s@" % m[1], int(m[2], 16))
+                    continue
+                m = re.search(r"(~?\w+)\(.*" + self.ADDR, line)
+                if not m or line.lstrip().startswith("//"):
+                    continue
+                addr = int(m[2], 16)
+                name_ = re.match(r"[^(]*?(~?\w+)\(", line)[1]
+                if line[0] in "\t " and cls:
+                    put("??1%s@" % cls if name_[0] == "~" else
+                        "??0%s@" % cls if name_ == cls else
+                        "?%s@%s@" % (name_, cls), addr)
+                elif line[0] not in "\t ":
+                    m = re.search(r"(\w+) \*\w+\)", line)
+                    if m and "::" not in line.split("(")[0]:
+                        put("?%s@@ %s@" % (name_, m[1]), addr)
+        for key in twice:
+            del self[key]
+
+    def get(self, symbol, default=None):
+        m = re.match(r"\?\?[01]\w+@|\?\w+@\w+@", symbol)
+        if m:
+            return dict.get(self, m[0], default)
+        m = re.match(r"(\?\w+@@)Y.*PAV(\w+@)@@Z$", symbol)
+        return dict.get(self, "%s %s" % (m[1], m[2]), default) if m else default
+
+
 REFERENCE = "out/reference"     # build/reference.sh writes it
 OUT = "out/progress"            # each run's functions.csv and summary.json
 DATA = "progress"               # the recorded baseline and the evidence
@@ -159,7 +226,8 @@ TARGETS = [
          built="src/game/ObjectDLL/Release/object.lto", optional=True,
          # 1.13 (2001-02-09). provisional: libcmt.lib (8799's) from
          # trnsctrl.obj (0x10104c90); 260 unique hits, one run
-         app=[(0x10001000, 0x10104c90)]),
+         app=[(0x10001000, 0x10104c90)],
+         own_symbols=SourceAddresses("src/game/ObjectDLL")),
     dict(label="cres.dll", what="the game's client resources", kind="resources",
          shipped=REFERENCE + "/cres.dll", stem="cres",
          built="src/game/ClientRes/Release/cres.dll", optional=True),

@@ -1,0 +1,364 @@
+// SaveFile.h -- the file "gameinfo.nmc" of a saved game, and the folder of the saved games.
+//
+// object.lto 0x100cf510 to 0x100d1770. CSaveWorldItem is in a string of the
+// retail binary. The other names are ours.
+
+#ifndef __SAVEFILE_H__
+#define __SAVEFILE_H__
+
+#include <windows.h>
+#include "LevelStats.h"
+
+#define SAVEPATH_LEN		260
+
+// Reads and writes values. Each function gives false if it fails.
+class SaveIO
+{
+	public:
+
+		bool		ReadFloat(HANDLE hFile, float *pVal);				// 0x100cf510
+		bool		WriteByte(HANDLE hFile, DBYTE nVal);				// 0x100cf560
+		bool		ReadByte(HANDLE hFile, DBYTE *pVal);				// 0x100cf590
+		bool		ReadDWord(HANDLE hFile, DDWORD *pVal);				// 0x100cf5d0
+		bool		WriteDWord(HANDLE hFile, DDWORD nVal);				// 0x100cf610
+		bool		WriteFloat(HANDLE hFile, float fVal);				// 0x100cf610
+		bool		WriteRaw(HANDLE hFile, void *pData, DDWORD nLen);	// 0x100cf640
+		bool		ReadRaw(HANDLE hFile, void *pData, DDWORD nLen);	// 0x100cf680
+};
+
+extern SaveIO	g_SaveIO;			// 0x1015b4e4
+
+
+// A list of nodes. The new node becomes the first node.
+template<class T>
+class SaveList
+{
+	public:
+
+				SaveList()			{m_pFirst = 0; m_nItems = 0;}
+				~SaveList()			{Clear();}
+
+		void Clear()
+		{
+			T *pItem = m_pFirst;
+			while(pItem)
+			{
+				T *pNext = pItem->m_pNext;
+				delete pItem;
+				m_nItems--;
+				pItem = pNext;
+			}
+			m_pFirst = 0;
+		}
+
+		void AddFirst(T *pItem)
+		{
+			if(!m_pFirst)
+			{
+				m_pFirst = pItem;
+				m_nItems = 1;
+			}
+			else
+			{
+				pItem->m_pNext = m_pFirst;
+				m_pFirst = pItem;
+				m_nItems++;
+			}
+		}
+
+		T		*m_pFirst;			// +0x00
+		int		m_nItems;			// +0x04
+};
+
+
+// The first 0x100 bytes of the file.
+class SaveHeader
+{
+	public:
+
+					SaveHeader()		{Init();}
+
+		void		Init()
+		{
+			strcpy(m_Tag, "NMC");
+			m_nVersion = 0;
+			m_nDirOffset = 0x100;
+		}
+
+		bool		Write(HANDLE hFile);			// 0x100cf6c0
+		bool		Read(HANDLE hFile);				// 0x100cf770
+
+		char		m_Tag[4];			// +0x00: "NMC"
+		DDWORD		m_nVersion;			// +0x04
+		DDWORD		m_nDirOffset;		// +0x08
+		DBYTE		m_Padding[0xf4];	// +0x0c
+};
+
+
+enum SaveEntryType
+{
+	SAVEENTRY_GAMEINFO,
+	SAVEENTRY_WORLD,
+	SAVEENTRY_NONE
+};
+
+// The size is 0x30.
+class SaveDirEntry
+{
+	public:
+
+					SaveDirEntry()
+					{
+						m_nOffset = 0;
+						m_nSize = 0;
+						m_nType = SAVEENTRY_NONE;
+						m_pNext = 0;
+					}
+
+		bool		Write(HANDLE hFile);			// 0x100cf850
+		bool		Read(HANDLE hFile);				// 0x100cf900
+
+		char		m_Name[32];			// +0x00
+		DDWORD		m_nOffset;			// +0x20
+		DDWORD		m_nSize;			// +0x24
+		int			m_nType;			// +0x28: SAVEENTRY_
+		SaveDirEntry	*m_pNext;		// +0x2c
+};
+
+
+class SaveDirectory
+{
+	public:
+
+					SaveDirectory()		{m_pFirst = 0; m_nEntries = 0;}
+					~SaveDirectory()	{Clear();}
+
+		void Clear()
+		{
+			SaveDirEntry *pEntry = m_pFirst;
+			while(pEntry)
+			{
+				SaveDirEntry *pNext = pEntry->m_pNext;
+				delete pEntry;
+				pEntry = pNext;
+			}
+			m_nEntries = 0;
+			m_pFirst = 0;
+		}
+
+		void AddLast(SaveDirEntry *pEntry)
+		{
+			if(!m_pFirst)
+			{
+				pEntry->m_pNext = m_pFirst;
+				m_pFirst = pEntry;
+			}
+			else
+			{
+				SaveDirEntry *pLast = m_pFirst;
+				while(pLast->m_pNext)
+					pLast = pLast->m_pNext;
+				pLast->m_pNext = pEntry;
+				pEntry->m_pNext = 0;
+			}
+			m_nEntries++;
+		}
+
+		bool		Write(HANDLE hFile);			// 0x100cf9c0
+		bool		Read(HANDLE hFile);				// 0x100cfa40
+
+		SaveDirEntry	*m_pFirst;		// +0x00
+		DDWORD		m_nEntries;			// +0x04
+};
+
+
+// The size is 0x88.
+struct SaveFolderNode
+{
+					SaveFolderNode()	{m_pNext = 0; m_nType = 1;}
+
+	char			m_Name[0x7f];
+	int				m_nType;			// +0x80
+	SaveFolderNode	*m_pNext;			// +0x84
+};
+
+// The results of the functions of SaveFolder.
+enum
+{
+	SAVEFOLDER_OK				= 0,
+	SAVEFOLDER_NOGAMEFOLDER		= 7,
+	SAVEFOLDER_NOSAVEFOLDER		= 8,
+	SAVEFOLDER_NOPLAYERFOLDER	= 9,
+	SAVEFOLDER_NOGAMESAVEFOLDER	= 10
+};
+
+// The folder of the saved games of one player, and the names of these games.
+// The size is 0x210.
+class SaveFolder
+{
+	public:
+
+					SaveFolder(char *pPlayer);						// 0x100cfb60
+					~SaveFolder();									// 0x100cfbf0
+
+		int			SetPlayer(char *pPlayer);						// 0x100cfc70
+		SaveFolderNode*	Add(int nType, char *pName);				// 0x100cfd30
+		int			GetGamePath(char *pDrive, char *pDir);			// 0x100cfdc0
+		int			CreatePlayerFolder(char *pPlayer);				// 0x100cfe20
+		int			Prepare(char *pSaveName);						// 0x100cffa0
+		void		GetFolder(char *pSaveName, char *pBuf, int nLen);	// 0x100d0040
+
+		SaveList<SaveFolderNode>	m_List;		// +0x00
+		char		m_Player[SAVEPATH_LEN];			// +0x08
+		char		m_Unknown10c[SAVEPATH_LEN];		// +0x10c
+};
+
+
+// The type and the number of an item. The size is 0xc.
+struct SaveItem
+{
+				SaveItem()		{m_pNext = 0;}
+
+	int			m_nID;				// +0x00
+	int			m_nCount;			// +0x04
+	SaveItem	*m_pNext;			// +0x08
+};
+
+class SaveItemList : public SaveList<SaveItem>
+{
+	public:
+
+		SaveItem*	Add(int nID, int nCount);		// 0x100d0150
+		void		Write(HMESSAGEWRITE hWrite);	// 0x100d16b0
+		void		Read(HMESSAGEREAD hRead);		// 0x100d1710
+};
+
+
+// The statistics of a level, and the state of the player. The size is 0x200.
+class PlayerStats : public LevelStats
+{
+	public:
+
+						PlayerStats()		{Init();}				// 0x100d13f0
+						~PlayerStats()		{}						// 0x100d0a30
+
+		virtual void	Init();										// 0x100d00a0
+		virtual int		GetSize();									// 0x100d04a0
+		virtual void	Write(HMESSAGEWRITE hWrite);				// 0x100d04c0
+		virtual void	Read(HMESSAGEREAD hRead);					// 0x100d0520
+		virtual void	CopyPlayer(PlayerStats *pOther);			// 0x100d00c0
+		virtual void	ClearItems();								// 0x100d01b0
+
+		bool			WriteFile(HANDLE hFile);					// 0x100d0200
+		bool			ReadFile(HANDLE hFile);						// 0x100d0310
+
+		DDWORD			m_nPlayerArmor;		// +0x1ec
+		float			m_fHealth;			// +0x1f0
+		int				m_nWeapon;			// +0x1f4
+		SaveItemList	m_Items;			// +0x1f8
+};
+
+
+// The data of one level. The size is 0x684.
+class SaveWorld
+{
+	public:
+
+						SaveWorld()			{Init();}
+						~SaveWorld()		{}						// 0x100d0a80
+
+		virtual void	Init();										// 0x100d0580
+		virtual void	Copy(SaveWorld *pOther);					// 0x100d05c0
+		virtual void	ClearItems();								// 0x100d0660
+		virtual int		GetSize();									// 0x100d0800
+		virtual void	Write(HMESSAGEWRITE hWrite);				// 0x100d0840
+		virtual void	Read(HMESSAGEREAD hRead);					// 0x100d0890
+
+		bool			WriteFile(HANDLE hFile);					// 0x100d06a0
+		bool			ReadFile(HANDLE hFile);						// 0x100d0750
+
+		char			m_World[MAX_WORLDNAME];	// +0x04
+		PlayerStats		m_Stats[3];				// +0x84
+};
+
+class CSaveWorldItem : public SaveWorld
+{
+	public:
+
+						CSaveWorldItem()	{m_pNext = 0;}
+
+		CSaveWorldItem	*m_pNext;			// +0x684
+};
+
+
+class SaveWorldList
+{
+	public:
+
+					SaveWorldList()			{m_pFirst = 0; m_nItems = 0;}
+					~SaveWorldList()		{Clear();}
+
+		void Clear()
+		{
+			CSaveWorldItem *pItem = m_pFirst;
+			while(pItem)
+			{
+				CSaveWorldItem *pNext = pItem->m_pNext;
+				delete pItem;
+				pItem = pNext;
+			}
+			m_nItems = 0;
+			m_pFirst = 0;
+		}
+
+		void AddFirst(CSaveWorldItem *pItem)
+		{
+			pItem->m_pNext = m_pFirst;
+			m_pFirst = pItem;
+			m_nItems++;
+		}
+
+		CSaveWorldItem*	Find(char *pWorld);			// 0x100d08f0
+
+		CSaveWorldItem	*m_pFirst;			// +0x00
+		int			m_nItems;				// +0x04
+};
+
+
+class SaveGameInfo
+{
+	public:
+
+					SaveGameInfo()			{m_LastWorld[0] = 0;}
+
+		bool		Read(HANDLE hFile);				// 0x100d0970
+		bool		Write(HANDLE hFile);			// 0x100d09a0
+
+		char		m_LastWorld[MAX_WORLDNAME];
+};
+
+
+// The size is 0x198.
+class SaveFile
+{
+	public:
+
+					SaveFile()				{}		// 0x100d09d0
+					~SaveFile()				{}		// 0x100d0b80
+
+		bool		Save(char *pSaveName, char *pPlayer, char *pWorld, int nUnused);	// 0x100d0c00
+		bool		Load(char *pSaveName, char *pPlayer, int nUnused1, int nUnused2);	// 0x100d0d80
+		DBYTE		CopyToLastSave(char *pSaveName, char *pPlayer);		// 0x100d0e90
+		bool		ReadFile(char *pPath);			// 0x100d1000
+		bool		WriteFile(char *pPath);			// 0x100d10a0
+		bool		Read(HANDLE hFile);				// 0x100d1100
+		bool		Write(HANDLE hFile);			// 0x100d1450
+
+		SaveHeader		m_Header;		// +0x00
+		SaveDirectory	m_Directory;	// +0x100
+		SaveGameInfo	m_Info;			// +0x108
+		DDWORD			m_Unknown188[2];
+		SaveWorldList	m_Worlds;		// +0x190
+};
+
+#endif  // __SAVEFILE_H__
