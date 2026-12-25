@@ -1504,7 +1504,7 @@ void CClientShell::OnCommandOn(int command)
 				}
 
 				SaveFolder folder(g_pSettings->m_Group0444[1].m_Text);
-				folder.SaveGame("QuickSave", 1, 0);
+				folder.SaveGame("QuickSave", true, 0);
 				break;
 			}
 
@@ -2644,7 +2644,7 @@ void CClientShell::OnMessage(DBYTE messageID, HMESSAGEREAD hMessage)
 		{
 			char *pName = g_pClientDE->ReadFromMessageString(hMessage);
 			SaveFolder folder(g_pSettings->m_Group0444[1].m_Text);
-			CopySavedGame(g_pSettings->m_Group0444[1].m_Text, pName, 0);
+			SendSaveGame(g_pSettings->m_Group0444[1].m_Text, pName, 0);
 			break;
 		}
 

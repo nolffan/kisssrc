@@ -8,6 +8,9 @@
 #include "Rotation.h"
 #include "SaveLoad.h"
 #include "VecMath.h"
+#ifdef CLIENTSHELL
+#include "Matrix.h"
+#endif
 
 
 
@@ -88,6 +91,26 @@ void RandomizeRotation(DRotation *pIn, DRotation *pOut, float fMaxAngle)
 	*pOut = *pIn;
 	((Rotation*)pOut)->RotateAroundAxis(&vAxis, Random(-fMaxAngle, fMaxAngle));
 }
+
+
+#ifdef CLIENTSHELL
+void RandomizeDirection(DVector *pIn, DVector *pOut, float fMaxAngle)
+{
+	DVector vAxis;
+	RandomDirection(&vAxis);
+
+	Matrix mat;
+	mat.SetIdentity();
+	mat.SetRotation(&vAxis, Random(-fMaxAngle, fMaxAngle));
+
+	float x = pIn->x;
+	float y = pIn->y;
+	float z = pIn->z;
+	pOut->x = mat.m[0][0] * x + mat.m[0][1] * y + mat.m[0][2] * z;
+	pOut->y = mat.m[1][0] * x + mat.m[1][1] * y + mat.m[1][2] * z;
+	pOut->z = mat.m[2][0] * x + mat.m[2][1] * y + mat.m[2][2] * z;
+}
+#endif  // CLIENTSHELL
 
 
 void RotateVectorY(DVector *pIn, DVector *pOut, float fAngle)
@@ -210,6 +233,101 @@ float AimAtHeight(DVector *pDir, DVector *pFrom, DVector *pTo, DVector *pOut)
 	pOut->z = vPos.z - pFrom->z;
 	return NormalizeVector(*pOut);
 }
+
+
+#ifdef CLIENTSHELL
+inline bool CrossesPlane(DVector *pFrom, DVector *pTo, DPlane *pPlane)
+{
+	DVector vDir;
+	VEC_SUB(vDir, *pTo, *pFrom);
+
+	DVector vPoint;
+	vPoint.x = pPlane->m_Dist * pPlane->m_Normal.x;
+	vPoint.y = pPlane->m_Dist * pPlane->m_Normal.y;
+	vPoint.z = pPlane->m_Dist * pPlane->m_Normal.z;
+
+	float fDir = VEC_DOT(vDir, pPlane->m_Normal);
+	float fDist = -VEC_DOT(vPoint, pPlane->m_Normal) + pFrom->x*pPlane->m_Normal.x +
+		pFrom->y*pPlane->m_Normal.y + pFrom->z*pPlane->m_Normal.z;
+
+	if(fDir == 0.0f)
+	{
+		if(fDist == 0.0f)
+			return true;
+		return false;
+	}
+
+	float fPart = -(fDist / fDir);
+	if(fPart >= 0.0f && fPart <= 1.0f)
+		return true;
+	return false;
+}
+
+
+bool BoxCrossesPlane(DVector *pMin, DVector *pMax, DVector *pPos, DPlane *pPlane)
+{
+	DVector vTop[4];
+	DVector vBottom[4];
+
+	vTop[0].x = pMax->x + pPos->x;
+	vTop[0].y = pMax->y + pPos->y;
+	vTop[0].z = pMax->z + pPos->z;
+	vBottom[0].x = pMax->x + pPos->x;
+	vBottom[0].y = pMin->y + pPos->y;
+	vBottom[0].z = pMax->z + pPos->z;
+	if(CrossesPlane(&vTop[0], &vBottom[0], pPlane))
+		return true;
+
+	vTop[1].x = pMax->x + pPos->x;
+	vTop[1].y = pMax->y + pPos->y;
+	vTop[1].z = pMin->z + pPos->z;
+	vBottom[1].x = pMax->x + pPos->x;
+	vBottom[1].y = pMin->y + pPos->y;
+	vBottom[1].z = pMin->z + pPos->z;
+	if(CrossesPlane(&vTop[1], &vBottom[1], pPlane))
+		return true;
+
+	vTop[2].x = pMin->x + pPos->x;
+	vTop[2].y = pMax->y + pPos->y;
+	vTop[2].z = pMin->z + pPos->z;
+	vBottom[2].x = pMin->x + pPos->x;
+	vBottom[2].y = pMin->y + pPos->y;
+	vBottom[2].z = pMin->z + pPos->z;
+	if(CrossesPlane(&vTop[2], &vBottom[2], pPlane))
+		return true;
+
+	vTop[3].x = pMin->x + pPos->x;
+	vTop[3].y = pMax->y + pPos->y;
+	vTop[3].z = pMax->z + pPos->z;
+	vBottom[3].x = pMin->x + pPos->x;
+	vBottom[3].y = pMin->y + pPos->y;
+	vBottom[3].z = pMax->z + pPos->z;
+	if(CrossesPlane(&vTop[3], &vBottom[3], pPlane))
+		return true;
+
+	if(LineCrossesPlane(&vBottom[0], &vBottom[1], pPlane) == true)
+		return true;
+	if(LineCrossesPlane(&vBottom[1], &vBottom[2], pPlane) == true)
+		return true;
+	if(LineCrossesPlane(&vBottom[2], &vBottom[3], pPlane) == true)
+		return true;
+	if(LineCrossesPlane(&vBottom[3], &vBottom[0], pPlane) == true)
+		return true;
+	if(LineCrossesPlane(&vTop[0], &vTop[1], pPlane) == true)
+		return true;
+	if(LineCrossesPlane(&vTop[1], &vTop[2], pPlane) == true)
+		return true;
+	if(LineCrossesPlane(&vTop[2], &vTop[3], pPlane) == true)
+		return true;
+	return LineCrossesPlane(&vTop[3], &vTop[0], pPlane) == true;
+}
+
+
+bool LineCrossesPlane(DVector *pFrom, DVector *pTo, DPlane *pPlane)
+{
+	return CrossesPlane(pFrom, pTo, pPlane);
+}
+#endif  // CLIENTSHELL
 
 
 // The corners of a box: the nearest and the farthest in the direction of a plane.

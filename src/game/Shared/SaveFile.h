@@ -20,7 +20,7 @@ class SaveIO
 		bool		ReadFloat(HANDLE hFile, float *pVal);				// 0x100cf510, 0x200ada40
 		bool		WriteByte(HANDLE hFile, DBYTE nVal);				// 0x100cf560, 0x200ada90
 		bool		ReadByte(HANDLE hFile, DBYTE *pVal);				// 0x100cf590, 0x200adac0
-		bool		ReadDWord(HANDLE hFile, DDWORD *pVal);				// 0x100cf5d0
+		bool		ReadDWord(HANDLE hFile, DDWORD *pVal);				// 0x100cf5d0, 0x200adc90
 		bool		WriteDWord(HANDLE hFile, DDWORD nVal);				// 0x100cf610
 		bool		WriteFloat(HANDLE hFile, float fVal);				// 0x100cf610
 		bool		WriteRaw(HANDLE hFile, void *pData, DDWORD nLen);	// 0x100cf640
@@ -187,10 +187,17 @@ struct SaveFolderNode
 enum
 {
 	SAVEFOLDER_OK				= 0,
+	SAVEFOLDER_NONAME			= 1,
+	SAVEFOLDER_NOGAME			= 4,
+	SAVEFOLDER_EXISTS			= 6,
 	SAVEFOLDER_NOGAMEFOLDER		= 7,
 	SAVEFOLDER_NOSAVEFOLDER		= 8,
 	SAVEFOLDER_NOPLAYERFOLDER	= 9,
-	SAVEFOLDER_NOGAMESAVEFOLDER	= 10
+	SAVEFOLDER_NOGAMESAVEFOLDER	= 10,
+	SAVEFOLDER_CANNOTDELETE		= 11,
+	SAVEFOLDER_CANNOTDELETEFOLDER	= 12,
+	SAVEFOLDER_CANNOTLOAD		= 13,
+	SAVEFOLDER_NOWORLD			= 14
 };
 
 // The folder of the saved games of one player, and the names of these games.
@@ -202,15 +209,19 @@ class SaveFolder
 					SaveFolder(char *pPlayer);						// 0x100cfb60, 0x200ae2f0
 					~SaveFolder();									// 0x100cfbf0, 0x200ae340
 
-		int			SetPlayer(char *pPlayer);						// 0x100cfc70
+		int			SetPlayer(char *pPlayer);						// 0x100cfc70, 0x200ae3c0
 		SaveFolderNode*	Add(int nType, char *pName);				// 0x100cfd30, 0x20020f40
 		int			GetGamePath(char *pDrive, char *pDir);			// 0x100cfdc0, 0x200ae480
 		int			CreatePlayerFolder(char *pPlayer);				// 0x100cfe20, 0x200ae4e0
 		int			Prepare(char *pSaveName);						// 0x100cffa0, 0x200ae6c0
 		void		GetFolder(char *pSaveName, char *pBuf, int nLen);	// 0x100d0040
 
-		int			SaveGame(char *pName, int p2, int p3);			// 0x200ae760: only cshell.dll has it, and StartLevel
-		int			StartLevel(char *pSave, char *pWorld, int nMode, int p4);	// 0x200ae970
+		// These are only in cshell.dll.
+		bool		HasGame(char *pSaveName);						// 0x200ae660
+		int			SaveGame(char *pSaveName, bool bReplace, int nUnknown);	// 0x200ae760
+		int			DeleteGame(char *pPlayer, char *pSaveName);		// 0x200ae840
+		int			StartLevel(char *pSaveName, char *pWorld, int nMode, int nUnused);	// 0x200ae970
+		void		GetRelativeFolder(char *pSaveName, char *pBuf, int nLen);	// 0x200aeb00
 
 		SaveList<SaveFolderNode>	m_List;		// +0x00
 		char		m_Player[SAVEPATH_LEN];			// +0x08
@@ -228,13 +239,58 @@ struct SaveItem
 	SaveItem	*m_pNext;			// +0x08
 };
 
-class SaveItemList : public SaveList<SaveItem>
+class SaveItemList
 {
 	public:
+
+					SaveItemList()		{m_pFirst = 0; m_nItems = 0;}
+					~SaveItemList()						// 0x200af620
+					{
+						SaveItem *pItem = m_pFirst;
+						while(pItem)
+						{
+							SaveItem *pNext = pItem->m_pNext;
+							delete pItem;
+							m_nItems--;
+							pItem = pNext;
+						}
+						m_pFirst = 0;
+					}
+
+		void Clear()
+		{
+			SaveItem *pItem = m_pFirst;
+			while(pItem)
+			{
+				SaveItem *pNext = pItem->m_pNext;
+				delete pItem;
+				m_nItems--;
+				pItem = pNext;
+			}
+			m_pFirst = 0;
+		}
+
+		void AddFirst(SaveItem *pItem)
+		{
+			if(!m_pFirst)
+			{
+				m_pFirst = pItem;
+				m_nItems = 1;
+			}
+			else
+			{
+				pItem->m_pNext = m_pFirst;
+				m_pFirst = pItem;
+				m_nItems++;
+			}
+		}
 
 		SaveItem*	Add(int nID, int nCount);		// 0x100d0150, 0x200aec70
 		void		Write(HMESSAGEWRITE hWrite);	// 0x100d16b0
 		void		Read(HMESSAGEREAD hRead);		// 0x100d1710
+
+		SaveItem	*m_pFirst;			// +0x00
+		int			m_nItems;			// +0x04
 };
 
 
@@ -248,8 +304,10 @@ class PlayerStats : public LevelStats
 
 		virtual void	Init();										// 0x100d00a0, 0x200aebc0
 		virtual int		GetSize();									// 0x100d04a0, 0x200aefc0
+#ifndef CLIENTSHELL
 		virtual void	Write(HMESSAGEWRITE hWrite);				// 0x100d04c0
 		virtual void	Read(HMESSAGEREAD hRead);					// 0x100d0520
+#endif
 		virtual void	CopyPlayer(PlayerStats *pOther);			// 0x100d00c0, 0x200aebe0
 		virtual void	ClearItems();								// 0x100d01b0, 0x200aecd0
 
@@ -269,20 +327,24 @@ class SaveWorld
 	public:
 
 						SaveWorld()			{Init();}
-						~SaveWorld()		{}						// 0x100d0a80
+						~SaveWorld()		{}						// 0x100d0a80, 0x200af6f0
 
 		virtual void	Init();										// 0x100d0580, 0x200aefe0
 		virtual void	Copy(SaveWorld *pOther);					// 0x100d05c0
 		virtual void	ClearItems();								// 0x100d0660
 		virtual int		GetSize();									// 0x100d0800, 0x200af260
+#ifndef CLIENTSHELL
 		virtual void	Write(HMESSAGEWRITE hWrite);				// 0x100d0840
 		virtual void	Read(HMESSAGEREAD hRead);					// 0x100d0890
+#endif
 
 		bool			WriteFile(HANDLE hFile);					// 0x100d06a0, 0x200af100
 		bool			ReadFile(HANDLE hFile);						// 0x100d0750, 0x200af1b0
 
 		char			m_World[MAX_WORLDNAME];	// +0x04
-		PlayerStats		m_Stats[3];				// +0x84
+		PlayerStats		m_Stats0;				// +0x84
+		PlayerStats		m_Stats1;				// +0x284
+		PlayerStats		m_Stats2;				// +0x484
 };
 
 class CSaveWorldItem : public SaveWorld
@@ -323,6 +385,7 @@ class SaveWorldList
 		}
 
 		CSaveWorldItem*	Find(char *pWorld);			// 0x100d08f0, 0x200af320
+		CSaveWorldItem*	Find(SaveWorld *pWorld);	// 0x200af2a0: only cshell.dll has it
 
 		CSaveWorldItem	*m_pFirst;			// +0x00
 		int			m_nItems;				// +0x04
@@ -342,8 +405,9 @@ class SaveGameInfo
 			m_LastWorld[0] = 0;
 		}
 
-		bool		Read(HANDLE hFile);				// 0x100d0970
-		bool		Write(HANDLE hFile);			// 0x100d09a0
+		bool		Read(HANDLE hFile);				// 0x100d0970, 0x200af3a0
+		bool		Write(HANDLE hFile);			// 0x100d09a0, 0x200af3d0
+		void		SetLastWorld(char *pWorld);		// 0x200af400: only cshell.dll has it
 
 		char		m_LastWorld[MAX_WORLDNAME];
 		int			m_Unknown80;
@@ -357,7 +421,9 @@ class SaveFile
 	public:
 
 					SaveFile();						// 0x100d09d0, 0x200af450
-					~SaveFile()				{}		// 0x100d0b80
+					~SaveFile();					// 0x200af4b0
+
+		void		Free();							// 0x100d0b80, 0x200af7f0
 
 		void Clear()
 		{
@@ -382,13 +448,13 @@ class SaveFile
 			return pItem;
 		}
 
-		bool		Save(char *pSaveName, char *pPlayer, char *pWorld, int nUnused);	// 0x100d0c00
+		bool		Save(char *pSaveName, char *pPlayer, char *pWorld, int nUnused);	// 0x100d0c00, 0x200af870
 		bool		Load(char *pSaveName, char *pPlayer, int nUnused1, int nUnused2);	// 0x100d0d80, 0x200af9f0
 		DBYTE		CopyToLastSave(char *pSaveName, char *pPlayer);		// 0x100d0e90, 0x200afb00
 		bool		ReadFile(char *pPath);			// 0x100d1000, 0x200afc70
 		bool		WriteFile(char *pPath);			// 0x100d10a0, 0x200afd10
-		bool		Read(HANDLE hFile);				// 0x100d1100
-		bool		Write(HANDLE hFile);			// 0x100d1450
+		bool		Read(HANDLE hFile);				// 0x100d1100, 0x200afd70
+		bool		Write(HANDLE hFile);			// 0x100d1450, 0x200b00c0
 
 		SaveHeader		m_Header;		// +0x00
 		SaveDirectory	m_Directory;	// +0x100
@@ -397,7 +463,8 @@ class SaveFile
 };
 
 // These are only in cshell.dll.
-int		CopySavedGame(char *pPlayer, char *pName, int p3);	// 0x200ae1f0
+void	SendSaveGame(char *pPlayer, char *pSaveName, int nUnknown);				// 0x200ae1f0
+void	SendLoadGame(char *pPlayer, char *pSaveName, char *pWorld, int nMode);	// 0x200ae260
 bool	ReadSaveInfo(char *pName, int *pRealm, int *pCharacter, int *pDifficulty);	// 0x200b0320
 
 #endif  // __SAVEFILE_H__

@@ -12,6 +12,11 @@
 #include "Print.h"
 #include "SaveLoad.h"
 #include "StrCopy.h"
+#ifdef CLIENTSHELL
+#include "ClientShell.h"
+#include "MsgIds.h"
+#include "Settings.h"
+#endif
 
 SaveIO	g_SaveIO;			// 0x1015b4e4
 
@@ -298,6 +303,35 @@ bool SaveDirectory::Read(HANDLE hFile)
 }
 
 
+#ifdef CLIENTSHELL
+void SendSaveGame(char *pPlayer, char *pSaveName, int nUnknown)
+{
+	HMESSAGEWRITE hWrite = g_pGameDE->StartMessage(MID_SAVE_GAME);
+	g_pGameDE->WriteToMessageString(hWrite, pPlayer);
+	g_pGameDE->WriteToMessageString(hWrite, pSaveName);
+	g_pGameDE->WriteToMessageByte(hWrite, nUnknown);
+	g_pClientShell->Save(hWrite);
+	g_pGameDE->EndMessage(hWrite);
+}
+
+
+void SendLoadGame(char *pPlayer, char *pSaveName, char *pWorld, int nMode)
+{
+	HMESSAGEWRITE hWrite = g_pGameDE->StartMessage(MID_LOAD_GAME);
+	g_pGameDE->WriteToMessageByte(hWrite, nMode);
+	g_LevelStats.WriteStart(hWrite);
+	g_pGameDE->WriteToMessageString(hWrite, pWorld);
+	if(!pSaveName)
+		g_pGameDE->WriteToMessageString(hWrite, "AutoSave");
+	else
+		g_pGameDE->WriteToMessageString(hWrite, pSaveName);
+	if(nMode != 7)
+		g_pGameDE->WriteToMessageString(hWrite, pPlayer);
+	g_pGameDE->EndMessage(hWrite);
+}
+#endif  // CLIENTSHELL
+
+
 // ----------------------------------------------------------------------- //
 //	SaveFolder   [0x100cfb60 to 0x100d00a0]
 // ----------------------------------------------------------------------- //
@@ -323,9 +357,10 @@ int SaveFolder::SetPlayer(char *pPlayer)
 	char path[SAVEPATH_LEN];
 	_snprintf(path, SAVEPATH_LEN-1, "save\\%s\\", pPlayer);
 
-	FileEntry *pFile = g_pGameDE->GetFileList(path);
-	if(pFile)
+	FileEntry *pList = g_pGameDE->GetFileList(path);
+	if(pList)
 	{
+		FileEntry *pFile = pList;
 		while(pFile)
 		{
 			if(pFile->m_Type == TYPE_DIRECTORY)
@@ -404,6 +439,24 @@ int SaveFolder::CreatePlayerFolder(char *pPlayer)
 }
 
 
+#ifdef CLIENTSHELL
+bool SaveFolder::HasGame(char *pSaveName)
+{
+	if(pSaveName)
+	{
+		for(SaveFolderNode *pNode = m_List.m_pFirst; pNode; pNode = pNode->m_pNext)
+		{
+			char name[_MAX_FNAME];
+			_splitpath(pNode->m_Name, 0, 0, name, 0);
+			if(stricmp(pSaveName, name) == 0)
+				return true;
+		}
+	}
+	return false;
+}
+#endif  // CLIENTSHELL
+
+
 int SaveFolder::Prepare(char *pSaveName)
 {
 	char drive[4];
@@ -425,6 +478,114 @@ int SaveFolder::Prepare(char *pSaveName)
 
 	return SAVEFOLDER_OK;
 }
+
+
+#ifdef CLIENTSHELL
+// Asks the server to save the game. Then writes a picture of the screen.
+int SaveFolder::SaveGame(char *pSaveName, bool bReplace, int nUnknown)
+{
+	if(!pSaveName)
+		return SAVEFOLDER_NONAME;
+
+	if(HasGame(pSaveName) == true && !bReplace)
+		return SAVEFOLDER_EXISTS;
+
+	int nResult = Prepare(pSaveName);
+	if(nResult)
+		return nResult;
+
+	SendSaveGame(m_Player, pSaveName, nUnknown);
+
+	if(g_pClientShell->m_nPlayerState == PLAYERSTATE_ALIVE)
+	{
+		char dir[0x400];
+		char path[0x400];
+		GetFolder(pSaveName, dir, sizeof(dir)-1);
+		_snprintf(path, sizeof(path)-1, "%s\\%s.pcx", dir, pSaveName);
+		g_pClientDE->RenderUnknownEC(path, (void*)242, (void*)182);
+	}
+	return SAVEFOLDER_OK;
+}
+
+
+int SaveFolder::DeleteGame(char *pPlayer, char *pSaveName)
+{
+	char drive[4];
+	char folder[SAVEPATH_LEN];
+	char relFolder[SAVEPATH_LEN];
+	char dir[_MAX_DIR];
+	char path[SAVEPATH_LEN];
+
+	int nResult = GetGamePath(drive, dir);
+	if(nResult)
+		return nResult;
+
+	_snprintf(folder, SAVEPATH_LEN-1, "%s%ssave\\%s\\%s", drive, dir, pPlayer, pSaveName);
+	if(_access(folder, 0) == -1)
+		return SAVEFOLDER_NOGAME;
+
+	GetRelativeFolder(pSaveName, relFolder, SAVEPATH_LEN-1);
+	// Retail does not free the list.
+	FileEntry *pList = g_pGameDE->GetFileList(relFolder);
+	if(pList)
+	{
+		FileEntry *pFile = pList;
+		while(pFile)
+		{
+			_snprintf(path, SAVEPATH_LEN-1, "%s\\%s", folder, pFile->m_pBaseFilename);
+			if(pFile->m_Type == TYPE_FILE && remove(path) == -1)
+				return SAVEFOLDER_CANNOTDELETE;
+			pFile = pFile->m_pNext;
+		}
+	}
+
+	return _rmdir(folder) == -1 ? SAVEFOLDER_CANNOTDELETEFOLDER : SAVEFOLDER_OK;
+}
+
+
+// Asks the server to start a level. Without pWorld, it is the level of the saved game.
+int SaveFolder::StartLevel(char *pSaveName, char *pWorld, int nMode, int nUnused)
+{
+	char drive[4];
+	char dir[_MAX_DIR];
+	char path[SAVEPATH_LEN];		// Retail does not use it.
+
+	GetGamePath(drive, dir);
+	_snprintf(path, SAVEPATH_LEN-1, "%s%s%s\\%s\\", drive, dir, m_Player, pSaveName);
+
+	SaveFile file;
+	if(!pWorld)
+	{
+		if(!file.Load(pSaveName, m_Player, (int)pWorld, 4))
+			return SAVEFOLDER_CANNOTLOAD;
+		pWorld = file.m_Info.m_LastWorld;
+		strncpy(m_Unknown10c, file.m_Info.m_LastWorld, SAVEPATH_LEN-1);
+		m_Unknown10c[SAVEPATH_LEN-1] = 0;
+	}
+	else
+	{
+		strncpy(m_Unknown10c, pWorld, SAVEPATH_LEN-1);
+		m_Unknown10c[SAVEPATH_LEN-1] = 0;
+	}
+
+	if(!pWorld)
+		return SAVEFOLDER_NOWORLD;
+
+	if(!pSaveName)
+		pSaveName = "AutoSave";
+	if(stricmp(pSaveName, "__LastSave") != 0)
+		file.CopyToLastSave(pSaveName, m_Player);
+
+	SendLoadGame(m_Player, pSaveName, m_Unknown10c, nMode);
+	return SAVEFOLDER_OK;
+}
+
+
+void SaveFolder::GetRelativeFolder(char *pSaveName, char *pBuf, int nLen)
+{
+	_snprintf(pBuf, nLen, "save\\%s\\%s", m_Player, pSaveName);
+}
+#endif  // CLIENTSHELL
 
 
 void SaveFolder::GetFolder(char *pSaveName, char *pBuf, int nLen)
@@ -589,6 +750,7 @@ int PlayerStats::GetSize()
 }
 
 
+#ifndef CLIENTSHELL
 void PlayerStats::Write(HMESSAGEWRITE hWrite)
 {
 	LevelStats::Write(hWrite);
@@ -607,6 +769,7 @@ void PlayerStats::Read(HMESSAGEREAD hRead)
 	m_nWeapon = g_pGameDE->ReadFromMessageByte(hRead);
 	m_Items.Read(hRead);
 }
+#endif  // CLIENTSHELL
 
 
 // ----------------------------------------------------------------------- //
@@ -615,27 +778,27 @@ void PlayerStats::Read(HMESSAGEREAD hRead)
 
 void SaveWorld::Init()
 {
-	m_Stats[0].Init();
-	m_Stats[1].Init();
-	m_Stats[2].Init();
+	m_Stats0.Init();
+	m_Stats1.Init();
+	m_Stats2.Init();
 	m_World[0] = 0;
 }
 
 
 void SaveWorld::Copy(SaveWorld *pOther)
 {
-	m_Stats[0].CopyPlayer(&pOther->m_Stats[0]);
-	m_Stats[1].CopyPlayer(&pOther->m_Stats[1]);
-	m_Stats[2].CopyPlayer(&pOther->m_Stats[2]);
+	m_Stats0.CopyPlayer(&pOther->m_Stats0);
+	m_Stats1.CopyPlayer(&pOther->m_Stats1);
+	m_Stats2.CopyPlayer(&pOther->m_Stats2);
 	CopyPathName(m_World, pOther->m_World);
 }
 
 
 void SaveWorld::ClearItems()
 {
-	m_Stats[0].ClearItems();
-	m_Stats[1].ClearItems();
-	m_Stats[2].ClearItems();
+	m_Stats0.ClearItems();
+	m_Stats1.ClearItems();
+	m_Stats2.ClearItems();
 }
 
 
@@ -653,9 +816,9 @@ bool SaveWorld::WriteFile(HANDLE hFile)
 		return false;
 	}
 
-	m_Stats[0].WriteFile(hFile);
-	m_Stats[1].WriteFile(hFile);
-	m_Stats[2].WriteFile(hFile);
+	m_Stats0.WriteFile(hFile);
+	m_Stats1.WriteFile(hFile);
+	m_Stats2.WriteFile(hFile);
 
 	if(!g_SaveIO.WriteRaw(hFile, "END", 3))
 	{
@@ -683,9 +846,9 @@ bool SaveWorld::ReadFile(HANDLE hFile)
 		return false;
 	}
 
-	m_Stats[0].ReadFile(hFile);
-	m_Stats[1].ReadFile(hFile);
-	m_Stats[2].ReadFile(hFile);
+	m_Stats0.ReadFile(hFile);
+	m_Stats1.ReadFile(hFile);
+	m_Stats2.ReadFile(hFile);
 
 	if(!g_SaveIO.ReadRaw(hFile, tag, 3))
 	{
@@ -699,36 +862,57 @@ bool SaveWorld::ReadFile(HANDLE hFile)
 
 int SaveWorld::GetSize()
 {
-	int nSize = m_Stats[0].GetSize();
-	nSize += m_Stats[1].GetSize();
-	nSize += m_Stats[2].GetSize();
+	int nSize = m_Stats0.GetSize();
+	nSize += m_Stats1.GetSize();
+	nSize += m_Stats2.GetSize();
 	return nSize + MAX_WORLDNAME + 6;
 }
 
 
+#ifndef CLIENTSHELL
 void SaveWorld::Write(HMESSAGEWRITE hWrite)
 {
-	m_Stats[0].Write(hWrite);
-	m_Stats[1].Write(hWrite);
-	m_Stats[2].Write(hWrite);
+	m_Stats0.Write(hWrite);
+	m_Stats1.Write(hWrite);
+	m_Stats2.Write(hWrite);
 	g_pGameDE->WriteToMessageString(hWrite, m_World);
 }
 
 
 void SaveWorld::Read(HMESSAGEREAD hRead)
 {
-	m_Stats[0].Read(hRead);
-	m_Stats[1].Read(hRead);
-	m_Stats[2].Read(hRead);
+	m_Stats0.Read(hRead);
+	m_Stats1.Read(hRead);
+	m_Stats2.Read(hRead);
 	char *pWorld = g_pGameDE->ReadFromMessageString(hRead);
 	strncpy(m_World, pWorld, MAX_WORLDNAME-1);
 	m_World[MAX_WORLDNAME-1] = 0;
 }
+#endif  // CLIENTSHELL
 
 
 // ----------------------------------------------------------------------- //
 //	SaveWorldList, SaveGameInfo   [0x100d08f0 to 0x100d09d0]
 // ----------------------------------------------------------------------- //
+
+#ifdef CLIENTSHELL
+CSaveWorldItem* SaveWorldList::Find(SaveWorld *pWorld)
+{
+	char name[256];
+	_splitpath(pWorld->m_World, 0, 0, name, 0);
+
+	for(CSaveWorldItem *pItem = m_pFirst; pItem; pItem = pItem->m_pNext)
+	{
+		char itemName[256];
+		_splitpath(pItem->m_World, 0, 0, itemName, 0);
+		if(stricmp(name, itemName) == 0)
+			return pItem;
+	}
+
+	return 0;
+}
+#endif  // CLIENTSHELL
+
 
 CSaveWorldItem* SaveWorldList::Find(char *pWorld)
 {
@@ -774,12 +958,33 @@ bool SaveGameInfo::Write(HANDLE hFile)
 }
 
 
+#ifdef CLIENTSHELL
+void SaveGameInfo::SetLastWorld(char *pWorld)
+{
+	CopyPathName(m_LastWorld, pWorld);
+}
+#endif  // CLIENTSHELL
+
+
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	SaveFile::Save   [0x100d0c00]
 // ----------------------------------------------------------------------- //
 
 SaveFile::SaveFile()
 {
+}
+
+
+SaveFile::~SaveFile()
+{
+	Free();
+}
+
+
+void SaveFile::Free()
+{
+	m_Directory.Clear();
+	m_Worlds.Clear();
 }
 
 
@@ -1030,6 +1235,7 @@ bool SaveFile::Write(HANDLE hFile)
 }
 
 
+#ifndef CLIENTSHELL
 void SaveItemList::Write(HMESSAGEWRITE hWrite)
 {
 	g_pGameDE->WriteToMessageDWord(hWrite, m_nItems);
@@ -1057,3 +1263,29 @@ void SaveItemList::Read(HMESSAGEREAD hRead)
 		Add(nID, nCount);
 	}
 }
+#endif  // CLIENTSHELL
+
+
+#ifdef CLIENTSHELL
+// The start values of a saved game of the player.
+bool ReadSaveInfo(char *pName, int *pRealm, int *pCharacter, int *pDifficulty)
+{
+	SaveFile file;
+
+	if(!file.Load(pName, g_pSettings->m_Group0444[1].m_Text, 0, 4))
+		return false;
+
+	SaveWorldList *pWorlds = &file.m_Worlds;
+	if(!pWorlds)
+		return false;
+
+	CSaveWorldItem *pItem = pWorlds->Find(file.m_Info.m_LastWorld);
+	if(!pItem)
+		return false;
+
+	*pCharacter = pItem->m_Stats0.m_nCharacter;
+	*pRealm = pItem->m_Stats0.m_nRealm;
+	*pDifficulty = pItem->m_Stats0.m_nDifficulty;
+	return true;
+}
+#endif  // CLIENTSHELL
