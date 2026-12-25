@@ -16,7 +16,8 @@ class SpiritLanceWeapon : public PlayerWeapon
 
 		virtual bool	Attack(WeaponAttack *pAttack);	// 0x1005b990
 
-		void			Fire(WeaponAttack *pAttack, HOBJECT hOwner);	// 0x1005b9d0
+		void			Fire(AimFrame *pAim, HOBJECT hIgnore);	// 0x1005b9d0
+		void			Explode(DVector vPos, HOBJECT hIgnore);	// 0x1005c380
 
 		DBYTE		m_Unknown78[8];		// +0x78
 		float		m_Unknown80;		// +0x80

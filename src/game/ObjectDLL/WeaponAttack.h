@@ -21,6 +21,17 @@ struct AimFrame
 		m_vPos = *pPos;
 		(DRotation&)m_rRot = *pRot;
 	}
+	void		Save(HMESSAGEWRITE hWrite)
+	{
+		g_pServerDE->WriteToMessageVector(hWrite, &m_vPos);
+		g_pServerDE->WriteToMessageRotation(hWrite, &m_rRot);
+	}
+	void		Load(HMESSAGEREAD hRead)
+	{
+		g_pServerDE->ReadFromMessageVector(hRead, &m_vPos);
+		g_pServerDE->ReadFromMessageRotation(hRead, &m_rRot);
+		g_pServerDE->GetRotationVectors(&m_rRot, &m_vUp, &m_vRight, &m_vForward);
+	}
 	void		Move(DVector vMove)	{m_vPos += vMove;}		// 0x10059e10
 
 	DVector		m_vPos;				// +0x00

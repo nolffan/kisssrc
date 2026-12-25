@@ -16,7 +16,7 @@ class ScourgeWeapon : public PlayerWeapon
 
 		virtual bool	Attack(WeaponAttack *pAttack);	// 0x1005ae70
 
-		void			Lash(WeaponAttack *pAttack, HOBJECT hOwner);	// 0x1005aea0
+		void			Lash(AimFrame *pAim, HOBJECT hIgnore);	// 0x1005aea0
 };
 
 #endif  // __SCOURGE_H__

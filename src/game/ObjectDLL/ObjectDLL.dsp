@@ -775,5 +775,17 @@ SOURCE=.\Punisher.cpp
 
 SOURCE=.\ThornBlade.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\Scourge.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SpiritLance.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Stargaze.cpp
+# End Source File
 # End Target
 # End Project
