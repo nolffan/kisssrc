@@ -45,6 +45,27 @@ static DBYTE g_ClearBitMasks[8] = {0xFE, 0xFD, 0xFB, 0xF7, 0xEF, 0xDF, 0xBF, 0x7
 static CHuffBuildNode* huf_RemoveSmallest(CMoArray<CHuffBuildNode*> &nodes);
 
 
+// KISS client 0x1ccec50 (name ours; no caller). Writes the first bytes of a
+// packet to the console.
+void huf_PrintBytes(char *pLabel, DBYTE *pData, DDWORD len)
+{
+	char temp[256], str[512];
+	DDWORD i;
+
+	if (len > 20)
+		len = 20;
+
+	strcpy(str, pLabel);
+	for (i=0; i < len; i++)
+	{
+		sprintf(temp, "%d ", pData[i]);
+		strcat(str, temp);
+	}
+
+	dsi_PrintToConsole(str);
+}
+
+
 // ------------------------------------------------------------------ //
 // CHuffNode.
 // ------------------------------------------------------------------ //
@@ -53,6 +74,13 @@ static CHuffBuildNode* huf_RemoveSmallest(CMoArray<CHuffBuildNode*> &nodes);
 CHuffNode::CHuffNode()
 {
 	m_pParent = m_pChildren[0] = m_pChildren[1] = DNULL;
+}
+
+
+// KISS client 0x1cced20 (name ours; no caller).
+int CHuffNode::GetIndex(CCompressTable *pTable)
+{
+	return this - &pTable->m_Nodes[0];
 }
 
 
@@ -85,6 +113,25 @@ BOOL CHuffNode::Load(CCompressTable *pTable, DStream *pStream, DDWORD *pIndex)
 	}
 
 	return TRUE;
+}
+
+
+// KISS client 0x1ccedf0 (name ours; no caller). Goes to the leaf that the
+// code gives, from its bit m_nBits.
+CHuffNode* CHuffNode::FindLeaf(HuffCode *pCode)
+{
+	CHuffNode *pNode;
+	DBYTE bit;
+
+	pNode = this;
+	while (pNode->m_pChildren[0])
+	{
+		bit = (pCode->m_Bits[pCode->m_nBits >> 3] >> (pCode->m_nBits & 7)) & 1;
+		pCode->m_nBits++;
+		pNode = pNode->m_pChildren[bit];
+	}
+
+	return pNode;
 }
 
 

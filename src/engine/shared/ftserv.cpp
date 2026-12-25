@@ -196,6 +196,24 @@ void fts_SetUserData(FTServ *pServ, void *pUser)
 }
 
 
+// KISS client 0x1cca200 (name ours; no caller).
+void fts_SetServerFlags(FTServ *pServ, DDWORD flags)
+{
+	if (pServ)
+		pServ->m_ServerFlags = flags;
+}
+
+
+// KISS client 0x1cca210 (name ours; no caller).
+DDWORD fts_GetServerFlags(FTServ *pServ)
+{
+	if (pServ)
+		return pServ->m_ServerFlags;
+	else
+		return 0;
+}
+
+
 // Client 0x422500, server 0x1000af4a.
 DDWORD fts_GetNumNeededFiles(FTServ *pServ)
 {

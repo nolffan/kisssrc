@@ -372,6 +372,16 @@ TreeType df_GetTreeType(HLTFileTree hTree)
 }
 
 
+// KISS client 0x1cbe8b0 (name ours; no caller).
+void df_BuildName(char *pPath, char *pName, char *pOut)
+{
+	if(pPath[0] == 0)
+		strcpy(pOut, pName);
+	else
+		sprintf(pOut, "%s\\%s", pPath, pName);
+}
+
+
 // Client 0x417e80, server 0x100052fe.
 int df_GetFileInfo(HLTFileTree hTree, char *pName, LTFindInfo *pInfo)
 {
@@ -426,6 +436,46 @@ int df_GetFileInfo(HLTFileTree hTree, char *pName, LTFindInfo *pInfo)
 		{
 			return 0;
 		}
+	}
+}
+
+
+// KISS client 0x1cbea30 (name ours; no caller). Tells if the directory
+// exists.
+int df_DoesDirExist(HLTFileTree hTree, char *pName)
+{
+	FileTree *pTree;
+	_finddata_t data;
+	long handle, curRet;
+	char fullName[500];
+
+	pTree = hTree;
+	if(!pTree)
+		return 0;
+
+	if(pTree->m_TreeType == DosTree)
+	{
+		sprintf(fullName, "%s\\%s", pTree->m_BaseName, pName);
+
+		handle = _findfirst(fullName, &data);
+		curRet = handle;
+		while(curRet != -1)
+		{
+			if(data.attrib & _A_SUBDIR)
+			{
+				_findclose(handle);
+				return 1;
+			}
+
+			curRet = _findnext(handle, &data);
+		}
+
+		_findclose(handle);
+		return 0;
+	}
+	else
+	{
+		return pTree->m_pRezMgr->GetDirFromPath(pName) != NULL;
 	}
 }
 
@@ -684,6 +734,24 @@ int df_FindNext(HLTFileTree hTree, char *pDirName, LTFindInfo *pInfo)
 		}
 
 		return 1;
+	}
+}
+
+
+// KISS client 0x1cbf000 (name ours; no caller). Stops a search of
+// df_FindNext before its end.
+void df_FindClose(LTFindInfo *pInfo)
+{
+	LTFindData *pFindData;
+
+	if(pInfo && pInfo->m_pInternal)
+	{
+		pFindData = (LTFindData*)pInfo->m_pInternal;
+		if(pFindData->m_pTree->m_TreeType == DosTree)
+			_findclose(pFindData->m_Handle);
+
+		dfree(pFindData);
+		pInfo->m_pInternal = NULL;
 	}
 }
 

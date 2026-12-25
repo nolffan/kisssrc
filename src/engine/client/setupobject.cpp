@@ -450,6 +450,38 @@ static DRESULT ContainerExtraInit(CClientMgr *pClientMgr, LTObject *pObject,
 // Interface functions.
 // ------------------------------------------------------------------ //
 
+// KISS client 0x1d09390: new. The lines of a line system can have a sprite
+// as their texture. A sprite that does not load is not an error.
+static DRESULT LineSystemExtraInit(CClientMgr *pClientMgr, LTObject *pObject,
+	InternalObjectSetup *pSetup, BOOL bLocalFromServer)
+{
+	#define LS_TRACKER	((SpriteTrackerFields*)&((LineSystem*)pObject)->m_SpriteTracker)
+	Sprite *pSprite;
+
+	((LineSystem*)pObject)->m_MinPos = ((LineSystem*)pObject)->m_MaxPos = pObject->m_Pos;
+	((LineSystem*)pObject)->m_SystemCenter = pObject->m_Pos;
+	LS_TRACKER->m_pCurFrame = DNULL;
+	LS_TRACKER->m_pCurAnim = DNULL;
+
+	if (pObject->m_Flags & FLAG_LINESYSTEMSPRITE)
+	{
+		pObject->m_ColorR = pObject->m_ColorG = pObject->m_ColorB = 255;
+
+		// The sprite is the skin of the object.
+		if (spr_Load(pClientMgr, &pSetup->m_SkinName, &pSprite) != DE_OK)
+		{
+			LS_TRACKER->m_pCurFrame = DNULL;
+			LS_TRACKER->m_pCurAnim = DNULL;
+			return DE_OK;
+		}
+
+		spr_InitTracker(&((LineSystem*)pObject)->m_SpriteTracker, pSprite);
+	}
+
+	return DE_OK;
+}
+
+
 // The extra init function of each object type. Client 0x485178.
 ExtraInitFn g_ExtraInitFns[NUM_OBJECTTYPES] =
 {
@@ -461,7 +493,7 @@ ExtraInitFn g_ExtraInitFns[NUM_OBJECTTYPES] =
 	DNULL,					// OT_CAMERA
 	DNULL,					// OT_PARTICLESYSTEM
 	DNULL,					// OT_POLYGRID
-	DNULL,					// OT_LINESYSTEM
+	LineSystemExtraInit,	// OT_LINESYSTEM (KISS: new)
 	ContainerExtraInit		// OT_CONTAINER
 };
 

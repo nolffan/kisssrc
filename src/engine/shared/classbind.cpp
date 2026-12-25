@@ -142,6 +142,27 @@ ClassDef* cb_FindClass(ClassBindModule *hModule, char *pClassName)
 }
 
 
+// KISS client 0x1ca5e10 (name ours; no caller). Finds a property of the
+// class or of its parent classes.
+PropDef* cb_FindProp(ClassBindModule *hModule, ClassDef *pClass, char *pPropName)
+{
+	int i;
+
+	while(pClass)
+	{
+		for(i=0; i < pClass->m_nProps; i++)
+		{
+			if(strcmp(pClass->m_Props[i].m_PropName, pPropName) == 0)
+				return &pClass->m_Props[i];
+		}
+
+		pClass = pClass->m_ParentClass;
+	}
+
+	return DNULL;
+}
+
+
 // Client 0x402b30, server 0x100015a2.
 // Finds if class flags are set in this or any parent class...
 ClassDef* cb_IsClassFlagSet(ClassBindModule *hModule, ClassDef *pClass, DDWORD flags)

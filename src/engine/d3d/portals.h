@@ -14,25 +14,6 @@
 	#define MAX_PORTALS		32
 	#define MAX_PORTAL_VERTS	40
 
-	// Surface::m_Unknown_0x58: the polygon is not a portal.
-	#define PORTAL_NONE		0x7FFF
-	// The polygon shows the view behind it (name ours).
-	#define PORTAL_VIEW		0x7FFE
-
-	// Portal::m_Flags (Surface +0x5a). The names are ours.
-	#define PORTALFLAG_TEXTURE		0x0001	// The texture is drawn over the view.
-	#define PORTALFLAG_ROTATE		0x0002	// The view turns.
-	#define PORTALFLAG_ENVMAP		0x0004	// The texture is an environment map.
-	#define PORTALFLAG_WARBLE		0x0008	// The polygons in the view warble.
-	#define PORTALFLAG_STRETCH		0x0010	// The scale of the view changes.
-	#define PORTALFLAG_UPSIDEDOWN	0x0040	// The view is turned by 180 degrees.
-	#define PORTALFLAG_PANU			0x0100	// The texture moves.
-	#define PORTALFLAG_PANV			0x0200
-	#define PORTALFLAG_PULSE1		0x0400	// The alpha of the texture changes.
-	#define PORTALFLAG_PULSE2		0x0800
-	#define PORTALFLAG_SWING		0x1000	// The view turns at a random speed.
-
-
 	// A visible portal (0xad0 bytes). The names are ours.
 	struct Portal
 	{

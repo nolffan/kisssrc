@@ -218,6 +218,8 @@ public:
 	BOOL			ClientGetPacket(CPacket *pPacket);
 	BOOL			ConnectToServer();
 	BOOL			ConnectWithAddress(void *pAddress, DDWORD addressSize);
+	int				FindGroupPlayer(DPID groupID);
+	BOOL			GetPlayerAddress(char *pAddress, DDWORD maxLen);
 
 public:
 
@@ -1145,6 +1147,58 @@ BOOL CDPlayDriver2::ConnectToServer()
 }
 
 
+// KISS client 0x1d4b5d8 and 0x1d4b5dc (names ours).
+static BOOL		s_bFoundPlayer;
+static DPID		s_FoundPlayerID;
+
+static BOOL FAR PASCAL dp_EnumGroupPlayersCallback(DPID dpId, DWORD dwPlayerType,
+	LPCDPNAME lpName, DWORD dwFlags, LPVOID lpContext);
+
+
+// KISS client 0x1cc6900 (name ours; no caller). Finds the first player of
+// the group "HOST_GROUP".
+static BOOL FAR PASCAL dp_EnumGroupsCallback(DPID dpId, DWORD dwPlayerType,
+	LPCDPNAME lpName, DWORD dwFlags, LPVOID lpContext)
+{
+	CDPlayDriver2 *pDriver = (CDPlayDriver2*)lpContext;
+
+	if(!pDriver)
+		return FALSE;
+
+	if(dwPlayerType == DPPLAYERTYPE_GROUP && !s_bFoundPlayer && lpName)
+	{
+		if(strcmp(lpName->lpszShortNameA, "HOST_GROUP") == 0)
+			pDriver->FindGroupPlayer(dpId);
+	}
+
+	return TRUE;
+}
+
+
+// KISS client 0x1cc6980 (name ours).
+int CDPlayDriver2::FindGroupPlayer(DPID groupID)
+{
+	if(m_pDP)
+		m_pDP->EnumGroupPlayers(groupID, DNULL, dp_EnumGroupPlayersCallback, this, 0);
+
+	return 0;
+}
+
+
+// KISS client 0x1cc69b0 (name ours).
+static BOOL FAR PASCAL dp_EnumGroupPlayersCallback(DPID dpId, DWORD dwPlayerType,
+	LPCDPNAME lpName, DWORD dwFlags, LPVOID lpContext)
+{
+	if(dwPlayerType == DPPLAYERTYPE_PLAYER && !s_bFoundPlayer)
+	{
+		s_bFoundPlayer = TRUE;
+		s_FoundPlayerID = dpId;
+	}
+
+	return TRUE;
+}
+
+
 // Client 0x41fa40, server 0x1000a124.
 BOOL CDPlayDriver2::IsLobbyLaunched()
 {
@@ -1289,6 +1343,54 @@ BOOL CDPlayDriver2::_v4c()
 	}
 
 	return FALSE;
+}
+
+
+// KISS client 0x1d4b5e0 (name ours).
+static DDWORD	s_MaxAddressLen;
+
+static BOOL FAR PASCAL dp_EnumAddressCallback(REFGUID guidDataType, DWORD dwDataSize,
+	LPCVOID lpData, LPVOID lpContext);
+
+
+// KISS client 0x1cc6e00 (name ours; no caller). The TCP/IP address of our
+// player.
+BOOL CDPlayDriver2::GetPlayerAddress(char *pAddress, DDWORD maxLen)
+{
+	char address[2048];
+	DWORD size;
+	LPDIRECTPLAYLOBBYA pLobby;
+
+	if(pAddress && maxLen)
+	{
+		size = sizeof(address);
+		strcpy(pAddress, "");
+
+		if(m_pDP->GetPlayerAddress(m_PlayerID, address, &size) == DP_OK)
+		{
+			pLobby = DNULL;
+			if(DirectPlayLobbyCreate(DNULL, &pLobby, DNULL, DNULL, 0) == DP_OK && pLobby)
+			{
+				s_MaxAddressLen = maxLen;
+				pLobby->EnumAddress(dp_EnumAddressCallback, address, size, pAddress);
+				pLobby->Release();
+				return pAddress[0] != 0;
+			}
+		}
+	}
+
+	return FALSE;
+}
+
+
+// KISS client 0x1cc6ee0 (name ours).
+static BOOL FAR PASCAL dp_EnumAddressCallback(REFGUID guidDataType, DWORD dwDataSize,
+	LPCVOID lpData, LPVOID lpContext)
+{
+	if(guidDataType == DPAID_INet && dwDataSize <= s_MaxAddressLen)
+		strcpy((char*)lpContext, (char*)lpData);
+
+	return TRUE;
 }
 
 

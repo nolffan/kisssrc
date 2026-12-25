@@ -974,6 +974,27 @@ void w_SetupSurfacePolyLists(WorldBsp *pBsp)
 }
 
 
+#ifdef LT_CLIENT_BUILD
+// KISS client 0x1cbf820: a second copy of w_DeletePolyData (adpolydata.cpp).
+// Name ours.
+static void w_FreePolyData(WorldBsp *pBsp)
+{
+	DDWORD i;
+	WorldPoly *pPoly;
+
+	for (i=0; i < pBsp->m_nPolies; i++)
+	{
+		pPoly = pBsp->m_Polies[i];
+		if (pPoly->m_pData)
+		{
+			delete pPoly->m_pData;
+			pPoly->m_pData = DNULL;
+		}
+	}
+}
+#endif
+
+
 // Client 0x41a1b0, server 0x10006f93 (3.x: WorldBsp::Term).
 void w_DeleteWorldBsp(WorldBsp *pBsp)
 {
@@ -983,7 +1004,7 @@ void w_DeleteWorldBsp(WorldBsp *pBsp)
 		return;
 
 #ifdef LT_CLIENT_BUILD
-	w_DeletePolyData(pBsp);
+	w_FreePolyData(pBsp);
 #endif
 
 	for (i=0; i < pBsp->m_Grid.m_nCells; i++)

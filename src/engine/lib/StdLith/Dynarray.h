@@ -575,14 +575,9 @@
 	DYNA_TEMPLATE
 	void CMoArray<T, C>::_DeleteAndDestroyArray()
 	{
-		// Client.exe 0x43edf0 (CMoArray<BYTE>, CMoArray<DWORD>) tests
-		// m_pArray before the delete.
-		if( m_pArray )
-		{
-			delete [] m_pArray;
-			m_pArray = NULL;
-		}
-
+		// KISS: the callers test m_pArray (Client 0x1cedf60, 0x1caf880).
+		delete [] m_pArray;
+		m_pArray = NULL;
 		m_Cache.SetCacheSize(0);
 	}
 

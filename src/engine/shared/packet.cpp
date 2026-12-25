@@ -42,6 +42,7 @@ public:
 	void			MeasurePacket(CPacket *pPacket);
 	void			AddData(DBYTE *pData, DDWORD len);
 	void			Init();
+	void			Term();
 	void			Save();
 
 	CHuffCounter	*m_pTable;		// +0x00
@@ -229,25 +230,15 @@ CPacketMeasure::CPacketMeasure(char *pFilename)
 }
 
 
-// The destructor. Its place in the file is not the same in the two
-// binaries: server.dll has it after the constructor, Client.exe after
-// Init. The same source does not give both orders (the compiler keeps
-// the source order), thus the body is a macro and each build has its own
-// copy in the correct place.
-#define CPM_DESTRUCTOR_BODY \
-	if (m_pTable) \
-	{ \
-		delete m_pTable; \
-		m_pTable = NULL; \
-	}
-
-#ifndef LT_CLIENT_BUILD
-// Server 0x1001b00b.
+// Client 0x1cef600, server 0x1001dba6.
 CPacketMeasure::~CPacketMeasure()
 {
-	CPM_DESTRUCTOR_BODY
+	if (m_pTable)
+	{
+		delete m_pTable;
+		m_pTable = NULL;
+	}
 }
-#endif
 
 
 // Client 0x440220, server 0x1001b020. Counts the bytes of the packet
@@ -279,13 +270,15 @@ void CPacketMeasure::Init()
 }
 
 
-#ifdef LT_CLIENT_BUILD
-// Client 0x4402a0.
-CPacketMeasure::~CPacketMeasure()
+// KISS client 0x1cef6a0 (name ours).
+void CPacketMeasure::Term()
 {
-	CPM_DESTRUCTOR_BODY
+	if (m_pTable)
+	{
+		delete m_pTable;
+		m_pTable = NULL;
+	}
 }
-#endif
 
 
 // Client 0x4402c0, server 0x1001b078. Writes the tree of the counts to

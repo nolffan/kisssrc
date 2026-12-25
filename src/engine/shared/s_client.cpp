@@ -129,6 +129,7 @@ public:
 					~CPacketMeasure();						// Client 0x4402a0, server 0x1001b00b
 	void			MeasurePacket(CPacket *pPacket);		// Client 0x440220, server 0x1001b020
 	void			Init();									// Client 0x440270, server 0x1001b056
+	void			Term();									// KISS client 0x1cef6a0
 	void			Save();									// Client 0x4402c0, server 0x1001b078
 
 	void			*m_pTable;		// +0x00
@@ -1149,7 +1150,7 @@ inline void sm_MeasurePacket(CPacketMeasure *pMeasure, CPacket *pPacket)
 		{
 			dsi_PrintToConsole("Saving compression tables in %s", pMeasure->m_pFilename);
 			pMeasure->Save();
-			pMeasure->~CPacketMeasure();
+			pMeasure->Term();
 		}
 	}
 }

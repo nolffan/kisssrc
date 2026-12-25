@@ -74,6 +74,13 @@ void dm_HeapCompact()
 }
 
 
+// KISS client 0x1cc2870 (name ours; no caller).
+void* dm_Alloc(DDWORD size)
+{
+	return dalloc(size);
+}
+
+
 // Client 0x41b750, server 0x10007e04.
 static int dm_NewHandler(size_t size)
 {
@@ -153,6 +160,26 @@ void dm_AddMemoryHandler(MemHandlerFn fn, void *pUser)
 		pHandler->m_pUser = pUser;
 		pHandler->m_pNext = g_pMemHandlers;
 		g_pMemHandlers = pHandler;
+	}
+}
+
+
+// KISS client 0x1cc2980 (name ours; no caller).
+// POSSIBLE RETAIL BUG: it reads m_pNext of a handler after free.
+void dm_RemoveMemoryHandler(MemHandlerFn fn)
+{
+	MemHandler *pCur, **ppPrev;
+
+	ppPrev = &g_pMemHandlers;
+	for(pCur=g_pMemHandlers; pCur; pCur=pCur->m_pNext)
+	{
+		if(pCur->m_Fn == fn)
+		{
+			*ppPrev = pCur->m_pNext;
+			free(pCur);
+		}
+
+		ppPrev = &pCur->m_pNext;
 	}
 }
 

@@ -86,6 +86,27 @@
 
 	// A surface. KISS: 0x60 bytes (1.0: 0x5c), an array with a
 	// constructor and a destructor (KISS server 0x10007571, 0x10006dba).
+	// Surface::m_iPortalView: the polygon is not a portal.
+	#define PORTAL_NONE		0x7FFF
+	// The surface effect "Mirror": the polygon shows the view behind it.
+	#define PORTAL_MIRROR	0x7FFE
+
+	// Surface::m_PortalFlags. The names are the arguments of "Mirror" (KISS
+	// client 0x1cc92b0).
+	#define PORTALFLAG_OVERLAY		0x0001	// The texture is drawn over the view.
+	#define PORTALFLAG_ROTATE		0x0002	// The view turns.
+	#define PORTALFLAG_ENVMAP		0x0004	// The texture is an environment map.
+	#define PORTALFLAG_WARBLE		0x0008	// The polygons in the view warble.
+	#define PORTALFLAG_FOVWARBLE	0x0010	// The scale of the view changes.
+	#define PORTALFLAG_RAINBOW		0x0020
+	#define PORTALFLAG_UPSIDEDOWN	0x0040	// The view is turned by 180 degrees.
+	#define PORTALFLAG_TRANSLUCENT	0x0080
+	#define PORTALFLAG_SCROLLX		0x0100	// The texture moves.
+	#define PORTALFLAG_SCROLLY		0x0200
+	#define PORTALFLAG_PULSATE		0x0400	// The alpha of the texture changes.
+	#define PORTALFLAG_PULSATESLOW	0x0800
+	#define PORTALFLAG_CRAZYSPIN	0x1000	// The view turns at a random speed.
+
 	class Surface
 	{
 	public:
@@ -100,7 +121,7 @@
 			m_Unknown_0x52 = 0;
 			m_iFirstPoly = 0;
 			m_Unknown_0x56 = 0;
-			m_Unknown_0x58 = 0x7FFF;
+			m_iPortalView = PORTAL_NONE;
 		}
 
 		// The texture and light map vectors. The file has a sixth vector
@@ -120,8 +141,8 @@
 										//       with a polygon on a surface where this is not 0
 										//       does not get an object tree node (0x10008d30).
 		DBYTE		m_Unknown_0x57;		// +0x57 not known
-		D_WORD		m_Unknown_0x58;		// +0x58 KISS: = 0x7FFF
-		D_WORD		m_Unknown_0x5a;		// +0x5a not known
+		D_WORD		m_iPortalView;		// +0x58 KISS: PORTAL_NONE or PORTAL_MIRROR (names ours)
+		D_WORD		m_PortalFlags;		// +0x5a KISS: PORTALFLAG_
 		D_WORD		m_Unknown_0x5c;		// +0x5c KISS: read as 2 bytes in version 127 (KISS server 0x10007aaa)
 		D_WORD		m_Unknown_0x5e;		// +0x5e not known
 	};

@@ -348,9 +348,59 @@ DRESULT PhysicsLT::GetObjectDims(HOBJECT hObj, DVector *pMin, DVector *pMax)
 }
 
 
+// The client and the server have their own functions for these four.
+// KISS client 0x1ccffc0.
+DRESULT PhysicsLT::SetClipFlags(HOBJECT hObj, D_WORD flags)
+{
+	if (!hObj)
+		RETURN_ERROR(2, PhysicsLT::SetClipFlags, DE_INVALIDPARAMS);
+
+	hObj->m_ClipFlags = flags;
+	return DE_OK;
+}
+
+
+// KISS client 0x1cd0020.
+DDWORD PhysicsLT::GetClipFlags(HOBJECT hObj)
+{
+	if (!hObj)
+		return 0;
+
+	return hObj->m_ClipFlags;
+}
+
+
+// KISS client 0x1cd0040.
+DRESULT PhysicsLT::SetClipToFlags(HOBJECT hObj, D_WORD flags)
+{
+	if (!hObj)
+		RETURN_ERROR(2, PhysicsLT::SetClipToFlags, DE_INVALIDPARAMS);
+
+	hObj->m_ClipToFlags = flags;
+	return DE_OK;
+}
+
+
+// KISS client 0x1cd00a0.
+DDWORD PhysicsLT::GetClipToFlags(HOBJECT hObj)
+{
+	if (!hObj)
+		return 0;
+
+	return hObj->m_ClipToFlags;
+}
+
+
 // ------------------------------------------------------------------ //
 // Vector and BSP helpers.
 // ------------------------------------------------------------------ //
+
+// KISS client 0x1cd00c0 (name ours; no caller).
+void ic_GetPerpendicularVector(DVector *pVec, DVector *pRef, DVector *pPerp)
+{
+	gr_GetPerpendicularVector(pVec, pRef, pPerp);
+}
+
 
 // KISS client 0x1cd00e0, server 0x10010673 (name ours). Only calls the
 // function of geomroutines.cpp.
@@ -439,6 +489,25 @@ BOOL model_FindNode(Model *pModel, char *pName, DDWORD *pIndex)
 	}
 
 	return FALSE;
+}
+
+
+// KISS client 0x1cd0270 (name ours; no caller). The last node in front of a
+// leaf, or NODE_OUT if the point is behind that node.
+Node* w_FindLastNode(Node *pNode, DVector *pPos)
+{
+	int side;
+
+	while (1)
+	{
+		side = DIST_TO_PLANE(*pPos, *pNode->m_pPlane) > 0.0f;
+		if (pNode->m_Sides[side]->m_Flags & (NF_IN|NF_OUT))
+			break;
+
+		pNode = pNode->m_Sides[side];
+	}
+
+	return side == 1 ? pNode : NODE_OUT;
 }
 
 

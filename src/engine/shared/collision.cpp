@@ -372,6 +372,38 @@ int ClassifyLowZ(ClassifyPoints *pClassify)
 	return (int)(pClassify->min <= -0.001f && pClassify->max > -0.001f) ? Intersect : (int)(pClassify->min > -0.001f);
 }
 
+
+// KISS client 0x1cb78f0 (name ours; no caller). The last node that a sphere
+// goes through before a node divides it.
+Node* FindDividingNode(Node *pNode, DVector *pPos, float radius)
+{
+	Node *pLast;
+	float dist;
+
+	pLast = pNode;
+	while(1)
+	{
+		if(!(pNode->m_Flags & NF_UNKNOWN8))
+			return pLast;
+
+		dist = DIST_TO_PLANE(*pPos, *pNode->m_pPlane);
+		if(dist > radius)
+		{
+			pLast = pNode;
+			pNode = pNode->m_Sides[1];
+		}
+		else if(dist < -radius)
+		{
+			pLast = pNode;
+			pNode = pNode->m_Sides[0];
+		}
+		else
+		{
+			return pNode;
+		}
+	}
+}
+
 // server 0x100461c8.
 ClassifyFn g_ClassifyFns[] =
 {

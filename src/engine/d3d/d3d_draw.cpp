@@ -1340,7 +1340,7 @@ void d3d_DrawMirrors(SceneDesc *pDesc, VisibleSet *pSet)
 		pPortal = &pSet->m_PortalPolies[iPortal];
 		pSurface = pPortal->m_pPoly->m_pSurface;
 
-		if((pSurface->m_Unknown_0x58 & 0x7FFF) != PORTAL_VIEW)
+		if((pSurface->m_iPortalView & 0x7FFF) != PORTAL_MIRROR)
 			continue;
 
 		if(pSurface->m_Flags & 4)

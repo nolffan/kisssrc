@@ -50,6 +50,9 @@
 		// Puts the code of each leaf into the table of the codes.
 		void			FillTable(CCompressTable *pTable, HuffCode code);	// Client 0x4261a0, server 0x1000e384
 
+		int				GetIndex(CCompressTable *pTable);	// KISS client 0x1cced20
+		CHuffNode*		FindLeaf(HuffCode *pCode);			// KISS client 0x1ccedf0
+
 	public:
 
 		DBYTE			m_Value;		// +0x00 the byte value (leaves)

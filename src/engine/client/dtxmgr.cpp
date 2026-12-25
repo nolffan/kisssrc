@@ -28,6 +28,33 @@ void*	r_FindOrAddPalette(void *pPaletteTable, DDWORD *pKey, DDWORD *pColors);	//
 // Functions.
 // ------------------------------------------------------------------ //
 
+// KISS client 0x1d41920: the widths and heights that dtx_Save permits.
+static DDWORD g_TextureSizes[] = {1024, 512, 256, 128, 64, 32, 16, 8};
+
+
+// KISS client 0x1cc88e0 (name ours).
+static DDWORD dtx_GetNumTextureSizes()
+{
+	return sizeof(g_TextureSizes) / sizeof(g_TextureSizes[0]);
+}
+
+
+// KISS client 0x1cc88f0 (name ours).
+static BOOL dtx_IsTextureSizeValid(DDWORD size)
+{
+	DDWORD i, nSizes;
+
+	nSizes = dtx_GetNumTextureSizes();
+	for(i=0; i < nSizes; i++)
+	{
+		if(size == g_TextureSizes[i])
+			return TRUE;
+	}
+
+	return FALSE;
+}
+
+
 // Client 0x421300. Allocates a TextureData and sets up its mipmaps. The
 // sizes of the allocation, the texture data and the alpha data go to
 // pAllocSize, pTextureDataSize and pAlphaDataSize (each can be NULL).
@@ -250,6 +277,110 @@ void dtx_Destroy(TextureData *pData)
 	}
 
 	dfree(pData);
+}
+
+
+// KISS client 0x1cc8e90. Writes a DTX file. No function of the game calls
+// it: the tools have the same code.
+DRESULT dtx_Save(TextureData *pData, void *pPalette, DStream *pStream)
+{
+	DtxHeader hdr;
+	DtxSection *pSection;
+	DDWORD i, size, width, height;
+
+	hdr.m_CommandString[0] = 0;
+
+	if(!dtx_IsTextureSizeValid(pData->m_Header.m_BaseWidth) || !dtx_IsTextureSizeValid(pData->m_Header.m_BaseHeight))
+	{
+		RETURN_ERROR_PARAM(1, dtx_Save, LT_UNSUPPORTED, "Invalid size");
+	}
+
+	// Count the sections.
+	pData->m_Header.m_nSections = 0;
+	for(pSection=pData->m_pSections; pSection; pSection=pSection->m_pNext)
+		pData->m_Header.m_nSections++;
+
+	pData->m_Header.m_ResType = 0;
+	memcpy(&hdr, &pData->m_Header, sizeof(hdr));
+	hdr.m_IFlags &= DTX_SAVEFLAGS;
+
+	pStream->Write(&hdr, sizeof(hdr));
+	pStream->Write(pPalette, 0x408);
+
+	width = pData->m_Header.m_BaseWidth;
+	height = pData->m_Header.m_BaseHeight;
+	for(i=0; i < pData->m_Header.m_nMipmaps; i++)
+	{
+		pStream->Write(pData->m_Mips[i].m_Data, width * height);
+		width >>= 1;
+		height >>= 1;
+	}
+
+	if(pData->m_Header.m_IFlags & DTX_ALPHAMASKS)
+	{
+		width = pData->m_Header.m_BaseWidth;
+		height = pData->m_Header.m_BaseHeight;
+		for(i=0; i < pData->m_Header.m_nMipmaps; i++)
+		{
+			size = width * height;
+			if(size > 1)
+				size >>= 1;
+
+			pStream->Write(pData->m_Mips[i].m_AlphaData, size);
+			width >>= 1;
+			height >>= 1;
+		}
+	}
+
+	for(pSection=pData->m_pSections; pSection; pSection=pSection->m_pNext)
+	{
+		pStream->Write(&pSection->m_Header, sizeof(SectionHeader));
+		pStream->Write(pSection->m_Data, pSection->m_Header.m_DataLen);
+	}
+
+	if(pStream->ErrorStatus())
+	{
+		RETURN_ERROR(1, dtx_Save, DE_ERROR);
+	}
+
+	return LT_OK;
+}
+
+
+// KISS client 0x1cc90c0 (name ours; no caller).
+DtxSection* dtx_FindSection(TextureData *pData, char *pType)
+{
+	DtxSection *pSection;
+
+	for(pSection=pData->m_pSections; pSection; pSection=pSection->m_pNext)
+	{
+		if(strcmp(pSection->m_Header.m_Type, pType) == 0)
+			return pSection;
+	}
+
+	return NULL;
+}
+
+
+// KISS client 0x1cc9120 (name ours; no caller).
+DRESULT dtx_RemoveSection(TextureData *pData, DtxSection *pSection)
+{
+	DtxSection *pCur, **ppPrev;
+
+	ppPrev = &pData->m_pSections;
+	for(pCur=pData->m_pSections; pCur; pCur=pCur->m_pNext)
+	{
+		if(pCur == pSection)
+		{
+			*ppPrev = pCur->m_pNext;
+			dfree(pSection);
+			return LT_OK;
+		}
+
+		ppPrev = &pCur->m_pNext;
+	}
+
+	return LT_ERROR;
 }
 
 

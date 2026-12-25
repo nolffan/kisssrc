@@ -274,6 +274,22 @@ DRESULT LThread::Start(int priority)
 	return DE_ERROR;
 }
 
+// KISS client 0x1cde5a0 (name ours; no caller).
+DRESULT LThread::Suspend()
+{
+	SuspendThread(m_hThread);
+	return DE_OK;
+}
+
+
+// KISS client 0x1cde5b0 (name ours; no caller).
+DRESULT LThread::Resume()
+{
+	ResumeThread(m_hThread);
+	return DE_OK;
+}
+
+
 DRESULT LThread::Term(BOOL bWait)
 {
 	if (m_hThread)
@@ -312,4 +328,14 @@ void LThread::ThreadRun()
 			Sleep(20);
 		}
 	} while (!m_bStop);
+}
+
+
+// KISS client 0x1cde690 (name ours; no caller).
+BOOL LThread::IsCurrentThread()
+{
+	if (!m_ThreadID)
+		return FALSE;
+
+	return GetCurrentThreadId() == m_ThreadID;
 }

@@ -33,6 +33,8 @@
 
 	#define DTX_NOSYSCACHE		(1<<6)	// KISS: the texture is not in the system memory cache (a video; client 0x1d1ac1a).
 
+	#define DTX_SAVEFLAGS		0x2b	// The flags that dtx_Save writes (KISS client 0x1cc8f12).
+
 	// The header of a DTX file (0xa4 bytes: KISS client 0x1cc8ab4; 1.0: 0x24).
 	struct DtxHeader
 	{

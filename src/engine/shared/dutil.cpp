@@ -15,6 +15,7 @@
 	#include "clientmgr.h"
 	#include "client_de.h"
 	#include "matrix_ops.h"
+	#include "de_world.h"
 #endif
 
 
@@ -43,6 +44,17 @@ inline char du_Toupper(const char theChar)
 }
 
 
+// KISS client 0x1cc9200 (name ours; no caller).
+void str_ToUpper(char *pString)
+{
+	while(*pString)
+	{
+		*pString = du_Toupper(*pString);
+		pString++;
+	}
+}
+
+
 // Client 0x421820, server 0x1000ada6. Compares two strings and ignores the
 // case. Returns TRUE if they are the same. The 3.x name is du_UpperStrcmp.
 BOOL str_UpperCompare(char *pInputString1, char *pInputString2)
@@ -68,6 +80,93 @@ BOOL str_UpperCompare(char *pInputString1, char *pInputString2)
 // ------------------------------------------------------------------ //
 // The built-in surface effects.
 // ------------------------------------------------------------------ //
+
+// KISS client 0x1cc9270 and 0x1cc9280: "Portal" and "Mirror" do nothing after
+// the start.
+static int du_PortalUpdate(SurfaceData *pSurface, void *pData)
+{
+	return 1;
+}
+
+
+static void du_PortalTerm(void *pData)
+{
+}
+
+
+// KISS client 0x1cc9290. "Portal" InitEffect: the engine has no code for it.
+static void* du_PortalInit(SurfaceData *pSurface, int argc, char **argv)
+{
+	MainWorld *pWorld;
+
+	if(argc >= 1)
+	{
+		pWorld = (MainWorld*)pSurface->m_pWorld;
+	}
+
+	return NULL;
+}
+
+
+// KISS client 0x1cc92b0. "Mirror" InitEffect: the renderer draws the view of
+// the mirror on the surface. The arguments give the PORTALFLAG_ flags.
+static void* du_MirrorInit(SurfaceData *pSurface, int argc, char **argv)
+{
+	MainWorld *pWorld;
+	Surface *pWorldSurface;
+	int i;
+
+	pWorld = (MainWorld*)pSurface->m_pWorld;
+	if(pWorld)
+	{
+		pWorldSurface = (Surface*)pSurface->m_pSurface;
+		if(!(pWorldSurface->m_Flags & (1<<2)) && (pWorldSurface->m_Flags & (1<<19)))
+		{
+			pWorldSurface->m_iPortalView = PORTAL_MIRROR;
+			pWorldSurface->m_PortalFlags = 0;
+
+			if(argc >= 1)
+			{
+				for(i=0; i < argc; i++)
+				{
+					if(stricmp(argv[i], "OVERLAY") == 0)
+						pWorldSurface->m_PortalFlags |= PORTALFLAG_OVERLAY;
+					else if(stricmp(argv[i], "ROTATE") == 0)
+						pWorldSurface->m_PortalFlags |= PORTALFLAG_ROTATE;
+					else if(stricmp(argv[i], "ENVMAP") == 0)
+						pWorldSurface->m_PortalFlags |= PORTALFLAG_ENVMAP;
+					else if(stricmp(argv[i], "WARBLE") == 0)
+						pWorldSurface->m_PortalFlags |= PORTALFLAG_WARBLE;
+					else if(stricmp(argv[i], "FOVWARBLE") == 0)
+						pWorldSurface->m_PortalFlags |= PORTALFLAG_FOVWARBLE;
+					else if(stricmp(argv[i], "RAINBOW") == 0)
+						pWorldSurface->m_PortalFlags |= PORTALFLAG_RAINBOW;
+					else if(stricmp(argv[i], "UPSIDEDOWN") == 0)
+						pWorldSurface->m_PortalFlags |= PORTALFLAG_UPSIDEDOWN;
+					else if(stricmp(argv[i], "TRANSLUCENT") == 0)
+						pWorldSurface->m_PortalFlags |= PORTALFLAG_TRANSLUCENT;
+					else if(stricmp(argv[i], "SCROLLX") == 0)
+						pWorldSurface->m_PortalFlags |= PORTALFLAG_SCROLLX;
+					else if(stricmp(argv[i], "SCROLLY") == 0)
+						pWorldSurface->m_PortalFlags |= PORTALFLAG_SCROLLY;
+					else if(stricmp(argv[i], "PULSATE") == 0)
+						pWorldSurface->m_PortalFlags |= PORTALFLAG_PULSATE;
+					else if(stricmp(argv[i], "PULSATESLOW") == 0)
+						pWorldSurface->m_PortalFlags |= PORTALFLAG_PULSATESLOW;
+					else if(stricmp(argv[i], "CRAZYSPIN") == 0)
+						pWorldSurface->m_PortalFlags |= PORTALFLAG_CRAZYSPIN;
+				}
+			}
+		}
+		else
+		{
+			pWorldSurface->m_iPortalView = PORTAL_NONE;
+		}
+	}
+
+	return NULL;
+}
+
 
 // The data of one surface effect on one surface. 0x40 bytes (Client
 // 0x4218c6: dalloc_z(0x40)). Names ours.
@@ -273,11 +372,14 @@ static void du_WarbleTerm(void *pData)
 
 
 // Client 0x4826f0.
+// KISS client 0x1d419d0.
 static SurfaceEffectDesc g_SurfaceEffects[] =
 {
 	{"Pan", du_PanInit, du_PanUpdate, du_PanTerm},
 	{"Rotate", du_RotateInit, du_RotateUpdate, du_RotateTerm},
-	{"Warble", du_WarbleInit, du_WarbleUpdate, du_WarbleTerm}
+	{"Warble", du_WarbleInit, du_WarbleUpdate, du_WarbleTerm},
+	{"Portal", du_PortalInit, du_PortalUpdate, du_PortalTerm},
+	{"Mirror", du_MirrorInit, du_PortalUpdate, du_PortalTerm}
 };
 
 #define NUM_SURFACEEFFECTS (sizeof(g_SurfaceEffects) / sizeof(g_SurfaceEffects[0]))

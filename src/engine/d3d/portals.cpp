@@ -257,7 +257,7 @@ void PortalMgr::Draw(SceneDesc *pDesc)
 		pPortal = m_Portals[i];
 		pSurface = pPortal->m_pPoly->m_pSurface;
 
-		if ((pSurface->m_Unknown_0x58 & 0x7FFF) != PORTAL_VIEW)
+		if ((pSurface->m_iPortalView & 0x7FFF) != PORTAL_MIRROR)
 		{
 			pPortal->m_bVisible = FALSE;
 			continue;
@@ -304,7 +304,7 @@ void PortalMgr::Draw(SceneDesc *pDesc)
 			MatMul(&mResult, &mRot, &mCamera);
 			mCamera = mResult;
 		}
-		else if (pPortal->m_Flags & PORTALFLAG_SWING)
+		else if (pPortal->m_Flags & PORTALFLAG_CRAZYSPIN)
 		{
 			DMatrix mRot, mResult;
 
@@ -398,7 +398,7 @@ void PortalMgr::Draw(SceneDesc *pDesc)
 		// Draw the view.
 		savedParams = g_ViewParams;
 
-		if (pPortal->m_Flags & PORTALFLAG_STRETCH)
+		if (pPortal->m_Flags & PORTALFLAG_FOVWARBLE)
 		{
 			float fScaleX, fScaleY;
 
@@ -433,7 +433,7 @@ void PortalMgr::Draw(SceneDesc *pDesc)
 		pVisibleSet->m_Flags |= oldFlags;
 		g_ViewParams = savedParams;
 
-		if (pPortal->m_Flags & PORTALFLAG_TEXTURE)
+		if (pPortal->m_Flags & PORTALFLAG_OVERLAY)
 		{
 			d3d_ResetWorldStages();
 			pPortal->DrawTexture();
@@ -633,22 +633,22 @@ void Portal::DrawTexture()
 			verts[i].m_Diffuse = 0xFFFFFFFF;
 			verts[i].m_Specular = m_FlatVerts[i].m_Specular;
 
-			if (m_Flags & PORTALFLAG_PULSE1)
+			if (m_Flags & PORTALFLAG_PULSATE)
 				verts[i].m_Color[3] = g_PortalMgr.m_Alpha1;
-			else if (m_Flags & PORTALFLAG_PULSE2)
+			else if (m_Flags & PORTALFLAG_PULSATESLOW)
 				verts[i].m_Color[3] = g_PortalMgr.m_Alpha2;
 
 			u = m_FlatVerts[i].m_fU * g_TextureScale[0][0];
 			v = m_FlatVerts[i].m_fV * g_TextureScale[0][1];
 
-			if (m_Flags & PORTALFLAG_PANU)
+			if (m_Flags & PORTALFLAG_SCROLLX)
 			{
 				u += g_PortalMgr.m_fPanU;
 				if (u > 0.5f)
 					u -= 0.5f;
 			}
 
-			if (m_Flags & PORTALFLAG_PANV)
+			if (m_Flags & PORTALFLAG_SCROLLY)
 			{
 				v += g_PortalMgr.m_fPanV;
 				if (v > 0.5f)
@@ -703,9 +703,9 @@ void Portal::DrawEnvMap()
 			verts[i].m_Diffuse = 0x7FFFFFFF;
 			verts[i].m_Specular = m_FlatVerts[i].m_Specular;
 
-			if (m_Flags & PORTALFLAG_PULSE1)
+			if (m_Flags & PORTALFLAG_PULSATE)
 				verts[i].m_Color[3] = g_PortalMgr.m_Alpha1;
-			else if (m_Flags & PORTALFLAG_PULSE2)
+			else if (m_Flags & PORTALFLAG_PULSATESLOW)
 				verts[i].m_Color[3] = g_PortalMgr.m_Alpha2;
 
 			// RETAIL BUG: m_FlatVerts is on the screen, but the eye and the
@@ -720,14 +720,14 @@ void Portal::DrawEnvMap()
 			u = (float)(vReflect.x / m + 0.5);
 			v = (float)(vReflect.y / m + 0.5);
 
-			if (m_Flags & PORTALFLAG_PANU)
+			if (m_Flags & PORTALFLAG_SCROLLX)
 			{
 				u += g_PortalMgr.m_fPanU;
 				if (u > 0.5f)
 					u -= 0.5f;
 			}
 
-			if (m_Flags & PORTALFLAG_PANV)
+			if (m_Flags & PORTALFLAG_SCROLLY)
 			{
 				v += g_PortalMgr.m_fPanV;
 				if (v > 0.5f)

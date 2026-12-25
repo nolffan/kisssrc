@@ -123,6 +123,10 @@
 		DRESULT			Start(int priority);			// 0x1001504b
 		DRESULT			Term(BOOL bWait);				// 0x10015148
 
+		DRESULT			Suspend();						// KISS client 0x1cde5a0
+		DRESULT			Resume();						// KISS client 0x1cde5b0
+		BOOL			IsCurrentThread();				// KISS client 0x1cde690
+
 	public:
 
 		LThreadQueue	m_InQueue;			// +0x04

@@ -55,10 +55,10 @@
 
 		// KISS: an object stops another object if its clip flags have a bit of
 		// the clip-to flags of the other object.
-		virtual DRESULT	SetClipFlags(HOBJECT hObj, D_WORD flags)=0;
-		virtual DDWORD	GetClipFlags(HOBJECT hObj)=0;
-		virtual DRESULT	SetClipToFlags(HOBJECT hObj, D_WORD flags)=0;
-		virtual DDWORD	GetClipToFlags(HOBJECT hObj)=0;
+		virtual DRESULT	SetClipFlags(HOBJECT hObj, D_WORD flags);
+		virtual DDWORD	GetClipFlags(HOBJECT hObj);
+		virtual DRESULT	SetClipToFlags(HOBJECT hObj, D_WORD flags);
+		virtual DDWORD	GetClipToFlags(HOBJECT hObj);
 
 		// This function moves an object, colliding/pushing/crushing objects
 		// in its way (if it's solid..)  Flags is a combination of MOVEOBJECT_ flags.

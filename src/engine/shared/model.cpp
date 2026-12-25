@@ -69,7 +69,7 @@ float g_DefaultDrawIndexedDist = 500.0f;
 // The SDK's quat_Slerp (impl_common.cpp has the same inline function:
 // server.dll calls the copy of impl_common.cpp, 0x1000f815).
 // Interpolate between two rotations.
-inline void quat_Slerp(DRotation *pDest, DRotation *pQ1, DRotation *pQ2, float t)
+static inline void quat_Slerp(DRotation *pDest, DRotation *pQ1, DRotation *pQ2, float t)
 {
 	DRotation rot1;
 	float omega, cosom, sinom;

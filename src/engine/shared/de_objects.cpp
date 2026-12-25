@@ -273,6 +273,13 @@ void obj_UnlinkFromWorld(LTObject *pObj)
 }
 
 
+// KISS client 0x1cc30f0 (name ours; no caller).
+void obj_SetupTransform(LTObject *pObj, DMatrix *pMat)
+{
+	gr_SetupTransformation(&pObj->m_Pos, &pObj->m_Rotation, &pObj->m_Scale, pMat);
+}
+
+
 // Client 0x41bf00, server 0x10008340. The transform of a world model
 // and its inverse. Client.exe expands quat_ConvertToMatrix and
 // MatTranspose3x3 here and calls its MatMul (0x41c2e0).

@@ -103,6 +103,36 @@ void gr_BuildFrameOfReference(DVector *pVec, DVector *pUp, DVector *pRight, DVec
 }
 
 
+// KISS client 0x1cce9a0 (name ours; no caller). A matrix from the euler
+// angles. POSSIBLE RETAIL BUG: element [3][3] is 0.
+void gr_EulerToMatrix(DMatrix *pMat, float pitch, float yaw, float roll)
+{
+	float cosP, sinP, cosY, sinY, cosR, sinR, sinRsinP, cosRsinP;
+
+	cosY = (float)cos(yaw);
+
+	pMat->m[3][0] = pMat->m[3][1] = pMat->m[3][2] = pMat->m[3][3] = pMat->m[2][3] = pMat->m[1][3] = pMat->m[0][3] = 0.0f;
+
+	sinY = (float)sin(yaw);
+	cosP = (float)cos(pitch);
+	sinP = (float)sin(pitch);
+	cosR = (float)cos(roll);
+	sinR = (float)sin(roll);
+
+	sinRsinP = sinR * sinP;
+	pMat->m[0][0] = sinRsinP*sinY + cosR*cosY;
+	cosRsinP = cosR * sinP;
+	pMat->m[0][1] = cosRsinP*sinY - sinR*cosY;
+	pMat->m[0][2] = cosP*sinY;
+	pMat->m[1][0] = sinR*cosP;
+	pMat->m[1][1] = cosR*cosP;
+	pMat->m[1][2] = -sinP;
+	pMat->m[2][0] = sinRsinP*cosY - cosR*sinY;
+	pMat->m[2][1] = cosRsinP*cosY + sinR*sinY;
+	pMat->m[2][2] = cosP*cosY;
+}
+
+
 // Makes the matrix that scales, then rotates, then moves. Each of
 // pPos, pRot and pScale can be NULL. Client 0x425f00, server 0x1000e210.
 void gr_SetupTransformation(DVector *pPos, DRotation *pRot, DVector *pScale, DMatrix *pMat)

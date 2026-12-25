@@ -322,7 +322,7 @@ static __inline void d3d_QueuePoly(WorldPoly *pPoly)
 	{
 		if ((pPoly->m_pSurface->m_Flags & SURF_SKY) && !g_CV_DrawFlat)
 			g_VisibleSet.AddSkyPortalPoly(pPoly);
-		else if (pPoly->m_pSurface->m_Unknown_0x58 != PORTAL_NONE)
+		else if (pPoly->m_pSurface->m_iPortalView != PORTAL_NONE)
 		{
 			if (g_bDrawPortals)
 				g_VisibleSet.AddPortalPoly(pPoly, &g_ViewParams.m_mWorldEnvMap);

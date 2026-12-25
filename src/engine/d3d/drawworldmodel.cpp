@@ -112,7 +112,7 @@ static BOOL d3d_FindWorldModelPortals(LTObject *pObject, WorldBsp *pBsp, DVector
 			pPoly = pNode->m_pPoly;
 			if (pPoly)
 			{
-				if (g_bDrawPortals && pPoly->m_pSurface->m_Unknown_0x58 != PORTAL_NONE)
+				if (g_bDrawPortals && pPoly->m_pSurface->m_iPortalView != PORTAL_NONE)
 				{
 					if (g_PortalMgr.m_bAddPortals && g_ViewParams.m_bDrawHidden != 1 &&
 						g_PortalMgr.m_nPortals < g_PortalMgr.m_nMaxPortals)
@@ -123,7 +123,7 @@ static BOOL d3d_FindWorldModelPortals(LTObject *pObject, WorldBsp *pBsp, DVector
 						pPortal->m_bDistSet = 0;
 						pPortal->m_bCenterSet = 0;
 						pPortal->m_SurfaceFlags = pPoly->m_pSurface->m_Flags;
-						pPortal->m_Flags = pPoly->m_pSurface->m_Unknown_0x5a;
+						pPortal->m_Flags = pPoly->m_pSurface->m_PortalFlags;
 						g_PortalMgr.m_nPortals++;
 					}
 				}
@@ -269,7 +269,7 @@ static void d3d_DrawGouraudWMTree(LTObject *pObject, Node *pRoot, DWORD clipFlag
 		pPoly = pRoot->m_pPoly;
 		if (pPoly && !(pPoly->m_pSurface->m_Flags & SURF_INVISIBLE))
 		{
-			if (g_bDrawPortals && pPoly->m_pSurface->m_Unknown_0x58 != PORTAL_NONE)
+			if (g_bDrawPortals && pPoly->m_pSurface->m_iPortalView != PORTAL_NONE)
 			{
 				d3d_GetVisibleSet()->AddPortalPoly(pPoly, &((WorldModelInstance*)pObject)->m_Transform);
 				goto NextNode;
@@ -364,7 +364,7 @@ static void d3d_DrawWorldModelPolies(LTObject *pObject, WorldBsp *pBsp, DVector 
 				!((pPoly->m_pSurface->m_Flags & SURF_UNKNOWN400000) && g_ViewParams.m_bDrawHidden == 1) &&
 				!(pPoly->m_pSurface->m_Flags & SURF_INVISIBLE))
 			{
-				if (g_bDrawPortals && pPoly->m_pSurface->m_Unknown_0x58 != PORTAL_NONE)
+				if (g_bDrawPortals && pPoly->m_pSurface->m_iPortalView != PORTAL_NONE)
 				{
 					d3d_GetVisibleSet()->AddPortalPoly(pPoly, &((WorldModelInstance*)pObject)->m_Transform);
 				}
