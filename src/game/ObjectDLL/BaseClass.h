@@ -16,8 +16,9 @@ class CBaseClass;
 class ObjectCreate;
 struct DamageInfo;			// Damage.h
 
-// Each class has these two functions. (The names are ours.)
-// FromHandle gives NULL if the object is not of the class.
+// Each class has these functions. (The names are ours.)
+// FromHandle gives NULL if the object is not of the class. Get is the same, but
+// with a copy of the handle: use it where retail makes a copy.
 // FromObject is the same for an object. Only some classes use it: IMPLEMENT_FROMOBJECT.
 #define DECLARE_GAMECLASS(name) \
 		static HCLASS&	GetClassHandle() \
@@ -27,9 +28,14 @@ struct DamageInfo;			// Damage.h
 		} \
 		static name*	FromHandle(HOBJECT &hObject); \
 		static name*	FromObject(CBaseClass *pObject); \
+		static name*	Get(HOBJECT hObject)	{return FromHandle(hObject);} \
 		static name*	Create(ObjectCreateStruct *pStruct);
 
 #define IMPLEMENT_GAMECLASS(name) \
+	IMPLEMENT_FROMHANDLE(name) \
+	IMPLEMENT_CREATE(name)
+
+#define IMPLEMENT_FROMHANDLE(name) \
 	name* name::FromHandle(HOBJECT &hObject) \
 	{ \
 		HCLASS &hClass = GetClassHandle(); \
@@ -40,7 +46,9 @@ struct DamageInfo;			// Damage.h
 		if(bIsClass) \
 			return (name*)g_pServerDE->HandleToObject(hObject); \
 		return 0; \
-	} \
+	}
+
+#define IMPLEMENT_CREATE(name) \
 	name* name::Create(ObjectCreateStruct *pStruct) \
 	{ \
 		static HCLASS hClass = g_pServerDE->GetClass(#name); \

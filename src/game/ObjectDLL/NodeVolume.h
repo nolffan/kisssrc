@@ -1,4 +1,4 @@
-// NodeVolume.h -- CNodeVolume, a part of the level in the net of paths. Not complete.
+// NodeVolume.h -- CNodeVolume, a part of the level in the net of paths.
 //
 // object.lto 0x10094ce0 to 0x10095a00. The names of the members are ours.
 
@@ -21,7 +21,20 @@ class CNodeVolume : public CBaseClass
 {
 	public:
 
-		DECLARE_GAMECLASS(CNodeVolume)		// 0x10094e80
+						CNodeVolume(DBYTE nType=OT_WORLDMODEL);			// 0x10094f00
+						~CNodeVolume();									// 0x10094f70
+
+		static CNodeVolume*	FromHandle(HOBJECT &hObject);				// 0x10094e80
+		static CNodeVolume*	Get(HOBJECT hObject)	{return FromHandle(hObject);}
+
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10095000
+		virtual void	InitialUpdate(int nType);						// 0x100950b0
+		virtual void	Update();										// 0x10095210
+		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);	// 0x10095bb0
+
+		bool		HasLink(ObjectList *pList, char *pName);			// 0x100952e0
+		bool		FindLinks();										// 0x100953c0
+		bool		GetBox(DVector *pMin, DVector *pMax);				// 0x10095a10
 
 		// The start of the link that goes to a volume. If there is more than
 		// one link, the function selects one. (0x10074090)
@@ -131,16 +144,19 @@ class CNodeVolume : public CBaseClass
 			return m_pLinks[nBest];
 		}
 
-		DDWORD		m_Unknown54;
+		int			m_nStep;					// +0x54: the steps of Update
 		CNodeVolume	*m_pLinks[NODE_LINKS];		// +0x58
 		DVector		m_vStart[NODE_LINKS];		// +0x78
 		DVector		m_vEnd[NODE_LINKS];			// +0xd8
-		DBYTE		m_Unknown138[0x20];
+		float		m_fDist[NODE_LINKS];		// +0x138: the length of each link
 		int			m_nLinks;					// +0x158
-		DDWORD		m_Unknown15c;
+		class GraphNode	*m_pNode;				// +0x15c
 		int			m_nIndex;					// +0x160
 		NodePath	*m_pPaths;					// +0x164: for each volume
-		DBYTE		m_Unknown168[0x18];
+		DVector		m_vMin;						// +0x168
+		DVector		m_vMax;						// +0x174
 };
+
+extern bool		g_Unknown101587e4;			// 0x101587e4: the paths are ready
 
 #endif  // __NODEVOLUME_H__

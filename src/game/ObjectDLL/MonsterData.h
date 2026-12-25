@@ -1,0 +1,141 @@
+// MonsterData.h -- what the files of the monsters have in common. (The names are ours, but
+// the names of the numbers are in external_data.txt.)
+//
+// object.lto. All the functions are inline.
+
+#ifndef __MONSTERDATA_H__
+#define __MONSTERDATA_H__
+
+#include <math.h>
+#include "BaseMonster.h"
+#include "CacheList.h"
+#include "CharMgr.h"
+#include "DeadList.h"
+#include "ExternalData.h"
+#include "Gibs.h"
+#include "ModelMgr.h"
+#include "MonsterAnims.h"
+#include "ObjectCreate.h"
+#include "ObjectFlags.h"
+#include "Print.h"
+#include "Random.h"
+#include "Rotation.h"
+#include "SaveLoad.h"
+#include "Sound.h"
+#include "Trace.h"
+
+#define FRICTION			5.0f
+
+extern DeadList	g_DeadList;				// 0x10156ed8
+extern int		g_Unknown1015b4f0;		// 0 to 4: the realm of the level (water, earth, air, fire, night)
+
+// The numbers of one type of monster. The size is 0x188.
+struct MonsterData
+{
+	ExternalFloat	m_MaxHealth;			// +0x000
+	ExternalFloat	m_DamageToGib;
+	ExternalFloat	m_SightRange;			// +0x010
+	ExternalFloat	m_InfraVision;
+	ExternalFloat	m_FieldOfView;			// +0x020
+	ExternalFloat	m_YawRate;
+	ExternalFloat	m_InnerZone;			// +0x030
+	ExternalFloat	m_MiddleZone;
+	ExternalFloat	m_OuterZone;			// +0x040
+	ExternalFloat	m_RunSpeed;
+	ExternalFloat	m_WalkSpeed;			// +0x050
+	ExternalFloat	m_AirResistance;
+	ExternalFloat	m_WaterResistance;		// +0x060
+	ExternalFloat	m_EarthResistance;
+	ExternalFloat	m_FireResistance;		// +0x070
+	ExternalFloat	m_PainChance;
+	ExternalFloat	m_MinPainTime;			// +0x080
+	ExternalFloat	m_DropItemType;
+	ExternalFloat	m_DropItemChance;		// +0x090
+	ExternalFloat	m_DropItemCount;
+	ExternalFloat	m_MeleeDamage;			// +0x0a0
+	ExternalFloat	m_RangedDamage;
+	ExternalFloat	m_MinFireTime;			// +0x0b0
+	ExternalFloat	m_MaxFireTime;
+	ExternalFloat	m_PointValue;			// +0x0c0
+	ExternalFloat	m_Unknown0c8[15];
+	ExternalFloat	m_GibHealth;			// +0x140
+	ExternalFloat	m_Unknown148[8];
+};
+
+// Gives the numbers to a monster.
+#define SET_MONSTERDATA(data) \
+	m_fMaxHealth = data.m_MaxHealth; \
+	m_fHealth = data.m_MaxHealth; \
+	m_fGibDamage = data.m_DamageToGib; \
+	m_fSightRange = data.m_SightRange; \
+	m_fSightLight = data.m_InfraVision; \
+	m_fSightCos = data.m_FieldOfView; \
+	m_vTurnRate.y = data.m_YawRate; \
+	m_fMeleeRange = data.m_InnerZone; \
+	m_Unknown1e8 = data.m_MiddleZone; \
+	m_fMaxRange = data.m_OuterZone; \
+	m_fRunSpeed = data.m_RunSpeed; \
+	m_fWalkSpeed = data.m_WalkSpeed; \
+	m_fDamageScale08 = data.m_AirResistance; \
+	m_fDamageScale02 = data.m_WaterResistance; \
+	m_fDamageScale04 = data.m_EarthResistance; \
+	m_fDamageScale10 = data.m_FireResistance; \
+	m_nPainChance = (int)data.m_PainChance; \
+	m_fPainInterval = data.m_MinPainTime; \
+	m_nDropItem = (int)data.m_DropItemType; \
+	m_fDropChance = data.m_DropItemChance; \
+	m_nDropCount = (int)data.m_DropItemCount; \
+	m_nScore = (int)data.m_PointValue; \
+	m_fBodyHealth = data.m_GibHealth;
+
+// The end of the constructor and of the destructor of each monster.
+#define DELETE_MONSTERSCRIPT() \
+	if(m_pScript) \
+	{ \
+		delete m_pScript; \
+		m_pScript = 0; \
+	} \
+	if(g_pCharMgr) \
+		g_pCharMgr->Remove(m_hObject, 1);
+
+#define CACHE_SOUNDS(sounds) \
+	{ \
+		for(int i=0; i < (int)(sizeof(sounds)/sizeof(sounds[0])); i++) \
+			g_CacheList.Add(FT_SOUND, sounds[i]); \
+	}
+
+#define CACHE_SKINS(skins) \
+	{ \
+		for(int i=0; i < (int)(sizeof(skins)/sizeof(skins[0])); i++) \
+			g_CacheList.Add(FT_TEXTURE, skins[i]); \
+	}
+
+static inline void AddKillScore(HOBJECT hPlayer, int nScore)
+{
+	CPlayerObj *pPlayer = CPlayerObj::Get(hPlayer);
+	if(pPlayer)
+		pPlayer->AddKillScore(nScore);
+}
+
+// Breaks the body and removes the monster. (0x10079cf0: six monsters use it.)
+#define GIB_MONSTER(pDamage) \
+	DVector vPos, vMin, vMax; \
+	AddKillScore(pDamage->m_hAttacker, m_nScore); \
+	g_pServerDE->GetObjectPos(m_hObject, &vPos); \
+	g_pServerDE->GetObjectDims(m_hObject, &vMin, &vMax); \
+	AddGibEffect(&vPos, &vMin, &vMax, 1.0f); \
+	g_DeadList.Remove(m_hObject); \
+	g_pServerDE->RemoveObject(m_hObject); \
+	PlaySplatterSound(); \
+	if(g_nGibs > 0) \
+		BreakBody(m_hObject, m_pGibInfo, pDamage, g_nGibs, m_nBlood);
+
+// Plays one of the sounds, first to last.
+static inline void PlayRandomSound(char **ppSounds, int nFirst, int nLast, DVector *pPos, int nRadius, DBYTE nVolume)
+{
+	SoundInfo sound;
+	char *pName = ppSounds[RandomInt(nFirst, nLast)];
+	sound.PlayVolume(pName, pPos, 0, nRadius, nVolume, 0);
+}
+
+#endif  // __MONSTERDATA_H__

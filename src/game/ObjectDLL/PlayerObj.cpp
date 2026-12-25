@@ -109,46 +109,13 @@ static DVector	s_vDims(20.0f, 46.0f, 20.0f);			// 0x10168650
 static DVector	s_vMin(-20.0f, -46.0f, -20.0f);			// 0x10168660
 
 
-// The four functions use one static variable.
-inline HCLASS& GetPlayerClass()
-{
-	static HCLASS hClass = g_pServerDE->GetClass("CPlayerObj");
-	return hClass;
-}
-
-
-CPlayerObj* CPlayerObj::FromHandle(HOBJECT &hObject)
-{
-	HCLASS &hClass = GetPlayerClass();
-	HCLASS hObjClass = g_pServerDE->GetObjectClass(hObject);
-	if(IsKind(hObjClass, hClass))
-		return (CPlayerObj*)g_pServerDE->HandleToObject(hObject);
-	return 0;
-}
-
-
-CPlayerObj* CPlayerObj::Create(ObjectCreateStruct *pStruct)
-{
-	return (CPlayerObj*)g_pServerDE->CreateObject(GetPlayerClass(), pStruct);
-}
-
-
-CPlayerObj* CPlayerObj::FromObject(CBaseClass *pObject)
-{
-	if(pObject)
-	{
-		HCLASS &hClass = GetPlayerClass();
-		HCLASS hObjClass = g_pServerDE->GetObjectClass(pObject->m_hObject);
-		if(g_pServerDE->IsKindOf(hObjClass, hClass))
-			return (CPlayerObj*)pObject;
-	}
-	return 0;
-}
+IMPLEMENT_GAMECLASS(CPlayerObj)
+IMPLEMENT_FROMOBJECT(CPlayerObj)
 
 
 bool CPlayerObj::IsClass(HOBJECT &hObject)
 {
-	HCLASS &hClass = GetPlayerClass();
+	HCLASS &hClass = GetClassHandle();
 	HCLASS hObjClass = g_pServerDE->GetObjectClass(hObject);
 	return IsKind(hObjClass, hClass);
 }

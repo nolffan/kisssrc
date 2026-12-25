@@ -279,7 +279,7 @@ void jackInTheBox_t::Update()
 			bActivate = true;
 
 		CSpawner *pSpawner = CSpawner::FromHandle(hObject);
-		if((pSpawner && (pSpawner->m_Unknown2b8 == 1 || pSpawner->m_Unknown2b8 == 2)) || bActivate)
+		if((pSpawner && (pSpawner->m_nState == 1 || pSpawner->m_nState == 2)) || bActivate)
 		{
 			g_pServerDE->SetModelLooping(m_hObject, DFALSE);
 			g_pServerDE->SetModelAnimation(m_hObject, g_pServerDE->GetAnimIndex(m_hObject, "spring"));

@@ -101,6 +101,8 @@ class AIGoal
 		DVector			GetPos()		{return m_vPos;}
 		DVector			GetDir()		{return m_vDir;}
 		float			GetDist()		{return m_fDist;}
+		float			GetRadius()		{return m_fRadius;}
+		float			GetAge(float fTime)	{return fTime - m_fTime;}
 
 		void			Update()
 		{
