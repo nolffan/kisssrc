@@ -60,8 +60,6 @@ BarrelFlame* AddBarrelFlame(BarrelFlameInfo *pInfo)
 }
 
 
-// RETAIL BUG: the time of the last part is subtracted two times when the piece
-// touches something.
 void BarrelFlame::Update(float fTime)
 {
 	for(int i=0; fTime >= 0.0f && i < 2; i++)

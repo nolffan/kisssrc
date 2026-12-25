@@ -133,7 +133,6 @@ bool TorchFire::IsDone()
 }
 
 
-// RETAIL BUG: it does not use the end color.
 void TorchFire::AddFlame(DVector *pPos)
 {
 	FlameSpawn spawn;

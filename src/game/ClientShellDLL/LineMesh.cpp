@@ -80,8 +80,7 @@ void LineMesh::Term()
 
 #define LINEMESH_HEIGHT		8.0f
 
-// RETAIL BUG: it calls SetLineInfo with the object as the line, but the object
-// has no line.
+// RETAIL BUG: with LINEMESH_STRIP, the last line uses the point after the last one.
 void LineMesh::Setup(HLOCALOBJ hObject, DVector *pPoints, int nPoints, DBYTE nSprite, DBYTE nFlags)
 {
 	StripQuad quad;
@@ -120,7 +119,7 @@ void LineMesh::Setup(HLOCALOBJ hObject, DVector *pPoints, int nPoints, DBYTE nSp
 			VEC_COPY(quad.m_Corners[1].m_vPos, pPoints[i]);
 			VEC_COPY(quad.m_Corners[2].m_vPos, pPoints[i+1]);
 			VEC_COPY(quad.m_Corners[3].m_vPos, pPoints[i+1]);
-			g_pClientDE->SetLineInfo((HDELINE)m_hLines, (DELine*)&quad);
+			g_pClientDE->AddLine(m_hLines, (DELine*)&quad);
 		}
 	}
 	else
@@ -131,7 +130,7 @@ void LineMesh::Setup(HLOCALOBJ hObject, DVector *pPoints, int nPoints, DBYTE nSp
 			VEC_ADD(quad.m_Corners[1].m_vPos, pPoints[i], vUp);
 			VEC_COPY(quad.m_Corners[2].m_vPos, pPoints[i+1]);
 			VEC_ADD(quad.m_Corners[3].m_vPos, pPoints[i+1], vUp);
-			g_pClientDE->SetLineInfo((HDELINE)m_hLines, (DELine*)&quad);
+			g_pClientDE->AddLine(m_hLines, (DELine*)&quad);
 		}
 	}
 }
