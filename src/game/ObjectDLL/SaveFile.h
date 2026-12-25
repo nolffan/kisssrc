@@ -199,7 +199,7 @@ class SaveFolder
 	public:
 
 					SaveFolder(char *pPlayer);						// 0x100cfb60
-					~SaveFolder()		{}							// 0x100cfbf0
+					~SaveFolder();									// 0x100cfbf0
 
 		int			SetPlayer(char *pPlayer);						// 0x100cfc70
 		SaveFolderNode*	Add(int nType, char *pName);				// 0x100cfd30

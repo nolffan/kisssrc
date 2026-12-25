@@ -39,7 +39,7 @@ void TurnDirection(DVector *pFrom, DVector *pTo, float fRate, float fTime, DVect
 	DVector vAxis;
 	if(fAngle < MATH_PI - 0.01)
 	{
-		VEC_CROSS(vAxis, *pFrom, *pTo);
+		CrossVec(&vAxis, pFrom, pTo);
 		Normalize(&vAxis);
 	}
 	else
@@ -48,15 +48,15 @@ void TurnDirection(DVector *pFrom, DVector *pTo, float fRate, float fTime, DVect
 		DVector vSide;
 		if(fabs(pFrom->y) < 0.5f)
 		{
-			VEC_CROSS(vSide, *pFrom, g_vUnknown1016de48);
+			CrossVec(&vSide, pFrom, &g_vUnknown1016de48);
 			Normalize(&vSide);
-			VEC_CROSS(vAxis, *pFrom, vSide);
+			CrossVec(&vAxis, pFrom, &vSide);
 		}
 		else
 		{
-			VEC_CROSS(vSide, *pFrom, g_vUnknown1016de38);
+			CrossVec(&vSide, pFrom, &g_vUnknown1016de38);
 			Normalize(&vSide);
-			VEC_CROSS(vAxis, *pFrom, vSide);
+			CrossVec(&vAxis, pFrom, &vSide);
 		}
 	}
 
@@ -76,7 +76,7 @@ void Vector3::Combine(DVector *pA, float fA, DVector *pB, float fB)
 
 void Vector3::Cross(DVector *pA, DVector *pB)
 {
-	VEC_CROSS(*this, *pA, *pB);
+	CrossVec(this, pA, pB);
 }
 
 
@@ -102,7 +102,7 @@ void RotateVectorY(DVector *pIn, DVector *pOut, float fAngle)
 void RotateVector(DVector *pIn, DVector *pAxis, DVector *pOut, float fAngle)
 {
 	DVector vSide;
-	VEC_CROSS(vSide, *pIn, *pAxis);
+	CrossVec(&vSide, pIn, pAxis);
 
 	float fCos = (float)cos(fAngle);
 	float fSin = (float)sin(fAngle);

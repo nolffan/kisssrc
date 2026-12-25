@@ -27,7 +27,7 @@ bool SaveIO::ReadFloat(HANDLE hFile, float *pVal)
 
 	::ReadFile(hFile, &fVal, sizeof(fVal), &nBytes, 0);
 	*pVal = fVal;
-	return nBytes == sizeof(fVal);
+	return nBytes == sizeof(fVal) ? true : false;
 }
 
 
@@ -36,7 +36,7 @@ bool SaveIO::WriteByte(HANDLE hFile, DBYTE nVal)
 	DWORD nBytes = 0;
 
 	::WriteFile(hFile, &nVal, sizeof(nVal), &nBytes, 0);
-	return nBytes == sizeof(nVal);
+	return nBytes == sizeof(nVal) ? true : false;
 }
 
 
@@ -47,7 +47,7 @@ bool SaveIO::ReadByte(HANDLE hFile, DBYTE *pVal)
 
 	::ReadFile(hFile, &nVal, sizeof(nVal), &nBytes, 0);
 	*pVal = nVal;
-	return nBytes == sizeof(nVal);
+	return nBytes == sizeof(nVal) ? true : false;
 }
 
 
@@ -58,7 +58,7 @@ bool SaveIO::ReadDWord(HANDLE hFile, DDWORD *pVal)
 
 	::ReadFile(hFile, &nVal, sizeof(nVal), &nBytes, 0);
 	*pVal = nVal;
-	return nBytes == sizeof(nVal);
+	return nBytes == sizeof(nVal) ? true : false;
 }
 
 
@@ -67,7 +67,7 @@ bool SaveIO::WriteDWord(HANDLE hFile, DDWORD nVal)
 	DWORD nBytes = 0;
 
 	::WriteFile(hFile, &nVal, sizeof(nVal), &nBytes, 0);
-	return nBytes == sizeof(nVal);
+	return nBytes == sizeof(nVal) ? true : false;
 }
 
 
@@ -76,7 +76,7 @@ bool SaveIO::WriteFloat(HANDLE hFile, float fVal)
 	DWORD nBytes = 0;
 
 	::WriteFile(hFile, &fVal, sizeof(fVal), &nBytes, 0);
-	return nBytes == sizeof(fVal);
+	return nBytes == sizeof(fVal) ? true : false;
 }
 
 
@@ -85,7 +85,7 @@ bool SaveIO::WriteRaw(HANDLE hFile, void *pData, DDWORD nLen)
 	DWORD nBytes = 0;
 
 	::WriteFile(hFile, pData, nLen, &nBytes, 0);
-	return nBytes == nLen;
+	return nBytes == nLen ? true : false;
 }
 
 
@@ -94,7 +94,7 @@ bool SaveIO::ReadRaw(HANDLE hFile, void *pData, DDWORD nLen)
 	DWORD nBytes = 0;
 
 	::ReadFile(hFile, pData, nLen, &nBytes, 0);
-	return nBytes == nLen;
+	return nBytes == nLen ? true : false;
 }
 
 
@@ -308,6 +308,11 @@ SaveFolder::SaveFolder(char *pPlayer)
 }
 
 
+SaveFolder::~SaveFolder()
+{
+}
+
+
 int SaveFolder::SetPlayer(char *pPlayer)
 {
 	m_List.Clear();
@@ -318,17 +323,19 @@ int SaveFolder::SetPlayer(char *pPlayer)
 	_snprintf(path, SAVEPATH_LEN-1, "save\\%s\\", pPlayer);
 
 	FileEntry *pFile = g_pServerDE->GetFileList(path);
-	if(!pFile)
-		return CreatePlayerFolder(pPlayer);
-
-	while(pFile)
+	if(pFile)
 	{
-		if(pFile->m_Type == TYPE_DIRECTORY)
-			Add(0, pFile->m_pBaseFilename);
-		pFile = pFile->m_pNext;
+		while(pFile)
+		{
+			if(pFile->m_Type == TYPE_DIRECTORY)
+				Add(0, pFile->m_pBaseFilename);
+			pFile = pFile->m_pNext;
+		}
+
+		return SAVEFOLDER_OK;
 	}
 
-	return SAVEFOLDER_OK;
+	return CreatePlayerFolder(pPlayer);
 }
 
 
@@ -341,14 +348,14 @@ SaveFolderNode* SaveFolder::Add(int nType, char *pName)
 	m_List.AddFirst(pNode);
 	pNode->m_nType = nType;
 
-	if(pName)
+	if(!pName)
 	{
-		strncpy(pNode->m_Name, pName, sizeof(pNode->m_Name)-1);
-		pNode->m_Name[sizeof(pNode->m_Name)-1] = 0;
-	}
-	else
 		pNode->m_Name[0] = 0;
+		return pNode;
+	}
 
+	strncpy(pNode->m_Name, pName, sizeof(pNode->m_Name)-1);
+	pNode->m_Name[sizeof(pNode->m_Name)-1] = 0;
 	return pNode;
 }
 
@@ -619,7 +626,7 @@ void SaveWorld::Copy(SaveWorld *pOther)
 	m_Stats[0].CopyPlayer(&pOther->m_Stats[0]);
 	m_Stats[1].CopyPlayer(&pOther->m_Stats[1]);
 	m_Stats[2].CopyPlayer(&pOther->m_Stats[2]);
-	CopyPath(m_World, pOther->m_World);
+	CopyPathName(m_World, pOther->m_World);
 }
 
 
@@ -712,7 +719,8 @@ void SaveWorld::Read(HMESSAGEREAD hRead)
 	m_Stats[0].Read(hRead);
 	m_Stats[1].Read(hRead);
 	m_Stats[2].Read(hRead);
-	strncpy(m_World, g_pServerDE->ReadFromMessageString(hRead), MAX_WORLDNAME-1);
+	char *pWorld = g_pServerDE->ReadFromMessageString(hRead);
+	strncpy(m_World, pWorld, MAX_WORLDNAME-1);
 	m_World[MAX_WORLDNAME-1] = 0;
 }
 
@@ -790,7 +798,7 @@ bool SaveFile::Save(char *pSaveName, char *pPlayer, char *pWorld, int nUnused)
 		return false;
 	}
 
-	CopyPath(m_Info.m_LastWorld, pWorld);
+	CopyPathName(m_Info.m_LastWorld, pWorld);
 	WriteFile(path);
 	CopyToLastSave(pSaveName, pPlayer);
 	return true;

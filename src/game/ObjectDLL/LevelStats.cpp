@@ -66,9 +66,9 @@ void LevelStats::Copy(LevelStats *pOther)
 {
 	m_nCharacter = pOther->m_nCharacter;
 	m_nRealm = pOther->m_nRealm;
-	CopyPath(m_LastWorld, pOther->m_LastWorld);
-	CopyPath(m_NextWorld, pOther->m_NextWorld);
-	CopyPath(m_StartPoint, pOther->m_StartPoint);
+	CopyPathName(m_LastWorld, pOther->m_LastWorld);
+	CopyPathName(m_NextWorld, pOther->m_NextWorld);
+	CopyPathName(m_StartPoint, pOther->m_StartPoint);
 	m_Unknown190 = pOther->m_Unknown190;
 	m_nArmor = pOther->m_nArmor;
 	m_nStartScore = pOther->m_nStartScore;
@@ -493,10 +493,10 @@ void LevelStats::SendChanges()
 
 	m_nSentMaxKills = m_nMaxKills;
 	m_nSentPlayerKills = m_nPlayerKills;
-	m_nSentMaxItems = m_nMaxItems;
-	m_nSentFoundItems = m_nFoundItems;
 	m_nSentMaxSecrets = m_nMaxSecrets;
 	m_nSentFoundSecrets = m_nFoundSecrets;
+	m_nSentMaxItems = m_nMaxItems;
+	m_nSentFoundItems = m_nFoundItems;
 	m_nSentAccuracy = nAccuracy;
 
 	if(nChanged)

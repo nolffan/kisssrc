@@ -8,6 +8,13 @@
 #include "cpp_server_de.h"
 
 // The same data as a DVector.
+inline void CrossVec(DVector *pOut, DVector *pA, DVector *pB)
+{
+	pOut->x = pB->y * pA->z - pA->y * pB->z;
+	pOut->z = pA->y * pB->x - pA->x * pB->y;
+	pOut->y = pA->x * pB->z - pB->x * pA->z;
+}
+
 class Vector3 : public DVector
 {
 	public:
