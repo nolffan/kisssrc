@@ -25,6 +25,13 @@ class Pool
 {
 	public:
 
+						Pool()
+		{
+			m_nMax = 0;
+			m_pItems = 0;
+			m_pFree = 0;
+		}
+
 						Pool(int nMax)
 		{
 			m_pItems = 0;

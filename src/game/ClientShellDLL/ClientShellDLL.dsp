@@ -101,75 +101,19 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=..\Shared\ExternalData.cpp
+SOURCE=.\Effect.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=..\Shared\IndexFile.cpp
+SOURCE=.\EmitTracker.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=..\Shared\LevelStats.cpp
+SOURCE=.\SfxMgr.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=..\Shared\MotionMath.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=..\Shared\Random.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=..\Shared\SaveFile.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=..\Shared\SessionName.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=..\Shared\StringTable.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=..\Shared\TickCounter.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=..\Shared\Timer.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=..\Shared\WeaponData.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=..\Shared\Trace.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=..\Shared\WeaponType.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=..\Shared\ItemTypes.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=..\Shared\Rotation.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=..\Shared\ObjectCreate.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=..\Shared\Sound.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=..\Shared\Curve.cpp
+SOURCE=.\VelocityTracker.cpp
 # End Source File
 # Begin Source File
 
@@ -177,7 +121,15 @@ SOURCE=..\Shared\BeastClawsType.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\Shared\Curve.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\Shared\DracoType.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\ExternalData.cpp
 # End Source File
 # Begin Source File
 
@@ -189,7 +141,27 @@ SOURCE=..\Shared\GalaxionType.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\Shared\IndexFile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\ItemTypes.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\LevelStats.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\Shared\MagmaCannonType.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\MotionMath.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\ObjectCreate.cpp
 # End Source File
 # Begin Source File
 
@@ -197,7 +169,27 @@ SOURCE=..\Shared\PunisherType.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\Shared\Random.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\Rotation.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\SaveFile.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\Shared\ScourgeType.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\SessionName.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\Sound.cpp
 # End Source File
 # Begin Source File
 
@@ -209,11 +201,35 @@ SOURCE=..\Shared\StargazeType.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\Shared\StringTable.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\Shared\ThornBladeType.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\Shared\TickCounter.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\Timer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\Trace.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\Shared\TwisterType.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\WeaponData.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\WeaponType.cpp
 # End Source File
 # Begin Source File
 
