@@ -152,6 +152,31 @@ class OwnerPtrList
 			m_nItems = 0;
 		}
 
+		// Replaces the array. It does not delete the items.
+		void Create(int nMax)
+		{
+			m_nMax = nMax;
+			if(m_pItems)
+			{
+				delete[] m_pItems;
+				m_pItems = 0;
+			}
+			SetMax(m_nMax);
+		}
+
+		T* Find(char *pName, bool (*pfnMatch)(char *pName, T *pItem))
+		{
+			if(pfnMatch)
+			{
+				for(int i=0; i < m_nItems; i++)
+				{
+					if(pfnMatch(pName, m_pItems[i]) == true)
+						return m_pItems[i];
+				}
+			}
+			return 0;
+		}
+
 		void DeleteAll()			// 0x10100cb0 (ObjectGroup), 0x100dac30 (Marker)
 		{
 			for(int i=0; i < m_nItems; i++)

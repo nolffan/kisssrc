@@ -181,6 +181,10 @@ SOURCE=.\ElectrifiedWater.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\FerrisWheel.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\FlowingWater.cpp
 # End Source File
 # Begin Source File
@@ -197,11 +201,31 @@ SOURCE=.\Lava.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Leak.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\LeveleffectBatwing.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\LevelEffectLightning.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LevelEffectQuestBox.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\LevelVars.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Model.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ModelDeco.cpp
 # End Source File
 # Begin Source File
 
@@ -261,6 +285,10 @@ SOURCE=.\SafeRef.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\ScriptObject.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Slime.cpp
 # End Source File
 # Begin Source File
@@ -270,6 +298,14 @@ SOURCE=.\SoulSoup.cpp
 # Begin Source File
 
 SOURCE=.\Sound.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SoundAmbient.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SoundProfiles.cpp
 # End Source File
 # Begin Source File
 

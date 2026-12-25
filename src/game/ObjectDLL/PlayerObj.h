@@ -29,12 +29,15 @@ enum
 #define MOVECHANGE	0x10		// CPlayerObj::m_dwChanges: send the velocities
 
 // The size is 0x2b8.
+class pickupItem_t;
+
 class CPlayerObj : public CBaseClass
 {
 	public:
 
 		DECLARE_GAMECLASS(CPlayerObj)		// 0x100ee7d0
 		static CPlayerObj*	FromObject(CBaseClass *pObject);	// 0x100ee850
+		bool			CanTakeItem(pickupItem_t *pItem);	// 0x100f37f0 (name ours)
 
 		virtual bool	IsDead();							// slot 24: name ours, from ServerShell::HandleSaveGame
 

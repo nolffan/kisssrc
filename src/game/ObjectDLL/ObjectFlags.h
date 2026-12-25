@@ -37,4 +37,26 @@ inline void		SetObjectDims(HOBJECT hObject, DVector *pMin, DVector *pMax, DDWORD
 	g_pServerDE->Physics()->SetObjectDims(hObject, pMin, pMax, dwFlags);
 }
 
+inline HMODELANIM	GetAnim(HOBJECT hObject, char *pName)
+{
+	return g_pServerDE->GetAnimIndex(hObject, pName);
+}
+
+// The animation that plays.
+inline HMODELANIM	GetCurAnim(HOBJECT hObject)
+{
+	return g_pServerDE->GetModelAnimation(hObject);
+}
+
+// The size of the model in an animation.
+inline void		GetDimsOfAnim(HOBJECT hObject, DVector *pMin, DVector *pMax, HMODELANIM hAnim)
+{
+	g_pServerDE->GetModelAnimUserDims(hObject, pMin, pMax, hAnim);
+}
+
+inline char*	GetNameOf(HOBJECT hObject)
+{
+	return g_pServerDE->GetObjectName(hObject);
+}
+
 #endif  // __OBJECTFLAGS_H__

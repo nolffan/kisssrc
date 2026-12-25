@@ -10,6 +10,8 @@
 // The files of the sounds. A sound profile of the level has them.
 struct SoundStateFiles
 {
+					SoundStateFiles(char *pName, char *pStart, char *pLoop, char *pEnd, int nPriority, int nRadius);	// 0x10102eb0
+
 	char			m_Name[256];
 	char			m_Start[256];			// +0x100
 	char			m_Loop[256];			// +0x200
