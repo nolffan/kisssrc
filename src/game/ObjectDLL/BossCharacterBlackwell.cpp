@@ -53,16 +53,7 @@ static inline void Swap(int &a, int &b)
 }
 
 
-// The length. A short vector gives 0.
-static inline float Length(float x, float y, float z)
-{
-	float fLen = x*x + y*y + z*z;
-	if(fLen <= 0.00001)
-		return 0.0f;
-	return (float)sqrt(fLen);
-}
-
-
+// The length. A short line gives 0.
 static inline float LengthXZ(float x, float z)
 {
 	float fLen = x*x + z*z;
@@ -80,7 +71,7 @@ CBossCharacterBlackwell* CBossCharacterBlackwell::Spawn(DVector *pPos, DRotation
 	ObjectCreate create((DBYTE)OT_MODEL);
 	create.SetFilename("models\\creatures\\blackwell.abc");
 	*create.m_pFlags = 0x282089;
-	create.m_pScale->x = create.m_pScale->y = create.m_pScale->z = 1.0f;
+	SetVecAll(create.m_pScale, 1.0f);
 	create.SetSkinName("skins\\creatures\\blackwell.dtx");
 	*create.m_pPos = *pPos;
 	*create.m_pRotation = *pRot;
@@ -254,7 +245,7 @@ void CBossCharacterBlackwell::Update()
 		}
 	}
 
-	m_fSpeed = Length(m_vOldPos.x - m_vPos.x, m_vOldPos.y - m_vPos.y, m_vOldPos.z - m_vPos.z) / fTime;
+	m_fSpeed = LineLength(m_vOldPos.x - m_vPos.x, m_vOldPos.y - m_vPos.y, m_vOldPos.z - m_vPos.z) / fTime;
 	m_fPlayerDist = LengthXZ(m_vPlayer.x - m_vPos.x, m_vPlayer.z - m_vPos.z);
 	m_bCanSeePlayer = CanSeePlayer();
 

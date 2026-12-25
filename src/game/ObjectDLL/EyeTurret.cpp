@@ -556,7 +556,7 @@ void CEyeTurret::Unknown20(DamageInfo *pDamage)
 			vVel.x *= Random(50.0f, 500.0f);
 			vVel.y *= Random(50.0f, 500.0f);
 			vVel.z *= Random(50.0f, 500.0f);
-			SpawnGib(m_hObject, &vPos, &vMin, &vMax, 1.0f, &vVel, 3.0f, 1, 1);
+			AddGib(m_hObject, &vPos, &vMin, &vMax, &vVel, 1.0f, 3.0f, 1, true);
 		}
 
 		ShowDamageBar(&m_hObject, 0.0f, &g_EyeBar);

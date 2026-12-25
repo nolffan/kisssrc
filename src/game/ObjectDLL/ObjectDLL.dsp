@@ -513,6 +513,18 @@ SOURCE=.\BossCharacterBlackwell.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BossCathFatlady.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossFortunado.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossFortunadoEffects.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseStargrave.h
 # End Source File
 # Begin Source File
@@ -642,6 +654,26 @@ SOURCE=.\VectorNorm.h
 # Begin Source File
 
 SOURCE=.\ObjectCalls.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Barrel.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossCathFatlady.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossFortunado.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\CinematicPoint.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\SoundState.h
 # End Source File
 # End Target
 # End Project

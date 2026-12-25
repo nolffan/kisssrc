@@ -19,4 +19,30 @@ inline void		GetRot(HOBJECT hObject, DRotation *pRot)			{g_pServerDE->GetObjectR
 inline void		SetRot(HOBJECT hObject, DRotation *pRot)			{g_pServerDE->SetObjectRotation(hObject, pRot);}
 inline void		Remove(HOBJECT hObject)								{g_pServerDE->RemoveObject(hObject);}
 
+inline HMODELANIM	GetModelAnim(HOBJECT hObject)						{return g_pServerDE->GetModelAnimation(hObject);}
+inline void		SetModelAnim(HOBJECT hObject, HMODELANIM hAnim)		{g_pServerDE->SetModelAnimation(hObject, hAnim);}
+
+inline bool		GetColor(HOBJECT hObject, float *r, float *g, float *b, float *a)
+{
+	return g_pServerDE->GetObjectColor(hObject, r, g, b, a) ? true : false;
+}
+
+inline void		SetColor(HOBJECT hObject, float r, float g, float b, float a)
+{
+	g_pServerDE->SetObjectColor(hObject, r, g, b, a);
+}
+
+// Keeps the color.
+inline void		SetAlphaOf(HOBJECT hObject, float fAlpha)
+{
+	float r, g, b, a;
+	if(GetColor(hObject, &r, &g, &b, &a))
+		SetColor(hObject, r, g, b, fAlpha);
+}
+
+inline void		CopyVec(DVector *pDest, DVector *pSrc)				{*pDest = *pSrc;}
+inline void		CopyRot(DRotation *pDest, DRotation *pSrc)			{*pDest = *pSrc;}
+inline void		SetVec(DVector *pDest, float x, float y, float z)	{pDest->x = x; pDest->y = y; pDest->z = z;}
+inline void		SetVecAll(DVector *pDest, float f)					{pDest->x = pDest->y = pDest->z = f;}
+
 #endif  // __OBJECTCALLS_H__
