@@ -44,7 +44,7 @@ CModelDeco::CModelDeco()
 }
 
 
-CModelDeco::~CModelDeco()
+CModelDeco::~CModelDeco()		// 0x100405a0
 {
 	if(m_pBox)
 	{

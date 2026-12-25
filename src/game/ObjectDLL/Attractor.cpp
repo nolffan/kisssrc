@@ -31,7 +31,7 @@ CAttractor::CAttractor(DBYTE nType) : CBaseClass(nType)
 }
 
 
-CAttractor::~CAttractor()
+CAttractor::~CAttractor()		// 0x10067080
 {
 	m_nOrbiters = 0;
 	if(m_pOrbiters)
