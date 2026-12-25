@@ -10,6 +10,7 @@
 #include "ClientGlobals.h"
 #include "cpp_clientshell_de.h"
 #include "Rotation.h"
+#include "MessageWindow.h"
 
 void	InitEffects();			// 0x2007ffb0
 
@@ -36,18 +37,6 @@ enum ClientState
 	CLIENTSTATE_SCORES		= 7,		// the end of a level
 	CLIENTSTATE_SHUTDOWN	= 8,
 	CLIENTSTATE_ENDMOVIE	= 15
-};
-
-// A member of the client shell. The class is not written yet: the base class
-// is the menu of 0x200221d0. The size is 0x12f4.
-class MessageWindow
-{
-	public:
-
-						MessageWindow();				// 0x200d7420
-		virtual			~MessageWindow();				// 0x200d75a0
-
-		char			m_Unknown04[0x12f0];
 };
 
 // The size is 0x17d0.

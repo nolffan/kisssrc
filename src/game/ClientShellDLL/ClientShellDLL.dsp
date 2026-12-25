@@ -343,5 +343,9 @@ SOURCE=.\JoystickMenu.cpp
 
 SOURCE=.\HostMenu.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\MessageWindow.cpp
+# End Source File
 # End Target
 # End Project

@@ -155,14 +155,17 @@ void MenuEditBox::MakePicture(HSURFACE *pSurface, MenuFont *pFont, char *pLabel,
 	rect.left = 0;
 	rect.right = m_nWidth;
 	hBlack = g_pClientDE->SetupColor2(0.0f, 0.0f, 0.0f, DFALSE);
-	g_pClientDE->FillRect(*pSurface, &rect, m_bTransparent == true ? m_hTransparent : hBlack);
+	if(m_bTransparent == true)
+		g_pClientDE->FillRect(*pSurface, &rect, m_hTransparent);
+	else
+		g_pClientDE->FillRect(*pSurface, &rect, hBlack);
 
 	int nHeight = m_nHeight;
 	if(m_bLabelAbove == true)
 	{
 		m_pBoldFont->Draw(*pSurface, 0, 0, pLabel);
-		nHeight = m_nHeight / 2;
-		nTop = nHeight;
+		nTop = m_nHeight / 2;
+		nHeight = nTop;
 	}
 	else
 		m_pBoldFont->Draw(*pSurface, 0, 2, pLabel);
@@ -227,8 +230,8 @@ void MenuEditBox::FindPlaces()
 
 	m_pBoldFont->GetTextSize(m_Label, &nLabelWidth, &nLabelHeight);
 
-	int nWidth = 0, nHeight = 0;
 	m_pVisibleText = &m_Text[m_nFirst];
+	int nWidth = 0, nHeight = 0;
 	m_pBoldFont->GetTextSize(m_pVisibleText, &nWidth, &nHeight);
 	nHeight = m_pBoldFont->GetHeight();
 
@@ -491,7 +494,7 @@ void MenuEditBox::Draw(HSURFACE hDest)
 				y += (int)(m_nHeight / 2 * m_pMgr->GetScaleY());
 			cursor.bottom = y + (int)(m_pBoldFont->GetHeight() * m_pMgr->GetScaleY());
 			if(m_bInsert == true)
-				cursor.top = cursor.bottom - (int)(m_pMgr->GetScaleY() * -2.0f);
+				cursor.top = y - (int)(m_pMgr->GetScaleY() * -2.0f);
 			else
 				cursor.top = cursor.bottom - (int)(m_pMgr->GetScaleY() * 2.0f);
 			HDECOLOR hWhite = g_pClientDE->SetupColor2(1.0f, 1.0f, 1.0f, DFALSE);
