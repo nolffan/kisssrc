@@ -11,9 +11,19 @@ progress/gametry.py or
 `make progress` first. Ours comes from the object files, because the linker
 removes a function that nothing calls.
 """
-import csv,difflib,os,re,subprocess,sys
+import csv,difflib,os,re,struct,subprocess,sys,tempfile
 def dis(a):
     return subprocess.run(['objdump','-Mintel','--no-show-raw-insn']+a,capture_output=True,text=True).stdout
+def disobj(p):
+    # objdump starts again at each symbol. The compiler puts $L symbols inside of
+    # functions, not always at an instruction: make these absolute in a copy.
+    d=bytearray(open(p,'rb').read()); so,n=struct.unpack_from('<II',d,8); st=so+18*n; i=0
+    while i<n:
+        o=so+18*i; z,q=struct.unpack_from('<II',d,o)
+        if (d[st+q:st+q+2] if z==0 else d[o:o+2])==b'$L': struct.pack_into('<h',d,o+12,-1)
+        i+=1+d[o+17]
+    with tempfile.NamedTemporaryFile(suffix='.obj') as t:
+        t.write(d); t.flush(); return dis(['-dr',t.name]).splitlines()
 def main():
     A=[x for x in sys.argv[1:] if x not in('-a','-i')]
     if len(A)<2: sys.exit(__doc__)
@@ -32,7 +42,7 @@ def main():
             if m and m[2] not in('nop','int3'):
                 t=re.sub(r'0x([0-9a-f]{8})',lambda m:(sh(N[int(m[1],16)]) if int(m[1],16) in N else 'L%x'%(int(m[1],16)-a) if a<=int(m[1],16)<a+Z[a] else '@%s'%m[1]),m[2])
                 x.append(re.sub(r' +',' ',t).replace('DWORD PTR ',''))
-        if ob not in O: O[ob]=dis(['-dr',R+ob]).splitlines()
+        if ob not in O: O[ob]=disobj(R+ob)
         on=False
         for l in O[ob]:
             if l.endswith('>:') and '<$L' in l: continue

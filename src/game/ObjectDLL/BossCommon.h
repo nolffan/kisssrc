@@ -1,0 +1,53 @@
+// BossCommon.h -- what the files of the bosses use from the other parts of the DLL.
+//
+// object.lto. The names are ours. Other files define these functions and data.
+
+#ifndef __BOSSCOMMON_H__
+#define __BOSSCOMMON_H__
+
+#include <math.h>
+#include <string.h>
+#include "BaseClass.h"
+#include "Damage.h"
+
+// The health bar of a boss. A bar shows if the console variable DamageBars is
+// not less than m_nLevel. The size is 0x2c.
+class DamageBar
+{
+	public:
+
+					DamageBar(int nLevel, float fMax, char *pName, float fTime);	// 0x100eaab0
+
+		int			m_nLevel;			// +0x00
+		float		m_fMax;				// +0x04
+		char		m_Name[32];			// +0x08
+		float		m_fTime;			// +0x28
+};
+
+void	ShowDamageBar(HOBJECT *phObject, float fHealth, DamageBar *pBar);	// 0x100ea7c0
+void	HideDamageBar(HOBJECT *phObject);									// 0x100eaa10
+
+extern int		g_nDifficulty;			// 0x1015b678: 0 is the lowest, 4 is the highest
+
+// Starts the script object with this name.
+void	RunScriptObject(char *pName);										// 0x10041f20
+
+// Effects on the clients. The first gives the ID of the beam, or -1.
+int		StartBeam(HOBJECT hObject, char *pNode, DVector *pPos, char *pSprite, DDWORD dwFlags);	// 0x100d9bb0
+void	StopBeam(int nID);													// 0x100da110
+void	StartSparks(HOBJECT hObject, char *pSprite, DVector *pPos, DVector *pDir);	// 0x100da450
+
+// Turns pFrom to pTo with a limited rate.
+void	TurnVector(DVector *pFrom, DVector *pTo, float fRate, float fTime, DVector *pOut);	// 0x100d2910
+
+// A string property goes to an array of 127 characters.
+#define COPY_SCRIPTNAME(dest, src) \
+	if(!(src)) \
+		(dest)[0] = 0; \
+	else \
+	{ \
+		strncpy((dest), (src), sizeof(dest)-1); \
+		(dest)[sizeof(dest)-1] = 0; \
+	}
+
+#endif  // __BOSSCOMMON_H__
