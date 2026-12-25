@@ -168,7 +168,7 @@ void GroundWave::Setup(DVector *pPos, DVector *pDir, DVector *pUp, float fSpeed,
 
 	ObjectCreate create(OT_LINESYSTEM);
 	*create.m_pFlags = FLAG_VISIBLE | 2;
-	create.SetFilename("sprites/world/waterlava.spr");
+	create.SetSkinName("sprites/world/waterlava.spr");
 	*create.m_pPos = *pPos;
 	m_hLines = CreateObject(&create);
 

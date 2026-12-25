@@ -340,7 +340,7 @@ void BeamTrail::CreateLines(DVector *pPos)
 	*create.m_pFlags = FLAG_VISIBLE;
 	if(m_bAdditive == true)
 		*create.m_pFlags |= FLAG_SPRITECHROMAKEY;
-	create.SetFilename(m_Sprite);
+	create.SetSkinName(m_Sprite);
 	create.SetPos(*pPos);
 	m_hLines = CreateObject(&create);
 }

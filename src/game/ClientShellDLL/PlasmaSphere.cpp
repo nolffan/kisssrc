@@ -86,7 +86,7 @@ void PlasmaSphere::Create(char *pSprite, DVector *pPos, int nRays, float fUnknow
 
 	ObjectCreate create;
 	create.m_pStruct->m_ObjectType = OT_LINESYSTEM;
-	create.SetFilename(pSprite);
+	create.SetSkinName(pSprite);
 	*create.m_pFlags = 0x13;
 	*create.m_pPos = *pPos;
 	m_hObject = CreateObject(&create);

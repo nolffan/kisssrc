@@ -356,7 +356,7 @@ void FlameTail::Create(DVector *pPos, DVector *pDir, float fLength)
 {
 	ObjectCreate create;
 	create.m_pStruct->m_ObjectType = OT_LINESYSTEM;
-	create.SetFilename("sprites/beams/trainflame.spr");
+	create.SetSkinName("sprites/beams/trainflame.spr");
 	*create.m_pFlags = 0x13;
 	m_hObject = CreateObject(&create);
 	SetPoints(pPos, pDir, fLength);

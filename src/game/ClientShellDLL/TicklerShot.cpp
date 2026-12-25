@@ -52,7 +52,7 @@ void TicklerShot::Setup(DVector *pPos, DVector *pDir)
 {
 	ObjectCreate create(OT_LINESYSTEM);
 	*create.m_pFlags = FLAG_VISIBLE | 2 | FLAG_SPRITECHROMAKEY;
-	create.SetFilename("sprites/beams/TicklerShot.spr");
+	create.SetSkinName("sprites/beams/TicklerShot.spr");
 	*create.m_pPos = *pPos;
 	m_hLines = CreateObject(&create);
 

@@ -112,7 +112,7 @@ ObjectRef WallMarkCreator::CreateMark(DVector vPos, DVector vNormal, char *pSpri
 	*create.m_pFlags = FLAG_VISIBLE | FLAG_ROTATEABLESPRITE | 0x04;
 	*create.m_pRotation = rot;
 	*create.m_pPos = vPos;
-	create.SetFilename(pSprite);
+	create.SetSkinName(pSprite);
 	float fScale = GetMarkScale(nKind);
 	VEC_SET(vScale, fScale, fScale, fScale);
 	*create.m_pScale = vScale;

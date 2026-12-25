@@ -94,7 +94,7 @@ void MeanieBeanie::CreateSprites()
 {
 	ObjectCreate create(OT_LINESYSTEM);
 	*create.m_pFlags = FLAG_VISIBLE | FLAG_SPRITECHROMAKEY;
-	create.SetFilename("sprites/MeanieProp/Prop_Blue.spr");
+	create.SetSkinName("sprites/MeanieProp/Prop_Blue.spr");
 	MoveBlades(0.0f);
 	*create.m_pPos = m_vPos;
 	m_hLines = CreateObject(&create);

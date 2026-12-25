@@ -39,7 +39,7 @@ void StrutterBeam::Setup(DVector *pFrom, DVector *pTo, DBYTE nSprite)
 
 	ObjectCreate create(OT_LINESYSTEM);
 	*create.m_pFlags = FLAG_VISIBLE | 2 | FLAG_SPRITECHROMAKEY;
-	create.SetFilename(g_pSpriteIndices->GetName(nSprite));
+	create.SetSkinName(g_pSpriteIndices->GetName(nSprite));
 	*create.m_pPos = *pFrom;
 	m_hLines = CreateObject(&create);
 

@@ -106,7 +106,7 @@ void TicklerHead::Setup(HLOCALOBJ hObject)
 	m_hObject = hObject;
 	ObjectCreate create(OT_LINESYSTEM);
 	*create.m_pFlags = FLAG_VISIBLE | 2 | FLAG_SPRITECHROMAKEY;
-	create.SetFilename("sprites/beams/ticklerhead.spr");
+	create.SetSkinName("sprites/beams/ticklerhead.spr");
 	g_pClientDE->GetObjectPos(hObject, &vPos);
 	create.SetPos(vPos);
 	m_hLines = CreateObject(&create);

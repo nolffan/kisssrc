@@ -93,7 +93,7 @@ void LineMesh::Setup(HLOCALOBJ hObject, DVector *pPoints, int nPoints, DBYTE nSp
 	VEC_COPY(*create.m_pPos, pPoints[0]);
 	*create.m_pFlags = 3;
 	char *pSprite = g_pSpriteIndices->GetName(nSprite);
-	create.SetFilename(pSprite ? pSprite : "sprites/credits/lightning.spr");
+	create.SetSkinName(pSprite ? pSprite : "sprites/credits/lightning.spr");
 	if(nFlags & LINEMESH_FLAG10)
 		*create.m_pFlags |= 0x10;
 	m_hLines = CreateObject(&create);
