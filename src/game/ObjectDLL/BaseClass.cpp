@@ -8,6 +8,8 @@
 #include "PropReader.h"
 #include "PickupItem.h"
 #include "SafeRef.h"
+#include "Rotation.h"
+#include <math.h>
 
 
 
@@ -301,4 +303,49 @@ void CBaseClass::SetGroup(char *pName)
 
 	if(m_GroupName[0])
 		g_pObjectGroupMgr->AddObject(m_hObject, m_GroupName);
+}
+
+
+void CBaseClass::TurnToPoint(DVector *pPoint, float fTime, float fRate)
+{
+	Rotation rRot;
+	DVector vForward, vPos, vDir;
+
+	g_pServerDE->GetObjectRotation(m_hObject, &rRot);
+	rRot.GetForward(&vForward);
+
+	if(vForward.y < -0.001f || vForward.y > 0.001f)
+	{
+		vForward.y = 0.0f;
+		float fLen = vForward.x*vForward.x + vForward.z*vForward.z;
+		if(fLen < 0.0001f)
+			vForward.Init(0.0f, 0.0f, 1.0f);
+		else
+			vForward *= 1.0f / (float)sqrt(fLen);
+	}
+
+	g_pServerDE->GetObjectPos(m_hObject, &vPos);
+	vDir.x = pPoint->x - vPos.x;
+	vDir.y = 0.0f;
+	vDir.z = pPoint->z - vPos.z;
+	float fLen = vDir.x*vDir.x + vDir.z*vDir.z;
+	if(fLen < 0.0001f)
+		vDir.Init(0.0f, 0.0f, 1.0f);
+	else
+		vDir *= 1.0f / (float)sqrt(fLen);
+
+	float fAngle = (float)acos(VEC_DOT(vForward, vDir));
+	if(fAngle < 0.01f)
+		return;
+
+	float fMax = fTime * fRate;
+	if(fMax > fAngle)
+		fMax = fAngle;
+
+	DVector vRight(vForward.z, 0.0f, -vForward.x);
+	if(VEC_DOT(vRight, vDir) > 0.0f)
+		rRot.RotateAroundAxis(&g_vUp, fMax);
+	else
+		rRot.RotateAroundAxis(&g_vDown, fMax);
+	g_pServerDE->SetObjectRotation(m_hObject, &rRot);
 }

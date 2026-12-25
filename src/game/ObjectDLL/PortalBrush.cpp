@@ -19,7 +19,7 @@ BEGIN_CLASS(PortalBrush)
 END_CLASS_DEFAULT_FLAGS(PortalBrush, CBaseClass, NULL, NULL, 0)
 
 
-extern DVector	g_vAxisX;				// 0x1016de38
+extern DVector	g_vUnitX;				// 0x1016de38
 extern DVector	g_vAxisY;				// 0x1016de28
 extern DVector	g_vAxisZ;				// 0x1016de18
 
@@ -80,7 +80,7 @@ void PortalBrush::Update()
 	g_pServerDE->GetObjectRotation(m_hObject, &rot);
 
 	if(m_bRotateX == true)
-		g_pServerDE->RotateAroundAxis(&rot, &g_vAxisX, g_pServerDE->GetFrameTime() * m_fSpeedX);
+		g_pServerDE->RotateAroundAxis(&rot, &g_vUnitX, g_pServerDE->GetFrameTime() * m_fSpeedX);
 	if(m_bRotateY == true)
 		g_pServerDE->RotateAroundAxis(&rot, &g_vAxisY, g_pServerDE->GetFrameTime() * m_fSpeedY);
 	if(m_bRotateZ == true)

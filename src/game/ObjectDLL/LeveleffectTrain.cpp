@@ -27,6 +27,8 @@ BEGIN_CLASS(CLeveleffectTrain)
 	ADD_REALPROP_FLAG(Speed_Multiplier, 1.5f, 0)
 END_CLASS_DEFAULT_FLAGS(CLeveleffectTrain, CBaseClass, NULL, NULL, 0)
 
+IMPLEMENT_FROMHANDLE(CLeveleffectTrain)
+
 
 // The code of the special effect: the train.
 #define SFX_TRAIN				0x54			// name ours

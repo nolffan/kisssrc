@@ -66,7 +66,7 @@ static PreStart	s_Reset(ClearList);		// 0x10150bb0
 
 
 // Finds the nearest player. It gives the position.
-DBOOL	GetNearestPlayer(DVector *pPos);		// 0x1007d400
+void	GetPlayerPos(DVector *pPos);			// 0x1007d400
 
 
 CDoorRotating2WayVertical::CDoorRotating2WayVertical()
@@ -440,7 +440,7 @@ void CDoorRotating2WayVertical::OpenPivot2()
 bool CDoorRotating2WayVertical::IsPlayerFar()
 {
 	DVector vPos;
-	GetNearestPlayer(&vPos);
+	GetPlayerPos(&vPos);
 	float fX = vPos.x - m_vPos.x;
 	float fZ = vPos.z - m_vPos.z;
 	return fX * fX + fZ * fZ > m_fPlayerDistSqr;

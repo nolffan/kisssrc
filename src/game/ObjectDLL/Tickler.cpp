@@ -624,13 +624,13 @@ void CTickler::UpdateCone()		// 0x100ac5f0
 	float fTime = g_pServerDE->GetFrameTime();
 
 	HOBJECT hObject = g_pCharMgr->GetFirst(0);
-	if(m_Cone.IsObjectInside(hObject, false) == true)
+	if(m_Cone.IsObjectIn(hObject, false) == true)
 		DamageByCone(hObject, fTime);
 
 	hObject = g_pCharMgr->GetFirst(2);
 	while(hObject)
 	{
-		if(hObject != m_hObject && m_Cone.IsObjectInside(hObject, false) == true)
+		if(hObject != m_hObject && m_Cone.IsObjectIn(hObject, false) == true)
 			DamageByCone(hObject, fTime);
 		hObject = g_pCharMgr->GetNext(2);
 	}

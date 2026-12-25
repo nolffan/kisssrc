@@ -7,7 +7,7 @@
 #include "ObjectCreate.h"
 #include "Print.h"
 #include "PropReader.h"
-#include "Script.h"
+#include "ScriptCommands.h"
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	CustomItemType::Save   [0x100ca700]
@@ -55,7 +55,7 @@ IMPLEMENT_GAMECLASS(CPickupTrigger)		// 0x100cabb0
 
 CPickupTrigger::CPickupTrigger()
 {
-	m_pScript = new Script;
+	m_pScript = new ScriptCommands;
 }
 
 
@@ -135,7 +135,7 @@ void CPickupTrigger::PreCreate(ObjectCreate *pCreate, int nType)
 	prop.GetString256(command, "command4");
 	m_pScript->AddCommand(command);
 
-	if(m_pScript->HasCommands() == true && !m_pScript->Compile())
+	if(m_pScript->HasCommands() == true && !m_pScript->CreateScript())
 	{
 		PrintAll("Error creating script for pickup item %s", scriptName);
 		g_pServerDE->RemoveObject(m_hObject);
@@ -151,7 +151,7 @@ bool UsePickupTrigger(ObjectRef hItem, CPlayerObj *pPlayer, DVector vPos, DRotat
 {
 	CPickupTrigger *pItem = CPickupTrigger::FromHandle(hItem.m_hObject);
 	if(pItem && pItem->m_pScript)
-		pItem->m_pScript->Run();
+		pItem->m_pScript->Play();
 
 	return true;
 }

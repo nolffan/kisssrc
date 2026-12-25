@@ -7,7 +7,7 @@
 #include "ObjectCreate.h"
 #include "Print.h"
 #include "SaveLoad.h"
-#include "Script.h"
+#include "FormatString.h"
 #include "TextUtil.h"
 #include "../Shared/MsgIds.h"
 

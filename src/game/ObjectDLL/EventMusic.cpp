@@ -29,7 +29,8 @@ class eventMusic_t : public CCinematicEvent
 		bool		m_bFadeOut;		// +0x18c
 };
 
-DECLARE_EVENT(eventMusic_t)
+CCinematicEvent* ParseeventMusic_t(char *pContext, int nArgs, char **ppArgs);	// WorldProperties uses it
+static CCinematicEvent* CreateeventMusic_t();
 REGISTER_COMMAND(eventMusic_t, "music")
 REGISTER_EVENT(eventMusic_t)
 

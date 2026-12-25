@@ -24,7 +24,7 @@ BEGIN_CLASS(CGasbag)
 	ADD_VECTORPROP_VAL_FLAG(BoundingBox, 22.5f, 42.0f, 22.5f, PF_HIDDEN | PF_DIMS)
 END_CLASS_DEFAULT_FLAGS(CGasbag, CBaseMonster, NULL, NULL, 0)
 
-extern DVector	g_vAxisX;							// 0x1016de38
+extern DVector	g_vUnitX;							// 0x1016de38
 extern DVector	g_vAxisY;							// 0x1016de28
 extern DVector	g_vAxisZ;							// 0x1016de18
 extern char	*g_GibModels[4];						// 0x10141924
@@ -977,7 +977,7 @@ void CGasbag::MoveByJet(int nNode, DRotation *pRot, DVector *pUp, DVector *pRigh
 	rRot = *pRot;
 	VEC_SUB(vOffset, vNode, m_vPos);
 	GetJetAngles(&vMove, &vOffset, &vAngles);
-	g_pServerDE->RotateAroundAxis(&rRot, &g_vAxisX, vAngles.y);
+	g_pServerDE->RotateAroundAxis(&rRot, &g_vUnitX, vAngles.y);
 	g_pServerDE->RotateAroundAxis(&rRot, &g_vAxisY, vAngles.x);
 	g_pServerDE->RotateAroundAxis(&rRot, &g_vAxisZ, vAngles.z);
 	g_pServerDE->SetObjectRotation(m_hObject, &rRot);

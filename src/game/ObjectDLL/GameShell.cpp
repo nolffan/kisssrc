@@ -18,6 +18,7 @@
 #include "BossNode.h"
 #include "BaseAI.h"
 #include "CharMgr.h"
+#include "ClientData.h"
 #include "ExternalData.h"
 #include "IndexFile.h"
 #include "ItemTypes.h"
@@ -39,7 +40,7 @@
 #include "WaterMesh.h"
 
 DVector	g_vUp(0.0f, 1.0f, 0.0f);			// 0x1016de48
-DVector	g_vAxisX(1.0f, 0.0f, 0.0f);			// 0x1016de38
+DVector	g_vUnitX(1.0f, 0.0f, 0.0f);			// 0x1016de38
 DVector	g_vAxisY(0.0f, 1.0f, 0.0f);			// 0x1016de28
 DVector	g_vAxisZ(0.0f, 0.0f, 1.0f);			// 0x1016de18
 DVector	g_vDown(0.0f, -1.0f, 0.0f);			// 0x1016de08
@@ -65,9 +66,7 @@ extern char			*g_MessageNames[];			// 0x10142c24
 extern char			*g_GibModels[4];			// 0x10141924
 extern char			*g_GibSkins[4];				// 0x10141934
 
-// What cshell.dll gives when the player comes into the level.
-struct ClientData {DDWORD m_Data[68];};
-static ClientData	s_ClientData;				// 0x1015ba58
+ClientData	g_ClientData;				// 0x1015ba58
 
 
 void	CacheCharacterSounds(int nCharacter);	// 0x100f7070
@@ -267,7 +266,7 @@ LPBASECLASS ServerShell::OnClientEnterWorld(HCLIENT hClient, void *pClientData, 
 	ServerAppPrintf(1, "OnClientEnterWorld: client id #%d\n", g_pServerDE->GetClientID(hClient));
 
 	if(pClientData)
-		s_ClientData = *(ClientData*)pClientData;
+		g_ClientData = *(ClientData*)pClientData;
 
 	CPlayerObj *pPlayer = CreatePlayer(hClient);
 

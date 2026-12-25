@@ -893,10 +893,6 @@ SOURCE=.\ResetList.h
 # End Source File
 # Begin Source File
 
-SOURCE=.\Script.h
-# End Source File
-# Begin Source File
-
 SOURCE=.\ScriptCommands.h
 # End Source File
 # Begin Source File
@@ -1748,6 +1744,10 @@ SOURCE=.\ArmorModels.cpp
 # Begin Source File
 
 SOURCE=.\DeadList.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ClientData.h
 # End Source File
 # End Target
 # End Project

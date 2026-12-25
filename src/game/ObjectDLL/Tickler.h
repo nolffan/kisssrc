@@ -7,7 +7,7 @@
 #define __TICKLER_H__
 
 #include "BaseMonster.h"
-#include "Cone.h"
+#include "ViewCone.h"
 
 // The size is 0x394.
 class CTickler : public CBaseMonster
@@ -78,7 +78,7 @@ class CTickler : public CBaseMonster
 		DVector			m_vAim;					// +0x2f4
 		float			m_fShotTime;			// +0x300
 		float			m_fNextAim;				// +0x304
-		Cone			m_Cone;					// +0x308
+		ViewCone		m_Cone;					// +0x308
 		float			m_fConeEnd;				// +0x36c
 		DBYTE			m_bCone;				// +0x370
 		DBYTE			m_bCharging;			// +0x371

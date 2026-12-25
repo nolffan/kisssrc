@@ -6,6 +6,7 @@
 #include "MotionMath.h"
 #include "Random.h"
 #include "Rotation.h"
+#include "SaveLoad.h"
 #include "VecMath.h"
 
 
@@ -319,4 +320,22 @@ float MotionCurve::GetExtreme()
 float MotionCurve::GetPos(float fTime)
 {
 	return (fTime * m_fAccel * 0.5f + m_fSpeed) * fTime + m_fStart;
+}
+
+
+void MotionCurve::Save(HMESSAGEWRITE hWrite)
+{
+	SaveFloat(hWrite, m_fAccel);
+	SaveFloat(hWrite, m_fSpeed);
+	SaveFloat(hWrite, m_fStart);
+	SaveFloat(hWrite, m_fTime);
+}
+
+
+void MotionCurve::Load(HMESSAGEREAD hRead)
+{
+	m_fAccel = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_fSpeed = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_fStart = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_fTime = g_pServerDE->ReadFromMessageFloat(hRead);
 }

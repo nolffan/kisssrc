@@ -6,6 +6,13 @@
 #include "AnimState.h"
 
 
+AnimState::AnimState()
+{
+	m_hLooping = (HMODELANIM)-1;
+	m_bOnce = false;
+}
+
+
 void AnimState::SetLooping(HMODELANIM hAnim, CBaseClass *pObject)
 {
 	if(m_hLooping != hAnim)

@@ -77,6 +77,7 @@ extern CommonLT		*g_pCommonLT;				// 0x1016de68
 extern DVector		g_vZero;					// 0x1016ddf8 (name ours): 0, 0, 0
 extern DVector		g_vUnitX;					// 0x1016de38 (name ours): 1, 0, 0
 extern DVector		g_vUp;						// 0x1016de48 (name ours): 0, 1, 0
+extern DVector		g_vDown;					// 0x1016de08 (name ours): 0, -1, 0
 
 #define GROUPNAME_LEN		64
 

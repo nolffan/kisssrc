@@ -89,3 +89,9 @@ void PlayerInventory::Clear(bool bSend)
 			Inventory::Remove(m_pHead->m_nID, m_pHead->m_nCount);
 	}
 }
+
+
+void PlayerInventory::SetPlayer(CPlayerObj *pPlayer)
+{
+	m_pPlayer = pPlayer;
+}

@@ -27,6 +27,12 @@ MultiMgr::MultiMgr()
 }
 
 
+void MultiMgr::SetLevel(int nLevel)
+{
+	m_nLevel = nLevel;
+}
+
+
 void MultiMgr::SendPlayer(HCLIENT hClient, CPlayerObj *pPlayer)
 {
 	float r, g, b, a;

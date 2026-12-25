@@ -27,6 +27,7 @@
 #include "ObjectMessage.h"
 #include "PickupItem.h"
 #include "PlayerCommands.h"
+#include "ClientData.h"
 #include "PlayerObj.h"
 #include "PlayerSounds.h"
 #include "PlayerStart.h"
@@ -68,21 +69,6 @@ enum
 	COMMAND_NOTARGET	= 0x5b,
 	COMMAND_GODMODE		= 0x5d
 };
-
-// What cshell.dll gives when the player comes into the level.
-struct ClientData
-{
-	float		GetColor()			{return m_fColor;}
-	float		GetBrightness()		{return m_fBrightness;}
-
-	int			m_nCharacter;			// +0x00
-	char		m_Name[0x7f];			// +0x04
-	char		m_Title[0x81];			// +0x83
-	float		m_fColor;				// +0x104
-	float		m_fBrightness;			// +0x108
-	int			m_nTeam;				// +0x10c
-};
-extern ClientData	g_ClientData;		// 0x1015ba58
 
 extern char			*g_CharacterNames[4];		// 0x1013ff08
 extern char			*g_CharacterTitles[4];		// 0x1013ff28

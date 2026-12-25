@@ -24,6 +24,8 @@ class ViewCone
 		void			MakePlane(DPlane *pPlane, DVector *p1, DVector *p2);	// 0x100d7510
 		void			MakeSide(DVector *pNormal, DPlane *pPlane, DVector *pPos, DVector *pEnd, float fNear, float fFar);	// 0x100d75f0
 
+		DVector			GetDir()			{return m_vDir;}
+
 		HOBJECT			m_hObject;			// +0x04
 		DVector			m_vPos;				// +0x08
 		DVector			m_vDir;				// +0x14

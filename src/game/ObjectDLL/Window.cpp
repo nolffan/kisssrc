@@ -46,6 +46,7 @@ END_CLASS_DEFAULT_FLAGS(CWindow, CBaseClass, NULL, NULL, 0)
 
 
 IMPLEMENT_GAMECLASS(CWindow)		// 0x10047b40
+IMPLEMENT_FROMOBJECT(CWindow)
 
 
 static NamedList<CWindow>	s_List(100);		// 0x10153a10

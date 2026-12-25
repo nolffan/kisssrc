@@ -51,7 +51,7 @@ class CPickupTrigger : public pickupItem_t
 		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x100cb0d0
 
 		CustomItemType	*m_pCustom;				// +0xe8
-		class Script	*m_pScript;				// +0xec
+		class ScriptCommands	*m_pScript;				// +0xec
 };
 
 #endif  // __PICKUPTRIGGER_H__

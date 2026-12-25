@@ -6,6 +6,8 @@
 
 #include "ObjectCreate.h"
 
+ObjectCreate	g_ObjectCreate;			// 0x101558f0: for the objects that one function makes many times
+
 
 ObjectCreate::ObjectCreate()
 {

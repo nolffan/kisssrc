@@ -15,6 +15,8 @@
 BEGIN_CLASS(CTrainBounds)
 END_CLASS_DEFAULT_FLAGS(CTrainBounds, CBaseClass, NULL, NULL, 0)
 
+IMPLEMENT_CREATE(CTrainBounds)
+
 
 #define TRAIN_DAMAGE		5000.0f
 #define TRAIN_PUSH_SPEED	1000.0f

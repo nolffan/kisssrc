@@ -768,3 +768,9 @@ void CBaseAI::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 void AIPrintf(CBaseAI *pAI, char *pFormat, ...)			// 0x1009c0e0
 {
 }
+
+
+// An empty function that the server shell calls. (The name is from its address.)
+void Unknown_1009c0e0()
+{
+}
