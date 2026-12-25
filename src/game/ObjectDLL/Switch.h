@@ -66,7 +66,4 @@ enum SwitchState
 	SWITCH_TURNING_OFF
 };
 
-// Creates an object that sends its use and its damage to pOwner. NULL if the box has no volume.
-CBaseClass*		CreateUseBox(DVector *pCorner1, DVector *pCorner2, HOBJECT hOwner, DDWORD dwFlags);	// 0x100d5fd0
-
 #endif  // __SWITCH_H__

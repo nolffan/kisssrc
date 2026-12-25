@@ -8,7 +8,7 @@
 #include "cpp_server_de.h"
 #include "Damage.h"
 
-struct GibInfo;
+class GibInfo;
 
 void	AddBlood(DVector *pPos, DVector *pDir, DVector *pVel, int nBlood, DDWORD nDamageType);		// 0x100d8670
 bool	RemoveLimb(HOBJECT hObject, GibInfo *pInfo, bool bDead, bool bDeadDone, DamageInfo *pDamage, int nBlood);	// 0x100d8bd0

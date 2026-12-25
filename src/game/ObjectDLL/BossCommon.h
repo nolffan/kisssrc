@@ -8,9 +8,11 @@
 #include <math.h>
 #include <string.h>
 #include "BaseClass.h"
+#include "BoundingBox.h"
 #include "Damage.h"
 #include "Gibs.h"
 #include "MotionMath.h"
+#include "StrCopy.h"
 
 // The health bar of a boss. A bar shows if the console variable DamageBars is
 // not less than m_nLevel. The size is 0x2c.
@@ -23,7 +25,7 @@ class DamageBar
 
 		int			m_nLevel;			// +0x00
 		float		m_fMax;				// +0x04
-		char		m_Name[32];			// +0x08
+		FixedString<32>	m_Name;		// +0x08
 		float		m_fTime;			// +0x28
 };
 
@@ -167,9 +169,6 @@ inline void WrapAngle(float &fAngle)
 {
 	fAngle = (float)(fAngle - floor(fAngle * (1.0f/MATH_CIRCLE)) * MATH_CIRCLE);
 }
-
-// Makes an invisible object that gives the damage to its owner. The names are ours.
-CBaseClass*	AddHitBox(DVector *pPos, DVector *pMin, DVector *pMax, HOBJECT hOwner, DDWORD dwClipFlags);	// 0x100d63d0
 
 // The same as LineLengthXZ, but with a different limit.
 inline float LineLengthXZ2(float x, float z)

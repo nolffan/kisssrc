@@ -305,7 +305,7 @@ void CPlayerObj::InitialUpdate(int nType)
 	{
 		g_pServerDE->GetObjectPos(m_hObject, &m_vStartPos);
 		g_pPhysicsLT->GetVelocity(m_hObject, &m_vStartVel);
-		g_ModelMgr.AddSanjuro();
+		Register_MODEL_SANJURO();
 	}
 }
 

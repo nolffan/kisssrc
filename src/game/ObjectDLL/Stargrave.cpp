@@ -17,6 +17,7 @@
 #include "Rotation.h"
 #include "Sound.h"
 #include "StargraveGib.h"
+#include "ModelMgr.h"
 #include "StarMine.h"
 #include "Trace.h"
 
@@ -29,14 +30,6 @@
 #define MELEE_DIST			192.0f
 #define BEAM_LENGTH			4096.0f
 #define USRFLG2_48000000	0x48000000			// 131072.0f: possibly a mistake in retail
-
-// The list of the models, with their gibs. (Not complete.)
-class ModelMgr
-{
-	public:
-		GibInfo*	AddKnown(int nModel);			// 0x100ddf30
-};
-extern ModelMgr	g_ModelMgr;							// 0x10164298
 
 
 // The beams from the sky lights in the final charge.

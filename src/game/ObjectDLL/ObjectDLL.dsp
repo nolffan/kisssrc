@@ -565,6 +565,18 @@ SOURCE=.\PlayerObj.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BoundingBox.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ModelMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DamageBars.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\PlayerStart.cpp
 # End Source File
 # Begin Source File

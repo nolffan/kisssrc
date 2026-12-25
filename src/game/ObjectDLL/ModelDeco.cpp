@@ -3,6 +3,7 @@
 // object.lto 0x10040450 to 0x10040c00.
 
 #include "ModelDeco.h"
+#include "BoundingBox.h"
 #include "FormatName.h"
 #include "ObjectFlags.h"
 #include "Print.h"

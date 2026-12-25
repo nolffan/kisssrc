@@ -3,6 +3,7 @@
 // object.lto 0x100444b0 to 0x100450f0.
 
 #include "Switch.h"
+#include "BoundingBox.h"
 #include "FormatString.h"
 #include "LevelVars.h"
 #include "NamedList.h"

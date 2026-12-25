@@ -5,6 +5,7 @@
 #include "BossCommon.h"
 #include "Headless.h"
 #include "MonsterData.h"
+#include "../Shared/HeadlessSkins.h"
 
 #define MODEL_HEADLESS		"models/creatures/headless.abc"
 
@@ -58,15 +59,6 @@ static char	*s_MoveSounds[] =							// 0x10136d20
 };
 
 static char	*s_pUnknown10136d4c = "nothing";			// 0x10136d4c
-
-static char	*s_Skins[] =								// 0x10136d50: one for each realm
-{
-	"skins/creatures/waterhead.dtx",
-	"skins/creatures/head.dtx",
-	"skins/creatures/airhead.dtx",
-	"skins/creatures/firehead.dtx",
-	"skins/creatures/nighthead.dtx"
-};
 
 
 BEGIN_CLASS(CHeadless)
@@ -198,7 +190,7 @@ void CHeadless::PreCreate(ObjectCreate *pCreate, int nType)
 	if(nType != 3)
 	{
 		pCreate->SetFilename(MODEL_HEADLESS);
-		pCreate->SetSkinName(s_Skins[g_Unknown1015b4f0]);
+		pCreate->SetSkinName(s_HeadlessSkins[g_Unknown1015b4f0]);
 		*pCreate->m_pFlags &= ~(FLAG_SHADOW | FLAG_MODELGOURAUDSHADE);
 	}
 
@@ -220,7 +212,7 @@ void CHeadless::PreCreate(ObjectCreate *pCreate, int nType)
 	g_CacheList.Add(FT_SOUND, s_pAttackSound);
 	CACHE_SOUNDS(s_MoveSounds)
 	g_CacheList.Add(FT_MODEL, s_pUnknown10136d4c);
-	CACHE_SKINS(s_Skins)
+	CACHE_SKINS(s_HeadlessSkins)
 }
 
 

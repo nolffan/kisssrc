@@ -11,6 +11,7 @@
 #include "CharMgr.h"
 #include "DeadList.h"
 #include "Gibs.h"
+#include "ModelMgr.h"
 #include "ObjectCreate.h"
 #include "ObjectFlags.h"
 #include "ObjectMessage.h"
@@ -1398,7 +1399,7 @@ void CBaseMonster::Unknown20(DamageInfo *pDamage)
 			m_Goal.Reset();
 			ClearEnemy();
 
-			if(pDamage->m_fDamage > m_fGibDamage && !m_pGibInfo->m_Unknown14 && !(m_dwFlags & AIF_NOGIB))
+			if(pDamage->m_fDamage > m_fGibDamage && !m_pGibInfo->m_bCanBreak && !(m_dwFlags & AIF_NOGIB))
 			{
 				Gib(pDamage);
 

@@ -310,6 +310,7 @@ SaveFolder::SaveFolder(char *pPlayer)
 
 SaveFolder::~SaveFolder()
 {
+	m_List.Clear();
 }
 
 

@@ -9,7 +9,7 @@
 #include "BossAI.h"
 #include "SafeRef.h"
 
-struct GibInfo;
+class GibInfo;
 
 #define MAX_STATIONS		12
 #define MAX_SKYLIGHTS		5

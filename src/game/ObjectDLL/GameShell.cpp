@@ -975,8 +975,8 @@ void ServerShell::OnLoadWorld(DDWORD param1, DDWORD param2)
 	g_WaterMeshes.Clear();
 	g_CacheList.Start();
 
-	int nModels = g_ModelMgr.m_nModels;
-	g_ModelMgr.Clear();
+	int nModels = g_ModelMgr.m_nItems;
+	g_ModelMgr.DeleteAll();
 	ConsolePrintf("Unregistered %i models.", nModels);
 
 	if(g_pCharMgr)

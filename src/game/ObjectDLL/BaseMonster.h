@@ -41,12 +41,7 @@ enum PathResult
 	PATH_DEADEND
 };
 
-// The parts of a model that can come off. (Not complete.)
-struct GibInfo
-{
-	DBYTE		m_Unknown00[0x14];
-	bool		m_Unknown14;		// +0x14
-};
+class GibInfo;
 
 // The size is 0x2dc.
 inline bool IsAnimDone(HOBJECT hObject)

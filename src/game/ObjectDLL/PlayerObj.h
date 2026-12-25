@@ -291,7 +291,7 @@ class CPlayerObj : public CBaseClass
 		float		m_fSentAir;				// +0x1d8
 		float		m_fKeyTime;				// +0x1dc
 		DBYTE		m_nLastKey;				// +0x1e0
-		struct GibInfo	*m_pGibInfo;		// +0x1e4
+		class GibInfo	*m_pGibInfo;		// +0x1e4
 		char		m_Name[33];				// +0x1e8
 		char		m_Title[67];			// +0x209
 		int			m_nTeam;				// +0x24c
