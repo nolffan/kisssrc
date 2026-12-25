@@ -4340,6 +4340,7 @@ object.lto	sub_10040170
 object.lto	sub_10040180
 object.lto	sub_10040450
 object.lto	sub_100404c0
+object.lto	sub_10040580
 object.lto	sub_10040640
 object.lto	sub_10040790
 object.lto	sub_10040850
@@ -4992,9 +4993,11 @@ object.lto	sub_10065060
 object.lto	sub_10065220
 object.lto	sub_100654e0
 object.lto	sub_100654f0
+object.lto	sub_10065530
 object.lto	sub_10065540
 object.lto	sub_10065610
 object.lto	sub_10065630
+object.lto	sub_10065670
 object.lto	sub_10065680
 object.lto	sub_100657f0
 object.lto	sub_10065b70
@@ -5160,6 +5163,7 @@ object.lto	sub_10078d10
 object.lto	sub_10079020
 object.lto	sub_10079210
 object.lto	sub_10079230
+object.lto	sub_10079650
 object.lto	sub_100797f0
 object.lto	sub_10079ac0
 object.lto	sub_10079ba0
@@ -6181,7 +6185,6 @@ object.lto	sub_100bbd30
 object.lto	sub_100bbd90
 object.lto	sub_100bbdd0
 object.lto	sub_100bbef0
-object.lto	sub_100bbf60
 object.lto	sub_100bbf80
 object.lto	sub_100bbf90
 object.lto	sub_100bbff0
@@ -6290,6 +6293,7 @@ object.lto	sub_100bf1c0
 object.lto	sub_100bf250
 object.lto	sub_100bf320
 object.lto	sub_100bf420
+object.lto	sub_100bf490
 object.lto	sub_100bf4b0
 object.lto	sub_100bf4c0
 object.lto	sub_100bf520
@@ -6322,6 +6326,7 @@ object.lto	sub_100c0050
 object.lto	sub_100c0060
 object.lto	sub_100c00c0
 object.lto	sub_100c0210
+object.lto	sub_100c0280
 object.lto	sub_100c02a0
 object.lto	sub_100c02b0
 object.lto	sub_100c0320
@@ -6329,7 +6334,6 @@ object.lto	sub_100c0340
 object.lto	sub_100c0410
 object.lto	sub_100c0460
 object.lto	sub_100c0570
-object.lto	sub_100c05f0
 object.lto	sub_100c0610
 object.lto	sub_100c0620
 object.lto	sub_100c06b0
@@ -6337,13 +6341,11 @@ object.lto	sub_100c06d0
 object.lto	sub_100c0750
 object.lto	sub_100c0790
 object.lto	sub_100c08b0
-object.lto	sub_100c0920
 object.lto	sub_100c0940
 object.lto	sub_100c09a0
 object.lto	sub_100c0a00
 object.lto	sub_100c0a50
 object.lto	sub_100c0b70
-object.lto	sub_100c0be0
 object.lto	sub_100c0c00
 object.lto	sub_100c0c60
 object.lto	sub_100c0cc0
@@ -7067,6 +7069,8 @@ object.lto	sub_100dc430
 object.lto	sub_100dc4a0
 object.lto	sub_100dc4f0
 object.lto	sub_100dc540
+object.lto	sub_100dc5d0
+object.lto	sub_100dc5e0
 object.lto	sub_100dc650
 object.lto	sub_100dc6c0
 object.lto	sub_100dc710
@@ -7514,7 +7518,12 @@ object.lto	sub_10102040
 object.lto	sub_10102090
 object.lto	sub_101020c0
 object.lto	sub_101020f0
+object.lto	sub_10102120
+object.lto	sub_10102130
+object.lto	sub_101021a0
 object.lto	sub_10102200
+object.lto	sub_101022a0
+object.lto	sub_101022d0
 object.lto	sub_10102350
 object.lto	sub_101024b0
 object.lto	sub_10102500

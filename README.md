@@ -57,11 +57,11 @@ make progress   # how much of the build matches the retail binaries
 
 The build makes five engine binaries: `client.exe`, `server.dll`,
 `d3d.ren`, `cdaudio.dll` and `ima.dll`. Most of their functions are written,
-but many are not identical yet, and most of the game code is not written. Thus
-they do not run the game yet. It also makes the
+but many are not identical yet, and the client part of the game is not written.
+Thus they do not run the game yet. It also makes the
 launcher, `psycho.exe`, the dedicated server, `dedicated.exe`, and the
-resource DLLs. The game code is started: `object.lto` has its first files, and `cshell.dll` has
-no source. `make help` lists the other
+resource DLLs. Of the game code, the server part (`object.lto`) is written, and
+the client part (`cshell.dll`) has no source yet. `make help` lists the other
 targets. [`docs/BUILDING.md`](docs/BUILDING.md) explains the
 build in detail.
 

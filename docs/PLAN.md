@@ -270,10 +270,12 @@ of the link time in the PE header.
 **The game DLLs**: `docs/surveys/game-code.md` gives the map of the code, the
 patterns of the source, and the open questions.
 
-- `src/game/ObjectDLL/` is the project of `object.lto`. It has the SDK's
-  engine objects, the list of the classes, `CBaseClass` and its helpers.
-  It links with `/FORCE:UNRESOLVED` for now, and the result does not run.
-  Remove that flag when the last function is written.
+- `src/game/ObjectDLL/` is the project of `object.lto`. Each function and
+  each class is written, and the DLL links. 57% of its code is
+  byte-identical, and nearly all of the other functions have the correct
+  logic but different registers or sequences. We did not start the game with
+  it yet.
+- `src/game/Shared/` has the source that the two DLLs use.
 - `progress/gameclasses.py` prints the properties of each class.
 
 ### 6. launcher

@@ -116,10 +116,64 @@ before it in the file. `ObjectGroupMgr::AddGroup` (0x100dcad0) is near for
 this cause: with other functions before it, the same text gives the retail
 bytes. Write the functions of a file in the retail sequence.
 
+- **The sequence in a test.** `if(!p) a; else b;` and `if(p) b; else a;` give
+  different code. `(int)` before an enum value in a loop limit gives `jl`.
+- **`DBOOL` is a `char`**, and a function that gives a `bool` often has the
+  form `bool b = (...); return b;`.
+- **A virtual function that only calls another function.** The vtable has a
+  `jmp` of five bytes. Write the body in a second function
+  (`CArachniClown::Unknown53`).
+- **A table that no function uses.** The compiler removes it if it is static.
+  If retail has it, it is not static (`InputCommands.h`).
+
 ## Open
 
 - `ObjectCreate`'s constructors (0x100525d0, 0x10052780) call
   `ObjectCreateStruct::Clear` (0x1000a480). Our compiler expands it. The
   cause is not known.
-- The project links with `/FORCE:UNRESOLVED` until all functions are written.
-  The result is for the comparison only: **the DLL does not run**.
+- All of the functions of `object.lto` are written, and the DLL links. About
+  740 of them are near: the logic is that of retail, but the compiler makes
+  different code. We did not start the game with this DLL yet.
+- Retail has functions that our compiler expands in the function that calls
+  them (for example `Pool::Clear`, `TickCounterMgr::Take`). They show as not
+  written.
+
+## Possible retail bugs
+
+These mistakes are in functions that are not byte-identical yet. Put an entry
+in `docs/RETAIL_BUGS.md` when the function is identical.
+
+- 0x1006e960, 0x1006e7c0 (`CBaseMonster::AlertNear`,
+  `CBaseMonster::AlertGroup`). When a monster in a script ignores the alarm,
+  the function goes to the next object two times. Thus the object after that
+  monster does not get the alarm. AlertNear also tests if each monster sees
+  its own position, not the position of the monster that gives the alarm.
+- 0x10070d30 (`CBaseMonster::DropItem`). The game must remove an item that a
+  monster drops after five seconds. The function adds the time of the game
+  two times, so the item stays for much longer: for a level that runs for
+  ten minutes, ten minutes and five seconds.
+- 0x1006cc20, 0x100afbd0 (`CBaseAI::SetAnim`, `CUnipsycho::SetAnim`). A
+  monster has 20 animations, 0 to 19. The two functions also accept 20, and
+  read past the end of the table.
+- 0x1007b570 (`CBladeMaster::FindJumps`). If the engine gives an empty list,
+  the function releases it, but it does not return. It then reads the list
+  and releases it again.
+- 0x10086480 (`CGasbag::StartDeflate`). The last of the six cases sets three
+  jets, but it gives the number two. The third jet never shows.
+- 0x100953c0 (`CNodeVolume::FindLinks`). The function releases the list of
+  all node links only if the list is empty. In all other cases the engine
+  keeps it.
+- 0x1007d260 (`CharMgr::GetNext`). The function looks for an object in the
+  list and uses the node without a test. If the object is not in the list,
+  it reads address zero.
+- 0x10037660 (`CDebris::ThrowPieces`). The number of pieces is random from
+  zero to the maximum. The minimum of the object is not used, so an object
+  can break without debris.
+- 0x10037b10 (`CDebris::ReadFlags`). The class has the property
+  "BounceHigh", but the function reads "BounceHi".
+- 0x1003aaf0 (`CBarrel::Explode`). The function removes the object, and then
+  changes the physics flags of the same object.
+- 0x10046620, 0x10046900 (`CLeveleffectTrain::InitialUpdate`,
+  `CLeveleffectTrain::Update`). The first function uses the node "#back" of
+  the model, and the second one uses "#rear". One of the two does not find
+  its node.

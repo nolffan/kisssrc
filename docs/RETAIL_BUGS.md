@@ -525,3 +525,169 @@ Draco animations have their own name. The table also gives "Jump" for the
 landing.
 
 Not fixed, because there is no modern build yet.
+
+### A number of the level can be stored as a text
+
+`object.lto` 0x10104530 (`WorldProperties::PreCreate`,
+`src/game/ObjectDLL/WorldProperties.cpp`). A break is missing after the case
+for a float. The function stores the number in the console variable, and
+then it does the case for a string: it reads the same property as a text and
+stores that in the same variable.
+
+Not fixed, because there is no modern build yet.
+
+### A saved monster loses the time of its path
+
+`object.lto` 0x10076760 (`CBaseMonster::SaveObject`,
+`src/game/ObjectDLL/BaseMonster.cpp`). The function does not save
+m_fPathRetryTime and m_fGibDamage. After a load they have the values of a
+new monster.
+
+Not fixed, because there is no modern build yet.
+
+### The spawners do not save all of their values
+
+`object.lto` 0x10093f50 and 0x10094040 (`CMonsterSpawner::SaveObject` and
+`CMonsterSpawner::LoadObject`, `src/game/ObjectDLL/MonsterSpawner.cpp`). The
+functions save m_bUseMonsterProps two times. The second one is in the place
+of m_bInstantPathing, which is not saved.
+
+Not fixed, because there is no modern build yet.
+
+### A pin of the Meanie Beanie stays after a late update
+
+`object.lto` 0x10093060 (`CMeaniePin::Update`,
+`src/game/ObjectDLL/MeaniePin.cpp`). The test of the end time is reversed.
+The pin goes away if the update comes before the end time, but not if it
+comes after it.
+
+Not fixed, because there is no modern build yet.
+
+### The Meanie Beanie can hit with one foot
+
+`object.lto` 0x100906e0 (`CMeanieBeanie::DamageLimb`,
+`src/game/ObjectDLL/MeanieBeanie.cpp`). The function reads the state of
+"l_foot" for the two feet. A monster that lost only its right foot can still
+kick.
+
+Not fixed, because there is no modern build yet.
+
+### The Meanie Beanie does not save the end of its strafe
+
+`object.lto` 0x10092b00 and 0x10092be0 (`CMeanieBeanie::SaveObject` and
+`CMeanieBeanie::LoadObject`, `src/game/ObjectDLL/MeanieBeanie.cpp`). The
+functions save m_fNextStrafe two times, and m_fStrafeEnd never.
+
+Not fixed, because there is no modern build yet.
+
+### The Tickler charges when the chance says no
+
+`object.lto` 0x100acee0 (`CTickler::CanCharge`,
+`src/game/ObjectDLL/Tickler.cpp`). The test of the chance is reversed: if
+the random number is below the chance to charge, the monster does not
+charge.
+
+Not fixed, because there is no modern build yet.
+
+### A cinematic script that does not load leaks memory
+
+`object.lto` 0x100c50c0 (`LoadScript`,
+`src/game/ObjectDLL/CinematicScript.cpp`). If the file of a cinematic script
+does not load, the function does not delete the new script object.
+
+Not fixed, because there is no modern build yet.
+
+### A script in a saved game that is not found stops the game
+
+`object.lto` 0x1009a250 (`ScriptState::OnLoaded`,
+`src/game/ObjectDLL/ScriptState.cpp`). The function looks for the script by
+its name and uses the result without a test. If the script is not there, it
+reads address zero.
+
+Not fixed, because there is no modern build yet.
+
+### The generic trigger does not save its state
+
+`object.lto` 0x10030190 and 0x10030260 (`CTriggerBrush_Generic::SaveObject`
+and `CTriggerBrush_Generic::LoadObject`,
+`src/game/ObjectDLL/TriggerBrushGeneric.cpp`). The functions save m_bOnEnter
+and m_bOnExit two times. m_bEntered and m_bExited are not saved, so a
+trigger that works one time can work again after a load.
+
+Not fixed, because there is no modern build yet.
+
+### The start point of an exit has two names
+
+`object.lto` 0x1002d1d0 (`CExitTrigger::PreCreate`,
+`src/game/ObjectDLL/ExitTrigger.cpp`). The class has the property
+"StartPointName", but the function reads "StartPoint". The value from the
+level editor is not used.
+
+Not fixed, because there is no modern build yet.
+
+### A damage volume does not save one of its properties
+
+`object.lto` 0x1002f310 (`CTriggerBrushDamage::SaveObject`,
+`src/game/ObjectDLL/TriggerBrushDamage.cpp`). The function does not save
+m_bKillInvulnerable. After a load, the volume does not hurt a player that is
+invulnerable.
+
+Not fixed, because there is no modern build yet.
+
+### One deleted camera point removes all points
+
+`object.lto` 0x100c35c0 (`CCinematicPoint::~CCinematicPoint`,
+`src/game/ObjectDLL/CinematicPoint.cpp`). The destructor clears the full
+list of the points of the level, not only its own entry.
+
+Not fixed, because there is no modern build yet.
+
+### The lock of a script object has two names
+
+`object.lto` 0x10041c30 (`CScriptObject::PreCreate`,
+`src/game/ObjectDLL/ScriptObject.cpp`). The class has the property
+"lock_name", but the function reads "lock_var".
+
+Not fixed, because there is no modern build yet.
+
+### A recharge station has one end of its beam
+
+`object.lto` 0x10001550 (`CRechargeStation::PreCreate`,
+`src/game/ObjectDLL/RechargeStation.cpp`). The function reads the property
+"Emitter1" for the two ends of the beam, and "Emitter2" never.
+
+Not fixed, because there is no modern build yet.
+
+### The parts of Stargrave turn around one axis
+
+`object.lto` 0x10006570 (`CStargraveGib::Update`,
+`src/game/ObjectDLL/StargraveGib.cpp`). The function uses the X axis for the
+three parts of the spin.
+
+Not fixed, because there is no modern build yet.
+
+### The Galaxion keeps a wrong place for its targets
+
+`object.lto` 0x10057c00 (`galaxionProjectile_t::RemoveTarget`,
+`src/game/ObjectDLL/Galaxion.cpp`). When a target goes out of the list, the
+function moves the object and the type of each target after it, but not the
+direction of the swirl.
+
+Not fixed, because there is no modern build yet.
+
+### The errors of a script runner give wrong names
+
+`object.lto` 0x100975a0 (`CScriptRunner::PreCreate`,
+`src/game/ObjectDLL/ScriptMgr.cpp`). The error for a long monster name says
+"TargetGroup". The error for a script name says that the limit is 127, but
+the limit is 64.
+
+Not fixed, because there is no modern build yet.
+
+### A size range of a Strutter is reversed
+
+`object.lto` 0x100a0dd0 (`CStrutterFire::InitialUpdate`,
+`src/game/ObjectDLL/StrutterFire.cpp`). The function asks for a random
+number from 1.1 to 1.0: the larger limit is the first one.
+
+Not fixed, because there is no modern build yet.
