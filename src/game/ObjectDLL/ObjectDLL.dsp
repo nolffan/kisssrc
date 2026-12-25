@@ -101,6 +101,54 @@ SOURCE=.\BaseClass.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Blood.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BoilingTar.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ColdTar.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ColdWater.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Door.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotating2WayVertical.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotatingStayOpen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotatingStayOpenAxis.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorSliding.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ElectrifiedWater.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Ladder.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Lava.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\MultiMgr.cpp
 # End Source File
 # Begin Source File
@@ -141,6 +189,10 @@ SOURCE=.\Print.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\QuickSand.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Random.cpp
 # End Source File
 # Begin Source File
@@ -150,6 +202,14 @@ SOURCE=.\Rotation.cpp
 # Begin Source File
 
 SOURCE=.\SafeRef.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Slime.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SoulSoup.cpp
 # End Source File
 # Begin Source File
 
@@ -242,6 +302,10 @@ SOURCE=.\TriggerCommand.cpp
 # Begin Source File
 
 SOURCE=.\TriggerTeleportStealth.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Volume.cpp
 # End Source File
 # Begin Source File
 
@@ -553,6 +617,10 @@ SOURCE=.\NightmareHead.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Water.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseStargrave.h
 # End Source File
 # Begin Source File
@@ -626,10 +694,6 @@ SOURCE=.\BaseNightmareChild.h
 # Begin Source File
 
 SOURCE=.\BossNode.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\Intersect.h
 # End Source File
 # Begin Source File
 

@@ -161,6 +161,8 @@ class ServerShell : public CServerShellDE
 		char			m_PlayerModel[127];		// +0x4c: "DEFAULT"
 		char			m_Level[127];			// +0xcb
 		char			m_SaveName[127];		// +0x14a
+		DDWORD			GetLoadType()		{return m_nLoadType;}
+
 		int				m_nLoadType;			// +0x1cc
 		GameInfo		m_GameInfo;				// +0x1d0
 		float			m_fIntermission;		// +0x1ae4: the time it started

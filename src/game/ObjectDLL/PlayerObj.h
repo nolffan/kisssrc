@@ -58,6 +58,8 @@ class CPlayerObj : public CBaseClass
 		static bool	IsClass(HOBJECT &hObject);			// 0x100ee900
 		static CPlayerObj*	FromObject(CBaseClass *pObject);	// 0x100ee850
 
+		DVector		GetEyeOffset();						// 0x100f5440: name ours
+		void		PlayVoice(char *pName);				// 0x100f3b60: name ours
 		void		AddVelocity(DVector *pVel);				// 0x100eef50
 		void		WriteMoveParams(HMESSAGEWRITE hWrite);		// 0x100f0030: if MOVECHANGE is set
 		void		LoadCharacter(bool bLocal);					// 0x100f2090: the model of m_nCharacter
@@ -142,6 +144,8 @@ class CPlayerObj : public CBaseClass
 		bool		m_bCrouch;				// +0x2a4
 		DBYTE		m_Unknown2a5[0x13];
 };
+
+inline CPlayerObj*	GetPlayer(HOBJECT hObject)		{return CPlayerObj::FromHandle(hObject);}
 
 // The player of a client, or NULL.
 CPlayerObj*	FindPlayer(HCLIENT hClient);	// 0x100f4370
