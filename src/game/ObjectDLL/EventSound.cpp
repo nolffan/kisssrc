@@ -62,8 +62,8 @@ void CCinematicEventSound::Start()
 	else
 	{
 		ObjectGroup *pGroup = g_pObjectGroupMgr->FindGroup(m_Group);
-		HOBJECT hObject;
-		if(!pGroup || (hObject = pGroup->GetFirst()) == 0)
+		HOBJECT hObject = pGroup ? pGroup->GetFirst() : 0;
+		if(!hObject)
 		{
 			PrintAll("%s Cant find object with group name \"%s\"", m_Context.m_Text, m_Group.m_Text);
 			return;

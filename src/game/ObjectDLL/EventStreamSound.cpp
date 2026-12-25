@@ -94,12 +94,10 @@ class StreamList
 
 		void	Clear()
 		{
+			memset(m_hSounds, 0, sizeof(m_hSounds));
 			m_nSounds = 0;
 			for(int i=0; i < MAX_STREAMS; i++)
-			{
-				m_hSounds[i] = 0;
 				m_Names[i][0] = 0;
-			}
 		}
 
 		void	Add(char *pName, HSOUNDDE hSound)
@@ -218,8 +216,8 @@ void CCinematicEventStreamSound::Start()
 	else
 	{
 		ObjectGroup *pGroup = g_pObjectGroupMgr->FindGroup(m_Group);
-		HOBJECT hObject;
-		if(!pGroup || (hObject = pGroup->GetFirst()) == 0)
+		HOBJECT hObject = pGroup ? pGroup->GetFirst() : 0;
+		if(!hObject)
 		{
 			PrintAll("%s Cant find object with group name \"%s\"", m_Context.m_Text, m_Group);
 			return;
@@ -227,17 +225,18 @@ void CCinematicEventStreamSound::Start()
 		g_pServerDE->GetObjectPos(hObject, &vPos);
 	}
 
+	char *pSound = m_Sound;
 	SoundInfo sound;
 	HSOUNDDE hSound;
 	if(m_nType == SOUND_AMBIENT)
-		hSound = sound.PlayAmbient(m_Sound, &vPos, 2, 1, STREAM_FLAGS);
+		hSound = sound.PlayAmbient(pSound, &vPos, 2, 1, STREAM_FLAGS);
 	else if(m_nType == SOUND_LOCAL)
-		hSound = sound.PlayLocal(m_Sound, 2, STREAM_FLAGS);
+		hSound = sound.PlayLocal(pSound, 2, STREAM_FLAGS);
 	else
-		hSound = sound.Play3D(m_Sound, &vPos, 2, 1, STREAM_FLAGS);
+		hSound = sound.Play3D(pSound, &vPos, 2, 1, STREAM_FLAGS);
 
 	if(hSound)
-		s_Streams.Add(m_Sound, hSound);
+		s_Streams.Add(pSound, hSound);
 }
 
 

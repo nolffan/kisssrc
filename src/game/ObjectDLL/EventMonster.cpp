@@ -103,8 +103,7 @@ void CCinematicEventWakeMonsterGroup::Start()
 	int nAwake = 0;
 	for(HOBJECT hObject = pGroup->GetFirst(); hObject; hObject = pGroup->GetNext())
 	{
-		HOBJECT hMonster = hObject;
-		CBaseMonster *pMonster = CBaseMonster::FromHandle(hMonster);
+		CBaseMonster *pMonster = CBaseMonster::Get(hObject);
 		if(pMonster && !pMonster->Unknown24())
 		{
 			pMonster->SetEnemy(hPlayer);
@@ -116,8 +115,7 @@ void CCinematicEventWakeMonsterGroup::Start()
 		}
 		else
 		{
-			HOBJECT hSpawner = hObject;
-			if(CMonsterSpawner::FromHandle(hSpawner))
+			if(CMonsterSpawner::Get(hObject))
 			{
 				HMESSAGEWRITE hWrite = g_pServerDE->StartMessageToObject(0, hObject, MID_TRIGGER);
 				g_pServerDE->WriteToMessageObject(hWrite, hPlayer);

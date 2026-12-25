@@ -123,30 +123,30 @@ static CCinematicEvent* ParseCCinematicEventScriptObjectPlay(char *pContext, int
 		return 0;
 	if(nArgs == 1)
 		return new CCinematicEventScriptObjectPlay(ppArgs[0]);
-	if(nArgs != 3)
+	if(nArgs == 3)
 	{
-		PrintAll("%s Bad arguments to command \"script_object_play\"", pContext);
-		return 0;
+		float fMin, fMax;
+		if(!ParseUnsignedFloat(ppArgs[1], &fMin))
+		{
+			PrintAll("%s Invalid delay minimum.", pContext);
+			return 0;
+		}
+		if(!ParseUnsignedFloat(ppArgs[2], &fMax))
+		{
+			PrintAll("%s Invalid delay maximum.", pContext);
+			return 0;
+		}
+		if(fMin > fMax)
+		{
+			PrintAll("%s Bad min/max.  Minimum can't be greater than max.", pContext);
+			return 0;
+		}
+
+		return new CCinematicEventScriptObjectPlay(ppArgs[0], fMin, fMax);
 	}
 
-	float fMin, fMax;
-	if(!ParseUnsignedFloat(ppArgs[1], &fMin))
-	{
-		PrintAll("%s Invalid delay minimum.", pContext);
-		return 0;
-	}
-	if(!ParseUnsignedFloat(ppArgs[2], &fMax))
-	{
-		PrintAll("%s Invalid delay maximum.", pContext);
-		return 0;
-	}
-	if(fMin > fMax)
-	{
-		PrintAll("%s Bad min/max.  Minimum can't be greater than max.", pContext);
-		return 0;
-	}
-
-	return new CCinematicEventScriptObjectPlay(ppArgs[0], fMin, fMax);
+	PrintAll("%s Bad arguments to command \"script_object_play\"", pContext);
+	return 0;
 }
 
 

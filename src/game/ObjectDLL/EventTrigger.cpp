@@ -76,7 +76,7 @@ class CCinematicEventTriggerParticleSys : public CCinematicEvent
 	public:
 
 						CCinematicEventTriggerParticleSys()	{}
-						CCinematicEventTriggerParticleSys(char *pName, int nAction);
+						CCinematicEventTriggerParticleSys(char *pName, int nAction, float fTime=0.0f);
 
 		virtual char*	GetName()	{return "CCinematicEventTriggerParticleSys";}	// 0x100be360
 		virtual void	Start();				// 0x100beec0
@@ -118,7 +118,7 @@ class CCinematicEventTriggerSpark : public CCinematicEvent
 	public:
 
 						CCinematicEventTriggerSpark()	{}
-						CCinematicEventTriggerSpark(char *pName, int nAction);
+						CCinematicEventTriggerSpark(char *pName, int nAction, float fTime=0.0f);
 
 		virtual char*	GetName()	{return "CCinematicEventTriggerSpark";}	// 0x100be5c0
 		virtual void	Start();				// 0x100bf1c0
@@ -335,8 +335,8 @@ CCinematicEventTriggerVolume::CCinematicEventTriggerVolume(char *pName, int nAct
 {
 	strncpy(m_Name, pName, sizeof(m_Name)-1);
 	m_Name[sizeof(m_Name)-1] = 0;
-	m_fActionTime = fTime;
 	m_nAction = nAction;
+	m_fActionTime = fTime;
 }
 
 
@@ -429,7 +429,7 @@ void CCinematicEventTriggerVolume::Load(HMESSAGEREAD hRead)
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	CCinematicEventTriggerParticleSys::CCinematicEventTriggerParticleSys   [0x100bee70]
 // ----------------------------------------------------------------------- //
-CCinematicEventTriggerParticleSys::CCinematicEventTriggerParticleSys(char *pName, int nAction)
+CCinematicEventTriggerParticleSys::CCinematicEventTriggerParticleSys(char *pName, int nAction, float fTime)
 {
 	strncpy(m_Name, pName, sizeof(m_Name)-1);
 	m_Name[sizeof(m_Name)-1] = 0;
@@ -591,7 +591,7 @@ void CCinematicEventTriggerSpawner::Load(HMESSAGEREAD hRead)
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	CCinematicEventTriggerSpark::CCinematicEventTriggerSpark   [0x100bf170]
 // ----------------------------------------------------------------------- //
-CCinematicEventTriggerSpark::CCinematicEventTriggerSpark(char *pName, int nAction)
+CCinematicEventTriggerSpark::CCinematicEventTriggerSpark(char *pName, int nAction, float fTime)
 {
 	strncpy(m_Name, pName, sizeof(m_Name)-1);
 	m_Name[sizeof(m_Name)-1] = 0;

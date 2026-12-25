@@ -3,8 +3,8 @@
 // object.lto 0x100b8070 to 0x100b98e0. The names of the events and of the commands are in the
 // retail binary. The other names are ours.
 
-#include <stdio.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include "CinematicEvent.h"
 #include "CinematicScript.h"
 #include "IndexFile.h"
@@ -480,8 +480,8 @@ REGISTER_EVENT(CCinematicEventPrintMessage)
 CCinematicEventPrintMessage::CCinematicEventPrintMessage(int nMessage, bool bColor, float fTime)
 {
 	m_nMessage = nMessage;
-	m_bColor = bColor;
 	m_fShowTime = fTime;
+	m_bColor = bColor;
 }
 
 
@@ -567,8 +567,8 @@ REGISTER_EVENT(CCinematicEventCenterPrint)
 CCinematicEventCenterPrint::CCinematicEventCenterPrint(int nMessage, bool bColor, float fTime)
 {
 	m_nMessage = nMessage;
-	m_bColor = bColor;
 	m_fShowTime = fTime;
+	m_bColor = bColor;
 }
 
 
@@ -730,8 +730,8 @@ CCinematicEventCenterText::CCinematicEventCenterText(char *pText, bool bColor, f
 {
 	strncpy(m_Text, pText, 255);
 	m_Text[255] = 0;
-	m_bColor = bColor;
 	m_fShowTime = fTime;
+	m_bColor = bColor;
 }
 
 

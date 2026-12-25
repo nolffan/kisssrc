@@ -217,9 +217,8 @@ void CCinematicEventCameraPath::SetPoint(int nPoint)
 	if(pPoint)
 	{
 		DVector vPos;
-		DRotation rRot;
-		ROT_INIT(rRot);
 		g_pServerDE->GetObjectPos(pPoint->m_hObject, &vPos);
+		Rotation rRot;
 		g_pServerDE->GetObjectRotation(pPoint->m_hObject, &rRot);
 		SetCinematicCamera(&vPos, &rRot);
 	}

@@ -8,6 +8,7 @@
 
 #include "cpp_server_de.h"
 #include "Rotation.h"
+#include "BossCommon.h"
 #include "VectorNorm.h"
 
 // a*x + b*y + c*z + d = 0.
@@ -93,20 +94,13 @@ struct CameraPlace
 // A point of the curve. The size is 0x38.
 struct CurvePoint
 {
-					CurvePoint()		{ROT_INIT(m_rRot);}
-
-	void			Set(CameraPlace *pPlace)
-	{
-		m_vPos = pPlace->m_vPos;
-		*(DRotation*)&m_rRot = pPlace->m_rRot;
-	}
 	void			SetAngles()			{m_rRot.GetYawPitch(&m_fYaw, &m_fPitch);}
 
 	void			Save(HMESSAGEWRITE hWrite);						// 0x10101e60
 	void			Load(HMESSAGEREAD hRead);						// 0x10101ef0
 
 	DVector			m_vPos;					// +0x00
-	DVector			m_vVel;					// +0x0c
+	Direction		m_vVel;					// +0x0c
 	Rotation		m_rRot;					// +0x18
 	float			m_fYaw;					// +0x28
 	float			m_fPitch;				// +0x2c

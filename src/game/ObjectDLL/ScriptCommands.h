@@ -24,7 +24,16 @@ class CommandLineList
 						CommandLineList()	{m_pFirst = 0; m_nLines = 0;}
 						~CommandLineList()	{Clear();}
 
-		void			Clear();								// 0x100c42e0
+		void			Clear()									// 0x100c42e0
+						{
+							while(m_pFirst)
+							{
+								CommandLine *pNext = m_pFirst->m_pNext;
+								delete m_pFirst;
+								m_pFirst = pNext;
+							}
+							m_nLines = 0;
+						}
 		CommandLine*	Add();									// 0x100c4320: at the end. m_nLines does not change
 
 		CommandLine		*m_pFirst;				// +0x00

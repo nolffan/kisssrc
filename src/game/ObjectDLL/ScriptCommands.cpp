@@ -90,29 +90,11 @@ void ScriptCommands::Load(HMESSAGEREAD hRead)
 }
 
 
-void CommandLineList::Clear()
-{
-	while(m_pFirst)
-	{
-		CommandLine *pNext = m_pFirst->m_pNext;
-		delete m_pFirst;
-		m_pFirst = pNext;
-	}
-	m_nLines = 0;
-}
-
-
 CommandLine* CommandLineList::Add()
 {
 	if(!m_pFirst)
-	{
-		m_pFirst = new CommandLine;
-		return m_pFirst;
-	}
+		return m_pFirst = new CommandLine;
 
-	CommandLine *pLast = m_pFirst;
-	while(pLast->m_pNext)
-		pLast = pLast->m_pNext;
-	pLast->m_pNext = new CommandLine;
-	return pLast->m_pNext;
+	for(CommandLine *pLast = m_pFirst; pLast->m_pNext; pLast = pLast->m_pNext);
+	return pLast->m_pNext = new CommandLine;
 }
