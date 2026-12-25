@@ -101,6 +101,22 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\PlayerRespawn.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FlashEffect.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\OrbitTrail.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Explosion.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\SceneMove.cpp
 # End Source File
 # Begin Source File

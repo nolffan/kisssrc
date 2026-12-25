@@ -107,6 +107,14 @@ class OwnerPtrList
 
 		T*		Get(int i)		{return m_pItems[i];}
 
+		// NULL if there is no item with this number.
+		T* GetItem(int i)
+		{
+			if(i >= 0 && i < m_nItems)
+				return m_pItems[i];
+			return 0;
+		}
+
 		bool AddItem(T *pItem)
 		{
 			if(m_nItems >= m_nMax)

@@ -34,9 +34,13 @@ class PlayerView
 
 						~PlayerView();							// 0x200c0060
 
+		void			SetFlags(DDWORD dwNew, DDWORD dwOld, bool bNew);	// 0x200c0810
 		void			UpdateArmor(DDWORD dwNew, DDWORD dwOld);	// 0x200c0990
 		void			Update();								// 0x200c1560
+		void			ShowNodes();							// 0x200c1b50
+		void			Show(bool bShow);						// 0x200c1bd0
 		void			Term();									// 0x200c1ca0
+		void			Gib();									// 0x200c2830: the body breaks
 
 		DBYTE			m_nID;					// +0x00
 		float			m_fScore;				// +0x04
@@ -56,7 +60,9 @@ class PlayerView
 		HLOCALOBJ		m_hTorso;				// +0x114
 		DBYTE			m_Unknown118[0x6c];
 		WeaponEffect	*m_pWeapons[NUM_VIEW_WEAPONS];	// +0x184
-		DBYTE			m_Unknown1b8[0x2a0];
+		bool			m_Unknown1b8;
+		bool			m_bGone;				// +0x1b9
+		DBYTE			m_Unknown1ba[0x29e];
 };
 
 // An item of the list. The size is 0x468.
@@ -147,6 +153,10 @@ class MoveMgr
 		DBYTE			m_Unknown00[0x44];
 		DDWORD			m_dwFlags;				// +0x44: CONTROL_
 };
+
+// The box of the player. The class does not own them, but its file does.
+extern DVector	g_vPlayerMin;		// 0x201c5d88: -20, -48, -20
+extern DVector	g_vPlayerMax;		// 0x201c5d78: 20, 48, 20
 
 #endif  // __MOVEMGR_H__
 

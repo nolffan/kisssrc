@@ -73,6 +73,7 @@ class SfxRegister
 };
 
 bool	AddEffect(Effect *pEffect);									// 0x200800d0
+void	OnSfxObjectRemove(ObjectRef object, bool bKeepItems);		// 0x20080180
 void	SetRemoveHidden(bool bRemove);								// 0x20080290
 
 #endif  // __SFXMGR_H__
@@ -151,7 +152,7 @@ struct StripRing
 {
 				StripRing()			{m_fAngle = 0.0f; m_fHeight = 10.0f; m_fWidth = 10.0f;}
 
-	void		Set(DVector vPos, DVector vDir, float fRadius, float fAngle);			// 0x200b57b0
+	void		Set(DVector vPos, DVector vDir, float fWidth, float fHeight, float fAngle);	// 0x200b57b0
 	void		Set(AimFrame frame, float fRadius, float fAngle);						// 0x200b58f0
 	void		Set(AimFrame frame, float fWidth, float fHeight, float fAngle);			// 0x200b5950
 
@@ -272,6 +273,7 @@ class SparkSpawn
 
 						SparkSpawn();				// 0x2006ca00
 		Particle*		Create(bool bAdd);			// 0x2006ca40
+		void			Spread(float fYaw, float fPitch, float fRoll);		// 0x2006cb80
 
 		DVector			m_vPos;						// +0x00
 		DVector			m_vDir;						// +0x0c
@@ -519,13 +521,28 @@ class Lightning
 		void			Remove();							// 0x20004b30
 		void			Update(float fTime, DVector *pStart, DVector *pEnd);	// 0x200051b0
 		void			Show(bool bShow);					// 0x20005e30
-		void			SetDelay(float fMin, float fMax)	{m_fMinDelay = fMin; m_fMaxDelay = fMax;}
+		void			SetOffset(float fMin, float fMax)	{m_fMinOffset = fMin; m_fMaxOffset = fMax;}
 
-		char			m_Sprite[0x90];			// +0x00
-		float			m_Unknown90;
-		float			m_Unknown94;
-		float			m_fMinDelay;			// +0x98: until the next shape
-		float			m_fMaxDelay;			// +0x9c
+		void			SetSprite(char *pSprite, int nWidth, int nHeight)
+		{
+			if(!pSprite)
+				return;
+			CopyPathName(m_Sprite, pSprite);
+			m_nWidth = nWidth;
+			m_nHeight = nHeight;
+			m_fMinUV = 1.0f / nWidth;
+			m_fMaxUV = 1.0f - 1.0f / nWidth;
+		}
+
+		char			m_Sprite[0x80];			// +0x00
+		int				m_nWidth;				// +0x80: of the texture. Not sure
+		int				m_nHeight;				// +0x84: not sure
+		float			m_fMinUV;				// +0x88
+		float			m_fMaxUV;				// +0x8c
+		float			m_fWidth;				// +0x90: half of the width of the line
+		float			m_fMinLength;			// +0x94: of a segment
+		float			m_fMinOffset;			// +0x98: for a length of 1
+		float			m_fMaxOffset;			// +0x9c
 		DBYTE			m_Unknowna0[0x3c];
 		bool			m_bStartFlare;			// +0xdc
 		bool			m_bEndFlare;			// +0xdd
@@ -549,6 +566,7 @@ class StripSphere
 						~StripSphere();						// 0x200b67e0
 
 		void			Create(int nSegments, int nStrips, char *pSprite);	// 0x200b67f0
+		void			Update(DVector vPos, DVector vDir, DVector vScale);	// 0x200b68d0
 		void			Update(AimFrame frame, DVector vScale);	// 0x200b6ab0
 		void			DeletePolys();						// 0x200b7250
 		void			Remove();							// 0x200b7280
@@ -629,5 +647,139 @@ class NodeSprite
 };
 
 #endif  // __NODESPRITE_H__
+
+
+#ifndef __EFFECTPOOL_H__
+#define __EFFECTPOOL_H__
+
+// An item of a pool of the client. Each file has its own copies of the two functions.
+class EffectItem
+{
+	public:
+
+						EffectItem()		{m_bUsed = false; m_pNextFree = 0;}
+
+		virtual void	Init()				{}
+		virtual void	Term()				{}
+
+		bool			m_bUsed;			// +0x04
+		EffectItem		*m_pNextFree;		// +0x08
+};
+
+// An item that can be in the list of an ActivePool.
+class ActiveItem : public EffectItem
+{
+	public:
+
+						ActiveItem()		{m_pNextActive = 0;}
+
+		ActiveItem		*m_pNextActive;		// +0x0c
+};
+
+#endif  // __EFFECTPOOL_H__
+
+
+#ifndef __BEAMTRAIL_H__
+#define __BEAMTRAIL_H__
+
+// The two ends of the edge of a trail.
+struct TrailEdge
+{
+	DVector			m_vLeft;
+	DVector			m_vRight;
+};
+
+class TrailSegment;
+
+// A trail of polygons behind an object that moves. The size is 0xa4.
+class BeamTrail
+{
+	public:
+
+						BeamTrail(int nMax);							// 0x2006fd90
+						~BeamTrail();									// 0x2006ff60
+
+		void			Update(DVector *pPos, TrailEdge *pEdge, float fTime);	// 0x200703d0
+		void			Clear();										// 0x20070f00
+		void			SetSprite(char *pSprite)
+		{
+			unsigned int i, j;
+			for(i=0, j=0; i < PATHNAME_LEN-1; i++, j++)
+			{
+				if(!pSprite[i])
+				{
+					if(i < PATHNAME_LEN-1)
+					{
+						m_Sprite[j] = 0;
+						return;
+					}
+					break;
+				}
+				if(pSprite[i] == '\\')
+				{
+					m_Sprite[j] = '/';
+					if(pSprite[i+1] == '\\')
+						i++;
+				}
+				else
+					m_Sprite[j] = pSprite[i];
+			}
+			m_Sprite[PATHNAME_LEN-1] = 0;
+		}
+
+		void			*m_pSegments;				// +0x00
+		int				m_nMax;						// +0x04
+		HLOCALOBJ		m_hLines;					// +0x08
+		float			m_fShrink;					// +0x0c: the length that goes away in one second
+		float			m_fSegmentLength;			// +0x10
+		float			m_fAlpha;					// +0x14
+		float			m_fMaxLength;				// +0x18: 0 if m_fShrink is used
+		float			m_fLength;					// +0x1c
+		bool			m_bUnlit;					// +0x20: the line flag 2
+		bool			m_bNarrow;					// +0x21: the first segment is half as wide
+		bool			m_bAdditive;				// +0x22
+		char			m_Sprite[PATHNAME_LEN];		// +0x23
+};
+
+#endif  // __BEAMTRAIL_H__
+
+
+#ifndef __GRINDERBLAST_H__
+#define __GRINDERBLAST_H__
+
+// The pillar and the lightning where the grinder hits.
+class GrinderBlastCreator : public SfxCreator
+{
+	public:
+
+		virtual void	CreateBlast(HLOCALOBJ hObject, DVector *pPos, DBYTE nSprite);	// 0x2003ec10
+
+		void			*m_pPool;			// +0x04
+};
+
+extern GrinderBlastCreator	g_GrinderBlasts;	// 0x20128788
+
+#endif  // __GRINDERBLAST_H__
+
+
+#ifndef __GIBCLOUD_H__
+#define __GIBCLOUD_H__
+
+class GibCloud;
+
+// The parts of a body that fly. The effects have no name for it yet.
+class GibCloudCreator : public SfxCreator
+{
+	public:
+
+		// pMin and pMax are the box of the body. The function changes the three vectors.
+		virtual void	CreateCloud(DVector *pPos, DVector *pMin, DVector *pMax, float fScale);	// 0x20060540
+
+		OwnerPtrList<GibCloud>	m_List;		// +0x04
+};
+
+extern GibCloudCreator	g_GibClouds;		// 0x201a0f10
+
+#endif  // __GIBCLOUD_H__
 
 #endif  // __EFFECTDECLS_H__

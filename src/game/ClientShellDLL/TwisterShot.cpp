@@ -212,8 +212,8 @@ TwisterShot::TwisterShot()
 {
 	m_Lightning.m_bEndFlare = false;
 	m_Lightning.m_bStartFlare = false;
-	m_Lightning.m_Unknown94 = 32.0f;
-	m_Lightning.SetDelay(0.01f, 0.05f);
+	m_Lightning.m_fMinLength = 32.0f;
+	m_Lightning.SetOffset(0.01f, 0.05f);
 	DVector vPos(0.0f, 0.0f, 0.0f);
 	m_Lightning.Create(&vPos, &vPos);
 	m_Lightning.Show(false);
