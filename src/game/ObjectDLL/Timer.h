@@ -22,7 +22,7 @@ class Timer
 		float		GetFraction();
 		float		GetFractionLeft(float fTime);
 		float		GetFractionLeft();
-		int		IsDone(float fTime);
+		bool		IsDone(float fTime);
 		bool		IsActive();
 		bool		UpdateActive(float fTime);
 		void		SetActive(bool bActive);

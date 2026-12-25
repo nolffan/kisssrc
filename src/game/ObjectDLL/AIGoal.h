@@ -10,14 +10,15 @@
 #include <math.h>
 #include "SafeRef.h"
 
+// The names are in the debug text of the retail binary, except MOVEGOAL_ENEMY.
 enum GoalType
 {
-	GOAL_NONE,
-	GOAL_AVOID,			// a step to the side; the goal before it comes back
-	GOAL_NODE,			// the link to the next node volume
-	GOAL_NODE2,			// the other end of that link
-	GOAL_ENEMY,
-	GOAL_START			// the position where the monster started
+	MOVEGOAL_NONE,
+	MOVEGOAL_TEMP,			// a step to the side; the goal before it comes back
+	MOVEGOAL_LINKSTART,			// the link to the next node volume
+	MOVEGOAL_LINKEND,			// the other end of that link
+	MOVEGOAL_ENEMY,
+	MOVEGOAL_POS			// the position where the monster started
 };
 
 // The size is 0x4c.
@@ -29,7 +30,7 @@ class AIGoal
 
 		void			Clear()								// 0x100043a0
 		{
-			m_nType = GOAL_NONE;
+			m_nType = MOVEGOAL_NONE;
 			m_bSet = false;
 			m_Object.Clear();
 			m_fDist = 0.0f;
@@ -51,7 +52,7 @@ class AIGoal
 
 		void			Push()
 		{
-			if(m_nType != GOAL_AVOID)
+			if(m_nType != MOVEGOAL_TEMP)
 			{
 				m_nOldType = m_nType;
 				m_bOldSet = m_bSet;
@@ -83,7 +84,7 @@ class AIGoal
 
 		void			Set(int nType, DVector vPos, HOBJECT hObject, float fRadius)	// 0x10072d60
 		{
-			if(nType == GOAL_NONE)
+			if(nType == MOVEGOAL_NONE)
 				return;
 
 			Push();

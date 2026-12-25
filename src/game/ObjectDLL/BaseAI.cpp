@@ -165,7 +165,7 @@ void CBaseAI::Update()
 		{
 			if(m_Goal.m_Object)
 				m_Goal.Update();
-			if(m_Goal.m_nType != GOAL_AVOID)
+			if(m_Goal.m_nType != MOVEGOAL_TEMP)
 				TurnToPoint(m_Goal.m_vPos);
 		}
 
