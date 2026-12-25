@@ -100,6 +100,11 @@ class SourceAddresses(dict):
                 if m:
                     put("?FromHandle@%s@" % m[1], int(m[2], 16))
                     continue
+                m = re.match(r"IMPLEMENT_FROMOBJECT\((\w+)\).*" + self.ADDR, line) or \
+                    re.match(r"\w+\* (\w+)::FromObject\(.*" + self.ADDR, line)
+                if m:
+                    put("?FromObject@%s@" % m[1], int(m[2], 16))
+                    continue
                 m = re.search(r"(~?\w+)\(.*" + self.ADDR, line)
                 if not m or line.lstrip().startswith("//"):
                     continue

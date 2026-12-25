@@ -28,7 +28,7 @@ static bool	s_bBlind;		// 0x10156ed5
 IMPLEMENT_GAMECLASS(CBaseAI)		// 0x1006b440
 
 
-CBaseAI* CBaseAI::FromObject(CBaseClass *pObject)
+CBaseAI* CBaseAI::FromObject(CBaseClass *pObject)		// 0x1006b4c0
 {
 	if(pObject)
 	{

@@ -1282,10 +1282,10 @@ void CBaseMonster::DropItem(DVector *pVel)
 	pickupItem_t *pItem = 0;
 	switch(m_nDropItem)
 	{
-		case 0x11:	pItem = earthAmmoItem_t::Create(&create);	break;
-		case 0x12:	pItem = airAmmoItem_t::Create(&create);	break;
-		case 0x13:	pItem = fireAmmoItem_t::Create(&create);	break;
-		case 0x14:	pItem = waterAmmoItem_t::Create(&create);	break;
+		case ITEM_MAGMAAMMO:	pItem = fireAmmoItem_t::Create(&create);	break;
+		case ITEM_WATERAMMO:	pItem = waterAmmoItem_t::Create(&create);	break;
+		case ITEM_AIRAMMO:		pItem = airAmmoItem_t::Create(&create);	break;
+		case ITEM_EARTHAMMO:	pItem = earthAmmoItem_t::Create(&create);	break;
 	}
 
 	if(pItem)

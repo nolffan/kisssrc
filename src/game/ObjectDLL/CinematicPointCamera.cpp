@@ -14,7 +14,7 @@ BEGIN_CLASS(CCinematicPointCamera)
 END_CLASS_DEFAULT_FLAGS(CCinematicPointCamera, CCinematicPoint, NULL, NULL, 0)
 
 
-IMPLEMENT_FROMOBJECT(CCinematicPointCamera)		// 0x100c3ce0
+IMPLEMENT_FROMOBJECT(CCinematicPointCamera)	// 0x100c3ce0
 
 
 CCinematicPointCamera::CCinematicPointCamera(DBYTE nType) : CCinematicPoint(nType)

@@ -148,7 +148,7 @@ DVector	g_vPlayerNegDims(-20.0f, -46.0f, -20.0f);			// 0x10168660
 
 
 IMPLEMENT_FROMHANDLE(CPlayerObj)
-IMPLEMENT_FROMOBJECT(CPlayerObj)
+IMPLEMENT_FROMOBJECT(CPlayerObj)	// 0x100ee850
 
 
 // This one uses the same static variable as FromHandle.

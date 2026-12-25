@@ -48,7 +48,7 @@ static int		s_nNextScript;		// 0x10150ba8
 
 
 IMPLEMENT_GAMECLASS(CDoor)			// 0x10028b50
-IMPLEMENT_FROMOBJECT(CDoor)
+IMPLEMENT_FROMOBJECT(CDoor)	// 0x10028b50
 
 
 CDoor::CDoor() : CBaseClass(OT_WORLDMODEL)

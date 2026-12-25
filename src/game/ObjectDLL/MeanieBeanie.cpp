@@ -475,7 +475,7 @@ void CMeanieBeanie::Unknown54()		// 0x10090d20
 void CMeanieBeanie::MeleeAttack()
 {
 	TraceInfo trace;
-	trace.TraceDir(m_vPos, m_vForward, m_fAttackRange * 0.5f, INTERSECT_OBJECTS | INTERSECT_HPOLY,
+	trace.TraceDir(m_vPos, m_vForward, m_fAttackRange * 0.5f, INTERSECT_OBJECTS | IGNORE_NONSOLID,
 		FilterObject, m_hObject, 0x4043);
 
 	if(trace.m_hObject)

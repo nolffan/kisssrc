@@ -770,7 +770,7 @@ bool LineHitsSphere(DVector *pStart, DVector *pEnd, DVector *pCenter, float fRad
 
 bool CBallBuster::ReflectShot(AimFrame *pAim)
 {
-	if(m_nState == MSTATE_FADE || Unknown24() == true)
+	if(m_nState == MSTATE_PAIN || Unknown24() == true)
 		return false;
 
 	ReflectFrame frame;
@@ -796,7 +796,7 @@ bool CBallBuster::ReflectShot(AimFrame *pAim)
 
 	m_fDeflectEnd = g_pServerDE->GetTime() + 0.467f;
 	m_hAnim = (HMODELANIM)-1;
-	CBaseMonster::SetAnim("Deflect", false);
+	SetAnim("Deflect", false);
 	Unknown46();
 	return true;
 }

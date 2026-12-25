@@ -32,7 +32,7 @@ void AxisRotation::Setup(DVector *pPoint1, DVector *pPoint2)
 	if(fAngle < 0.01f)
 		return;
 
-	if(fAngle > MATH_PI - 0.001f)
+	if(fAngle > MATH_PI - 0.01f)
 	{
 		VEC_SET(m_vUnknown18, 0.0f, 0.0f, -1.0f);
 		return;
