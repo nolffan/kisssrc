@@ -4,6 +4,7 @@
 
 #include <windows.h>
 #include "NewGameMenu.h"
+#include "LevelStats.h"
 #include "MenuCursor.h"
 #include "MenuMgr.h"
 #include "Settings.h"
@@ -209,35 +210,35 @@ Select:
 			}
 			else if(m_nButton == NEWGAMEMENU_LULLABY)
 			{
-				g_nRealm = 0;
+				g_LevelStats.m_nRealm = 0;
 				SetLullaby();
 				m_CharacterMenu.Load();
 				m_pMenuMgr->SetMenu(&m_CharacterMenu);
 			}
 			else if(m_nButton == NEWGAMEMENU_DAYDREAM)
 			{
-				g_nRealm = 0;
+				g_LevelStats.m_nRealm = 0;
 				SetDaydream();
 				m_CharacterMenu.Load();
 				m_pMenuMgr->SetMenu(&m_CharacterMenu);
 			}
 			else if(m_nButton == NEWGAMEMENU_SLEEP)
 			{
-				g_nRealm = 0;
+				g_LevelStats.m_nRealm = 0;
 				SetSleep();
 				m_CharacterMenu.Load();
 				m_pMenuMgr->SetMenu(&m_CharacterMenu);
 			}
 			else if(m_nButton == NEWGAMEMENU_COLD)
 			{
-				g_nRealm = 0;
+				g_LevelStats.m_nRealm = 0;
 				SetCold();
 				m_CharacterMenu.Load();
 				m_pMenuMgr->SetMenu(&m_CharacterMenu);
 			}
 			else if(m_nButton == NEWGAMEMENU_NIGHTMARE)
 			{
-				g_nRealm = 0;
+				g_LevelStats.m_nRealm = 0;
 				SetNightmare();
 				m_CharacterMenu.Load();
 				m_pMenuMgr->SetMenu(&m_CharacterMenu);

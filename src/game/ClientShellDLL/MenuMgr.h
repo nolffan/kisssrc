@@ -40,6 +40,7 @@ enum MenuDialogNumber
 	MENUDIALOG_REPLACEGAME = 3,
 	MENUDIALOG_DELETEGAME = 4,
 	MENUDIALOG_LEAVEGAME = 5,	// the player is in a game
+	MENUDIALOG_CHARACTER = 6,	// the player selected a character that is not the first one
 	MENUDIALOG_MESSAGE = 7,
 	MENUDIALOG_LOADGAME = 9,
 	MENUDIALOG_LOADING = 10,

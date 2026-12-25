@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include "UserMapsMenu.h"
 #include "ClientShell.h"
+#include "LevelStats.h"
 #include "MenuCursor.h"
 #include "MenuMgr.h"
 #include "Settings.h"
@@ -261,9 +262,9 @@ bool UserMapsMenu::StartMap()
 		return false;
 
 	sprintf(sWorld, "%s%s", m_Folder, pMap);
-	g_nRealm = g_pClientShell->GetWorldRealm(sWorld);
-	g_nDifficulty = (int)g_pSettings->m_Group0444[15].GetFloat();
-	g_nCharacter = (int)g_pSettings->m_Group1110[5].GetFloat();
+	g_LevelStats.m_nRealm = g_pClientShell->GetWorldRealm(sWorld);
+	g_LevelStats.m_nDifficulty = (int)g_pSettings->m_Group0444[15].GetFloat();
+	g_LevelStats.m_nCharacter = (int)g_pSettings->m_Group1110[5].GetFloat();
 	return g_pClientShell->StartGame(sWorld, 0, 1, 0, 0, 1) == true ? true : false;
 }
 

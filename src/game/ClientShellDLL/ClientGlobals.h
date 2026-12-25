@@ -17,11 +17,6 @@ extern CClientShell		*g_pClientShell;		// 0x201c8de8
 extern ClientSettings	*g_pSettings;			// 0x201d30e4
 extern MusicMgr			*g_pMusicMgr;			// 0x201d2788
 
-// For the next game.
-extern int				g_nCharacter;			// 0x201c4b24: SETTINGS_PLAYER 5
-extern int				g_nRealm;				// 0x201c4b28
-extern int				g_nDifficulty;			// 0x201c4cb0: SETTINGS_GAME 15, from 0 to 4
-
 extern HLOCALOBJ		g_hNewObject;			// 0x201d91fc: what NEW_OBJECT made last
 
 extern DVector			g_vUnitX;				// 0x201c8dc0: 1, 0, 0

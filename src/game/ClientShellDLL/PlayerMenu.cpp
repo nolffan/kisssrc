@@ -6,6 +6,7 @@
 #include "PlayerMenu.h"
 #include "ConVar.h"
 #include "DisplayMgr.h"
+#include "GameTables.h"
 #include "MenuCheckBox.h"
 #include "MenuControl.h"
 #include "MenuCursor.h"
@@ -36,8 +37,6 @@ static int	s_nRates[] = {3, 6, 10, 15, 20};		// 0x2010b69c
 
 #define NUM_RATES	((int)(sizeof(s_nRates) / sizeof(s_nRates[0])))
 
-static char	*s_pCharacterNames[] = {"The Starbearer", "The Beast King", "The Celestial", "The Demon"};	// 0x20118a6c
-static char	*s_pTitleColors[] = {"Earth", "Wind", "Fire", "Water", "Alpha", "Beta", "Gamma", "Epsilon"};	// 0x20118a2c
 
 // What the screen changes. Apply writes it to the settings.
 static bool		s_bLights;				// 0x20128590
@@ -262,8 +261,8 @@ void PlayerMenu::Load()
 	{
 		MenuOptionList *pItem = (MenuOptionList*)m_pItems[PLAYERMENU_CHARACTER];
 		pItem->LoadList(GetTableString(254), "menu/optscroll_left", "menu/optscroll_right", 214, 18);
-		for(int i=0; i < (int)(sizeof(s_pCharacterNames) / sizeof(s_pCharacterNames[0])); i++)
-			pItem->AddOption(s_pCharacterNames[i]);
+		for(int i=0; i < (int)(sizeof(g_CharacterTitles) / sizeof(g_CharacterTitles[0])); i++)
+			pItem->AddOption(g_CharacterTitles[i]);
 		int nCharacter = (int)g_pSettings->m_Group1110[5].GetFloat();
 		if(nCharacter >= 4 || nCharacter < 0)
 			nCharacter = 0;
@@ -277,8 +276,8 @@ void PlayerMenu::Load()
 	{
 		MenuOptionList *pItem = (MenuOptionList*)m_pItems[PLAYERMENU_TITLECOLOR];
 		pItem->LoadList(GetTableString(255), "menu/optscroll_left", "menu/optscroll_right", 214, 18);
-		for(int i=0; i < (int)(sizeof(s_pTitleColors) / sizeof(s_pTitleColors[0])); i++)
-			pItem->AddOption(s_pTitleColors[i]);
+		for(int i=0; i < (int)(sizeof(g_TeamNames) / sizeof(g_TeamNames[0])); i++)
+			pItem->AddOption(g_TeamNames[i]);
 		DBYTE nColor = (DBYTE)g_pSettings->m_Group1110[4].GetFloat();
 		if(nColor >= 8)
 			nColor = 0;

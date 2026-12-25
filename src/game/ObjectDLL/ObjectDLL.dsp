@@ -1783,7 +1783,7 @@ SOURCE=.\GibDetail.h
 # End Source File
 # Begin Source File
 
-SOURCE=.\GameTables.cpp
+SOURCE=..\Shared\GameTables.cpp
 # End Source File
 # Begin Source File
 

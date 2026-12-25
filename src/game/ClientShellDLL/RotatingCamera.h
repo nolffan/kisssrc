@@ -27,6 +27,15 @@ class CRotatingCamera
 		void			SetDistance(float fDist);		// 0x2002c650
 		void			Rotate(float fPitch, float fYaw);	// 0x2002c770
 
+		void			SetYaw(float fYaw)		{m_fYaw = fYaw;}
+		void			SetPitch(float fPitch)	{m_fPitch = fPitch;}
+		void			SetOffset(float x, float y, float z)
+		{
+			m_vOffset.x = x;
+			m_vOffset.y = y;
+			m_vOffset.z = z;
+		}
+
 		HLOCALOBJ		m_hCamera;				// +0x04
 		float			m_fYaw;					// +0x08
 		float			m_fPitch;				// +0x0c

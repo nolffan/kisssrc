@@ -9,6 +9,7 @@
 #include "LoadGameMenu.h"
 #include "ClientShell.h"
 #include "ClientUtil.h"
+#include "LevelStats.h"
 #include "MenuCursor.h"
 #include "MenuMgr.h"
 #include "OtherParts.h"
@@ -395,9 +396,9 @@ bool LoadGameMenu::LoadGame()
 
 	ReadGame(m_List.GetText(m_nGame), false);
 	ReadSaveInfo(m_List.GetText(m_nGame), &nRealm, &nCharacter, &nDifficulty);
-	g_nDifficulty = nDifficulty;
-	g_nCharacter = nCharacter;
-	g_nRealm = nRealm;
+	g_LevelStats.m_nDifficulty = nDifficulty;
+	g_LevelStats.m_nCharacter = nCharacter;
+	g_LevelStats.m_nRealm = nRealm;
 	if(!g_pClientShell->StartGame(m_World, m_List.GetText(m_nGame), 6, 0, 0, 1))
 	{
 		m_pMenuMgr->CloseDialog();

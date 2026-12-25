@@ -53,7 +53,12 @@ class MenuControl
 			return m_bHighlight == true ? CONTROL_HIGHLIGHT : CONTROL_NORMAL;
 		}
 
+		DDWORD			GetWidth()			{return m_nWidth;}
 		DDWORD			GetHeight()			{return m_nHeight;}
+
+		void			SetLeft(DDWORD x)	{m_nX = x;}
+		void			SetTop(DDWORD y)	{m_nY = y;}
+		void			SetHighlightSound(char *pName)	{m_pHighlightSound = pName;}
 
 		void			SetPos(DDWORD x, DDWORD y)
 		{

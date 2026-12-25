@@ -153,6 +153,10 @@ SOURCE=..\Shared\ExternalData.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\Shared\GameTables.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\Shared\IndexFile.cpp
 # End Source File
 # Begin Source File
@@ -410,6 +414,18 @@ SOURCE=.\StarField.cpp
 # Begin Source File
 
 SOURCE=.\CreditsMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CharacterModels.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CharacterMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ChangeCharacterMenu.cpp
 # End Source File
 # End Target
 # End Project
