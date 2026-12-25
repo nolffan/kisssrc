@@ -129,6 +129,10 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\DebrisTable.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Effect.cpp
 # End Source File
 # Begin Source File
@@ -153,6 +157,18 @@ SOURCE=.\FirePillar.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\FlickerLight.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FlowingWater.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FlyingDebris.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\FlyingSprite.cpp
 # End Source File
 # Begin Source File
@@ -161,7 +177,15 @@ SOURCE=.\FortunadoCloud.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\FountainFlow.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\GasJet.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GibTrail.cpp
 # End Source File
 # Begin Source File
 
@@ -174,6 +198,10 @@ SOURCE=.\GroundWave.cpp
 # Begin Source File
 
 SOURCE=.\GubSplat.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HeartbeatSound.cpp
 # End Source File
 # Begin Source File
 
@@ -205,7 +233,31 @@ SOURCE=.\Particle.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\ParticleEmitter.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ParticleSpawn.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ParticleSystem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlasmaBall.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlasmaSphere.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerSound.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PolyGrid.cpp
 # End Source File
 # Begin Source File
 
@@ -214,6 +266,14 @@ SOURCE=.\RailBeam.cpp
 # Begin Source File
 
 SOURCE=.\SfxMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ShakeEffect.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ShatterGlass.cpp
 # End Source File
 # Begin Source File
 
@@ -234,6 +294,14 @@ SOURCE=.\TicklerHead.cpp
 # Begin Source File
 
 SOURCE=.\TicklerShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TorchFire.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TrainFire.cpp
 # End Source File
 # Begin Source File
 
@@ -262,6 +330,10 @@ SOURCE=.\VelocityTracker.cpp
 # Begin Source File
 
 SOURCE=.\Visual.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WaterLeak.cpp
 # End Source File
 # Begin Source File
 

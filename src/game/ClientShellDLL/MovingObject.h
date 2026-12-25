@@ -21,7 +21,7 @@ class MovingObject
 						~MovingObject();								// 0x200d70c0
 
 		virtual void	Update(float fTime);							// 0x200d7130
-		virtual void	OnTouch(CollisionInfo *pInfo);					// 0x200d73e0
+		virtual void	OnTouch(CollisionInfo *pInfo, float fForce);		// 0x200d73e0
 		virtual void	Reset();										// 0x200d7090
 
 		ObjectRef		m_Object;					// +0x04
@@ -44,7 +44,7 @@ class BouncingObject : public MovingObject
 						~BouncingObject();								// 0x200b7f10
 
 		virtual void	Update(float fTime);							// 0x200b7f20
-		virtual void	OnTouch(CollisionInfo *pInfo);					// 0x200b7f30
+		virtual void	OnTouch(CollisionInfo *pInfo, float fForce);		// 0x200b7f30
 		virtual void	Reset()											// 0x200502d0
 		{
 			m_fGravity = CLIENT_GRAVITY;

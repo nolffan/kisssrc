@@ -55,6 +55,12 @@ inline void DeleteObjectRef(ObjectRef &object)
 	}
 }
 
+// The same for a member that is only a handle.
+inline void DeleteObjectHandle(HLOCALOBJ &hObject)
+{
+	DeleteObjectRef(*(ObjectRef*)&hObject);
+}
+
 inline void SetObjectAlpha(HLOCALOBJ hObject, float fAlpha)
 {
 	float r, g, b, a;

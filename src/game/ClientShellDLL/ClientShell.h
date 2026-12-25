@@ -74,7 +74,7 @@ class CClientShell : public CClientShellDE
 		bool			StartGame(int nMode, char *pWorld, int p3, int p4, char *pFile, int p6);	// 0x200cd030 (the types are not sure)
 		void			GetCameraPos(DVector *pPos);		// 0x200cd8f0
 		void			SetCameraPos(DVector *pPos);		// 0x200cd8d0
-		MoveMgr*		GetMoveMgr()			{return m_pMoveMgr;}	// 0x200cde10
+		MoveMgr*		GetMoveMgr();						// 0x200cde10
 		bool			IsPointClear(DVector vPos);			// 0x200cc690: not sure
 
 		MoveMgr			*m_pMoveMgr;			// +0x5c
