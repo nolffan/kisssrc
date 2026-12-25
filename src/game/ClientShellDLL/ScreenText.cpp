@@ -234,12 +234,13 @@ int ScreenText::CountLines(BitmapFont *pFont, char *pText, DDWORD nWidth)
 {
 	int nLines = 0;
 	char *pEnd = 0;
+	char *pStart = pText;
 
 	do
 	{
-		FindBreak(pFont, pText, true, &pText, &pEnd, nWidth);
+		FindBreak(pFont, pStart, true, &pStart, &pEnd, nWidth);
 		nLines++;
-		pText = pEnd;
+		pStart = pEnd;
 	} while(pEnd);
 	return nLines;
 }

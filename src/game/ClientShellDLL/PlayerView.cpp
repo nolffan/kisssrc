@@ -997,7 +997,7 @@ void PlayerView::ReadState()
 
 	if(!m_bDead)
 	{
-		m_fPitch = (float)(signed char)dwFlags * (MATH_HALFPI/127.0f) * -1.0f;
+		m_fPitch = (float)((float)(signed char)dwFlags * (MATH_HALFPI/127.0f)) * -1.0f;
 		m_fYaw = (float)(int)((dwFlags >> 8) & 0xff) * (MATH_CIRCLE/255.0f);
 	}
 	else if(!bOldDead)
@@ -1155,7 +1155,7 @@ void PlayerView::PlaceHead(HLOCALOBJ hHead, DVector *pPos, DRotation *pRot)
 		return;
 	}
 
-	float fPart = (float)cos(fabs(m_fPitch) * MATH_HALFPI) * 0.75f + 1.0f;
+	float fPart = (float)cos((float)(fabs(m_fPitch) * (1.0/MATH_HALFPI)) * MATH_HALFPI) * 0.75f + 1.0f;
 	if(!m_bDead)
 	{
 		DVector vForward, vUp, vRight;
