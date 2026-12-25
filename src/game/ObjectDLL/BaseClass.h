@@ -13,6 +13,7 @@
 #include "common_de.h"
 
 class ObjectCreate;
+struct DamageInfo;			// Damage.h
 
 // Each class has these two functions. (The names are ours.)
 // FromHandle gives NULL if the object is not of the class.
@@ -41,6 +42,8 @@ class ObjectCreate;
 extern PhysicsLT	*g_pPhysicsLT;				// 0x1016de64
 extern CommonLT		*g_pCommonLT;				// 0x1016de68
 
+extern DVector		g_vZero;					// 0x1016ddf8 (name ours): 0, 0, 0
+
 #define GROUPNAME_LEN		64
 
 // A handle to an object, which the functions get by value. (Name ours.)
@@ -64,6 +67,8 @@ class CBaseClass : public BaseClass
 		virtual			~CBaseClass();
 
 		DECLARE_GAMECLASS(CBaseClass)
+
+		void			SetNextUpdate(float fTime)		{g_pServerDE->SetNextUpdate(m_hObject, fTime);}
 
 		DRESULT			SetClipFlags(D_WORD flags);
 		DRESULT			SetClipToFlags(D_WORD flags);
@@ -89,7 +94,7 @@ class CBaseClass : public BaseClass
 		virtual void	SetGroup(char *pName);
 		virtual void	Unknown18(DDWORD p1)			{}
 		virtual void	Unknown19(DDWORD p1)			{}
-		virtual void	Unknown20(DDWORD p1)			{}
+		virtual void	Unknown20(DamageInfo *pDamage)			{}
 		virtual bool	Unknown21()						{return false;}
 		virtual bool	Unknown22()						{return false;}
 		virtual bool	Unknown23()						{return false;}

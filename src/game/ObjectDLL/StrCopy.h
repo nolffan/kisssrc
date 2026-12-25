@@ -43,6 +43,13 @@ class FixedString
 
 #define PATHNAME_LEN	0x7f
 
+// Copies a name of at most PATHNAME_LEN-1 characters.
+inline void CopyName(char *pDest, char *pSrc)
+{
+	strncpy(pDest, pSrc, PATHNAME_LEN-1);
+	pDest[PATHNAME_LEN-1] = 0;
+}
+
 // Copies a path of at most PATHNAME_LEN-1 characters. Each '\', and each
 // pair of them, becomes one '/'.
 inline void CopyPath(char *pDest, char *pSrc)

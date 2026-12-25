@@ -4,7 +4,7 @@
 
 #include "TriggerBrushDamage.h"
 #include "CharMgr.h"
-#include "DamageInfo.h"
+#include "Damage.h"
 #include "ContainerCodes.h"
 #include "ObjectCreate.h"
 #include "PlayerObj.h"
@@ -182,13 +182,13 @@ void CTriggerBrushDamage::Damage(float fDamage)
 	info.m_fDamage = fDamage;
 	info.m_vDir = g_vZero;
 	info.m_vPos = vPos;
-	info.m_hObject = m_hObject;
-	info.m_hOwner = m_hObject;
+	info.m_hInflictor = m_hObject;
+	info.m_hAttacker = m_hObject;
 	info.m_bKillInvulnerable = m_bKillInvulnerable;
 	info.m_nType = 0x400;
 	info.m_Unknown28 = 1;
 	info.m_Unknown30 = 0;
-	pPlayer->Unknown20((DDWORD)&info);
+	pPlayer->Unknown20(&info);
 }
 
 

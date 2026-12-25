@@ -213,6 +213,10 @@ SOURCE=.\TriggerTeleportStealth.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Volume.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseClass.h
 # End Source File
 # Begin Source File

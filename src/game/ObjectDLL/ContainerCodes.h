@@ -5,6 +5,17 @@
 #ifndef __CONTAINERCODES_H__
 #define __CONTAINERCODES_H__
 
+#define CC_WATER			0x01		// also CVolume
+#define CC_COLDWATER		0x02
+#define CC_ELECTRIFIEDWATER	0x03
+#define CC_LAVA				0x04
+#define CC_SLIME			0x05
+#define CC_SOULSOUP			0x06
+#define CC_BOILINGTAR		0x07
+#define CC_QUICKSAND		0x08
+#define CC_COLDTAR			0x09
+#define CC_BLOOD			0x0a
+#define CC_LADDER			0x17
 #define CC_TRIGGERDOOR		0x1c
 #define CC_EXITTRIGGER		0x1d		// also CTriggerBrush_Generic
 #define CC_TRIGGERCINEMATIC	0x1e
