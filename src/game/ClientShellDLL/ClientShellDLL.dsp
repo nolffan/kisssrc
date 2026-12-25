@@ -436,5 +436,9 @@ SOURCE=.\Interval.cpp
 
 SOURCE=.\ObjectCache.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\PamphletViewer.cpp
+# End Source File
 # End Target
 # End Project

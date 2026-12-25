@@ -28,13 +28,7 @@ class DisplayMgr : public Crosshair
 		void			Flip(DDWORD dwFlags);							// 0x200e2c60
 
 		// From 640 x 480 to the size of the screen.
-		void			ScalePos(DDWORD x, DDWORD y, int *pX, int *pY)	// 0x200e2cc0
-		{
-			float fScaleY = m_nHeight * (1.0f/480.0f);
-			float fScaleX = m_nWidth * (1.0f/640.0f);
-			*pX = (int)(x * fScaleX);
-			*pY = (int)(y * fScaleY);
-		}
+		void			ScalePos(DDWORD x, DDWORD y, int *pX, int *pY);	// 0x200e2cc0
 
 		void			SetClearColor(float r, float g, float b);		// 0x200e3fb0: 0 to 1
 

@@ -185,6 +185,16 @@ void DisplayMgr::Flip(DDWORD dwFlags)
 }
 
 
+// From 640 x 480 to the size of the screen.
+void DisplayMgr::ScalePos(DDWORD x, DDWORD y, int *pX, int *pY)
+{
+	float fScaleY = m_nHeight * (1.0f/480.0f);
+	float fScaleX = m_nWidth * (1.0f/640.0f);
+	*pX = (int)(x * fScaleX);
+	*pY = (int)(y * fScaleY);
+}
+
+
 void DisplayMgr::SetClearColor(float r, float g, float b)
 {
 	m_vClearColor.x = r;
