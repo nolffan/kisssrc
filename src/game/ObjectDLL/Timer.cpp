@@ -90,12 +90,9 @@ float Timer::GetFractionLeft()
 }
 
 
-int Timer::IsDone(float fTime)
+bool Timer::IsDone(float fTime)
 {
-	if(GetFraction(fTime) == 1.0f)
-		return 1;
-
-	return 0;
+	return GetFraction(fTime) == 1.0f;
 }
 
 
