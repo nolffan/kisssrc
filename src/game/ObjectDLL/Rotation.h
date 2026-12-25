@@ -10,6 +10,14 @@
 // The cast is necessary for the retail code: it has two multiplications.
 #define DEG_TO_RAD(a)	((float)((a) * MATH_PI) * (1.0f/180.0f))
 
+// The same data as a DVector.
+class VectorCopy : public DVector
+{
+	public:
+
+		void		Set(const DVector &other)	{x = other.x; y = other.y; z = other.z;}	// 0x10006ad0
+};
+
 // The same data as a DRotation.
 class Rotation : public DRotation
 {
@@ -21,6 +29,11 @@ class Rotation : public DRotation
 						m_Spin = 1.0f;
 					}
 					Rotation(DVector *pAxis, float fAngle);
+		void		operator=(const Rotation &other)		// 0x1005b530
+		{
+			((VectorCopy*)&m_Vec)->Set(other.m_Vec);
+			m_Spin = other.m_Spin;
+		}
 		void		SetAxis(DVector *pAxis, float fAngle);
 		void		SetEuler(float fYaw, float fPitch, float fRoll);
 		void		Align(DVector *pForward, DVector *pUp);

@@ -157,6 +157,17 @@ GalaxionWeapon::GalaxionWeapon(CPlayerObj *pPlayer)
 }
 
 
+// Galaxion, Stargaze and ZeroCannon have the same function.
+bool GalaxionWeapon::Attack(WeaponAttack *pAttack)
+{
+	if(!PlayerWeapon::Attack(pAttack))
+		return false;
+
+	Launch(m_pPlayer, pAttack, 1);
+	return true;
+}
+
+
 BEGIN_CLASS(galaxionProjectile_t)
 END_CLASS_DEFAULT_FLAGS(galaxionProjectile_t, CBaseClass, NULL, NULL, CF_HIDDEN)
 

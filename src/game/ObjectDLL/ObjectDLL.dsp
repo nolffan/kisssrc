@@ -791,5 +791,13 @@ SOURCE=.\Stargaze.cpp
 
 SOURCE=.\Twister.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\WindBlade.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ZeroCannon.cpp
+# End Source File
 # End Target
 # End Project
