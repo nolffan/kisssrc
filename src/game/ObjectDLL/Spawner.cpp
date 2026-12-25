@@ -21,6 +21,7 @@
 #include "Sound.h"
 #include "Spawner.h"
 #include "../Shared/MsgIds.h"
+#include "Trace.h"
 
 #define SPAWNER_CLIPTO		0x6003
 #define SPAWNER_HEALTH		250.0f
@@ -37,8 +38,6 @@
 // A beam between nodes of two models, with the indices of their names.
 void	StartIndexBeam(HOBJECT hObject1, int nNode1, HOBJECT hObject2, int nNode2, int nSprite, DDWORD dwFlags);	// 0x100d9ff0
 
-// Tells if a line between the two objects is free.
-bool	CanObjectSee(HOBJECT hFrom, HOBJECT hTo);		// 0x100f88f0
 
 struct SpawnerNode
 {
@@ -456,7 +455,7 @@ void CSpawner::UpdateDormant()
 			CPlayerObj *pPlayer = CPlayerObj::Get(hPlayer);
 			if(pPlayer && !pPlayer->m_Unknown140)
 			{
-				if(m_bSeePlayer != 1 || CanObjectSee(m_hObject, hPlayer))
+				if(m_bSeePlayer != 1 || CanSee(m_hObject, hPlayer))
 					break;
 			}
 		}

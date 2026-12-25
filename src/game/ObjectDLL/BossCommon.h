@@ -7,6 +7,7 @@
 
 #include <math.h>
 #include <string.h>
+#include "Curve.h"
 #include "BaseClass.h"
 #include "BoundingBox.h"
 #include "SpriteEffects.h"
@@ -15,6 +16,7 @@
 #include "Gibs.h"
 #include "MotionMath.h"
 #include "StrCopy.h"
+#include "Trace.h"
 
 // The health bar of a boss. A bar shows if the console variable DamageBars is
 // not less than m_nLevel. The size is 0x2c.
@@ -102,7 +104,6 @@ class Direction : public DVector
 };
 
 // Gives false for the object that is pUserData.
-DBOOL	RayFilter(HOBJECT hObject, void *pUserData);				// 0x10102730
 
 // The commands of MID_CINEMATIC to the clients. (The names are ours.)
 void	StartCinematic();											// 0x100c5880: command 4
@@ -156,22 +157,6 @@ inline float LineLengthXZ2(float x, float z)
 		return 0.0f;
 	return (float)sqrt(fLen);
 }
-
-// A function that some points give, with a line between two points.
-class Curve
-{
-	public:
-
-					Curve();										// 0x10002c40
-					~Curve();										// 0x10002c50
-
-		void		SetLine(float x1, float y1, float x2, float y2);	// 0x10102c70
-		void		AddPoint(float x, float y);						// 0x10102ca0
-		float		Get(float x);									// 0x10102db0
-
-		DDWORD		m_Unknown00;
-		DDWORD		m_Unknown04;
-};
 
 // A string property goes to an array of 127 characters.
 #define COPY_SCRIPTNAME(dest, src) \

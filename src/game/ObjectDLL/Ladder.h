@@ -21,6 +21,7 @@ class CLadder : public CVolume
 		virtual void	InitialUpdate(int nType);							// 0x10032920
 		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);		// 0x10032980
 		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x10032950
+		virtual void	ApplyGravity(ContainerPhysics *pPhysics)	{}		// 0x100d3d40
 
 		DBYTE			m_nDir;				// +0x224: the yaw, 0 to 255
 };

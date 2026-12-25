@@ -40,7 +40,7 @@ class SafeRef
 		void			Link();
 		void			Unlink();
 
-		static void		Replace(HOBJECT hOld, HOBJECT hNew);
+		static void		Replace(HOBJECT hOld, HOBJECT hNew);	// 0x100f94e0
 
 		HOBJECT			m_hObject;
 };

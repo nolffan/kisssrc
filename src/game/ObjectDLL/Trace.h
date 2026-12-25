@@ -98,7 +98,12 @@ class TraceInfo
 		float		m_fDist;				// +0x2c
 };
 
+// The filters of the rays. The user data is a handle, or NULL.
+DBOOL	FilterObject(HOBJECT hObject, void *pUserData);			// 0x10102730: all objects but this one
 DBOOL	TraceFilterWorld(HOBJECT hObject, void *pUserData);		// 0x10102750: the world models only
-DBOOL	TraceFilterObject(HOBJECT hObject, void *pUserData);	// 0x10102730: all, but not pUserData
+DBOOL	FilterWorld(HOBJECT hObject, void *pUserData);			// 0x10102770: the world and the solid world models
+
+// Tells if a line between the two objects is free.
+bool	CanSee(HOBJECT hFrom, HOBJECT hTo);						// 0x100f88f0
 
 #endif  // __TRACE_H__

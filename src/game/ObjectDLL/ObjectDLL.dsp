@@ -589,6 +589,62 @@ SOURCE=.\Gib.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\SoundState.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\AxisRotation.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Curve.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SurfaceSprite.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerInventory.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Trace.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TickCounter.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GenericTarget.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Grapple.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DemoPlayerModel.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponData.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ViewCone.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SaveGameObject.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ClientSFX.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\PlayerStart.cpp
 # End Source File
 # Begin Source File

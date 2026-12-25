@@ -55,6 +55,9 @@ class TickCounterMgr
 {
 	public:
 
+					TickCounterMgr();	// 0x101026d0
+					~TickCounterMgr();	// 0x101026b0
+
 		TickCounter* Get(int i)
 		{
 			if(i >= m_nMax)

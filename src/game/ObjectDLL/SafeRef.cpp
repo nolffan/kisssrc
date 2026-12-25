@@ -101,3 +101,50 @@ void SafeRef::Unlink()
 		}
 	}
 }
+
+
+// Removes the first node of the object from the table, and gives its reference.
+inline SafeRef* TakeSafeRef(HOBJECT hObject)
+{
+	int i = HashHandle(hObject);
+	SafeRefNode *pNode = g_SafeRefs[i];
+	if(!pNode)
+		return 0;
+
+	if(pNode->m_hObject == hObject)
+	{
+		SafeRef *pRef = pNode->m_pRef;
+		SafeRefNode *pNext = pNode->m_pNext;
+		delete pNode;
+		g_SafeRefs[i] = pNext;
+		return pRef;
+	}
+
+	while(pNode->m_pNext)
+	{
+		if(pNode->m_pNext->m_hObject == hObject)
+		{
+			SafeRef *pRef = pNode->m_pNext->m_pRef;
+			SafeRefNode *pNext = pNode->m_pNext->m_pNext;
+			SAFE_DELETE(pNode->m_pNext);
+			pNode->m_pNext = pNext;
+			return pRef;
+		}
+		pNode = pNode->m_pNext;
+	}
+	return 0;
+}
+
+
+void SafeRef::Replace(HOBJECT hOld, HOBJECT hNew)
+{
+	if(!hOld || hOld == hNew)
+		return;
+
+	SafeRef *pRef;
+	while((pRef = TakeSafeRef(hOld)) != 0)
+	{
+		pRef->m_hObject = hNew;
+		pRef->Link();
+	}
+}

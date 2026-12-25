@@ -28,7 +28,6 @@
 #define FRICTION			5.0f
 #define MONSTER_TYPES_1		0x6083		// the items of these monsters have a different count
 
-bool	CheckMiscFlags(int nDifficulty, DDWORD dwFlags);	// 0x100f9000
 void	HideDamageBar(HOBJECT *phObject);					// 0x100eaa10
 
 // These make the items that a monster can drop.

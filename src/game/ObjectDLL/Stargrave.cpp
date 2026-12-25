@@ -434,7 +434,7 @@ void CStargrave::ShootBeams()
 	g_pServerDE->GetModelNodeTransform(m_hObject, "#rhand", &vHand, &rRot);
 	VEC_SUB(vDir, vTarget, vHand);
 	VEC_NORM(vDir);
-	trace.TraceDir(vHand, vDir, BEAM_LENGTH, 5, RayFilter, (void*)m_hObject, 0x4243);
+	trace.TraceDir(vHand, vDir, BEAM_LENGTH, 5, FilterObject, (void*)m_hObject, 0x4243);
 	vEnd = trace.m_vPoint;
 	if(trace.m_hObject)
 	{
@@ -454,7 +454,7 @@ void CStargrave::ShootBeams()
 	g_pServerDE->GetModelNodeTransform(m_hObject, "#lhand", &vHand, &rRot);
 	VEC_SUB(vDir, vTarget, vHand);
 	VEC_NORM(vDir);
-	trace.TraceDir(vHand, vDir, BEAM_LENGTH, 5, RayFilter, (void*)m_hObject, 0x4243);
+	trace.TraceDir(vHand, vDir, BEAM_LENGTH, 5, FilterObject, (void*)m_hObject, 0x4243);
 	vEnd = trace.m_vPoint;
 	if(trace.m_hObject)
 	{

@@ -639,7 +639,7 @@ void CNightmareSpider::Melee()
 	VEC_NORM(vDir);
 
 	TraceInfo trace;
-	trace.TraceDir(vPos, vDir, 192.0f, 5, RayFilter, (void*)m_hObject, 0x4043);
+	trace.TraceDir(vPos, vDir, 192.0f, 5, FilterObject, (void*)m_hObject, 0x4043);
 	if(!trace.m_hObject)
 		return;
 
@@ -878,7 +878,7 @@ void CNightmareSpider::UpdateCamera(float fRate, float fUpRate, float fDist)
 	TraceInfo trace;
 	VEC_MULSCALAR(vDir, vDir, fScale);
 	VEC_NEGATE(vBack, vDir);
-	trace.TraceDir(m_vCameraCenter, vBack, fLength, 5, RayFilter, (void*)m_hObject, 0x6003);
+	trace.TraceDir(m_vCameraCenter, vBack, fLength, 5, FilterObject, (void*)m_hObject, 0x6003);
 	if(trace.m_fFraction != 1.0f)
 	{
 		fLength = trace.m_fFraction * fLength - 16.0f;

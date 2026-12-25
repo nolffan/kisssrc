@@ -526,7 +526,7 @@ void CHeadless::MeleeAttack()
 {
 	TraceInfo trace;
 	trace.TraceDir(m_vPos, m_vForward, m_fAttackRange * 0.5f, INTERSECT_OBJECTS | INTERSECT_HPOLY,
-		TraceFilterObject, m_hObject, 0x4043);
+		FilterObject, m_hObject, 0x4043);
 
 	if(trace.m_hObject)
 	{

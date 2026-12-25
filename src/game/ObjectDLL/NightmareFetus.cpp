@@ -554,7 +554,7 @@ void CNightmareFetus::Melee()
 	VEC_NORM(vDir);
 
 	TraceInfo trace;
-	trace.TraceDir(m_vPos, vDir, 256.0f, 3, RayFilter, (void*)m_hObject, 0x4043);
+	trace.TraceDir(m_vPos, vDir, 256.0f, 3, FilterObject, (void*)m_hObject, 0x4043);
 	if(!trace.m_hObject || trace.m_hObject != m_hTarget)
 		return;
 

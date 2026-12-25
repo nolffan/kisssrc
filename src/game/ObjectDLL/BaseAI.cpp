@@ -11,8 +11,8 @@
 #include "Rotation.h"
 #include "Intersect.h"
 #include "SaveLoad.h"
+#include "Gib.h"
 
-void AddSurfaceSprite(HPOLY hPoly, DPlane *pPlane, DDWORD dwUnknown, DVector *pDir, char *pSprite);	// 0x10102350 (name ours)
 
 extern char	*g_RedSplats[];			// 0x10141944
 extern char	*g_GreenSplats[];		// 0x10141958
@@ -316,7 +316,7 @@ void CBaseAI::AddSplat(SplatInfo *pInfo)
 			pSprite = g_GreenSplats[RandomInt(0, 3)];
 		else
 			pSprite = g_RedSplats[RandomInt(0, 4)];
-		AddSurfaceSprite(pInfo->m_hPoly, &plane, pInfo->m_Unknown04, &vDir, pSprite);
+		AddSurfaceSprite(pInfo->m_hPoly, &plane.m_Normal, pInfo->m_Unknown04, &vDir, pSprite);
 	}
 }
 

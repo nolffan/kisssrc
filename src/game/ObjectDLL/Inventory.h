@@ -47,15 +47,17 @@ class Inventory
 		int				m_nTypes;			// +0x0c
 };
 
-// The inventory of a player. Not complete.
+// The inventory of a player. The virtual functions send the change to the client.
 class PlayerInventory : public Inventory
 {
 	public:
 
 		void			SetPlayer(class CPlayerObj *pPlayer);	// 0x100dd450
 		void			AddAndSend(int nID);				// 0x101024b0
-		void			RemoveAndSend(int nID);				// 0x10102570
-		void			Add(int nID, int nCount, int nUnused);	// 0x101025f0
+		virtual void	Add(int nID, int nCount);			// 0x10102500
+		bool			RemoveAndSend(int nID);				// 0x10102570
+		virtual bool	Remove(int nID, int nCount);		// 0x10102580
+		bool			Remove(int nID, int nCount, bool bSend);	// 0x101025f0
 		void			Clear(bool bSend);					// 0x10102620
 
 		class CPlayerObj	*m_pPlayer;		// +0x10

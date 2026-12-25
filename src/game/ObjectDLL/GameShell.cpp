@@ -561,7 +561,7 @@ void ServerShell::OnMessage(HCLIENT hSender, DBYTE messageID, HMESSAGEREAD hMess
 			char nCount = (char)g_pServerDE->ReadFromMessageByte(hMessage);
 			pPlayer = (CPlayerObj*)pServerDE->GetClientUserData(hSender);
 			if(pPlayer && pPlayer->m_pInventory)
-				pPlayer->m_pInventory->Add(nItem, nCount, 0);
+				pPlayer->m_pInventory->Remove(nItem, nCount, false);
 			break;
 		}
 
@@ -926,7 +926,7 @@ void ServerShell::HandleLoadGame(HCLIENT hClient, HMESSAGEREAD hMessage)
 void ServerShell::RemoveUnsaved(ObjectList *pList)
 {
 	Unknown_100c5d40(pList);
-	g_pObjectGroupMgr->RemoveObjects(pList);
+	g_pObjectGroupMgr->AddSaveObjects(pList);
 	g_Pool.RemoveObjects(pList);
 	AddLevelVarSaveObject(pList);
 	g_WaterMeshes.AddSaveObjects(pList);

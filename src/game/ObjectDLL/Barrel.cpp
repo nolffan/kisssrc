@@ -28,7 +28,6 @@ END_CLASS_DEFAULT_FLAGS(CBarrel, CBaseClass, NULL, NULL, 0)
 #define BARREL_DAMAGE			120.0f
 #define USERFLAG2_CANUSE		0x80000000		// name ours
 
-DBOOL	FilterWorld(HOBJECT hObject, void *pUserData);			// 0x10102770: the world and the solid world models
 
 
 IMPLEMENT_GAMECLASS(CBarrel)		// 0x1003a4b0

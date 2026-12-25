@@ -316,6 +316,13 @@ class GrowArray
 			return true;
 		}
 
+		bool AddUnique(T item)
+		{
+			if(!item || Contains(item))
+				return false;
+			return Add(item);
+		}
+
 		T		*m_pItems;		// +0x00
 		int		m_nCur;			// +0x04: for GetFirst and GetNext
 		int		m_nItems;		// +0x08
@@ -347,7 +354,10 @@ class ObjectGroup : public GrowArray<HOBJECT>
 		bool	AddDead();		// 0x100dc710 (name ours): one more object to the count of the CGroupTrigger
 		bool	RemoveDead();	// 0x100dc750 (name ours): one less
 
-		char	m_Name[64];		// +0x10
+		void	Save(HMESSAGEWRITE hWrite, DDWORD dwParam);			// 0x100dc790
+	static void	Load(HMESSAGEREAD hRead, DDWORD dwParam);		// 0x100dc820
+
+	char	m_Name[64];		// +0x10
 		HOBJECT	m_hTrigger;		// +0x50: the CGroupTrigger of the group
 };
 
@@ -360,7 +370,7 @@ class ObjectGroupMgr : public OwnerPtrList<ObjectGroup>
 						~ObjectGroupMgr()							{DeleteAll();}
 
 		ObjectGroup*	AddGroup(char *pName);	// 0x100dcad0
-		void			RemoveObjects(ObjectList *pList);	// 0x100dca60: not written
+		void			AddSaveObjects(ObjectList *pList);	// 0x100dca60
 
 		ObjectGroup* FindGroup(char *pName)
 		{

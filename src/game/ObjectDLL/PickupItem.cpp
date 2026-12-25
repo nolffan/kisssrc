@@ -19,7 +19,6 @@
 #include "ServerShell.h"
 
 extern int	g_nDifficulty;								// 0x1015b678 (name ours)
-bool		CheckMiscFlags(int nDifficulty, DDWORD dwFlags);	// 0x100f9000 (name ours)
 
 inline bool IsInDifficulty(DDWORD dwFlags)
 {

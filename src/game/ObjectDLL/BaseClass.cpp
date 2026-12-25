@@ -7,8 +7,8 @@
 #include "ObjectGroup.h"
 #include "PropReader.h"
 #include "PickupItem.h"
+#include "SafeRef.h"
 
-void RemoveObjectTimers(HOBJECT hObject, HOBJECT hOther);		// 0x100f94e0 (name ours)
 
 
 BEGIN_CLASS(CBaseClass)
@@ -35,7 +35,7 @@ CBaseClass::CBaseClass(DBYTE nType) : BaseClass(nType)
 
 CBaseClass::~CBaseClass()
 {
-	RemoveObjectTimers(m_hObject, 0);
+	SafeRef::Replace(m_hObject, 0);
 }
 
 

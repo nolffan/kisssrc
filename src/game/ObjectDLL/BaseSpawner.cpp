@@ -18,7 +18,6 @@
 #include "Trace.h"
 #include "../Shared/MsgIds.h"
 
-bool	CheckMiscFlags(int nDifficulty, DDWORD dwFlags);	// 0x100f9000
 
 extern int	g_nDifficulty;				// 0x1015b678
 
@@ -398,7 +397,7 @@ void CBaseSpawner::CheckActivator()
 		DVector vPos;
 		g_pServerDE->GetObjectPos(m_hActivator, &vPos);
 		g_pServerDE->GetObjectPos(m_hObject, &m_vPos);
-		trace.Trace(m_vPos, vPos, IGNORE_NONSOLID | INTERSECT_HPOLY | INTERSECT_OBJECTS, TraceFilterObject, m_hObject, 1);
+		trace.Trace(m_vPos, vPos, IGNORE_NONSOLID | INTERSECT_HPOLY | INTERSECT_OBJECTS, FilterObject, m_hObject, 1);
 		if(trace.m_fFraction == 1.0f || trace.m_hObject == m_hActivator)
 			m_bVisible = true;
 	}

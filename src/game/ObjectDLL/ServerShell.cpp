@@ -56,7 +56,6 @@ class CarryOver
 extern CarryOver	g_CarryOver;
 
 PhysicsLT	*g_pPhysicsLT;
-TickCounterMgr	g_TickCounters;
 MarkerList	*g_pMarkerList;
 CommonLT	*g_pCommonLT;
 ServerShell	*g_pServerShell;

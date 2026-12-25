@@ -1,6 +1,6 @@
 // Print.cpp -- the text that the server sends to the clients and to the console.
 //
-// object.lto 0x100f8890 to 0x100f9000. The names are ours.
+// object.lto 0x100f8890 to 0x100f91a0. The names are ours.
 
 #include <stdio.h>
 #include <stdarg.h>
@@ -8,8 +8,12 @@
 #include "Print.h"
 #include "../Shared/MsgIds.h"
 #include "ServerShell.h"
+#include "TickCounter.h"
+#include "Trace.h"
 
 extern ServerDE	*g_pServerDE;
+
+extern int		g_nObjectVisibleTicks;	// 0x1016de58
 
 static LMessage	*g_pNewMessage;			// 0x10168a64
 static char		g_szText[0x800];		// 0x10168a68
@@ -40,6 +44,25 @@ LMessage* CreateMessage()
 
 
 // The unit is 1/8 second. 0 is 1/8 second.
+bool CanSee(HOBJECT hFrom, HOBJECT hTo)
+{
+	DVector vFrom, vTo;
+
+	g_TickCounters.Start(g_nObjectVisibleTicks);
+
+	g_pServerDE->GetObjectPos(hFrom, &vFrom);
+	g_pServerDE->GetObjectPos(hTo, &vTo);
+
+	TraceInfo trace;
+	trace.Trace(vFrom, vTo, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY, 0, 0, 1);
+	if(trace.m_fFraction == 1.0f)
+		return true;
+
+	g_TickCounters.Stop(g_nObjectVisibleTicks);
+	return false;
+}
+
+
 DBYTE TimeToByte(float fTime)
 {
 	if(fTime < 0.125f)
@@ -180,6 +203,53 @@ void PrintAll(char *pFormat, ...)
 DBOOL IsPrintAllOn()
 {
 	return g_pServerShell->m_GameInfo.m_nType == 0;
+}
+
+
+#define MISCFLAG_EASY		0x01			// names ours
+#define MISCFLAG_NORMAL		0x02
+#define MISCFLAG_HARD		0x04
+#define MISCFLAG_NOTSINGLE	0x08
+#define MISCFLAG_NOTMULTI	0x10
+
+bool CheckMiscFlags(int nDifficulty, DDWORD dwFlags)
+{
+	bool bMulti = false;
+	if(g_pServerShell)
+		bMulti = g_pServerShell->IsMultiplayer();
+
+	if(bMulti == true)
+	{
+		if(dwFlags & MISCFLAG_NOTMULTI)
+			return false;
+	}
+	else if(!bMulti)
+	{
+		if(dwFlags & MISCFLAG_NOTSINGLE)
+			return false;
+	}
+
+	switch(nDifficulty)
+	{
+		case 0:
+		case 1:
+			if(dwFlags & MISCFLAG_EASY)
+				return true;
+			break;
+
+		case 2:
+			if(dwFlags & MISCFLAG_NORMAL)
+				return true;
+			break;
+
+		case 3:
+		case 4:
+			if(dwFlags & MISCFLAG_HARD)
+				return true;
+			break;
+	}
+
+	return false;
 }
 
 

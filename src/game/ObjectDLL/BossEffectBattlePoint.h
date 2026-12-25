@@ -18,6 +18,7 @@ class CBossEffectBattlePoint : public CBossEffect
 		static CBossEffectBattlePoint*	Create(ObjectCreateStruct *pStruct);	// 0x100138a0
 		static CBossEffectBattlePoint*	Spawn(DBYTE nEffect, DBYTE nVal);		// 0x10013940
 
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10021570
 		virtual void	InitialUpdate(int nType);					// 0x100139a0
 };
 

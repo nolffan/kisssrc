@@ -52,6 +52,7 @@
 #include "WeaponType.h"
 #include "WindBlade.h"
 #include "ZeroCannon.h"
+#include "Gib.h"
 
 #define MAX_HEALTH			25.0f
 #define MAX_BONUSHEALTH		250.0f
@@ -98,7 +99,6 @@ class CFatGub : public CBaseClass
 		SafeRef		m_hOwner;					// +0x58
 };
 
-DBOOL	CanSee(HOBJECT hFrom, HOBJECT hTo);		// 0x100f88f0
 
 float	g_fAvatarJumpVel = 339.0f;		// 0x101488f8
 float	g_fAvatarRunVel = 480.0f;		// 0x101488fc
@@ -116,7 +116,6 @@ float	g_fElderWalkVel = 320.0f;		// 0x10148920
 #define MAX_PURIFIERS	30.0f
 
 extern char	*g_RedSplats[];				// 0x10141944
-void	AddSurfaceSprite(HPOLY hPoly, DPlane *pPlane, DDWORD dwUnknown, DVector *pDir, char *pSprite);	// 0x10102350
 
 static float	s_fLastThrow;					// 0x101686a0
 
@@ -2368,7 +2367,7 @@ void CPlayerObj::HandleUseAction(HMESSAGEREAD hMessage)
 	VEC_ADDSCALED(vEnd, vPos, vForward, 150.0f);
 
 	TraceInfo trace;
-	trace.Trace(vPos, vEnd, INTERSECT_OBJECTS | INTERSECT_HPOLY, TraceFilterObject, m_hObject, 0x6003);
+	trace.Trace(vPos, vEnd, INTERSECT_OBJECTS | INTERSECT_HPOLY, FilterObject, m_hObject, 0x6003);
 
 	HOBJECT hObject = trace.m_hObject;
 	if(hObject)
@@ -2861,7 +2860,7 @@ void CPlayerObj::AddSplat(SplatInfo *pInfo)
 
 	DPlane plane = pInfo->m_Plane;
 	DVector vDir = pInfo->m_vDir;
-	AddSurfaceSprite(pInfo->m_hPoly, &plane, pInfo->m_Unknown04, &vDir, g_RedSplats[RandomInt(0, 4)]);
+	AddSurfaceSprite(pInfo->m_hPoly, &plane.m_Normal, pInfo->m_Unknown04, &vDir, g_RedSplats[RandomInt(0, 4)]);
 }
 
 

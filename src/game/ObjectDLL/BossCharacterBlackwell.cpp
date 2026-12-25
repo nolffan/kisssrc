@@ -855,7 +855,7 @@ bool CBossCharacterBlackwell::CanSeePlayer()
 {
 	TraceInfo trace;
 
-	trace.Trace(m_vPos, m_vPlayer, 3, RayFilter, (void*)m_hObject, 0x4043);
+	trace.Trace(m_vPos, m_vPlayer, 3, FilterObject, (void*)m_hObject, 0x4043);
 	HOBJECT hObject = trace.m_hObject;
 	if(!hObject)
 		return false;

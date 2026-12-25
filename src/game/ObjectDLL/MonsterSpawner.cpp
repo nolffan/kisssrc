@@ -12,7 +12,6 @@
 #include "SaveLoad.h"
 #include "MonsterProps.h"
 
-bool	CheckMiscFlags(int nDifficulty, DDWORD dwFlags);	// 0x100f9000
 
 
 BEGIN_CLASS(CMonsterSpawner)

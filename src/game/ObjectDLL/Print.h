@@ -1,6 +1,6 @@
 // Print.h -- the text that the server sends to the clients and to the console.
 //
-// object.lto 0x100f8890 to 0x100f9000. The names are ours.
+// object.lto 0x100f8890 to 0x100f91a0. The names are ours.
 
 #ifndef __PRINT_H__
 #define __PRINT_H__
@@ -23,6 +23,9 @@ void		PrintCenter(HCLIENT hClient, float fTime, char *pFormat, ...);					// 0x10
 void		PrintClient(HCLIENT hClient, char *pFormat, ...);	// 0x100f8f10
 void		PrintAll(char *pFormat, ...);				// 0x100f8f70
 DBOOL		IsPrintAllOn();								// 0x100f8fe0
+
+// Tells if an object is in the game: the flags are the property MiscFlags.
+bool		CheckMiscFlags(int nDifficulty, DDWORD dwFlags);	// 0x100f9000
 
 // These send the messages of the shell.
 void		SendCanRender(HCLIENT hClient);				// 0x100f9070

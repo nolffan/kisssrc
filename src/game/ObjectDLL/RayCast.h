@@ -7,9 +7,6 @@
 
 #include "Trace.h"
 
-// The filters of the rays. The user data is a handle, or NULL.
-DBOOL	FilterObject(HOBJECT hObject, void *pUserData);			// 0x10102730: all objects but this one
-DBOOL	FilterWorld(HOBJECT hObject, void *pUserData);			// 0x10102770: the world and the solid world models
 
 class RayHit : public TraceInfo
 {
