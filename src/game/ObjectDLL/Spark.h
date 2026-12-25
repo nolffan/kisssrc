@@ -26,6 +26,19 @@ class CSpark : public CBaseClass
 		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);		// 0x1004c330
 		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x1004c2a0
 
+		void			Start()
+		{
+			m_bOn = true;
+			g_pServerDE->SetObjectState(m_hObject, OBJSTATE_ACTIVE);
+			g_pServerDE->SetNextUpdate(m_hObject, 0.001f);
+		}
+		void			Stop()
+		{
+			m_bOn = false;
+			g_pServerDE->SetObjectState(m_hObject, OBJSTATE_INACTIVE);
+			g_pServerDE->SetNextUpdate(m_hObject, 0.0f);
+		}
+
 		bool			m_bOn;					// +0x54
 		float			m_fMinTime;				// +0x58
 		float			m_fMaxTime;				// +0x5c

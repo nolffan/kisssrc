@@ -32,7 +32,7 @@ class AIGoal
 		{
 			m_nType = MOVEGOAL_NONE;
 			m_bSet = false;
-			m_Object.Clear();
+			m_Object.Set((HOBJECT)0);
 			m_fDist = 0.0f;
 			m_fRadius = 64.0f;
 			m_fTime = 0.0f;
@@ -60,6 +60,16 @@ class AIGoal
 				m_fOldRadius = m_fRadius;
 				VEC_COPY(m_vOldPos, m_vPos);
 			}
+		}
+
+		// Removes the goal and the old goal, too.
+		void			ClearAll()
+		{
+			Clear();
+			m_nOldType = m_nType;
+			m_bOldSet = m_bSet;
+			m_OldObject = m_Object;
+			VEC_COPY(m_vOldPos, m_vPos);
 		}
 
 		__forceinline void			CheckPos()
@@ -111,7 +121,22 @@ class AIGoal
 		}
 
 		// The direction and the distance to the goal, without the height.
-		__forceinline void			UpdateDir(DVector &vPos)
+		void			UpdateDir(DVector &vPos)
+		{
+			m_vDir.x = m_vPos.x - vPos.x;
+			m_vDir.y = 0.0f;
+			m_vDir.z = m_vPos.z - vPos.z;
+			m_vDir.y = 0.0f;
+			m_fDist = VEC_MAG(m_vDir);
+			float fScale = 1.0f / m_fDist;
+			VEC_MULSCALAR(m_vDir, m_vDir, fScale);
+			_isnan(m_vDir.x);
+			_isnan(m_vDir.y);
+			_isnan(m_vDir.z);
+		}
+
+		// The same. Retail always expands it in the functions of the movement.
+		__forceinline void			UpdateDirInline(DVector &vPos)
 		{
 			m_vDir.x = m_vPos.x - vPos.x;
 			m_vDir.y = 0.0f;
@@ -191,6 +216,12 @@ class AIStuck
 		{
 			VEC_COPY(m_vVel, *pVel);
 			g_pServerDE->SetVelocity(hObject, pVel);
+		}
+
+		void			SetVelReset(HOBJECT hObject, DVector *pVel, DVector *pPos, DVector *pForward, float fTime)
+		{
+			SetVel(hObject, pVel);
+			Reset(pPos, pForward, fTime);
 		}
 
 		// Stops the monster, but not its fall.

@@ -140,6 +140,7 @@ class CBaseMonster : public CBaseAI
 		void			UpdateAmbientSound();							// 0x100719c0
 		int				FindHuntPath(bool bNewTarget);					// 0x10073850
 		void			SlowDown();
+		void			FollowVolumeHeight(DVector *pVel);				// 0x10085e70 (in Gasbag.cpp): flies through a link
 		void			StopMoving();
 		void			MoveSmooth();
 
@@ -154,17 +155,45 @@ class CBaseMonster : public CBaseAI
 				m_bKilledPlayer = false;
 		}
 
-		void			DamageObject(HOBJECT hObject, DamageInfo *pDamage)
+		// Gives 1 = a player, 2 = an other object. (0x10065ad0)
+		int				DamageObject(HOBJECT hObject, DamageInfo *pDamage)
 		{
 			CPlayerObj *pPlayer = CPlayerObj::Get(hObject);
 			if(pPlayer)
-				DamagePlayer(pPlayer, pDamage);
-			else
 			{
-				CBaseClass *pObject = CBaseClass::Get(hObject);
-				if(pObject)
-					pObject->Unknown20(pDamage);
+				DamagePlayer(pPlayer, pDamage);
+				return 1;
 			}
+			CBaseClass *pObject = CBaseClass::Get(hObject);
+			if(pObject)
+			{
+				pObject->Unknown20(pDamage);
+				return 2;
+			}
+			return 0;
+		}
+
+		// The same, and gives the object: 1 = a player, 2 = an other object. (0x1008b520)
+		int				DamageObject2(HOBJECT hObject, DamageInfo *pDamage, CPlayerObj **ppPlayer, CBaseClass **ppObject)
+		{
+			*ppPlayer = CPlayerObj::Get(hObject);
+			if(*ppPlayer)
+			{
+				int nState = (*ppPlayer)->m_nState;
+				(*ppPlayer)->Unknown20(pDamage);
+				if(nState == 1 && ((*ppPlayer)->m_nState == 3 || (*ppPlayer)->m_nState == 2))
+					m_bKilledPlayer = true;
+				else
+					m_bKilledPlayer = false;
+				return 1;
+			}
+			*ppObject = CBaseClass::Get(hObject);
+			if(*ppObject)
+			{
+				(*ppObject)->Unknown20(pDamage);
+				return 2;
+			}
+			return 0;
 		}
 
 		// The extents of the model from its center.

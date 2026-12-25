@@ -765,50 +765,12 @@ void CHeadless::UpdateMovement_Aggressive()
 		AIPrintf(this, "  HasGoal == DTRUE");
 		if(m_bOnGround == true)
 		{
-			m_Goal.UpdateDir(m_vPos);
-			if(m_Goal.GetDist() < m_Goal.GetRadius())
-			{
-				AIPrintf(this, "  Reached Goal");
-				AIPrintf(this, "    m_Goal.GetDistance = %.2f", m_Goal.m_fDist);
-				AIPrintf(this, "    m_fReachedGoalDist = %.2f", m_Goal.m_fRadius);
-				GoalReached();
-			}
-
-			DVector vOld, vVel, vMove;
-			g_pPhysicsLT->GetVelocity(m_hObject, &vOld);
-			if(m_fTime < m_fNextAttack)
-			{
-				vVel = vOld;
-				VEC_INIT(vMove);
-				AccelerateTo(vMove, 0.0f, &vVel, FRICTION, m_fMoveInterval);
-			}
-			else
-			{
-				vVel = vOld;
-				if(m_Goal.m_nType != MOVEGOAL_TEMP)
-				{
-					VEC_MULSCALAR(vMove, m_vForward, m_fRunSpeed);
-				}
-				else
-				{
-					VEC_MULSCALAR(vMove, m_Goal.GetDir(), m_fRunSpeed);
-				}
-				AccelerateTo(vMove, m_fRunSpeed, &vVel, FRICTION, m_fMoveInterval);
-			}
-			vVel.y = vOld.y;
-			m_Stuck.SetVel(m_hObject, &vVel);
+			GROUND_MOVEMENT(m_fRunSpeed, m_fTime < m_fNextAttack)
 		}
 	}
 	else
 	{
-		AIPrintf(this, "  HasGoal == DFALSE");
-
-		DVector vOld, vVel;
-		g_pPhysicsLT->GetVelocity(m_hObject, &vOld);
-		vVel = vOld;
-		AccelerateTo(DVector(0.0f, 0.0f, 0.0f), 0.0f, &vVel, FRICTION, m_fMoveInterval);
-		vVel.y = vOld.y;
-		m_Stuck.SetVel(m_hObject, &vVel);
+		SLOW_DOWN()
 	}
 }
 

@@ -14,7 +14,7 @@ class CBaseProjectile : public CBaseClass
 	public:
 
 						CBaseProjectile(DBYTE nType=OT_MODEL);			// 0x10077480
-						~CBaseProjectile()	{}							// 0x10077530
+						~CBaseProjectile();							// 0x10077530
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x100775a0
 		virtual void	InitialUpdate(int nType);						// 0x10077650
@@ -29,6 +29,9 @@ class CBaseProjectile : public CBaseClass
 
 		virtual void	Remove(bool bEffect)							// 0x100931a0: 28
 						{g_pServerDE->RemoveObject(m_hObject);}
+
+		void			SetDamage(float fDamage)	{m_fDamage = fDamage;}
+		void			SetSpeed(float fSpeed)		{m_fSpeed = fSpeed;}
 
 		float			m_fDamage;			// +0x54
 		SafeRef			m_hOwner;			// +0x58

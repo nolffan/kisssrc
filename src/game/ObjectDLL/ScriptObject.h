@@ -28,6 +28,7 @@ class CScriptObject : public CBaseClass
 		void			Stop();									// 0x10041fd0
 		void			Enable();								// 0x10041fe0
 		void			Disable();								// 0x10041ff0
+		void			Reset();								// 0x10042000: it can play again
 		char*			GetName();								// 0x10042a70, as other classes
 
 		FixedString<256>	m_Name;				// +0x54

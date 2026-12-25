@@ -14,6 +14,7 @@ class COrbiter : public CBaseClass
 	public:
 
 						COrbiter(DBYTE nType=OT_NORMAL);				// 0x100677f0
+						~COrbiter();									// 0x10067840
 
 		DECLARE_CLASSHANDLE(COrbiter)
 		static COrbiter*	FromHandle(HOBJECT &hObject);				// 0x10067770

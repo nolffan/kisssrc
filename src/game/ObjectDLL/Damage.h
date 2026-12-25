@@ -32,7 +32,21 @@ struct DamageInfo
 		m_Unknown30 = 0;
 	}
 
-				DamageInfo(float fDamage, DVector vDir, DVector vPos, HOBJECT hInflictor, HOBJECT hAttacker,
+	// The same, and the damage also. (0x1008b4f0)
+	void		Reset()
+	{
+		m_vDir.x = m_vDir.y = m_vDir.z = 0.0f;
+		m_vPos.x = m_vPos.y = m_vPos.z = 0.0f;
+		m_fDamage = 0.0f;
+		m_nType = 0;
+		m_hInflictor = 0;
+		m_hAttacker = 0;
+		m_Unknown28 = 0;
+		m_bKillInvulnerable = false;
+		m_Unknown30 = 0;
+	}
+
+				DamageInfo(float fDamage, DVector &vDir, DVector &vPos, HOBJECT hInflictor, HOBJECT hAttacker,
 					int n24, int n28, bool b2c=false, DDWORD n30=0)
 	{
 		m_fDamage = fDamage;

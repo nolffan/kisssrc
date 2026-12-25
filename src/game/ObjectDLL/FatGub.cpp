@@ -29,8 +29,6 @@ static char		s_GubModel[] = "models/creatures/fatgub.abc";
 static char		s_GubSkin[] = "skins/creatures/fatgub.dtx";
 static char		s_GubNode[] = "Root";
 static float	s_fGubHealth = 15.0f;
-static float	s_fGubDamage = 5.0f;		// 0x10135d90
-static float	s_fGubWait = 0.25f;			// 0x10135d94
 static char		*s_pGubSounds[] =
 {
 	"sounds/monsters/gasbag/gasbagacidhit1.wav",
@@ -59,7 +57,7 @@ CFatGub::CFatGub(DBYTE nType) : CBaseClass(nType)
 	m_fNextLand = 0.0f;
 	m_Unknown5c = 800.0f;
 	m_hAttachment = 0;
-	m_fDamage = s_fGubDamage;
+	m_fDamage = g_fGubCloudDamage;
 	m_nJumps = 0;
 	m_fHealth = s_fGubHealth;
 	m_bSplash = false;
@@ -206,7 +204,7 @@ void CFatGub::UpdateLand(float fTime, float fFrameTime)
 		if(m_hTarget && m_hOwner)
 		{
 			m_nState = GUB_WAIT;
-			m_fWaitEnd = s_fGubWait + fTime;
+			m_fWaitEnd = g_fGubWait + fTime;
 		}
 		else
 		{
@@ -278,7 +276,12 @@ void CFatGub::Update()
 	if(m_bLoaded == true)
 	{
 		if(m_bLoadAttach)
-			Attach(m_hOwner, m_NodeName);
+		{
+			char name[ATTACHNAME_LEN];
+			strncpy(name, m_NodeName, ATTACHNAME_LEN-1);
+			name[ATTACHNAME_LEN-1] = 0;
+			Attach(m_hOwner, name);
+		}
 		m_bLoadAttach = false;
 		m_bLoaded = false;
 	}
