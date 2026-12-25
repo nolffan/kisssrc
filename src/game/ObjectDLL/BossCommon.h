@@ -93,6 +93,7 @@ class Curve
 		DDWORD		m_Unknown04;
 };
 
+void	AddMuzzleFlash(DVector *pPos, DVector *pDir, char *pSprite, float fVal1, float fVal2);	// 0x100da570 (name ours)
 void	AddPoundEffect(DVector *pPos, float fScale);					// 0x100da320 (name ours)
 void	AddExplosion(DVector *pPos);									// 0x100da3c0 (name ours)
 

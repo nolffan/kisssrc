@@ -617,7 +617,7 @@ void CStrongman::UpdateAI_Aggressive()
 		m_fNextAttack = m_fTime;
 		EndPound();
 		EndHit();
-		SetAnim(MA_AMBIENT3, true);
+		SetAnim(MA_AMBIENT, true);
 	}
 	if(!m_hEnemy)
 	{
@@ -670,7 +670,7 @@ void CStrongman::UpdateAI_Aggressive()
 			if(m_Goal.m_nType != MOVEGOAL_NONE)
 			{
 				m_Goal.Clear();
-				SetAnim(MA_AMBIENT3, true);
+				SetAnim(MA_AMBIENT, true);
 			}
 			return;
 		}
@@ -722,44 +722,9 @@ void CStrongman::UpdateMovement_Aggressive()
 //	ROUTINE:	CStrongman::Gib   [0x1009f730]
 // ----------------------------------------------------------------------- //
 
-static inline void ThrowGib(HOBJECT hObject, int nGib, DVector &vPos, DVector &vVel, DRotation &rRot)
-{
-	DVector vGibVel, vMin, vMax;
-	vGibVel.x = Random(0.0f, 2.0f) - 1.0f;
-	vGibVel.y = Random(0.0f, 2.0f) - 1.0f;
-	if(vGibVel.y < 0.0f)
-		vGibVel.y = -vGibVel.y;
-	vGibVel.z = Random(0.0f, 2.0f) - 1.0f;
-	vGibVel.x *= Random(100.0f, 600.0f);
-	vGibVel.y *= Random(100.0f, 600.0f);
-	vGibVel.z *= Random(100.0f, 600.0f);
-	VEC_ADD(vGibVel, vVel, vGibVel);
-
-	HOBJECT hGib = AddGibModel(s_GibModels[nGib], s_GibSkins[nGib], hObject, &vPos, &vGibVel, &rRot,
-		1.0f, 1, 5.0f, 1, true);
-	if(hGib)
-	{
-		g_pServerDE->GetModelAnimUserDims(hGib, &vMin, &vMax, g_pServerDE->GetModelAnimation(hGib));
-		g_pPhysicsLT->SetObjectDims(hGib, &vMin, &vMax, 0);
-	}
-}
-
-
 void CStrongman::Gib(DamageInfo *pDamage)
 {
-	CBaseMonster::Gib(pDamage);
-	if(!g_nGibs)
-		return;
-
-	DVector vVel, vPos, vMin, vMax;
-	DRotation rRot;
-	g_pServerDE->GetVelocity(m_hObject, &vVel);
-	g_pServerDE->GetObjectPos(m_hObject, &vPos);
-	g_pServerDE->GetObjectDims(m_hObject, &vMin, &vMax);
-	ROT_INIT(rRot);
-	ThrowGib(m_hObject, 0, vPos, vVel, rRot);
-	ThrowGib(m_hObject, 1, vPos, vVel, rRot);
-	ThrowGib(m_hObject, 2, vPos, vVel, rRot);
+	THROW_GIBS(pDamage)
 }
 
 

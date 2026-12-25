@@ -57,7 +57,8 @@ struct MonsterData
 	ExternalFloat	m_MinFireTime;			// +0x0b0
 	ExternalFloat	m_MaxFireTime;
 	ExternalFloat	m_PointValue;			// +0x0c0
-	ExternalFloat	m_Unknown0c8[15];
+	ExternalFloat	m_Unknown0c8[14];
+	ExternalFloat	m_GubWait;				// +0x138
 	ExternalFloat	m_GibHealth;			// +0x140
 	ExternalFloat	m_Unknown148[8];
 };
@@ -110,6 +111,18 @@ struct MonsterData
 			g_CacheList.Add(FT_TEXTURE, skins[i]); \
 	}
 
+#define CACHE_MODELS(models) \
+	{ \
+		for(int i=0; i < (int)(sizeof(models)/sizeof(models[0])); i++) \
+			g_CacheList.Add(FT_MODEL, models[i]); \
+	}
+
+#define CACHE_SPRITES(sprites) \
+	{ \
+		for(int i=0; i < (int)(sizeof(sprites)/sizeof(sprites[0])); i++) \
+			g_CacheList.Add(FT_SPRITE, sprites[i]); \
+	}
+
 static inline void AddKillScore(HOBJECT hPlayer, int nScore)
 {
 	CPlayerObj *pPlayer = CPlayerObj::Get(hPlayer);
@@ -120,7 +133,7 @@ static inline void AddKillScore(HOBJECT hPlayer, int nScore)
 // Moves on the ground to the goal with this speed. While the monster attacks, it stops.
 #define GROUND_MOVEMENT(fRun) \
 	{ \
-		m_Goal.UpdateDir(m_vPos); \
+		m_Goal.UpdateDirInline(m_vPos); \
 		if(m_Goal.GetDist() < m_Goal.GetRadius()) \
 		{ \
 			AIPrintf(this, "  Reached Goal"); \
@@ -158,6 +171,49 @@ static inline void AddKillScore(HOBJECT hPlayer, int nScore)
 		vVel.y = vOld.y; \
 		m_Stuck.SetVel(m_hObject, &vVel); \
 	}
+
+// A random velocity for a part of the body, up and to the side.
+#define GET_GIBVEL(vGibVel, vVel) \
+	{ \
+		vGibVel.x = Random(0.0f, 2.0f) - 1.0f; \
+		vGibVel.y = Random(0.0f, 2.0f) - 1.0f; \
+		if(vGibVel.y < 0.0f) \
+			vGibVel.y = -vGibVel.y; \
+		vGibVel.z = Random(0.0f, 2.0f) - 1.0f; \
+		vGibVel.x *= Random(100.0f, 600.0f); \
+		vGibVel.y *= Random(100.0f, 600.0f); \
+		vGibVel.z *= Random(100.0f, 600.0f); \
+		VEC_ADD(vGibVel, vVel, vGibVel); \
+	}
+
+// Gives a part of the body the size of its model.
+#define SET_GIBDIMS(hGib) \
+	if(hGib) \
+	{ \
+		DVector vGibMin, vGibMax; \
+		g_pServerDE->GetModelAnimUserDims(hGib, &vGibMin, &vGibMax, g_pServerDE->GetModelAnimation(hGib)); \
+		g_pPhysicsLT->SetObjectDims(hGib, &vGibMin, &vGibMax, 0); \
+	}
+
+// Throws three parts of the body.
+#define THROW_GIBS(pDamage) \
+	CBaseMonster::Gib(pDamage); \
+	if(!g_nGibs) \
+		return; \
+	DVector vVel, vPos, vMin, vMax, vGibVel; \
+	g_pServerDE->GetVelocity(m_hObject, &vVel); \
+	g_pServerDE->GetObjectPos(m_hObject, &vPos); \
+	g_pServerDE->GetObjectDims(m_hObject, &vMin, &vMax); \
+	GET_GIBVEL(vGibVel, vVel) \
+	Rotation rRot; \
+	HOBJECT hGib = AddGibModel(s_GibModels[0], s_GibSkins[0], m_hObject, &vPos, &vGibVel, &rRot, 1.0f, 1, 5.0f, 1, true); \
+	SET_GIBDIMS(hGib) \
+	GET_GIBVEL(vGibVel, vVel) \
+	hGib = AddGibModel(s_GibModels[1], s_GibSkins[1], m_hObject, &vPos, &vGibVel, &rRot, 1.0f, 1, 5.0f, 1, true); \
+	SET_GIBDIMS(hGib) \
+	GET_GIBVEL(vGibVel, vVel) \
+	hGib = AddGibModel(s_GibModels[2], s_GibSkins[2], m_hObject, &vPos, &vGibVel, &rRot, 1.0f, 1, 5.0f, 1, true); \
+	SET_GIBDIMS(hGib)
 
 // Breaks the body and removes the monster. (0x10079cf0: six monsters use it.)
 #define GIB_MONSTER(pDamage) \

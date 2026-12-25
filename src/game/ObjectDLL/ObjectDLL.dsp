@@ -113,6 +113,10 @@ SOURCE=.\Attractor.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BallBuster.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseClass.cpp
 # End Source File
 # Begin Source File
@@ -214,6 +218,10 @@ SOURCE=.\EyeTurret.cpp
 # Begin Source File
 
 SOURCE=.\FatGub.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FatLady.cpp
 # End Source File
 # Begin Source File
 

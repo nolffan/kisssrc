@@ -1658,7 +1658,7 @@ __forceinline void CBaseMonster::MoveSmooth()
 		AIPrintf(this, "  HasGoal == DTRUE");
 		if(m_bOnGround == true || m_bJump == true)
 		{
-			m_Goal.UpdateDir(m_vPos);
+			m_Goal.UpdateDirInline(m_vPos);
 			if(m_Goal.m_fRadius > m_Goal.GetDist())
 			{
 				AIPrintf(this, "  Reached Goal");
@@ -1704,7 +1704,7 @@ void CBaseMonster::UpdateMovement_Aggressive()
 	{
 		if(m_bOnGround == true)
 		{
-			m_Goal.UpdateDir(m_vPos);
+			m_Goal.UpdateDirInline(m_vPos);
 			if(m_Goal.GetDist() < m_fReachedGoalDist)
 				GoalReached();
 
@@ -1861,7 +1861,7 @@ void CBaseMonster::UpdateMovement_Defensive()
 		{
 			DVector vOld, vVel;
 			g_pPhysicsLT->GetVelocity(m_hObject, &vOld);
-			m_Goal.UpdateDir(m_vPos);
+			m_Goal.UpdateDirInline(m_vPos);
 			if(m_Goal.m_nType == MOVEGOAL_ENEMY)
 			{
 				if(m_Goal.m_fDist > m_fMaxRange)
@@ -2103,7 +2103,7 @@ void CBaseMonster::UpdateMovement_Hunt()
 	{
 		if(m_bOnGround == true)
 		{
-			m_Goal.UpdateDir(m_vPos);
+			m_Goal.UpdateDirInline(m_vPos);
 			if(m_Goal.GetDist() < m_fReachedGoalDist)
 			{
 				GoalReached();
@@ -2585,7 +2585,7 @@ void CBaseMonster::UpdateMovement_Jump()
 	AIPrintf(this, "UpdateMovement_Aggressive: ");
 	if(m_Goal.m_bSet == true)
 	{
-		m_Goal.UpdateDir(m_vPos);
+		m_Goal.UpdateDirInline(m_vPos);
 		if(m_Goal.m_fRadius > m_Goal.GetDist())
 		{
 			AIPrintf(this, "  Reached Goal");

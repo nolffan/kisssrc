@@ -32,7 +32,7 @@ class AIGoal
 		{
 			m_nType = MOVEGOAL_NONE;
 			m_bSet = false;
-			m_Object.Clear();
+			m_Object.Set((HOBJECT)0);
 			m_fDist = 0.0f;
 			m_fRadius = 64.0f;
 			m_fTime = 0.0f;
@@ -111,7 +111,22 @@ class AIGoal
 		}
 
 		// The direction and the distance to the goal, without the height.
-		__forceinline void			UpdateDir(DVector &vPos)
+		void			UpdateDir(DVector &vPos)
+		{
+			m_vDir.x = m_vPos.x - vPos.x;
+			m_vDir.y = 0.0f;
+			m_vDir.z = m_vPos.z - vPos.z;
+			m_vDir.y = 0.0f;
+			m_fDist = VEC_MAG(m_vDir);
+			float fScale = 1.0f / m_fDist;
+			VEC_MULSCALAR(m_vDir, m_vDir, fScale);
+			_isnan(m_vDir.x);
+			_isnan(m_vDir.y);
+			_isnan(m_vDir.z);
+		}
+
+		// The same. Retail always expands it in the functions of the movement.
+		__forceinline void			UpdateDirInline(DVector &vPos)
 		{
 			m_vDir.x = m_vPos.x - vPos.x;
 			m_vDir.y = 0.0f;

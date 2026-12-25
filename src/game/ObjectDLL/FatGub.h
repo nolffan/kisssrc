@@ -11,6 +11,10 @@
 
 #define ATTACHNAME_LEN	16
 
+// These are in FatLady.cpp.
+extern float	g_fGubCloudDamage;			// 0x10135d90
+extern float	g_fGubWait;					// 0x10135d94
+
 enum GubState
 {
 	GUB_FLY,
@@ -58,20 +62,17 @@ class CFatGub : public CBaseClass
 
 		int				Attach(HOBJECT hObject, char *pNode)
 		{
-			char name[ATTACHNAME_LEN];
-			strncpy(name, pNode, ATTACHNAME_LEN-1);
-			name[ATTACHNAME_LEN-1] = 0;
-			if(!m_hObject || !name || !hObject)
+			if(!m_hObject || !pNode || !hObject)
 				return 1;
 
 			DVector vPos;
 			DRotation rRot;
 			ROT_INIT(rRot);
 			VEC_INIT(vPos);
-			DRESULT nResult = g_pServerDE->CreateAttachment(hObject, m_hObject, name, &vPos, &rRot, &m_hAttachment);
+			DRESULT nResult = g_pServerDE->CreateAttachment(hObject, m_hObject, pNode, &vPos, &rRot, &m_hAttachment);
 			if(nResult)
 				m_hAttachment = 0;
-			strncpy(m_NodeName, name, ATTACHNAME_LEN-1);
+			strncpy(m_NodeName, pNode, ATTACHNAME_LEN-1);
 			m_NodeName[ATTACHNAME_LEN-1] = 0;
 			return nResult;
 		}
