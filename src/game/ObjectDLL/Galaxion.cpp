@@ -11,6 +11,7 @@
 #include "ObjectCreate.h"
 #include "PlayerObj.h"
 #include "RayCast.h"
+#include "SaveMsg.h"
 #include "SphereList.h"
 #include "VectorNorm.h"
 
@@ -156,6 +157,17 @@ GalaxionWeapon::GalaxionWeapon(CPlayerObj *pPlayer)
 }
 
 
+// Galaxion, Stargaze and ZeroCannon have the same function.
+bool GalaxionWeapon::Attack(WeaponAttack *pAttack)
+{
+	if(!PlayerWeapon::Attack(pAttack))
+		return false;
+
+	Launch(m_pPlayer, pAttack, 1);
+	return true;
+}
+
+
 BEGIN_CLASS(galaxionProjectile_t)
 END_CLASS_DEFAULT_FLAGS(galaxionProjectile_t, CBaseClass, NULL, NULL, CF_HIDDEN)
 
@@ -254,12 +266,9 @@ void galaxionProjectile_t::FindTargets()
 {
 	SphereList list(&m_vPos, m_fLength);
 	SafeRef hObject;
-	ObjectLink *pLink;
 
-	while(pLink = list.GetNext())
+	while(list.GetNextObject(&hObject.m_hObject))
 	{
-		hObject.m_hObject = pLink->m_hObject;
-
 		for(int i = 0; i < m_nTargets; i++)
 		{
 			if(m_Targets[i].m_hObject.m_hObject == hObject.m_hObject)
@@ -497,7 +506,7 @@ void galaxionProjectile_t::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)
 {
 	g_pServerDE->WriteToMessageVector(hWrite, &m_vPos);
 	g_pServerDE->WriteToMessageVector(hWrite, &m_vDir);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fLength);
+	SaveFloat(hWrite, m_fLength);
 	g_pServerDE->WriteToMessageVector(hWrite, &m_vAlong);
 	g_pServerDE->WriteToMessageVector(hWrite, &m_vAcross);
 	m_DelayTimer.Save(hWrite);

@@ -15,11 +15,17 @@ extern ServerDE	*g_pServerDE;
 struct AimFrame
 {
 				AimFrame()			{}						// 0x10059df0
+				AimFrame(DVector *pPos, DRotation *pRot)
+	{
+		g_pServerDE->GetRotationVectors(pRot, &m_vUp, &m_vRight, &m_vForward);
+		m_vPos = *pPos;
+		m_rRot = *(Rotation*)pRot;
+	}
 	void		Set(DVector *pPos, DRotation *pRot)
 	{
 		g_pServerDE->GetRotationVectors(pRot, &m_vUp, &m_vRight, &m_vForward);
 		m_vPos = *pPos;
-		(DRotation&)m_rRot = *pRot;
+		m_rRot = *(Rotation*)pRot;
 	}
 	void		Save(HMESSAGEWRITE hWrite)
 	{

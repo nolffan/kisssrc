@@ -178,8 +178,7 @@ void PunisherWeapon::Swing(float fTime)
 
 	while(m_fNextStep <= 0.0f)
 	{
-		AimFrame aim;
-		aim.Set(&m_pPlayer->m_vAimPos, &m_pPlayer->m_rAimRot);
+		AimFrame aim(&m_pPlayer->m_vAimPos, &m_pPlayer->m_rAimRot);
 		g_pServerDE->EulerRotateY(&aim.m_rRot, DEG_TO_RAD(m_fAngle));
 		g_pServerDE->GetRotationVectors(&aim.m_rRot, &aim.m_vUp, &aim.m_vRight, &aim.m_vForward);
 		Hit(aim, 0);

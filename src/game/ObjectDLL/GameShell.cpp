@@ -1106,7 +1106,7 @@ void ServerShell::CacheWeapons()
 {
 	int nCharacter = g_CarryOver.m_nCharacter;
 
-	g_BeastClaws.Cache();
+	g_Fists.Cache();
 
 	if(nCharacter == 0 || m_GameInfo.m_nType)
 	{

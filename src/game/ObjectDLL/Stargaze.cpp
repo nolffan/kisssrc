@@ -10,6 +10,7 @@
 #include "ExternalData.h"
 #include "ObjectCreate.h"
 #include "PlayerObj.h"
+#include "SaveMsg.h"
 #include "Sound.h"
 #include "SphereList.h"
 #include "VectorNorm.h"
@@ -182,14 +183,12 @@ void stargazeProjectile_t::FindTargets(bool bSecond)
 	int nKeep = 0;
 	StargazeTarget targets[MAX_STARGAZE_TARGETS];
 	SphereList list(&m_Aim.m_vPos, s_fDamageDist);
-	ObjectLink *pLink;
 	HOBJECT hObject = 0;
 	int i;
 
-	while(pLink = list.GetNext())
+	while(list.GetNextObject(&hObject))
 	{
 		bool bCharacter = false;
-		hObject = pLink->m_hObject;
 		CBaseClass *pObject = CBaseClass::FromHandle(hObject);
 
 		if(CBaseAI::FromHandle(hObject) || IsClassName("CBossCharacter", hObject) ||
@@ -496,7 +495,7 @@ void stargazeProjectile_t::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)
 	for(int i = 0; i < m_nTargets; i++)
 	{
 		g_pServerDE->WriteToLoadSaveMessageObject(hWrite, m_Targets[i].m_hObject.m_hObject);
-		g_pServerDE->WriteToMessageFloat(hWrite, m_Targets[i].m_fDist);
+		SaveFloat(hWrite, m_Targets[i].m_fDist);
 		g_pServerDE->WriteToMessageByte(hWrite, m_Targets[i].m_bLate);
 	}
 }
