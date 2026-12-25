@@ -64,7 +64,7 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 LINK32=link.exe
 # ADD BASE LINK32 kernel32.lib user32.lib gdi32.lib /nologo /subsystem:windows /machine:I386
-# ADD LINK32 mss32dec.lib mss32.lib winmm.lib dplayx.lib dinput.lib kernel32.lib user32.lib gdi32.lib ole32.lib wsock32.lib dxguid.lib StdLith.lib libcmt.lib Lith.lib RezMgr.lib /nologo /subsystem:windows /machine:I386 /out:"Release/client.exe" /libpath:"..\lib\StdLith\Release" /libpath:"..\lib\RezMgr\Release" /libpath:"..\lib\Lith\Release"
+# ADD LINK32 mss32dec.lib mss32.lib winmm.lib dplayx.lib dinput.lib kernel32.lib user32.lib gdi32.lib ole32.lib wsock32.lib dxguid.lib StdLith.lib libcmt.lib Lith.lib RezMgr.lib /nologo /subsystem:windows /OPT:NOREF /machine:I386 /out:"Release/client.exe" /libpath:"..\lib\StdLith\Release" /libpath:"..\lib\RezMgr\Release" /libpath:"..\lib\Lith\Release"
 
 !ELSEIF  "$(CFG)" == "client - Win32 Debug"
 
