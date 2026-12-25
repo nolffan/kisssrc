@@ -85,6 +85,17 @@ class ObjectCreate : public ObjectCreateStruct
 				m_pName[0] = 0;
 		}
 
+		char*				GetName()
+		{
+			static char noName[MAX_CS_FILENAME_LEN+1];		// 0x1014f3ec
+
+			if(m_pName)
+				return m_pName;
+
+			noName[MAX_CS_FILENAME_LEN] = 0;
+			return noName;
+		}
+
 		ObjectCreateStruct	*m_pStruct;				// +0x244
 		DDWORD				*m_pFlags;				// +0x248
 		DDWORD				*m_pFlags2;				// +0x24c

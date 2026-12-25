@@ -44,17 +44,17 @@
   },
   "ima.dll": {
    "cmd": "aaaf252c521339c0750daa185b2fe0e5f40ed6a54952152f51616946fcd84f47",
-   "image": "4a85e1c78c68a24704b37c6e95f1fb01a8271e19327f0a0ba3163934c9f253f1",
+   "image": "50f25c01091f908f0ab2d97a0bdf53dba4782c28ad05487a9cc5ecf21ceae5e8",
    "link_command": "cd src/engine/ima && { printf '%s\\n' 'IMAMgr.lib' 'libs\\imusic25.lib' 'libs\\msynth25.lib' 'uuid.lib' '/nologo' '/subsystem:windows' '/dll' '/incremental:yes' '/machine:I386' '/libpath:..\\lib\\IMAMgr\\Release' '/out:Release/ima.dll' '/map:s:\\engine\\ima\\Release\\ima.map' 'Release\\ima.obj' > /repo/out/release-tree/src/engine/ima/Release/ima.dll.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8447\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8447\\INCLUDE;t:\\msvc-6.00-8447\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8447\\LIB;t:\\msvc-6.00-8447\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8447/link.exe '@s:\\engine\\ima\\Release\\ima.dll.rsp'",
-   "map": "db6e3f981162fd1a5a10c5b204676385322a28244c2863b4176e980eec8b1208",
+   "map": "aafa545598bd48b44897002370b27481f930f8d8af1766857a9882bbea171477",
    "rsp": "1d3cd7d414dfba8d718eb9ada96e33cb93e3b08e1121185a44b6db70651a0f56"
   },
   "object.lto": {
-   "cmd": "040c6a6ad0167026041aa6d851b64bdbb4e2eb374a87efe33d1787c529192ee2",
-   "image": "3df120bc1ab4be5d6e9d2bc766526bef4f41af71816d464c29a1087cb7db7c6e",
-   "link_command": "cd src/game/ObjectDLL && { printf '%s\\n' 'kernel32.lib' 'user32.lib' 'gdi32.lib' 'winspool.lib' 'comdlg32.lib' 'advapi32.lib' 'shell32.lib' 'ole32.lib' 'oleaut32.lib' 'uuid.lib' 'odbc32.lib' 'odbccp32.lib' '/nologo' '/subsystem:windows' '/dll' '/machine:I386' '/FORCE:UNRESOLVED' '/out:Release/object.lto' '/map:s:\\game\\ObjectDLL\\Release\\object.map' 'Release\\cpp_engineobjects_de.obj' 'Release\\BaseClass.obj' 'Release\\MultiMgr.obj' 'Release\\ExitTrigger.obj' 'Release\\GroupTrigger.obj' 'Release\\ObjectCreate.obj' 'Release\\ObjectGroup.obj' 'Release\\PropReader.obj' 'Release\\CacheList.obj' 'Release\\ObjectMessage.obj' 'Release\\Print.obj' 'Release\\Random.obj' 'Release\\Rotation.obj' 'Release\\SafeRef.obj' 'Release\\Sound.obj' 'Release\\StringTable.obj' 'Release\\Timer.obj' 'Release\\AnimState.obj' 'Release\\CharMgr.obj' 'Release\\ExternalData.obj' 'Release\\GameShell.obj' 'Release\\IndexFile.obj' 'Release\\PlayerCamera.obj' 'Release\\PlayerObj.obj' 'Release\\SessionName.obj' 'Release\\ServerShell.obj' 'Release\\TriggerBrush.obj' 'Release\\TriggerBrushCinematic.obj' 'Release\\TriggerBrushDamage.obj' 'Release\\TriggerBrushDoor.obj' 'Release\\TriggerBrushGeneric.obj' 'Release\\TriggerBrushHellspore.obj' 'Release\\TriggerBrushSecret.obj' 'Release\\TriggerCommand.obj' 'Release\\TriggerTeleportStealth.obj' 'Release\\BaseStargrave.obj' 'Release\\RechargeStation.obj' 'Release\\Starburst.obj' 'Release\\ItemTypes.obj' 'Release\\PickupItem.obj' > /repo/out/release-tree/src/game/ObjectDLL/Release/object.lto.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8799\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8799\\INCLUDE;t:\\msvc-6.00-8799\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8799\\LIB;t:\\msvc-6.00-8799\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8799/link.exe '@s:\\game\\ObjectDLL\\Release\\object.lto.rsp'",
-   "map": "4202feef3bdec2d6cfcf5b1b5da9ac10e7cf2a8b90abc6f13721291d79e29cb6",
-   "rsp": "834f1d7035a57449da4cffec597d61ea853f3b69798bb71b3dd99bda044fe1cb"
+   "cmd": "f3b819ca328bcbd357ce22069a57d440568ece0762ee01cfc33d4591abccb25c",
+   "image": "32ba1211935f20ca4b9f46dc342dc3724b6b8142a063e18999f14e1e8e8d4788",
+   "link_command": "cd src/game/ObjectDLL && { printf '%s\\n' 'kernel32.lib' 'user32.lib' 'gdi32.lib' 'winspool.lib' 'comdlg32.lib' 'advapi32.lib' 'shell32.lib' 'ole32.lib' 'oleaut32.lib' 'uuid.lib' 'odbc32.lib' 'odbccp32.lib' '/nologo' '/subsystem:windows' '/dll' '/machine:I386' '/FORCE:UNRESOLVED' '/out:Release/object.lto' '/map:s:\\game\\ObjectDLL\\Release\\object.map' 'Release\\cpp_engineobjects_de.obj' 'Release\\BaseClass.obj' 'Release\\Blood.obj' 'Release\\BoilingTar.obj' 'Release\\ColdTar.obj' 'Release\\ColdWater.obj' 'Release\\Door.obj' 'Release\\DoorRotating2WayVertical.obj' 'Release\\DoorRotatingStayOpen.obj' 'Release\\DoorRotatingStayOpenAxis.obj' 'Release\\DoorSliding.obj' 'Release\\ElectrifiedWater.obj' 'Release\\Ladder.obj' 'Release\\Lava.obj' 'Release\\MultiMgr.obj' 'Release\\Commands.obj' 'Release\\ExitTrigger.obj' 'Release\\GroupTrigger.obj' 'Release\\ObjectCreate.obj' 'Release\\ObjectGroup.obj' 'Release\\PropReader.obj' 'Release\\CacheList.obj' 'Release\\ObjectMessage.obj' 'Release\\Print.obj' 'Release\\QuickSand.obj' 'Release\\Random.obj' 'Release\\Rotation.obj' 'Release\\SafeRef.obj' 'Release\\Slime.obj' 'Release\\SoulSoup.obj' 'Release\\Sound.obj' 'Release\\StringTable.obj' 'Release\\Timer.obj' 'Release\\AnimState.obj' 'Release\\CharMgr.obj' 'Release\\ExternalData.obj' 'Release\\GameShell.obj' 'Release\\IndexFile.obj' 'Release\\PlayerAnims.obj' 'Release\\PlayerCamera.obj' 'Release\\PlayerObj.obj' 'Release\\SessionName.obj' 'Release\\ServerShell.obj' 'Release\\BaseAI.obj' 'Release\\TriggerBrush.obj' 'Release\\TriggerBrushCinematic.obj' 'Release\\TriggerBrushDamage.obj' 'Release\\TriggerBrushDoor.obj' 'Release\\TriggerBrushGeneric.obj' 'Release\\TriggerBrushHellspore.obj' 'Release\\TriggerBrushSecret.obj' 'Release\\TriggerCommand.obj' 'Release\\TriggerTeleportStealth.obj' 'Release\\Volume.obj' 'Release\\BaseStargrave.obj' 'Release\\RechargeStation.obj' 'Release\\Starburst.obj' 'Release\\BaseMonster.obj' 'Release\\ItemTypes.obj' 'Release\\PickupItem.obj' 'Release\\AmmoItem.obj' 'Release\\ArmorItem.obj' 'Release\\WeaponItem.obj' 'Release\\BaseNightmareChild.obj' 'Release\\BossNode.obj' 'Release\\StarMine.obj' 'Release\\StargraveGib.obj' 'Release\\BrainShot.obj' 'Release\\EyeTurret.obj' 'Release\\Boss.obj' 'Release\\BossEffectBattlePoint.obj' 'Release\\BossObstruction.obj' 'Release\\BossBlackwell.obj' 'Release\\BossBlackwellMissile.obj' 'Release\\NightmareHead.obj' 'Release\\Water.obj' 'Release\\JackInTheBox.obj' 'Release\\PickupTrigger.obj' 'Release\\SaveFile.obj' 'Release\\LevelStats.obj' 'Release\\MotionMath.obj' > /repo/out/release-tree/src/game/ObjectDLL/Release/object.lto.rsp; } && WINEPREFIX=/repo/out/release-tree/out/wine-build WINEPATH='t:\\msvc-6.00-8799\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-6.00-8799\\INCLUDE;t:\\msvc-6.00-8799\\MFC\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-6.00-8799\\LIB;t:\\msvc-6.00-8799\\MFC\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/out/wine-build/../link.lock wine /repo/out/release-tree/out/linkbin/msvc-6.00-8799/link.exe '@s:\\game\\ObjectDLL\\Release\\object.lto.rsp'",
+   "map": "c04e97f3a59107c863bc0c2ec8ea017b6cda5bdc2edf99bbfcf9299dc2838cb9",
+   "rsp": "bb5f0567cfaf923d562ee98d71d5eb6f6040c4bf2a37b159ce7ad00f547461b3"
   },
   "psycho.exe": {
    "cmd": "a16b40621a4a3b89ed23bcd574f6b5fc65efac92f189fe85ae30aeb4ad101e78",
@@ -81,14 +81,14 @@
  "config": {
   "progress/COMPILERS.md": "438d99303cb5f1032608440d26780a7d62864b04512583bdcfc99c80f1f234c9",
   "progress/d3d-screen-exclude.csv": "490e54582534fd983d95ddec9240098fd820b4251ec8da550b058775bb7223d7",
-  "progress/data-known.txt": "7bdb8e85b7c606f456367841b5ca10f1a37fabe13b4ecf63752d33d53129a1f5",
+  "progress/data-known.txt": "bf0b60217774fd25e70a06cb8657df92bd87c02a72d35cbf9862a7ba3c434fbd",
   "progress/gameclasses.py": "c44c3918cf93950a18bb822084d673ed1f3f67b511455228e9691627975e2418",
-  "progress/gamediff.py": "572f94d987dc7b3dd1b83cc5701506784ac09273b6d9a0b19e813aae0c00d605",
+  "progress/gamediff.py": "32e7c2c0df1d9fb7e04868d7576c37c32fb9bbca03a6ed188724921f9c7356b5",
   "progress/gamedis.py": "b3e5eaa5771929b324654d69ae11dd500cf4d5db4b82e33ad4abb976c1c9b394",
   "progress/gametry.py": "5e86495b2416a48543b23ba8b2cff686d21ff0a7173ca6c98621561b8ff1ddcd",
   "progress/gamevt.py": "74b5d4eefd5e063c77c7aab1db5081cad7ea1a327ecefe3460a470afb766f0c7",
   "progress/reference.sha256": "feed15a091754e8bf0dd645acee62160495b5cd553cee5fb3c1683088193a564",
-  "progress/targets.py": "ef1a81bbb01cc3169c0089eee0a17166f77a76020a1ea8437c63f762212e1381"
+  "progress/targets.py": "33131749bea9a5aaab4c610076f90d2380fef038a126ca3f8d58259ed1280a50"
  },
  "reference": {
   "out/reference/DE_Msg.dll": "2df25ca1f894060bb3b2d32af08d5193432877ab9c014fe8f88c5fcb1ca2fa4b",
@@ -105,12 +105,12 @@
   "out/reference/sres.dll": "fc0e1f80dfd9fe2ad69d5f8473271f0427a1c75abe88e816e4ed2ff5a178d590"
  },
  "result": {
-  "out/progress/functions.csv": "7cf236759eb5b154d7e8ecea515667a221067813eabbf6773dd43b446e4e7d8a",
-  "out/progress/summary.json": "158359732b290180627058808c7cf103d46bc976fde9776d2f440e8265b0d1d0"
+  "out/progress/functions.csv": "2600018ebe7b1fa37dc113f27a7220f30de40a6534764bab4a4b8d4ce8947f08",
+  "out/progress/summary.json": "88b13e6a544ace6491a90fcc7f7aa7662817770798fc535c604c19a0121d5a05"
  },
  "source": {
-  "modified_files": 0,
-  "revision": "084443c1797d8f003ab469a763c1b45b6ec923c8",
+  "modified_files": 16,
+  "revision": "ae0ac7d741da6b6fbc3cfbd4d117d29180b16bd6",
   "submodule ext/toolchains": "b095032bbfb010b91a4e714fb8465311411c3d07",
   "submodule ext/tools": "867d51358890b730a02f8e1bd79ad26d0543428f"
  },

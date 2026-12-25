@@ -12,6 +12,9 @@
 
 class CPlayerObj;
 
+// The effect of an item. The second byte gives the type.
+#define SFX_ITEM			0x41
+
 // What put the item into the level.
 #define ITEMSOURCE_ALL		4		// the sum of the four sources
 #define ITEMSOURCE_NONE		5
@@ -119,7 +122,6 @@ class pickupItem_t : public CBaseClass
 void			AddPickupItem(pickupItem_t *pItem);			// 0x100cb660
 pickupItem_t*	FindPickupItem(char *pName);				// 0x100cb690
 void			RemovePickupItem(pickupItem_t *pItem);		// 0x100cb6f0
-bool			MatchPickupItem(char *pName, pickupItem_t *pItem);	// 0x100ce680
 
 
 // The size is 0xf8.

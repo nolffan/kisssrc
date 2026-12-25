@@ -68,6 +68,7 @@ enum ItemID
 #define ITEMFLAG_SFX1		(1<<5)
 #define ITEMFLAG_SFX3		(1<<6)
 #define ITEMFLAG_SFX2		(1<<7)
+#define ITEMFLAG_NOLIST		(1<<11)		// The command ListItems does not show the item.
 
 // The size is 0x20.
 struct ItemType

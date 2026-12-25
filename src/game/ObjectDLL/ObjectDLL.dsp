@@ -101,6 +101,14 @@ SOURCE=.\AIScript.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\AmmoItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ArmorItem.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Attractor.cpp
 # End Source File
 # Begin Source File
@@ -109,11 +117,91 @@ SOURCE=.\BaseClass.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BaseNightmareChild.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseProjectile.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Blood.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BoilingTar.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Boss.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossBlackwell.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossBlackwellMissile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossEffectBattlePoint.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossNode.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossObstruction.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BrainShot.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\CannonBall.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ColdTar.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ColdWater.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Commands.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Door.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotating2WayVertical.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotatingStayOpen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotatingStayOpenAxis.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorSliding.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ElectrifiedWater.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EyeTurret.cpp
 # End Source File
 # Begin Source File
 
@@ -125,6 +213,10 @@ SOURCE=.\GasbagCloud.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\JackInTheBox.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\JumpStart.cpp
 # End Source File
 # Begin Source File
@@ -133,7 +225,23 @@ SOURCE=.\JumpTarget.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Ladder.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Lava.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LevelStats.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\MeaniePin.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MotionMath.cpp
 # End Source File
 # Begin Source File
 
@@ -150,6 +258,10 @@ SOURCE=.\GroupTrigger.cpp
 # Begin Source File
 
 SOURCE=.\MuzzleFlash.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NightmareHead.cpp
 # End Source File
 # Begin Source File
 
@@ -177,6 +289,14 @@ SOURCE=.\PathTarget.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\PickupTrigger.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerAnims.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\PropReader.cpp
 # End Source File
 # Begin Source File
@@ -193,6 +313,10 @@ SOURCE=.\Print.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\QuickSand.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Random.cpp
 # End Source File
 # Begin Source File
@@ -205,6 +329,10 @@ SOURCE=.\SafeRef.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\SaveFile.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ScriptMgr.cpp
 # End Source File
 # Begin Source File
@@ -213,7 +341,23 @@ SOURCE=.\ScriptState.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Slime.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SoulSoup.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Sound.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StargraveGib.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StarMine.cpp
 # End Source File
 # Begin Source File
 
@@ -329,7 +473,35 @@ SOURCE=.\BallBuster.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\BaseNightmareChild.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseProjectile.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Boss.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossBlackwell.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossEffectBattlePoint.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossNode.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossObstruction.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BrainShot.h
 # End Source File
 # Begin Source File
 
@@ -346,6 +518,10 @@ SOURCE=.\DoorSliding.h
 # Begin Source File
 
 SOURCE=.\ExitTrigger.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\EyeTurret.h
 # End Source File
 # Begin Source File
 
@@ -405,6 +581,14 @@ SOURCE=.\NamedList.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\NightmareFetus.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\NightmareHead.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\NodeGraph.h
 # End Source File
 # Begin Source File
@@ -414,6 +598,10 @@ SOURCE=.\NodeLink.h
 # Begin Source File
 
 SOURCE=.\ObjectFlags.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerAnims.h
 # End Source File
 # Begin Source File
 
@@ -437,6 +625,14 @@ SOURCE=.\SphereList.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\StargraveGib.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\StarMine.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\StrCopy.h
 # End Source File
 # Begin Source File
@@ -446,6 +642,10 @@ SOURCE=.\Stump.h
 # Begin Source File
 
 SOURCE=.\StumpFireball.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Trace.h
 # End Source File
 # Begin Source File
 
@@ -674,6 +874,18 @@ SOURCE=.\NodeVolume.h
 # Begin Source File
 
 SOURCE=.\ScriptState.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Volume.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Water.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponItem.cpp
 # End Source File
 # End Target
 # End Project
