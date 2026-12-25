@@ -73,6 +73,8 @@ class MenuMgr
 		void			GetDialogPos(int *pX, int *pY);	// 0x2002b5f0
 		void			ShowMessage(char *pText);		// 0x2002b630
 		void			ShowIntermissionMessage(char *pText);	// 0x2002b710
+
+		MenuFont		*GetBoldFont()				{return &m_BoldFont;}
 		void			ShowDialog(int nDialog);		// 0x2002b800
 		void			CloseDialog();					// 0x2002bb40
 		void			SendMessage5();					// 0x2002bb80

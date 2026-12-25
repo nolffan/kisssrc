@@ -32,7 +32,14 @@ class MenuCheckBox : public MenuControl
 		bool			IsMouseOverBox();				// 0x2000d370
 		bool			IsMouseOverText();				// 0x2000d400
 
-		void			SetText(char *pText)		{strncpy(m_Text, pText, MAX_CHECKBOX_TEXT-1); m_Text[MAX_CHECKBOX_TEXT-1] = 0;}
+		void			SetText(char *pText)		{strncpy(m_Text, pText, MAX_CHECKBOX_TEXT);}
+
+		void			SetX(DDWORD x)
+		{
+			m_nX = x;
+			if(m_pFont)
+				m_nTextX = m_nWidth + m_pFont->m_Data.m_nSpaceWidth + x;
+		}
 
 		MenuFont		*m_pFont;				// +0xf4
 		MenuFont		*m_pBoldFont;			// +0xf8
@@ -41,7 +48,7 @@ class MenuCheckBox : public MenuControl
 		HSURFACE		m_hUnchecked;			// +0x104
 		char			m_Text[MAX_CHECKBOX_TEXT];	// +0x108
 		DDWORD			m_nTextX;				// +0x148
-		bool			m_bChecked;				// +0x14c
+		DBOOL			m_bChecked;				// +0x14c
 		ChangeFn		m_pfnChange;			// +0x150
 };
 

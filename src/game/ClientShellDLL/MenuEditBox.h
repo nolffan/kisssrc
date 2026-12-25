@@ -55,6 +55,31 @@ class MenuEditBox : public MenuControl
 		void			CursorHome();					// 0x20011770
 		void			CursorEnd();					// 0x20011780
 
+		void			StartEdit()
+		{
+			if(m_bEditing == true)
+				return;
+
+			strncpy(m_OldText, m_Text, MAX_EDIT_TEXT-1);
+			m_OldText[MAX_EDIT_TEXT-1] = 0;
+			m_nCursor = strlen(m_Text);
+			m_bReplace = true;
+			m_bEditing = true;
+			m_bInsert = true;
+			MakePictures();
+		}
+
+		void			StopEdit()
+		{
+			if(m_bEditing)
+			{
+				CursorHome();
+				m_bEditing = false;
+				if(m_pfnChange)
+					m_pfnChange(this);
+			}
+		}
+
 		char			m_Label[MAX_EDIT_TEXT];	// +0xf4
 		char			*m_pVisibleText;		// +0x174: in m_Text
 		char			m_Text[MAX_EDIT_TEXT];	// +0x178

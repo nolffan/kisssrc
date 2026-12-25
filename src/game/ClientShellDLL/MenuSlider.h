@@ -39,6 +39,7 @@ class MenuSlider : public MenuControl
 		{
 			strncpy(m_Text, pText, MAX_SLIDER_TEXT-1);
 			m_Text[MAX_SLIDER_TEXT-1] = 0;
+			SetY(m_nTextY);
 		}
 
 		// The bar is below the text.
@@ -56,6 +57,8 @@ class MenuSlider : public MenuControl
 			m_nSliderX = m_nX + (int)((m_nWidth - m_nHalf*2) * (m_fValue * 0.01f));
 			m_nSliderY = (m_nHeight - m_nSliderHeight) / 2 + m_nY;
 		}
+
+		float			GetValue()					{return m_fValue;}
 
 		void			SetValue(float fValue)
 		{

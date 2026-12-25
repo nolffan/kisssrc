@@ -303,5 +303,29 @@ SOURCE=.\MenuSlider.cpp
 
 SOURCE=.\MenuOptionList.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\GameOptionsMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ViolenceMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponOptionsMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\InterfaceMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DetailMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SoundMenu.cpp
+# End Source File
 # End Target
 # End Project

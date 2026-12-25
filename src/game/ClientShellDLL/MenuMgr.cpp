@@ -904,14 +904,6 @@ void MenuMgr::OpenViewMenu()
 }
 
 
-// The console variable music_test keeps the music of the game.
-static inline bool IsMenuMusicOn()
-{
-	HCONSOLEVAR hVar = g_pCommonLT->GetConVar("music_test");
-	return !hVar || g_pCommonLT->GetVarValueFloat(hVar) == 0.0f;
-}
-
-
 void MenuMgr::StartMusic()
 {
 	if(g_pMusicMgr && IsMenuMusicOn())

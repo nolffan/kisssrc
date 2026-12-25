@@ -61,7 +61,7 @@ class BitmapFont : public FontFile
 		bool			DrawMaxWidth(HSURFACE hDest, int x, int y, char *pText, DDWORD nMax);	// 0x200b2810
 		bool			DrawScaled(HSURFACE hDest, int x, int y, char *pText);			// 0x200b2940
 		bool			DrawScaled(HSURFACE hDest, int x, int y, char *pText, int p5, int p6);	// 0x200b2b10: the last two are not known
-		bool			DrawWrapped(HSURFACE hDest, int x, int y, char *pText, int p5);	// 0x200b2cf0: the last one is not known
+		bool			DrawWrapped(HSURFACE hDest, int x, int y, int nWidth, char *pText);	// 0x200b2cf0
 		bool			DrawScaled2(HSURFACE hDest, int x, int y, char *pText, int p5);	// 0x200b2f40: the last one is not known
 		bool			DrawClear(HSURFACE hDest, int x, int y, char *pText);			// 0x200b3300: not sure
 
