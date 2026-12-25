@@ -72,6 +72,7 @@ class CClientShell : public CClientShellDE
 		void			UpdateFOV();						// 0x200c7140
 		void			SetFOV(float fDegrees);				// 0x200c71a0
 		bool			StartGame(int nMode, char *pWorld, int p3, int p4, char *pFile, int p6);	// 0x200cd030 (the types are not sure)
+		void			GetPlayerPos(DVector *pPos);		// 0x200cddf0
 		void			GetCameraPos(DVector *pPos);		// 0x200cd8f0
 		void			GetCameraRotation(DRotation *pRot);	// 0x200cd8d0
 		MoveMgr*		GetMoveMgr();						// 0x200cde10

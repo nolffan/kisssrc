@@ -101,6 +101,10 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\SceneMove.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\HudInfo.cpp
 # End Source File
 # Begin Source File

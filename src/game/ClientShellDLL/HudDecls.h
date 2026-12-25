@@ -85,6 +85,8 @@ struct MatrixPoint : public DVector
 #ifndef __VIEWSIZE_H__
 #define __VIEWSIZE_H__
 
+void	StartLetterbox();								// 0x200d3250
+void	StopLetterbox();								// 0x200d3290
 float	GetDefaultFOV();								// 0x200d33b0
 
 #endif  // __VIEWSIZE_H__

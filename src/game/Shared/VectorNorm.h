@@ -46,4 +46,19 @@ inline void Normalize(DVector *pVec)
 	}
 }
 
+// The same, and it returns the length: 0 for a vector that is too short.
+inline float NormalizeLength(DVector *pVec)
+{
+	float fMagSqr = ((Vector3*)pVec)->DotPtr(pVec);
+	if(fMagSqr < 0.0001f)
+	{
+		pVec->Init(0.0f, 0.0f, 1.0f);
+		return 0.0f;
+	}
+
+	float fMag = (float)sqrt(fMagSqr);
+	*pVec *= 1.0f / fMag;
+	return fMag;
+}
+
 #endif  // __VECTORNORM_H__

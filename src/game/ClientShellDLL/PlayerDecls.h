@@ -137,11 +137,15 @@ class MoveMgr
 {
 	public:
 
+		bool			ReadSceneCommands();						// 0x200a7f80: false if no scene moves the player
 		void			SetTarget(DVector vPos);					// 0x200be630: the player goes to this point
 		void			ClearTarget();								// 0x200be650
 		bool			IsBlocked();								// 0x200be670: the speed is not that of the target
 		void			SetTargetSpeed(float fSpeed);				// 0x200be6f0
 		bool			IsAtTarget(float fDist, bool bMove);		// 0x200be720
+
+		DBYTE			m_Unknown00[0x44];
+		DDWORD			m_dwFlags;				// +0x44: CONTROL_
 };
 
 #endif  // __MOVEMGR_H__

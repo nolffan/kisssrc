@@ -21,6 +21,8 @@ class ScreenText
 {
 	public:
 
+		void		Clear();											// 0x200d4fe0
+		void		Stop();												// 0x200d50b0
 		void		Print(char *pText, float fTime, int p3, int p4);	// 0x200d56d0
 };
 
