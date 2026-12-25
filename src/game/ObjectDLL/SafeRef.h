@@ -11,6 +11,31 @@ class SafeRef
 {
 	public:
 
+						SafeRef()		{m_hObject = 0;}
+						~SafeRef()		{Clear();}
+
+						operator HOBJECT() const	{return m_hObject;}
+
+		void			Clear()							// 0x10002100
+		{
+			if(m_hObject)
+			{
+				Unlink();
+				m_hObject = 0;
+				Link();
+			}
+		}
+
+		void			Set(HOBJECT hObject)			// 0x10004380
+		{
+			if(hObject != m_hObject)
+			{
+				Unlink();
+				m_hObject = hObject;
+				Link();
+			}
+		}
+
 		void			Set(CBaseClass *pObject);
 		void			Link();
 		void			Unlink();

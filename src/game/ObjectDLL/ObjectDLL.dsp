@@ -169,6 +169,18 @@ SOURCE=.\ServerShell.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BaseStargrave.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\RechargeStation.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Starburst.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseClass.h
 # End Source File
 # Begin Source File
@@ -246,6 +258,30 @@ SOURCE=.\SaveLoad.h
 # Begin Source File
 
 SOURCE=.\ServerShell.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseStargrave.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossCommon.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Damage.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\RechargeStation.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Starburst.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Stargrave.h
 # End Source File
 # End Target
 # End Project

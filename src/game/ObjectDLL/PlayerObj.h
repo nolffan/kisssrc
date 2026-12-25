@@ -14,6 +14,8 @@ class CPlayerObj : public CBaseClass
 
 		DECLARE_GAMECLASS(CPlayerObj)		// 0x100ee7d0
 
+		void		AddVelocity(DVector *pVel);// 0x100eef50
+
 		DBYTE		m_Unknown054[0xcc];
 		HCLIENT		m_hClient;				// +0x120
 		DBYTE		m_Unknown124[0x194];

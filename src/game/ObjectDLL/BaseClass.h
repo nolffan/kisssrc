@@ -13,6 +13,7 @@
 #include "common_de.h"
 
 class ObjectCreate;
+struct DamageInfo;			// Damage.h
 
 // Each class has these two functions. (The names are ours.)
 // FromHandle gives NULL if the object is not of the class.
@@ -89,7 +90,7 @@ class CBaseClass : public BaseClass
 		virtual void	SetGroup(char *pName);
 		virtual void	Unknown18(DDWORD p1)			{}
 		virtual void	Unknown19(DDWORD p1)			{}
-		virtual void	Unknown20(DDWORD p1)			{}
+		virtual void	Unknown20(DamageInfo *pDamage)			{}
 		virtual bool	Unknown21()						{return false;}
 		virtual bool	Unknown22()						{return false;}
 		virtual bool	Unknown23()						{return false;}
