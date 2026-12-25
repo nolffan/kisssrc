@@ -543,33 +543,37 @@ void CBallBuster::Shoot()
 	if(!pBall)
 		return;
 
-	pBall->m_fDamage = s_fRangedDamage;
+	pBall->SetDamage(s_fRangedDamage);
 	pBall->m_hOwner.Set(m_hObject);
 
-	DVector vPos, vRight, vTarget, vVel;
-	VEC_SET(vRight, m_vForward.z, 0.0f, -m_vForward.x);
-	VEC_ADDSCALED(vPos, m_vPos, m_vForward, 32.0f);
-	VEC_ADDSCALED(vPos, vPos, vRight, -28.0f);
+	DVector vPos, vSide, vTarget, vDir, vVel;
+	VEC_COPY(vPos, m_vPos);
+	VEC_MULSCALAR(vDir, m_vForward, 32.0f);
+	VEC_ADD(vPos, vPos, vDir);
+	VEC_SET(vSide, m_vForward.z, 0.0f, -m_vForward.x);
+	VEC_MULSCALAR(vSide, vSide, -28.0f);
+	VEC_ADD(vPos, vPos, vSide);
 	vPos.y += 32.0f;
 	g_pServerDE->SetObjectPos(pBall->m_hObject, &vPos);
 
 	g_pServerDE->GetObjectPos(m_hEnemy, &vTarget);
 	if(CPlayerObj::FromHandle(m_hEnemy.m_hObject))
 		vTarget.y += 24.0f;
-	VEC_SUB(vTarget, vTarget, vPos);
-	VEC_NORM(vTarget);
-	if(VEC_DOT(vTarget, m_vForward) < 0.7071f)
+	VEC_SUB(vDir, vTarget, vPos);
+	VEC_NORM(vDir);
+	if(VEC_DOT(vDir, m_vForward) >= 0.7071f)
 	{
-		VEC_MULSCALAR(vVel, m_vForward, pBall->m_fSpeed);
+		VEC_MULSCALAR(vVel, vDir, pBall->m_fSpeed);
 		g_pPhysicsLT->SetVelocity(pBall->m_hObject, &vVel);
 	}
 	else
 	{
-		VEC_MULSCALAR(vVel, vTarget, pBall->m_fSpeed);
+		VEC_MULSCALAR(vVel, m_vForward, pBall->m_fSpeed);
 		g_pPhysicsLT->SetVelocity(pBall->m_hObject, &vVel);
 	}
 
-	VEC_ADDSCALED(vPos, vPos, m_vForward, 24.0f);
+	VEC_MULSCALAR(vDir, m_vForward, 24.0f);
+	VEC_ADD(vPos, vPos, vDir);
 	AddMuzzleFlash(&vPos, &m_vForward, s_Sprites[1], 0.25f, 5.0f);
 }
 

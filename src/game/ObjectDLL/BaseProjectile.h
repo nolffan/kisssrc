@@ -30,6 +30,9 @@ class CBaseProjectile : public CBaseClass
 		virtual void	Remove(bool bEffect)							// 0x100931a0: 28
 						{g_pServerDE->RemoveObject(m_hObject);}
 
+		void			SetDamage(float fDamage)	{m_fDamage = fDamage;}
+		void			SetSpeed(float fSpeed)		{m_fSpeed = fSpeed;}
+
 		float			m_fDamage;			// +0x54
 		SafeRef			m_hOwner;			// +0x58
 		float			m_fSpeed;			// +0x5c

@@ -255,10 +255,11 @@ void CStump::ModelStringKey(void *pData)
 			Shoot();
 		else if(stricmp(pKey, "sound") == 0)
 		{
-			if(pArgs->argv[i+1])
+			char *pName = pArgs->argv[i+1];
+			if(pName)
 			{
 				SoundInfo sound;
-				sound.Play3D(pArgs->argv[i+1], &m_vPos, 0, SOUNDRADIUS_MEDIUM, 0);
+				sound.Play3D(pName, &m_vPos, 0, SOUNDRADIUS_MEDIUM, 0);
 			}
 			i++;
 		}
@@ -310,7 +311,7 @@ void CStump::InitialUpdate(int nType)
 		VEC_SET(vScale, fScale, fScale, fScale);
 		g_pServerDE->ScaleObject(m_hObject, &vScale);
 
-		float r, g, b, a, f;
+		float f, a, r, g, b;
 		r = Random(0.0f, 0.25f) * fScale;
 		g = r / Random(1.0f, 10.0f);
 		b = g / Random(1.0f, 10.0f);
@@ -524,7 +525,7 @@ void CStump::Shoot()
 	if(!pBall)
 		return;
 
-	pBall->m_fDamage = s_fRangedDamage;
+	pBall->SetDamage(s_fRangedDamage);
 	pBall->m_hOwner.Set(m_hObject);
 
 	DVector vPos, vTarget, vDir;
@@ -535,10 +536,10 @@ void CStump::Shoot()
 	vTarget.y += 12.0f;
 	VEC_SUB(vDir, vTarget, vPos);
 	VEC_NORM(vDir);
-	if(VEC_DOT(vDir, m_vForward) < 0.7071f)
-		pBall->Launch(&m_vForward);
-	else
+	if(VEC_DOT(vDir, m_vForward) >= 0.7071f)
 		pBall->Launch(&vDir);
+	else
+		pBall->Launch(&m_vForward);
 }
 
 
@@ -587,9 +588,15 @@ void CStump::DoSpecialMove()
 		DVector vSide, vPos;
 		VEC_SET(vSide, m_vForward.z, 0.0f, -m_vForward.x);
 		float fDist = Random(32.0f, 128.0f);
-		if(RandomInt(0, 99) >= 50)
-			fDist = -fDist;
-		VEC_ADDSCALED(vPos, m_vPos, vSide, fDist);
+		if(RandomInt(0, 99) < 50)
+		{
+			VEC_MULSCALAR(vSide, vSide, fDist);
+		}
+		else
+		{
+			VEC_MULSCALAR(vSide, vSide, -fDist);
+		}
+		VEC_ADD(vPos, m_vPos, vSide);
 		m_Goal.Set(MOVEGOAL_TEMP, vPos, 0, 32.0f);
 		SetAnim(MA_WALK, true);
 	}

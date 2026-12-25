@@ -526,7 +526,7 @@ void CMeanieBeanie::Shoot()
 	if(!pPin)
 		return;
 
-	pPin->m_fDamage = s_fRangedDamage;
+	pPin->SetDamage(s_fRangedDamage);
 	pPin->m_hOwner.Set(m_hObject);
 
 	DVector vTarget, vMin, vMax, vDir, vVel, vPos;
@@ -538,7 +538,7 @@ void CMeanieBeanie::Shoot()
 	VEC_NORM(vDir);
 
 	float fSpeed = s_fPinSpeed;
-	pPin->m_fSpeed = fSpeed;
+	pPin->SetSpeed(fSpeed);
 	VEC_MULSCALAR(vVel, vDir, fSpeed);
 	g_pPhysicsLT->SetVelocity(pPin->m_hObject, &vVel);
 
