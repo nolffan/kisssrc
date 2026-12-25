@@ -36,7 +36,7 @@ class CPlayerObj : public CBaseClass
 		static bool	IsClass(HOBJECT &hObject);			// 0x100ee900
 		static CPlayerObj*	FromObject(CBaseClass *pObject);	// 0x100ee850
 
-		void		SendVector(DVector *pVec);					// 0x100eef50
+		void		AddVelocity(DVector *pVel);				// 0x100eef50
 		bool		GiveArmor(int nID);							// 0x100f2510
 		bool		GiveItem(int nID, int nCount, bool bSend);	// 0x100f3440
 		bool		AddHealth(float fHealth);					// 0x100f43c0: not more than the maximum
