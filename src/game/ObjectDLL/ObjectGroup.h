@@ -172,7 +172,7 @@ class GrowArray
 
 		GrowArray()
 		{
-			m_Unknown4 = 0;
+			m_nCur = 0;
 			m_pItems = new T[4];
 			m_pItems[0] = 0;
 			m_nMax = 4;
@@ -221,6 +221,20 @@ class GrowArray
 				RemoveAt(i);
 		}
 
+		T GetFirst()
+		{
+			m_nCur = 0;
+			return m_pItems ? m_pItems[0] : 0;
+		}
+
+		T GetNext()
+		{
+			m_nCur++;
+			if(m_nCur >= m_nItems)
+				return 0;
+			return m_pItems ? m_pItems[m_nCur] : 0;
+		}
+
 		bool Grow()
 		{
 			if(m_nMax >= 128)
@@ -251,7 +265,7 @@ class GrowArray
 		}
 
 		T		*m_pItems;		// +0x00
-		int		m_Unknown4;		// +0x04
+		int		m_nCur;			// +0x04: for GetFirst and GetNext
 		int		m_nItems;		// +0x08
 		int		m_nMax;			// +0x0c
 };
@@ -262,7 +276,7 @@ class ObjectGroup : public GrowArray<HOBJECT>
 {
 	public:
 
-				ObjectGroup()	{m_Unknown50 = 0;}
+				ObjectGroup()	{m_hTrigger = 0;}
 				~ObjectGroup()	{if(m_pItems) delete[] m_pItems;}	// 0x100fda10
 
 		char*	GetName()		{return m_Name;}
@@ -279,7 +293,7 @@ class ObjectGroup : public GrowArray<HOBJECT>
 		}
 
 		char	m_Name[64];		// +0x10
-		int		m_Unknown50;	// +0x50
+		HOBJECT	m_hTrigger;		// +0x50: the CGroupTrigger of the group
 };
 
 
@@ -323,6 +337,15 @@ class ObjectGroupMgr : public OwnerPtrList<ObjectGroup>
 			}
 
 			return pGroup->Add(hObject);
+		}
+
+		void SetTrigger(char *pName, HOBJECT hTrigger)
+		{
+			ObjectGroup *pGroup = FindGroup(pName);
+			if(!pGroup)
+				pGroup = AddGroup(pName);
+			if(pGroup)
+				pGroup->m_hTrigger = hTrigger;
 		}
 };
 

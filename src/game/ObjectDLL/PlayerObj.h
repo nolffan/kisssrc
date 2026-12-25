@@ -33,6 +33,7 @@ class CPlayerObj : public CBaseClass
 		int			GetTeam()		{return m_nTeam;}
 		int			GetUnknownf4()	{return m_Unknown0f4;}
 
+		static bool	IsClass(HOBJECT &hObject);			// 0x100ee900
 		static CPlayerObj*	FromObject(CBaseClass *pObject);	// 0x100ee850
 
 		void		SendVector(DVector *pVec);					// 0x100eef50
@@ -85,7 +86,9 @@ class CPlayerObj : public CBaseClass
 		int			m_Unknown254;
 		DBYTE		m_Unknown258[0xc];
 		int			m_nCharacter;			// +0x264: 0 Starbearer, 1 Beast King, 2 Celestial, 3 Demon
-		DBYTE		m_Unknown268[0x50];
+		float		m_Unknown268;
+		float		m_Unknown26c;
+		DBYTE		m_Unknown270[0x48];
 };
 
 // The player of a client, or NULL.
