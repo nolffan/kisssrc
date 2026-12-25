@@ -148,6 +148,11 @@ class PlayerView
 void		GetCharacterFiles(int nCharacter, char **ppModel, char **ppSkin, bool bMask);	// 0x200c3570
 #endif
 
+#ifndef __LOADINGSCREEN_H__
+// The picture of a level, or the picture of the title.
+HSURFACE	LoadLevelPicture(char *pWorld);			// 0x200ad7b0
+#endif
+
 // The names of the services in the string table: 4 items.
 extern int			g_nServiceTexts[];	// 0x201169d0
 

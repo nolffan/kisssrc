@@ -209,6 +209,9 @@ class SaveFolder
 		int			Prepare(char *pSaveName);						// 0x100cffa0, 0x200ae6c0
 		void		GetFolder(char *pSaveName, char *pBuf, int nLen);	// 0x100d0040
 
+		// This is only in cshell.dll.
+		int			DeleteGame(char *pPlayer, char *pSaveName);		// 0x200ae840
+
 		SaveList<SaveFolderNode>	m_List;		// +0x00
 		char		m_Player[SAVEPATH_LEN];			// +0x08
 		char		m_Unknown10c[SAVEPATH_LEN];		// +0x10c
@@ -354,7 +357,11 @@ class SaveFile
 	public:
 
 					SaveFile();						// 0x100d09d0, 0x200af450
+#ifdef CLIENTSHELL
+					~SaveFile();					// 0x200af4b0
+#else
 					~SaveFile()				{}		// 0x100d0b80
+#endif
 
 		void Clear()
 		{
@@ -392,5 +399,10 @@ class SaveFile
 		SaveGameInfo	m_Info;			// +0x108
 		SaveWorldList	m_Worlds;		// +0x190
 };
+
+#ifdef CLIENTSHELL
+void	SendSaveGame(char *pPlayer, char *pSaveName, int nUnknown);				// 0x200ae1f0
+bool	ReadSaveInfo(char *pName, int *pRealm, int *pCharacter, int *pDifficulty);	// 0x200b0320
+#endif
 
 #endif  // __SAVEFILE_H__

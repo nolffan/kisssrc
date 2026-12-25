@@ -78,6 +78,7 @@ class CClientShell : public CClientShellDE
 
 		// pWorld is "" for a demo, and NULL for a saved game. pRecord is the
 		// file for a new demo, and pDemo is the demo to play: or NULL.
+		bool			GetWorldName(char *pWorld, char *pBuffer, int nLen);	// 0x200ccc90
 		bool			StartGame(char *pWorld, char *pSave, int nMode, char *pRecord, char *pDemo, int p6);	// 0x200cd030
 		void			LoadProfile();						// 0x200cc0a0
 		int				GetWorldRealm(char *pWorld);		// 0x200ccde0

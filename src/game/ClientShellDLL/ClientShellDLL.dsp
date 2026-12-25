@@ -379,5 +379,13 @@ SOURCE=.\UserMapsMenu.cpp
 
 SOURCE=.\TitleMenu.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\SaveGameMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LoadGameMenu.cpp
+# End Source File
 # End Target
 # End Project
