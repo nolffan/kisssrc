@@ -93,6 +93,7 @@ class Curve
 		DDWORD		m_Unknown04;
 };
 
+void	AddPoundEffect(DVector *pPos, float fScale);					// 0x100da320 (name ours)
 void	AddExplosion(DVector *pPos);									// 0x100da3c0 (name ours)
 
 // A string property goes to an array of 127 characters.

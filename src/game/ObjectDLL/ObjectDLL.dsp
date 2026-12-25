@@ -221,6 +221,10 @@ SOURCE=.\GasbagCloud.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\GroundPound.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Headless.cpp
 # End Source File
 # Begin Source File
@@ -382,6 +386,10 @@ SOURCE=.\StarMine.cpp
 # Begin Source File
 
 SOURCE=.\StringTable.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Strongman.cpp
 # End Source File
 # Begin Source File
 

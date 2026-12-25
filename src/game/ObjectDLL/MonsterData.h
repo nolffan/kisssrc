@@ -117,6 +117,48 @@ static inline void AddKillScore(HOBJECT hPlayer, int nScore)
 		pPlayer->AddKillScore(nScore);
 }
 
+// Moves on the ground to the goal with this speed. While the monster attacks, it stops.
+#define GROUND_MOVEMENT(fRun) \
+	{ \
+		m_Goal.UpdateDir(m_vPos); \
+		if(m_Goal.GetDist() < m_Goal.GetRadius()) \
+		{ \
+			AIPrintf(this, "  Reached Goal"); \
+			AIPrintf(this, "    m_Goal.GetDistance = %.2f", m_Goal.m_fDist); \
+			AIPrintf(this, "    m_fReachedGoalDist = %.2f", m_Goal.m_fRadius); \
+			GoalReached(); \
+		} \
+		DVector vOld, vVel, vMove; \
+		g_pPhysicsLT->GetVelocity(m_hObject, &vOld); \
+		vVel = vOld; \
+		if(m_fTime < m_fNextAttack) \
+			AccelerateTo(DVector(0.0f, 0.0f, 0.0f), 0.0f, &vVel, FRICTION, m_fMoveInterval); \
+		else if(m_Goal.m_nType != MOVEGOAL_TEMP) \
+		{ \
+			VEC_MULSCALAR(vMove, m_vForward, fRun); \
+			AccelerateTo(vMove, fRun, &vVel, FRICTION, m_fMoveInterval); \
+		} \
+		else \
+		{ \
+			VEC_MULSCALAR(vMove, m_Goal.GetDir(), fRun); \
+			AccelerateTo(vMove, fRun, &vVel, FRICTION, m_fMoveInterval); \
+		} \
+		vVel.y = vOld.y; \
+		m_Stuck.SetVel(m_hObject, &vVel); \
+	}
+
+// Without a goal, the friction stops the monster.
+#define SLOW_DOWN() \
+	{ \
+		AIPrintf(this, "  HasGoal == DFALSE"); \
+		DVector vOld, vVel; \
+		g_pPhysicsLT->GetVelocity(m_hObject, &vOld); \
+		vVel = vOld; \
+		AccelerateTo(DVector(0.0f, 0.0f, 0.0f), 0.0f, &vVel, FRICTION, m_fMoveInterval); \
+		vVel.y = vOld.y; \
+		m_Stuck.SetVel(m_hObject, &vVel); \
+	}
+
 // Breaks the body and removes the monster. (0x10079cf0: six monsters use it.)
 #define GIB_MONSTER(pDamage) \
 	DVector vPos, vMin, vMax; \
@@ -136,6 +178,25 @@ static inline void PlayRandomSound(char **ppSounds, int nFirst, int nLast, DVect
 	SoundInfo sound;
 	char *pName = ppSounds[RandomInt(nFirst, nLast)];
 	sound.PlayVolume(pName, pPos, 0, nRadius, nVolume, 0);
+}
+
+static inline void PlayRandomSound3D(char **ppSounds, int nFirst, int nLast, DVector *pPos, int nRadius)
+{
+	SoundInfo sound;
+	char *pName = ppSounds[RandomInt(nFirst, nLast)];
+	sound.Play3D(pName, pPos, 0, nRadius, 0);
+}
+
+// Loads the files of a table. A null pointer is the end of the table.
+static inline void CacheTable(int nType, char **ppNames)
+{
+	while(ppNames)
+	{
+		if(!*ppNames)
+			break;
+		g_CacheList.Add(nType, *ppNames);
+		ppNames++;
+	}
 }
 
 #endif  // __MONSTERDATA_H__

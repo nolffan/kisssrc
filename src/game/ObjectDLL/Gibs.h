@@ -15,6 +15,8 @@ bool	RemoveLimb(HOBJECT hObject, GibInfo *pInfo, bool bDead, bool bDeadDone, Dam
 void	RemoveLimbs(HOBJECT hObject, GibInfo *pInfo, bool bDead, bool bDeadDone, DamageInfo *pDamage, int nGibs, int nBlood);	// 0x100d90b0
 void	BreakBody(HOBJECT hObject, GibInfo *pInfo, DamageInfo *pDamage, int nGibs, int nBlood);	// 0x100d92e0
 void	AddGib(HOBJECT hObject, DVector *pPos, DVector *pMin, DVector *pMax, DVector *pVel, float fScale, float fTime, int nBlood, bool bUnknown);	// 0x100d9890
+HOBJECT	AddGibModel(char *pModel, char *pSkin, HOBJECT hObject, DVector *pPos, DVector *pVel, DRotation *pRot,
+			float fScale, int nUnknown, float fTime, int nBlood, bool bLocal);	// 0x100d9530
 void	AddGibEffect(DVector *pPos, DVector *pMin, DVector *pMax, float fScale);	// 0x100d9980
 
 #endif  // __GIBS_H__
