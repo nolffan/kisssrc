@@ -84,6 +84,8 @@ class StripColor
 {
 	public:
 
+					StripColor()	{}
+
 					// A colour that is more than 1 goes from 0 to 255.
 					StripColor(float r, float g, float b, float a)		// 0x2004cf80
 					{
@@ -107,6 +109,7 @@ class StripColor
 struct StripVertex
 {
 	void		SetColor(float r, float g, float b, float a)	{m_Color[0] = r; m_Color[1] = g; m_Color[2] = b; m_Color[3] = a;}
+	void		SetColor(const StripColor &color)				{*(StripColor*)m_Color = color;}
 
 	DVector		m_vPos;				// +0x00
 	float		m_U, m_V;			// +0x0c

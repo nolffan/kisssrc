@@ -101,6 +101,14 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\ShotMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DracoShot.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ZeroCannonShot.cpp
 # End Source File
 # Begin Source File
