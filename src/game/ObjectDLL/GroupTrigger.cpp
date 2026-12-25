@@ -31,7 +31,7 @@ IMPLEMENT_GAMECLASS(CGroupTrigger)		// 0x1002da70
 CGroupTrigger::CGroupTrigger(DBYTE nType) : CBaseClass(nType)
 {
 	m_nTriggerCount = 1;
-	m_Unknown58 = 0;
+	m_nCount = 0;
 	m_bTriggered = false;
 	m_pCommands = new ScriptCommands;
 }
@@ -127,7 +127,7 @@ void CGroupTrigger::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)
 	CBaseClass::SaveObject(hWrite, dwParam);
 	m_pCommands->Save(hWrite);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nTriggerCount);
-	g_pServerDE->WriteToMessageDWord(hWrite, m_Unknown58);
+	g_pServerDE->WriteToMessageDWord(hWrite, m_nCount);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bTriggered);
 }
 
@@ -137,6 +137,6 @@ void CGroupTrigger::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 	CBaseClass::LoadObject(hRead, dwParam);
 	m_pCommands->Load(hRead);
 	m_nTriggerCount = g_pServerDE->ReadFromMessageDWord(hRead);
-	m_Unknown58 = g_pServerDE->ReadFromMessageDWord(hRead);
+	m_nCount = g_pServerDE->ReadFromMessageDWord(hRead);
 	m_bTriggered = g_pServerDE->ReadFromMessageByte(hRead) != 0;
 }

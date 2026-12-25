@@ -34,7 +34,6 @@ class CPlayerObj : public CBaseClass
 		int			GetUnknownf4()	{return m_Unknown0f4;}
 
 		static bool	IsClass(HOBJECT &hObject);			// 0x100ee900
-		static CPlayerObj*	FromObject(CBaseClass *pObject);	// 0x100ee850
 
 		DVector		GetEyeOffset();						// 0x100f5440: name ours
 		void		PlayVoice(char *pName);				// 0x100f3b60: name ours

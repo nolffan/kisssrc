@@ -117,6 +117,10 @@ SOURCE=.\ColdWater.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Crate.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Door.cpp
 # End Source File
 # Begin Source File
@@ -146,6 +150,10 @@ SOURCE=.\Ladder.cpp
 # Begin Source File
 
 SOURCE=.\Lava.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LevelVars.cpp
 # End Source File
 # Begin Source File
 
@@ -214,6 +222,18 @@ SOURCE=.\Sound.cpp
 # Begin Source File
 
 SOURCE=.\StringTable.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Switch.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SwitchRotating.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SwitchSlide.cpp
 # End Source File
 # Begin Source File
 
@@ -522,6 +542,10 @@ SOURCE=.\PickupItem.cpp
 # Begin Source File
 
 SOURCE=.\Water.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Window.cpp
 # End Source File
 # Begin Source File
 

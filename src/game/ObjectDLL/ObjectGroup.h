@@ -292,6 +292,10 @@ class ObjectGroup : public GrowArray<HOBJECT>
 			}
 		}
 
+		// These change the counter of the CGroupTrigger. False if there is none.
+		bool	CountTrigger();		// 0x100dc710
+		bool	UncountTrigger();	// 0x100dc750
+
 		char	m_Name[64];		// +0x10
 		HOBJECT	m_hTrigger;		// +0x50: the CGroupTrigger of the group
 };

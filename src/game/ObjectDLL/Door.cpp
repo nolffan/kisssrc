@@ -2,9 +2,8 @@
 //
 // object.lto 0x10028a60 to 0x10029bd0.
 
-#include <stdarg.h>
-#include <stdio.h>
 #include "Door.h"
+#include "FormatName.h"
 #include "IndexFile.h"
 #include "LevelVars.h"
 #include "ObjectCreate.h"
@@ -49,9 +48,6 @@ extern char		*g_LockedVoices[][13];	// 0x10149260: for each character
 
 
 IMPLEMENT_GAMECLASS(CDoor)			// 0x10028b50
-
-
-static char* FormatName(char *pBuf, char *pFormat, ...);
 
 
 CDoor::CDoor() : CBaseClass(OT_WORLDMODEL)
@@ -468,15 +464,4 @@ void CDoor::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 
 	if(m_bTicket)
 		m_nMapMessage = 6;
-}
-
-
-static char* FormatName(char *pBuf, char *pFormat, ...)		// 0x10029ba0
-{
-	va_list args;
-	va_start(args, pFormat);
-	_vsnprintf(pBuf, 64, pFormat, args);
-	va_end(args);
-	pBuf[63] = 0;
-	return pBuf;
 }
