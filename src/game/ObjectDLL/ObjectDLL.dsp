@@ -1115,6 +1115,18 @@ SOURCE=.\BossTiberius.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Stargrave.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NightmareFetus.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NightmareSpider.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseMonster.h
 # End Source File
 # Begin Source File
@@ -1372,6 +1384,14 @@ SOURCE=.\ZeroCannon.cpp
 # Begin Source File
 
 SOURCE=.\AcidBall.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossAI.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\NightmareSpider.h
 # End Source File
 # End Target
 # End Project

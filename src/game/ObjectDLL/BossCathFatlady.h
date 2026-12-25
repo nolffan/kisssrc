@@ -24,14 +24,14 @@ class CBossControllerCathFatlady : public CBossController
 {
 	public:
 
-						CBossControllerCathFatlady();
+						CBossControllerCathFatlady();				// 0x10018df0
 		virtual			~CBossControllerCathFatlady();
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
-		virtual void	Update();
-		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);
-		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10018e60
+		virtual void	InitialUpdate(int nType);					// 0x10018ec0
+		virtual void	Update();									// 0x10018f30
+		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);	// 0x100191d0
+		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x10019130
 		virtual void	OnCommand(char *pCommand);			// 0x10019060: slot 28
 
 		void			SetState(int nState);				// 0x100190d0
@@ -50,18 +50,18 @@ class CBossCharacterCathFatlady : public CBossCharacter
 {
 	public:
 
-						CBossCharacterCathFatlady();
-		virtual			~CBossCharacterCathFatlady();
+						CBossCharacterCathFatlady();				// 0x10019440
+		virtual			~CBossCharacterCathFatlady();				// 0x100194d0
 
 		DECLARE_GAMECLASS(CBossCharacterCathFatlady)		// 0x10019370
 
 		static CBossCharacterCathFatlady*	Spawn(DVector *pPos, DRotation *pRot);		// 0x100196e0
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
-		virtual void	Update();
-		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);
-		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10019530
+		virtual void	InitialUpdate(int nType);					// 0x100195d0
+		virtual void	Update();									// 0x10019680
+		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);	// 0x100199a0
+		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x10019970
 
 		void			SetAlpha(float fAlpha);				// 0x10019750
 		void			Fall();								// 0x100197f0

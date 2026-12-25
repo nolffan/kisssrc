@@ -12,13 +12,13 @@ class CBossEffectBattlePoint : public CBossEffect
 {
 	public:
 
-						CBossEffectBattlePoint();
-		virtual			~CBossEffectBattlePoint();
+						CBossEffectBattlePoint();					// 0x100138f0
+		virtual			~CBossEffectBattlePoint();					// 0x10013930
 
 		static CBossEffectBattlePoint*	Create(ObjectCreateStruct *pStruct);	// 0x100138a0
 		static CBossEffectBattlePoint*	Spawn(DBYTE nEffect, DBYTE nVal);		// 0x10013940
 
-		virtual void	InitialUpdate(int nType);
+		virtual void	InitialUpdate(int nType);					// 0x100139a0
 };
 
 #endif  // __BOSSEFFECTBATTLEPOINT_H__

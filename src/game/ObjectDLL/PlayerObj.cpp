@@ -2320,7 +2320,7 @@ void CPlayerObj::HandleUseAction(HMESSAGEREAD hMessage)
 	VEC_ADDSCALED(vEnd, vPos, vForward, 150.0f);
 
 	TraceInfo trace;
-	TraceLine(vPos, vEnd, INTERSECT_OBJECTS | IGNORE_NONSOLID, TraceFilterObject, m_hObject, 0x6003, &trace);
+	trace.Trace(vPos, vEnd, INTERSECT_OBJECTS | INTERSECT_HPOLY, TraceFilterObject, m_hObject, 0x6003);
 
 	HOBJECT hObject = trace.m_hObject;
 	if(hObject)
@@ -3204,7 +3204,7 @@ void CPlayerObj::Unknown_100f5590()
 	m_rAimRot.GetForward(&vForward);
 
 	RayHit hit;
-	hit.Cast(m_vAimPos, vForward, 2500.0f, INTERSECT_OBJECTS | IGNORE_NONSOLID, AimFilter, 0, 0x6007);
+	hit.Cast(m_vAimPos, vForward, 2500.0f, INTERSECT_OBJECTS | INTERSECT_HPOLY, AimFilter, 0, 0x6007);
 	hObject = hit.m_hObject;
 
 	if(hObject && hObject != g_pServerDE->GetWorldObject())

@@ -289,7 +289,7 @@ void CBossNode::LinkNodes()
 					if(!IsDontLink(pName) && !pNode->IsBlocked())
 					{
 						TraceInfo trace;
-						TraceLine(vPos, vNode, IGNORE_NONSOLID | INTERSECT_HPOLY, TraceFilterWorld, m_hObject, 0x6003, &trace);
+						trace.Trace(vPos, vNode, IGNORE_NONSOLID | INTERSECT_HPOLY, TraceFilterWorld, m_hObject, 0x6003);
 						if(trace.m_fFraction == 1.0f)
 						{
 							if(m_nLinks < MAX_BOSSNODELINKS)

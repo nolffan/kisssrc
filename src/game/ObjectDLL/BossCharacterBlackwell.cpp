@@ -23,7 +23,6 @@
 #define NUM_BLACKWELLATTACKS	3
 #define BLACKWELL_NEAR			200.0f
 
-DBOOL	RayFilter(HOBJECT hObject, void *pUserData);			// 0x10102730
 
 
 static int		s_Order[NUM_BLACKWELLATTACKS] = {2, 0, 1};		// 0x1012b528
@@ -856,7 +855,7 @@ bool CBossCharacterBlackwell::CanSeePlayer()
 {
 	TraceInfo trace;
 
-	TraceLine(m_vPos, m_vPlayer, 3, RayFilter, (void*)m_hObject, 0x4043, &trace);
+	trace.Trace(m_vPos, m_vPlayer, 3, RayFilter, (void*)m_hObject, 0x4043);
 	HOBJECT hObject = trace.m_hObject;
 	if(!hObject)
 		return false;

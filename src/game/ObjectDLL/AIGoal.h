@@ -57,8 +57,8 @@ class AIGoal
 				m_nOldType = m_nType;
 				m_bOldSet = m_bSet;
 				m_OldObject.Set(m_Object);
-				VEC_COPY(m_vOldPos, m_vPos);
 				m_fOldRadius = m_fRadius;
+				VEC_COPY(m_vOldPos, m_vPos);
 			}
 		}
 

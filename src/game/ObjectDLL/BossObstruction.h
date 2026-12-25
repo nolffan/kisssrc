@@ -13,11 +13,11 @@ class CBossObstruction : public CBaseClass
 {
 	public:
 
-						CBossObstruction();
-		virtual			~CBossObstruction();
+						CBossObstruction();							// 0x10023090
+		virtual			~CBossObstruction();						// 0x100230d0
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10023130
+		virtual void	InitialUpdate(int nType);					// 0x100231d0
 		virtual bool	IsBlocking(DVector *pFrom, DVector *pTo);	// 0x100231e0: slot 28
 		virtual void	GetSides(DVector *pPos, DVector *pUnused, DVector *pSide1, DVector *pSide2);	// 0x100231f0: slot 29
 };
@@ -27,15 +27,15 @@ class CBossObstructionCircle : public CBossObstruction
 {
 	public:
 
-						CBossObstructionCircle();
-		virtual			~CBossObstructionCircle();
+						CBossObstructionCircle();					// 0x10023340
+		virtual			~CBossObstructionCircle();					// 0x10023380
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
-		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);
-		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);
-		virtual bool	IsBlocking(DVector *pFrom, DVector *pTo);
-		virtual void	GetSides(DVector *pPos, DVector *pUnused, DVector *pSide1, DVector *pSide2);
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10023390
+		virtual void	InitialUpdate(int nType);					// 0x100233f0
+		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);	// 0x10023820
+		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x100237d0
+		virtual bool	IsBlocking(DVector *pFrom, DVector *pTo);	// 0x10023410
+		virtual void	GetSides(DVector *pPos, DVector *pUnused, DVector *pSide1, DVector *pSide2);	// 0x100235e0
 
 		DVector			m_vPos;					// +0x54
 		float			m_fRadius;				// +0x60

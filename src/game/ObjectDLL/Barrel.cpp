@@ -192,7 +192,7 @@ void CBarrel::Explode()
 		g_pServerDE->GetObjectPos(hObject, &vObject);
 
 		TraceInfo trace;
-		TraceLine(vPos, vObject, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY, FilterWorld, m_hObject, 3, &trace);
+		trace.Trace(vPos, vObject, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY, FilterWorld, m_hObject, 3);
 		if(trace.m_fFraction < 1.0f)
 			continue;
 

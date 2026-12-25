@@ -12,7 +12,7 @@ class CBaseNightmareChild : public CBaseClass
 {
 	public:
 
-						CBaseNightmareChild(DBYTE nType=OT_WORLDMODEL);
+						CBaseNightmareChild(DBYTE nType=OT_WORLDMODEL);	// 0x10008ba0
 		virtual			~CBaseNightmareChild();	// 0x10008be0
 };
 

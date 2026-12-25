@@ -19,16 +19,16 @@ class CBossControllerBlackwell : public CBossController
 {
 	public:
 
-						CBossControllerBlackwell();
-		virtual			~CBossControllerBlackwell();
+						CBossControllerBlackwell();					// 0x10013d50
+		virtual			~CBossControllerBlackwell();				// 0x10013d90
 
 		DECLARE_GAMECLASS(CBossControllerBlackwell)			// 0x10013cd0
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
-		virtual void	Update();
-		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);
-		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);
+		virtual void	InitialUpdate(int nType);					// 0x10013e00
+		virtual void	Update();									// 0x100221b0
+		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);	// 0x10014050
+		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x10013ff0
 		virtual void	OnCommand(char *pCommand);			// 0x10013f00: slot 28
 
 		void			GetCenterPos(DVector *pPos);		// 0x10013fd0
@@ -45,10 +45,10 @@ class blackwellNode_t : public CBossNode
 {
 	public:
 
-						blackwellNode_t(DBYTE nType=OT_WORLDMODEL);
-		virtual			~blackwellNode_t();
+						blackwellNode_t(DBYTE nType=OT_WORLDMODEL);	// 0x10014210
+		virtual			~blackwellNode_t();							// 0x10014250
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10014260
 
 		bool			m_bDoubleSpawn;			// +0x2b4
 };
@@ -97,20 +97,20 @@ class CBossCharacterBlackwell : public CBossCharacter
 {
 	public:
 
-						CBossCharacterBlackwell();
-		virtual			~CBossCharacterBlackwell();
+						CBossCharacterBlackwell();					// 0x10014630
+		virtual			~CBossCharacterBlackwell();					// 0x100147d0
 
 		DECLARE_GAMECLASS(CBossCharacterBlackwell)			// 0x100143a0
 
 		static CBossCharacterBlackwell*	Spawn(DVector *pPos, DRotation *pRot, bool bClone, CBossControllerBlackwell *pController);	// 0x100144d0
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType)		{CBossCharacter::PreCreate(pCreate, nType);}	// 0x1001b030
-		virtual void	InitialUpdate(int nType);
-		virtual void	Update();
-		virtual void	ModelStringKey(void *pData);
-		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);
-		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);
-		virtual void	Unknown20(DamageInfo *pDamage);
+		virtual void	InitialUpdate(int nType);					// 0x100148a0
+		virtual void	Update();									// 0x10014ae0
+		virtual void	ModelStringKey(void *pData);				// 0x10016610
+		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);	// 0x10017630
+		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x100175c0
+		virtual void	Unknown20(DamageInfo *pDamage);				// 0x100169e0
 
 		void			SelectAttack();						// 0x10014fc0
 		bool			WalkToPlayer();						// 0x10015070
@@ -203,6 +203,23 @@ struct MissilePath
 			pPos->y = (m_fSpeedY - fTime * 300.0f) * fTime + m_vStart.y;
 		}
 
+		void			GetVel(float fTime, DVector *pVel)
+		{
+			float fSpeed = m_fSpeed;
+			VEC_MULSCALAR(*pVel, m_vDir, fSpeed);
+			pVel->y += m_fSpeedY - fTime * 600.0f;
+		}
+
+		void			SetVel(DVector *pPos, DVector *pVel)
+		{
+			m_vStart = *pPos;
+			m_fSpeedY = pVel->y;
+			m_vDir.x = pVel->x;
+			m_vDir.z = pVel->z;
+			m_vDir.y = 0.0f;
+			m_fSpeed = m_vDir.Normalize();
+		}
+
 		DVector			m_vStart;				// +0x00
 		Direction		m_vDir;					// +0x0c
 		float			m_fSpeedY;				// +0x18
@@ -214,22 +231,22 @@ class CBossBlackwellHatMissile : public CBossEffect
 {
 	public:
 
-						CBossBlackwellHatMissile();
-		virtual			~CBossBlackwellHatMissile();
+						CBossBlackwellHatMissile();					// 0x10017900
+		virtual			~CBossBlackwellHatMissile();				// 0x100179a0
 
 		DECLARE_GAMECLASS(CBossBlackwellHatMissile)			// 0x10017830
 
 		static CBossBlackwellHatMissile*	Spawn(DVector *pFrom, DVector *pTo, float fTime);	// 0x100179b0
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType)		{}
-		virtual void	InitialUpdate(int nType);
-		virtual void	Update();
-		virtual void	TouchNotify(ObjectRef hObject, float fForce);
-		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);
-		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);
-		virtual void	Unknown20(DamageInfo *pDamage);
+		virtual void	InitialUpdate(int nType);					// 0x10017b80
+		virtual void	Update();									// 0x10017c80
+		virtual void	TouchNotify(ObjectRef hObject, float fForce);	// 0x10018040
+		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);	// 0x10018350
+		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x100182c0
+		virtual void	Unknown20(DamageInfo *pDamage);				// 0x100183d0
 
-		void			Steer();							// 0x10017d60: not written
+		void			Steer();							// 0x10017d60
 		void			Explode();							// 0x10018080
 		void			DamagePlayers(DVector *pPos);		// 0x100180d0
 
@@ -243,18 +260,18 @@ class CBossBlackwellFireBreath : public CBossEffect
 {
 	public:
 
-						CBossBlackwellFireBreath();
-		virtual			~CBossBlackwellFireBreath();
+						CBossBlackwellFireBreath();					// 0x10018530
+		virtual			~CBossBlackwellFireBreath();				// 0x10018610
 
 		static CBossBlackwellFireBreath*	Create(ObjectCreateStruct *pStruct);			// 0x100184e0
 		static CBossBlackwellFireBreath*	Spawn(DVector *pPos, DVector *pDir);			// 0x10018620
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType)		{}
-		virtual void	InitialUpdate(int nType);
-		virtual void	Update();
-		virtual void	TouchNotify(ObjectRef hObject, float fForce);
-		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);
-		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);
+		virtual void	InitialUpdate(int nType);					// 0x10018690
+		virtual void	Update();									// 0x10018820
+		virtual void	TouchNotify(ObjectRef hObject, float fForce);	// 0x10018a90
+		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);	// 0x10018bc0
+		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x10018b60
 
 		void			Steer(DVector *pPos, float fDelta);								// 0x10018910
 		void			Remove();														// 0x10018b50

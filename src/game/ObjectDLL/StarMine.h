@@ -13,17 +13,17 @@ class CStarMine : public CStarburst
 {
 	public:
 
-						CStarMine();
-		virtual			~CStarMine();
+						CStarMine();								// 0x10006c30
+		virtual			~CStarMine();								// 0x10006cc0
 
 		static CStarMine*	Create(ObjectCreateStruct *pStruct);						// 0x10006be0
 		static CStarMine*	Spawn(HOBJECT hOwner, HOBJECT hTarget, DVector *pPos);		// 0x10006d20
 
-		virtual void	PreCreate(ObjectCreate *pCreate, int nType);
-		virtual void	InitialUpdate(int nType);
-		virtual void	Update();
-		virtual void	TouchNotify(ObjectRef hObject, float fForce);
-		virtual void	Unknown20(DamageInfo *pDamage);
+		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10007040
+		virtual void	InitialUpdate(int nType);					// 0x100070f0
+		virtual void	Update();									// 0x10007210
+		virtual void	TouchNotify(ObjectRef hObject, float fForce);	// 0x100076e0
+		virtual void	Unknown20(DamageInfo *pDamage);				// 0x10007820
 
 		void			Destroy(bool bEffect);				// 0x10007770
 		ObjectRef		GetNearestPlayer();					// 0x10007850
