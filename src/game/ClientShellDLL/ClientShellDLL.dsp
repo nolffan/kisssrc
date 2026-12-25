@@ -223,5 +223,33 @@ SOURCE=..\Shared\WindBladeType.cpp
 
 SOURCE=..\Shared\ZeroCannonType.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\Settings.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FogMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ContainerEffects.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DisplayMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Crosshair.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Projection.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Matrix.cpp
+# End Source File
 # End Target
 # End Project

@@ -19,9 +19,32 @@ class DisplayMgr;			// 0x200e2720, the size is 0x588
 class HudMgr;				// 0x2009f5b0, the size is 0x11c
 class MenuMgr;				// 0x2002a3e0, the size is 0x105c
 class MoveMgr;				// 0x200ba650, the size is 0x1ec
-class PlayerModel;			// 0x200b99b0, the size is 0x1c8
+class ContainerEffects;		// 0x200b99b0, the size is 0x1c8
 class ScreenMgr;			// 0x200ad190, the size is 8
 class WeaponMgr;			// 0x2009d890, the size is 0x80
+
+// What the client shell does.
+enum ClientState
+{
+	CLIENTSTATE_NONE		= 0,
+	CLIENTSTATE_PLAY		= 1,
+	CLIENTSTATE_MENU		= 2,
+	CLIENTSTATE_MOVIES		= 3,		// the movies at the start of the game
+	CLIENTSTATE_LOADING		= 4,
+	CLIENTSTATE_LOADSCREEN	= 5,
+	CLIENTSTATE_PAUSED		= 6,
+	CLIENTSTATE_SCORES		= 7,		// the end of a level
+	CLIENTSTATE_SHUTDOWN	= 8,
+	CLIENTSTATE_ENDMOVIE	= 15
+};
+
+enum PlayerState
+{
+	PLAYERSTATE_ALIVE		= 1,
+	PLAYERSTATE_DEAD		= 3
+};
+
+typedef void (*ClientTouchFn)(HOBJECT hMain, CollisionInfo *pInfo, float fForce);
 
 // A member of the client shell. The class is not written yet: the base class
 // is the menu of 0x200221d0. The size is 0x12f4.
@@ -67,31 +90,63 @@ class CClientShell : public CClientShellDE
 		virtual void	DemoSerialize(DStream *pStream, DBOOL bLoad);	// 0x200cdf80
 
 		// The functions that other files use.
-		bool			IsNetClient();						// 0x200cab80: false for a game on this computer
-		bool			IsInWorld();						// 0x200cabc0
+		void			ShowMenu(bool bMenu, int nMenu, bool bSound);	// 0x200c6f30: false for the game (nMenu and bSound are not sure)
 		void			UpdateFOV();						// 0x200c7140
 		void			SetFOV(float fDegrees);				// 0x200c71a0
-		bool			StartGame(int nMode, char *pWorld, int p3, int p4, char *pFile, int p6);	// 0x200cd030 (the types are not sure)
+		bool			Connect(char *pAddress);			// 0x200c71d0
+		void			ReadLevelVars();					// 0x200c8290
+		void			SendPlayerUpdate();					// 0x200c8650
+		void			UpdatePlayerVisibility();			// 0x200c8830
+		void			PlayEndMovie();						// 0x200c88b0
+		void			PlayNextMovie();					// 0x200c8910
+		bool			UpdateMovie();						// 0x200c8b70
+		bool			IsNetClient();						// 0x200cab80: false for a game on this computer
+		bool			IsInWorld();						// 0x200cabc0
+		void			SendReady();						// 0x200cac00
+		void			ReadPlayerState(HMESSAGEREAD hRead);	// 0x200cac40
+		void			RunConfig();						// 0x200cc000
+		bool			LoadProfile(char *pName);			// 0x200cc0a0
+		bool			SaveProfile(char *pName);			// 0x200cc220
+		void			SetTouchFn(ClientTouchFn pFn);		// 0x200cc480
+		bool			IsPointVisible(DVector *pPos);		// 0x200cc490
+		void			UpdateContainers();					// 0x200cc990
+		bool			IsSpectator();						// 0x200ccc70
+		bool			IsNoClip();							// 0x200ccc80
+		void			GetWorldName(char *pWorld, char *pBuffer, int nLen);	// 0x200ccc90
+		int				GetWorldRealm(char *pWorld);		// 0x200ccde0
+		void			Save(HMESSAGEWRITE hWrite);			// 0x200ccf20
+		void			Load(HMESSAGEREAD hRead);			// 0x200ccfb0
+
+		// pWorld is "" for a demo, and NULL for a saved game. pRecord is the
+		// file for a new demo, and pDemo is the demo to play: or NULL.
+		bool			StartGame(char *pWorld, char *pSave, int nMode, char *pRecord, char *pDemo, int p6);	// 0x200cd030
+		void			SendFlags();						// 0x200cd3c0
+		void			HidePlayer(bool bHide);				// 0x200cd4d0
+		void			GetPlayerObject(HLOCALOBJ *phObj);	// 0x200cd5e0: no change without a player
+		void			Pause();							// 0x200cd700
+		void			Resume();							// 0x200cd750
+		void			PauseServer(bool bPause, bool p2);	// 0x200cd7b0
+		void			UpdateCamera();						// 0x200cd810
+		void			GetCameraRotation(DRotation *pRot);	// 0x200cd8d0
 		void			GetCameraPos(DVector *pPos);		// 0x200cd8f0
-		void			SetCameraPos(DVector *pPos);		// 0x200cd8d0
+		void			GetPlayerPos(DVector *pPos);		// 0x200cddf0
 		MoveMgr*		GetMoveMgr()			{return m_pMoveMgr;}	// 0x200cde10
-		bool			IsPointClear(DVector vPos);			// 0x200cc690: not sure
 
 		MoveMgr			*m_pMoveMgr;			// +0x5c
-		DDWORD			m_Unknown60;
+		DDWORD			m_Unknown60;			// see 0x200cdde0
 		DVector			m_vCameraPos;			// +0x64
 		Rotation		m_rCamera;				// +0x70
 		HLOCALOBJ		m_hCamera;				// +0x80
-		int				m_Unknown84;
+		ClientTouchFn	m_pTouchFn;				// +0x84
 		CameraSway		*m_pCameraSway;			// +0x88
 		MessageWindow	m_Messages;				// +0x8c
 		MenuMgr			*m_pMenuMgr;			// +0x1380
 		int				m_Unknown1384;
 		DisplayMgr		*m_pDisplay;			// +0x1388
 		ScreenMgr		*m_pScreenMgr;			// +0x138c
-		D_WORD			m_Unknown1390;
-		int				m_Unknown1394;
-		int				m_Unknown1398;
+		D_WORD			m_wUpdateFlags;			// +0x1390: what SendPlayerUpdate must send
+		int				m_nPlayerState;			// +0x1394: PLAYERSTATE_
+		int				m_nState;				// +0x1398: CLIENTSTATE_
 		bool			m_bInWorld;				// +0x139c
 		bool			m_Unknown139d;
 		bool			m_Unknown139e;
@@ -101,26 +156,37 @@ class CClientShell : public CClientShellDE
 		bool			m_Unknown13a2;
 		bool			m_Unknown13a3;
 		bool			m_Unknown13a4;
-		bool			m_Unknown13a5;
-		int				m_Unknown13a8;
+		bool			m_bHidePlayer;			// +0x13a5
+		bool			m_Unknown13a6;
+		float			m_fLastSend;			// +0x13a8: the time of the last update for the server
 		int				m_Unknown13ac;
 		float			m_Unknown13b0;
 		int				m_Unknown13b4;
 		DDWORD			m_Unknown13b8[4];
-		PlayerModel		*m_pPlayerModel;		// +0x13c8
-		DDWORD			m_Unknown13cc;
+		ContainerEffects *m_pContainers;		// +0x13c8
+		float			m_fFrameTime;			// +0x13cc: not more than 0.2
 		bool			m_Unknown13d0;
 		bool			m_Unknown13d1;
-		DBYTE			m_Unknown13d2[0x100];
-		DBYTE			m_Unknown14d2[0x2d6];
-		bool			m_Unknown17a8;
-		int				m_Unknown17ac;
-		int				m_nGameMode;			// +0x17b0
-		bool			m_Unknown17b4;
+		char			m_ConfigName[0x100];	// +0x13d2
+		DBYTE			m_Unknown14d2[0xe];
+		bool			m_bPanSky;				// +0x14e0
+		float			m_fPanSkyOffsetX;		// +0x14e4
+		float			m_fPanSkyOffsetZ;		// +0x14e8
+		float			m_fPanSkyScaleX;		// +0x14ec
+		float			m_fPanSkyScaleZ;		// +0x14f0
+		DVector			m_vWind;				// +0x14f4
+		char			m_WorldName[0x104];		// +0x1500
+		DBYTE			m_Unknown1604[0x1a4];
+		bool			m_bReadyToDraw;			// +0x17a8
+		int				m_nLoadMode;			// +0x17ac: the same value as m_nGameMode
+		int				m_nGameMode;			// +0x17b0: the argument nMode of StartGame
+		bool			m_bSavePicture;			// +0x17b4: make the picture of the automatic save
 		HudMgr			*m_pHudMgr;				// +0x17b8
 		ClientInventory	*m_pInventory;			// +0x17bc
 		WeaponMgr		*m_pWeaponMgr;			// +0x17c0
-		DDWORD			m_Unknown17c4[3];
+		DDWORD			m_Unknown17c4;
+		float			m_fLevelTime;			// +0x17c8
+		float			m_Unknown17cc;
 };
 
 #endif  // __CLIENTSHELL_H__
