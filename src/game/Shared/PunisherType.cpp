@@ -82,7 +82,7 @@ PunisherType::PunisherType()
 {
 	g_Punisher.m_nID = ITEM_PUNISHER;
 	g_Punisher.m_nAmmo = 0;
-	g_Punisher.m_Unknown08 = 3;
+	g_Punisher.m_nCharacter = 3;
 	g_Punisher.m_Unknown0c = false;
 	g_Punisher.m_Unknown10 = 32;
 	g_Punisher.m_Unknown20 = DVector(8.0f, 8.0f, 8.0f);
@@ -101,7 +101,7 @@ PunisherType::PunisherType()
 	g_Punisher.m_Unknownac = DVector(0.15f, 0.15f, 0.15f);
 	g_Punisher.m_Unknownb8 = 0.1f;
 	g_Punisher.m_Unknownbc = 10;
-	g_Punisher.m_Unknownc0 = 1;
+	g_Punisher.m_nSlot = 1;
 	g_Punisher.m_Unknownc4 = 0;
 	g_Punisher.m_nAmmoPerShot = 0;
 	g_Punisher.m_nShots = 10;

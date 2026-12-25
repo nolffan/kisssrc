@@ -56,7 +56,7 @@ StargazeType::StargazeType()
 {
 	g_Stargaze.m_nID = ITEM_STARGAZE;
 	g_Stargaze.m_nAmmo = 18;
-	g_Stargaze.m_Unknown08 = 0;
+	g_Stargaze.m_nCharacter = 0;
 	g_Stargaze.m_Unknown0c = false;
 	g_Stargaze.m_Unknown10 = 0;
 	g_Stargaze.m_Unknown20 = DVector(4.0f, 4.0f, 4.0f);
@@ -77,7 +77,7 @@ StargazeType::StargazeType()
 	g_Stargaze.m_Unknownac = DVector(0.15f, 0.15f, 0.15f);
 	g_Stargaze.m_Unknownb8 = 0.1f;
 	g_Stargaze.m_Unknownbc = 1;
-	g_Stargaze.m_Unknownc0 = 0;
+	g_Stargaze.m_nSlot = 0;
 	g_Stargaze.m_Unknownc4 = 200;
 	g_Stargaze.m_nAmmoPerShot = 20;
 	g_Stargaze.m_nShots = 9;

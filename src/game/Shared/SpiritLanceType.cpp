@@ -53,7 +53,7 @@ SpiritLanceType::SpiritLanceType()
 {
 	g_SpiritLance.m_nID = ITEM_SPIRITLANCE;
 	g_SpiritLance.m_nAmmo = 20;
-	g_SpiritLance.m_Unknown08 = 1;
+	g_SpiritLance.m_nCharacter = 1;
 	g_SpiritLance.m_Unknown0c = false;
 	g_SpiritLance.m_Unknown10 = 0;
 	g_SpiritLance.m_Unknown20 = DVector(1.0f, 1.0f, 1.0f);
@@ -74,7 +74,7 @@ SpiritLanceType::SpiritLanceType()
 	g_SpiritLance.m_Unknownac = DVector(0.15f, 0.15f, 0.15f);
 	g_SpiritLance.m_Unknownb8 = 0.1f;
 	g_SpiritLance.m_Unknownbc = 1;
-	g_SpiritLance.m_Unknownc0 = 0;
+	g_SpiritLance.m_nSlot = 0;
 	g_SpiritLance.m_Unknownc4 = 0;
 	g_SpiritLance.m_nAmmoPerShot = 25;
 	g_SpiritLance.m_nShots = 10;

@@ -56,7 +56,7 @@ GalaxionType::GalaxionType()
 {
 	g_Galaxion.m_nID = ITEM_GALAXION;
 	g_Galaxion.m_nAmmo = 19;
-	g_Galaxion.m_Unknown08 = 2;
+	g_Galaxion.m_nCharacter = 2;
 	g_Galaxion.m_Unknown0c = false;
 	g_Galaxion.m_Unknown10 = 32;
 	g_Galaxion.m_Unknown20 = DVector(8.0f, 8.0f, 8.0f);
@@ -77,7 +77,7 @@ GalaxionType::GalaxionType()
 	g_Galaxion.m_Unknownac = DVector(0.15f, 0.15f, 0.15f);
 	g_Galaxion.m_Unknownb8 = 0.1f;
 	g_Galaxion.m_Unknownbc = 1;
-	g_Galaxion.m_Unknownc0 = 0;
+	g_Galaxion.m_nSlot = 0;
 	g_Galaxion.m_Unknownc4 = 0;
 	g_Galaxion.m_nAmmoPerShot = 33;
 	g_Galaxion.m_nShots = 10;

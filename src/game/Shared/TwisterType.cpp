@@ -54,7 +54,7 @@ TwisterType::TwisterType()
 {
 	g_Twister.m_nID = ITEM_TWISTER;
 	g_Twister.m_nAmmo = 0;
-	g_Twister.m_Unknown08 = 2;
+	g_Twister.m_nCharacter = 2;
 	g_Twister.m_Unknown0c = false;
 	g_Twister.m_Unknown10 = 32;
 	g_Twister.m_Unknown20 = DVector(8.0f, 8.0f, 8.0f);
@@ -73,7 +73,7 @@ TwisterType::TwisterType()
 	g_Twister.m_Unknownac = DVector(0.15f, 0.15f, 0.15f);
 	g_Twister.m_Unknownb8 = 0.1f;
 	g_Twister.m_Unknownbc = 1;
-	g_Twister.m_Unknownc0 = 0;
+	g_Twister.m_nSlot = 0;
 	g_Twister.m_Unknownc4 = 0;
 	g_Twister.m_nAmmoPerShot = 0;
 	g_Twister.m_nShots = 10;

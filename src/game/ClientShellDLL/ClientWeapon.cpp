@@ -548,20 +548,20 @@ bool ClientWeapon::SelectOther()
 			continue;
 		if(!((Inventory*)m_pShell->m_pInventory)->Find(pWeapon->m_pType->m_nID))
 			continue;
-		if(!pWeapon->m_pType->m_Unknownc0)
+		if(!pWeapon->m_pType->m_nSlot)
 			continue;
-		if(pWeapon->m_pType->m_Unknown08 != m_pShell->m_pWeaponMgr->GetCharacter() && !pWeapon->m_pType->m_Unknown0c)
+		if(pWeapon->m_pType->m_nCharacter != m_pShell->m_pWeaponMgr->GetCharacter() && !pWeapon->m_pType->m_Unknown0c)
 			continue;
 		if(pWeapon->GetAmmo() < pWeapon->m_pType->m_nAmmoPerShot && !bFreeAmmo)
 			continue;
 
-		int nDiff = m_pType->m_Unknownc0 - pWeapon->m_pType->m_Unknownc0;
+		int nDiff = m_pType->m_nSlot - pWeapon->m_pType->m_nSlot;
 		if(nDiff > 0 && nDiff < nLower)
 		{
 			nLower = nDiff;
 			pLower = pWeapon;
 		}
-		nDiff = pWeapon->m_pType->m_Unknownc0 - m_pType->m_Unknownc0;
+		nDiff = pWeapon->m_pType->m_nSlot - m_pType->m_nSlot;
 		if(nDiff > 0 && nDiff < nHigher)
 		{
 			nHigher = nDiff;

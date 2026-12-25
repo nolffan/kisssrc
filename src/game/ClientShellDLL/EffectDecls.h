@@ -49,6 +49,8 @@ class ObjectEffect : public Effect
 #ifndef __SFXMGR_H__
 #define __SFXMGR_H__
 
+void	SetRemoveBiased(bool bRemove);								// 0x20080290
+
 class SfxCreator
 {
 	public:

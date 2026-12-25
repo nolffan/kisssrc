@@ -15,6 +15,8 @@ class CameraZoom
 	public:
 
 						CameraZoom();								// 0x2009f010
+		float			GetDegrees()		{return m_fDegrees;}
+		float			GetTime()			{return m_fTime;}
 		bool			IsOn();										// 0x2009f030
 		void			SetOn(bool bOn);							// 0x2009f040
 		void			ZoomIn(float fDegrees, float fTime);		// 0x2009f070
@@ -45,10 +47,11 @@ class WeaponMgr
 
 		// These make only the weapons of one character. The others are a ClientWeapon
 		// without a type. No function calls them.
-		void			CreateSet1();								// 0x2009dbde
-		void			CreateSet2();								// 0x2009dea9
+		void			CreateSet1();								// 0x2009dbe0
+		void			CreateSet2();								// 0x2009deb0
 		void			CreateSet3();								// 0x2009e170
 		void			CreateSet4();								// 0x2009e430
+		void			CreateSet5();								// 0x2009e6f0
 
 		void			Term();										// 0x2009e9b0
 		void			Select(int nWeapon, bool bSend);			// 0x2009e9e0

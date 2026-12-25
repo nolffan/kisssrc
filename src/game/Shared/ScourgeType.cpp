@@ -59,7 +59,7 @@ ScourgeType::ScourgeType()
 {
 	g_Scourge.m_nID = ITEM_SCOURGE;
 	g_Scourge.m_nAmmo = 20;
-	g_Scourge.m_Unknown08 = -1;
+	g_Scourge.m_nCharacter = -1;
 	g_Scourge.m_Unknown0c = true;
 	g_Scourge.m_Unknown10 = 0;
 	g_Scourge.m_Unknown20 = DVector(2.0f, 2.0f, 2.0f);
@@ -78,7 +78,7 @@ ScourgeType::ScourgeType()
 	g_Scourge.m_Unknownac = DVector(0.15f, 0.15f, 0.15f);
 	g_Scourge.m_Unknownb8 = 0.1f;
 	g_Scourge.m_Unknownbc = 1;
-	g_Scourge.m_Unknownc0 = 0;
+	g_Scourge.m_nSlot = 0;
 	g_Scourge.m_Unknownc4 = 0;
 	g_Scourge.m_nAmmoPerShot = 0;
 	g_Scourge.m_nShots = 10;

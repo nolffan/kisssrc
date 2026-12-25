@@ -76,7 +76,7 @@ class CClientShell : public CClientShellDE
 		void			GetCameraRotation(DRotation *pRot);	// 0x200cd8d0
 		MoveMgr*		GetMoveMgr();						// 0x200cde10
 		void			GetMoveState(float *pDist, bool *pInAir);	// 0x200cd7f0
-		DDWORD			GetMoveFlags();						// 0x200cddd0: MoveMgr +0x44
+		DDWORD			GetControlFlags();					// 0x200cddd0: CONTROL_ of MoveMgr.h
 		bool			IsPointClear(DVector vPos);			// 0x200cc690: not sure
 
 		MoveMgr			*m_pMoveMgr;			// +0x5c

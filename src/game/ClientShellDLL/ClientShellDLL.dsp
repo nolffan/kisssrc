@@ -101,6 +101,10 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\WeaponMgr.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ShotMgr.cpp
 # End Source File
 # Begin Source File

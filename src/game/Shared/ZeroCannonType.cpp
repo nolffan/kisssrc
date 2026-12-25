@@ -76,7 +76,7 @@ ZeroCannonType::ZeroCannonType()
 {
 	g_ZeroCannon.m_nID = ITEM_ZEROCANNON;
 	g_ZeroCannon.m_nAmmo = 18;
-	g_ZeroCannon.m_Unknown08 = -1;
+	g_ZeroCannon.m_nCharacter = -1;
 	g_ZeroCannon.m_Unknown0c = true;
 	g_ZeroCannon.m_Unknown10 = 32;
 	g_ZeroCannon.m_Unknown20.Init(1.0f, 1.0f, 1.0f);
@@ -98,7 +98,7 @@ ZeroCannonType::ZeroCannonType()
 	g_ZeroCannon.m_Unknownac.Init(0.15f, 0.15f, 0.15f);
 	g_ZeroCannon.m_Unknownb8 = 0.1f;
 	g_ZeroCannon.m_Unknownbc = 3;
-	g_ZeroCannon.m_Unknownc0 = 3;
+	g_ZeroCannon.m_nSlot = 3;
 	g_ZeroCannon.m_Unknownc4 = 40;
 	g_ZeroCannon.m_nAmmoPerShot = 1;
 	g_ZeroCannon.m_nShots = 1;

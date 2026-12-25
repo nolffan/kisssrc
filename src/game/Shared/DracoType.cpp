@@ -57,7 +57,7 @@ DracoType::DracoType()
 {
 	g_Draco.m_nID = ITEM_DRACO;
 	g_Draco.m_nAmmo = 17;
-	g_Draco.m_Unknown08 = 3;
+	g_Draco.m_nCharacter = 3;
 	g_Draco.m_Unknown0c = false;
 	g_Draco.m_Unknown10 = 0;
 	g_Draco.m_Unknown20 = DVector(1.0f, 1.0f, 1.0f);
@@ -78,7 +78,7 @@ DracoType::DracoType()
 	g_Draco.m_Unknownac = DVector(0.15f, 0.15f, 0.15f);
 	g_Draco.m_Unknownb8 = 0.1f;
 	g_Draco.m_Unknownbc = 1;
-	g_Draco.m_Unknownc0 = 0;
+	g_Draco.m_nSlot = 0;
 	g_Draco.m_Unknownc4 = 0;
 	g_Draco.m_nAmmoPerShot = 1;
 	g_Draco.m_nShots = 10;

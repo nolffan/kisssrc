@@ -2488,7 +2488,7 @@ bool CPlayerObj::GiveItem(int nID, int nCount, bool bSend)
 			return false;
 
 		WeaponType *pType = m_Weapons[nID - 2]->m_pType;
-		if(pType->m_Unknown08 != m_nCharacter && !pType->m_Unknown0c)
+		if(pType->m_nCharacter != m_nCharacter && !pType->m_Unknown0c)
 			return false;
 
 		if(!pNode)

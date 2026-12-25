@@ -131,6 +131,24 @@ class MoveMgr
 #endif  // __MOVEMGR_H__
 
 
+#ifndef __CLIENTINVENTORY_H__
+#define __CLIENTINVENTORY_H__
+
+#include "Inventory.h"
+
+// The items of the player of this client. The size is 0x14.
+class ClientInventory : public Inventory
+{
+	public:
+
+		bool			Remove(int nID, int nCount, bool bSend);	// 0x200b8230
+
+		CClientShell	*m_pShell;				// +0x10
+};
+
+#endif  // __CLIENTINVENTORY_H__
+
+
 // The two models of a weapon in the hand of another player: a weapon can have one for each hand.
 struct WeaponEffectModel
 {

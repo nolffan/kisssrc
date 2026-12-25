@@ -64,7 +64,7 @@ MagmaCannonType::MagmaCannonType()
 {
 	g_MagmaCannon.m_nID = ITEM_MAGMACANNON;
 	g_MagmaCannon.m_nAmmo = 17;
-	g_MagmaCannon.m_Unknown08 = -1;
+	g_MagmaCannon.m_nCharacter = -1;
 	g_MagmaCannon.m_Unknown0c = true;
 	g_MagmaCannon.m_Unknown10 = 32;
 	g_MagmaCannon.m_Unknown20 = DVector(1.0f, 1.0f, 1.0f);
@@ -86,7 +86,7 @@ MagmaCannonType::MagmaCannonType()
 	g_MagmaCannon.m_Unknownac = DVector(0.15f, 0.15f, 0.15f);
 	g_MagmaCannon.m_Unknownb8 = 0.1f;
 	g_MagmaCannon.m_Unknownbc = 1;
-	g_MagmaCannon.m_Unknownc0 = 2;
+	g_MagmaCannon.m_nSlot = 2;
 	g_MagmaCannon.m_Unknownc4 = 40;
 	g_MagmaCannon.m_nAmmoPerShot = 4;
 	g_MagmaCannon.m_nShots = 20;
