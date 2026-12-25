@@ -386,9 +386,9 @@ void MagmaCannonShot::AddMarks(DVector vPos, DVector vNormal, HPOLY hPoly)
 	if(pGlow)
 	{
 		DVector vScale;
-		g_pClientDE->GetObjectScale(pGlow->m_hObject, &vScale);
+		g_pClientDE->GetObjectScale(pGlow->m_Object.m_hObject, &vScale);
 		vScale *= 2.5f;
-		g_pClientDE->SetObjectScale(pGlow->m_hObject, &vScale);
+		g_pClientDE->SetObjectScale(pGlow->m_Object.m_hObject, &vScale);
 	}
 }
 

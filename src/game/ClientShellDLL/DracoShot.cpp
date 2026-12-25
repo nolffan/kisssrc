@@ -596,8 +596,8 @@ void DracoShot::UpdateHit(float fTime)
 			Random(8.0f, 12.0f), fScale, fScale);
 		if(pMark)
 		{
-			DDWORD dwFlags = g_pClientDE->GetObjectFlags(pMark->m_hObject);
-			g_pClientDE->SetObjectFlags(pMark->m_hObject, dwFlags & ~0x10);
+			DDWORD dwFlags = g_pClientDE->GetObjectFlags(pMark->m_Object.m_hObject);
+			g_pClientDE->SetObjectFlags(pMark->m_Object.m_hObject, dwFlags & ~0x10);
 		}
 		m_MarkTimer.Start(0.1f);
 		m_vLastMark = m_vHitPos;

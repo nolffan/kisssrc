@@ -12,20 +12,6 @@
 #include "DracoShot.h"
 #include "ShotMgr.h"
 
-#ifndef __FLAMECOLUMN_H__
-#define __FLAMECOLUMN_H__
-
-// The effect of a column of flames. The callers put the address 0x201a0fbc in ecx:
-// thus the function is a member.
-class FlameColumnCreator
-{
-	public:
-
-		void			Add(DVector *pPos, DVector *pDir, char *pSprite, float fTime, float fScale);	// 0x200622e0
-};
-
-extern FlameColumnCreator	g_FlameColumns;		// 0x201a0fbc
-
-#endif  // __FLAMECOLUMN_H__
+#include "FlameColumn.h"
 
 #endif  // __WEAPONEFFECTPARTS_H__

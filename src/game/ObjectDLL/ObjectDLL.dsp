@@ -1795,7 +1795,7 @@ SOURCE=..\Shared\MessageNames.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\ArmorModels.cpp
+SOURCE=..\Shared\ArmorModels.cpp
 # End Source File
 # Begin Source File
 

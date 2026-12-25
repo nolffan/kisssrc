@@ -8,6 +8,7 @@
 #include "ConVar.h"
 #include "ObjectCreate.h"
 #include "OtherParts.h"
+#include "FlameColumn.h"
 #include "Random.h"
 
 

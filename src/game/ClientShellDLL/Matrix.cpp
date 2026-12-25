@@ -26,6 +26,14 @@ void Matrix::Multiply(Matrix *pA, Matrix *pB)
 }
 
 
+void MatrixPoint::Transform(Matrix *pMatrix, DVector *pIn)
+{
+	x = pMatrix->m[0][0] * pIn->x + pMatrix->m[0][1] * pIn->y + pMatrix->m[0][2] * pIn->z + pMatrix->m[0][3];
+	y = pMatrix->m[1][0] * pIn->x + pMatrix->m[1][1] * pIn->y + pMatrix->m[1][2] * pIn->z + pMatrix->m[1][3];
+	z = pMatrix->m[2][0] * pIn->x + pMatrix->m[2][1] * pIn->y + pMatrix->m[2][2] * pIn->z + pMatrix->m[2][3];
+}
+
+
 void Matrix::SetView(DVector *pForward, DVector *pRight, DVector *pUp, DVector *pPos)
 {
 	m[0][0] = pRight->x;

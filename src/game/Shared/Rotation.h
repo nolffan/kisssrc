@@ -43,6 +43,9 @@ class Rotation : public DRotation
 		float		GetYaw();
 		void		GetYawPitch(float *pYaw, float *pPitch);
 		void		RotateAroundAxis(DVector *pAxis, float fAngle);
+#ifdef CLIENTSHELL
+		void		Interpolate(DRotation *pRot1, DRotation *pRot2, float fFraction);	// 0x20082950
+#endif
 };
 
 // Gets the first object with the name. Gives false if there is none.

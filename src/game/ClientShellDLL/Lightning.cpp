@@ -55,7 +55,7 @@ void Lightning::Create(DVector *pStart, DVector *pEnd)
 	VEC_COPY(m_vStart, *pStart);
 	Split(m_Segments.AddFirst(pStart, pEnd), 0);
 
-	LightningLine line;
+	LightningPoly line;
 	InitLine(&line);
 	bool bFirst = true;
 	for(LightningSegment *pSegment=m_Segments.m_pFirst; pSegment; pSegment=pSegment->m_pNext)
@@ -155,7 +155,7 @@ void Lightning::Move(DVector *pStart, DVector *pEnd)
 	if(!m_hLines)
 		return;
 
-	LightningLine line;
+	LightningPoly line;
 	LightningSegment *pFirst = m_Segments.m_pFirst;
 	LightningSegment *pLast = m_Segments.m_pLast;
 	InitLine(&line);
@@ -274,7 +274,7 @@ void Lightning::Rebuild(DVector *pStart, DVector *pEnd)
 	VEC_COPY(m_vStart, *pStart);
 	Split(m_Segments.AddFirst(pStart, pEnd), m_Offsets.m_pFirst);
 
-	LightningLine line;
+	LightningPoly line;
 	InitLine(&line);
 	bool bFirst = true;
 	for(LightningSegment *pSegment=m_Segments.m_pFirst; pSegment; pSegment=pSegment->m_pNext)

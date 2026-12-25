@@ -8,6 +8,7 @@
 #include "CacheList.h"
 #endif
 #include "PlayerSounds.h"
+#include "ContainerCodes.h"
 
 WaterSounds	g_WaterSounds[NUM_WATERSOUNDS] =
 {
@@ -248,5 +249,28 @@ void CacheCharacterSounds(int nCharacter)
 	for(i=0; i < 1; i++)
 		g_CacheList.Add(FT_SOUND, g_CharacterSounds[nCharacter].m_PainWater[i]);
 	g_CacheList.Add(FT_SOUND, g_CharacterSounds[nCharacter].m_pLockedDoor);
+}
+#endif
+
+#ifdef CLIENTSHELL
+int GetWaterSounds(int nCode)
+{
+	switch(nCode)
+	{
+		case CC_WATER:
+		case CC_COLDWATER:
+		case CC_ELECTRIFIEDWATER:
+			return 0;
+
+		case CC_LAVA:
+		case CC_SLIME:
+		case CC_SOULSOUP:
+		case CC_BOILINGTAR:
+		case CC_QUICKSAND:
+		case CC_COLDTAR:
+		case CC_BLOOD:
+			return 1;
+	}
+	return 0;
 }
 #endif

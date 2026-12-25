@@ -95,6 +95,22 @@ class Pool
 			}
 		}
 
+		// The same. Some functions need this sequence of the code to be identical.
+		void			SetNextFree(T *pItem, T *pNext)	{pItem->m_pNextFree = pNext;}
+		void			FreeInUse(T *pItem)
+		{
+			if(pItem - m_pItems < m_nMax)
+			{
+				pItem->Term();
+				if(pItem)
+				{
+					SetNextFree(pItem, m_pFree);
+					pItem->m_bUsed = false;
+					m_pFree = pItem;
+				}
+			}
+		}
+
 		T*				Alloc()							// 0x10077370
 		{
 			if(!m_pFree)

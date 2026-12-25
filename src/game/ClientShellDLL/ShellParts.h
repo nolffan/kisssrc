@@ -12,13 +12,6 @@
 #include "MenuMgr.h"
 #include "SceneMove.h"
 
-#ifndef __SFXMGR_H__
-void	CreateSfx(ObjectRef object, HMESSAGEREAD hMessage);			// 0x20080020
-void	OnSfxMessage(HMESSAGEREAD hMessage);						// 0x20080080
-void	TermEffects();												// 0x200800f0
-void	UpdateEffects();											// 0x20080120
-void	OnSfxObjectRemove(ObjectRef object, bool bKeepItems);		// 0x20080180
-void	ClearEffects();												// 0x20080260
-#endif
+#include "SfxMgr.h"
 
 #endif  // __SHELLPARTS_H__

@@ -5,6 +5,8 @@
 #include <string.h>
 #include "ObjectCache.h"
 
+ObjectHook	*g_pObjectHook;
+
 
 
 HLOCALOBJ FreeSprites::Make()

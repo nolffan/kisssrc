@@ -7,6 +7,7 @@
 
 #include <string.h>
 #include "GameEngine.h"
+#include "Rotation.h"
 
 // An ObjectCreateStruct, and pointers to its fields. The pointers can be
 // to the struct of another owner. The size is 0x280.
@@ -14,9 +15,9 @@ class ObjectCreate : public ObjectCreateStruct
 {
 	public:
 
-							ObjectCreate();									// 0x100523f0
-							ObjectCreate(DBYTE nType);						// 0x100525d0
-							ObjectCreate(ObjectCreateStruct *pStruct);		// 0x10052780
+							ObjectCreate();									// 0x100523f0, 0x200816b0
+							ObjectCreate(DBYTE nType);						// 0x100525d0, 0x20081890
+							ObjectCreate(ObjectCreateStruct *pStruct);		// 0x10052780, 0x20081a40
 
 		void				Attach(ObjectCreateStruct *pStruct)
 		{
@@ -47,6 +48,9 @@ class ObjectCreate : public ObjectCreateStruct
 			strncpy(m_pFilename, m_pName, MAX_CS_FILENAME_LEN);
 			m_pFilename[MAX_CS_FILENAME_LEN] = 0;
 		}
+
+		void				SetPos(DVector &vPos)			{((VectorCopy*)m_pPos)->Set(vPos);}
+		void				SetScale(DVector &vScale)		{((VectorCopy*)m_pScale)->Set(vScale);}
 
 		void				SetFilename(char *pName)
 		{
@@ -119,5 +123,7 @@ class ObjectCreate : public ObjectCreateStruct
 		char				*m_pEnvMapName;			// +0x278
 		char				*m_pName;				// +0x27c
 };
+
+extern ObjectCreate	g_ObjectCreate;		// 0x101558f0, 0x201bfe68: for the objects that one function makes many times
 
 #endif  // __OBJECTCREATE_H__

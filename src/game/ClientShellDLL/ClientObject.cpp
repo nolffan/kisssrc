@@ -11,6 +11,9 @@
 extern char g_EmptyText[];			// 0x20128134
 
 
+HLOCALOBJ	g_hMadeObject;
+
+
 // pName can be a part of the name.
 void ObjectHandle::HideNode(char *pName, bool bHide)
 {

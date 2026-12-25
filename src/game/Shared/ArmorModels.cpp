@@ -1,6 +1,6 @@
 // ArmorModels.cpp -- the models and the skins of the armor of each character.
 //
-// object.lto 0x10143718 (data). The names are ours.
+// object.lto 0x10143718, cshell.dll 0x2011d560 (data). The names are ours.
 
 #include "ItemTypes.h"
 

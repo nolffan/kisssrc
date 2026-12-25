@@ -43,7 +43,7 @@ enum
 	STATE_DEAD
 };
 
-static WeaponType *s_pTypes[NUM_WEAPONS] =		// 0x2011057c
+WeaponType *g_pWeaponTypes[NUM_WEAPONS] =		// 0x2011057c
 {
 	&g_Fists, &g_BeastClaws, &g_Punisher, &g_ThornBlade, &g_Twister, &g_Scourge, &g_MagmaCannon,
 	&g_ZeroCannon, &g_WindBlade, &g_Draco, &g_Galaxion, &g_SpiritLance, &g_Stargaze
@@ -351,7 +351,7 @@ int WeaponMgr::GetCharacter()
 // Gets the order of the weapons from the settings.
 void WeaponMgr::ReadSlots()
 {
-	for(WeaponType **ppType = s_pTypes; ppType < &s_pTypes[NUM_WEAPONS]; ppType++)
+	for(WeaponType **ppType = g_pWeaponTypes; ppType < &g_pWeaponTypes[NUM_WEAPONS]; ppType++)
 	{
 		WeaponType *pType = *ppType;
 		if(!pType)

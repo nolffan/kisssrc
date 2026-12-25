@@ -44,7 +44,9 @@ extern StepSounds		g_StepSounds[NUM_SURFACES];			// 0x10148eb0, 0x2011e008
 extern LandSounds		g_LandSounds[NUM_SURFACES];			// 0x101491b0, 0x2011e308
 extern CharacterSounds	g_CharacterSounds[4];				// 0x10149230, 0x2011e388
 
-#ifndef CLIENTSHELL
+#ifdef CLIENTSHELL
+int		GetWaterSounds(int nCode);							// 0x200daac0: the index in g_WaterSounds for a CC_
+#else
 // Adds the sounds of one character to the cache list.
 void	CacheCharacterSounds(int nCharacter);				// 0x100f7070
 #endif

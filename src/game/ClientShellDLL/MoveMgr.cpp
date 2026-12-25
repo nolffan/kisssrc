@@ -1503,9 +1503,6 @@ void MoveMgr::AddOffset(DVector *pOffset)
 }
 
 
-// 0x200daac0: which of g_WaterSounds. StringTable.cpp is near it in retail.
-int GetWaterSounds(int nCode);
-
 void MoveMgr::UpdateStepSounds()
 {
 	DVector vVel;

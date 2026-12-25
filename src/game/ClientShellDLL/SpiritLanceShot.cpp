@@ -130,7 +130,7 @@ bool SpiritLanceShot::Start(bool bServer)
 			GrowingMark *pMark = AddGrowingMark(vPoint, hit.m_Plane.m_Normal, g_SpiritLance.m_pSprites[3], hit.m_hPoly, 15,
 				Random(1.0f, 2.0f), fScale, fScale);
 			if(pMark)
-				g_pClientDE->SetObjectFlags(pMark->m_hObject, g_pClientDE->GetObjectFlags(pMark->m_hObject) & ~FLAG_SOLIDLIGHT);
+				g_pClientDE->SetObjectFlags(pMark->m_Object.m_hObject, g_pClientDE->GetObjectFlags(pMark->m_Object.m_hObject) & ~FLAG_SOLIDLIGHT);
 		}
 	}
 	return true;

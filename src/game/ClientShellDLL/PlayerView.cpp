@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "PlayerView.h"
+#include "FlyingGib.h"
 #include "ClientShell.h"
 #include "InputLock.h"
 #include "MouseLook.h"
@@ -66,21 +67,6 @@ static PlayerGib s_HeadGibs[4] =					// 0x20117498
 #define TORSO_MAX_TURN		1.04719758f		// 60 degrees: how much the torso can turn before the legs
 #define TORSO_TURN_SPEED	5.23598766f		// 300 degrees for each second
 #define TORSO_PITCH			0.196349546f
-
-// Pieces of a body or of a wall, which fall. The class belongs to another
-// file: 0x2005eec0 to 0x2005fxxx is not written here. The names are ours.
-class GibMgr
-{
-	public:
-
-		// The first makes the object, the second takes one that is there.
-		void		Add(char *pModel, char *pSkin, DVector *pPos, DVector *pDir, Rotation *pRot,
-						int p6, float fSpeed, float fScale, float fBounce, float fTime, int p11);	// 0x2005ef50
-		void		Add(HLOCALOBJ hObject, DVector *pDir, int p3, float fSpeed, float fScale,
-						float fBounce, float fTime, int p8);					// 0x2005f010
-};
-
-extern GibMgr	g_GibMgr;				// 0x201a0ef8
 
 
 // A weapon that has no effects.
@@ -1296,7 +1282,7 @@ void PlayerView::Gib()
 			g_pClientDE->GetObjectPos(m_hParts[i], &vPos);
 			GetGibSpeed(&vPos, &vCenter, &vDir, &fSpeed);
 			AddObjectFlags(m_hParts[i], FLAG_GRAVITY);
-			g_GibMgr.Add(m_hParts[i], &vDir, 0, fSpeed, 1.0f, 0.85f, 5.0f, 0);
+			g_FlyingGibs.AddGib(m_hParts[i], &vDir, 0, fSpeed, 1.0f, 0.85f, 5.0f, 0);
 			m_hParts[i] = 0;
 			nDone++;
 			bUsed[i] = true;
@@ -1330,7 +1316,7 @@ void PlayerView::Gib()
 			pModel = s_HeadGibs[m_nCharacter].m_pModel;
 			pSkin = s_HeadGibs[m_nCharacter].m_pSkin;
 		}
-		g_GibMgr.Add(pModel, pSkin, &vPos, &vDir, &rRot, 0, fSpeed, fScale, 0.85f, 5.0f, 0);
+		g_FlyingGibs.AddModel(pModel, pSkin, &vPos, &vDir, &rRot, 0, fSpeed, fScale, 0.85f, 5.0f, 0);
 	}
 
 	RemoveAll();

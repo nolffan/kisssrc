@@ -34,7 +34,7 @@ struct LightningCorner
 };
 
 // The data is the same as DELine. The size is 0xa4.
-struct LightningLine
+struct LightningPoly
 {
 	DDWORD			m_dwFlags;				// +0x00
 	LightningCorner	m_Corners[4];			// +0x04: 0 and 1 are the start, 2 and 3 the end
@@ -266,6 +266,8 @@ class Lightning
 		void			Rebuild(DVector *pStart, DVector *pEnd);	// 0x20005af0: the same shape
 		void			Show(bool bShow);					// 0x20005e30
 
+		void			SetOffset(float fMin, float fMax)	{m_fMinOffset = fMin; m_fMaxOffset = fMax;}
+
 		void			SetSprite(char *pSprite, int nWidth, int nHeight)
 		{
 			if(!pSprite)
@@ -277,7 +279,7 @@ class Lightning
 			m_fMaxUV = 1.0f - 1.0f / nWidth;
 		}
 
-		void			InitLine(LightningLine *pLine)
+		void			InitLine(LightningPoly *pLine)
 		{
 			pLine->m_dwFlags = 0x13;
 			pLine->m_Corners[0].SetUV(m_fMinUV, m_fMaxUV);
@@ -339,7 +341,7 @@ class Lightning
 		}
 
 		// Makes the corners of a segment. If it is not the first, it starts at the end of the last one.
-		void			MakeLine(LightningSegment *pSegment, LightningLine *pLine, bool bFirst)	// 0x200052a0
+		void			MakeLine(LightningSegment *pSegment, LightningPoly *pLine, bool bFirst)	// 0x200052a0
 		{
 			DVector vDir, vSide, vOther;
 

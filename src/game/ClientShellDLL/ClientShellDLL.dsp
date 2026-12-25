@@ -57,7 +57,7 @@ BSC32=bscmake.exe
 # ADD BSC32 /nologo
 LINK32=link.exe
 # ADD BASE LINK32 kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /nologo /subsystem:windows /dll /machine:I386
-# ADD LINK32 kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib winmm.lib /nologo /subsystem:windows /dll /machine:I386 /OPT:NOREF /FORCE:UNRESOLVED /out:"Release/cshell.dll"
+# ADD LINK32 kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib winmm.lib /nologo /subsystem:windows /dll /machine:I386 /OPT:NOREF /out:"Release/cshell.dll"
 
 !ELSEIF  "$(CFG)" == "ClientShellDLL - Win32 Debug"
 
@@ -98,6 +98,346 @@ SOURCE=.\ClientShell.cpp
 # Begin Source File
 
 SOURCE=.\ClientUtil.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\AcidBall.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\AcidSplash.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BarrelFlame.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BatSwarm.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BeamTrail.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BlackwellFire.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BladeCharge.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BladeDisc.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BloodSplat.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BloodSpurt.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Canvas.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DeadBody.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DebrisTable.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Effect.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Effect5b.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EffectRemover.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EmitTracker.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EyeShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FireBurst.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FirePillar.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FlameColumn.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FlickerLight.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FlowingWater.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FlyingDebris.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FlyingGib.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FlyingSprite.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FortunadoCloud.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FountainFlow.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GasJet.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GibCloud.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GibTrail.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GibTrailSfx.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GrinderBlast.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GroundWave.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GubSplat.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HeartbeatSound.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Leak.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LightFlare.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LightningEffect.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LightningLine.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LineMesh.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LocalSound.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MeanieBeanie.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MeaniePin.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ModelTurn.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Motion.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NightmareEye.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NodeSphere.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NodeSprite.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NullEffect.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Particle.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ParticleEmitter.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ParticleSpawn.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ParticleSystem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PickupItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlasmaBall.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlasmaSphere.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerSound.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerViewSfx.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PolyGrid.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PowerUp.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\RailBeam.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SfxMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ShakeEffect.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ShatterGlass.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SparkShower.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SpawnSphere.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SphereBlast.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StrutterBeam.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StumpTrail.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TiberiusWhip.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TicklerHead.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TicklerShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TorchFire.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TrainFire.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\UniBoss.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\UnicycleFire.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\UnipsychoBall.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\UnipsychoBurst.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\UniRider.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\VelocityTracker.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Visual.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WallMark.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WaterLeak.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlasmaExplosion.cpp
 # End Source File
 # Begin Source File
 
@@ -258,6 +598,10 @@ SOURCE=.\MouseCamera.cpp
 # Begin Source File
 
 SOURCE=.\RotatingCamera.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\Shared\ArmorModels.cpp
 # End Source File
 # Begin Source File
 

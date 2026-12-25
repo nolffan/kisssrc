@@ -96,6 +96,14 @@ void Rotation::RotateAroundAxis(DVector *pAxis, float fAngle)
 }
 
 
+#ifdef CLIENTSHELL
+void Rotation::Interpolate(DRotation *pRot1, DRotation *pRot2, float fFraction)
+{
+	g_pClientDE->InterpolateRotation(this, pRot1, pRot2, fFraction);
+}
+#endif
+
+
 #ifndef CLIENTSHELL
 bool ObjectFinder::Find(char *pName)
 {
