@@ -35,7 +35,7 @@ void CBoilingTar::PreCreate(ObjectCreate *pCreate, int nType)
 {
 	CVolume::PreCreate(pCreate, nType);
 	*pCreate->m_pContainerCode = CC_BOILINGTAR;
-	CopyPathName(m_SurfaceSprite, "sprites\\world\\watertar.spr");
+	CopyPathName(m_SurfaceSprite, "sprites/world/watertar.spr");
 
 	if(m_SurfaceSprite[0])
 	{
