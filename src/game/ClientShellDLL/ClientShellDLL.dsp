@@ -101,6 +101,14 @@ SOURCE=.\AcidSplash.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BarrelFlame.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BatSwarm.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BeamTrail.cpp
 # End Source File
 # Begin Source File
@@ -158,6 +166,10 @@ SOURCE=.\EffectRemover.cpp
 # Begin Source File
 
 SOURCE=.\EmitTracker.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Explosion.cpp
 # End Source File
 # Begin Source File
 
@@ -237,11 +249,19 @@ SOURCE=.\HeartbeatSound.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Leak.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\LightFlare.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\LightningEffect.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LightningLine.cpp
 # End Source File
 # Begin Source File
 
@@ -281,6 +301,10 @@ SOURCE=.\NodeSprite.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\NullEffect.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Particle.cpp
 # End Source File
 # Begin Source File
@@ -294,6 +318,10 @@ SOURCE=.\ParticleSpawn.cpp
 # Begin Source File
 
 SOURCE=.\ParticleSystem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PickupItem.cpp
 # End Source File
 # Begin Source File
 

@@ -69,4 +69,15 @@ inline void SetObjectAlpha(HLOCALOBJ hObject, float fAlpha)
 	g_pClientDE->SetObjectColor(hObject, r, g, b, a);
 }
 
+extern HLOCALOBJ	g_hMadeObject;		// 0x201d91e0: what MakeObject made last
+
+// The same as CreateObject. It has its own variable.
+inline HLOCALOBJ MakeObject(ObjectCreateStruct *pStruct)
+{
+	g_TickCounters.Start(g_nCreateTicks);
+	g_hMadeObject = g_pClientDE->CreateObject(pStruct);
+	g_TickCounters.Stop(g_nCreateTicks);
+	return g_hMadeObject;
+}
+
 #endif  // __CLIENTOBJECT_H__

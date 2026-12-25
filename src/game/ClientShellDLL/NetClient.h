@@ -16,6 +16,7 @@ class NetClient
 
 		DDWORD			m_Unknown0000[2651];
 		PlayerViewList	m_Views;				// +0x296c
+		int				m_nCharacter;			// +0x2980: of this client
 };
 
 extern NetClient	g_NetClient;		// 0x201c5db0

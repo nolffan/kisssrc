@@ -101,6 +101,54 @@ class SfxListCreatorBase : public SfxCreator
 };
 
 
+// A creator for objects of the server: each one has an effect. T is an
+// ObjectEffect with a function Read, which is false if there is no effect.
+template<class T, int MAX_ITEMS>
+class SfxObjectCreator : public SfxCreator
+{
+	public:
+
+						SfxObjectCreator()				{m_List.Create(MAX_ITEMS);}
+
+		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
+		{
+			T *pItem = new T(object);
+			if(!pItem->Read(hMessage))
+			{
+				delete pItem;
+				return;
+			}
+			g_pClientDE->SetObjectClientFlags(object.m_hObject, CF_NOTIFYREMOVE);
+			if(!m_List.AddItem(pItem))
+				delete pItem;
+		}
+
+		virtual void	Update(float fTime)
+		{
+			for(int i=0; i < m_List.m_nItems; i++)
+				m_List.m_pItems[i]->Update(fTime);
+		}
+
+		virtual void	OnObjectRemove(ObjectRef &object)
+		{
+			for(int i=0; i < m_List.m_nItems; i++)
+			{
+				if(!m_List.m_pItems[i])
+					return;
+				if(m_List.m_pItems[i]->m_Object.m_hObject == object.m_hObject)
+				{
+					m_List.DeleteItem(i);
+					return;
+				}
+			}
+		}
+
+		virtual void	Clear()							{m_List.DeleteAll();}
+
+		OwnerPtrList<T>	m_List;				// +0x04
+};
+
+
 // A creator with a pool. The constructor of the creator makes the pool. Not
 // all creators delete it.
 template<class T>
