@@ -69,7 +69,7 @@ void GroundWave::AddEdge(DVector *pPos, DVector *pDir, float fLength)
 
 
 // The place of a corner on the texture: the texture turns with the time.
-static inline void SetWaveTexture(float fColumn, float fRow, DVector *pTexture, float fTime)
+static void SetWaveTexture(float fColumn, float fRow, DVector *pTexture, float fTime)	// 0x20040f60
 {
 	pTexture->y = fRow * (1.0f / WAVE_ROWS);
 	if(pTexture->y > 1.0f)

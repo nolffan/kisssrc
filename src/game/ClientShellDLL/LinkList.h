@@ -45,7 +45,7 @@ class LinkList
 		}
 
 		// Keeps the list in order.
-		void		Insert(T *pItem, CompareFn pCompare)
+		void		Insert(T *pItem, CompareFn pCompare)		// 0x20055970
 		{
 			if(!m_pFirst)
 			{

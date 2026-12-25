@@ -15,9 +15,9 @@ class ObjectCreate : public ObjectCreateStruct
 {
 	public:
 
-							ObjectCreate();									// 0x100523f0
-							ObjectCreate(DBYTE nType);						// 0x100525d0
-							ObjectCreate(ObjectCreateStruct *pStruct);		// 0x10052780
+							ObjectCreate();									// 0x100523f0, 0x200816b0
+							ObjectCreate(DBYTE nType);						// 0x100525d0, 0x20081890
+							ObjectCreate(ObjectCreateStruct *pStruct);		// 0x10052780, 0x20081a40
 
 		void				Attach(ObjectCreateStruct *pStruct)
 		{

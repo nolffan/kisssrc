@@ -3,6 +3,7 @@
 // cshell.dll 0x20073d30 to 0x20074950.
 
 #include "Leak.h"
+#include "ClientGlobals.h"
 #include "FormatName.h"
 #include "MapErrors.h"
 #include "MotionMath.h"
@@ -44,6 +45,22 @@ bool Leak::Read(HMESSAGEREAD hMessage)
 	m_Rot.Align(&vDir, &g_vUp);
 	m_Time.Add(RandomOffset(m_fInterval, 0.0f));
 	return true;
+}
+
+
+Leak* CreateLeak(LeakInfo *pInfo, DVector *pDir)
+{
+	ObjectCreate create((DBYTE)0);
+
+	*create.m_pFlags = FLAG_VISIBLE;
+	ObjectRef object(CreateObject(&create));
+	if(!object.m_hObject)
+		return 0;
+
+	Leak *pLeak = new Leak(object);
+	pLeak->SetInfo(pInfo);
+	pLeak->SetDir(pDir);
+	return pLeak;
 }
 
 

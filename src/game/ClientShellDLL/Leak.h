@@ -54,4 +54,7 @@ class Leak : public ObjectEffect
 // Clear: 0x20074910
 typedef SfxObjectCreator<Leak, 200> LeakCreator;
 
+// Makes the object too. No function that we know calls it.
+Leak*	CreateLeak(LeakInfo *pInfo, DVector *pDir);				// 0x20074100
+
 #endif  // __LEAK_H__
