@@ -405,6 +405,14 @@ SOURCE=.\Strongman.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\StrutterFire.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StrutterIce.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Stump.cpp
 # End Source File
 # Begin Source File
