@@ -109,6 +109,20 @@ class LinkedPool : public Pool<T>
 			return true;
 		}
 
+		void			RemoveTail()
+		{
+			T *pOld = m_pTail;
+			if(!pOld)
+				return;
+			m_pTail = (T*)pOld->m_pPrev;
+			Free(pOld);
+			if(m_pTail)
+				m_pTail->m_pNext = 0;
+			else
+				m_pHead = 0;
+			m_nItems--;
+		}
+
 		bool			Remove(T *pItem)
 		{
 			if(!m_pHead || !m_pTail)
@@ -128,7 +142,6 @@ class LinkedPool : public Pool<T>
 				m_nItems--;
 				return true;
 			}
-
 			if(pItem == m_pTail)
 			{
 				T *pOld = m_pTail;

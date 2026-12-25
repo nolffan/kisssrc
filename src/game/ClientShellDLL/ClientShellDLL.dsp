@@ -93,6 +93,10 @@ LINK32=link.exe
 # Name "ClientShellDLL - Win32 Debug"
 # Begin Source File
 
+SOURCE=.\BeamTrail.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Canvas.cpp
 # End Source File
 # Begin Source File
@@ -110,6 +114,10 @@ SOURCE=.\Effect.cpp
 # Begin Source File
 
 SOURCE=.\EmitTracker.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FlyingSprite.cpp
 # End Source File
 # Begin Source File
 
