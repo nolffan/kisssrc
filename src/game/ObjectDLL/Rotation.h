@@ -1,0 +1,36 @@
+// Rotation.h -- a rotation, with the functions of the engine as members.
+//
+// object.lto 0x10053760 to 0x10053a20. The names are ours.
+
+#ifndef __ROTATION_H__
+#define __ROTATION_H__
+
+#include "cpp_server_de.h"
+
+// The same data as a DRotation.
+class Rotation : public DRotation
+{
+	public:
+
+					Rotation(DVector *pAxis, float fAngle);
+		void		SetAxis(DVector *pAxis, float fAngle);
+		void		SetEuler(float fYaw, float fPitch, float fRoll);
+		void		Align(DVector *pForward, DVector *pUp);
+		void		GetVectors(DVector *pForward, DVector *pUp, DVector *pRight);
+		void		GetForward(DVector *pForward);
+		float		GetYaw();
+		void		GetYawPitch(float *pYaw, float *pPitch);
+		void		RotateAroundAxis(DVector *pAxis, float fAngle);
+};
+
+// Gets the first object with the name. Gives false if there is none.
+class ObjectFinder
+{
+	public:
+
+		bool		Find(char *pName);				// 0x10053a20
+
+		HOBJECT		m_hObject;
+};
+
+#endif  // __ROTATION_H__

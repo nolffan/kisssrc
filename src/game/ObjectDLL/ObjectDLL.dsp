@@ -113,6 +113,38 @@ SOURCE=.\PropReader.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\CacheList.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ObjectMessage.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Print.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Random.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Rotation.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SafeRef.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Sound.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Timer.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ServerShell.cpp
 # End Source File
 # Begin Source File
@@ -129,11 +161,47 @@ SOURCE=.\ObjectGroup.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\CacheList.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ObjectMessage.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Print.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Random.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Rotation.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\SafeRef.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Sound.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Timer.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\PickupItem.h
 # End Source File
 # Begin Source File
 
 SOURCE=.\PropReader.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ServerShell.h
 # End Source File
 # End Target
 # End Project

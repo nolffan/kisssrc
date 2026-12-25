@@ -7,8 +7,10 @@
 #include "cpp_engineobjects_de.h"
 #include "cpp_server_de.h"
 #include "BaseClass.h"
+#include "ServerShell.h"
 
 PhysicsLT	*g_pPhysicsLT;
 CommonLT	*g_pCommonLT;
+ServerShell	*g_pServerShell;
 
 DEFINE_CLASSES()
