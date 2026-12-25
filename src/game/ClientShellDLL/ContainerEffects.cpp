@@ -307,7 +307,7 @@ void ContainerEffects::UpdateSound(int nCode)
 		case CC_WATER:
 		case CC_COLDWATER:
 		case CC_ELECTRIFIEDWATER:
-			if(m_fNextSound < fNow)
+			if(m_fNextSound <= fNow)
 			{
 				SoundInfo sound;
 				int i = RandomInt(0, 99) >= 50 ? 1 : 0;
@@ -320,7 +320,7 @@ void ContainerEffects::UpdateSound(int nCode)
 		case CC_SOULSOUP:
 		case CC_BOILINGTAR:
 		case CC_BLOOD:
-			if(m_fNextSound < fNow)
+			if(m_fNextSound <= fNow)
 			{
 				SoundInfo sound;
 				int i = RandomInt(0, 99) >= 50 ? 1 : 0;

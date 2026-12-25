@@ -214,7 +214,7 @@ void	GetCameraStateRotation(Rotation *pRot);			// 0x200aaf70
 void	GetViewRotation(Rotation *pRot);				// 0x200aafa0: without the recoil of the weapon
 void	SetViewRotation(Rotation rRot);					// 0x200aafd0
 void	GetCameraStateFOV(float *pFovX, float *pFovY);	// 0x200ab000
-int		IsPlayerCamera();								// 0x200ab020
+bool		IsPlayerCamera();								// 0x200ab020
 void	StartPlayerCamera();							// 0x200ab040
 void	StartSceneCamera();								// 0x200ab060
 void	SetSceneCamera(DVector *pPos, Rotation *pRot);	// 0x200ab0f0

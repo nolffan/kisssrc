@@ -1164,7 +1164,7 @@ void GetCameraStateFOV(float *pFovX, float *pFovY)
 }
 
 
-int IsPlayerCamera()
+bool IsPlayerCamera()
 {
 	return s_pState == s_pPlayerCamera;
 }

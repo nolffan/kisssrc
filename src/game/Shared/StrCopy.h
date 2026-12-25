@@ -74,7 +74,29 @@ inline void CopyPathName(char *pDest, char *pSrc)
 		pDest[PATHNAME_LEN-1] = 0;
 }
 
-// The same, but pSrc can be NULL.
+// The same with room for one more character: the field has PATHNAME_LEN+1.
+inline void CopyFullPath(char *pDest, char *pSrc)
+{
+	unsigned int i, j;
+	for(i=0, j=0; i < PATHNAME_LEN && pSrc[i]; i++, j++)
+	{
+		if(pSrc[i] == '\\')
+		{
+			pDest[j] = '/';
+			if(pSrc[i+1] == '\\')
+				i++;
+		}
+		else
+			pDest[j] = pSrc[i];
+	}
+
+	if(i < PATHNAME_LEN)
+		pDest[j] = 0;
+	else
+		pDest[PATHNAME_LEN] = 0;
+}
+
+// The same as CopyPathName, but pSrc can be NULL.
 inline void CopyPath(char *pDest, char *pSrc)
 {
 	if(!pSrc)
