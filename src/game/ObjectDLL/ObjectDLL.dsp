@@ -109,6 +109,10 @@ SOURCE=.\BoilingTar.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\CitySquareFountain.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ColdTar.cpp
 # End Source File
 # Begin Source File
@@ -118,6 +122,18 @@ SOURCE=.\ColdWater.cpp
 # Begin Source File
 
 SOURCE=.\Crate.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CrystalBall.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Debris.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DebrisModels.cpp
 # End Source File
 # Begin Source File
 
