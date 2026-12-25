@@ -109,6 +109,10 @@ SOURCE=.\EmitTracker.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Motion.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\SfxMgr.cpp
 # End Source File
 # Begin Source File
