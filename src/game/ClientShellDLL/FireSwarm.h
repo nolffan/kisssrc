@@ -8,14 +8,12 @@
 #include "Visual.h"
 
 // Two groups of balls that fly around the object.
-__forceinline SwarmVisual* CreateFireSwarm(ObjectRef &object, int nFirst, float fFirstRadius, int nSecond, float fSecondRadius)
+__forceinline SwarmVisual* CreateFireSwarm(SwarmVisualInfo &info, ObjectRef &object, int nFirst, float fFirstRadius, int nSecond, float fSecondRadius)
 {
-	SwarmVisualInfo info;
-
 	g_pClientDE->GetObjectPos(object.m_hObject, &info.m_vPos);
 	info.m_First.m_vScale = g_vEighth;
-	info.m_First.m_nSprites = nFirst;
 	info.m_First.m_fAlpha = 1.0f;
+	info.m_First.m_nSprites = nFirst;
 	info.m_First.m_fRadius = fFirstRadius;
 	info.m_First.m_fRadiusRange = 1.0f;
 	info.m_First.m_fSpeed = MATH_CIRCLE * 2.0f;
@@ -25,8 +23,8 @@ __forceinline SwarmVisual* CreateFireSwarm(ObjectRef &object, int nFirst, float 
 	info.m_First.SetFilename("sprites\\particles\\FireBall.spr");
 	info.m_First.m_dwFlags = FLAG_VISIBLE | FLAG_SPRITECHROMAKEY;
 	info.m_Second.m_vScale = g_vEighth;
-	info.m_Second.m_nSprites = nSecond;
 	info.m_Second.m_fAlpha = 0.7f;
+	info.m_Second.m_nSprites = nSecond;
 	info.m_Second.m_fRadius = fSecondRadius;
 	info.m_Second.m_fRadiusRange = 1.0f;
 	info.m_Second.m_fSpeed = MATH_CIRCLE * 2.0f;

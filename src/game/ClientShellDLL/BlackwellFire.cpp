@@ -15,7 +15,6 @@ static EffectList			s_Effects(50);				// 0x20128dc0
 
 #define FIRE_STEP			0.01f
 
-#define DEGREES(fAngle)		((fAngle) * MATH_PI * (1.0f / 180.0f))
 
 
 void BlackwellFireCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
@@ -84,11 +83,10 @@ void BlackwellFireCreator::Explode(ObjectRef &object)
 	ObjectMotionInfo motion;
 	motion.m_Object.m_hObject = object.m_hObject;
 	Motion *pMotion = CreateObjectMotion(&motion);
-	Visual *pVisual = CreateFireSwarm(object, 30, 12.0f, 40, 15.0f);
+	SwarmVisualInfo swarm;
+	Visual *pVisual = CreateFireSwarm(swarm, object, 30, 12.0f, 40, 15.0f);
 
-	DVector vPos;
-	g_pClientDE->GetObjectPos(object.m_hObject, &vPos);
-	SmokeTrail *pTrail = new SmokeTrail(&vPos, 0.05f, 20.0f);
+	SmokeTrail *pTrail = new SmokeTrail(&swarm.m_vPos, 0.05f, 20.0f);
 	SmokeSpawn *pSmoke = pTrail->GetSmoke();
 	pSmoke->m_vVel.z = pSmoke->m_vVel.y = pSmoke->m_vVel.x = 0.0f;
 	pSmoke->m_vAccel.z = pSmoke->m_vAccel.y = pSmoke->m_vAccel.x = 0.0f;
@@ -333,7 +331,7 @@ bool StripPuff::Update(float fTime)
 
 	DVector vAxis, vSide;
 	VEC_SET(vAxis, 1.0f, 0.0f, 0.0f);
-	RotateVectorY(&vAxis, &vSide, DEGREES(m_fAngle));
+	RotateVectorY(&vAxis, &vSide, DEG_TO_RAD(m_fAngle));
 	pQuad->m_Corners[0].m_vPos = m_vPos - vSide*PUFF_HALFSIZE - DVector(0.0f, PUFF_HALFSIZE, 0.0f);
 	pQuad->m_Corners[1].m_vPos = m_vPos + vSide*PUFF_HALFSIZE - DVector(0.0f, PUFF_HALFSIZE, 0.0f);
 	pQuad->m_Corners[2].m_vPos = m_vPos - vSide*PUFF_HALFSIZE + DVector(0.0f, PUFF_HALFSIZE, 0.0f);
@@ -438,8 +436,8 @@ void RisingRibbon::GetEdge(Ribbon *pRibbon, DVector *pPos1, DVector *pPos2)
 
 	VEC_SET(vAxisX, 1.0f, 0.0f, 0.0f);
 	VEC_SET(vAxisZ, 0.0f, 0.0f, 1.0f);
-	RotateVectorY(&vAxisX, &vRight, DEGREES(m_fAngle));
-	RotateVectorY(&vAxisZ, &vForward, DEGREES(m_fAngle));
+	RotateVectorY(&vAxisX, &vRight, DEG_TO_RAD(m_fAngle));
+	RotateVectorY(&vAxisZ, &vForward, DEG_TO_RAD(m_fAngle));
 	VEC_MULSCALAR(vSide, vRight, RIBBON_HALFWIDTH);
 	*pPos1 = m_vPos + vForward*m_fRadius + vSide;
 	*pPos2 = m_vPos + vForward*m_fRadius - vSide;

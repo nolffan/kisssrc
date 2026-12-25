@@ -153,6 +153,7 @@ void EyeShot::Explode()
 	DVector vPos;
 	g_pClientDE->GetObjectPos(m_hObject, &vPos);
 	MistSpawn spawn;
+	spawn.m_dwFlags = FLAG_SPRITECHROMAKEY | 2;
 	spawn.m_pSprite = "sprites/flares/redflare.spr";
 	VEC_SET(spawn.m_vAccel, 0.0f, -600.0f, 0.0f);
 	for(int i=0; i < 16; i++)

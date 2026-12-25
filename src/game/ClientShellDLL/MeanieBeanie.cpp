@@ -101,9 +101,9 @@ void MeanieBeanie::CreateSprites()
 	if(!m_hLines)
 		return;
 
-	DVector vUp, vRight, vForward;
-	g_pClientDE->GetRotationVectors(&m_Rot, &vUp, &vRight, &vForward);
-	VEC_MULSCALAR(vUp, vUp, BLADE_LENGTH);
+	DVector vUp, vRight, vLength;
+	g_pClientDE->GetRotationVectors(&m_Rot, &vUp, &vRight, &vLength);
+	VEC_MULSCALAR(vLength, vUp, BLADE_LENGTH);
 	VEC_MULSCALAR(vRight, vRight, BLADE_WIDTH);
 
 	DELine line;
@@ -116,13 +116,13 @@ void MeanieBeanie::CreateSprites()
 		line.m_Points[i].a = 1.0f;
 	}
 
-	SetBlade(&line, &m_vPos, &vUp, &vRight);
+	SetBlade(&line, &m_vPos, &vLength, &vRight);
 	m_hBlue = g_pClientDE->AddLine(m_hLines, &line);
 	g_pClientDE->SetLineSprite(m_hBlue, "sprites/MeanieProp/Prop_Blue.spr");
 
-	VEC_MULSCALAR(vUp, vUp, -1.0f);
+	VEC_MULSCALAR(vLength, vLength, -1.0f);
 	VEC_MULSCALAR(vRight, vRight, -1.0f);
-	SetBlade(&line, &m_vPos, &vUp, &vRight);
+	SetBlade(&line, &m_vPos, &vLength, &vRight);
 	m_hRed = g_pClientDE->AddLine(m_hLines, &line);
 	g_pClientDE->SetLineSprite(m_hRed, "sprites/MeanieProp/Prop_red.spr");
 }

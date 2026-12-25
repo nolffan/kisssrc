@@ -215,13 +215,21 @@ bool BladeDisc::IsDone()
 void BladeDisc::Clear()
 {
 	m_pTrail->Clear();
-	DeleteSprites();
-}
-
-
-void BladeDisc::StopTurn()
-{
-	m_bTurn = false;
+	if(m_hFlare)
+	{
+		g_pClientDE->DeleteObject(m_hFlare);
+		m_hFlare = 0;
+	}
+	if(m_hUnknown2c)
+	{
+		g_pClientDE->DeleteObject(m_hUnknown2c);
+		m_hUnknown2c = 0;
+	}
+	if(m_pSprite)
+	{
+		delete m_pSprite;
+		m_pSprite = 0;
+	}
 }
 
 
@@ -242,6 +250,12 @@ void BladeDisc::DeleteSprites()
 		delete m_pSprite;
 		m_pSprite = 0;
 	}
+}
+
+
+void BladeDisc::StopTurn()
+{
+	m_bTurn = false;
 }
 
 

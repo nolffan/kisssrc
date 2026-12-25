@@ -306,7 +306,8 @@ void FlyingGib::AddDrop(DVector vPos)
 	VEC_SET(spawn.m_vScale, fScale, fScale, fScale);
 	spawn.m_fAngle = Random(0.0f, MATH_CIRCLE);
 	spawn.m_fSpin = Random(0.0f, MATH_CIRCLE * 2.0f) - MATH_CIRCLE;
-	spawn.m_fEndAlpha = 0.5f;
+	spawn.m_dwFlags = 2;
+	spawn.m_fTime = 0.5f;
 
 	if(IsConsoleVarOff("CanvasParticles"))
 	{

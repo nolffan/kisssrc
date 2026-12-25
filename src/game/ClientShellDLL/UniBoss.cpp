@@ -70,7 +70,8 @@ void UniBossCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 		ObjectMotionInfo motion;
 		motion.m_Object.m_hObject = object.m_hObject;
 		Motion *pMotion = CreateObjectMotion(&motion);
-		Visual *pVisual = CreateFireSwarm(object, 13, 6.0f, 7, 10.0f);
+		SwarmVisualInfo swarm;
+		Visual *pVisual = CreateFireSwarm(swarm, object, 13, 6.0f, 7, 10.0f);
 		Particle *pParticle = CreateParticle(pMotion, pVisual, 0);
 		if(pParticle)
 			AddEffect(pParticle);
