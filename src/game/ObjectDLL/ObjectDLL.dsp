@@ -759,5 +759,9 @@ SOURCE=.\Fists.cpp
 
 SOURCE=.\Draco.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\Galaxion.cpp
+# End Source File
 # End Target
 # End Project

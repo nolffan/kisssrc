@@ -73,8 +73,10 @@ class ObjectRef
 {
 	public:
 
+					ObjectRef()							{m_hObject = 0;}
 					ObjectRef(HOBJECT hObject)			{m_hObject = hObject;}			// 0x100ccb10
 					ObjectRef(const ObjectRef &other)	{m_hObject = other.m_hObject;}	// 0x100654e0
+		void		Set(CBaseClass *pObject);			// 0x10053a80
 
 		HOBJECT		m_hObject;
 };

@@ -3,6 +3,7 @@
 // object.lto 0x10053a90 to 0x10053f40. The names are ours.
 
 #include "WeaponType.h"
+#include "BaseClass.h"
 #include "CacheList.h"
 #include "Random.h"
 #include "RayCast.h"
@@ -83,4 +84,10 @@ void WeaponType::Cache()
 		if(*ppSound)
 			g_CacheList.Add(FT_SOUND, *ppSound);
 	}
+}
+
+
+void ObjectRef::Set(CBaseClass *pObject)
+{
+	m_hObject = pObject->m_hObject;
 }
