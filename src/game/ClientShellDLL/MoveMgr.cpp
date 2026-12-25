@@ -54,7 +54,7 @@ MoveMgr::MoveMgr(CClientShell *pShell)
 	m_bTeleported = false;
 	m_nLiquid = 0;
 	m_pContainers = new MoveContainerList(MAX_MOVE_CONTAINERS);
-	m_Unknown1e4 = false;
+	m_bAlwaysRun = false;
 	m_Unknown1e8 = 0;
 	m_fAxisTime = 0.0f;
 }
@@ -94,7 +94,7 @@ bool MoveMgr::Init(CClientShell *pShell)
 	m_fTargetSpeed = 800.0f;
 	m_fMaxTargetSpeed = 1600.0f;
 	m_pContainers->RemoveAll();
-	m_Unknown1e4 = false;
+	m_bAlwaysRun = false;
 	m_Unknown1e8 = 0;
 	m_fAxisTime = 0.0f;
 	return true;
@@ -316,7 +316,7 @@ void MoveMgr::GetWishMove(DVector *pForward, DVector *pRight, DVector *pUp, DVec
 			m_dwFlags = (m_dwFlags & ~CONTROL_STRAFELEFT) | CONTROL_STRAFERIGHT;
 	}
 
-	if(m_Unknown1e4 == true)
+	if(m_bAlwaysRun == true)
 		m_bRun = true;
 
 	float fAccel;

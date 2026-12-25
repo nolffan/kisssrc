@@ -43,6 +43,8 @@ class LevelStats
 		bool			ReadFile(HANDLE hFile);				// 0x100d1c00, 0x200b0b70
 		bool			WriteFile(HANDLE hFile);			// 0x100d1fb0, 0x200b0f20
 		void			SendChanges();						// 0x100d26b0
+		void			ReadAll(HMESSAGEREAD hRead);		// 0x200b0940: only cshell.dll has it
+		void			ReadChanges(HMESSAGEREAD hRead);	// 0x200b12b0: only cshell.dll has it
 
 		int				GetRealm()				{return m_nRealm;}
 		int				GetCharacter()			{return m_nCharacter;}

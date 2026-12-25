@@ -18,4 +18,17 @@ void		SendCommandByte(int nCommand, DBYTE nVal, bool bTell);		// 0x200c3730
 void		SendCommandWord(int nCommand, D_WORD nVal, bool bTell);		// 0x200c3790
 void		SendCommandString(int nCommand, char *pVal, bool bTell);	// 0x200c37f0
 
+
+void		SendNoClip();				// 0x200c3900
+void		SendSpectator();			// 0x200c39d0
+void		CmdNoTarget();				// 0x200c39f0: empty
+void		CmdInvulnerable();			// 0x200c3a00: empty
+void		CmdChaseCam();				// 0x200c40e0
+void		CmdNextArmor();				// 0x200c4120
+void		CmdPrevArmor();				// 0x200c4140
+void		CmdNextPlayerClass();		// 0x200c4c90
+void		CmdGimme();					// 0x200c4cb0
+void		RegisterConsoleCommands(ClientDE *pClientDE);	// 0x200c50f0
+void		ReadConfirmCommand(HMESSAGEREAD hRead);			// 0x200c5640
+
 #endif  // __CONSOLECOMMANDS_H__

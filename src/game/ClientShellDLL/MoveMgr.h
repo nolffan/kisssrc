@@ -264,7 +264,7 @@ class MoveMgr
 		float				m_fDuckStart;		// +0x1d8: a time
 		int					m_nDepth;			// +0x1dc: 0 to 5
 		int					m_nLiquid;			// +0x1e0: CC_
-		bool				m_Unknown1e4;		// true: always run
+		bool				m_bAlwaysRun;		// +0x1e4
 		int					m_Unknown1e8;
 };
 

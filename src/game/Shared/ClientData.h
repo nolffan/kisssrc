@@ -7,6 +7,12 @@
 // The size is 0x110.
 struct ClientData
 {
+#ifdef CLIENTSHELL
+				ClientData();		// 0x200b98f0
+				~ClientData();		// 0x200b9900
+	void		Read();				// 0x200b9910: from the settings
+#endif
+
 	float		GetColor()			{return m_fColor;}
 	float		GetBrightness()		{return m_fBrightness;}
 
@@ -17,6 +23,6 @@ struct ClientData
 	float		m_fBrightness;			// +0x108
 	int			m_nTeam;				// +0x10c
 };
-extern ClientData	g_ClientData;		// 0x1015ba58
+extern ClientData	g_ClientData;		// 0x1015ba58: only object.lto has it
 
 #endif  // __CLIENTDATA_H__

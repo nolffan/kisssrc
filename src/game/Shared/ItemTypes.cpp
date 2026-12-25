@@ -96,6 +96,20 @@ Inventory::~Inventory()
 }
 
 
+#ifdef CLIENTSHELL
+
+void Inventory::Init()
+{
+	if(m_pHead)
+		Clear();
+	m_pTail = 0;
+	m_pHead = 0;
+	m_nTypes = 0;
+}
+
+#endif
+
+
 void Inventory::AddOne(int nID)
 {
 	InventoryNode *pNode = Find(nID);
@@ -106,13 +120,14 @@ void Inventory::AddOne(int nID)
 }
 
 
-void Inventory::Add(int nID, int nCount)
+InventoryNode* Inventory::Add(int nID, int nCount)
 {
 	InventoryNode *pNode = Find(nID);
 	if(!pNode)
 		pNode = AddNode(nID);
 
 	pNode->m_nCount = pNode->m_nCount + nCount;
+	return pNode;
 }
 
 
@@ -134,6 +149,17 @@ bool Inventory::Remove(int nID, int nCount)
 
 	return true;
 }
+
+
+#ifdef CLIENTSHELL
+
+void Inventory::Clear()
+{
+	while(m_pHead)
+		Remove(m_pHead->m_nID, m_pHead->m_nCount);
+}
+
+#endif
 
 
 InventoryNode* Inventory::Find(int nID)
@@ -158,6 +184,23 @@ int Inventory::GetCount(int nID)
 }
 
 
+#ifdef CLIENTSHELL
+
+void Inventory::SetCount(int nID, int nCount)
+{
+	InventoryNode *pNode = Find(nID);
+	if(!pNode)
+	{
+		pNode = AddNode(nID);
+		pNode->m_nCount = nCount;
+	}
+	else
+		pNode->m_nCount = nCount;
+}
+
+#endif
+
+
 InventoryNode* Inventory::AddNode(int nID)
 {
 	InventoryNode *pNode = new InventoryNode;
@@ -176,6 +219,16 @@ InventoryNode* Inventory::AddNode(int nID)
 	m_nTypes++;
 	return pNode;
 }
+
+
+#ifdef CLIENTSHELL
+
+void Inventory::RemoveAll(int nID)
+{
+	RemoveNode(Find(nID));
+}
+
+#endif
 
 
 void Inventory::RemoveNode(InventoryNode *pNode)

@@ -30,17 +30,21 @@ class Inventory
 	public:
 
 						Inventory();						// 0x100dd090, 0x200d41f0
-						~Inventory();						// 0x100dd0b0
+						~Inventory();						// 0x100dd0b0, 0x200d4210
+		void			Init();								// 0x200d4220: only cshell.dll has it
 
 		void			AddOne(int nID);					// 0x100dd0c0, 0x200d4250
-		virtual void	Add(int nID, int nCount);			// 0x100dd0f0
-		bool			RemoveOne(int nID);					// 0x100dd120
+		virtual InventoryNode*	Add(int nID, int nCount);	// 0x100dd0f0, 0x200d4280
+		bool			RemoveOne(int nID);					// 0x100dd120, 0x200d42b0
 		virtual bool	Remove(int nID, int nCount);		// 0x100dd130, 0x200d42c0
 
+		void			Clear();							// 0x200d4300: only cshell.dll has it
 		InventoryNode*	Find(int nID);						// 0x100dd170, 0x200d4330
 		int				GetCount(int nID);					// 0x100dd190, 0x200d4350
+		void			SetCount(int nID, int nCount);		// 0x200d4370: only cshell.dll has it
 		InventoryNode*	AddNode(int nID);					// 0x100dd1b0, 0x200d43b0
-		void			RemoveNode(InventoryNode *pNode);	// 0x100dd210
+		void			RemoveNode(InventoryNode *pNode);	// 0x100dd210, 0x200d4430
+		void			RemoveAll(int nID);					// 0x200d4410: only cshell.dll has it
 
 		InventoryNode	*m_pHead;			// +0x04
 		InventoryNode	*m_pTail;			// +0x08
@@ -54,7 +58,7 @@ class PlayerInventory : public Inventory
 
 		void			SetPlayer(class CPlayerObj *pPlayer);	// 0x100dd450
 		void			AddAndSend(int nID);				// 0x101024b0
-		virtual void	Add(int nID, int nCount);			// 0x10102500
+		virtual InventoryNode* Add(int nID, int nCount);			// 0x10102500
 		bool			RemoveAndSend(int nID);				// 0x10102570
 		virtual bool	Remove(int nID, int nCount);		// 0x10102580
 		bool			Remove(int nID, int nCount, bool bSend);	// 0x101025f0

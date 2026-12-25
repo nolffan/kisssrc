@@ -1,6 +1,6 @@
 // MessageNames.cpp -- the names of the messages, for the console variable s_DebugMessages.
 //
-// object.lto 0x10142c24 (data). The text is retail. MsgIds.h has the numbers.
+// object.lto 0x10142c24, cshell.dll 0x2011ca6c (data). The text is retail. MsgIds.h has the numbers.
 
 char	*g_MessageNames[116] =
 {

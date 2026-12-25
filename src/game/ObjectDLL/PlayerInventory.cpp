@@ -23,7 +23,7 @@ void PlayerInventory::AddAndSend(int nID)
 }
 
 
-void PlayerInventory::Add(int nID, int nCount)
+InventoryNode* PlayerInventory::Add(int nID, int nCount)
 {
 	ServerDE *pServerDE = g_pServerDE;
 	HCLIENT hClient = m_pPlayer->m_hClient;
@@ -36,7 +36,7 @@ void PlayerInventory::Add(int nID, int nCount)
 		pServerDE->EndMessage(hMessage);
 	}
 
-	Inventory::Add(nID, nCount);
+	return Inventory::Add(nID, nCount);
 }
 
 

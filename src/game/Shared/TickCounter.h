@@ -66,7 +66,7 @@ class TickCounterMgr
 			return &m_pCounters[i];
 		}
 
-		int GetTicks(int i)
+		int GetTicks(int i)			// 0x200c9b70
 		{
 			TickCounter *pCounter = Get(i);
 			if(!pCounter)
@@ -74,7 +74,50 @@ class TickCounterMgr
 			return pCounter->m_nTicks;
 		}
 
-		char* GetName(int i)
+		// These are only in cshell.dll.
+		int GetLast(int i)
+		{
+			TickCounter *pCounter = Get(i);
+			if(!pCounter)
+				return -1;
+			return pCounter->m_nLast;
+		}
+
+		int GetMaxLast(int i)
+		{
+			TickCounter *pCounter = Get(i);
+			if(!pCounter)
+				return -1;
+			return pCounter->m_nMaxLast;
+		}
+
+		int GetMaxTicks(int i)		// 0x200c9ba0
+		{
+			TickCounter *pCounter = Get(i);
+			if(!pCounter)
+				return -1;
+			return pCounter->m_nMaxTicks;
+		}
+
+		int Clear(int i)			// 0x200c9c10
+		{
+			TickCounter *pCounter = Get(i);
+			if(!pCounter)
+				return -1;
+			pCounter->m_nMaxTicks = 0;
+			pCounter->m_nMaxLast = 0;
+			pCounter->m_nLast = 0;
+			pCounter->m_nTicks = 0;
+			return 1;
+		}
+
+		void ResetAll()				// 0x200c9bd0
+		{
+			for(int i=0; i < m_nMax; i++)
+				Reset(i);
+		}
+
+		char* GetName(int i)		// 0x200c9c50
 		{
 			TickCounter *pCounter = Get(i);
 			if(!pCounter)

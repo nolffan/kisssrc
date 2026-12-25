@@ -1787,7 +1787,7 @@ SOURCE=.\GameTables.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\MessageNames.cpp
+SOURCE=..\Shared\MessageNames.cpp
 # End Source File
 # Begin Source File
 

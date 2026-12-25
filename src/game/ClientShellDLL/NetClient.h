@@ -15,11 +15,26 @@ class NetClient
 {
 	public:
 
+						NetClient();						// 0x200be850
+						~NetClient();						// 0x200be9f0
+
+		void			ReadMultiplayerInit(HMESSAGEREAD hRead);	// 0x200bea70
+		void			ReadSingleplayerInit(HMESSAGEREAD hRead);	// 0x200beaf0
+		void			ReadAddPlayer(HMESSAGEREAD hRead);	// 0x200bec20
+		void			ReadPlayerData(HMESSAGEREAD hRead);	// 0x200bedd0
+		void			ReadPlayerClass(HMESSAGEREAD hRead);	// 0x200bf040
+		void			ReadRemovePlayer(HMESSAGEREAD hRead);	// 0x200bf110
+		void			ReadScore(HMESSAGEREAD hRead);		// 0x200bf1b0
+		void			ReadTorsoAnim(HMESSAGEREAD hRead);	// 0x200bf230
+		void			StopEffects();						// 0x200bf460
+		bool			Init();								// 0x200bf6d0: finds the services
+		NetService*		FindService(char *pName);			// 0x200bf930
+
 		NetService		*m_pServices;			// +0x0000
 		DBYTE			m_Unknown0004[0x104c];
 		GameInfo		m_Game;					// +0x1050
 		DDWORD			m_Unknown2964;
-		DDWORD			m_Unknown2968;
+		NetSession		*m_pSessions;			// +0x2968
 		PlayerViewList	m_Views;				// +0x296c
 		int				m_nCharacter;			// +0x2980: of this client
 		DBYTE			m_nID;					// +0x2984: of this client

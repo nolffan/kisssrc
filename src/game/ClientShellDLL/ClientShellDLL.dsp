@@ -287,5 +287,9 @@ SOURCE=.\ViewSize.cpp
 
 SOURCE=..\Shared\PlayerSounds.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=..\Shared\MessageNames.cpp
+# End Source File
 # End Target
 # End Project

@@ -38,6 +38,11 @@ class PlayerView
 {
 	public:
 
+		void			Term();									// 0x200c1ca0
+		void			Show(bool bShow);						// 0x200c1bd0
+		void			SetAngles(float fYaw, float fPitch);	// 0x200c1da0
+		void			OnModelKey(HLOCALOBJ hObject, ArgList *pArgs);	// 0x200c2600
+
 		// The arguments bLoop, bRestart and bMask are not sure.
 		void			PlayAnim(int nAnim, bool bLoop, bool bRestart, bool bMask);		// 0x200c2670
 
@@ -86,7 +91,8 @@ class PlayerViewItem
 {
 	public:
 
-		virtual void	Init();
+		virtual void	Unknown0();
+		virtual void	Clear();
 
 		bool			m_bUsed;			// +0x004
 		PlayerViewItem	*m_pNextFree;		// +0x008
@@ -108,6 +114,33 @@ class PlayerViewList
 					return &pItem->m_View;
 			}
 			return 0;
+		}
+
+		void			DeleteAll()
+		{
+			PlayerViewItem *pNext;
+			for(PlayerViewItem *pItem = m_pFirst; pItem; pItem = pNext)
+			{
+				pNext = pItem->m_pNext;
+				pItem->m_View.Term();
+				Free(pItem);
+			}
+			m_nCount = 0;
+			m_pFirst = 0;
+		}
+
+		void			Free(PlayerViewItem *pItem)
+		{
+			if(pItem - m_pItems < m_nMax)
+			{
+				pItem->Clear();
+				if(pItem)
+				{
+					pItem->m_pNextFree = m_pFree;
+					pItem->m_bUsed = false;
+					m_pFree = pItem;
+				}
+			}
 		}
 
 		int				m_nMax;				// +0x00
