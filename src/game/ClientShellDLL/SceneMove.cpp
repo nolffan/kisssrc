@@ -83,6 +83,21 @@ static DVector		s_vTarget;						// 0x201c4818
 static char			s_SceneName[MAX_SCENE_NAME];	// 0x201c4824
 static bool			s_bWalking;						// 0x201c4924
 
+// The same as Normalize, and it returns the length: 0 for a vector that is too short.
+static inline float NormalizeLength(DVector *pVec)
+{
+	float fMagSqr = ((Vector3*)pVec)->DotPtr(pVec);
+	if(fMagSqr < 0.0001f)
+	{
+		pVec->Init(0.0f, 0.0f, 1.0f);
+		return 0.0f;
+	}
+
+	float fMag = (float)sqrt(fMagSqr);
+	*pVec *= 1.0f / fMag;
+	return fMag;
+}
+
 void ClearSceneName()
 {
 	s_SceneName[0] = 0;
@@ -130,8 +145,7 @@ void ReadScene(HMESSAGEREAD hRead)
 		{
 			DVector vPos;
 			g_pClientDE->ReadFromMessageVector(hRead, &vPos);
-			bool bRun = g_pClientDE->ReadFromMessageByte(hRead) != 0;
-			WalkTo(&vPos, bRun);
+			WalkTo(&vPos, g_pClientDE->ReadFromMessageByte(hRead) != 0);
 			break;
 		}
 
@@ -207,7 +221,18 @@ void WalkTo(DVector *pPos, bool bRun)
 	vDir.x = s_vTarget.x - vPlayer.x;
 	vDir.y = 0.0f;
 	vDir.z = s_vTarget.z - vPlayer.z;
-	float fLength = NormalizeLength(&vDir);
+	float fLength;
+	float fMagSqr = ((Vector3*)&vDir)->DotPtr(&vDir);
+	if(fMagSqr < 0.0001f)
+	{
+		vDir.Init(0.0f, 0.0f, 1.0f);
+		fLength = 0.0f;
+	}
+	else
+	{
+		fLength = (float)sqrt(fMagSqr);
+		vDir *= 1.0f / fLength;
+	}
 	if(fLength <= 2.0f)
 	{
 		EndWalk();
@@ -224,12 +249,14 @@ void WalkTo(DVector *pPos, bool bRun)
 	vForward.z = (float)cos(fYaw);
 	float fAngle = (float)acos(vForward.z * vDir.z + vForward.x * vDir.x);
 
-	s_bTurn = true;
 	if(fAngle < WALK_ANGLE)
-		return;
-	if(fAngle * TURN_DISTANCE > fLength)
-		return;
-	s_bTurn = false;
+		s_bTurn = true;
+	else
+	{
+		s_bTurn = true;
+		if(fAngle * TURN_DISTANCE <= fLength)
+			s_bTurn = false;
+	}
 }
 
 // The player turns to pPos and does not go.

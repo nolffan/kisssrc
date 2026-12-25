@@ -627,27 +627,23 @@ InventoryNode *HudInventory::GetLast()
 InventoryNode *HudInventory::GetNext(int nItem, bool bWrap)
 {
 	Inventory *pInventory = m_pShell->m_pInventory;
-	InventoryNode *pNode = pInventory->Find(nItem);
-	InventoryNode *pStart = pNode;
-	if(pStart)
+	InventoryNode *pStart = pInventory->Find(nItem);
+	InventoryNode *pNode = pStart;
+	if(!pStart)
+		return 0;
+
+	do
 	{
-		do
+		pNode = pNode->m_pNext;
+		if(!pNode)
 		{
-			pNode = pNode->m_pNext;
-			if(!pNode)
-			{
-				if(!bWrap)
-					return 0;
-				pNode = pInventory->m_pHead;
-			}
-			if(!(g_ItemTypes[pNode->m_nID].m_Flags & ITEMFLAG_INVENTORY_HIDE))
-			{
-				if(pNode == pStart)
-					break;
-				return pNode;
-			}
-		} while(pNode != pStart);
-	}
+			if(!bWrap)
+				return 0;
+			pNode = pInventory->m_pHead;
+		}
+	} while((g_ItemTypes[pNode->m_nID].m_Flags & ITEMFLAG_INVENTORY_HIDE) && pNode != pStart);
+	if(pNode != pStart)
+		return pNode;
 	return 0;
 }
 
@@ -655,27 +651,23 @@ InventoryNode *HudInventory::GetNext(int nItem, bool bWrap)
 InventoryNode *HudInventory::GetPrev(int nItem, bool bWrap)
 {
 	Inventory *pInventory = m_pShell->m_pInventory;
-	InventoryNode *pNode = pInventory->Find(nItem);
-	InventoryNode *pStart = pNode;
-	if(pStart)
+	InventoryNode *pStart = pInventory->Find(nItem);
+	InventoryNode *pNode = pStart;
+	if(!pStart)
+		return 0;
+
+	do
 	{
-		do
+		pNode = pNode->m_pPrev;
+		if(!pNode)
 		{
-			pNode = pNode->m_pPrev;
-			if(!pNode)
-			{
-				if(!bWrap)
-					return 0;
-				pNode = pInventory->m_pTail;
-			}
-			if(!(g_ItemTypes[pNode->m_nID].m_Flags & ITEMFLAG_INVENTORY_HIDE))
-			{
-				if(pNode == pStart)
-					break;
-				return pNode;
-			}
-		} while(pNode != pStart);
-	}
+			if(!bWrap)
+				return 0;
+			pNode = pInventory->m_pTail;
+		}
+	} while((g_ItemTypes[pNode->m_nID].m_Flags & ITEMFLAG_INVENTORY_HIDE) && pNode != pStart);
+	if(pNode != pStart)
+		return pNode;
 	return 0;
 }
 
