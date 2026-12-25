@@ -101,6 +101,22 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\PunisherWeapon.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MagmaCannonShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BeastClaws.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Ribbon.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\GalaxionShot.cpp
 # End Source File
 # Begin Source File

@@ -98,7 +98,7 @@ class GalaxionShot : public Shot
 {
 	public:
 
-						GalaxionShot(ObjectRef &object);	// 0x20086e20
+						GalaxionShot();						// 0x20086e20
 		virtual			~GalaxionShot();					// 0x20086ed0
 
 		virtual void	Init(va_list args);					// slot 3: 0x20086f70

@@ -24,6 +24,10 @@ struct AimFrame
 		m_vPos = *pPos;
 		m_rRot = *(Rotation*)pRot;
 	}
+#ifdef CLIENTSHELL
+	// Random turns and a random move, as MagmaCannonWeapon::Attack of the server makes them.
+	void		Spread(DVector vSpread, float fAngle, DVector vOffset);		// 0x2008a4e0
+#endif
 	void		Save(HMESSAGEWRITE hWrite)
 	{
 		g_pGameDE->WriteToMessageVector(hWrite, &m_vPos);

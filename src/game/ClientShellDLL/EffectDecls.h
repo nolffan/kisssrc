@@ -10,6 +10,11 @@
 #include "AimFrame.h"
 #include "ClientObject.h"
 #include "PtrList.h"
+#include "StrCopy.h"
+#include "Timer.h"
+#include "canvas_de.h"
+
+class CanvasSprite;
 
 #ifndef __EFFECT_H__
 #define __EFFECT_H__
@@ -85,7 +90,31 @@ struct StripVertex
 	float		m_Color[4];			// +0x18: red, green, blue, alpha
 };
 
-struct StripPoly;
+// The size is 0xa4.
+struct StripQuad
+{
+	DDWORD		m_dwFlags;			// +0x00
+	StripVertex	m_Corners[4];		// +0x04
+};
+
+// One polygon of the strip. The size is 0xf4.
+struct StripPoly : public StripQuad
+{
+				StripPoly();										// 0x200b5a10
+
+	StripQuad*	Create(HLOCALOBJ hContainer);						// 0x200b5b40
+	StripQuad*	Create(HLOCALOBJ hContainer, char *pSprite);		// 0x200b5d10
+	void		Remove();											// 0x200b5d40
+	void		MoveContainer();									// 0x200b5d80: to the camera, so that the engine draws it
+
+	StripQuad	*m_pLine;			// +0xa4: the data of the engine
+	HLOCALOBJ	m_hContainer;		// +0xa8
+	DDWORD		m_Unknownac[12];	// +0xac
+	float		m_fLength[2];		// +0xdc
+	float		m_fArea;			// +0xe4: 0 when the polygon is gone
+	float		m_Unknowne8[2];		// +0xe8
+	int			m_nLongSide;		// +0xf0
+};
 
 // A circle or an ellipse in space, for AddCylinder. The size is 0x30.
 struct StripRing
@@ -109,17 +138,24 @@ class PolyStrip
 {
 	public:
 
+						PolyStrip();										// 0x200b36e0: SetMax must follow
 						PolyStrip(int nMax);								// 0x200b3770
 						~PolyStrip();										// 0x200b3800
 
+		void			SetMax(int nMax);									// 0x200b38a0
+		void			Reset();											// 0x200b39f0: the lengths and the texture
 		StripPoly*		AddPoly();											// 0x200b3a30
+		StripPoly*		AddPoly(HLOCALOBJ hContainer);						// 0x200b3a60
 		StripPoly*		AddPoly(HLOCALOBJ hContainer, char *pSprite);		// 0x200b3d00
 		StripPoly*		AddPoly(char *pSprite);								// 0x200b3cd0
 		void			SetSprite(char *pSprite);							// 0x200b3d30
 		void			UpdateColors();										// 0x200b3d50
 		void			Shorten(int nSides, float fDist);					// 0x200b40f0
+		void			ShortenStart(int nSides, float fDist);				// 0x200b42b0
 		// m_nMax polygons between two rings.
 		void			AddCylinder(StripRing *pStart, StripRing *pEnd);	// 0x200b4490
+		StripPoly*		GetLast();											// 0x200b51d0
+		StripPoly*		GetPoly(int i);										// 0x200b5210
 		StripPoly*		GetFirst();											// 0x200b51f0
 		void			DeletePoly(StripPoly *pPoly);						// 0x200b5260
 		void			DeleteAll();										// 0x200b5480
@@ -164,5 +200,190 @@ float	SinDegrees(float fAngle);			// 0x200dc420
 float	CosDegrees(float fAngle);			// 0x200dc440
 
 #endif  // __TRIGTABLE_H__
+
+
+#ifndef __PARTICLESPAWN_H__
+#define __PARTICLESPAWN_H__
+
+class Canvas;
+class Particle;
+
+// Gives a point that moves.
+typedef void (*MotionPathFn)(DVector *pPos);
+
+// Smoke that goes up. The size is 0x170.
+class SmokeSpawn
+{
+	public:
+
+						SmokeSpawn();				// 0x2006c720
+		Particle*		Create(Canvas *pCanvas);	// 0x2006c7c0
+		Particle*		Add(Canvas *pCanvas);		// 0x2006c9b0: to the canvas, or to the effects
+
+		DVector			m_vPos;						// +0x000
+		DVector			m_vVel;						// +0x00c
+		DVector			m_vAccel;					// +0x018: 0, 180, 0
+		DVector			m_vScale;					// +0x024: 0.4
+		DVector			m_vEndScale;				// +0x030: 0.4
+		FixedString<0x100>	m_Filename;				// +0x03c
+		float			m_fTime;					// +0x13c
+		DDWORD			m_dwFlags;					// +0x140
+		DDWORD			m_Unknown144[9];			// +0x144
+		MotionPathFn	m_pfnPath;					// +0x168
+		void			*m_pPathUser;				// +0x16c
+};
+
+// Sparks with a strip behind them. The size is 0x38.
+class SparkSpawn
+{
+	public:
+
+						SparkSpawn();				// 0x2006ca00
+		Particle*		Create(bool bAdd);			// 0x2006ca40
+
+		DVector			m_vPos;						// +0x00
+		DVector			m_vDir;						// +0x0c
+		DVector			m_vAccel;					// +0x18: 0, -300, 0
+		float			m_fTime;					// +0x24: 0.5
+		float			m_fHalfWidth;				// +0x28: 1
+		float			m_fSpeed;					// +0x2c: 100
+		float			m_fLength;					// +0x30: 8
+		char			*m_pSprite;					// +0x34
+};
+
+#endif  // __PARTICLESPAWN_H__
+
+
+#ifndef __VISUAL_H__
+#define __VISUAL_H__
+
+// How a particle looks. The size is 4.
+class Visual
+{
+	public:
+
+		virtual			~Visual();																// 0x2006bf40
+		virtual void	Update(float fTime, DVector *pPos, DRotation *pRot) = 0;
+		virtual void	UpdateSprite(CanvasSprite *pSprite, float fTime, DVector *pPos, DRotation *pRot)	{}		// 0x2006bf50
+		virtual bool	IsDone()						{return false;}								// 0x2006bf60
+		virtual ObjectRef	GetObject()					{return ObjectRef();}						// 0x20067dc0
+};
+
+#endif  // __VISUAL_H__
+
+
+#ifndef __PARTICLE_H__
+#define __PARTICLE_H__
+
+class Motion;
+class Trail;
+
+// The size is 0x10.
+class Particle : public Effect
+{
+	public:
+
+						Particle();												// 0x2006bf80
+		virtual			~Particle();											// 0x2006bfc0
+		virtual void	Update(float fTime);									// 0x2006c080
+		virtual bool	IsDone();												// 0x2006c120
+
+		Motion			*m_pMotion;					// +0x04
+		Visual			*m_pVisual;					// +0x08
+		Trail			*m_pTrail;					// +0x0c
+};
+
+#endif  // __PARTICLE_H__
+
+
+#ifndef __CANVAS_H__
+#define __CANVAS_H__
+
+// A sprite of a canvas, and the particle that moves it. The size is 0x58.
+class CanvasParticle : public Particle
+{
+	public:
+
+		virtual			~CanvasParticle();								// 0x2006da50
+		virtual void	Update(float fTime);							// 0x2006d680
+		virtual void	Reset();										// 0x2006d720
+		virtual void	Release();										// 0x2006d770
+
+		void			SetColor(float r, float g, float b, float a)
+		{
+			m_vColor.x = r;
+			m_vColor.y = g;
+			m_vColor.z = b;
+			m_fAlpha = a;
+		}
+
+		DVector			m_vPos;						// +0x10
+		Rotation		m_Rot;						// +0x1c
+		float			m_fAngle;					// +0x2c
+		DVector			m_vScale;					// +0x30
+		DVector			m_vColor;					// +0x3c
+		float			m_fAlpha;					// +0x48
+		DDWORD			m_dwFlags;					// +0x4c
+		HCANVASSPRITE	m_hSprite;					// +0x50
+		Canvas			*m_pCanvas;					// +0x54
+};
+
+// The second base class of CanvasSprite is not here.
+class CanvasSprite : public CanvasParticle
+{
+};
+
+// An object that draws many sprites itself. The size is 0xc.
+class Canvas
+{
+	public:
+
+						Canvas(int nMax);								// 0x2006d890
+						~Canvas();										// 0x2006dbe0
+
+		virtual CanvasSprite*	Alloc();								// 0x2006deb0
+		virtual bool	Remove(CanvasSprite *pSprite);					// 0x2006def0
+		virtual bool	Add(CanvasSprite *pSprite);						// 0x2006e050
+		virtual void	Update(float fTime);							// 0x2006e2c0
+		virtual void	Move(DVector *pPos, DRotation *pRot, float fTime);	// 0x2006e100
+		virtual void	DrawAll(ICanvasDraw *pDraw, HLOCALOBJ hObject, void *pUser);	// 0x2006e460
+		virtual void	Draw(ICanvasDraw *pDraw, HLOCALOBJ hObject, void *pUser);		// 0x2006e480
+		virtual void	DrawSame(ICanvasDraw *pDraw, HLOCALOBJ hObject, void *pUser);	// 0x2006e520
+		virtual int		GetCount();										// 0x2006db30
+		virtual CanvasSprite*	GetFirst();								// 0x2006db40
+		virtual void	Clear();										// 0x2006db50
+
+		ObjectRef		m_Object;					// +0x04
+		void			*m_pSprites;				// +0x08
+};
+
+// pUser is the Canvas.
+void	DrawCanvas(ICanvasDraw *pDraw, HLOCALOBJ hObject, void *pUser);			// 0x2006f590
+
+Canvas*	CreateCanvas(DVector *pPos, DRotation *pRot, char *pSprite, DDWORD dwFlags, CanvasDrawFn pfnDraw, int nMax);	// 0x2006dc50
+
+#endif  // __CANVAS_H__
+
+
+#ifndef __WALLMARK_H__
+#define __WALLMARK_H__
+
+// A mark on the world that goes away. The size is 0x1c. The effects have no name for it yet.
+class WallMark
+{
+	public:
+
+		virtual void	Unknown0(int p1);								// 0x200665c0
+		virtual bool	Unknown1();										// 0x200665d0
+
+		HLOCALOBJ		m_hObject;			// +0x04
+		Timer			m_Timer;			// +0x08
+};
+
+// nKind: 0 to 2. It is not known what it does.
+ObjectRef	AddWallMark(DVector vPos, DVector vNormal, char *pSprite, HPOLY hPoly, int nKind);					// 0x20066560
+WallMark*	AddTimedWallMark(DVector vPos, DVector vNormal, char *pSprite, HPOLY hPoly, int nKind, float fTime);	// 0x200665e0
+
+#endif  // __WALLMARK_H__
 
 #endif  // __EFFECTDECLS_H__

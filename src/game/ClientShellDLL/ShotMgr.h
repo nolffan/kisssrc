@@ -41,7 +41,7 @@ enum ShotMessage
 	SHOTMSG_SPIRITLANCE_END		= 10,
 	SHOTMSG_SCOURGEGLOW			= 13,
 	SHOTMSG_SCOURGEGLOW_END		= 14,
-	SHOTMSG_PUNISHER			= 15
+	SHOTMSG_MAGMABLAST			= 15
 };
 
 // The arguments of a new shot are after the last argument of ShotMgr::AddShot.

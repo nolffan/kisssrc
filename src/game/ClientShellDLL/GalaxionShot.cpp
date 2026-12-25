@@ -63,7 +63,7 @@ void GalaxionWeapon::WriteAttack(HMESSAGEWRITE hWrite)
 }
 
 
-GalaxionShot::GalaxionShot(ObjectRef &object) : Shot(object)
+GalaxionShot::GalaxionShot() : Shot(m_Object)
 {
 	m_pVortex = 0;
 	m_pBeam = 0;
