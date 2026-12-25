@@ -237,6 +237,10 @@ SOURCE=.\FatLady.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Gasbag.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\GasbagCloud.cpp
 # End Source File
 # Begin Source File

@@ -527,7 +527,7 @@ void CBladeMaster::SetNextShot(bool bShort)		// 0x1007a770
 
 void CBladeMaster::Shoot()
 {
-	DVector vStart, vEnemy, vEye, vDir;
+	DVector vStart, vEnemy, vDir;
 	DRotation rRot;
 
 	ObjectCreate create;
@@ -544,7 +544,10 @@ void CBladeMaster::Shoot()
 		g_pServerDE->GetObjectPos(m_hEnemy, &vEnemy);
 		CPlayerObj *pPlayer = CPlayerObj::FromHandle(m_hEnemy.m_hObject);
 		if(pPlayer)
-			vEnemy.y += pPlayer->GetEyeOffset().y;
+		{
+			DVector vEye(pPlayer->GetEyeOffset());
+			vEnemy.y += vEye.y;
+		}
 		VEC_SUB(vDir, vEnemy, vStart);
 		VEC_NORM(vDir);
 		pDisc->Launch(&vDir);

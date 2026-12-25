@@ -101,8 +101,7 @@ void CBladeDisc::Update()
 
 		g_pServerDE->GetObjectPos(m_hTarget, &vTarget);
 		g_pServerDE->GetObjectPos(m_hObject, &vPos);
-		VEC_SUB(vTarget, vTarget, vPos);
-		VEC_COPY(vDir, vTarget);
+		VEC_SUB(vDir, vTarget, vPos);
 		VEC_NORM(vDir);
 
 		g_pServerDE->Physics()->GetVelocity(m_hObject, &vVel);
@@ -144,7 +143,8 @@ void CBladeDisc::TouchNotify(ObjectRef hObject, float fForce)
 
 	if(dwFlags & FLAG_SOLID)
 	{
-		DamageInfo damage(RandomSpread(m_fDamage, 0.5f, 1.5f), vVel, vPos, m_hObject, m_hOwner, 0, 0x10);
+		float fDamage = RandomSpread(m_fDamage, 0.5f, 1.5f);
+		DamageInfo damage(fDamage, vVel, vPos, m_hObject, m_hOwner, 0, 0x10);
 		CBladeMaster *pOwner = CBladeMaster::FromHandle(m_hOwner.m_hObject);
 		if(pOwner)
 		{
