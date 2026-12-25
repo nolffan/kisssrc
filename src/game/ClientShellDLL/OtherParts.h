@@ -82,6 +82,71 @@ class NetClient
 extern NetClient	g_NetClient;		// 0x201c5db0
 #endif
 
+#ifndef __PLAYERVIEW_H__
+#define NUM_VIEW_PARTS			16
+#define NUM_VIEW_ATTACHMENTS	5
+
+// Another model on a node. The size is 0x0c.
+struct ViewAttachment
+{
+	HLOCALOBJ		m_hObject;			// +0x00
+	int				m_nNode;			// +0x04
+	bool			m_bCopyAnim;		// +0x08
+};
+
+// A player as the clients see it. The size is 0x458.
+class PlayerView
+{
+	public:
+
+						PlayerView();							// 0x200bfff0
+						~PlayerView();							// 0x200c0060
+
+		void			CreateParts(DDWORD dwUserFlags, int nUnknown1, int nUnknown2);	// 0x200c0810: the arguments are not sure
+		void			Update();								// 0x200c1560
+		void			Term();									// 0x200c1ca0
+		void			SetColor(DVector *pColor);				// 0x200c26e0
+
+		DBYTE			m_nID;					// +0x00
+		float			m_fScore;				// +0x04
+		DDWORD			m_Unknown08;
+		int				m_nCharacter;			// +0x0c: 0 to 3
+		int				m_nWeapon;				// +0x10
+		DDWORD			m_dwFlags;				// +0x14
+		int				m_nColor;				// +0x18
+		int				m_nPing;				// +0x1c
+		DDWORD			m_dwUserFlags;			// +0x20
+		DVector			m_vColor;				// +0x24
+		char			m_Name[0x21];			// +0x30
+		char			m_Title[0x41];			// +0x51
+		HLOCALOBJ		m_hParts[NUM_VIEW_PARTS];	// +0x94
+		ViewAttachment	m_Attachments[NUM_VIEW_ATTACHMENTS];	// +0xd4
+		HLOCALOBJ		m_hObject;				// +0x110
+		HLOCALOBJ		m_hTorso;				// +0x114
+		DRotation		m_rWaist;				// +0x118
+		DVector			m_vPos;					// +0x128
+		DVector			m_Unknown134;
+		DVector			m_Unknown140;
+		DVector			m_Unknown14c;
+		float			m_fPitch;				// +0x158
+		float			m_fYaw;					// +0x15c
+		float			m_fTorsoYaw;			// +0x160
+		D_WORD			m_nAnim;				// +0x164
+		bool			m_bLoop;				// +0x166
+		bool			m_Unknown167;
+		bool			m_bNewAnim;				// +0x168
+		bool			m_Unknown169;
+		bool			m_bDead;				// +0x16a
+		bool			m_bMask;				// +0x16b: the mask of the character is on
+		DBYTE			m_Unknown16c[0x2ec];
+};
+#endif
+
+#ifndef __CONSOLECOMMANDS_H__
+// The files of a character of the player. Character 0 to 3.
+void		GetCharacterFiles(int nCharacter, char **ppModel, char **ppSkin, bool bMask);	// 0x200c3570
+#endif
+
 // The names of the services in the string table: 4 items.
 extern int			g_nServiceTexts[];	// 0x201169d0
 

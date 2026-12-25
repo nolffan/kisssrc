@@ -30,14 +30,13 @@ class TickCounter
 		void	Reset()				{m_nLast = 0; m_nTicks = 0;}
 
 		void	Start()				{g_pGameDE->StartCounter(&m_Counter);}
-		void	Stop()				{Add(g_pGameDE->EndCounter(&m_Counter));}		// 0x100f8bb0
-
-		void	Add(DDWORD nTicks)
+		void	Stop()						// 0x100f8bb0, 0x200031a0
 		{
+			DDWORD nTicks = g_pGameDE->EndCounter(&m_Counter);
 			m_nLast = nTicks;
 			m_nTicks += nTicks;
-			if(nTicks > m_nMaxLast)
-				m_nMaxLast = nTicks;
+			if(m_nLast > m_nMaxLast)
+				m_nMaxLast = m_nLast;
 			if(m_nTicks > m_nMaxTicks)
 				m_nMaxTicks = m_nTicks;
 		}
@@ -96,11 +95,14 @@ class TickCounterMgr
 				pCounter->Start();
 		}
 
-		void Stop(int i)
+		// Gives the ticks since Start, or -1.
+		int Stop(int i)				// 0x2002c810
 		{
 			TickCounter *pCounter = Get(i);
-			if(pCounter)
-				pCounter->Stop();
+			if(!pCounter)
+				return -1;
+			pCounter->Stop();
+			return pCounter->m_nLast;
 		}
 
 		int Grow()					// 0x100fd690, 0x200c6b60

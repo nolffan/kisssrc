@@ -347,5 +347,17 @@ SOURCE=.\HostMenu.cpp
 
 SOURCE=.\MessageWindow.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\SceneLight.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SceneLights.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerMenu.cpp
+# End Source File
 # End Target
 # End Project

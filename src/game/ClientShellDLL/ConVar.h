@@ -23,4 +23,12 @@ inline char* GetVarString(char *pName)
 	return g_pCommonLT->GetVarValueString(hVar);
 }
 
+inline bool IsVarOn(char *pName)
+{
+	HCONSOLEVAR hVar = g_pCommonLT->GetConVar(pName);
+	if(!hVar)
+		return false;
+	return g_pCommonLT->GetVarValueFloat(hVar) != 0.0f;
+}
+
 #endif  // __CONVAR_H__

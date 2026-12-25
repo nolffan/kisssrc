@@ -17,7 +17,7 @@
 
 MouseCamera::MouseCamera()
 {
-	m_Unknown40 = 0;
+	m_fUsedTime = 0.0f;
 	m_bRotate = false;
 	m_bZoom = false;
 	m_bPan = false;

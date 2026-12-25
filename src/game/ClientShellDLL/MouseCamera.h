@@ -22,7 +22,7 @@ class MouseCamera : public CRotatingCamera
 		bool			m_bZoom;				// +0x3d: the right button
 		bool			m_bPan;					// +0x3e: the middle button
 		bool			m_bUsed;				// +0x3f
-		int				m_Unknown40;
+		float			m_fUsedTime;			// +0x40: the owner sets it
 };
 
 #endif  // __MOUSECAMERA_H__
