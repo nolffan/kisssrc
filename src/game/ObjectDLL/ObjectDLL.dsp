@@ -255,5 +255,17 @@ SOURCE=.\ItemTypes.cpp
 
 SOURCE=.\PickupItem.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\AmmoItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ArmorItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponItem.cpp
+# End Source File
 # End Target
 # End Project
