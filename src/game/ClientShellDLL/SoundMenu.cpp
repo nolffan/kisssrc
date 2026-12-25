@@ -226,8 +226,8 @@ void SoundMenu::Load()
 	}
 
 	m_pItems[SOUNDMENU_BACK]->Load("menu/back_n.pcx", "menu/back_mo.pcx", 0);
-	m_pItems[SOUNDMENU_BACK]->m_nX = 543;
-	m_pItems[SOUNDMENU_BACK]->m_nY = 431;
+	m_pItems[SOUNDMENU_BACK]->SetLeft(543);
+	m_pItems[SOUNDMENU_BACK]->SetTop(431);
 	m_pItems[SOUNDMENU_BACK]->SetToolTip(GetTableString(38));
 
 	m_nButton = 0;

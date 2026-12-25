@@ -46,23 +46,23 @@ void MultiplayerMenu::Load()
 	Menu::Load();
 
 	m_Items[MULTIMENU_HOST].Load("menu/multi_hg_n.pcx", "menu/multi_hg_mo.pcx", 0);
-	m_Items[MULTIMENU_HOST].m_nX = 323;
-	m_Items[MULTIMENU_HOST].m_nY = 181;
+	m_Items[MULTIMENU_HOST].SetLeft(323);
+	m_Items[MULTIMENU_HOST].SetTop(181);
 	m_Items[MULTIMENU_HOST].SetToolTip(GetTableString(46));
 
 	m_Items[MULTIMENU_JOIN].Load("menu/multi_jg_n.pcx", "menu/multi_jg_mo.pcx", 0);
-	m_Items[MULTIMENU_JOIN].m_nX = 323;
-	m_Items[MULTIMENU_JOIN].m_nY = 221;
+	m_Items[MULTIMENU_JOIN].SetLeft(323);
+	m_Items[MULTIMENU_JOIN].SetTop(221);
 	m_Items[MULTIMENU_JOIN].SetToolTip(GetTableString(47));
 
 	m_Items[MULTIMENU_PLAYER].Load("menu/multi_ps_n.pcx", "menu/multi_ps_mo.pcx", 0);
-	m_Items[MULTIMENU_PLAYER].m_nX = 323;
-	m_Items[MULTIMENU_PLAYER].m_nY = 261;
+	m_Items[MULTIMENU_PLAYER].SetLeft(323);
+	m_Items[MULTIMENU_PLAYER].SetTop(261);
 	m_Items[MULTIMENU_PLAYER].SetToolTip(GetTableString(48));
 
 	m_Items[MULTIMENU_BACK].Load("menu/back_n.pcx", "menu/back_mo.pcx", 0);
-	m_Items[MULTIMENU_BACK].m_nX = 543;
-	m_Items[MULTIMENU_BACK].m_nY = 431;
+	m_Items[MULTIMENU_BACK].SetLeft(543);
+	m_Items[MULTIMENU_BACK].SetTop(431);
 	m_Items[MULTIMENU_BACK].SetToolTip(GetTableString(38));
 
 	// The buttons are in the middle of the window. "Back" is not.

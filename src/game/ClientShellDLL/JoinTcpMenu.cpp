@@ -124,23 +124,23 @@ void JoinTcpMenu::Load()
 	}
 
 	m_pItems[JOINTCPMENU_ADD]->Load("menu/tcpip_ad_n.pcx", "menu/tcpip_ad_mo.pcx", 0);
-	m_pItems[JOINTCPMENU_ADD]->m_nX = 500;
-	m_pItems[JOINTCPMENU_ADD]->m_nY = 296;
+	m_pItems[JOINTCPMENU_ADD]->SetLeft(500);
+	m_pItems[JOINTCPMENU_ADD]->SetTop(296);
 	m_pItems[JOINTCPMENU_ADD]->SetToolTip(GetTableString(189));
 
 	m_pItems[JOINTCPMENU_REMOVE]->Load("menu/tcpip_re_n.pcx", "menu/tcpip_re_mo.pcx", 0);
-	m_pItems[JOINTCPMENU_REMOVE]->m_nX = 500;
-	m_pItems[JOINTCPMENU_REMOVE]->m_nY = 316;
+	m_pItems[JOINTCPMENU_REMOVE]->SetLeft(500);
+	m_pItems[JOINTCPMENU_REMOVE]->SetTop(316);
 	m_pItems[JOINTCPMENU_REMOVE]->SetToolTip(GetTableString(190));
 
 	m_pItems[JOINTCPMENU_START]->Load("menu/multi_st_n.pcx", "menu/multi_st_mo.pcx", 0);
-	m_pItems[JOINTCPMENU_START]->m_nX = 188;
-	m_pItems[JOINTCPMENU_START]->m_nY = 434;
+	m_pItems[JOINTCPMENU_START]->SetLeft(188);
+	m_pItems[JOINTCPMENU_START]->SetTop(434);
 	m_pItems[JOINTCPMENU_START]->SetToolTip(GetTableString(191));
 
 	m_pItems[JOINTCPMENU_BACK]->Load("menu/back_n.pcx", "menu/back_mo.pcx", 0);
-	m_pItems[JOINTCPMENU_BACK]->m_nX = 543;
-	m_pItems[JOINTCPMENU_BACK]->m_nY = 431;
+	m_pItems[JOINTCPMENU_BACK]->SetLeft(543);
+	m_pItems[JOINTCPMENU_BACK]->SetTop(431);
 	m_pItems[JOINTCPMENU_BACK]->SetToolTip(GetTableString(38));
 
 	m_nButton = JOINTCPMENU_PORT;

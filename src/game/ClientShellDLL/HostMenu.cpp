@@ -397,13 +397,13 @@ void HostMenu::Load()
 	}
 
 	m_pItems[HOSTMENU_START]->Load("menu/multi_st_n.pcx", "menu/multi_st_mo.pcx", 0);
-	m_pItems[HOSTMENU_START]->m_nX = 188;
-	m_pItems[HOSTMENU_START]->m_nY = 444;
+	m_pItems[HOSTMENU_START]->SetLeft(188);
+	m_pItems[HOSTMENU_START]->SetTop(444);
 	m_pItems[HOSTMENU_START]->SetToolTip(GetTableString(151));
 
 	m_pItems[HOSTMENU_BACK]->Load("menu/back_n.pcx", "menu/back_mo.pcx", 0);
-	m_pItems[HOSTMENU_BACK]->m_nX = 543;
-	m_pItems[HOSTMENU_BACK]->m_nY = 431;
+	m_pItems[HOSTMENU_BACK]->SetLeft(543);
+	m_pItems[HOSTMENU_BACK]->SetTop(431);
 	m_pItems[HOSTMENU_BACK]->SetToolTip(GetTableString(38));
 
 	m_nButton = 0;

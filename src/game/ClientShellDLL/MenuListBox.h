@@ -112,6 +112,8 @@ class MenuListBox
 			m_nHighlight = 0;
 		}
 
+		void			SetSelect(SelectFn pfnSelect)	{m_pfnSelect = pfnSelect;}
+
 		bool			m_bDragging;			// +0x04
 		MenuControl		m_Controls[NUM_LISTBOX_CONTROLS];	// +0x08
 		ClientDE		*m_pClientDE;			// +0x2e4

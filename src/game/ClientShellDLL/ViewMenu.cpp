@@ -42,13 +42,13 @@ void ViewMenu::Load()
 	Menu::Load();
 
 	m_Items[VIEWMENU_CREDITS].Load("menu/view_cr_n.pcx", "menu/view_cr_mo.pcx", 0);
-	m_Items[VIEWMENU_CREDITS].m_nX = 323;
-	m_Items[VIEWMENU_CREDITS].m_nY = 221;
+	m_Items[VIEWMENU_CREDITS].SetLeft(323);
+	m_Items[VIEWMENU_CREDITS].SetTop(221);
 	m_Items[VIEWMENU_CREDITS].SetToolTip(GetTableString(328));
 
 	m_Items[VIEWMENU_BACK].Load("menu/back_n.pcx", "menu/back_mo.pcx", 0);
-	m_Items[VIEWMENU_BACK].m_nX = 543;
-	m_Items[VIEWMENU_BACK].m_nY = 431;
+	m_Items[VIEWMENU_BACK].SetLeft(543);
+	m_Items[VIEWMENU_BACK].SetTop(431);
 	m_Items[VIEWMENU_BACK].SetToolTip(GetTableString(38));
 
 	// The buttons are in the middle of the window. "Back" is not.

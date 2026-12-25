@@ -121,8 +121,8 @@ void MouseMenu::Load()
 		m_pItems[i]->Init(m_pClientDE, m_pMenuMgr, m_pDisplay);
 
 	m_pItems[MOUSEMENU_BACK]->Load("menu/back_n.pcx", "menu/back_mo.pcx", "menu/back_s.pcx");
-	m_pItems[MOUSEMENU_BACK]->m_nX = 543;
-	m_pItems[MOUSEMENU_BACK]->m_nY = 431;
+	m_pItems[MOUSEMENU_BACK]->SetLeft(543);
+	m_pItems[MOUSEMENU_BACK]->SetTop(431);
 	m_pItems[MOUSEMENU_BACK]->SetToolTip(GetTableString(38));
 
 	{

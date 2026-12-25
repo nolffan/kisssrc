@@ -45,28 +45,28 @@ void JoinMenu::Load()
 	Menu::Load();
 
 	m_Items[JOINMENU_TCPIP].Load("menu/join_tc_n.pcx", "menu/join_tc_mo.pcx", 0);
-	m_Items[JOINMENU_TCPIP].m_nX = 323;
-	m_Items[JOINMENU_TCPIP].m_nY = 181;
+	m_Items[JOINMENU_TCPIP].SetLeft(323);
+	m_Items[JOINMENU_TCPIP].SetTop(181);
 	m_Items[JOINMENU_TCPIP].SetToolTip(GetTableString(181));
 
 	m_Items[JOINMENU_IPX].Load("menu/join_ip_n.pcx", "menu/join_ip_mo.pcx", 0);
-	m_Items[JOINMENU_IPX].m_nX = 323;
-	m_Items[JOINMENU_IPX].m_nY = 221;
+	m_Items[JOINMENU_IPX].SetLeft(323);
+	m_Items[JOINMENU_IPX].SetTop(221);
 	m_Items[JOINMENU_IPX].SetToolTip(GetTableString(182));
 
 	m_Items[JOINMENU_MODEM].Load("menu/join_mo_n.pcx", "menu/join_mo_mo.pcx", 0);
-	m_Items[JOINMENU_MODEM].m_nX = 323;
-	m_Items[JOINMENU_MODEM].m_nY = 261;
+	m_Items[JOINMENU_MODEM].SetLeft(323);
+	m_Items[JOINMENU_MODEM].SetTop(261);
 	m_Items[JOINMENU_MODEM].SetToolTip(GetTableString(183));
 
 	m_Items[JOINMENU_SERIAL].Load("menu/join_se_n.pcx", "menu/join_se_mo.pcx", 0);
-	m_Items[JOINMENU_SERIAL].m_nX = 323;
-	m_Items[JOINMENU_SERIAL].m_nY = 301;
+	m_Items[JOINMENU_SERIAL].SetLeft(323);
+	m_Items[JOINMENU_SERIAL].SetTop(301);
 	m_Items[JOINMENU_SERIAL].SetToolTip(GetTableString(184));
 
 	m_Items[JOINMENU_BACK].Load("menu/back_n.pcx", "menu/back_mo.pcx", 0);
-	m_Items[JOINMENU_BACK].m_nX = 543;
-	m_Items[JOINMENU_BACK].m_nY = 431;
+	m_Items[JOINMENU_BACK].SetLeft(543);
+	m_Items[JOINMENU_BACK].SetTop(431);
 	m_Items[JOINMENU_BACK].SetToolTip(GetTableString(38));
 
 	// The buttons are in the middle of the window. "Back" is not.

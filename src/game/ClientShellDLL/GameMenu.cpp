@@ -59,44 +59,47 @@ void GameMenu::Load()
 	Menu::Load();
 
 	m_Items[GAMEMENU_NEW].Load("menu/game_ng_n.pcx", "menu/game_ng_mo.pcx", 0);
-	m_Items[GAMEMENU_NEW].m_nX = 323;
-	m_Items[GAMEMENU_NEW].m_nY = 181;
+	m_Items[GAMEMENU_NEW].SetLeft(323);
+	m_Items[GAMEMENU_NEW].SetTop(181);
 	m_Items[GAMEMENU_NEW].SetToolTip(GetTableString(82));
 
 	m_Items[GAMEMENU_LOAD].Load("menu/game_lg_n.pcx", "menu/game_lg_mo.pcx", 0);
-	m_Items[GAMEMENU_LOAD].m_nX = 323;
-	m_Items[GAMEMENU_LOAD].m_nY = 221;
+	m_Items[GAMEMENU_LOAD].SetLeft(323);
+	m_Items[GAMEMENU_LOAD].SetTop(221);
 	m_Items[GAMEMENU_LOAD].SetToolTip(GetTableString(83));
 
 	m_Items[GAMEMENU_SAVE].Load("menu/game_sg_n.pcx", "menu/game_sg_mo.pcx", 0);
-	m_Items[GAMEMENU_SAVE].m_nX = 323;
-	m_Items[GAMEMENU_SAVE].m_nY = 261;
+	m_Items[GAMEMENU_SAVE].SetLeft(323);
+	m_Items[GAMEMENU_SAVE].SetTop(261);
 	m_Items[GAMEMENU_SAVE].SetToolTip(GetTableString(84));
 
 	m_Items[GAMEMENU_MULTIPLAYER].Load("menu/game_mu_n.pcx", "menu/game_mu_mo.pcx", 0);
-	m_Items[GAMEMENU_MULTIPLAYER].m_nX = 323;
-	m_Items[GAMEMENU_MULTIPLAYER].m_nY = 301;
+	m_Items[GAMEMENU_MULTIPLAYER].SetLeft(323);
+	m_Items[GAMEMENU_MULTIPLAYER].SetTop(301);
 	m_Items[GAMEMENU_MULTIPLAYER].SetToolTip(GetTableString(85));
 
 	m_Items[GAMEMENU_TRAINING].Load("menu/game_tu_n.pcx", "menu/game_tu_mo.pcx", 0);
-	m_Items[GAMEMENU_TRAINING].m_nX = 323;
-	m_Items[GAMEMENU_TRAINING].m_nY = 341;
+	m_Items[GAMEMENU_TRAINING].SetLeft(323);
+	m_Items[GAMEMENU_TRAINING].SetTop(341);
 	m_Items[GAMEMENU_TRAINING].SetToolTip(GetTableString(86));
 
 	m_Items[GAMEMENU_USERMAPS].Load("menu/game_um_n.pcx", "menu/game_um_mo.pcx", 0);
-	m_Items[GAMEMENU_USERMAPS].m_nX = 323;
-	m_Items[GAMEMENU_USERMAPS].m_nY = 381;
+	m_Items[GAMEMENU_USERMAPS].SetLeft(323);
+	m_Items[GAMEMENU_USERMAPS].SetTop(381);
 	m_Items[GAMEMENU_USERMAPS].SetToolTip(GetTableString(87));
 
 	m_Items[GAMEMENU_BACK].Load("menu/back_n.pcx", "menu/back_mo.pcx", "menu/back_s.pcx");
-	m_Items[GAMEMENU_BACK].m_nX = 543;
-	m_Items[GAMEMENU_BACK].m_nY = 431;
+	m_Items[GAMEMENU_BACK].SetLeft(543);
+	m_Items[GAMEMENU_BACK].SetTop(431);
 	m_Items[GAMEMENU_BACK].SetToolTip(GetTableString(38));
 
 	// The buttons are in the middle of the window. "Back" is not.
-	m_nButton = 0;
 	for(int i=0; i < m_nItems-1; i++)
 		m_Items[i].m_nX = (452 - m_Items[i].m_nWidth) / 2 + 188;
+
+	m_nButton = 0;
+	m_bStartTraining = 0;
+	m_nFrames = 0;
 }
 
 
@@ -355,7 +358,7 @@ bool GameMenu::StartNewGame()
 void GameMenu::LoadTraining()
 {
 	m_pMenuMgr->ShowDialog(MENUDIALOG_LOADING);
-	m_pCursor->m_nPicture = 1;
+	m_pCursor->SetPicture(1);
 	m_nFrames = 0;
 	m_bStartTraining = true;
 }

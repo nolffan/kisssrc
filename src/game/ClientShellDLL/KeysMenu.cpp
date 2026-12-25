@@ -140,8 +140,8 @@ void KeysMenu::Load()
 	Menu::Load();
 
 	m_Items[KEYSMENU_BACK].Load("menu/back_n.pcx", "menu/back_mo.pcx", 0);
-	m_Items[KEYSMENU_BACK].m_nX = 543;
-	m_Items[KEYSMENU_BACK].m_nY = 431;
+	m_Items[KEYSMENU_BACK].SetLeft(543);
+	m_Items[KEYSMENU_BACK].SetTop(431);
 	m_Items[KEYSMENU_BACK].SetToolTip(GetTableString(38));
 
 	for(int i=0; i < m_nItems-1; i++)

@@ -127,7 +127,7 @@ bool MenuMgr::Open(int nType, int nMode)
 	{
 		if(m_nState == MENUSTATE_OPEN)
 		{
-			m_pCursor->m_nPicture = 0;
+			m_pCursor->SetPicture(0);
 			return true;
 		}
 
@@ -159,10 +159,10 @@ bool MenuMgr::Open(int nType, int nMode)
 					m_bIgnoreKeys = false;
 					ResetCursor();
 					m_pDisplay->RequestClear();
-					m_pCursor->m_nPicture = 0;
+					m_pCursor->SetPicture(0);
 					m_pCursor->ForgetBackground();
-					m_pCursor->m_fX = 0;
-					m_pCursor->m_fY = 0;
+					m_pCursor->SetX(0);
+					m_pCursor->SetY(0);
 					m_pClientDE->SetConsoleEnabled(DFALSE);
 					if(nType != MENUTYPE_INTERMISSION)
 						StartMusic();
@@ -209,7 +209,7 @@ bool MenuMgr::OpenTitle()
 	if(m_nType != MENUTYPE_TITLE)
 	{
 		m_pDisplay->RequestClear();
-		m_pCursor->m_nPicture = 0;
+		m_pCursor->SetPicture(0);
 		m_pCursor->ForgetBackground();
 	}
 	m_nType = MENUTYPE_TITLE;
@@ -237,7 +237,7 @@ bool MenuMgr::OpenIntermission()
 	if(m_nType != MENUTYPE_INTERMISSION)
 	{
 		m_pDisplay->RequestClear();
-		m_pCursor->m_nPicture = 0;
+		m_pCursor->SetPicture(0);
 		m_pCursor->ForgetBackground();
 	}
 	m_nType = MENUTYPE_INTERMISSION;
@@ -265,7 +265,7 @@ bool MenuMgr::OpenMain()
 	if(m_nType != MENUTYPE_MAIN)
 	{
 		m_pDisplay->RequestClear();
-		m_pCursor->m_nPicture = 0;
+		m_pCursor->SetPicture(0);
 		m_pCursor->ForgetBackground();
 	}
 	m_nType = MENUTYPE_MAIN;
@@ -461,8 +461,8 @@ bool MenuMgr::OnKey(int nKey)
 		{
 			m_nMouseX = (DDWORD)m_pCursor->m_fX;
 			m_nMouseY = (DDWORD)m_pCursor->m_fY;
-			m_pCursor->m_fX = (float)(m_nWidth - m_pCursor->GetWidth());
-			m_pCursor->m_fY = 0;
+			m_pCursor->SetX((float)(m_nWidth - m_pCursor->GetWidth()));
+			m_pCursor->SetY(0);
 			if(m_nKeyMode == 2)
 				m_pCursor->m_bHidden = true;
 			m_bKeys = true;
@@ -529,8 +529,8 @@ void MenuMgr::Update()
 			if(m_pCursor)
 			{
 				m_pCursor->m_bHidden = false;
-				m_pCursor->m_fX = (float)m_nMouseX;
-				m_pCursor->m_fY = (float)m_nMouseY;
+				m_pCursor->SetX((float)m_nMouseX);
+				m_pCursor->SetY((float)m_nMouseY);
 				m_bKeys = false;
 			}
 		}
@@ -855,9 +855,9 @@ void MenuMgr::OnNewMode()
 	if(m_pCursor)
 	{
 		m_pCursor->Reset();
-		m_pCursor->m_nPicture = 0;
-		m_pCursor->m_fX = 0;
-		m_pCursor->m_fY = 0;
+		m_pCursor->SetPicture(0);
+		m_pCursor->SetX(0);
+		m_pCursor->SetY(0);
 	}
 
 	m_ScreenRect.top = 0;

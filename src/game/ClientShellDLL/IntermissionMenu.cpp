@@ -396,8 +396,8 @@ void IntermissionMenu::Load()
 	Term();
 	Menu::Load();
 	ReadStages();
-	m_pCursor->m_fX = 0.0f;
-	m_pCursor->m_fY = 0.0f;
+	m_pCursor->SetX(0.0f);
+	m_pCursor->SetY(0.0f);
 	m_pMenuMgr->HideCursor();
 
 	m_pItems[INTERMISSION_STAGE+0] = new MenuButton;

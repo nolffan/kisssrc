@@ -50,33 +50,33 @@ void PreferencesMenu::Load()
 	Menu::Load();
 
 	m_Items[PREFMENU_DETAIL].Load("menu/pref_de_n.pcx", "menu/pref_de_mo.pcx", 0);
-	m_Items[PREFMENU_DETAIL].m_nX = 323;
-	m_Items[PREFMENU_DETAIL].m_nY = 181;
+	m_Items[PREFMENU_DETAIL].SetLeft(323);
+	m_Items[PREFMENU_DETAIL].SetTop(181);
 	m_Items[PREFMENU_DETAIL].SetToolTip(GetTableString(258));
 
 	m_Items[PREFMENU_GAME].Load("menu/pref_ga_n.pcx", "menu/pref_ga_mo.pcx", 0);
-	m_Items[PREFMENU_GAME].m_nX = 323;
-	m_Items[PREFMENU_GAME].m_nY = 221;
+	m_Items[PREFMENU_GAME].SetLeft(323);
+	m_Items[PREFMENU_GAME].SetTop(221);
 	m_Items[PREFMENU_GAME].SetToolTip(GetTableString(259));
 
 	m_Items[PREFMENU_INTERFACE].Load("menu/pref_in_n.pcx", "menu/pref_in_mo.pcx", 0);
-	m_Items[PREFMENU_INTERFACE].m_nX = 323;
-	m_Items[PREFMENU_INTERFACE].m_nY = 261;
+	m_Items[PREFMENU_INTERFACE].SetLeft(323);
+	m_Items[PREFMENU_INTERFACE].SetTop(261);
 	m_Items[PREFMENU_INTERFACE].SetToolTip(GetTableString(260));
 
 	m_Items[PREFMENU_WEAPONS].Load("menu/pref_we_n.pcx", "menu/pref_we_mo.pcx", 0);
-	m_Items[PREFMENU_WEAPONS].m_nX = 323;
-	m_Items[PREFMENU_WEAPONS].m_nY = 301;
+	m_Items[PREFMENU_WEAPONS].SetLeft(323);
+	m_Items[PREFMENU_WEAPONS].SetTop(301);
 	m_Items[PREFMENU_WEAPONS].SetToolTip(GetTableString(261));
 
 	m_Items[PREFMENU_VIOLENCE].Load("menu/pref_vi_n.pcx", "menu/pref_vi_mo.pcx", 0);
-	m_Items[PREFMENU_VIOLENCE].m_nX = 323;
-	m_Items[PREFMENU_VIOLENCE].m_nY = 341;
+	m_Items[PREFMENU_VIOLENCE].SetLeft(323);
+	m_Items[PREFMENU_VIOLENCE].SetTop(341);
 	m_Items[PREFMENU_VIOLENCE].SetToolTip(GetTableString(262));
 
 	m_Items[PREFMENU_BACK].Load("menu/back_n.pcx", "menu/back_mo.pcx", 0);
-	m_Items[PREFMENU_BACK].m_nX = 543;
-	m_Items[PREFMENU_BACK].m_nY = 431;
+	m_Items[PREFMENU_BACK].SetLeft(543);
+	m_Items[PREFMENU_BACK].SetTop(431);
 	m_Items[PREFMENU_BACK].SetToolTip(GetTableString(38));
 
 	// The buttons are in the middle of the window. "Back" is not.

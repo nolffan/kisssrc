@@ -489,8 +489,8 @@ void JoystickMenu::Load()
 		m_pItems[i]->Init(m_pClientDE, m_pMenuMgr, m_pDisplay);
 
 	m_pItems[JOYMENU_BACK]->Load("menu/back_n.pcx", "menu/back_mo.pcx", "menu/back_s.pcx");
-	m_pItems[JOYMENU_BACK]->m_nX = 543;
-	m_pItems[JOYMENU_BACK]->m_nY = 431;
+	m_pItems[JOYMENU_BACK]->SetLeft(543);
+	m_pItems[JOYMENU_BACK]->SetTop(431);
 	m_pItems[JOYMENU_BACK]->SetToolTip(GetTableString(38));
 
 	{

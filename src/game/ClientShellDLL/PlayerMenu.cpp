@@ -345,8 +345,8 @@ void PlayerMenu::Load()
 	}
 
 	m_pItems[PLAYERMENU_BACK]->Load("menu/back_n.pcx", "menu/back_mo.pcx", 0);
-	m_pItems[PLAYERMENU_BACK]->m_nX = 543;
-	m_pItems[PLAYERMENU_BACK]->m_nY = 431;
+	m_pItems[PLAYERMENU_BACK]->SetLeft(543);
+	m_pItems[PLAYERMENU_BACK]->SetTop(431);
 	m_pItems[PLAYERMENU_BACK]->SetToolTip(GetTableString(38));
 
 	m_nButton = 0;

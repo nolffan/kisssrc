@@ -52,38 +52,38 @@ void SetupMenu::Load()
 	Menu::Load();
 
 	m_Items[SETUPMENU_KEYS].Load("menu/setup_k_n.pcx", "menu/setup_k_mo.pcx", 0);
-	m_Items[SETUPMENU_KEYS].m_nX = 323;
-	m_Items[SETUPMENU_KEYS].m_nY = 181;
+	m_Items[SETUPMENU_KEYS].SetLeft(323);
+	m_Items[SETUPMENU_KEYS].SetTop(181);
 	m_Items[SETUPMENU_KEYS].SetToolTip(GetTableString(288));
 
 	m_Items[SETUPMENU_MOUSE].Load("menu/setup_m_n.pcx", "menu/setup_m_mo.pcx", 0);
-	m_Items[SETUPMENU_MOUSE].m_nX = 323;
-	m_Items[SETUPMENU_MOUSE].m_nY = 221;
+	m_Items[SETUPMENU_MOUSE].SetLeft(323);
+	m_Items[SETUPMENU_MOUSE].SetTop(221);
 	m_Items[SETUPMENU_MOUSE].SetToolTip(GetTableString(289));
 
 	m_Items[SETUPMENU_JOYSTICK].Load("menu/setup_j_n.pcx", "menu/setup_j_mo.pcx", 0);
-	m_Items[SETUPMENU_JOYSTICK].m_nX = 323;
-	m_Items[SETUPMENU_JOYSTICK].m_nY = 261;
+	m_Items[SETUPMENU_JOYSTICK].SetLeft(323);
+	m_Items[SETUPMENU_JOYSTICK].SetTop(261);
 	m_Items[SETUPMENU_JOYSTICK].SetToolTip(GetTableString(290));
 
 	m_Items[SETUPMENU_PREFERENCES].Load("menu/setup_pr_n.pcx", "menu/setup_pr_mo.pcx", 0);
-	m_Items[SETUPMENU_PREFERENCES].m_nX = 323;
-	m_Items[SETUPMENU_PREFERENCES].m_nY = 301;
+	m_Items[SETUPMENU_PREFERENCES].SetLeft(323);
+	m_Items[SETUPMENU_PREFERENCES].SetTop(301);
 	m_Items[SETUPMENU_PREFERENCES].SetToolTip(GetTableString(291));
 
 	m_Items[SETUPMENU_DISPLAY].Load("menu/setup_vi_n.pcx", "menu/setup_vi_mo.pcx", 0);
-	m_Items[SETUPMENU_DISPLAY].m_nX = 323;
-	m_Items[SETUPMENU_DISPLAY].m_nY = 341;
+	m_Items[SETUPMENU_DISPLAY].SetLeft(323);
+	m_Items[SETUPMENU_DISPLAY].SetTop(341);
 	m_Items[SETUPMENU_DISPLAY].SetToolTip(GetTableString(292));
 
 	m_Items[SETUPMENU_SOUND].Load("menu/setup_au_n.pcx", "menu/setup_au_mo.pcx", 0);
-	m_Items[SETUPMENU_SOUND].m_nX = 323;
-	m_Items[SETUPMENU_SOUND].m_nY = 381;
+	m_Items[SETUPMENU_SOUND].SetLeft(323);
+	m_Items[SETUPMENU_SOUND].SetTop(381);
 	m_Items[SETUPMENU_SOUND].SetToolTip(GetTableString(293));
 
 	m_Items[SETUPMENU_BACK].Load("menu/back_n.pcx", "menu/back_mo.pcx", 0);
-	m_Items[SETUPMENU_BACK].m_nX = 543;
-	m_Items[SETUPMENU_BACK].m_nY = 431;
+	m_Items[SETUPMENU_BACK].SetLeft(543);
+	m_Items[SETUPMENU_BACK].SetTop(431);
 	m_Items[SETUPMENU_BACK].SetToolTip(GetTableString(38));
 
 	// The buttons are in the middle of the window. "Back" is not.
@@ -221,7 +221,7 @@ Select:
 			}
 			else if(m_nButton == SETUPMENU_DISPLAY)
 			{
-				m_pCursor->m_nPicture = 1;
+				m_pCursor->SetPicture(1);
 				m_DisplayMenu.Load();
 				m_pMenuMgr->SetMenu(&m_DisplayMenu);
 			}

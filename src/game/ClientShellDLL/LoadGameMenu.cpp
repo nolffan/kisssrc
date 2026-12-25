@@ -105,18 +105,18 @@ void LoadGameMenu::Load()
 	Menu::Load();
 
 	m_Items[LOADGAMEMENU_LOAD].Load("menu/saveload_l_n.pcx", "menu/saveload_l_mo.pcx", 0);
-	m_Items[LOADGAMEMENU_LOAD].m_nX = 436;
-	m_Items[LOADGAMEMENU_LOAD].m_nY = 388;
+	m_Items[LOADGAMEMENU_LOAD].SetLeft(436);
+	m_Items[LOADGAMEMENU_LOAD].SetTop(388);
 	m_Items[LOADGAMEMENU_LOAD].SetToolTip(GetTableString(220));
 
 	m_Items[LOADGAMEMENU_DELETE].Load("menu/saveload_d_n.pcx", "menu/saveload_d_mo.pcx", 0);
-	m_Items[LOADGAMEMENU_DELETE].m_nX = 528;
-	m_Items[LOADGAMEMENU_DELETE].m_nY = 388;
+	m_Items[LOADGAMEMENU_DELETE].SetLeft(528);
+	m_Items[LOADGAMEMENU_DELETE].SetTop(388);
 	m_Items[LOADGAMEMENU_DELETE].SetToolTip(GetTableString(221));
 
 	m_Items[LOADGAMEMENU_BACK].Load("menu/back_n.pcx", "menu/back_mo.pcx", 0);
-	m_Items[LOADGAMEMENU_BACK].m_nX = 543;
-	m_Items[LOADGAMEMENU_BACK].m_nY = 431;
+	m_Items[LOADGAMEMENU_BACK].SetLeft(543);
+	m_Items[LOADGAMEMENU_BACK].SetTop(431);
 	m_Items[LOADGAMEMENU_BACK].SetToolTip(GetTableString(38));
 
 	m_nButton = LOADGAMEMENU_LOAD;
@@ -367,7 +367,7 @@ void LoadGameMenu::StartLoading()
 {
 	m_pMenuMgr->ShowDialog(MENUDIALOG_LOADGAME);
 	m_bStarting = true;
-	m_pCursor->m_nPicture = 1;
+	m_pCursor->SetPicture(1);
 	m_nFrames = 0;
 }
 

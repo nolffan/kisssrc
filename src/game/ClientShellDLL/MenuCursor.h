@@ -34,6 +34,10 @@ class MenuCursor
 		void			Draw(HSURFACE hDest);			// 0x20024440
 		void			Move(DDWORD nMaxX, DDWORD nMaxY);	// 0x20024590
 
+		void			SetX(float x)		{m_fX = x;}
+		void			SetY(float y)		{m_fY = y;}
+		void			SetPicture(int nPicture)	{m_nPicture = nPicture;}
+
 		// The width of the picture that is in use.
 		DDWORD			GetWidth()
 		{

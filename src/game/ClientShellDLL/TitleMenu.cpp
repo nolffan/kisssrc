@@ -101,8 +101,8 @@ void TitleMenu::Load()
 	}
 
 	m_pItems[TITLEMENU_OKAY]->Load("menu/title_ok_n.pcx", "menu/title_ok_mo.pcx", 0);
-	m_pItems[TITLEMENU_OKAY]->m_nX = 214;
-	m_pItems[TITLEMENU_OKAY]->m_nY = 14;
+	m_pItems[TITLEMENU_OKAY]->SetLeft(214);
+	m_pItems[TITLEMENU_OKAY]->SetTop(14);
 	m_pItems[TITLEMENU_OKAY]->SetToolTip(GetTableString(309));
 	m_pItems[TITLEMENU_OKAY]->m_pHighlightSound = "sounds/menu/mouseover2.wav";
 	m_pItems[TITLEMENU_OKAY]->SetHitRect(54, 120, 90, 48);

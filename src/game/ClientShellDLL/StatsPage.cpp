@@ -48,8 +48,8 @@ void StatsPage::Load(IntermissionMenu *pMenu)
 	m_pItems[0] = new MenuControl;
 	m_pItems[0]->Init(g_pClientDE, m_pMenu->m_pMenuMgr, m_pMenu->m_pDisplay);
 	m_pItems[0]->Load("interface/worldmap/continue_mo.pcx", "interface/worldmap/continue_mo.pcx", 0);
-	m_pItems[0]->m_nX = 488;
-	m_pItems[0]->m_nY = 416;
+	m_pItems[0]->SetLeft(488);
+	m_pItems[0]->SetTop(416);
 	m_pItems[0]->SetToolTip(GetTableString(295));
 	m_pItems[0]->m_bTransparent = true;
 

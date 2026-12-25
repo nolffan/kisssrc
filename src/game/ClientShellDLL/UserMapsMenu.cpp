@@ -47,8 +47,8 @@ void UserMapsMenu::SetFolder(char *pFolder)
 	Menu::Load();
 
 	m_Items[USERMAPSMENU_BACK].Load("menu/back_n.pcx", "menu/back_mo.pcx", 0);
-	m_Items[USERMAPSMENU_BACK].m_nX = 543;
-	m_Items[USERMAPSMENU_BACK].m_nY = 431;
+	m_Items[USERMAPSMENU_BACK].SetLeft(543);
+	m_Items[USERMAPSMENU_BACK].SetTop(431);
 	m_Items[USERMAPSMENU_BACK].SetToolTip(GetTableString(38));
 
 	m_nButton = 0;
@@ -299,7 +299,7 @@ int UserMapsMenu::OpenSelected()
 	}
 
 	m_pMenuMgr->ShowDialog(MENUDIALOG_STARTING);
-	m_pCursor->m_nPicture = 1;
+	m_pCursor->SetPicture(1);
 	for(i=0; i < m_pDisplay->m_nBuffers; i++)
 		g_pClientShell->Draw();
 	return StartMap() == true ? MAPRESULT_STARTED : MAPRESULT_ERROR;
@@ -345,7 +345,7 @@ bool UserMapsMenu::OnKey(int nKey, bool bFirst)
 				g_pSettings->SetText(SETTINGS_FILE, 0, m_Folder);
 			else if(nResult == MAPRESULT_ERROR)
 			{
-				m_pCursor->m_nPicture = 0;
+				m_pCursor->SetPicture(0);
 				m_pMenuMgr->ShowMessage(GetTableString(539));
 			}
 		}

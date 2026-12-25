@@ -57,38 +57,38 @@ void NewGameMenu::Load()
 		m_pItems[i]->Init(m_pClientDE, m_pMenuMgr, m_pDisplay);
 
 	m_pItems[NEWGAMEMENU_LULLABY]->Load("menu/ng_lul_n.pcx", "menu/ng_lul_mo.pcx", 0);
-	m_pItems[NEWGAMEMENU_LULLABY]->m_nX = 323;
-	m_pItems[NEWGAMEMENU_LULLABY]->m_nY = 181;
+	m_pItems[NEWGAMEMENU_LULLABY]->SetLeft(323);
+	m_pItems[NEWGAMEMENU_LULLABY]->SetTop(181);
 	m_pItems[NEWGAMEMENU_LULLABY]->SetToolTip(GetTableString(77));
 
 	m_pItems[NEWGAMEMENU_DAYDREAM]->Load("menu/ng_day_n.pcx", "menu/ng_day_mo.pcx", 0);
-	m_pItems[NEWGAMEMENU_DAYDREAM]->m_nX = 323;
-	m_pItems[NEWGAMEMENU_DAYDREAM]->m_nY = 221;
+	m_pItems[NEWGAMEMENU_DAYDREAM]->SetLeft(323);
+	m_pItems[NEWGAMEMENU_DAYDREAM]->SetTop(221);
 	m_pItems[NEWGAMEMENU_DAYDREAM]->SetToolTip(GetTableString(78));
 
 	m_pItems[NEWGAMEMENU_SLEEP]->Load("menu/ng_slp_n.pcx", "menu/ng_slp_mo.pcx", 0);
-	m_pItems[NEWGAMEMENU_SLEEP]->m_nX = 323;
-	m_pItems[NEWGAMEMENU_SLEEP]->m_nY = 261;
+	m_pItems[NEWGAMEMENU_SLEEP]->SetLeft(323);
+	m_pItems[NEWGAMEMENU_SLEEP]->SetTop(261);
 	m_pItems[NEWGAMEMENU_SLEEP]->SetToolTip(GetTableString(79));
 
 	m_pItems[NEWGAMEMENU_COLD]->Load("menu/ng_col_n.pcx", "menu/ng_col_mo.pcx", 0);
-	m_pItems[NEWGAMEMENU_COLD]->m_nX = 323;
-	m_pItems[NEWGAMEMENU_COLD]->m_nY = 301;
+	m_pItems[NEWGAMEMENU_COLD]->SetLeft(323);
+	m_pItems[NEWGAMEMENU_COLD]->SetTop(301);
 	m_pItems[NEWGAMEMENU_COLD]->SetToolTip(GetTableString(80));
 
 	m_pItems[NEWGAMEMENU_NIGHTMARE]->Load("menu/ng_nmr_n.pcx", "menu/ng_nmr_mo.pcx", 0);
-	m_pItems[NEWGAMEMENU_NIGHTMARE]->m_nX = 323;
-	m_pItems[NEWGAMEMENU_NIGHTMARE]->m_nY = 341;
+	m_pItems[NEWGAMEMENU_NIGHTMARE]->SetLeft(323);
+	m_pItems[NEWGAMEMENU_NIGHTMARE]->SetTop(341);
 	m_pItems[NEWGAMEMENU_NIGHTMARE]->SetToolTip(GetTableString(81));
 
 	m_pItems[NEWGAMEMENU_BACK]->Load("menu/back_n.pcx", "menu/back_mo.pcx", "menu/back_s.pcx");
-	m_pItems[NEWGAMEMENU_BACK]->m_nX = 543;
-	m_pItems[NEWGAMEMENU_BACK]->m_nY = 431;
+	m_pItems[NEWGAMEMENU_BACK]->SetLeft(543);
+	m_pItems[NEWGAMEMENU_BACK]->SetTop(431);
 	m_pItems[NEWGAMEMENU_BACK]->SetToolTip(GetTableString(38));
 
 	// The buttons are in the middle of the window. "Back" is not.
 	for(i=0; i < m_nItems-1; i++)
-		m_pItems[i]->m_nX = (452 - m_pItems[i]->m_nWidth) / 2 + 188;
+		m_pItems[i]->SetLeft((452 - m_pItems[i]->m_nWidth) / 2 + 188);
 	m_nButton = 0;
 }
 

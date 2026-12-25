@@ -137,8 +137,8 @@ void InterfaceMenu::Load()
 	}
 
 	m_pItems[INTERFACE_BACK]->Load("menu/back_n.pcx", "menu/back_mo.pcx", 0);
-	m_pItems[INTERFACE_BACK]->m_nX = 543;
-	m_pItems[INTERFACE_BACK]->m_nY = 431;
+	m_pItems[INTERFACE_BACK]->SetLeft(543);
+	m_pItems[INTERFACE_BACK]->SetTop(431);
 	m_pItems[INTERFACE_BACK]->SetToolTip(GetTableString(38));
 
 	m_nButton = 0;

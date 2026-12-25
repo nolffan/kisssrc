@@ -128,18 +128,18 @@ void SaveGameMenu::Load()
 	pName->m_pfnChange = OnName;
 
 	m_pItems[SAVEGAMEMENU_SAVE]->Load("menu/saveload_s_n.pcx", "menu/saveload_s_mo.pcx", 0);
-	m_pItems[SAVEGAMEMENU_SAVE]->m_nX = 436;
-	m_pItems[SAVEGAMEMENU_SAVE]->m_nY = 404;
+	m_pItems[SAVEGAMEMENU_SAVE]->SetLeft(436);
+	m_pItems[SAVEGAMEMENU_SAVE]->SetTop(404);
 	m_pItems[SAVEGAMEMENU_SAVE]->SetToolTip(GetTableString(281));
 
 	m_pItems[SAVEGAMEMENU_DELETE]->Load("menu/saveload_d_n.pcx", "menu/saveload_d_mo.pcx", 0);
-	m_pItems[SAVEGAMEMENU_DELETE]->m_nX = 528;
-	m_pItems[SAVEGAMEMENU_DELETE]->m_nY = 404;
+	m_pItems[SAVEGAMEMENU_DELETE]->SetLeft(528);
+	m_pItems[SAVEGAMEMENU_DELETE]->SetTop(404);
 	m_pItems[SAVEGAMEMENU_DELETE]->SetToolTip(GetTableString(282));
 
 	m_pItems[SAVEGAMEMENU_BACK]->Load("menu/back_n.pcx", "menu/back_mo.pcx", 0);
-	m_pItems[SAVEGAMEMENU_BACK]->m_nX = 543;
-	m_pItems[SAVEGAMEMENU_BACK]->m_nY = 431;
+	m_pItems[SAVEGAMEMENU_BACK]->SetLeft(543);
+	m_pItems[SAVEGAMEMENU_BACK]->SetTop(431);
 	m_pItems[SAVEGAMEMENU_BACK]->SetToolTip(GetTableString(38));
 
 	m_nButton = SAVEGAMEMENU_SAVE;
@@ -167,7 +167,7 @@ void SaveGameMenu::Load()
 
 	m_List.Load();
 	m_List.m_bFollowMouse = false;
-	m_List.m_pfnSelect = OnSelect;
+	m_List.SetSelect(OnSelect);
 	FillGames();
 	ReadGame(m_List.GetSelectedText(), true);
 	m_bInList = false;

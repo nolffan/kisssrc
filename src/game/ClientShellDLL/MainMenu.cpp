@@ -64,46 +64,46 @@ void MainMenu::Load()
 	m_bBracketOn = false;
 
 	m_Buttons[MAINMENU_GAME].LoadGlow("menu/main_g_n.pcx", "menu/main_g_mo.pcx", "menu/main_g_s.pcx", "menu/main_g_glow.pcx");
-	m_Buttons[MAINMENU_GAME].m_nX = 54;
-	m_Buttons[MAINMENU_GAME].m_nY = 120;
+	m_Buttons[MAINMENU_GAME].SetLeft(54);
+	m_Buttons[MAINMENU_GAME].SetTop(120);
 	m_Buttons[MAINMENU_GAME].SetToolTip(GetTableString(229));
-	m_Buttons[MAINMENU_GAME].m_pHighlightSound = "sounds/menu/mouseover2.wav";
+	m_Buttons[MAINMENU_GAME].SetHighlightSound("sounds/menu/mouseover2.wav");
 	m_Buttons[MAINMENU_GAME].SetHitRect(54, 120, 90, 48);
 	m_Buttons[MAINMENU_GAME].m_bUseHitRect = true;
 	m_Buttons[MAINMENU_GAME].SetGlowPos(54, 120);
 
 	m_Buttons[MAINMENU_SETUP].LoadGlow("menu/main_s_n.pcx", "menu/main_s_mo.pcx", "menu/main_s_s.pcx", "menu/main_s_glow.pcx");
-	m_Buttons[MAINMENU_SETUP].m_nX = 54;
-	m_Buttons[MAINMENU_SETUP].m_nY = 184;
+	m_Buttons[MAINMENU_SETUP].SetLeft(54);
+	m_Buttons[MAINMENU_SETUP].SetTop(184);
 	m_Buttons[MAINMENU_SETUP].SetToolTip(GetTableString(230));
-	m_Buttons[MAINMENU_SETUP].m_pHighlightSound = "sounds/menu/mouseover2.wav";
+	m_Buttons[MAINMENU_SETUP].SetHighlightSound("sounds/menu/mouseover2.wav");
 	m_Buttons[MAINMENU_SETUP].SetHitRect(54, 184, 90, 48);
 	m_Buttons[MAINMENU_SETUP].m_bUseHitRect = true;
 	m_Buttons[MAINMENU_SETUP].SetGlowPos(54, 184);
 
 	m_Buttons[MAINMENU_VIEW].LoadGlow("menu/main_v_n.pcx", "menu/main_v_mo.pcx", "menu/main_v_s.pcx", "menu/main_v_glow.pcx");
-	m_Buttons[MAINMENU_VIEW].m_nX = 54;
-	m_Buttons[MAINMENU_VIEW].m_nY = 248;
+	m_Buttons[MAINMENU_VIEW].SetLeft(54);
+	m_Buttons[MAINMENU_VIEW].SetTop(248);
 	m_Buttons[MAINMENU_VIEW].SetToolTip(GetTableString(231));
-	m_Buttons[MAINMENU_VIEW].m_pHighlightSound = "sounds/menu/mouseover2.wav";
+	m_Buttons[MAINMENU_VIEW].SetHighlightSound("sounds/menu/mouseover2.wav");
 	m_Buttons[MAINMENU_VIEW].SetHitRect(54, 248, 90, 48);
 	m_Buttons[MAINMENU_VIEW].m_bUseHitRect = true;
 	m_Buttons[MAINMENU_VIEW].SetGlowPos(54, 248);
 
 	m_Buttons[MAINMENU_CONTINUE].LoadGlow("menu/main_c_n.pcx", "menu/main_c_mo.pcx", "menu/main_c_s.pcx", "menu/main_c_glow.pcx");
-	m_Buttons[MAINMENU_CONTINUE].m_nX = 8;
-	m_Buttons[MAINMENU_CONTINUE].m_nY = 344;
+	m_Buttons[MAINMENU_CONTINUE].SetLeft(8);
+	m_Buttons[MAINMENU_CONTINUE].SetTop(344);
 	m_Buttons[MAINMENU_CONTINUE].SetToolTip(GetTableString(232));
-	m_Buttons[MAINMENU_CONTINUE].m_pHighlightSound = "sounds/menu/mouseover2.wav";
+	m_Buttons[MAINMENU_CONTINUE].SetHighlightSound("sounds/menu/mouseover2.wav");
 	m_Buttons[MAINMENU_CONTINUE].SetHitRect(8, 344, 136, 48);
 	m_Buttons[MAINMENU_CONTINUE].m_bUseHitRect = true;
 	m_Buttons[MAINMENU_CONTINUE].SetGlowPos(8, 344);
 
 	m_Buttons[MAINMENU_QUIT].LoadGlow("menu/main_q_n.pcx", "menu/main_q_mo.pcx", "menu/main_q_s.pcx", "menu/main_q_glow.pcx");
-	m_Buttons[MAINMENU_QUIT].m_nX = 8;
-	m_Buttons[MAINMENU_QUIT].m_nY = 408;
+	m_Buttons[MAINMENU_QUIT].SetLeft(8);
+	m_Buttons[MAINMENU_QUIT].SetTop(408);
 	m_Buttons[MAINMENU_QUIT].SetToolTip(GetTableString(233));
-	m_Buttons[MAINMENU_QUIT].m_pHighlightSound = "sounds/menu/mouseover2.wav";
+	m_Buttons[MAINMENU_QUIT].SetHighlightSound("sounds/menu/mouseover2.wav");
 	m_Buttons[MAINMENU_QUIT].SetHitRect(54, 408, 90, 48);
 	m_Buttons[MAINMENU_QUIT].m_bUseHitRect = true;
 	m_Buttons[MAINMENU_QUIT].SetGlowPos(8, 408);

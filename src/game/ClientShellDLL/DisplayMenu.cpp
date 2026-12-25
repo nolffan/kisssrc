@@ -104,7 +104,7 @@ void DisplayMenu::Load()
 	g_pDisplayMenu = this;
 	Term();
 	Menu::Load();
-	m_pCursor->m_nPicture = 0;
+	m_pCursor->SetPicture(0);
 	ReadModes();
 
 	m_pItems[DISPLAYMENU_DEVICE] = new MenuOptionList;
@@ -184,18 +184,18 @@ void DisplayMenu::Load()
 	}
 
 	m_pItems[DISPLAYMENU_TEST]->Load("menu/video_te_n.pcx", "menu/video_te_mo.pcx", 0);
-	m_pItems[DISPLAYMENU_TEST]->m_nX = 188;
-	m_pItems[DISPLAYMENU_TEST]->m_nY = 376;
+	m_pItems[DISPLAYMENU_TEST]->SetLeft(188);
+	m_pItems[DISPLAYMENU_TEST]->SetTop(376);
 	m_pItems[DISPLAYMENU_TEST]->SetToolTip(GetTableString(319));
 
 	m_pItems[DISPLAYMENU_APPLY]->Load("menu/video_ap_n.pcx", "menu/video_ap_mo.pcx", 0);
-	m_pItems[DISPLAYMENU_APPLY]->m_nX = 188;
-	m_pItems[DISPLAYMENU_APPLY]->m_nY = 416;
+	m_pItems[DISPLAYMENU_APPLY]->SetLeft(188);
+	m_pItems[DISPLAYMENU_APPLY]->SetTop(416);
 	m_pItems[DISPLAYMENU_APPLY]->SetToolTip(GetTableString(320));
 
 	m_pItems[DISPLAYMENU_BACK]->Load("menu/back_n.pcx", "menu/back_mo.pcx", 0);
-	m_pItems[DISPLAYMENU_BACK]->m_nX = 543;
-	m_pItems[DISPLAYMENU_BACK]->m_nY = 431;
+	m_pItems[DISPLAYMENU_BACK]->SetLeft(543);
+	m_pItems[DISPLAYMENU_BACK]->SetTop(431);
 	m_pItems[DISPLAYMENU_BACK]->SetToolTip(GetTableString(38));
 
 	m_nButton = 0;
@@ -660,7 +660,7 @@ void DisplayMenu::SetNewMode(bool bTest)
 	else if(nDepth == 2)
 		mode.m_BitDepth = 32;
 
-	m_pCursor->m_nPicture = 1;
+	m_pCursor->SetPicture(1);
 	if(bTest == true)
 		m_pDisplay->SetNewMode(&mode, 1);
 	else

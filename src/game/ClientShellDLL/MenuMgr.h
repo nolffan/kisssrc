@@ -120,8 +120,8 @@ class MenuMgr
 			if(m_pCursor)
 			{
 				m_pCursor->m_bHidden = false;
-				m_pCursor->m_fX = (float)m_nMouseX;
-				m_pCursor->m_fY = (float)m_nMouseY;
+				m_pCursor->SetX((float)m_nMouseX);
+				m_pCursor->SetY((float)m_nMouseY);
 				m_bKeys = false;
 			}
 		}
@@ -133,8 +133,8 @@ class MenuMgr
 			{
 				m_nMouseX = (DDWORD)m_pCursor->m_fX;
 				m_nMouseY = (DDWORD)m_pCursor->m_fY;
-				m_pCursor->m_fX = (float)(m_nWidth - m_pCursor->GetWidth());
-				m_pCursor->m_fY = 0;
+				m_pCursor->SetX((float)(m_nWidth - m_pCursor->GetWidth()));
+				m_pCursor->SetY(0);
 				if(m_nKeyMode == 2)
 					m_pCursor->m_bHidden = true;
 				m_bKeys = true;
