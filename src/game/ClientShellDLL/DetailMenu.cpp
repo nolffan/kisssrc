@@ -630,14 +630,14 @@ void DetailMenu::SetHigh()
 
 void DetailMenu::ReadSettings()
 {
-	((MenuCheckBox*)m_pItems[DETAILMENU_POLYGRIDS])->m_bChecked = g_pSettings->m_Group0a2c[1].GetFloat() != 0.0f;
-	((MenuCheckBox*)m_pItems[DETAILMENU_HEADBOB])->m_bChecked = (DBOOL)g_pSettings->m_Group0a2c[3].GetFloat();
-	((MenuCheckBox*)m_pItems[DETAILMENU_FLASHBLEND])->m_bChecked = (DBOOL)g_pSettings->m_Group0a2c[6].GetFloat();
+	((MenuCheckBox*)m_pItems[DETAILMENU_POLYGRIDS])->SetChecked(g_pSettings->m_Group0a2c[1].GetFloat() != 0.0f);
+	((MenuCheckBox*)m_pItems[DETAILMENU_HEADBOB])->SetChecked((DBOOL)g_pSettings->m_Group0a2c[3].GetFloat());
+	((MenuCheckBox*)m_pItems[DETAILMENU_FLASHBLEND])->SetChecked((DBOOL)g_pSettings->m_Group0a2c[6].GetFloat());
 	((MenuSlider*)m_pItems[DETAILMENU_PARTICLES])->SetValue(g_pSettings->m_Group0a2c[5].GetFloat() * 100.0f);
-	((MenuCheckBox*)m_pItems[DETAILMENU_PORTALS])->m_bChecked = g_pSettings->IsOn(&g_pSettings->m_Group1be4[17]);
-	((MenuCheckBox*)m_pItems[DETAILMENU_LIGHTMAP])->m_bChecked = g_pSettings->IsOn(&g_pSettings->m_Group1be4[7]);
-	((MenuCheckBox*)m_pItems[DETAILMENU_ENVMAP])->m_bChecked = g_pSettings->IsOn(&g_pSettings->m_Group1be4[16]);
-	((MenuCheckBox*)m_pItems[DETAILMENU_DX6])->m_bChecked = g_pSettings->IsOn(&g_pSettings->m_Group1be4[10]);
+	((MenuCheckBox*)m_pItems[DETAILMENU_PORTALS])->SetChecked(g_pSettings->IsOn(&g_pSettings->m_Group1be4[17]));
+	((MenuCheckBox*)m_pItems[DETAILMENU_LIGHTMAP])->SetChecked(g_pSettings->IsOn(&g_pSettings->m_Group1be4[7]));
+	((MenuCheckBox*)m_pItems[DETAILMENU_ENVMAP])->SetChecked(g_pSettings->IsOn(&g_pSettings->m_Group1be4[16]));
+	((MenuCheckBox*)m_pItems[DETAILMENU_DX6])->SetChecked(g_pSettings->IsOn(&g_pSettings->m_Group1be4[10]));
 }
 
 

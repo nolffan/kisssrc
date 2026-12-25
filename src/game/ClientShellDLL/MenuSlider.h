@@ -58,6 +58,7 @@ class MenuSlider : public MenuControl
 			m_nSliderY = (m_nHeight - m_nSliderHeight) / 2 + m_nY;
 		}
 
+		void			SetCallback(ChangeFn pfnChange)	{m_pfnChange = pfnChange;}
 		float			GetValue()					{return m_fValue;}
 
 		void			SetValue(float fValue)

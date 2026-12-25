@@ -101,6 +101,11 @@ class MenuOptionList : public MenuControl
 		void			MakePicture(HSURFACE *pSurface, MenuFont *pFont, char *pText);	// 0x20025fc0
 		void			MakePictures();					// 0x20026240
 
+		void			SetCallback(ChangeFn pfnChange)	{m_pfnChange = pfnChange;}
+
+		// The option that the player sees.
+		char*			GetText()					{return m_Options.GetText(m_nValue);}
+
 		void			AddOption(char *pText)
 		{
 			m_Options.Add(pText);

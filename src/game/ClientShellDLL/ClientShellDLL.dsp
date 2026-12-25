@@ -327,5 +327,17 @@ SOURCE=.\DetailMenu.cpp
 
 SOURCE=.\SoundMenu.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\ActionNames.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MouseMenu.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\JoystickMenu.cpp
+# End Source File
 # End Target
 # End Project

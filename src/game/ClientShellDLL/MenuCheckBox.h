@@ -34,6 +34,9 @@ class MenuCheckBox : public MenuControl
 
 		void			SetText(char *pText)		{strncpy(m_Text, pText, MAX_CHECKBOX_TEXT);}
 
+		void			SetChecked(DBOOL bChecked)	{m_bChecked = bChecked;}
+		void			SetCallback(ChangeFn pfnChange)	{m_pfnChange = pfnChange;}
+
 		void			SetX(DDWORD x)
 		{
 			m_nX = x;

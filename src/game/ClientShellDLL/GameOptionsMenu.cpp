@@ -21,7 +21,7 @@ static int	g_nSliders[] = {GAMEOPT_HINTTIME};
 // 0x200129d0
 static void OnHintTime(MenuSlider *pSlider)
 {
-	g_pSettings->SetFloat(SETTINGS_GAME, 3, pSlider->m_fValue * 0.01f * 10.0f);
+	g_pSettings->SetFloat(SETTINGS_GAME, 3, (pSlider->m_fValue / 100.0f) * 10.0f);
 }
 
 
