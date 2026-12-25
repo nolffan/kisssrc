@@ -8,6 +8,7 @@
 
 #include "SaveGameObject.h"
 
+void	DeleteLevelVars();											// 0x1003e270
 void	ClearLevelVars();											// 0x1003e2e0
 void	SetLevelVar(char *pName, float fValue);						// 0x1003e350
 void	AddLevelVar(char *pName, float fValue);						// 0x1003e530

@@ -120,6 +120,13 @@ class OwnerPtrList
 			return true;
 		}
 
+		OwnerPtrList()
+		{
+			m_nMax = 0;
+			m_nItems = 0;
+			m_pItems = 0;
+		}
+
 		OwnerPtrList(int nMax)
 		{
 			m_nItems = 0;

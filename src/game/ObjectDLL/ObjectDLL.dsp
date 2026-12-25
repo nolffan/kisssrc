@@ -109,6 +109,18 @@ SOURCE=.\BoilingTar.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\CinematicPath.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CinematicPoint.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CinematicPointCamera.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\CitySquareFountain.cpp
 # End Source File
 # Begin Source File
@@ -157,7 +169,15 @@ SOURCE=.\DoorSliding.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\DynamicLight.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ElectrifiedWater.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FlowingWater.cpp
 # End Source File
 # Begin Source File
 
@@ -598,6 +618,10 @@ SOURCE=.\AmmoItem.cpp
 # Begin Source File
 
 SOURCE=.\ArmorItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WaterMesh.cpp
 # End Source File
 # Begin Source File
 

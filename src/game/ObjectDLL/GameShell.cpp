@@ -23,6 +23,8 @@
 #include "SessionName.h"
 #include "StringTable.h"
 #include "TickCounter.h"
+#include "LevelVars.h"
+#include "WaterMesh.h"
 
 DVector	g_vUp(0.0f, 1.0f, 0.0f);			// 0x1016de48
 DVector	g_vAxisX(1.0f, 0.0f, 0.0f);			// 0x1016de38
@@ -144,15 +146,6 @@ class Pool
 };
 extern Pool	g_Pool;
 
-// 0x10152868
-class Unknown10152868
-{
-	public:
-		void	Clear();						// 0x100399e0
-		void	RemoveObjects(ObjectList *pList);	// 0x10039cc0
-};
-extern Unknown10152868	g_Unknown10152868;
-
 // 0x10164298: the models and their gibs.
 class ModelMgr
 {
@@ -243,9 +236,7 @@ void	HandleConsoleCommand(HCLIENT hClient, HMESSAGEREAD hMessage);	// 0x100fb910
 void	Unknown_1009c0e0();
 void	Unknown_100c5830(HMESSAGEREAD hMessage);
 void	Unknown_100c5d40(ObjectList *pList);
-void	Unknown_1003eb70(ObjectList *pList);
 void	Unknown_100c4fc0();
-void	Unknown_1003e270();
 void	Unknown_100bccf0();
 void	Unknown_100bcd20();
 void	Unknown_10007d40();
@@ -1004,8 +995,8 @@ void ServerShell::RemoveUnsaved(ObjectList *pList)
 	Unknown_100c5d40(pList);
 	g_pObjectGroupMgr->RemoveObjects(pList);
 	g_Pool.RemoveObjects(pList);
-	Unknown_1003eb70(pList);
-	g_Unknown10152868.RemoveObjects(pList);
+	AddLevelVarSaveObject(pList);
+	g_WaterMeshes.AddSaveObjects(pList);
 }
 
 
@@ -1023,7 +1014,7 @@ void ServerShell::PreStartWorld(DBOOL bSwitchingWorlds)
 
 	g_Pool.Clear();
 	Unknown_100c4fc0();
-	Unknown_1003e270();
+	DeleteLevelVars();
 
 	for(int i=0; i < s_nPreStart; i++)
 		s_PreStart[i]();
@@ -1049,7 +1040,7 @@ void ServerShell::OnLoadWorld(DDWORD param1, DDWORD param2)
 	g_Unknown101587e4 = true;
 
 	Unknown_10007d40();
-	g_Unknown10152868.Clear();
+	g_WaterMeshes.Clear();
 	g_CacheList.Start();
 
 	int nModels = g_ModelMgr.m_nModels;

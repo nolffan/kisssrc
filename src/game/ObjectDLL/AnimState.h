@@ -11,6 +11,8 @@ class AnimState
 {
 	public:
 
+					AnimState();									// 0x100d32c0
+
 		void		SetLooping(HMODELANIM hAnim, CBaseClass *pObject);
 		void		PlayOnce(HMODELANIM hAnim, CBaseClass *pObject);
 		void		StopOnce(CBaseClass *pObject);
