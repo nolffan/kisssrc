@@ -15,6 +15,8 @@
 
 #define SFX_BEANIE		0x32
 
+#define BEANIE_SCALE	1.0f
+
 extern char		*g_GibModels[4];						// 0x10141924
 
 static float	s_fMeleeDamage = 12.0f;					// 0x10137368
@@ -293,9 +295,11 @@ void CMeanieBeanie::InitialUpdate(int nType)
 		g_pPhysicsLT->SetObjectMass(m_hObject, 100.0f);
 		g_pPhysicsLT->SetFrictionCoefficient(m_hObject, 0.0f);
 
-		VEC_SET(vScale, 1.0f, 1.0f, 1.0f);
+		VEC_SET(vScale, BEANIE_SCALE, BEANIE_SCALE, BEANIE_SCALE);
 		g_pServerDE->ScaleObject(m_hObject, &vScale);
 		g_pPhysicsLT->GetObjectDims(m_hObject, &vMin, &vMax);
+		VEC_MULSCALAR(vMin, vMin, BEANIE_SCALE);
+		VEC_MULSCALAR(vMax, vMax, BEANIE_SCALE);
 		g_pPhysicsLT->SetObjectDims(m_hObject, &vMin, &vMax, 0);
 		CalcDims();
 
@@ -411,7 +415,7 @@ void CMeanieBeanie::Unknown20(DamageInfo *pDamage)
 	if(DamageLimb(*pDamage, m_fHealth * 0.25f, m_fHealth * 0.05f, 50, !m_bDeadDone && m_nState == MSTATE_DEAD) == true)
 		AddKillScore(pDamage->m_hAttacker, m_nScore);
 
-	if(bPush && Unknown28() == true)
+	if(bPush == true && Unknown28() == true)
 	{
 		DVector vPush, vVel;
 		VEC_COPY(vPush, pDamage->m_vDir);
@@ -844,7 +848,11 @@ bool CMeanieBeanie::CanStrafe()		// 0x100928f0
 {
 	if(m_nStrafe)
 		return false;
-	if(m_Goal.m_nType == MOVEGOAL_LINKSTART || m_Goal.m_nType == MOVEGOAL_LINKEND || m_Goal.m_nType == MOVEGOAL_TEMP)
+	if(m_Goal.m_nType == MOVEGOAL_LINKSTART)
+		return false;
+	if(m_Goal.m_nType == MOVEGOAL_LINKEND)
+		return false;
+	if(m_Goal.m_nType == MOVEGOAL_TEMP)
 		return false;
 
 	float fTime = g_pServerDE->GetTime();
@@ -881,17 +889,22 @@ void CMeanieBeanie::SetNextStrafe()		// 0x100929e0
 void CMeanieBeanie::Strafe(DVector *pVel)		// 0x10092a20
 {
 	DVector vMove;
-	float fSpeed = s_fStrafeSpeed;
-	if(m_nStrafe != 1)
-		fSpeed = -fSpeed;
-	VEC_SET(vMove, m_vForward.z * fSpeed, 0.0f, -m_vForward.x * fSpeed);
+	VEC_SET(vMove, m_vForward.z, 0.0f, -m_vForward.x);
+	if(m_nStrafe == 1)
+	{
+		VEC_MULSCALAR(vMove, vMove, s_fStrafeSpeed);
+	}
+	else
+	{
+		VEC_MULSCALAR(vMove, vMove, -s_fStrafeSpeed);
+	}
 	AccelerateLimited(vMove, s_fStrafeSpeed, pVel, s_fStrafeAccel, m_fMoveInterval);
 }
 
 
 void CMeanieBeanie::UpdateStrafe()		// 0x10092ac0
 {
-	if(CanStrafe())
+	if(CanStrafe() == true)
 		StartStrafe();
 	else if(m_nStrafe && g_pServerDE->GetTime() >= m_fStrafeEnd)
 		StopStrafe();
