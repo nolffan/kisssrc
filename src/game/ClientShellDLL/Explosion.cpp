@@ -99,7 +99,7 @@ void Explosion::Setup(DVector *pPos)
 		if(pSprite)
 		{
 			DVector vVel;
-			pSprite->Setup("sprites/particles/flame1.spr", pPos, 3.0f, 0.9f, 0.0f, 0.1f, 2.5f, 0.5f, Random(0.05f, 0.1f), 0.1f, true);
+			pSprite->Setup("sprites/particles/flame1.spr", pPos, 3.0f, 0.9f, 0.0f, 0.1f, 2.5f, 0.5f, Random(0.05f, 0.1f), 0.75f, true);
 			RandomDirection(&vVel);
 			if(vVel.y < 0.0f)
 			{
