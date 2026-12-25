@@ -19,9 +19,6 @@
 #include "Sound.h"
 #include "Trace.h"
 
-// Gives false for the object that is pUserData.
-DBOOL	RayFilter(HOBJECT hObject, void *pUserData);			// 0x10102730
-
 #define SND_DIR				"sounds/monsters/tiberius/"
 #define WALK_SPEED			450.0f
 #define NET_RADIUS			384.0f
@@ -1178,7 +1175,7 @@ bool CBossCharacterTiberius::CanSeePlayer()
 {
 	TraceInfo trace;
 
-	TraceLine(m_vPos, m_vPlayer, 3, RayFilter, (void*)m_hObject, 0x4043, &trace);
+	trace.Trace(m_vPos, m_vPlayer, 3, RayFilter, (void*)m_hObject, 0x4043);
 	HOBJECT hObject = trace.m_hObject;
 	if(!hObject)
 		return false;

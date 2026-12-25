@@ -107,6 +107,22 @@ class Direction : public DVector
 		}
 };
 
+// A beam between two points.
+void	StartPointBeam(DVector *pFrom, DVector *pTo, char *pSprite, D_WORD wFlags);	// 0x100d9a30
+
+// A beam between two nodes, with the indices of the names.
+void	StartNodeBeam(HOBJECT hObject1, int nNode1, HOBJECT hObject2, int nNode2, int nSprite, D_WORD wFlags);	// 0x100d9ff0
+
+// A sprite on a node of a model. It turns.
+void	AddNodeSprite(CBaseClass *pObject, DVector *pSpin, char *pNode, char *pSprite, float fVal1, float fVal2);	// 0x100da800
+
+// Makes a gib from a model.
+void	SpawnGib(char *pModel, char *pSkin, HOBJECT hObject, DVector *pPos, DVector *pVel, DRotation *pRot,
+			float fScale, int n1, float fTime, int nBlood, bool bUnknown);		// 0x100d9530
+
+// Gives false for the object that is pUserData.
+DBOOL	RayFilter(HOBJECT hObject, void *pUserData);				// 0x10102730
+
 // The commands of MID_CINEMATIC to the clients. (The names are ours.)
 void	StartCinematic();											// 0x100c5880: command 4
 void	SetCinematicCamera(DVector *pPos, DRotation *pRot);			// 0x100c58c0: command 5

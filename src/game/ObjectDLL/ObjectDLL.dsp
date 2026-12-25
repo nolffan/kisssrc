@@ -705,6 +705,10 @@ SOURCE=.\BossTiberius.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Stargrave.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseMonster.h
 # End Source File
 # Begin Source File
@@ -966,6 +970,10 @@ SOURCE=.\BossTiberius.h
 # Begin Source File
 
 SOURCE=.\Crate.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossAI.h
 # End Source File
 # End Target
 # End Project
