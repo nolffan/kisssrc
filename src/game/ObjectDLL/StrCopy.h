@@ -45,14 +45,8 @@ class FixedString
 
 // Copies a path of at most PATHNAME_LEN-1 characters. Each '\', and each
 // pair of them, becomes one '/'.
-inline void CopyPath(char *pDest, char *pSrc)
+inline void CopyPathName(char *pDest, char *pSrc)
 {
-	if(!pSrc)
-	{
-		pDest[0] = 0;
-		return;
-	}
-
 	unsigned int i, j;
 	for(i=0, j=0; i < PATHNAME_LEN-1 && pSrc[i]; i++, j++)
 	{
@@ -70,6 +64,18 @@ inline void CopyPath(char *pDest, char *pSrc)
 		pDest[j] = 0;
 	else
 		pDest[PATHNAME_LEN-1] = 0;
+}
+
+// The same, but pSrc can be NULL.
+inline void CopyPath(char *pDest, char *pSrc)
+{
+	if(!pSrc)
+	{
+		pDest[0] = 0;
+		return;
+	}
+
+	CopyPathName(pDest, pSrc);
 }
 
 #endif  // __STRCOPY_H__

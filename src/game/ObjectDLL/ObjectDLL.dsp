@@ -469,6 +469,18 @@ SOURCE=.\PickupItem.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\AmmoItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ArmorItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponItem.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseStargrave.h
 # End Source File
 # Begin Source File
@@ -490,6 +502,26 @@ SOURCE=.\Starburst.h
 # Begin Source File
 
 SOURCE=.\Stargrave.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\JackInTheBox.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PickupTrigger.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SaveFile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LevelStats.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MotionMath.cpp
 # End Source File
 # End Target
 # End Project

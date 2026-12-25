@@ -18,9 +18,6 @@
 #include "SaveLoad.h"
 #include "ServerShell.h"
 
-// The effect of an item. The second byte gives the type.
-#define SFX_ITEM			0x41
-
 extern int	g_nDifficulty;								// 0x1015b678 (name ours)
 bool		CheckMiscFlags(int nDifficulty, DDWORD dwFlags);	// 0x100f9000 (name ours)
 
@@ -55,6 +52,15 @@ END_CLASS_DEFAULT_FLAGS(pickupItem_t, CBaseClass, NULL, NULL, 0)
 
 
 IMPLEMENT_GAMECLASS(pickupItem_t)		// 0x100cb5a0
+
+
+inline bool MatchPickupItem(char *pName, pickupItem_t *pItem)		// 0x100ce680
+{
+	if(!pName || !pItem)
+		return false;
+
+	return stricmp(pName, pItem->GetName()) == 0;
+}
 
 
 static PtrList<pickupItem_t>	g_PickupItems(1000);	// 0x1015b090
@@ -1112,12 +1118,3 @@ ItemUseFn g_ItemUseFns[NUM_ITEMS] =
 	UseArmor,
 	0, 0
 };
-
-
-bool MatchPickupItem(char *pName, pickupItem_t *pItem)
-{
-	if(!pName || !pItem)
-		return false;
-
-	return stricmp(pName, pItem->GetName()) == 0;
-}
