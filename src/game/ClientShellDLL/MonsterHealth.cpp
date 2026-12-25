@@ -96,6 +96,18 @@ class BarPicture
 			g_pClientDE->ScaleSurfaceToSurface(hDest, m_hSurface, &rDest, &rSrc);
 		}
 
+		// The same with another width.
+		void			Draw(HSURFACE hDest, int x, int y, int nRight)
+		{
+			DRect rDest, rSrc;
+			rDest.left = x;
+			rDest.top = y;
+			rDest.right = nRight;
+			rDest.bottom = y + m_nHeight;
+			rSrc = m_rRect;
+			g_pClientDE->ScaleSurfaceToSurface(hDest, m_hSurface, &rDest, &rSrc);
+		}
+
 		HSURFACE		m_hSurface;			// +0x00
 		DDWORD			m_nWidth;			// +0x04
 		DDWORD			m_nHeight;			// +0x08
@@ -216,20 +228,8 @@ void DrawMonsterHealth()
 		s_BarLeft.Draw(hScreen, x - s_BarLeft.m_nWidth, y - s_BarTop.m_nHeight);
 		s_BarRight.Draw(hScreen, x + nWidth, y - s_BarTop.m_nHeight);
 
-		DRect rDest, rSrc;
-		rDest.left = x;
-		rDest.top = y - s_BarTop.m_nHeight;
-		rDest.right = x + nWidth;
-		rDest.bottom = rDest.top + s_BarTop.m_nHeight;
-		rSrc = s_BarTop.m_rRect;
-		g_pClientDE->ScaleSurfaceToSurface(hScreen, s_BarTop.m_hSurface, &rDest, &rSrc);
-
-		rDest.left = x;
-		rDest.top = y + s_BarBack.m_nHeight;
-		rDest.right = x + nWidth;
-		rDest.bottom = rDest.top + s_BarBottom.m_nHeight;
-		rSrc = s_BarBottom.m_rRect;
-		g_pClientDE->ScaleSurfaceToSurface(hScreen, s_BarBottom.m_hSurface, &rDest, &rSrc);
+		s_BarTop.Draw(hScreen, x, y - s_BarTop.m_nHeight, x + nWidth);
+		s_BarBottom.Draw(hScreen, x, y + s_BarBack.m_nHeight, x + nWidth);
 
 		// The health is on the right.
 		DDWORD nHealth = (DDWORD)(int)((float)nWidth * pBar->m_fHealth);
@@ -238,6 +238,7 @@ void DrawMonsterHealth()
 		float fLost = 1.0f - pBar->m_fHealth;
 		DDWORD nMiddle = nWidth - nHealth + x;
 
+		DRect rDest, rSrc;
 		rDest.left = x;
 		rDest.top = y;
 		rDest.right = nMiddle;
@@ -248,15 +249,16 @@ void DrawMonsterHealth()
 		rSrc.bottom = s_BarBack.m_nHeight;
 		g_pClientDE->ScaleSurfaceToSurface(hScreen, s_BarBack.m_hSurface, &rDest, &rSrc);
 
-		rDest.left = nMiddle;
-		rDest.top = y;
-		rDest.right = nMiddle + nHealth;
-		rDest.bottom = y + nBarHeight;
-		rSrc.left = (int)((float)s_Bar.m_nWidth * fLost);
-		rSrc.top = 0;
-		rSrc.right = s_Bar.m_nWidth;
-		rSrc.bottom = s_Bar.m_nHeight;
-		g_pClientDE->ScaleSurfaceToSurface(hScreen, s_Bar.m_hSurface, &rDest, &rSrc);
+		DRect rBar, rBarSrc;
+		rBar.left = nMiddle;
+		rBar.top = y;
+		rBar.right = nMiddle + nHealth;
+		rBar.bottom = y + nBarHeight;
+		rBarSrc.left = (int)((float)s_Bar.m_nWidth * fLost);
+		rBarSrc.top = 0;
+		rBarSrc.right = s_Bar.m_nWidth;
+		rBarSrc.bottom = s_Bar.m_nHeight;
+		g_pClientDE->ScaleSurfaceToSurface(hScreen, s_Bar.m_hSurface, &rBar, &rBarSrc);
 
 		// The name flashes while the bar waits.
 		if(pBar->m_nState != BAR_WAIT || fTime - floor(fTime * 4.0f) * 0.25f <= 0.125f)

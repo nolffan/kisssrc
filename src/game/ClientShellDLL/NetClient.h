@@ -24,11 +24,25 @@ class NetClient
 		void			ReadPlayerData(HMESSAGEREAD hRead);	// 0x200bedd0
 		void			ReadPlayerClass(HMESSAGEREAD hRead);	// 0x200bf040
 		void			ReadRemovePlayer(HMESSAGEREAD hRead);	// 0x200bf110
-		void			ReadScore(HMESSAGEREAD hRead);		// 0x200bf1b0
+		void			ReadScore(HMESSAGEREAD hRead, DBYTE nMessage);	// 0x200bf1b0
 		void			ReadTorsoAnim(HMESSAGEREAD hRead);	// 0x200bf230
+		void			SendPlayerInfo();					// 0x200bf300: the name, the color and the team
+		void			SendInit();							// 0x200bf3d0: for one player
+		void			SendAlwaysWalk();					// 0x200bf400
 		void			StopEffects();						// 0x200bf460
+		void			GetTeamColor(int nTeam, DVector *pColor);	// 0x200bf480: only in a game with teams
+		void			AddPlayer(char *pName, char *pTitle, DBYTE nID, float fScore, DDWORD p5,
+								DVector vColor, int nCharacter, int nColor);	// 0x200bf4c0
+		void			RemovePlayer(DBYTE nID);			// 0x200bf620
 		bool			Init();								// 0x200bf6d0: finds the services
-		NetService*		FindService(char *pName);			// 0x200bf930
+
+		// The engine has a name for each service, and cres.dll has a text for it.
+		char*			GetServiceText(char *pName);		// 0x200bf800
+		char*			GetServiceName(char *pText);		// 0x200bf850
+		NetService*		FindServiceByName(char *pName);		// 0x200bf8a0
+		NetService*		FindServiceByText(char *pText);		// 0x200bf8e0
+		NetService*		FindService(char *pName);			// 0x200bf930: a part of the name is sufficient
+		void			ReadGameSettings();					// 0x200bf990: into m_Game
 
 		NetService		*m_pServices;			// +0x0000
 		DBYTE			m_Unknown0004[0x104c];

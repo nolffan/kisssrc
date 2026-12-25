@@ -2363,7 +2363,7 @@ void CClientShell::OnMessage(DBYTE messageID, HMESSAGEREAD hMessage)
 
 		case MID_MULTI_ADD_FRAG:
 		{
-			g_NetClient.ReadScore(hMessage);
+			g_NetClient.ReadScore(hMessage, messageID);
 			break;
 		}
 

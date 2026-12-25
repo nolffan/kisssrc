@@ -387,5 +387,13 @@ SOURCE=.\ClientObject.cpp
 
 SOURCE=.\ClientData.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\PlayerView.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NetClient.cpp
+# End Source File
 # End Target
 # End Project

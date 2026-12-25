@@ -4,6 +4,7 @@
 
 #include "CameraSway.h"
 #include "ColorCurve.h"
+#include "SaveLoad.h"
 #include "Settings.h"
 
 #define FLASHES_ON()	((DBYTE)(int)g_pSettings->m_Group0a2c[6].m_fValue)
@@ -232,19 +233,19 @@ void CameraSway::Save(HMESSAGEWRITE hWrite)
 		m_Flashes[i].Save(hWrite);
 
 	g_pClientDE->WriteToMessageVector(hWrite, &m_vDamage);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fDamageTime);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fDamageLeft);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fDamageStart);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fDamageSize);
+	SaveFloat(hWrite, m_fDamageTime);
+	SaveFloat(hWrite, m_fDamageLeft);
+	SaveFloat(hWrite, m_fDamageStart);
+	SaveFloat(hWrite, m_fDamageSize);
 	g_pClientDE->WriteToMessageVector(hWrite, &m_vPickup);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fPickupTime);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fPickupLeft);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fPickupStart);
+	SaveFloat(hWrite, m_fPickupTime);
+	SaveFloat(hWrite, m_fPickupLeft);
+	SaveFloat(hWrite, m_fPickupStart);
 	g_pClientDE->WriteToMessageByte(hWrite, m_bContainer);
 	g_pClientDE->WriteToMessageVector(hWrite, &m_vContainer);
 	g_pClientDE->WriteToMessageVector(hWrite, &m_vFlash);
 	m_FlashTimer.Save(hWrite);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fCurveTime);
+	SaveFloat(hWrite, m_fCurveTime);
 }
 
 
