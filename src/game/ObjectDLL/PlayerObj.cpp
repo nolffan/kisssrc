@@ -6,37 +6,52 @@
 #include <string.h>
 #include "../Shared/MsgIds.h"
 #include "BaseAI.h"
+#include "BeastClaws.h"
 #include "BoundingBox.h"
 #include "CharMgr.h"
 #include "ContainerCodes.h"
 #include "Damage.h"
+#include "Draco.h"
 #include "ExternalData.h"
+#include "Fists.h"
+#include "Galaxion.h"
 #include "IndexFile.h"
 #include "Ladder.h"
 #include "LevelStats.h"
+#include "MagmaCannon.h"
 #include "ModelMgr.h"
+#include "MultiMgr.h"
 #include "NodeVolume.h"
 #include "ObjectCreate.h"
 #include "ObjectFlags.h"
 #include "ObjectMessage.h"
 #include "PickupItem.h"
+#include "PlayerCommands.h"
 #include "PlayerObj.h"
 #include "PlayerSounds.h"
 #include "PlayerStart.h"
 #include "Print.h"
+#include "Punisher.h"
 #include "Random.h"
 #include "RayCast.h"
 #include "SaveFile.h"
+#include "SaveLoad.h"
+#include "Scourge.h"
 #include "ServerShell.h"
 #include "Sound.h"
-#include "StringTable.h"
-#include "MultiMgr.h"
+#include "SpiritLance.h"
+#include "Stargaze.h"
 #include "StrCopy.h"
+#include "StringTable.h"
+#include "ThornBlade.h"
 #include "TickCounter.h"
+#include "Twister.h"
 #include "VecMath.h"
 #include "Volume.h"
 #include "WeaponItem.h"
 #include "WeaponType.h"
+#include "WindBlade.h"
+#include "ZeroCannon.h"
 
 #define MAX_HEALTH			25.0f
 #define MAX_BONUSHEALTH		250.0f
@@ -104,6 +119,33 @@ extern char	*g_RedSplats[];				// 0x10141944
 void	AddSurfaceSprite(HPOLY hPoly, DPlane *pPlane, DDWORD dwUnknown, DVector *pDir, char *pSprite);	// 0x10102350
 
 static float	s_fLastThrow;					// 0x101686a0
+
+
+// The compiler uses fld and fstp for a float that a function gives.
+inline float Val(float f)	{return f;}
+
+
+inline DBYTE HasPart(DDWORD dwArmor, int nBit)
+{
+	return (DBYTE)((dwArmor >> nBit) & 1);
+}
+
+
+inline bool InList(HOBJECT *pList, int nCount, HOBJECT hObject)
+{
+	for(int i = 0; i < nCount; i++)
+	{
+		if(pList[i] == hObject)
+			return true;
+	}
+	return false;
+}
+
+
+inline DBYTE GetClientNumber(HCLIENT hClient)
+{
+	return (DBYTE)g_pServerDE->GetClientID(hClient);
+}
 
 
 inline bool IsKind(HCLASS hObjClass, HCLASS hClass)
@@ -1102,13 +1144,13 @@ PlayerStart* CPlayerObj::FarthestStart()
 {
 	PlayerStart *pStarts[MAX_STARTS];
 	int nStarts = 0;
-	PlayerStart *pBest = 0;
 	DVector vPos, vStart;
 
 	GetStarts(GAMETYPE_SINGLEPLAYER, pStarts, &nStarts, MAX_STARTS);
 	if(!nStarts)
 		return 0;
 
+	PlayerStart *pBest = 0;
 	float fBest = 0.0f;
 
 	g_pServerDE->GetObjectPos(m_hObject, &vPos);
@@ -1558,13 +1600,13 @@ void CPlayerObj::KillInBox(DVector *pPos, DVector *pMin, DVector *pMax)
 		DVector vObj, vObjMin, vObjMax, vDimsMin, vDimsMax;
 		g_pServerDE->GetObjectPos(hObject, &vObj);
 		g_pServerDE->GetObjectDims(hObject, &vDimsMin, &vDimsMax);
-		VEC_ADD(vObjMax, vDimsMax, vObj);
-		VEC_ADD(vObjMin, vDimsMin, vObj);
+		VEC_ADD(vObjMax, vObj, vDimsMax);
+		VEC_ADD(vObjMin, vObj, vDimsMin);
 
 		if(vMin.x <= vObjMax.x && vMin.y <= vObjMax.y && vMin.z <= vObjMax.z
 			&& vObjMin.x <= vMax.x && vMax.y >= vObjMax.y && vMax.z >= vObjMax.z)
 		{
-			CBaseClass *pObject = CBaseClass::FromHandle(hObject);
+			CBaseClass *pObject = CBaseClass::Get(hObject);
 			DamageInfo damage(1000.0f, &g_vUp, pPos, m_hObject, m_hObject, 0x20, 1, false, 5);
 			pObject->Unknown20(&damage);
 		}
@@ -1578,7 +1620,7 @@ void CPlayerObj::Respawn(char *pStartName, int nUnused)
 {
 	PlayerStart *pStart = SelectStart();
 	DVector vPos, vAngles;
-	vAngles.x = 0.0f;
+	vAngles.x = vAngles.y = 0.0f;
 	vPos.x = vPos.y = vPos.z = 0.0f;
 
 	if(!pStart)
@@ -1669,7 +1711,7 @@ void CPlayerObj::LoadDefaults(char *pStartName, int nLoadType)
 	PlayerStart *pStart = FindStart(pStartName);
 	DVector vPos, vAngles;
 	DRotation rRot;
-	vAngles.x = 0.0f;
+	vAngles.x = vAngles.y = 0.0f;
 	vPos.x = vPos.y = vPos.z = 0.0f;
 
 	if(pStart)
@@ -1850,7 +1892,7 @@ bool CPlayerObj::LoadGame(char *pSaveName, char *pPlayerName, int nLoadType)
 		LoadStats(&pWorld->m_Stats[1]);
 	else if(nLoadType == 3)
 	{
-		m_Unknown268 = pWorld->m_Stats[2].m_fStartTime;
+		m_Unknown268 = pWorld->m_Stats[2].GetStartTime();
 		LoadStats(&pWorld->m_Stats[1]);
 		g_LevelStats.m_nArmor = pWorld->m_Stats[1].m_nArmor;
 		g_LevelStats.m_Unknown190 = pWorld->m_Stats[1].m_Unknown190;
@@ -1877,23 +1919,23 @@ void CPlayerObj::SetTimes(CSaveWorldItem *pWorld, int nLoadType)
 		case 1:
 		case 2:
 		case 7:
-			m_Unknown268 = m_Unknown274 = m_Unknown26c = 0.0f;
+			m_Unknown26c = m_Unknown274 = m_Unknown268 = 0.0f;
 			break;
 
 		case 5:
-			m_Unknown268 = m_Unknown274 = pWorld->m_Stats[1].m_fStartTime;
+			m_Unknown268 = m_Unknown274 = Val(pWorld->m_Stats[1].m_fStartTime);
 			m_Unknown26c = 0.0f;
 			break;
 
 		case 3:
 		case 4:
-			m_Unknown268 = m_Unknown274 = pWorld->m_Stats[1].m_fStartTime;
+			m_Unknown268 = m_Unknown274 = Val(pWorld->m_Stats[1].m_fStartTime);
 			m_Unknown26c = 0.0f;
 			break;
 
 		case 6:
-			m_Unknown268 = m_Unknown274 = pWorld->m_Stats[1].m_fStartTime;
-			m_Unknown26c = pWorld->m_Stats[0].m_fEndTime;
+			m_Unknown268 = m_Unknown274 = Val(pWorld->m_Stats[1].m_fStartTime);
+			m_Unknown26c = Val(pWorld->m_Stats[0].m_fEndTime);
 			break;
 	}
 }
@@ -1907,15 +1949,15 @@ void CPlayerObj::SetTimes(CSaveWorldItem *pWorld, int nLoadType)
 void CPlayerObj::LoadCharacter(bool bLocal)
 {
 	char *pModel = 0;
-	char *pSkin = 0;
 	char *pTorso = 0;
+	char *pSkin = 0;
 
 	switch(m_nCharacter)
 	{
 		case 0:
 			pModel = "models/player/starbearer/pablo.abc";
-			pTorso = "models/player/starbearer/pablo_torso.abc";
 			pSkin = "skins/player/starbearer/pablo_m.dtx";
+			pTorso = "models/player/starbearer/pablo_torso.abc";
 			if(!g_pServerShell->IsMultiplayer())
 				pSkin = "skins/player/starbearer/pablo.dtx";
 			m_pGibInfo = g_ModelMgr.AddKnown(10);
@@ -1923,8 +1965,8 @@ void CPlayerObj::LoadCharacter(bool bLocal)
 
 		case 1:
 			pModel = "models/player/beastking/patrick.abc";
-			pTorso = "models/player/beastking/patrick_torso.abc";
 			pSkin = "skins/player/beastking/patrick_m.dtx";
+			pTorso = "models/player/beastking/patrick_torso.abc";
 			if(!g_pServerShell->IsMultiplayer())
 				pSkin = "skins/player/beastking/patrick.dtx";
 			m_pGibInfo = g_ModelMgr.AddKnown(11);
@@ -1932,8 +1974,8 @@ void CPlayerObj::LoadCharacter(bool bLocal)
 
 		case 2:
 			pModel = "models/player/celestial/andy.abc";
-			pTorso = "models/player/celestial/andy_torso.abc";
 			pSkin = "skins/player/celestial/andy_m.dtx";
+			pTorso = "models/player/celestial/andy_torso.abc";
 			if(!g_pServerShell->IsMultiplayer())
 				pSkin = "skins/player/celestial/andy.dtx";
 			m_pGibInfo = g_ModelMgr.AddKnown(12);
@@ -1941,8 +1983,8 @@ void CPlayerObj::LoadCharacter(bool bLocal)
 
 		case 3:
 			pModel = "models/player/demon/gabe.abc";
-			pTorso = "models/player/demon/gabe_torso.abc";
 			pSkin = "skins/player/demon/gabe_m.dtx";
+			pTorso = "models/player/demon/gabe_torso.abc";
 			if(!g_pServerShell->IsMultiplayer())
 				pSkin = "skins/player/demon/gabe.dtx";
 			m_pGibInfo = g_ModelMgr.AddKnown(13);
@@ -1987,13 +2029,13 @@ void CPlayerObj::UpdateArmor(DDWORD dwOld)
 	DBYTE bGauntlets = HasArmor(0x27);
 	DBYTE bBoots = HasArmor(0x28);
 	DBYTE bBelt = HasArmor(0x29);
-	DBYTE bOldArmor2a = (DBYTE)((dwOld >> 29) & 1);
+	DBYTE bOldArmor2a = HasPart(dwOld, 29);
 	DBYTE bArmor2a = HasArmor(0x2a);
-	DBYTE bOldArmor2c = (DBYTE)((dwOld >> 31) & 1);
+	DBYTE bOldArmor2c = HasPart(dwOld, 31);
 	DBYTE bArmor2c = HasArmor(0x2c);
 
 	float fHealth = 0.0f;
-	if(!((dwOld >> 28) & 1) && !((dwOld >> 27) & 1) && !((dwOld >> 26) & 1) && (bBelt || bBoots || bGauntlets))
+	if(!HasPart(dwOld, 28) && !HasPart(dwOld, 27) && !HasPart(dwOld, 26) && (bBelt || bBoots || bGauntlets))
 		fHealth = 100.0f;
 	if(!bOldArmor2a && bArmor2a)
 		fHealth = 200.0f;
@@ -2133,7 +2175,7 @@ void CPlayerObj::PackPitch(float fPitch, DDWORD *pFlags)
 		nPitch = (int)(fPitch * 80.850708f);
 	else
 		nPitch = (int)(fPitch * 80.850708f);
-	((PlayerFlags*)pFlags)->m_nPitch = nPitch;
+	((PlayerFlags*)pFlags)->m_nPitch = (DBYTE)nPitch;
 }
 
 
@@ -2209,18 +2251,18 @@ void CPlayerObj::HandlePosition(HMESSAGEREAD hMessage)
 	vVel.z = (float)(short)g_pServerDE->ReadFromMessageWord(hMessage);
 	DBYTE nFlags = g_pServerDE->ReadFromMessageByte(hMessage);
 
-	if(nIndex != m_nPosIndex)
+	if(m_nPosIndex != nIndex)
 		return;
 
 	DDWORD dwFlags = g_pServerDE->GetObjectFlags(m_hObject);
 	if(nFlags & 0x01)
+		dwFlags |= 0x2000;
+	else
+		dwFlags &= ~0x2000;
+	if(nFlags & 0x02)
 		dwFlags |= FLAG_GOTHRUWORLD;
 	else
 		dwFlags &= ~FLAG_GOTHRUWORLD;
-	if(nFlags & 0x02)
-		dwFlags |= 0x200000;
-	else
-		dwFlags &= ~0x200000;
 	g_pServerDE->SetObjectFlags(m_hObject, dwFlags);
 
 	if((nFlags & 0x10) && !m_bCrouch)
@@ -2241,7 +2283,10 @@ void CPlayerObj::HandlePosition(HMESSAGEREAD hMessage)
 	g_pServerDE->Physics()->SetVelocity(m_hObject, &vVel);
 	g_pServerDE->GetObjectPos(m_hObject, &vOld);
 	nFlags &= 0x08;
-	g_pServerDE->Physics()->MoveObject(m_hObject, &vPos, nFlags ? 1 : 0);
+	if(nFlags)
+		g_pServerDE->Physics()->MoveObject(m_hObject, &vPos, 1);
+	else
+		g_pServerDE->Physics()->MoveObject(m_hObject, &vPos, 0);
 
 	DVector vMove;
 	VEC_SUB(vMove, vPos, vOld);
@@ -2269,13 +2314,16 @@ void CPlayerObj::HandlePosition(HMESSAGEREAD hMessage)
 		}
 	}
 	else if(bOldSlide == true && !m_bSlide)
-		m_vStartPos = vOld;
+	{
+		VEC_COPY(m_vStartPos, vOld);
+	}
 
-	m_vStartVel = vVel;
+	VEC_COPY(m_vStartVel, vVel);
 
-	g_pServerDE->GetObjectPos(m_hObject, &vNow);
-	VEC_SUB(vMove, vPos, vNow);
-	float fDist = VEC_MAG(vMove);
+	DVector vNow2, vMove2;
+	g_pServerDE->GetObjectPos(m_hObject, &vNow2);
+	VEC_SUB(vMove2, vPos, vNow2);
+	float fDist = VEC_MAG(vMove2);
 	if(fDist > 0.001f)
 	{
 		if(!(g_pServerDE->GetObjectUserFlags(m_hObject) & 1) && fDist >= 256.0f)
@@ -2293,9 +2341,9 @@ void CPlayerObj::HandleFlags(HMESSAGEREAD hMessage)
 
 	DDWORD dwFlags = g_pServerDE->GetObjectFlags(m_hObject);
 	if(nFlags & 0x01)
-		dwFlags |= FLAG_GOTHRUWORLD;
+		dwFlags |= 0x2000;
 	else
-		dwFlags &= ~FLAG_GOTHRUWORLD;
+		dwFlags &= ~0x2000;
 	if(nFlags & 0x02)
 		dwFlags |= 0x200000;
 	else
@@ -2493,7 +2541,8 @@ bool CPlayerObj::GiveItem(int nID, int nCount, bool bSend)
 		int nHave = m_pInventory->GetCount(nID);
 		if(nHave < nMax)
 		{
-			if(nHave + nCount > nMax)
+			nHave += nCount;
+			if(nHave > nMax)
 				nCount += nMax - nHave;
 			((Inventory*)m_pInventory)->Add(nID, nCount);
 			bAdded = true;
@@ -2588,9 +2637,9 @@ bool CPlayerObj::CanTakeItem(pickupItem_t *pItem)
 				return true;
 		}
 		else if(nID > 2 && nID < 0x0f)
-			return pNode == 0;
+			return pNode ? false : true;
 		else if(nID > 0x26 && nID < 0x2d)
-			return HasArmor(nID) != true;
+			return HasArmor(nID) == true ? false : true;
 	}
 	return false;
 }
@@ -2775,10 +2824,10 @@ void CPlayerObj::SendDeath(DamageInfo *pDamage, bool bGib)
 		case 8:		nText = RandomInt(2) + 25;		break;
 	}
 
-	DBYTE nClient = (DBYTE)g_pServerDE->GetClientID(m_hClient);
+	DBYTE nClient = GetClientNumber(m_hClient);
 	DBYTE nKiller = nClient;
 	if(pKiller)
-		nKiller = (DBYTE)g_pServerDE->GetClientID(pKiller->m_hClient);
+		nKiller = GetClientNumber(pKiller->m_hClient);
 
 	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(0, MID_DEATH_MSG);
 	g_pServerDE->WriteToMessageByte(hWrite, nKiller);
@@ -2818,7 +2867,8 @@ void CPlayerObj::AddSplat(SplatInfo *pInfo)
 
 void CPlayerObj::StartInvulnerability(float fTime)
 {
-	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(m_hClient, MID_HUD_TIME_SETTIMER);
+	HCLIENT hClient = m_hClient;
+	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(hClient, MID_HUD_TIME_SETTIMER);
 	g_pServerDE->WriteToMessageByte(hWrite, 0);
 	g_pServerDE->WriteToMessageFloat(hWrite, fTime);
 	g_pServerDE->EndMessage(hWrite);
@@ -2839,7 +2889,8 @@ void CPlayerObj::StopInvulnerability()
 
 void CPlayerObj::StartRage(float fTime)
 {
-	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(m_hClient, MID_HUD_TIME_SETTIMER);
+	HCLIENT hClient = m_hClient;
+	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(hClient, MID_HUD_TIME_SETTIMER);
 	g_pServerDE->WriteToMessageByte(hWrite, 1);
 	g_pServerDE->WriteToMessageFloat(hWrite, fTime);
 	g_pServerDE->EndMessage(hWrite);
@@ -2860,7 +2911,8 @@ void CPlayerObj::StopRage()
 
 bool CPlayerObj::EnterLiquid(int nLiquid)
 {
-	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(m_hClient, MID_HUD_TIME_SETTIMER);
+	HCLIENT hClient = m_hClient;
+	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(hClient, MID_HUD_TIME_SETTIMER);
 	if(nLiquid == 10)
 		g_pServerDE->WriteToMessageByte(hWrite, 6);
 	else
@@ -2873,7 +2925,8 @@ bool CPlayerObj::EnterLiquid(int nLiquid)
 
 void CPlayerObj::LeaveLiquid(int nLiquid)
 {
-	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(m_hClient, MID_HUD_TIME_CLEARTIMER);
+	HCLIENT hClient = m_hClient;
+	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(hClient, MID_HUD_TIME_CLEARTIMER);
 	if(nLiquid == 10)
 		g_pServerDE->WriteToMessageByte(hWrite, 6);
 	else
@@ -2884,7 +2937,8 @@ void CPlayerObj::LeaveLiquid(int nLiquid)
 
 bool CPlayerObj::StartPurifier(float fTime)
 {
-	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(m_hClient, MID_HUD_TIME_SETTIMER);
+	HCLIENT hClient = m_hClient;
+	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(hClient, MID_HUD_TIME_SETTIMER);
 	g_pServerDE->WriteToMessageByte(hWrite, 3);
 	g_pServerDE->WriteToMessageFloat(hWrite, fTime);
 	g_pServerDE->EndMessage(hWrite);
@@ -2955,9 +3009,9 @@ void CPlayerObj::SaveStats(PlayerStats *pStats)
 
 	pStats->m_nCharacter = m_nCharacter;
 	pStats->m_nEndScore = m_Unknown254;
-	pStats->m_fEndTime = m_Unknown26c;
-	pStats->m_fStartTime = m_Unknown268;
-	pStats->m_fDistance = g_LevelStats.m_fDistance;
+	pStats->m_fEndTime = Val(m_Unknown26c);
+	pStats->m_fStartTime = Val(m_Unknown268);
+	pStats->m_fDistance = g_LevelStats.GetDistance();
 	pStats->m_nPlayerArmor = m_dwArmor;
 	pStats->m_fHealth = m_fHealth;
 	if(m_pWeapon && m_pWeapon->m_pType)
@@ -3057,7 +3111,7 @@ void CPlayerObj::SetFirstStats(PlayerStats *pStats)
 	pStats->m_nCharacter = g_LevelStats.GetCharacter();
 	pStats->m_nEndScore = m_Unknown254;
 	pStats->m_fEndTime = 0.0f;
-	pStats->m_fStartTime = m_Unknown268;
+	pStats->m_fStartTime = Val(m_Unknown268);
 	pStats->m_fDistance = 0.0f;
 	pStats->m_fHealth = MAX_HEALTH;
 }
@@ -3067,7 +3121,7 @@ void CPlayerObj::LoadStats(PlayerStats *pStats)
 {
 	m_pInventory->Clear(true);
 	m_nCharacter = pStats->m_nCharacter;
-	m_Unknown268 = pStats->m_fStartTime;
+	m_Unknown268 = Val(pStats->m_fStartTime);
 	m_Unknown254 = pStats->m_nEndScore;
 
 	for(SaveItem *pItem = pStats->m_Items.m_pFirst; pItem; pItem = pItem->m_pNext)
@@ -3088,9 +3142,10 @@ void CPlayerObj::LoadStats(PlayerStats *pStats)
 
 	m_fHealth = pStats->m_fHealth;
 	m_nWeaponReady = pStats->m_nWeapon;
-	g_LevelStats.m_fDistance = pStats->m_fDistance;
+	g_LevelStats.m_fDistance = Val(pStats->m_fDistance);
 
-	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(m_hClient, MID_HUD_SCORE);
+	HCLIENT hClient = m_hClient;
+	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(hClient, MID_HUD_SCORE);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_Unknown254);
 	g_pServerDE->EndMessage(hWrite);
 }
@@ -3112,19 +3167,14 @@ int CPlayerObj::GetLiquidLevel(HOBJECT hLiquid)
 	vFeet.z = vPos.z;
 	g_pServerDE->GetPointContainers(&vFeet, hList, 8);
 
-	for(int i=0; i < 8; i++)
-	{
-		if(hList[i] == hLiquid)
-			break;
-	}
-	if(i >= 8)
+	if(!InList(hList, 8, hLiquid))
 		return 0;
 
 	DVector vMin, vMax, vLiquid;
 	g_pPhysicsLT->GetObjectDims(hLiquid, &vMin, &vMax);
 	g_pServerDE->GetObjectPos(hLiquid, &vLiquid);
-	float fTop = vLiquid.y + vMax.y;
-	float fDepth = fTop - vFeet.y;
+	vPos.y = vLiquid.y + vMax.y;
+	float fDepth = vPos.y - vFeet.y;
 	if(fDepth <= 0.0f)
 		return 0;
 
@@ -3135,26 +3185,24 @@ int CPlayerObj::GetLiquidLevel(HOBJECT hLiquid)
 	int nLevel = (int)(fDepth / (fHeight * 0.2f)) + 1;
 	if(nLevel > LEVEL_UNDER)
 		nLevel = LEVEL_UNDER;
-	if(nLevel >= LEVEL_UNDER && m_vAimPos.y > fTop)
+	if(nLevel >= LEVEL_UNDER && m_vAimPos.y > vPos.y)
 		nLevel = LEVEL_UNDER - 1;
 	return nLevel;
 }
 
 
-DVector CPlayerObj::GetEyeOffset()
+void CPlayerObj::GetEyeOffset(DVector *pOffset)
 {
-	DVector vOffset;
 	if(!m_bCrouch)
 	{
-		vOffset = s_vDims;
-		vOffset.y -= 12.0f;
+		VEC_COPY(*pOffset, s_vDims);
+		pOffset->y -= 12.0f;
 	}
 	else
 	{
-		vOffset = s_vDuckDims;
-		vOffset.y -= 6.0f;
+		VEC_COPY(*pOffset, s_vDuckDims);
+		pOffset->y -= 6.0f;
 	}
-	return vOffset;
 }
 
 
@@ -3162,7 +3210,8 @@ void CPlayerObj::AddKillScore(int nScore)
 {
 	m_Unknown254 += nScore;
 
-	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(m_hClient, MID_HUD_SCORE);
+	HCLIENT hClient = m_hClient;
+	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(hClient, MID_HUD_SCORE);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_Unknown254);
 	g_pServerDE->EndMessage(hWrite);
 }
@@ -3274,7 +3323,8 @@ void CPlayerObj::SendAngles(float fPitch, float fYaw, float fRoll, DBYTE bForce)
 	DVector vAngles;
 	VEC_SET(vAngles, fPitch, fYaw, fRoll);
 
-	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(m_hClient, MID_PLAYER_ORIENTATION);
+	HCLIENT hClient = m_hClient;
+	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(hClient, MID_PLAYER_ORIENTATION);
 	g_pServerDE->WriteToMessageVector(hWrite, &vAngles);
 	g_pServerDE->WriteToMessageByte(hWrite, bForce);
 	g_pServerDE->EndMessage(hWrite);
@@ -3321,5 +3371,226 @@ bool CPlayerObj::Unknown24()
 
 bool CPlayerObj::Unknown21()
 {
-	return g_pServerShell->IsMultiplayer();
+	return g_pServerShell->m_GameInfo.m_nType ? true : false;
+}
+
+
+void CPlayerObj::CreateWeapons()
+{
+	memset(m_Weapons, 0, sizeof(m_Weapons));
+
+	m_Weapons[6] = new MagmaCannonWeapon(this);
+	m_Weapons[2] = new PunisherWeapon(this);
+	m_Weapons[7] = new ZeroCannonWeapon(this);
+	m_Weapons[3] = new ThornBladeWeapon(this);
+	m_Weapons[0] = new FistsWeapon(this);
+	m_Weapons[1] = new BeastClawsWeapon(this);
+	m_Weapons[4] = new TwisterWeapon(this);
+	m_Weapons[5] = new ScourgeWeapon(this);
+	m_Weapons[8] = new WindBladeWeapon(this);
+	m_Weapons[9] = new DracoWeapon(this);
+	m_Weapons[10] = new GalaxionWeapon(this);
+	m_Weapons[11] = new SpiritLanceWeapon(this);
+	m_Weapons[12] = new StargazeWeapon(this);
+}
+
+
+void CPlayerObj::DestroyWeapons()
+{
+	m_pWeapon = 0;
+	for(int i = 0; i < NUM_PLAYERWEAPONS; i++)
+	{
+		if(m_Weapons[i])
+		{
+			delete m_Weapons[i];
+			m_Weapons[i] = 0;
+		}
+	}
+}
+
+
+void CPlayerObj::Trigger(char *pText)
+{
+	PlayerCommands commands;
+	commands.Run(this, pText);
+}
+
+
+// Turns the player to a position.
+void CPlayerObj::LookAt(DVector *pTarget, bool bForce)
+{
+	DVector vPos;
+	g_pServerDE->GetObjectPos(m_hObject, &vPos);
+
+	DVector vOffset;
+	GetEyeOffset(&vOffset);
+	DVector vEye;
+	VEC_ADD(vEye, vPos, vOffset);
+
+	DVector vDir;
+	VEC_SUB(vDir, *pTarget, vEye);
+	VEC_NORM(vDir);
+	SendForward(&vDir, bForce);
+}
+
+
+void CPlayerObj::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)
+{
+	g_pServerDE->WriteToMessageHMessageRead(hWrite, m_hLoadMessage);
+	g_ItemCounts.Save(hWrite);
+	SaveFloat(hWrite, m_fWalkVel);
+	SaveFloat(hWrite, m_fRunVel);
+	SaveFloat(hWrite, m_Unknown0a8);
+	SaveFloat(hWrite, m_fJumpVel);
+	SaveFloat(hWrite, m_Unknown0b0);
+	SaveFloat(hWrite, m_Unknown0b4);
+	SaveFloat(hWrite, m_Unknown0b8);
+	SaveFloat(hWrite, m_Unknown0bc);
+	SaveFloat(hWrite, m_Unknown0c0);
+	SaveFloat(hWrite, m_Unknown0c4);
+	SaveFloat(hWrite, m_fPitch);
+	SaveFloat(hWrite, m_fYaw);
+	g_pServerDE->WriteToMessageVector(hWrite, &m_vAimPos);
+	g_pServerDE->WriteToMessageRotation(hWrite, &m_rAimRot);
+	g_pServerDE->WriteToMessageDWord(hWrite, (DDWORD)m_hClient);
+	g_pServerDE->WriteToMessageDWord(hWrite, m_dwFlags);
+	g_pServerDE->WriteToMessageWord(hWrite, m_nUpdateFlags);
+	g_pServerDE->WriteToMessageByte(hWrite, m_bForceMove);
+	g_pServerDE->WriteToMessageDWord(hWrite, m_dwForceMove);
+	g_pServerDE->WriteToMessageDWord(hWrite, m_dwChanges);
+	g_pServerDE->WriteToMessageDWord(hWrite, m_dwMoveFlags);
+	g_pServerDE->WriteToMessageByte(hWrite, m_bSlide);
+	g_pServerDE->WriteToMessageByte(hWrite, m_Unknown13a);
+	g_pServerDE->WriteToMessageByte(hWrite, m_Unknown13c);
+	g_pServerDE->WriteToMessageByte(hWrite, m_Unknown13d);
+	g_pServerDE->WriteToMessageByte(hWrite, m_bInvulnerable);
+	g_pServerDE->WriteToMessageByte(hWrite, m_bGodMode);
+	g_pServerDE->WriteToMessageByte(hWrite, m_Unknown140);
+	g_pServerDE->WriteToMessageByte(hWrite, m_Unknown141);
+	m_InvulnerableTimer.Save(hWrite);
+	m_RageTimer.Save(hWrite);
+	SaveFloat(hWrite, m_Unknown180);
+	g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)m_nState);
+	g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)m_nLiquid);
+	g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)m_nLastLiquid);
+	g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)m_nNewState);
+	g_pServerDE->WriteToMessageByte(hWrite, m_nPosIndex);
+	SaveFloat(hWrite, m_Unknown1b4);
+	SaveFloat(hWrite, m_fAir);
+	m_pCamera->Save(hWrite, dwParam);
+	m_pContainers->Save(hWrite);
+	g_pServerDE->WriteToLoadSaveMessageObject(hWrite, m_hNodeVolume);
+	SaveFloat(hWrite, m_fMaxHealth);
+	SaveFloat(hWrite, m_fHealth);
+	SaveFloat(hWrite, m_fGibDamage);
+	SaveFloat(hWrite, m_fSentHealth);
+	SaveFloat(hWrite, m_fSentAir);
+	SaveFloat(hWrite, m_fKeyTime);
+	g_pServerDE->WriteToMessageByte(hWrite, m_nLastKey);
+	g_pServerDE->WriteToMessageString(hWrite, m_Name);
+	g_pServerDE->WriteToMessageString(hWrite, m_Title);
+	g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)m_nTeam);
+	g_pServerDE->WriteToMessageDWord(hWrite, m_nScore);
+	g_pServerDE->WriteToMessageDWord(hWrite, m_Unknown254);
+	SaveFloat(hWrite, m_fColor);
+	SaveFloat(hWrite, m_fBrightness);
+	g_pServerDE->WriteToMessageDWord(hWrite, m_dwArmor);
+	g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)m_nCharacter);
+	SaveFloat(hWrite, m_Unknown268);
+	SaveFloat(hWrite, m_Unknown26c);
+	SaveFloat(hWrite, m_Unknown274);
+	g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)m_nWeaponReady);
+	g_pServerDE->WriteToMessageVector(hWrite, &m_vStartVel);
+	g_pServerDE->WriteToMessageVector(hWrite, &m_vStartPos);
+	SaveFloat(hWrite, m_fDeathTime);
+	g_pServerDE->WriteToMessageByte(hWrite, m_Unknown29c);
+	g_pServerDE->WriteToMessageByte(hWrite, m_bCrouch);
+
+	DVector vPos;
+	g_pServerDE->GetObjectPos(m_hObject, &vPos);
+}
+
+
+void CPlayerObj::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
+{
+	m_hLoadMessage = g_pServerDE->ReadFromMessageHMessageRead(hRead);
+	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(0, MID_PLAYER_LOADCLIENT);
+	g_pServerDE->WriteToMessageHMessageRead(hWrite, m_hLoadMessage);
+	g_pServerDE->EndHMessageRead(m_hLoadMessage);
+	g_pServerDE->EndMessage(hWrite);
+
+	g_ItemCounts.Load(hRead);
+	m_fWalkVel = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_fRunVel = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_Unknown0a8 = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_fJumpVel = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_Unknown0b0 = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_Unknown0b4 = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_Unknown0b8 = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_Unknown0bc = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_Unknown0c0 = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_Unknown0c4 = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_fPitch = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_fYaw = g_pServerDE->ReadFromMessageFloat(hRead);
+	g_pServerDE->ReadFromMessageVector(hRead, &m_vAimPos);
+	g_pServerDE->ReadFromMessageRotation(hRead, &m_rAimRot);
+	m_hClient = (HCLIENT)g_pServerDE->ReadFromMessageDWord(hRead);
+	m_dwFlags = g_pServerDE->ReadFromMessageDWord(hRead);
+	m_nUpdateFlags = g_pServerDE->ReadFromMessageWord(hRead);
+	LoadBool(hRead, &m_bForceMove);
+	m_dwForceMove = g_pServerDE->ReadFromMessageDWord(hRead);
+	m_dwChanges = g_pServerDE->ReadFromMessageDWord(hRead);
+	m_dwMoveFlags = g_pServerDE->ReadFromMessageDWord(hRead);
+	LoadBool(hRead, &m_bSlide);
+	LoadBool(hRead, &m_Unknown13a);
+	LoadBool(hRead, &m_Unknown13c);
+	LoadBool(hRead, &m_Unknown13d);
+	LoadBool(hRead, &m_bInvulnerable);
+	LoadBool(hRead, &m_bGodMode);
+	LoadBool(hRead, &m_Unknown140);
+	LoadBool(hRead, &m_Unknown141);
+	m_InvulnerableTimer.Load(hRead);
+	m_RageTimer.Load(hRead);
+	m_Unknown180 = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_nState = g_pServerDE->ReadFromMessageByte(hRead);
+	m_nLiquid = g_pServerDE->ReadFromMessageByte(hRead);
+	m_nLastLiquid = g_pServerDE->ReadFromMessageByte(hRead);
+	m_nNewState = g_pServerDE->ReadFromMessageByte(hRead);
+	m_nPosIndex = g_pServerDE->ReadFromMessageByte(hRead);
+	m_Unknown1b4 = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_fAir = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_pCamera->Load(hRead, dwParam);
+	m_pContainers->Load(hRead);
+	g_pServerDE->ReadFromLoadSaveMessageObject(hRead, &m_hNodeVolume);
+	m_fMaxHealth = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_fHealth = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_fGibDamage = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_fSentHealth = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_fSentAir = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_fKeyTime = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_nLastKey = g_pServerDE->ReadFromMessageByte(hRead);
+	SetName(g_pServerDE->ReadFromMessageString(hRead));
+	SetTitle(g_pServerDE->ReadFromMessageString(hRead));
+	m_nTeam = g_pServerDE->ReadFromMessageByte(hRead);
+	m_nScore = g_pServerDE->ReadFromMessageDWord(hRead);
+	m_Unknown254 = g_pServerDE->ReadFromMessageDWord(hRead);
+	m_fColor = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_fBrightness = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_dwArmor = g_pServerDE->ReadFromMessageDWord(hRead);
+	m_nCharacter = g_pServerDE->ReadFromMessageByte(hRead);
+	m_Unknown268 = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_Unknown26c = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_Unknown274 = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_nWeaponReady = g_pServerDE->ReadFromMessageByte(hRead);
+	g_pServerDE->ReadFromMessageVector(hRead, &m_vStartVel);
+	g_pServerDE->ReadFromMessageVector(hRead, &m_vStartPos);
+	m_fDeathTime = g_pServerDE->ReadFromMessageFloat(hRead);
+	LoadBool(hRead, &m_Unknown29c);
+	LoadBool(hRead, &m_bCrouch);
+
+	DVector vPos;
+	g_pServerDE->GetObjectPos(m_hObject, &vPos);
+
+	m_nPosIndex++;
+	m_dwChanges |= 0x15;
 }

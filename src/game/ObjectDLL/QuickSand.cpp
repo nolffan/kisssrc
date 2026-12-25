@@ -77,7 +77,8 @@ void CQuickSand::AffectPhysics(void *pData)
 	float fEyes;
 	if(pPlayer)
 	{
-		DVector vEyes = pPlayer->GetEyeOffset();
+		DVector vEyes;
+		pPlayer->GetEyeOffset(&vEyes);
 		fEyes = vEyes.y + vPos.y;
 	}
 	else

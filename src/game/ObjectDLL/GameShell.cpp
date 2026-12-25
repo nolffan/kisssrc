@@ -18,9 +18,11 @@
 #include "MultiMgr.h"
 #include "ObjectCreate.h"
 #include "ObjectMessage.h"
+#include "PickupItem.h"
 #include "PlayerObj.h"
 #include "Print.h"
 #include "Rotation.h"
+#include "SaveFile.h"
 #include "ServerShell.h"
 #include "SessionName.h"
 #include "StringTable.h"
@@ -79,18 +81,6 @@ class CarryOver
 		int		m_nCharacter;					// +0x04
 };
 extern CarryOver	g_CarryOver;
-
-// The folder of the saved games of one player.
-class SaveFolder
-{
-	public:
-				SaveFolder(char *pPlayerName);	// 0x100cfb60
-				~SaveFolder();					// 0x100cfbf0
-		void	Prepare(char *pSaveName);		// 0x100cffa0
-		void	GetFolder(char *pSaveName, char *pBuf, int nLen);	// 0x100d0040
-
-		DDWORD	m_Unknown00[132];
-};
 
 // 0x10156ed8: a list with a fixed number of items.
 class PoolItem
@@ -156,20 +146,6 @@ class Unknown1015bb94
 		void	Update();						// 0x100d6c60
 };
 extern Unknown1015bb94	g_Unknown1015bb94;
-
-// 0x1015bcc8
-struct Unknown1015bcc8
-{
-	void	Clear()
-	{
-		m_Unknown10 = 0;
-		m_Unknown[0] = m_Unknown[1] = m_Unknown[2] = m_Unknown[3] = 0;
-	}
-
-	DDWORD	m_Unknown[4];
-	DDWORD	m_Unknown10;
-};
-extern Unknown1015bcc8	g_Unknown1015bcc8;
 
 // The models and sounds at 0x10143718.
 struct ItemEffect
@@ -1010,7 +986,7 @@ void ServerShell::OnLoadWorld(DDWORD param1, DDWORD param2)
 	if(g_pMarkerList)
 		g_pMarkerList->DeleteAll();
 
-	g_Unknown1015bcc8.Clear();
+	g_ItemCounts.Clear();
 	m_bIntermission = false;
 
 	if(g_pServerShell->m_GameInfo.m_nType == GAMETYPE_SINGLEPLAYER)

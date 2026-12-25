@@ -20,6 +20,7 @@
 #include "Print.h"
 #include "Random.h"
 #include "ServerShell.h"
+#include "TextUtil.h"
 
 extern ServerDE	*g_pServerDE;
 extern int		g_nDifficulty;				// 0x1015b678
@@ -36,7 +37,6 @@ extern bool		g_bFreeAmmo;				// 0x10156784
 
 float	GetLevelVar(char *pName);					// 0x1003e720
 void	SetLevelVar(char *pName, float fValue);		// 0x1003e350
-int		ParseArgs(char *pText, char **ppArgs);		// 0x10103940: cuts the text into words
 bool	ParseFloat(char *pText, float *pValue);		// 0x10103b20
 int		GetDamageBars();							// 0x100ea690
 void	SetDamageBars(int nMode);					// 0x100ea670

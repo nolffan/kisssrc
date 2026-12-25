@@ -34,7 +34,7 @@ float	g_fPowerupRespawnTime = -1.0f;
 
 int		g_nLevelItems;
 int		g_nLevelItemsTaken;
-int		g_nItemsBySource[ITEMSOURCE_NONE];
+ItemCounts	g_ItemCounts;
 
 
 BEGIN_CLASS(pickupItem_t)
@@ -545,8 +545,8 @@ void pickupItem_t::Remove(bool bForce)
 
 	if(m_nSource != ITEMSOURCE_NONE)
 	{
-		g_nItemsBySource[m_nSource]--;
-		g_nItemsBySource[ITEMSOURCE_ALL]--;
+		g_ItemCounts.m_nSource[m_nSource]--;
+		g_ItemCounts.m_nAll--;
 	}
 }
 
@@ -604,8 +604,8 @@ void pickupItem_t::SetSource(int nSource)
 
 	if(nSource != ITEMSOURCE_NONE)
 	{
-		g_nItemsBySource[nSource]++;
-		g_nItemsBySource[ITEMSOURCE_ALL]++;
+		g_ItemCounts.m_nSource[nSource]++;
+		g_ItemCounts.m_nAll++;
 	}
 }
 
@@ -1118,3 +1118,26 @@ ItemUseFn g_ItemUseFns[NUM_ITEMS] =
 	UseArmor,
 	0, 0
 };
+
+
+void ItemCounts::Save(HMESSAGEWRITE hWrite)
+{
+	g_pServerDE->WriteToMessageDWord(hWrite, m_nAll);
+	g_pServerDE->WriteToMessageByte(hWrite, NUM_ITEMSOURCES);
+	for(int i = 0; i < NUM_ITEMSOURCES; i++)
+		g_pServerDE->WriteToMessageDWord(hWrite, m_nSource[i]);
+}
+
+
+void ItemCounts::Load(HMESSAGEREAD hRead)
+{
+	m_nAll = g_pServerDE->ReadFromMessageDWord(hRead);
+	int nCount = g_pServerDE->ReadFromMessageByte(hRead);
+	for(int i = 0; i < nCount; i++)
+	{
+		if(i < NUM_ITEMSOURCES)
+			m_nSource[i] = g_pServerDE->ReadFromMessageDWord(hRead);
+		else
+			g_pServerDE->ReadFromMessageDWord(hRead);
+	}
+}

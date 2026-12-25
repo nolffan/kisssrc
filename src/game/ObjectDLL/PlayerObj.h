@@ -51,6 +51,8 @@ enum
 #define ARMOR_2C	0x80000000
 #define ARMOR_ALL	0xfc000000
 
+#define NUM_PLAYERWEAPONS	13
+
 // The size is 0x2b8.
 class CPlayerObj : public CBaseClass
 {
@@ -66,6 +68,8 @@ class CPlayerObj : public CBaseClass
 		virtual void	Update();							// 0x100efbc0
 		virtual void	ModelStringKey(void *pData);		// 0x100f4310
 		virtual void	Crush(ObjectRef hObject);			// 0x100f5bf0
+		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);		// 0x100f62f0
+		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);	// 0x100f5d70
 		virtual void	Unknown16();						// 0x100f5d10
 		virtual void	Unknown20(DamageInfo *pDamage);		// 0x100f3bc0
 		virtual bool	Unknown21();						// 0x100f5d50: true in a multiplayer game
@@ -102,7 +106,7 @@ class CPlayerObj : public CBaseClass
 
 		static bool	IsClass(HOBJECT &hObject);			// 0x100ee900
 
-		DVector		GetEyeOffset();						// 0x100f5440: name ours
+		void		GetEyeOffset(DVector *pOffset);			// 0x100f5440: name ours
 		void		PlayVoice(char *pName);				// 0x100f3b60: name ours
 		void		DamageTouch();							// 0x100f3870: a damage of 25, no type (name ours)
 		void		DamageRing();							// 0x100f38e0: a damage of 35, no type (name ours)
@@ -188,6 +192,8 @@ class CPlayerObj : public CBaseClass
 		void		SendYaw();											// 0x100f59f0
 		void		SendForward(DVector *pForward, bool bForce);		// 0x100f5b10
 		void		SendAngles(float fPitch, float fYaw, float fRoll, DBYTE bForce);	// 0x100f5b80
+		void		LookAt(DVector *pTarget, bool bForce);				// 0x100f5a50
+		void		Trigger(char *pText);								// 0x100f4da0
 		void		Reload();											// 0x100f1770
 		void		SendDirection();									// 0x100f3130
 		void		Unknown_100f3250();							// 0x100f3250
@@ -220,7 +226,7 @@ class CPlayerObj : public CBaseClass
 
 		PlayerInventory			*m_pInventory;	// +0x54
 		class PlayerWeapon		*m_pWeapon;		// +0x58
-		class PlayerWeapon		*m_Weapons[13];	// +0x5c
+		class PlayerWeapon		*m_Weapons[NUM_PLAYERWEAPONS];	// +0x5c
 		float		m_fCharge;				// +0x90: 1 - (1 - t)^30 or similar, from MID_WEAPON_ATTACK
 		float		m_fAttackTime;			// +0x94
 		PlayerCamera			*m_pCamera;		// +0x98
@@ -232,7 +238,10 @@ class CPlayerObj : public CBaseClass
 		float		m_Unknown0b0;
 		float		m_Unknown0b4;
 		float		m_Unknown0b8;
-		DBYTE		m_Unknown0bc[0x10];
+		float		m_Unknown0bc;
+		float		m_Unknown0c0;
+		float		m_Unknown0c4;
+		DDWORD		m_Unknown0c8;
 		Timer		m_DeathTimer;			// +0xcc
 		Timer		m_PingTimer;			// +0xe0
 		int			m_nPing;				// +0xf4: in milliseconds
@@ -257,6 +266,7 @@ class CPlayerObj : public CBaseClass
 		bool		m_bInvulnerable;		// +0x13e: from an item
 		bool		m_bGodMode;				// +0x13f
 		bool		m_Unknown140;			// +0x140: if true, the monsters do not attack ("Notarget")
+		bool		m_Unknown141;
 		Timer		m_InvulnerableTimer;
 		Timer		m_RageTimer;
 		Timer		m_ChaosHeartTimer;
@@ -300,7 +310,7 @@ class CPlayerObj : public CBaseClass
 		DVector		m_vStartVel;			// +0x280
 		DVector		m_vStartPos;			// +0x28c
 		float		m_fDeathTime;			// +0x298
-		DDWORD		m_Unknown29c;
+		bool		m_Unknown29c;
 		PlayerAnims	*m_pAnims;				// +0x2a0
 		bool		m_bCrouch;				// +0x2a4
 		float		m_fNextPain;			// +0x2a8

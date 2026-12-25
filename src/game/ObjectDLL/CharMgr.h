@@ -49,6 +49,27 @@ class CharList
 				Add(pNode->m_hObject);
 		}
 
+		bool		Has(HOBJECT hObject)
+		{
+			for(CharNode *pNode = m_pHead; pNode; pNode = pNode->m_pNext)
+			{
+				if(pNode->m_hObject == hObject)
+					return true;
+			}
+			return false;
+		}
+
+		// Puts the objects of this list that pOther does not have into pMissing.
+		void		GetMissing(CharList *pOther, CharList *pMissing)
+		{
+			pMissing->Clear();
+			for(CharNode *pNode = m_pHead; pNode; pNode = pNode->m_pNext)
+			{
+				if(!pOther->Has(pNode->m_hObject))
+					pMissing->Add(pNode->m_hObject);
+			}
+		}
+
 		CharNode	*m_pHead;
 		int			m_nCount;
 };

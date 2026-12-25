@@ -16,10 +16,26 @@ class CPlayerObj;
 #define SFX_ITEM			0x41
 
 // What put the item into the level.
-#define ITEMSOURCE_ALL		4		// the sum of the four sources
+#define NUM_ITEMSOURCES		4
 #define ITEMSOURCE_NONE		5
 
-extern int	g_nItemsBySource[ITEMSOURCE_NONE];		// 0x1015bcc8
+// The number of the items from each source. (The names are ours.)
+class ItemCounts
+{
+	public:
+
+		void		Clear()
+		{
+			m_nAll = 0;
+			m_nSource[0] = m_nSource[1] = m_nSource[2] = m_nSource[3] = 0;
+		}
+		void		Save(HMESSAGEWRITE hWrite);			// 0x100d8210
+		void		Load(HMESSAGEREAD hRead);			// 0x100d8260
+
+		int			m_nSource[NUM_ITEMSOURCES];			// +0x00
+		int			m_nAll;								// +0x10: the sum
+};
+extern ItemCounts	g_ItemCounts;					// 0x1015bcc8
 
 // The number of the items in the level that are not ammo or health.
 extern int	g_nLevelItems;							// 0x1015b694

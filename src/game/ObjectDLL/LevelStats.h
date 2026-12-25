@@ -47,6 +47,9 @@ class LevelStats
 		int				GetRealm()				{return m_nRealm;}
 		int				GetCharacter()			{return m_nCharacter;}
 		void			SetCharacter(int n)		{m_nCharacter = n;}
+		float			GetDistance()			{return m_fDistance;}
+		float			GetStartTime()			{return m_fStartTime;}
+		float			GetEndTime()			{return m_fEndTime;}
 
 		int				m_nCharacter;			// +0x04
 		int				m_nRealm;				// +0x08

@@ -1,6 +1,6 @@
 // ContainerTracker.h -- the containers that a player is in.
 //
-// object.lto 0x100d6ca0 to 0x100d7360. The names are ours.
+// object.lto 0x100d6ca0 to 0x100d74f0. The names are ours.
 
 #ifndef __CONTAINERTRACKER_H__
 #define __CONTAINERTRACKER_H__
@@ -28,6 +28,11 @@ class ContainerTracker
 		void			EnterVolume(HOBJECT hObject, HOBJECT hContainer);	// 0x100d7170
 		void			PlayOutSound(class CPlayerObj *pPlayer, char *pName, float fTime);	// 0x100d7240
 		void			LeaveVolume(HOBJECT hObject, HOBJECT hContainer);	// 0x100d7280
+
+		void			Save(HMESSAGEWRITE hWrite);						// 0x100d7350
+		void			Load(HMESSAGEREAD hRead);						// 0x100d73d0
+		void			SaveList(HMESSAGEWRITE hWrite, CharList *pList);	// 0x100d7440
+		void			LoadList(HMESSAGEREAD hRead, CharList *pList);		// 0x100d7480
 
 		HOBJECT			m_hObject;			// +0x04
 		DVector			m_vPos;				// +0x08

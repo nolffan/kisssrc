@@ -8,6 +8,7 @@
 #include "ObjectMessage.h"
 #include "PropReader.h"
 #include "Rotation.h"
+#include "TextUtil.h"
 #include "WaterMesh.h"
 #include "../Shared/MsgIds.h"
 
@@ -20,7 +21,6 @@ BEGIN_CLASS(CFlowingWater)
 END_CLASS_DEFAULT_FLAGS(CFlowingWater, CBaseClass, NULL, NULL, CF_ALWAYSLOAD)
 
 
-int		ParseArgs(char *pText, char **ppArgs);		// 0x10103940: cuts the text into words
 
 static char		*s_pWords[100];						// 0x101526d8
 

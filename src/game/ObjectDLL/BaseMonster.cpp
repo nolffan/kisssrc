@@ -1271,12 +1271,12 @@ void CBaseMonster::DropItem(DVector *pVel)
 
 	if(m_dwType & MONSTER_TYPES_1)
 	{
-		if(g_nItemsBySource[1] >= 16)
+		if(g_ItemCounts.m_nSource[1] >= 16)
 			return;
 	}
 	else
 	{
-		if(g_nItemsBySource[2] >= 16)
+		if(g_ItemCounts.m_nSource[2] >= 16)
 			return;
 	}
 
@@ -1314,14 +1314,14 @@ void CBaseMonster::DropItem(DVector *pVel)
 
 		if(m_dwType & MONSTER_TYPES_1)
 		{
-			g_nItemsBySource[1]++;
-			g_nItemsBySource[ITEMSOURCE_ALL]++;
+			g_ItemCounts.m_nSource[1]++;
+			g_ItemCounts.m_nAll++;
 			pItem->SetSource(1);
 		}
 		else
 		{
-			g_nItemsBySource[2]++;
-			g_nItemsBySource[ITEMSOURCE_ALL]++;
+			g_ItemCounts.m_nSource[2]++;
+			g_ItemCounts.m_nAll++;
 			pItem->SetSource(2);
 		}
 	}

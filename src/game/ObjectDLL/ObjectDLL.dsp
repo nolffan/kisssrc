@@ -565,6 +565,22 @@ SOURCE=.\PlayerObj.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\PlayerStart.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerCommands.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ContainerTracker.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TextUtil.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\PlayerSounds.cpp
 # End Source File
 # Begin Source File
