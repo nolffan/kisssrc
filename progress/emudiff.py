@@ -34,7 +34,7 @@ KIND={'object':dict(ref='object.lto',built='src/game/ObjectDLL/Release/object',
 M32=0xffffffff
 STACK=0x0f000000; STKSZ=0x40000; RET=0x0effff00
 IFACE=0x50000000; STUB=0x51000000; RESULT=0x52000000
-UNIT=0x53000000; POOL=0x20000000; THIS=0x21000000; SCR=0x23000000; STRS=0x24000000; HEAP=0x25000000
+UNIT=0x53000000; POOL=0x70000000; THIS=0x71000000; SCR=0x73000000; STRS=0x74000000; HEAP=0x75000000
 STRINGS=['','Idle','Player','models/x.abc','1','12.5','Walk','sounds/a.wav','cmd arg','on']
 LIMIT=60000
 PLAIN=8     # so many seeds have input without types

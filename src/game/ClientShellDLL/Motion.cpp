@@ -361,7 +361,7 @@ bool DriftMotion::IsDone()
 
 void DriftMotion::GetPos(DVector *pPos, DRotation *pRot)
 {
-	*pPos = m_vPos;
+	VEC_COPY(*pPos, m_vPos);
 }
 
 

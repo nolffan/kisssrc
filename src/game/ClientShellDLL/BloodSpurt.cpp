@@ -193,61 +193,56 @@ void BloodSpurt::AddDrop(DVector *pPos, DVector *pDir)
 	CanvasSprite *pSprite = 0;
 	float fScale, fSpeed;
 
-	switch(m_nKind)
+	if(m_nKind == SPURT_BLOOD)
 	{
-		case SPURT_BLOOD:
-		{
-			MistSpawn spawn;
-			VEC_COPY(spawn.m_vPos, *pPos);
-			VEC_COPY(spawn.m_vVel, *pDir);
-			fSpeed = Random(m_fSpeed, m_fSpeed + 150.0f);
-			VEC_MULSCALAR(spawn.m_vVel, spawn.m_vVel, fSpeed);
-			spawn.m_pSprite = (rand() & 1) ? "sprites/particles/blood1.spr" : "sprites/particles/blood2.spr";
-			fScale = Random(0.155f, 0.2075f);
-			VEC_SET(spawn.m_vEndScale, fScale, fScale, fScale);
-			fScale *= 0.25f;
-			VEC_SET(spawn.m_vScale, fScale, fScale, fScale);
-			spawn.m_fTime = 0.75f;
-			spawn.m_fAlpha = 1.0f;
-			spawn.m_fEndAlpha = 0.0f;
-			if(!m_pCanvas)
-				return;
-			pSprite = (CanvasSprite*)spawn.Create(m_pCanvas);
-			break;
-		}
-		case SPURT_SMOKE:
-		{
-			SmokeSpawn spawn;
-			VEC_COPY(spawn.m_vPos, *pPos);
-			if(!m_pCanvas)
-				return;
-			pSprite = (CanvasSprite*)spawn.Create(m_pCanvas);
-			break;
-		}
-		case SPURT_GREEN:
-		{
-			MistSpawn spawn;
-			VEC_COPY(spawn.m_vPos, *pPos);
-			VEC_COPY(spawn.m_vVel, *pDir);
-			spawn.m_vVel.x *= Random(m_fSpeed, m_fSpeed + 150.0f);
-			spawn.m_vVel.y *= Random(m_fSpeed, m_fSpeed + 150.0f);
-			spawn.m_vVel.z *= Random(m_fSpeed, m_fSpeed + 150.0f);
-			spawn.m_pSprite = "sprites/particles/GreenBlood.spr";
-			fScale = Random(0.5f, 0.75f);
-			VEC_SET(spawn.m_vEndScale, fScale, fScale, fScale);
-			fScale *= 0.25f;
-			VEC_SET(spawn.m_vScale, fScale, fScale, fScale);
-			spawn.m_fTime = 0.75f;
-			spawn.m_fAlpha = 1.0f;
-			spawn.m_fEndAlpha = 0.0f;
-			if(!m_pCanvas)
-				return;
-			pSprite = (CanvasSprite*)spawn.Create(m_pCanvas);
-			break;
-		}
-		default:
+		MistSpawn spawn;
+		VEC_COPY(spawn.m_vPos, *pPos);
+		VEC_COPY(spawn.m_vVel, *pDir);
+		fSpeed = Random(m_fSpeed, m_fSpeed + 150.0f);
+		VEC_MULSCALAR(spawn.m_vVel, spawn.m_vVel, fSpeed);
+		spawn.m_pSprite = (rand() & 1) ? "sprites/particles/blood1.spr" : "sprites/particles/blood2.spr";
+		fScale = Random(0.155f, 0.2075f);
+		VEC_SET(spawn.m_vEndScale, fScale, fScale, fScale);
+		fScale *= 0.25f;
+		VEC_SET(spawn.m_vScale, fScale, fScale, fScale);
+		spawn.m_fAlpha = 1.0f;
+		spawn.m_fEndAlpha = 0.0f;
+		spawn.m_fTime = 0.75f;
+		if(!m_pCanvas)
 			return;
+		pSprite = (CanvasSprite*)spawn.Create(m_pCanvas);
 	}
+	else if(m_nKind == SPURT_SMOKE)
+	{
+		SmokeSpawn spawn;
+		VEC_COPY(spawn.m_vPos, *pPos);
+		if(!m_pCanvas)
+			return;
+		pSprite = (CanvasSprite*)spawn.Create(m_pCanvas);
+	}
+	else if(m_nKind == SPURT_GREEN)
+	{
+		MistSpawn spawn;
+		VEC_COPY(spawn.m_vPos, *pPos);
+		VEC_COPY(spawn.m_vVel, *pDir);
+		spawn.m_vVel.x *= Random(m_fSpeed, m_fSpeed + 150.0f);
+		spawn.m_vVel.y *= Random(m_fSpeed, m_fSpeed + 150.0f);
+		spawn.m_vVel.z *= Random(m_fSpeed, m_fSpeed + 150.0f);
+		spawn.m_pSprite = "sprites/particles/GreenBlood.spr";
+		fScale = Random(0.5f, 0.75f);
+		VEC_SET(spawn.m_vEndScale, fScale, fScale, fScale);
+		fScale *= 0.25f;
+		VEC_SET(spawn.m_vScale, fScale, fScale, fScale);
+		spawn.m_fAlpha = 1.0f;
+		spawn.m_fEndAlpha = 0.0f;
+		spawn.m_fTime = 0.75f;
+		if(!m_pCanvas)
+			return;
+		pSprite = (CanvasSprite*)spawn.Create(m_pCanvas);
+	}
+	else
+		return;
+
 	if(pSprite)
 		m_pCanvas->Add(pSprite);
 }

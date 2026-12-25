@@ -36,7 +36,6 @@ class Pool
 		{
 			m_pItems = 0;
 			m_pFree = 0;
-			m_nMax = 0;
 			Create(nMax);
 		}
 
@@ -62,6 +61,7 @@ class Pool
 
 		void			Create(int nMax)
 		{
+			m_nMax = 0;
 			m_pItems = new T[nMax];
 			if(m_pItems)
 			{
