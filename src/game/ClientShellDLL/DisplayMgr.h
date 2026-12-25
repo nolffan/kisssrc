@@ -38,6 +38,14 @@ class DisplayMgr
 			m_nLastBuffer = -1;
 		}
 
+		// The shell sets the mode after the frame.
+		void SetNewMode(RMode *pMode, int nReason)
+		{
+			m_NewMode = *pMode;
+			m_bNewMode = true;
+			m_nReason = nReason;
+		}
+
 		DBYTE			m_Unknown000[0x1f8];
 		HSURFACE		m_hScreen;				// +0x1f8
 		DBYTE			m_Unknown1fc[0x10];
@@ -49,7 +57,14 @@ class DisplayMgr
 		int				m_nBuffer;				// +0x220
 		int				m_nLastBuffer;			// +0x224: or -1
 		bool			m_bAlwaysClear;			// +0x228
-		DBYTE			m_Unknown22c[0x35c];
+		RMode			m_OldMode;				// +0x22c
+		bool			m_bHasOldMode;			// +0x3d0
+		bool			m_bOldWindowed;			// +0x3d1
+		bool			m_bWindowed;			// +0x3d2
+		bool			m_bNewMode;				// +0x3d3: the shell must set m_NewMode
+		int				m_nReason;				// +0x3d4: of the new mode
+		RMode			m_NewMode;				// +0x3d8
+		DVector			m_vClearColor;			// +0x57c
 };
 
 #endif  // __DISPLAYMGR_H__

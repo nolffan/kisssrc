@@ -395,5 +395,9 @@ SOURCE=.\KeysMenu.cpp
 
 SOURCE=.\KeysListBox.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\DisplayMenu.cpp
+# End Source File
 # End Target
 # End Project

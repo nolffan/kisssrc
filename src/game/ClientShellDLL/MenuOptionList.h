@@ -106,6 +106,14 @@ class MenuOptionList : public MenuControl
 		// The option that the player sees.
 		char*			GetText()					{return m_Options.GetText(m_nValue);}
 
+		void			ClearOptions()
+		{
+			m_Options.Clear();
+			m_nOptions = 0;
+			m_nValue = 0;
+			m_nOldValue = 0;
+		}
+
 		void			AddOption(char *pText)
 		{
 			m_Options.Add(pText);
