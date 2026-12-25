@@ -375,6 +375,10 @@ SOURCE=.\particlesystem.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\pixelformat.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\polygrid.cpp
 # End Source File
 # Begin Source File
