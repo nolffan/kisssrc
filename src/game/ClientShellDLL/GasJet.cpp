@@ -114,8 +114,8 @@ void GasJet::UpdateNode(int i, float fTime)
 	VEC_MULSCALAR(vDir, vDir, m_fSpeed);
 
 	DVector vPoint;
-	float fFraction, fLeft;
-	while(m_Tracker[i].GetNext(&vPoint, &fFraction, &fLeft) == true)
+	float fLeft, fFraction;
+	while(m_Tracker[i].GetNext(&vPoint, &fLeft, &fFraction) == true)
 		AddGas(&vPoint, &vDir);
 }
 

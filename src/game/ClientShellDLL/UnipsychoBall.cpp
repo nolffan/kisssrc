@@ -74,9 +74,9 @@ void UnipsychoBall::Update(float fTime)
 	}
 
 	DVector vPoint, vVel;
-	float fFraction, fLeft;
+	float fLeft, fFraction;
 	m_Tracker.Move(&m_vPos, fTime);
-	while(m_Tracker.GetNext(&vPoint, &fFraction, &fLeft) == true)
+	while(m_Tracker.GetNext(&vPoint, &fLeft, &fFraction) == true)
 	{
 		vPoint.x = Random(-1.0f, 1.0f) + m_vPos.x;
 		vPoint.y = Random(-1.0f, 1.0f) + m_vPos.y;

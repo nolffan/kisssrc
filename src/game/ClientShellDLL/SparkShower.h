@@ -19,7 +19,7 @@ class SparkShowerCreator : public SfxCreator
 
 		void			AddSpark(DVector *pPos, DVector *pDir);		// 0x20064520
 
-		char			*m_pSprite;					// +0x04: nothing uses it
+		char			*m_pSprite;					// +0x04
 };
 
 #endif  // __SPARKSHOWER_H__

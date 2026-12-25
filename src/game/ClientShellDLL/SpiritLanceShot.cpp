@@ -255,7 +255,7 @@ LanceRing::LanceRing(DVector vPos, DVector vNormal) : m_Strip(20)
 	m_hContainer = MakeObject(&create);
 	g_pClientDE->SetObjectPos(m_hContainer, &m_Frame.m_vPos);
 	m_Strip.SetContainer(ObjectRef(m_hContainer));
-	m_Strip.m_fScaleU = 32.0f;
+	m_Strip.m_fScaleV = 32.0f;
 	g_pClientDE->SetObjectFlags(m_hContainer, g_pClientDE->GetObjectFlags(m_hContainer) | FLAG_SOLIDLIGHT);
 	g_pClientDE->SetObjectFlags2(m_hContainer, g_pClientDE->GetObjectFlags2(m_hContainer) | 0x10);
 	g_pClientDE->SetObjectPos(m_hContainer, &m_Frame.m_vPos);

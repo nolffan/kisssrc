@@ -65,8 +65,9 @@ void LightningLine::Update(float fTime)
 			m_pLightning = 0;
 		}
 		m_pLightning = new Lightning;
-		VEC_SUB(vPos, vPos, m_vEnd);
-		float fMagSqr = VEC_MAGSQR(vPos);
+		DVector vDiff;
+		VEC_SUB(vDiff, vPos, m_vEnd);
+		float fMagSqr = VEC_MAGSQR(vDiff);
 		float fLength = (fMagSqr <= 1e-5) ? 0.0f : (float)sqrt(fMagSqr);
 		if(fLength < 128.0f)
 			fLength = 128.0f;

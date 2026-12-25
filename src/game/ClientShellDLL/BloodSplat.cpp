@@ -52,7 +52,7 @@ void BloodSplat::Clear()
 }
 
 
-void BloodSplat::Setup(DVector *pPos, DVector *pVel, DVector *pDir)
+void BloodSplat::Setup(DVector *pPos, DVector *pDir, DVector *pVel)
 {
 	VEC_COPY(m_vVel, *pVel);
 	ObjectCreate create;

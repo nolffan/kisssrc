@@ -1034,7 +1034,7 @@ void CClientShell::SendPlayerUpdate()
 	else
 		bSend = fTime >= 1.0f/20.0f;
 
-	if(m_pMoveMgr->m_bScene != true)
+	if(m_pMoveMgr->m_bScene == true)
 		m_wUpdateFlags |= 0x80;
 
 	if((m_wUpdateFlags && bSend) || (m_wUpdateFlags & 0x20))
@@ -2751,7 +2751,7 @@ void CClientShell::LoadProfile()
 	{
 		if(GetGameFolder(folder, sizeof(folder)) != 0)
 		{
-			ConsolePrintf("Error:  Could not find path to \"default.cfg\" while looking for \"Profile\"");
+			ConsolePrintf("Error: Could not find path to \"default.cfg\" while looking for \"Profile\"");
 			return;
 		}
 	}
@@ -2786,7 +2786,7 @@ void CClientShell::SaveProfile()
 	{
 		if(GetGameFolder(path, sizeof(path)) != 0)
 		{
-			ConsolePrintf("Error:  Could not find path to \"default.cfg\" while looking for \"Profile\"");
+			ConsolePrintf("Error: Could not find path to \"default.cfg\" while looking for \"Profile\"");
 			return;
 		}
 	}
@@ -2797,7 +2797,7 @@ void CClientShell::SaveProfile()
 	_snprintf(profiles, 0x103, "%s%sprofiles", drive, dir);
 	if(_access(profiles, 0) == -1 && _mkdir(profiles) == -1)
 	{
-		ConsolePrintf("Error:  Could not create \"Profiles\" directory.");
+		ConsolePrintf("Error: Could not create \"Profiles\" directory.");
 		return;
 	}
 

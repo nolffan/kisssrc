@@ -109,11 +109,11 @@ FortunadoSmoke::~FortunadoSmoke()
 void FortunadoSmoke::Update(float fTime)
 {
 	DVector vPos, vPoint;
-	float fFraction, fLeft;
+	float fLeft, fFraction;
 
 	g_pClientDE->GetObjectPos(m_Object.m_hObject, &vPos);
 	m_Tracker.Move(&vPos, fTime);
-	while(m_Tracker.GetNext(&vPoint, &fFraction, &fLeft) == true)
+	while(m_Tracker.GetNext(&vPoint, &fLeft, &fFraction) == true)
 	{
 		SmokeSpawn spawn;
 		VEC_COPY(spawn.m_vPos, vPoint);

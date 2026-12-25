@@ -259,8 +259,8 @@ void BossRider::Update(float fTime)
 	m_LeftTracker.Move(&m_vLeftHand, fTime);
 	m_RightTracker.Move(&m_vRightHand, fTime);
 
-	float fFraction, fLeft;
-	while(m_HeadTracker.GetNext(&vPos, &fFraction, &fLeft) == true)
+	float fLeft, fFraction;
+	while(m_HeadTracker.GetNext(&vPos, &fLeft, &fFraction) == true)
 	{
 		BlendSpawn spawn;
 		CopyString(spawn.m_Filename, UNIFIRE_SPRITE, sizeof(spawn.m_Filename)-1);
@@ -274,7 +274,7 @@ void BossRider::Update(float fTime)
 		spawn.m_Unknown24 = 1.0f;
 		spawn.m_vPos = vPos;
 		spawn.m_vPos += DVector(RandomOffset(10.0f, 5.0f), 0.0f, RandomOffset(10.0f, 5.0f));
-		spawn.m_Unknown28 = fFraction;
+		spawn.m_Unknown28 = fLeft;
 
 		// The fire goes with the boss, and a little to his side.
 		DVector vSide(-m_Velocity.m_vVel.z, m_Velocity.m_vVel.y, m_Velocity.m_vVel.x);
@@ -287,9 +287,9 @@ void BossRider::Update(float fTime)
 		spawn.m_vEndVel.z = vSide.z * 0.1f + spawn.m_vVel.z;
 		AddEffect(spawn.Create());
 	}
-	while(m_LeftTracker.GetNext(&vPos, &fFraction, &fLeft) == true)
+	while(m_LeftTracker.GetNext(&vPos, &fLeft, &fFraction) == true)
 		AddHandFire(&vPos, &m_vLeftHand);
-	while(m_RightTracker.GetNext(&vPos, &fFraction, &fLeft) == true)
+	while(m_RightTracker.GetNext(&vPos, &fLeft, &fFraction) == true)
 		AddHandFire(&vPos, &m_vRightHand);
 }
 

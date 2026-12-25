@@ -123,8 +123,9 @@ void TiberiusWhipCreator::CreateWhip()
 		g_pClientDE->GetModelNodeTransform(m_hBoss.m_hObject, s_pNodes[i+1], &vTo, &rot);
 		m_Strip.m_Corners[0].m_vPos = DVector(vFrom.x + WHIP_HALFWIDTH, vFrom.y, vFrom.z);
 		m_Strip.m_Corners[1].m_vPos = DVector(vFrom.x - WHIP_HALFWIDTH, vFrom.y, vFrom.z);
-		m_Strip.m_Corners[2].m_vPos = DVector(vTo.x + WHIP_HALFWIDTH, vTo.y, vTo.z);
-		m_Strip.m_Corners[3].m_vPos = DVector(vTo.x - WHIP_HALFWIDTH, vTo.y, vTo.z);
+		// Retail uses the x of the first node also for the second node.
+		m_Strip.m_Corners[2].m_vPos = DVector(vFrom.x + WHIP_HALFWIDTH, vTo.y, vTo.z);
+		m_Strip.m_Corners[3].m_vPos = DVector(vFrom.x - WHIP_HALFWIDTH, vTo.y, vTo.z);
 		m_Strip.AddPoly("sprites/weapons/scourge/whip.spr");
 	}
 }

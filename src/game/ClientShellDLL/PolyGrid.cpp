@@ -24,7 +24,7 @@ static SfxRegister		g_RegisterPolyGrids(SFX_POLYGRID, &g_PolyGrids);
 static char			s_Sines[NUM_PLASMASINES];					// 0x2019e584
 static GridSines	s_GridSines;
 
-static float s_fRingTimes[NUM_PLASMARINGS] = {0.0f, 0.0f, 0.0f, 0.0f};	// 0x2010dca8
+static float s_fRingTimes[NUM_PLASMARINGS] = {0.0f, 1.0f, 4.0f, 3.0f};	// 0x2010dca8
 
 struct RingCenter
 {

@@ -120,7 +120,7 @@ void SoundStart::Init()
 
 	if(m_nResult == LT_OK)
 	{
-		ConsolePrintf("Sound system initialized. Sound provider is %s.", info.m_sz3DProvider);
+		ConsolePrintf("Sound system initialized.  Sound provider is %s.", info.m_sz3DProvider);
 		if(info.m_dwResults & INITSOUNDINFORESULTS_REVERB)
 			m_bReverb = true;
 

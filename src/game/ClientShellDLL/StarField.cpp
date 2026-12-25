@@ -6,7 +6,7 @@
 #include "ObjectCreate.h"
 
 static DDWORD	g_nSeed = 1;				// 0x20109cb4
-static int		g_nFarMoves = 0;			// 0x2012813c: nothing reads it
+static int		g_nSameCells = 0;			// 0x2012813c: nothing reads it
 
 
 void StarField::SetRadius(float fRadius)
@@ -185,17 +185,17 @@ void StarField::AddStars(DVector *pPos, DVector *pOldPos)
 }
 
 
-// If the camera moves too far in one step, retail does not move the field.
+// If the camera stays in the same cell, the field does not move.
 void StarField::Move(DVector *pPos)
 {
 	DVector vCell, vMin, vMax;
 
-	if(!IsNear(pPos, &m_vMinOffset, &m_vMaxOffset, &m_vPos, &m_vMinOffset, &m_vMaxOffset))
+	if(!IsOutside(pPos, &m_vMinOffset, &m_vMaxOffset, &m_vPos, &m_vMinOffset, &m_vMaxOffset))
 	{
-		g_nFarMoves++;
+		g_nSameCells++;
 		return;
 	}
-	g_nFarMoves = 0;
+	g_nSameCells = 0;
 
 	GetCells(pPos, &m_vMinOffset, &m_vMaxOffset, &vCell, &vMin, &vMax);
 	Star *pStar = m_pStars->m_pUsed;
@@ -217,7 +217,7 @@ void StarField::Move(DVector *pPos)
 
 // Tests the corners of the first field. Retail uses vMin.x for the y of three corners,
 // and tests vMax two times.
-bool StarField::IsNear(DVector *pPos1, DVector *pMin1, DVector *pMax1, DVector *pPos2, DVector *pMin2, DVector *pMax2)
+bool StarField::IsOutside(DVector *pPos1, DVector *pMin1, DVector *pMax1, DVector *pPos2, DVector *pMin2, DVector *pMax2)
 {
 	DVector vCell, vMin, vMax, vCell2, vMin2, vMax2, vCorner;
 
@@ -225,26 +225,26 @@ bool StarField::IsNear(DVector *pPos1, DVector *pMin1, DVector *pMax1, DVector *
 	GetCells(pPos2, pMin2, pMax2, &vCell2, &vMin2, &vMax2);
 
 	VEC_SET(vCorner, vMax.x, vMin.x, vMax.z);
-	if(IsInBox(vCorner, vMin2, vMax2))
+	if(!IsInBox(vCorner, vMin2, vMax2))
 		return true;
 	VEC_SET(vCorner, vMax.x, vMin.x, vMin.z);
-	if(IsInBox(vCorner, vMin2, vMax2))
+	if(!IsInBox(vCorner, vMin2, vMax2))
 		return true;
-	if(IsInBox(vMin, vMin2, vMax2))
+	if(!IsInBox(vMin, vMin2, vMax2))
 		return true;
 	VEC_SET(vCorner, vMin.x, vMin.x, vMax.z);
-	if(IsInBox(vCorner, vMin2, vMax2))
+	if(!IsInBox(vCorner, vMin2, vMax2))
 		return true;
 	VEC_SET(vCorner, vMax.x, vMax.y, vMax.z);
-	if(IsInBox(vCorner, vMin2, vMax2))
+	if(!IsInBox(vCorner, vMin2, vMax2))
 		return true;
 	VEC_SET(vCorner, vMax.x, vMax.y, vMin.z);
-	if(IsInBox(vCorner, vMin2, vMax2))
+	if(!IsInBox(vCorner, vMin2, vMax2))
 		return true;
-	if(IsInBox(vMax, vMin2, vMax2))
+	if(!IsInBox(vMax, vMin2, vMax2))
 		return true;
 	VEC_SET(vCorner, vMin.x, vMax.y, vMax.z);
-	return IsInBox(vCorner, vMin2, vMax2);
+	return !IsInBox(vCorner, vMin2, vMax2);
 }
 
 

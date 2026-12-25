@@ -685,11 +685,9 @@ void DracoEffect::Start()
 	{
 		m_pShot = (DracoShot*)ShotMgr::AddShot(&g_ShotMgr, 0, SHOT_DRACO, false, NO_SHOT_ID, 0);
 		if(m_pShot)
-		{
 			m_pShot->SetSource(this);
-			m_bStartLoop = false;
-		}
 	}
+	m_bStartLoop = false;
 }
 
 
@@ -772,10 +770,10 @@ void DracoEffect::GetAim(DVector *pPos, DRotation *pRot)
 		char *pNode = m_pParts[EFFECTPART_15].FindNode("#muzzle");
 		if(pNode)
 			g_pClientDE->GetModelNodeTransform(m_pParts[EFFECTPART_15], pNode, pPos, pRot);
+		// Only the position is from the node.
+		g_pClientDE->GetObjectRotation(m_pParts[EFFECTPART_14], pRot);
 	}
 
-	// Only the position is from the node.
-	g_pClientDE->GetObjectRotation(m_hObject, pRot);
 	((Rotation*)pRot)->SetEuler(m_pView->m_fYaw + MATH_PI, -m_pView->m_fPitch, 0.0f);
 
 	DVector vUp, vRight, vForward;

@@ -508,7 +508,7 @@ void ZeroCannonShot::CreateLine(bool bLast)
 		return;
 
 	m_fWidth = 8.0f;
-	if(m_fDist * 0.125f >= 10.0f)
+	if(m_fDist * 0.125f < 10.0f)
 		m_fWidth = m_fDist * 0.1f;
 
 	m_Poly.m_Corners[0].m_vPos = m_vStart - DVector(m_fWidth * 0.5f, 0.0f, 0.0f);
@@ -559,7 +559,7 @@ void ZeroCannonShot::AddPiece(DVector vPos, DVector vDir)
 	FallMotionInfo fall;
 	fall.m_vPos = vPos;
 	fall.m_vVel = m_vNormal * Random(15.0f, 60.0f);
-	fall.m_vAccel.y = Random(-200.0f, -125.5f);
+	fall.m_vAccel.y = Random(-125.5f, -200.0f);
 	fall.m_vAccel.x = 0.0f;
 	fall.m_vAccel.z = 0.0f;
 	fall.m_fTime = Random(0.75f, 1.5f);

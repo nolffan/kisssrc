@@ -30,9 +30,9 @@ bool Joystick::IsOn()
 	if(g_pClientDE->GetDeviceName(DEVICETYPE_JOYSTICK, sName, MAX_DEVICE_NAME-1) != LT_OK)
 		return false;
 
-	DBOOL bEnabled = DFALSE;
-	g_pClientDE->IsDeviceEnabled(sName, &bEnabled);
-	return bEnabled != 0;
+	bool bEnabled = false;
+	g_pClientDE->IsDeviceEnabled(sName, (DBOOL*)&bEnabled);
+	return bEnabled;
 }
 
 
@@ -50,7 +50,7 @@ bool Joystick::Enable()
 	sprintf(sCommand, "EnableDevice \"%s\"", sName);
 	g_pCommonLT->RunConsoleString(sCommand);
 
-	DBOOL bEnabled = DFALSE;
-	g_pClientDE->IsDeviceEnabled(sName, &bEnabled);
-	return bEnabled != 0;
+	bool bEnabled = false;
+	g_pClientDE->IsDeviceEnabled(sName, (DBOOL*)&bEnabled);
+	return bEnabled;
 }

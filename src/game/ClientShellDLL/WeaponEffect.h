@@ -28,6 +28,7 @@ enum WeaponEffectPart
 	EFFECTPART_0			= 0,		// the model of the weapon
 	EFFECTPART_1			= 1,
 	EFFECTPART_2			= 2,
+	EFFECTPART_14			= 14,
 	EFFECTPART_15			= 15
 };
 

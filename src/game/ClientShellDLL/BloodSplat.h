@@ -28,7 +28,7 @@ class BloodSplat : public ActiveItem
 
 		void			Clear();									// 0x2005e6d0
 		// Nothing calls it.
-		void			Setup(DVector *pPos, DVector *pVel, DVector *pDir);	// 0x2005e6f0
+		void			Setup(DVector *pPos, DVector *pDir, DVector *pVel);	// 0x2005e6f0
 		void			Update(float fTime);						// 0x2005e910
 		bool			IsDone();									// 0x2005e190
 

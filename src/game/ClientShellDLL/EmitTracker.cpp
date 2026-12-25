@@ -45,7 +45,7 @@ void EmitTracker::Move(DVector *pPos, float fTime)
 }
 
 
-bool EmitTracker::GetNext(DVector *pPos, float *pFraction, float *pTimeLeft)
+bool EmitTracker::GetNext(DVector *pPos, float *pTimeLeft, float *pFraction)
 {
 	DVector vDir;
 	VEC_SUB(vDir, m_vTarget, m_vPos);

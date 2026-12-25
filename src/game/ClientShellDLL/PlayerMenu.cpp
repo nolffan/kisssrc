@@ -39,8 +39,8 @@ static int	s_nRates[] = {3, 6, 10, 15, 20};		// 0x2010b69c
 
 
 // What the screen changes. Apply writes it to the settings.
-static bool		s_bLights;				// 0x20128590
-static bool		s_bRotate;				// 0x20128591
+static DBYTE	s_bLights;				// 0x20128590
+static DBYTE	s_bRotate;				// 0x20128591
 static DBYTE	s_nTitleColor;			// 0x20128592
 static float	s_fOldLight;			// 0x20128594
 static float	s_fLight;				// 0x20128598

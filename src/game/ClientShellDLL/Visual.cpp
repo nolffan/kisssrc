@@ -590,7 +590,7 @@ static void AlignToAxis(DVector *pDir, Rotation *pRot)			// 0x20069980
 	Normalize(&vAxis);
 
 	float fAngle = (float)acos(((Vector3*)pDir)->DotPtr(&g_vUp));
-	if(pDir->x * -vAxis.z + vAxis.x * pDir->z + pDir->y * vAxis.y < 0.0f)
+	if(pDir->x * -vAxis.z + vAxis.x * pDir->z + pDir->y * vAxis.y >= 0.0f)
 		fAngle = -fAngle;
 	pRot->SetAxis(&vAxis, fAngle);
 }

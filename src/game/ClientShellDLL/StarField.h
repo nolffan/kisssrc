@@ -215,7 +215,7 @@ class StarField
 		void			Fill();								// 0x20006200: the stars of all the cells
 		void			AddStars(DVector *pPos, DVector *pOldPos);	// 0x20006440: of the cells that were not near pOldPos
 		void			Move(DVector *pPos);				// 0x200066f0
-		bool			IsNear(DVector *pPos1, DVector *pMin1, DVector *pMax1, DVector *pPos2, DVector *pMin2, DVector *pMax2);	// 0x200068a0: one of the cells of the two fields is the same
+		bool			IsOutside(DVector *pPos1, DVector *pMin1, DVector *pMax1, DVector *pPos2, DVector *pMin2, DVector *pMax2);	// 0x200068a0: a corner of the first field is not in the second field
 		void			GetBox(DVector *pPos, DVector *pCenter, DVector *pMin, DVector *pMax);	// 0x20006c50
 		void			SetPos(DVector *pPos);				// 0x20006cb0
 		void			GetCells(DVector *pPos, DVector *pMinOffset, DVector *pMaxOffset, DVector *pCell, DVector *pMin, DVector *pMax);	// 0x20006cd0

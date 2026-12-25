@@ -91,9 +91,9 @@ void StumpTrail::Update(float fTime)
 	}
 
 	DVector vPoint;
-	float fFraction, fLeft;
+	float fLeft, fFraction;
 	m_Tracker.Move(&m_vPos, fTime);
-	while(m_Tracker.GetNext(&vPoint, &fFraction, &fLeft) == true)
+	while(m_Tracker.GetNext(&vPoint, &fLeft, &fFraction) == true)
 	{
 		vPoint.x = Random(-5.0f, 5.0f) + m_vPos.x;
 		vPoint.y = Random(-5.0f, 5.0f) + m_vPos.y;

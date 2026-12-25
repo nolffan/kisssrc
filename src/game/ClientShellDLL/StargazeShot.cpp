@@ -369,8 +369,8 @@ void HandStar::GetEdge(Ribbon *pRibbon, DVector *pPos1, DVector *pPos2)
 	rRot.GetVectors(&vForward, &vUp, &vRight);
 	vPos += vForward * m_fForward * fPart + vUp * fWave * m_fUp;
 
-	*pPos1 = vPos - vRight * m_fWidth * 0.5f;
-	*pPos2 = vPos + vRight * m_fWidth * 0.5f;
+	*pPos1 = vPos + vRight * m_fWidth * 0.5f;
+	*pPos2 = vPos - vRight * m_fWidth * 0.5f;
 }
 
 

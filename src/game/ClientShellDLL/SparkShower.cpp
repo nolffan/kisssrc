@@ -39,6 +39,7 @@ void SparkShowerCreator::AddSpark(DVector *pPos, DVector *pDir)
 	g_pClientDE->GetRotationVectors(&rotNew, &vUp, &vRight, &vForward);
 	VEC_COPY(spawn.m_vDir, vForward);
 	spawn.m_fSpeed = Random(100.0f, 250.0f);
+	spawn.m_pSprite = m_pSprite;
 	spawn.m_fLength = 2.0f;
 	spawn.m_fHalfWidth = 0.75f;
 	Particle *pParticle = spawn.Create(false);

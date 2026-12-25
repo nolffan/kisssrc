@@ -75,8 +75,8 @@ class FlickerLightCreator : public PoolCreatorBase<FlickerLight>
 
 						FlickerLightCreator()						// 0x200525a0
 		{
-			m_nFrame = 0;
 			m_pPool = new ActivePool<FlickerLight>(32);
+			m_nFrame = (DDWORD)-1;
 		}
 						~FlickerLightCreator()	{DeletePool();}		// 0x20052740
 

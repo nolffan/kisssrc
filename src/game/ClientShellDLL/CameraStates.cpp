@@ -764,8 +764,8 @@ void PlayerCamera::Update(float fTime, DVector *pPos, Rotation *pRot, float *pFo
 	g_pClientShell->m_pWeaponMgr->m_Zoom.Update(fTime, pFovX, pFovY);
 
 	Rotation rRot;
-	fYaw += m_fShiftX;
-	fPitch += m_fShiftY;
+	fPitch += m_fShiftX;
+	fYaw += m_fShiftY;
 	float fRoll = m_fRoll + m_fShiftZ;
 	rRot.SetEuler(fYaw, fPitch, fRoll);
 	SetViewRotation(rRot);
@@ -1038,6 +1038,9 @@ void PlayerCamera::Load(HMESSAGEREAD hRead)
 	m_Unknown6c = g_pClientDE->ReadFromMessageByte(hRead);
 	m_fBobTime = g_pClientDE->ReadFromMessageFloat(hRead);
 	*(DBYTE*)&m_bBob = g_pClientDE->ReadFromMessageByte(hRead);
+	// The move between the two views is not restored.
+	m_fBobTime = 0.0f;
+	m_bBob = false;
 	m_fSwayX = g_pClientDE->ReadFromMessageFloat(hRead);
 	m_fSwayY = g_pClientDE->ReadFromMessageFloat(hRead);
 	m_fSwayRoll = g_pClientDE->ReadFromMessageFloat(hRead);

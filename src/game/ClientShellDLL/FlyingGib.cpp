@@ -183,7 +183,7 @@ void FlyingGib::Setup(HLOCALOBJ hObject, DVector *pDir, float fSpeed, int nType,
 void FlyingGib::UpdateGib(float fTime)
 {
 	DVector vPos;
-	float fFraction, fLeft;
+	float fLeft, fFraction;
 
 	if(m_bDone == true || !m_Object.m_hObject)
 		return;
@@ -199,7 +199,7 @@ void FlyingGib::UpdateGib(float fTime)
 		if(m_pCanvas)
 			m_pCanvas->Move(&vPos, &rot, fTime);
 		m_Tracker.Move(&vPos, fTime);
-		while(m_Tracker.GetNext(&vPos, &fFraction, &fLeft) == true)
+		while(m_Tracker.GetNext(&vPos, &fLeft, &fFraction) == true)
 		{
 			vPos.x += Random(-8.0f, 8.0f);
 			vPos.y += Random(-8.0f, 8.0f);

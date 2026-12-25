@@ -216,9 +216,9 @@ void NodeFire::Update(float fTime)
 	if(m_fEndTime < 0.0f || g_pClientDE->GetTime() < m_fEndTime - 1.5f)
 	{
 		DVector vPoint;
-		float fFraction, fLeft;
+		float fLeft, fFraction;
 		m_Tracker.Move(&m_vPos, fTime);
-		while(m_Tracker.GetNext(&vPoint, &fFraction, &fLeft) == true)
+		while(m_Tracker.GetNext(&vPoint, &fLeft, &fFraction) == true)
 		{
 			vPoint.x = Random(-3.0f, 3.0f) + m_vPos.x;
 			vPoint.y = Random(-2.0f, 2.0f) + m_vPos.y;

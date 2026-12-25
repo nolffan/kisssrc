@@ -42,7 +42,7 @@ class ParticleEmitter : public ActiveItem
 		char			m_Sprite[0x80];				// +0x14
 		float			m_fStartScale;				// +0x94
 		float			m_fEndScale;				// +0x98
-		bool			m_bBlend;					// +0x9c
+		DBYTE			m_bBlend;					// +0x9c
 		float			m_fLifetime;				// +0xa0
 		float			m_fMinTime;					// +0xa4
 		float			m_fMaxTime;					// +0xa8
@@ -54,7 +54,7 @@ class ParticleEmitter : public ActiveItem
 		float			m_fStartAlpha;				// +0xc0
 		Rotation		m_Rot;						// +0xc4
 		DVector			m_vGravity;					// +0xd4
-		bool			m_bOriented;				// +0xe0
+		DBYTE			m_bOriented;				// +0xe0
 		float			m_fInterval;				// +0xe4: until the next sprite
 		float			m_fTime;					// +0xe8
 		Canvas			*m_pCanvas;					// +0xec: only with the variable CanvasParticles

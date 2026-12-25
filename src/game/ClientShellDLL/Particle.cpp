@@ -23,10 +23,10 @@ SmokeSpawn* SmokeTrail::GetSmoke()
 
 void SmokeTrail::Update(float fTime, DVector *pPos, DRotation *pRot)
 {
-	float fFraction, fTimeLeft;
+	float fTimeLeft, fFraction;
 
 	m_Tracker.Move(pPos, fTime);
-	while(m_Tracker.GetNext(&m_Smoke.m_vPos, &fFraction, &fTimeLeft) == true)
+	while(m_Tracker.GetNext(&m_Smoke.m_vPos, &fTimeLeft, &fFraction) == true)
 		m_Smoke.Add(0);
 }
 

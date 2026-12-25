@@ -110,7 +110,7 @@ void OrbitTrail::Update(float fTime)
 
 	DVector vOut;
 	RotateVector(&m_vRight, &m_vForward, &vOut, m_fAngle);
-	DVector *pPos = pPos;
+	DVector *pPos = &m_vTrailPos;
 	VEC_MULSCALAR((*pPos), vOut, m_fRadius);
 	VEC_ADD((*pPos), m_vPos, (*pPos));
 	DVector vLine;

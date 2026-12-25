@@ -151,8 +151,8 @@ void UniRider::Update(float fTime)
 	m_Tracker.Move(&vPos, fTime);
 	DDWORD dwFlags = g_pClientDE->GetObjectUserFlags(m_Object.m_hObject);
 
-	float fFraction, fLeft;
-	while(m_Tracker.GetNext(&vPos, &fFraction, &fLeft) == true)
+	float fLeft, fFraction;
+	while(m_Tracker.GetNext(&vPos, &fLeft, &fFraction) == true)
 	{
 		if(dwFlags & 1)
 		{
@@ -168,7 +168,7 @@ void UniRider::Update(float fTime)
 			spawn.m_Unknown24 = 1.0f;
 			spawn.m_vPos = vPos;
 			spawn.m_vPos += DVector(RandomOffset(10.0f, 5.0f), 0.0f, RandomOffset(10.0f, 5.0f));
-			spawn.m_Unknown28 = fFraction;
+			spawn.m_Unknown28 = fLeft;
 			VEC_SET(spawn.m_vVel, 0.0f, 20.0f, 0.0f);
 			spawn.m_vVel += DVector(RandomOffset(20.0f, 10.0f), Random(0.0f, 15.0f), RandomOffset(20.0f, 10.0f));
 			VEC_SET(spawn.m_vEndVel, 0.0f, 15.0f, 0.0f);

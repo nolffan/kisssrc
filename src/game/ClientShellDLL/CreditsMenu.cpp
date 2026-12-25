@@ -872,7 +872,7 @@ void CreditsText::Start(DisplayMgr *pDisplay, char *pUnderline)
 
 void CreditsText::Draw(HSURFACE hDest, DisplayMgr *pDisplay, BitmapFont *pFont, float fTime)
 {
-	if(GetAsyncKeyState(VK_SHIFT) & 0x80)
+	if(GetKeyState(VK_SHIFT) & 0x80)
 		fTime *= 10.0f;
 	m_fTime += fTime;
 	if(m_fTime > pFont->GetHeight() * m_nLines * 1.5f / m_fSpeed)
@@ -942,8 +942,8 @@ void CreditsLine::DrawLine(HSURFACE hDest, BitmapFont *pFont, DDWORD nWidth, DDW
 	bool bSecret = false;
 	bool bText = false;
 
-	if(m_SecretText[0] && (GetAsyncKeyState(VK_CONTROL) & 0x80) && (GetAsyncKeyState(VK_MENU) & 0x80) &&
-		(GetAsyncKeyState(VK_SCROLL) & 1))
+	if(m_SecretText[0] && (GetKeyState(VK_CONTROL) & 0x80) && (GetKeyState(VK_MENU) & 0x80) &&
+		(GetKeyState(VK_SCROLL) & 1))
 	{
 		bSecret = true;
 		bText = true;

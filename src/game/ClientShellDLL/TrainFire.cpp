@@ -142,7 +142,7 @@ void TrainFire::Update(float fTime)
 	int i;
 	DRotation rot;
 	DVector vPos, vVel, vUp, vRight, vBack;
-	float fFraction, fLeft;
+	float fLeft, fFraction;
 
 	g_pClientDE->GetObjectRotation(m_hObject, &rot);
 	g_pClientDE->GetRotationVectors(&rot, &vUp, &vRight, &vBack);
@@ -153,7 +153,7 @@ void TrainFire::Update(float fTime)
 
 	g_pClientDE->GetModelNodeTransform(m_hObject, "#stack", &vPos, &rot);
 	m_StackTracker.Move(&vPos, fTime);
-	while(m_StackTracker.GetNext(&vPos, &fFraction, &fLeft) == true)
+	while(m_StackTracker.GetNext(&vPos, &fLeft, &fFraction) == true)
 		AddStackFire(&vPos, &vVel);
 
 	float fSpeed = -(VEC_MAG(vVel) * 0.5f);
@@ -166,7 +166,7 @@ void TrainFire::Update(float fTime)
 		if(i < NUM_TRAINPIPES)
 		{
 			m_PipeTrackers[i].Move(&vPipe, fTime);
-			while(m_PipeTrackers[i].GetNext(&vPipe, &fFraction, &fLeft) == true)
+			while(m_PipeTrackers[i].GetNext(&vPipe, &fLeft, &fFraction) == true)
 				AddPipeSmoke(&vPipe, &vVel);
 		}
 		VEC_MULSCALAR(vOffset, vBack, -16.0f);

@@ -92,9 +92,9 @@ void BladeCharge::Update(float fTime)
 	}
 
 	DVector vPoint;
-	float fFraction, fLeft;
+	float fLeft, fFraction;
 	m_Tracker.Move(&vPos, fTime);
-	while(m_Tracker.GetNext(&vPoint, &fFraction, &fLeft) == true)
+	while(m_Tracker.GetNext(&vPoint, &fLeft, &fFraction) == true)
 	{
 		vPoint.x = Random(-4.0f, 4.0f) + vPos.x;
 		vPoint.y = Random(-4.0f, 4.0f) + vPos.y;

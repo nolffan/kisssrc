@@ -298,7 +298,7 @@ bool MagmaCannonShot::Start(bool bServer)
 	m_Poly.Create(m_hOwner, m_pType->m_pSprites[1]);
 
 	float fTime = m_fDist * 0.0005f;
-	if(fTime >= 0.1f)
+	if(fTime < 0.1f)
 		fTime = 0.1f;
 	m_fTime = m_fLeft = fTime;
 

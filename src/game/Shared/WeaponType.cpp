@@ -60,7 +60,7 @@ bool WeaponType::IsBlocked(DVector vFrom, DVector vTo, HOBJECT hTarget)
 	{
 		HOBJECT hWorld = 0;
 		g_pPhysicsLT->GetWorldObject(&hWorld);
-		if(hit.m_hObject != hWorld)
+		if(hit.m_hObject == hWorld)
 			return true;
 	}
 #else

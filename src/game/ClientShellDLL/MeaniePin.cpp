@@ -64,9 +64,9 @@ void MeaniePin::Update(float fTime)
 	float fMag = 1.0f / fSpeed;
 	VEC_MULSCALAR(vDir, vDir, fMag);
 
-	float fFraction, fLeft;
+	float fLeft, fFraction;
 	m_Tracker.Move(&vPos, fTime);
-	while(m_Tracker.GetNext(&vPos, &fFraction, &fLeft) == true)
+	while(m_Tracker.GetNext(&vPos, &fLeft, &fFraction) == true)
 	{
 		vPos.x += Random(-2.0f, 2.0f);
 		vPos.y += Random(-2.0f, 2.0f);

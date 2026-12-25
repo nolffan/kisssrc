@@ -55,19 +55,19 @@ void GibTrail::Update(float fTime)
 	}
 
 	DVector vPos;
-	float fFraction, fLeft;
+	float fLeft, fFraction;
 	switch(m_nType)
 	{
 		case GIBTRAIL_THICKBLOOD:
 			m_Tracker.Move(&m_vPos, fTime);
-			while(m_Tracker.GetNext(&vPos, &fFraction, &fLeft) == true)
+			while(m_Tracker.GetNext(&vPos, &fLeft, &fFraction) == true)
 			{
 				SPREAD_DROP(vPos, 1.0f);
 				AddDrop(vPos);
 			}
 		default:
 			m_Tracker.Move(&m_vPos, fTime);
-			while(m_Tracker.GetNext(&vPos, &fFraction, &fLeft) == true)
+			while(m_Tracker.GetNext(&vPos, &fLeft, &fFraction) == true)
 			{
 				SPREAD_DROP(vPos, 2.0f);
 				AddDrop(vPos);
@@ -76,7 +76,7 @@ void GibTrail::Update(float fTime)
 		case GIBTRAIL_BLOOD:
 		case GIBTRAIL_GREEN:
 			m_Tracker.Move(&m_vPos, fTime);
-			while(m_Tracker.GetNext(&vPos, &fFraction, &fLeft) == true)
+			while(m_Tracker.GetNext(&vPos, &fLeft, &fFraction) == true)
 			{
 				SPREAD_DROP(vPos, 8.0f);
 				AddDrop(vPos);

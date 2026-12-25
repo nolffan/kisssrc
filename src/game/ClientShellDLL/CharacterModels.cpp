@@ -272,7 +272,8 @@ void AvatarHead::Update(float fTime)
 			m_nState = HEAD_ON;
 		}
 		else
-			fAlpha = m_fTime / m_fDuration * m_fAlpha;
+			fAlpha = m_fTime / m_fDuration;
+		fAlpha *= m_fAlpha;
 		g_pClientDE->SetObjectColor(m_hObject, 1.0f, 1.0f, 1.0f, (float)fAlpha);
 	}
 	else if(m_nState == HEAD_FADEOUT)
@@ -285,7 +286,8 @@ void AvatarHead::Update(float fTime)
 			m_nState = HEAD_OFF;
 		}
 		else
-			fAlpha = (1.0f - m_fTime / m_fDuration) * m_fAlpha;
+			fAlpha = 1.0f - m_fTime / m_fDuration;
+		fAlpha *= m_fAlpha;
 		g_pClientDE->SetObjectColor(m_hObject, 1.0f, 1.0f, 1.0f, (float)fAlpha);
 	}
 

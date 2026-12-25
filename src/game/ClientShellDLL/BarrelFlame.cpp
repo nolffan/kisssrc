@@ -119,12 +119,12 @@ bool BarrelFlame::IsDone()
 void BarrelFlame::AddFlames(DVector *pPos, float fTime)
 {
 	DVector vPos;
-	float fFraction, fLeft;
+	float fLeft, fFraction;
 
 	m_Tracker.Move(pPos, fTime);
-	while(m_Tracker.GetNext(&vPos, &fFraction, &fLeft) == true)
+	while(m_Tracker.GetNext(&vPos, &fLeft, &fFraction) == true)
 	{
-		if(m_fAge - fFraction < 0.05f)
+		if(m_fAge - fLeft < 0.05f)
 			continue;
 		if(g_FlameParticles.IsFull() == true)
 			continue;

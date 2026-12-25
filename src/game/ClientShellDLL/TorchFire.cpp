@@ -42,9 +42,9 @@ void TorchFireCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessag
 	if(!pSprite)
 	{
 		if(nId == SFX_TORCH)
-			ConsolePrintf("CTorch indexes a sprite name that is invalid.  Check SpriteIndices.txt.");
+			ConsolePrintf("CTorch indexes a sprite name that is invalid. Check SpriteIndices.txt.");
 		else
-			ConsolePrintf("CTorchColored indexes a sprite name that is invalid.  Check SpriteIndices.txt.");
+			ConsolePrintf("CTorchColored indexes a sprite name that is invalid. Check SpriteIndices.txt.");
 		return;
 	}
 
@@ -105,7 +105,7 @@ TorchFire::~TorchFire()
 void TorchFire::Update(float fTime)
 {
 	DVector vPos;
-	float fFraction, fLeft;
+	float fLeft, fFraction;
 
 	g_pClientDE->GetObjectPos(m_Torch.m_hObject, &m_vPos);
 	if(m_bFirst == true)
@@ -116,7 +116,7 @@ void TorchFire::Update(float fTime)
 	m_Tracker.Move(&m_vPos, fTime);
 	if(g_pClientDE->GetObjectUserFlags(m_Torch.m_hObject))
 	{
-		while(m_Tracker.GetNext(&vPos, &fFraction, &fLeft) == true)
+		while(m_Tracker.GetNext(&vPos, &fLeft, &fFraction) == true)
 		{
 			vPos.x = Random(-3.0f, 3.0f) + m_vPos.x;
 			vPos.y = Random(-2.0f, 2.0f) + m_vPos.y;

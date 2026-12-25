@@ -170,7 +170,7 @@ bool ClientWeapon::Attack()
 	int nAmmo = GetAmmo();
 	if(nAmmo < m_pType->m_nAmmoPerShot && !bFreeAmmo)
 	{
-		if(!m_bAttacking)
+		if(m_bAttacking)
 			StopAttack(true);
 		SelectOther();
 		return false;

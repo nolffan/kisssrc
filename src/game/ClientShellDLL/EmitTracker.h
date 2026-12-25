@@ -19,7 +19,7 @@ class EmitTracker
 		void		Init(DVector *pPos, float fDist, float fMinTime);			// 0x2007fca0
 		void		Move(DVector *pPos, float fTime);							// 0x2007fd30
 		// Gives the next point, its fraction of the way and the time that is left.
-		bool		GetNext(DVector *pPos, float *pFraction, float *pTimeLeft);	// 0x2007fd90
+		bool		GetNext(DVector *pPos, float *pTimeLeft, float *pFraction);	// 0x2007fd90
 
 		float		m_fDist;			// +0x00
 		float		m_fDistSqr;			// +0x04

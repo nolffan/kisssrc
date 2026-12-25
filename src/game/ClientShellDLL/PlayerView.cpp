@@ -1352,7 +1352,7 @@ bool PlayerView::UpdateLightning(float fTime, bool bOn)
 		return true;
 	}
 
-	HLOCALOBJ hHead = m_hParts[PART_HEAD];
+	HLOCALOBJ hHead = m_hTorso;
 	if(!hHead)
 	{
 		int i;

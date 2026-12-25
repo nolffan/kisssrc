@@ -299,7 +299,7 @@ void HealthBar::Hide()
 	if(m_nState == BAR_SLIDE || m_nState == BAR_WAIT || m_nState == BAR_FREE)
 		return;
 
-	if(m_fNewHealth > 0.0f)
+	if(m_fNewHealth <= 0.0f)
 	{
 		m_nState = BAR_WAIT;
 		m_fTime = 0.0f;
