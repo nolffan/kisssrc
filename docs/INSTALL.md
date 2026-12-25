@@ -114,4 +114,4 @@ variables.
 
 Not tested yet. Internet games used GameSpy's master server
 (`master.gamespy.com` in `dedicated.exe`), which no longer exists. The
-modern build is to use a service such as OpenSpy ([`MODERN.md`](MODERN.md)).
+modern build is to use 333networks ([`MODERN.md`](MODERN.md)).

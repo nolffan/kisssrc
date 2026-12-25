@@ -65,7 +65,7 @@ item is to be checked against the game's code before it is made.
 
 ### Multiplayer
 
-- **Internet play through a service such as OpenSpy**, in place of
+- **Internet play through 333networks**, in place of
   GameSpy's master server, which no longer exists.
 
 ### Bug fixes

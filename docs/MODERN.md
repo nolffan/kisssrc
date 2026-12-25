@@ -57,7 +57,8 @@ To add when the game runs (examine KISS's code for each one first;
   `smackw32.dll`. Examine also the music driver `ima.dll`, which uses the
   IMA music engine (`IMUSIC25.DLL`, `MSYNTH25.DLL`) that the game does not
   install;
-* multiplayer again, through OpenSpy in place of GameSpy's master server
+* multiplayer again, through 333networks (`master.333networks.com`, which has
+  the game as `kiss`) in place of GameSpy's master server
   (`master.gamespy.com` in `dedicated.exe`);
 * the launcher as `PsychoLauncher.exe`. Then `psycho.exe` starts the game
   directly, as if Play had been clicked in the launcher. The launcher does
