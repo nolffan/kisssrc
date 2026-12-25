@@ -39,8 +39,8 @@ class SphereList
 			return m_pLink;
 		}
 
-		// Gives the next object. False: there is no more object.
-		bool		Next(HOBJECT *pObject)
+		// The same, but with the handle. False at the end of the list.
+		bool		GetNextObject(HOBJECT *phObject)
 		{
 			if(m_pLink)
 			{
@@ -55,7 +55,7 @@ class SphereList
 				m_pLink = m_pList->m_pFirstLink;
 			}
 
-			*pObject = m_pLink->m_hObject;
+			*phObject = m_pLink->m_hObject;
 			return true;
 		}
 

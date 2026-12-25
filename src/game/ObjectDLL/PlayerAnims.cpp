@@ -244,7 +244,12 @@ PlayerAnims::PlayerAnims()
 	m_nBody = ANIM_INVALID;
 	m_nTorso = ANIM_INVALID;
 	m_fTorsoEnd = 0.0f;
-	m_Unknown0c = 0;
+	m_fUnknown0c = 0.0f;
+}
+
+
+PlayerAnims::~PlayerAnims()
+{
 }
 
 
@@ -555,7 +560,7 @@ int PlayerAnims::GetStandAnim(CPlayerObj *pPlayer, bool bCrouch, int nPart)
 }
 
 
-void PlayerAnims::GetAnims(CPlayerObj *pPlayer, int *pBody, int *pTorso, int nUnused1, int nUnused2)
+void PlayerAnims::GetAnims(CPlayerObj *pPlayer, int *pBody, int *pTorso, int nUnused1, bool *pLoop)
 {
 	if(pPlayer->m_dwMoveFlags & MOVE_DIRECTIONS)
 	{
@@ -650,7 +655,7 @@ void PlayerAnims::PlayBody(CPlayerObj *pPlayer, int nAnim, bool bLoop, bool bFor
 
 void PlayerAnims::PlayTorso(CPlayerObj *pPlayer, int nAnim, bool bLoop, bool bForce, bool bUnknown)
 {
-	if(pPlayer->m_Unknown139 == true)
+	if(pPlayer->m_bStart == true)
 		return;
 
 	DDWORD nIndex = s_AnimTables[pPlayer->GetCharacter()].m_TorsoIndices[nAnim];

@@ -387,7 +387,7 @@ void windbladeProjectile_t::TouchNotify(ObjectRef hObject, float fForce)
 
 	SphereList list(&vPos, s_fPushRadius);
 	HOBJECT hNear = 0;
-	while(list.Next(&hNear))
+	while(list.GetNextObject(&hNear))
 	{
 		if(hNear == info.m_hObject)
 			continue;

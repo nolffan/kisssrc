@@ -777,6 +777,11 @@ bool SaveGameInfo::Write(HANDLE hFile)
 //	ROUTINE:	SaveFile::Save   [0x100d0c00]
 // ----------------------------------------------------------------------- //
 
+SaveFile::SaveFile()
+{
+}
+
+
 bool SaveFile::Save(char *pSaveName, char *pPlayer, char *pWorld, int nUnused)
 {
 	SaveFolder folder(pPlayer);

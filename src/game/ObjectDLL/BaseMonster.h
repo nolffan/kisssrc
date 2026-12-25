@@ -11,6 +11,7 @@
 #include "BaseAI.h"
 #include "Damage.h"
 #include "NodeVolume.h"
+#include "PlayerObj.h"
 #include "ObjectGroup.h"
 #include "ScriptState.h"
 
@@ -147,6 +148,41 @@ class CBaseMonster : public CBaseAI
 		void			StopMoving();
 		void			MoveSmooth();
 
+		// Damages a player. Remembers if this killed the player.
+		void			DamagePlayer(CPlayerObj *pPlayer, DamageInfo *pDamage)
+		{
+			int nState = pPlayer->m_nState;
+			pPlayer->Unknown20(pDamage);
+			if(nState == 1 && (pPlayer->m_nState == 3 || pPlayer->m_nState == 2))
+				m_bKilledPlayer = true;
+			else
+				m_bKilledPlayer = false;
+		}
+
+		void			DamageObject(HOBJECT hObject, DamageInfo *pDamage)
+		{
+			CPlayerObj *pPlayer = CPlayerObj::Get(hObject);
+			if(pPlayer)
+				DamagePlayer(pPlayer, pDamage);
+			else
+			{
+				CBaseClass *pObject = CBaseClass::Get(hObject);
+				if(pObject)
+					pObject->Unknown20(pDamage);
+			}
+		}
+
+		// The extents of the model from its center.
+		void			CalcDims()
+		{
+			float f = -m_vMin.x;
+			m_vDims.x = (f > m_vMax.x) ? f : m_vMax.x;
+			f = -m_vMin.y;
+			m_vDims.y = (f > m_vMax.y) ? f : m_vMax.y;
+			f = -m_vMin.z;
+			m_vDims.z = (f > m_vMax.z) ? f : m_vMax.z;
+		}
+
 		bool			IsEnemyType(CBaseMonster *pMonster)
 						{return (m_dwEnemyTypes & pMonster->m_dwType) != 0;}
 
@@ -211,7 +247,7 @@ class CBaseMonster : public CBaseAI
 		float			m_fDamageScale10;		// +0x278
 		DBYTE			m_bDeaf;				// +0x27c
 		DBYTE			m_bDeafToGroupAlerts;	// +0x27d
-		bool			m_Unknown27e;
+		bool			m_bKilledPlayer;
 		ObjectGroup		*m_pGroup;				// +0x280
 		DDWORD			m_dwType;				// +0x284: one bit
 		DDWORD			m_dwEnemyTypes;			// +0x288

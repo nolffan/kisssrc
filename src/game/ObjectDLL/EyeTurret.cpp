@@ -556,12 +556,12 @@ void CEyeTurret::Unknown20(DamageInfo *pDamage)
 			vVel.x *= Random(50.0f, 500.0f);
 			vVel.y *= Random(50.0f, 500.0f);
 			vVel.z *= Random(50.0f, 500.0f);
-			SpawnGib(m_hObject, &vPos, &vMin, &vMax, 1.0f, &vVel, 3.0f, 1, 1);
+			AddGib(m_hObject, &vPos, &vMin, &vMax, &vVel, 1.0f, 3.0f, 1, true);
 		}
 
 		ShowDamageBar(&m_hObject, 0.0f, &g_EyeBar);
 		HideDamageBar(&m_hObject);
-		g_pServerDE->SetModelFilenames(m_hEyeBall, "models/creatures/eyeball.abc", "skins/creatures/eyeballdamage.dtx");
+		SetModelFiles(m_hEyeBall, "models/creatures/eyeball.abc", "skins/creatures/eyeballdamage.dtx", 0);
 		HideCover();
 
 		SoundInfo sound;
@@ -666,14 +666,6 @@ void CEyeTurret::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)
 }
 
 
-static inline HOBJECT LoadHandle(HMESSAGEREAD hRead)
-{
-	HOBJECT hObject = 0;
-	g_pServerDE->ReadFromLoadSaveMessageObject(hRead, &hObject);
-	return hObject;
-}
-
-
 void CEyeTurret::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 {
 	CBaseClass::LoadObject(hRead, dwParam);
@@ -713,7 +705,7 @@ void CEyeBall::TurnToPoint(DVector *pPoint, float fRate, float fTime, DVector *p
 	VEC_NORM(vTo);
 	g_pServerDE->GetObjectRotation(m_hObject, &rRot);
 	g_pServerDE->GetRotationVectors(&rRot, &vUp, &vRight, &vForward);
-	TurnVector(&vForward, &vTo, fRate, fTime, pDir);
+	TurnDirection(&vForward, &vTo, fRate, fTime, pDir);
 	g_pServerDE->AlignRotation(&rRot, pDir, 0);
 	g_pServerDE->SetObjectRotation(m_hObject, &rRot);
 }
@@ -758,7 +750,7 @@ void CEyeBall::TurnToRotation(DRotation *pRot, float fRate, float fTime)
 	g_pServerDE->GetRotationVectors(pRot, &vTo, &vRight, &vUnused);
 	g_pServerDE->GetObjectRotation(m_hObject, &rRot);
 	g_pServerDE->GetRotationVectors(&rRot, &vUp, &vRight, &vForward);
-	TurnVector(&vForward, &vTo, fRate, fTime, &vDir);
+	TurnDirection(&vForward, &vTo, fRate, fTime, &vDir);
 	g_pServerDE->AlignRotation(&rNew, &vDir, 0);
 	g_pServerDE->SetObjectRotation(m_hObject, &rNew);
 }

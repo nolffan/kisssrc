@@ -186,7 +186,7 @@ void stargazeProjectile_t::FindTargets(bool bSecond)
 	HOBJECT hObject = 0;
 	int i;
 
-	while(list.Next(&hObject))
+	while(list.GetNextObject(&hObject))
 	{
 		bool bCharacter = false;
 		CBaseClass *pObject = CBaseClass::FromHandle(hObject);

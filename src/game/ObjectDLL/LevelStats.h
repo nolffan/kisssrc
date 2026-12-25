@@ -44,6 +44,10 @@ class LevelStats
 		bool			WriteFile(HANDLE hFile);			// 0x100d1fb0
 		void			SendChanges();						// 0x100d26b0
 
+		int				GetRealm()				{return m_nRealm;}
+		int				GetCharacter()			{return m_nCharacter;}
+		void			SetCharacter(int n)		{m_nCharacter = n;}
+
 		int				m_nCharacter;			// +0x04
 		int				m_nRealm;				// +0x08
 		char			m_LastWorld[MAX_WORLDNAME];		// +0x0c

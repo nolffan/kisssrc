@@ -28,6 +28,7 @@ class TraceInfo
 };
 
 DBOOL	TraceFilterWorld(HOBJECT hObject, void *pUserData);		// 0x10102750: the world models only
+DBOOL	TraceFilterObject(HOBJECT hObject, void *pUserData);	// 0x10102730: all, but not pUserData
 
 inline void TraceLine(DVector vFrom, DVector vTo, DDWORD dwFlags, ObjectFilterFn pFilter,
 	void *pUserData, D_WORD wClipToFlags, TraceInfo *pTrace)
@@ -40,6 +41,55 @@ inline void TraceLine(DVector vFrom, DVector vTo, DDWORD dwFlags, ObjectFilterFn
 	float fLength = VEC_MAG(vLine);
 	query.m_From = vFrom;
 	query.m_To = vTo;
+	query.m_Flags = dwFlags;
+	query.m_FilterFn = pFilter;
+	query.m_pUserData = pUserData;
+	query.m_ClipToFlags = wClipToFlags;
+
+	if(g_pServerDE->IntersectSegment(query, &info) == DTRUE)
+	{
+		DVector vHit;
+		VEC_SUB(vHit, info.m_Point, vFrom);
+		pTrace->m_vPoint = info.m_Point;
+		pTrace->m_Plane = info.m_Plane;
+		pTrace->m_hObject = info.m_hObject;
+		pTrace->m_hPoly = info.m_hPoly;
+		pTrace->m_SurfaceFlags = info.m_SurfaceFlags;
+		float fDist = VEC_MAG(vHit);
+		if(fLength < 0.0001f)
+			pTrace->m_fFraction = 0.0f;
+		else
+			pTrace->m_fFraction = fDist / fLength;
+		pTrace->m_fDist = pTrace->m_fFraction * fLength;
+	}
+	else
+	{
+		pTrace->m_vPoint = query.m_To;
+		pTrace->m_Plane.m_Normal.Init();
+		pTrace->m_Plane.m_Dist = 0.0f;
+		pTrace->m_SurfaceFlags = 0;
+		pTrace->m_hPoly = (HPOLY)INVALID_HPOLY;
+		pTrace->m_hObject = 0;
+		pTrace->m_fFraction = 1.0f;
+		pTrace->m_fDist = fLength;
+	}
+}
+
+// The same, with a direction and a length.
+inline void TraceDir(DVector vFrom, DVector vDir, float fLength, DDWORD dwFlags, ObjectFilterFn pFilter,
+	void *pUserData, D_WORD wClipToFlags, TraceInfo *pTrace)
+{
+	RayQuery query;
+	RayInfo info;
+
+	if(fLength == 0.0f)
+	{
+		memset(pTrace, 0, sizeof(*pTrace));
+		return;
+	}
+
+	query.m_From = vFrom;
+	VEC_ADDSCALED(query.m_To, vFrom, vDir, fLength);
 	query.m_Flags = dwFlags;
 	query.m_FilterFn = pFilter;
 	query.m_pUserData = pUserData;

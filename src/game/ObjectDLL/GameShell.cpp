@@ -14,6 +14,7 @@
 #include "IndexFile.h"
 #include "ItemTypes.h"
 #include "MarkerList.h"
+#include "ModelMgr.h"
 #include "MultiMgr.h"
 #include "ObjectCreate.h"
 #include "ObjectMessage.h"
@@ -154,18 +155,6 @@ class Unknown10152868
 };
 extern Unknown10152868	g_Unknown10152868;
 
-// 0x10164298: the models and their gibs.
-class ModelMgr
-{
-	public:
-		void	AddKnown(int nModel);			// 0x100ddf30
-		void	Clear();						// 0x10100d10
-
-		int		m_nMax;							// +0x00
-		int		m_nModels;						// +0x04
-		void	**m_pModels;					// +0x08
-};
-extern ModelMgr	g_ModelMgr;
 
 // 0x1015bb94
 class Unknown1015bb94
@@ -773,7 +762,7 @@ void ServerShell::HandleSaveGame(HCLIENT hClient, HMESSAGEREAD hMessage)
 	HMESSAGEREAD hData = g_pServerDE->ReadFromMessageHMessageRead(hMessage);
 
 	CPlayerObj *pPlayer = FindPlayer(hClient);
-	if(pPlayer->IsDead() == true)
+	if(pPlayer->Unknown24() == true)
 	{
 		if(bMenu == 1)
 			SendMenu(hClient, 6);
@@ -977,11 +966,10 @@ void ServerShell::RemoveUnsaved(ObjectList *pList)
 }
 
 
-ServerShell* ServerShell::AddPreStart(void (*pFn)())
+PreStart::PreStart(void (*pFn)())
 {
 	if(s_nPreStart < MAX_PRESTART && pFn)
 		s_PreStart[s_nPreStart++] = pFn;
-	return this;
 }
 
 

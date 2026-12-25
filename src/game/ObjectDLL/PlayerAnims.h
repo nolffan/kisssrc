@@ -308,8 +308,8 @@ class PlayerAnims
 	public:
 
 					PlayerAnims();												// 0x100ed6d0
-					~PlayerAnims()	{Term();}
-		void		Term()			{}											// 0x1009c0e0
+					~PlayerAnims();												// 0x1009c0e0
+		bool		IsBusy()			{return g_pServerDE->GetTime() < m_fUnknown0c;}
 
 		void		Load(HOBJECT hObject, int nCharacter, int nPart);			// 0x100ed6f0
 
@@ -321,7 +321,7 @@ class PlayerAnims
 		int			GetRunAnim(CPlayerObj *pPlayer, bool bCrouch, int nPart);			// 0x100ede30
 		int			GetStandAnim(CPlayerObj *pPlayer, bool bCrouch, int nPart);			// 0x100edff0
 
-		void		GetAnims(CPlayerObj *pPlayer, int *pBody, int *pTorso, int nUnused1, int nUnused2);	// 0x100ee1b0
+		void		GetAnims(CPlayerObj *pPlayer, int *pBody, int *pTorso, int nUnused1, bool *pLoop);	// 0x100ee1b0
 		void		GetDeathAnims(CPlayerObj *pPlayer, int *pBody, int *pTorso);			// 0x100ee380
 
 		void		PlayBodyIndex(CPlayerObj *pPlayer, DDWORD nIndex, bool bLoop, bool bForce);	// 0x100ee3a0
@@ -332,7 +332,7 @@ class PlayerAnims
 		DDWORD		m_nBody;			// +0x00: the index in the model
 		DDWORD		m_nTorso;			// +0x04
 		float		m_fTorsoEnd;		// +0x08: when the attack animation of the torso ends
-		DDWORD		m_Unknown0c;		// +0x0c
+		float		m_fUnknown0c;		// +0x0c
 };
 
 #endif  // __PLAYERANIMS_H__

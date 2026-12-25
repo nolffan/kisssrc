@@ -41,6 +41,8 @@ class MotionCurve
 		float		GetSpeed();									// 0x100d3270
 		float		GetExtreme();								// 0x100d3280
 		float		GetPos(float fTime);						// 0x100d32a0
+		void		Save(HMESSAGEWRITE hWrite);					// 0x100c7180
+		void		Load(HMESSAGEREAD hRead);					// 0x100c71e0
 
 		float		m_fAccel;			// +0x00
 		float		m_fSpeed;			// +0x04

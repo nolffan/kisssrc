@@ -267,7 +267,7 @@ void galaxionProjectile_t::FindTargets()
 	SphereList list(&m_vPos, m_fLength);
 	SafeRef hObject;
 
-	while(list.Next(&hObject.m_hObject))
+	while(list.GetNextObject(&hObject.m_hObject))
 	{
 		for(int i = 0; i < m_nTargets; i++)
 		{

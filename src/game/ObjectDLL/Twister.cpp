@@ -241,14 +241,14 @@ void TwisterWeapon::DamageTargets(float fTime)
 
 	DVector vPos = m_pPlayer->m_vAimPos;
 	DVector vForward;
-	((Rotation*)&m_pPlayer->m_rAimRot)->GetForward(&vForward);
+	m_pPlayer->m_rAimRot.GetForward(&vForward);
 	float fRange = s_fDamageRange;
-	if(m_pPlayer->m_Unknown19c == 1 || m_pPlayer->m_Unknown19c == 2)
+	if(m_pPlayer->m_nLiquid == 1 || m_pPlayer->m_nLiquid == 2)
 		fRange = s_fDamageRange * 4.0f;
 
 	SphereList list(&vPos, fRange);
 	HOBJECT hObject = 0;
-	while(list.Next(&hObject))
+	while(list.GetNextObject(&hObject))
 	{
 		if(hObject == m_pPlayer->m_hObject)
 			continue;

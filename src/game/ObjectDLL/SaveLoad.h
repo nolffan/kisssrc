@@ -4,6 +4,7 @@
 #define __SAVELOAD_H__
 
 #include "cpp_server_de.h"
+#include "SafeRef.h"
 
 extern ServerDE	*g_pServerDE;
 
@@ -18,6 +19,21 @@ inline void SaveFloat(HMESSAGEWRITE hWrite, float fVal)
 inline void LoadBool(HMESSAGEREAD hRead, bool *pVal)
 {
 	*(DBYTE*)pVal = g_pServerDE->ReadFromMessageByte(hRead);
+}
+
+// A macro: retail reads the member before it makes the address of the SafeRef.
+#define LoadRef(hRead, pRef) \
+	{ \
+		HOBJECT hLoaded = 0; \
+		g_pServerDE->ReadFromLoadSaveMessageObject((hRead), &hLoaded); \
+		(pRef)->Set(hLoaded); \
+	}
+
+inline HOBJECT LoadHandle(HMESSAGEREAD hRead)
+{
+	HOBJECT hObject = 0;
+	g_pServerDE->ReadFromLoadSaveMessageObject(hRead, &hObject);
+	return hObject;
 }
 
 #endif  // __SAVELOAD_H__
