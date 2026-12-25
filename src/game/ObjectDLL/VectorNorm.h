@@ -31,7 +31,10 @@ inline void Normalize(DVector *pVec)
 	if(fMagSqr < 0.0001f)
 		pVec->Init(0.0f, 0.0f, 1.0f);
 	else
-		*pVec *= 1.0f / (float)sqrt(fMagSqr);
+	{
+		float fMag = (float)sqrt(fMagSqr);
+		*pVec *= 1.0f / fMag;
+	}
 }
 
 #endif  // __VECTORNORM_H__

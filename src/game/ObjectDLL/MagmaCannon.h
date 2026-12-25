@@ -16,7 +16,7 @@ class MagmaCannonWeapon : public PlayerWeapon
 
 		virtual bool	Attack(WeaponAttack *pAttack);	// 0x100590f0
 
-		void			Fire(CPlayerObj *pPlayer, WeaponAttack *pAttack, bool bEven, HOBJECT hOwner);	// 0x10059580
+		void			Fire(CPlayerObj *pPlayer, WeaponAttack *pAttack, DBYTE nFlags, HOBJECT hIgnore);	// 0x10059580
 };
 
 #endif  // __MAGMACANNON_H__

@@ -61,6 +61,7 @@ class CPlayerObj : public CBaseClass
 		DVector		GetEyeOffset();						// 0x100f5440: name ours
 		void		PlayVoice(char *pName);				// 0x100f3b60: name ours
 		void		AddVelocity(DVector *pVel);				// 0x100eef50
+		void		AddSplat(struct SplatInfo *pInfo);		// 0x100f4160
 		void		WriteMoveParams(HMESSAGEWRITE hWrite);		// 0x100f0030: if MOVECHANGE is set
 		void		LoadCharacter(bool bLocal);					// 0x100f2090: the model of m_nCharacter
 		bool		HasArmor(int nID);							// 0x100f25f0

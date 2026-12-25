@@ -763,5 +763,17 @@ SOURCE=.\Draco.cpp
 
 SOURCE=.\Galaxion.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\MagmaCannon.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Punisher.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ThornBlade.cpp
+# End Source File
 # End Target
 # End Project
