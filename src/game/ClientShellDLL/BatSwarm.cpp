@@ -144,8 +144,7 @@ static BatSlot s_Slots[MAX_BATS] =									// 0x2010e768
 };
 
 
-// RETAIL BUG: the constructor fills the structure for a flare, but does not
-// make the object, and does not set m_hFlare.
+// It fills the structure for a flare, but it does not make the object.
 BatSwarm::BatSwarm(ObjectRef &object) : ObjectEffect(object)
 {
 	m_fAngle = 0.0f;
@@ -166,18 +165,10 @@ BatSwarm::BatSwarm(ObjectRef &object) : ObjectEffect(object)
 
 BatSwarm::~BatSwarm()
 {
-	if(m_hFlare)
-	{
-		DeleteObjectHandle(m_hFlare);
-		m_hFlare = 0;
-	}
+	DeleteObjectRef(m_Flare);
 	for(int i=0; i < MAX_BATS; i++)
 	{
-		if(m_Bats[i].m_hObject)
-		{
-			DeleteObjectHandle(m_Bats[i].m_hObject);
-			m_Bats[i].m_hObject = 0;
-		}
+		DeleteObjectRef(m_Bats[i].m_Object);
 	}
 }
 
@@ -240,7 +231,7 @@ void BatSwarm::PlaceBats(DVector *pPos)
 	rot.Align(&vDir, &g_vUp);
 	for(int i=0; i < MAX_BATS; i++)
 	{
-		if(!m_Bats[i].m_hObject)
+		if(!m_Bats[i].m_Object.m_hObject)
 			break;
 		PlaceBat(i, pPos, &vDir, &rot);
 	}
@@ -256,7 +247,7 @@ void BatSwarm::UpdateAnims(float fTime)
 			m_Bats[i].m_fNextAnim -= fTime;
 			if(m_Bats[i].m_fNextAnim < 0.0f)
 			{
-				g_pClientDE->ResetModelAnimation(m_Bats[i].m_hObject);
+				g_pClientDE->ResetModelAnimation(m_Bats[i].m_Object.m_hObject);
 				m_Bats[i].m_fNextAnim = RandomOffset(2.0f, 0.0f);
 			}
 		}
@@ -274,18 +265,14 @@ void BatSwarm::KillBats(int nBats)
 
 		pBat->m_bDead = true;
 		pBat->m_fDeadTime = 0.0f;
-		g_pClientDE->GetObjectPos(pBat->m_hObject, &vPos);
+		g_pClientDE->GetObjectPos(pBat->m_Object.m_hObject, &vPos);
 		m_Velocity.GetVelocity(&vVel);
 		float fSpeed = VEC_MAG(vVel);
 		float fScale = 1.0f / fSpeed;
 		VEC_MULSCALAR(vVel, vVel, fScale);
-		g_pClientDE->GetObjectRotation(pBat->m_hObject, &rot);
+		g_pClientDE->GetObjectRotation(pBat->m_Object.m_hObject, &rot);
 		g_FlyingGibs.AddNumber(&vPos, &vVel, (Rotation*)&rot, g_pGibIndices->FindFile("models/creatures/batwing.abc"), 0, fSpeed, 1.0f);
-		if(pBat->m_hObject)
-		{
-			DeleteObjectHandle(pBat->m_hObject);
-			pBat->m_hObject = 0;
-		}
+		DeleteObjectRef(pBat->m_Object);
 	}
 }
 
@@ -295,16 +282,12 @@ void BatSwarm::DeleteDeadBats(float fTime)
 	for(int i=m_nBats; i < MAX_BATS; i++)
 	{
 		Bat *pBat = &m_Bats[i];
-		if(pBat->m_hObject)
+		if(pBat->m_Object.m_hObject)
 		{
 			pBat->m_fDeadTime += fTime;
 			if(pBat->m_fDeadTime > 1.0f)
 			{
-				if(pBat->m_hObject)
-				{
-					DeleteObjectHandle(pBat->m_hObject);
-					pBat->m_hObject = 0;
-				}
+				DeleteObjectRef(pBat->m_Object);
 			}
 		}
 	}
@@ -323,11 +306,7 @@ void BatSwarm::AddBat(int i)
 		return;
 
 	Bat *pBat = &m_Bats[i];
-	if(pBat->m_hObject)
-	{
-		DeleteObjectHandle(pBat->m_hObject);
-		pBat->m_hObject = 0;
-	}
+	DeleteObjectRef(pBat->m_Object);
 
 	ObjectCreate create;
 	create.m_pStruct->m_ObjectType = OT_MODEL;
@@ -338,7 +317,7 @@ void BatSwarm::AddBat(int i)
 	HLOCALOBJ hObject = CreateObject(&create);
 	if(!hObject)
 		return;
-	pBat->m_hObject = hObject;
+	pBat->m_Object.m_hObject = hObject;
 	g_pClientDE->SetObjectColor(hObject, 1.0f, 1.0f, 1.0f, 0.9f);
 	g_pClientDE->SetModelAnimation(hObject, g_pClientDE->GetAnimIndex(hObject, "Fly"));
 	m_Bats[i].m_fNextAnim = RandomOffset(2.0f, 0.0f);
@@ -352,7 +331,7 @@ void BatSwarm::PlaceBat(int i, DVector *pPos, DVector *pDir, Rotation *pRot)
 
 	if(i < 0 || i >= MAX_BATS)
 		return;
-	if(!m_Bats[i].m_hObject)
+	if(!m_Bats[i].m_Object.m_hObject)
 		return;
 
 	BatSlot *pSlot = &s_Slots[i];
@@ -365,6 +344,6 @@ void BatSwarm::PlaceBat(int i, DVector *pPos, DVector *pDir, Rotation *pRot)
 	vPos.y += (float)sin(pSlot->m_vSpeed[1] * m_fAngle) * 8.0f;
 	vPos.z += (float)sin(pSlot->m_vSpeed[2] * m_fAngle) * 8.0f;
 	VEC_ADD(vPos, vPos, *pPos);
-	g_pClientDE->SetObjectRotation(m_Bats[i].m_hObject, pRot);
-	g_pClientDE->SetObjectPos(m_Bats[i].m_hObject, &vPos);
+	g_pClientDE->SetObjectRotation(m_Bats[i].m_Object.m_hObject, pRot);
+	g_pClientDE->SetObjectPos(m_Bats[i].m_Object.m_hObject, &vPos);
 }

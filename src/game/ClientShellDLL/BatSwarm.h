@@ -18,9 +18,7 @@ class Bat
 {
 	public:
 
-						Bat()				{m_hObject = 0;}
-
-		HLOCALOBJ		m_hObject;					// +0x00
+		ObjectRef		m_Object;					// +0x00
 		float			m_fNextAnim;				// +0x04: the time until the animation starts again
 		bool			m_bDead;					// +0x08
 		float			m_fDeadTime;				// +0x0c
@@ -46,7 +44,7 @@ class BatSwarm : public ObjectEffect
 		void			PlaceBat(int i, DVector *pPos, DVector *pDir, Rotation *pRot);	// 0x20072600
 
 		float			m_fAngle;					// +0x008: it grows with the time
-		HLOCALOBJ		m_hFlare;					// +0x00c: nothing makes it
+		ObjectRef		m_Flare;					// +0x00c: nothing makes it
 		Bat				m_Bats[MAX_BATS];			// +0x010
 		int				m_nBats;					// +0x650
 		VelocityTracker	m_Velocity;					// +0x654

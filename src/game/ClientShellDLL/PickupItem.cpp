@@ -11,8 +11,6 @@
 #include "Random.h"
 #include "Sound.h"
 
-#define DEGREES(fAngle)		((fAngle) * MATH_PI * (1.0f / 180.0f))
-
 #define NUM_SOURCES			4
 
 static int				g_nSwirlPickups;							// 0x201bf830
@@ -126,7 +124,7 @@ void PickupItemCreator::OnObjectRemove(ObjectRef &object)
 	for(int i=0; i < m_List.m_nItems; i++)
 	{
 		PickupItem *pItem = (i >= 0 && i < m_List.m_nItems) ? m_List.m_pItems[i] : 0;
-		if(pItem && pItem->m_hObject == object.m_hObject)
+		if(pItem && pItem->m_Object.m_hObject == object.m_hObject)
 		{
 			m_List.DeleteItem(i);
 			return;
@@ -137,7 +135,6 @@ void PickupItemCreator::OnObjectRemove(ObjectRef &object)
 
 PickupItem::PickupItem()
 {
-	m_hObject = 0;
 	m_fAppearTime = 0.0f;
 	m_bVisible = false;
 	m_bAppearing = false;
@@ -145,8 +142,8 @@ PickupItem::PickupItem()
 	m_fAngle = 0.0f;
 	m_bStill = false;
 	m_nStillFrames = 0;
-	m_vPos.Init();
-	m_vLastPos.Init();
+	VEC_INIT(m_vPos);
+	VEC_INIT(m_vLastPos);
 }
 
 
@@ -157,7 +154,7 @@ PickupItem::~PickupItem()
 
 void PickupItem::Attach(ObjectRef object, DDWORD dwFlags)
 {
-	m_hObject = object.m_hObject;
+	m_Object.m_hObject = object.m_hObject;
 	m_fRed = 1.0f;
 	m_fGreen = 1.0f;
 	m_fBlue = 1.0f;
@@ -190,7 +187,7 @@ void PickupItem::Attach(ObjectRef object, DDWORD dwFlags)
 	if(m_bAppearing)
 	{
 		DVector vScale(0.0f, 0.0f, 0.0f);
-		g_pClientDE->SetObjectScale(m_hObject, &vScale);
+		g_pClientDE->SetObjectScale(m_Object.m_hObject, &vScale);
 	}
 }
 
@@ -203,7 +200,7 @@ void PickupItem::Appear(float fTime)
 	m_fAppearTime += fTime;
 	if(m_fAppearTime > 3.0f)
 	{
-		g_pClientDE->GetObjectPos(m_hObject, &m_vPos);
+		g_pClientDE->GetObjectPos(m_Object.m_hObject, &m_vPos);
 		m_fAngle = 0.0f;
 		m_bAppearing = false;
 		return;
@@ -211,13 +208,13 @@ void PickupItem::Appear(float fTime)
 
 	float fPart = m_fAppearTime * (1.0f / 3.0f);
 	VEC_SET(vScale, fPart, fPart, fPart);
-	g_pClientDE->SetObjectScale(m_hObject, &vScale);
+	g_pClientDE->SetObjectScale(m_Object.m_hObject, &vScale);
 	float fTurn = (float)sin(fPart * MATH_PI) * (MATH_PI * 4.0f);
 	if(fPart > 0.5f && fTurn < m_fMinTurn)
 		fTurn = m_fMinTurn;
-	g_pClientDE->GetObjectRotation(m_hObject, &rot);
+	g_pClientDE->GetObjectRotation(m_Object.m_hObject, &rot);
 	g_pClientDE->EulerRotateY(&rot, fTurn * fTime);
-	g_pClientDE->SetObjectRotation(m_hObject, &rot);
+	g_pClientDE->SetObjectRotation(m_Object.m_hObject, &rot);
 }
 
 
@@ -226,22 +223,25 @@ void PickupItem::Float(float fTime)
 	m_fAngle += fTime * 2.2689f;
 	if(m_fAngle > MATH_CIRCLE)
 		m_fAngle -= MATH_CIRCLE;
-	DVector vPos = m_vPos;
-	vPos.y += (float)sin(m_fAngle) * 5.0f;
-	g_pClientDE->SetObjectPos(m_hObject, &vPos);
+	DVector vPos;
+	vPos.x = m_vPos.x;
+	vPos.y = m_vPos.y + (float)sin(m_fAngle) * 5.0f;
+	vPos.z = m_vPos.z;
+	g_pClientDE->SetObjectPos(m_Object.m_hObject, &vPos);
 }
 
 
 void PickupItem::Update(float fTime)
 {
-	DVector vPos;
+	DVector vPos, vDiff;
 
-	g_pClientDE->GetObjectPos(m_hObject, &vPos);
-	if(VEC_DISTSQR(vPos, m_vShownPos) > 1.0f)
+	g_pClientDE->GetObjectPos(m_Object.m_hObject, &vPos);
+	VEC_SUB(vDiff, vPos, m_vShownPos);
+	if(VEC_MAGSQR(vDiff) > 1.0f)
 		m_vPos = vPos;
 
 	bool bWasVisible = m_bVisible;
-	DDWORD dwFlags = g_pClientDE->GetObjectUserFlags(m_hObject);
+	DDWORD dwFlags = g_pClientDE->GetObjectUserFlags(m_Object.m_hObject);
 	m_bVisible = dwFlags & 1;
 	if(m_bVisible && !bWasVisible)
 	{
@@ -263,7 +263,7 @@ void PickupItem::Update(float fTime)
 	if(!m_bStill)
 	{
 		DVector vNow;
-		g_pClientDE->GetObjectPos(m_hObject, &vNow);
+		g_pClientDE->GetObjectPos(m_Object.m_hObject, &vNow);
 		if(VEC_DISTSQR(vNow, m_vLastPos) < 0.1f)
 		{
 			if(++m_nStillFrames > 3)
@@ -280,7 +280,7 @@ void PickupItem::Update(float fTime)
 	}
 	if(m_bStill == true)
 		Float(fTime);
-	g_pClientDE->GetObjectPos(m_hObject, &m_vShownPos);
+	g_pClientDE->GetObjectPos(m_Object.m_hObject, &m_vShownPos);
 }
 
 
@@ -342,7 +342,7 @@ void SwirlPart::Create(PickupItem *pItem, bool bSource, int nIndex)
 	if(!bSource)
 		create.m_Flags = 0x219;
 	_mbscpy((unsigned char*)create.m_Filename, (unsigned char*)"sprites/weapons/zerocannon/zerofreeze.spr");
-	m_hObject = MakeObject(&create);
+	m_Object.m_hObject = MakeObject(&create);
 	if(m_bSource)
 	{
 		m_fPitch = 90.0f;
@@ -350,25 +350,21 @@ void SwirlPart::Create(PickupItem *pItem, bool bSource, int nIndex)
 		m_fSpeed = Random(25.0f, 200.0f);
 	}
 	VEC_SET(vScale, 0.2f, 0.2f, 0.2f);
-	g_pClientDE->SetObjectScale(m_hObject, &vScale);
+	g_pClientDE->SetObjectScale(m_Object.m_hObject, &vScale);
 	m_bUsed = true;
 }
 
 
 void SwirlPart::Remove()
 {
-	if(m_hObject)
-	{
-		DeleteObjectHandle(m_hObject);
-		m_hObject = 0;
-	}
+	DeleteObjectRef(m_Object);
 	m_bUsed = false;
 }
 
 
 bool SwirlPart::Update(float fTime)
 {
-	DVector vPos, vNew;
+	DVector vPos, vSum, vNew;
 
 	if(m_bSource)
 		return Move(fTime);
@@ -376,15 +372,16 @@ bool SwirlPart::Update(float fTime)
 	SwirlPart *pFrom = &SWIRL_SOURCE->m_Parts[m_nIndex];
 	if(!pFrom)
 		return false;
-	if(!pFrom->m_hObject)
+	if(!pFrom->m_Object.m_hObject)
 		return false;
 	if(!pFrom->m_bUsed)
 		return false;
-	g_pClientDE->GetObjectPos(m_pItem->m_hObject, &vPos);
-	vNew = vPos + pFrom->m_vOffset;
-	g_pClientDE->SetObjectPos(m_hObject, &vNew);
-	g_pClientDE->SetObjectRotation(m_hObject, &pFrom->m_Rot);
-	g_pClientDE->SetObjectColor(m_hObject, m_pItem->m_fRed, m_pItem->m_fGreen, m_pItem->m_fBlue, pFrom->m_fAlpha);
+	g_pClientDE->GetObjectPos(m_pItem->m_Object.m_hObject, &vPos);
+	VEC_ADD(vSum, vPos, pFrom->m_vOffset);
+	vNew = vSum;
+	g_pClientDE->SetObjectPos(m_Object.m_hObject, &vNew);
+	g_pClientDE->SetObjectRotation(m_Object.m_hObject, &pFrom->m_Rot);
+	g_pClientDE->SetObjectColor(m_Object.m_hObject, m_pItem->GetRed(), m_pItem->GetGreen(), m_pItem->GetBlue(), pFrom->GetAlpha());
 	return true;
 }
 
@@ -393,16 +390,18 @@ bool SwirlPart::Move(float fTime)
 {
 	DVector vDir;
 
-	ROT_INIT(m_Rot);
+	Rotation *pRot = &m_Rot;
+	pRot->m_Vec.x = pRot->m_Vec.y = pRot->m_Vec.z = 0.0f;
+	pRot->m_Spin = 1.0f;
 	m_fYaw += fTime * 160.0f;
-	g_pClientDE->EulerRotateY(&m_Rot, DEGREES(m_fYaw));
+	g_pClientDE->EulerRotateY(&m_Rot, DEG_TO_RAD(m_fYaw));
 	m_fPitch -= fTime * m_fSpeed;
-	g_pClientDE->EulerRotateX(&m_Rot, DEGREES(m_fPitch));
+	g_pClientDE->EulerRotateX(&m_Rot, DEG_TO_RAD(m_fPitch));
 	m_Rot.GetForward(&vDir);
 	m_vOffset = vDir * 20.0f;
 	if(m_fPitch <= -90.0f)
 		return false;
-	m_fAlpha = (0.9f - (90.0f - m_fPitch) * (1.0f / 180.0f) * 0.9f) * 0.15f;
+	m_fAlpha = (0.9f - (float)((90.0f - m_fPitch) * (1.0f / 180.0f)) * 0.9f) * 0.15f;
 	return true;
 }
 
@@ -510,7 +509,7 @@ void FirePart::Create(PickupItem *pItem, bool bSource, int nIndex, float fSize)
 	if(RandomInt(4) == 0)
 		create.m_Flags |= FLAG_ROTATEABLESPRITE;
 	_mbscpy((unsigned char*)create.m_Filename, (unsigned char*)"sprites/particles/torchtest2.spr");
-	m_hObject = MakeObject(&create);
+	m_Object.m_hObject = MakeObject(&create);
 	if(bSource)
 	{
 		g_pClientDE->EulerRotateY(&m_Rot, (float)RandomInt(360));
@@ -528,18 +527,14 @@ void FirePart::Create(PickupItem *pItem, bool bSource, int nIndex, float fSize)
 
 void FirePart::Remove()
 {
-	if(m_hObject)
-	{
-		DeleteObjectHandle(m_hObject);
-		m_hObject = 0;
-	}
+	DeleteObjectRef(m_Object);
 	m_bUsed = false;
 }
 
 
 bool FirePart::Update(float fTime)
 {
-	DVector vPos, vNew, vScale;
+	DVector vPos, vSum, vNew;
 
 	if(m_bSource)
 		return Move(fTime);
@@ -547,19 +542,20 @@ bool FirePart::Update(float fTime)
 	FirePart *pFrom = &FIRE_SOURCE->m_Parts[m_nIndex];
 	if(!pFrom)
 		return false;
-	if(!pFrom->m_hObject)
+	if(!pFrom->m_Object.m_hObject)
 		return false;
 	if(!pFrom->m_bUsed)
 		return false;
-	g_pClientDE->GetObjectPos(m_pItem->m_hObject, &vPos);
-	vNew = vPos + pFrom->m_vOffset;
+	g_pClientDE->GetObjectPos(m_pItem->m_Object.m_hObject, &vPos);
+	VEC_ADD(vSum, vPos, pFrom->m_vOffset);
+	vNew = vSum;
 	vNew.y += m_fSize - 1.0f;
-	g_pClientDE->SetObjectPos(m_hObject, &vNew);
-	g_pClientDE->SetObjectRotation(m_hObject, &pFrom->m_Rot);
+	g_pClientDE->SetObjectPos(m_Object.m_hObject, &vNew);
+	g_pClientDE->SetObjectRotation(m_Object.m_hObject, &pFrom->m_Rot);
 	float fScale = pFrom->m_fScale * m_fSize;
-	VEC_SET(vScale, fScale, fScale, fScale);
-	g_pClientDE->SetObjectScale(m_hObject, &vScale);
-	g_pClientDE->SetObjectColor(m_hObject, m_pItem->m_fRed, m_pItem->m_fGreen, m_pItem->m_fBlue, pFrom->m_fAlpha);
+	VEC_SET(vSum, fScale, fScale, fScale);
+	g_pClientDE->SetObjectScale(m_Object.m_hObject, &vSum);
+	g_pClientDE->SetObjectColor(m_Object.m_hObject, m_pItem->GetRed(), m_pItem->GetGreen(), m_pItem->GetBlue(), pFrom->GetAlpha());
 	return true;
 }
 
@@ -570,7 +566,7 @@ bool FirePart::Move(float fTime)
 		return false;
 	float fLeft = 1.0f - m_Timer.GetFraction();
 	m_fScale = fLeft * 0.2f + 0.01f;
-	if(g_pClientDE->GetObjectFlags(m_hObject) & FLAG_ROTATEABLESPRITE)
+	if(g_pClientDE->GetObjectFlags(m_Object.m_hObject) & FLAG_ROTATEABLESPRITE)
 		g_pClientDE->EulerRotateY(&m_Rot, fTime * 100.0f);
 	m_fAlpha = fLeft * 0.9f;
 	m_vOffset.y += fTime * 50.0f;
@@ -642,7 +638,7 @@ void FountainPart::Create(PickupItem *pItem, bool bSource, int nIndex)
 	if(RandomInt(4) == 0)
 		create.m_Flags |= FLAG_ROTATEABLESPRITE;
 	_mbscpy((unsigned char*)create.m_Filename, (unsigned char*)"sprites/particles/torchtest2.spr");
-	m_hObject = MakeObject(&create);
+	m_Object.m_hObject = MakeObject(&create);
 	if(bSource)
 	{
 		m_vOffset.x = 0.0f;
@@ -661,18 +657,14 @@ void FountainPart::Create(PickupItem *pItem, bool bSource, int nIndex)
 
 void FountainPart::Remove()
 {
-	if(m_hObject)
-	{
-		DeleteObjectHandle(m_hObject);
-		m_hObject = 0;
-	}
+	DeleteObjectRef(m_Object);
 	m_bUsed = false;
 }
 
 
 bool FountainPart::Update(float fTime)
 {
-	DVector vPos, vNew, vScale;
+	DVector vPos, vSum, vNew;
 
 	if(m_bSource)
 		return Move(fTime);
@@ -682,13 +674,15 @@ bool FountainPart::Update(float fTime)
 		return false;
 	if(!pFrom->m_bUsed)
 		return false;
-	g_pClientDE->GetObjectPos(m_pItem->m_hObject, &vPos);
-	vNew = vPos + pFrom->m_vOffset;
-	g_pClientDE->SetObjectPos(m_hObject, &vNew);
-	g_pClientDE->SetObjectRotation(m_hObject, &pFrom->m_Rot);
-	VEC_SET(vScale, pFrom->m_fScale, pFrom->m_fScale, pFrom->m_fScale);
-	g_pClientDE->SetObjectScale(m_hObject, &vScale);
-	g_pClientDE->SetObjectColor(m_hObject, m_pItem->m_fRed, m_pItem->m_fGreen, m_pItem->m_fBlue, pFrom->m_fAlpha);
+	g_pClientDE->GetObjectPos(m_pItem->m_Object.m_hObject, &vPos);
+	VEC_ADD(vSum, vPos, pFrom->m_vOffset);
+	vNew = vSum;
+	g_pClientDE->SetObjectPos(m_Object.m_hObject, &vNew);
+	g_pClientDE->SetObjectRotation(m_Object.m_hObject, &pFrom->m_Rot);
+	float fScale = pFrom->GetScale();
+	VEC_SET(vSum, fScale, fScale, fScale);
+	g_pClientDE->SetObjectScale(m_Object.m_hObject, &vSum);
+	g_pClientDE->SetObjectColor(m_Object.m_hObject, m_pItem->GetRed(), m_pItem->GetGreen(), m_pItem->GetBlue(), pFrom->GetAlpha());
 	return true;
 }
 
@@ -701,24 +695,25 @@ bool FountainPart::Move(float fTime)
 		return false;
 	float fLeft = 1.0f - m_Timer.GetFraction();
 	m_fScale = fLeft * 0.15f + 0.05f;
-	if(g_pClientDE->GetObjectFlags(m_hObject) & FLAG_ROTATEABLESPRITE)
+	if(g_pClientDE->GetObjectFlags(m_Object.m_hObject) & FLAG_ROTATEABLESPRITE)
 		g_pClientDE->EulerRotateY(&m_Rot, fTime * 100.0f);
 
 	Rotation rot;
-	g_pClientDE->EulerRotateY(&rot, DEGREES(m_fYaw));
+	g_pClientDE->EulerRotateY(&rot, DEG_TO_RAD(m_fYaw));
 	rot.GetForward(&vDir);
 	m_fYaw += fTime * 200.0f;
 	if(m_fYaw >= 360.0f)
 		m_fYaw -= 360.0f;
 	fLeft *= fLeft;
 	m_fAlpha = 0.9f - fLeft * 0.9f;
-	VEC_INIT(m_vOffset);
+	m_vOffset.Init();
 	m_vOffset.y += m_fRise;
 	m_fRise -= fTime * 50.0f;
 	fLeft *= 250.0f;
-	VEC_MULSCALAR(vDir, vDir, fTime);
-	VEC_MULSCALAR(vDir, vDir, fLeft);
-	VEC_ADD(m_vOffset, m_vOffset, vDir);
+	DVector vMove;
+	VEC_MULSCALAR(vMove, vDir, fTime);
+	VEC_MULSCALAR(vMove, vMove, fLeft);
+	VEC_ADD(m_vOffset, m_vOffset, vMove);
 	return true;
 }
 
@@ -790,9 +785,9 @@ void RingPart::Create(PickupItem *pItem, bool bSource, int nIndex, float fPitch,
 	if(!bSource)
 		create.m_Flags = 0x19;
 	_mbscpy((unsigned char*)create.m_Filename, (unsigned char*)"sprites/weapons/zerocannon/zerofreeze.spr");
-	m_hObject = MakeObject(&create);
+	m_Object.m_hObject = MakeObject(&create);
 	VEC_SET(vScale, 0.1f, 0.1f, 0.1f);
-	g_pClientDE->SetObjectScale(m_hObject, &vScale);
+	g_pClientDE->SetObjectScale(m_Object.m_hObject, &vScale);
 	m_fSpeed = 200.0f;
 	m_Unknown44 = 1.0f;
 }
@@ -800,14 +795,10 @@ void RingPart::Create(PickupItem *pItem, bool bSource, int nIndex, float fPitch,
 
 void RingPart::Remove()
 {
-	if(m_hObject)
+	if(m_Object.m_hObject)
 	{
-		if(m_hObject)
-		{
-			DeleteObjectHandle(m_hObject);
-			m_hObject = 0;
-		}
-		m_hObject = 0;
+		DeleteObjectRef(m_Object);
+		m_Object.m_hObject = 0;
 	}
 	m_bUsed = false;
 }
@@ -815,7 +806,7 @@ void RingPart::Remove()
 
 bool RingPart::Update(float fTime)
 {
-	DVector vPos, vNew;
+	DVector vPos, vSum, vNew;
 
 	if(m_bSource)
 		return Move(fTime);
@@ -823,15 +814,16 @@ bool RingPart::Update(float fTime)
 	RingPart *pFrom = &RING_SOURCE->m_Parts[m_nIndex];
 	if(!pFrom)
 		return false;
-	if(!pFrom->m_hObject)
+	if(!pFrom->m_Object.m_hObject)
 		return false;
 	if(!pFrom->m_bUsed)
 		return false;
-	g_pClientDE->GetObjectPos(m_pItem->m_hObject, &vPos);
-	vNew = vPos + pFrom->m_vOffset;
-	g_pClientDE->SetObjectPos(m_hObject, &vNew);
-	g_pClientDE->SetObjectRotation(m_hObject, &pFrom->m_Rot);
-	g_pClientDE->SetObjectColor(m_hObject, m_pItem->m_fRed, m_pItem->m_fGreen, m_pItem->m_fBlue, pFrom->m_fAlpha);
+	g_pClientDE->GetObjectPos(m_pItem->m_Object.m_hObject, &vPos);
+	VEC_ADD(vSum, vPos, pFrom->m_vOffset);
+	vNew = vSum;
+	g_pClientDE->SetObjectPos(m_Object.m_hObject, &vNew);
+	g_pClientDE->SetObjectRotation(m_Object.m_hObject, &pFrom->m_Rot);
+	g_pClientDE->SetObjectColor(m_Object.m_hObject, m_pItem->GetRed(), m_pItem->GetGreen(), m_pItem->GetBlue(), pFrom->GetAlpha());
 	return true;
 }
 
@@ -840,16 +832,18 @@ bool RingPart::Move(float fTime)
 {
 	DVector vDir;
 
-	ROT_INIT(m_Rot);
+	Rotation *pRot = &m_Rot;
+	pRot->m_Vec.x = pRot->m_Vec.y = pRot->m_Vec.z = 0.0f;
+	pRot->m_Spin = 1.0f;
 	m_fYaw += fTime * 450.0f;
-	g_pClientDE->EulerRotateY(&m_Rot, DEGREES(m_fYaw));
+	g_pClientDE->EulerRotateY(&m_Rot, DEG_TO_RAD(m_fYaw));
 	m_fPitch -= fTime * m_fSpeed;
-	g_pClientDE->EulerRotateX(&m_Rot, DEGREES(m_fPitch));
+	g_pClientDE->EulerRotateX(&m_Rot, DEG_TO_RAD(m_fPitch));
 	m_Rot.GetForward(&vDir);
 	m_vOffset = vDir * 20.0f;
 	if(m_fPitch <= -90.0f)
 		return false;
-	m_fAlpha = (0.9f - (90.0f - m_fPitch) * (1.0f / 180.0f) * 0.9f) * 0.75f;
+	m_fAlpha = (0.9f - (float)((90.0f - m_fPitch) * (1.0f / 180.0f)) * 0.9f) * 0.75f;
 	return true;
 }
 
@@ -887,15 +881,13 @@ static inline void UpdatePickupModel(HLOCALOBJ hObject, HLOCALOBJ hModel)
 
 ArmorPickup::ArmorPickup(int nItem)
 {
-	m_hModel = 0;
-
 	ObjectCreateStruct create;
 	INIT_OBJECTCREATESTRUCT(create);
 	ArmorModel *pModel = &g_ArmorModels[g_NetClient.m_nCharacter][nItem - ITEM_GAUNTLETS];
 	create.m_ObjectType = OT_MODEL;
 	strcpy(create.m_Filename, pModel->m_pModel);
 	strcpy(create.m_SkinName, pModel->m_pSkin);
-	m_hModel = MakeObject(&create);
+	m_Model.m_hObject = MakeObject(&create);
 	m_pSwirl = new SwirlPickup(false);
 }
 
@@ -907,11 +899,7 @@ ArmorPickup::~ArmorPickup()
 		delete m_pSwirl;
 		m_pSwirl = 0;
 	}
-	if(m_hModel)
-	{
-		DeleteObjectHandle(m_hModel);
-		m_hModel = 0;
-	}
+	DeleteObjectRef(m_Model);
 }
 
 
@@ -926,7 +914,7 @@ void ArmorPickup::Attach(ObjectRef object, DDWORD dwFlags)
 
 void ArmorPickup::Update(float fTime)
 {
-	UpdatePickupModel(m_hObject, m_hModel);
+	UpdatePickupModel(m_Object.m_hObject, m_Model.m_hObject);
 	if(m_pSwirl)
 		m_pSwirl->Update(fTime);
 }
@@ -936,8 +924,6 @@ void ArmorPickup::Update(float fTime)
 WeaponPickup::WeaponPickup()
 {
 	int nItem;
-
-	m_hModel = 0;
 
 	ObjectCreateStruct create;
 	INIT_OBJECTCREATESTRUCT(create);
@@ -962,7 +948,7 @@ WeaponPickup::WeaponPickup()
 	ItemType *pType = &g_ItemTypes[nItem];
 	strcpy(create.m_Filename, pType->m_pModel);
 	strcpy(create.m_SkinName, pType->m_pSkin);
-	m_hModel = MakeObject(&create);
+	m_Model.m_hObject = MakeObject(&create);
 	m_pSwirl = new SwirlPickup(false);
 }
 
@@ -974,11 +960,7 @@ WeaponPickup::~WeaponPickup()
 		delete m_pSwirl;
 		m_pSwirl = 0;
 	}
-	if(m_hModel)
-	{
-		DeleteObjectHandle(m_hModel);
-		m_hModel = 0;
-	}
+	DeleteObjectRef(m_Model);
 }
 
 
@@ -993,7 +975,7 @@ void WeaponPickup::Attach(ObjectRef object, DDWORD dwFlags)
 
 void WeaponPickup::Update(float fTime)
 {
-	UpdatePickupModel(m_hObject, m_hModel);
+	UpdatePickupModel(m_Object.m_hObject, m_Model.m_hObject);
 	if(m_pSwirl)
 		m_pSwirl->Update(fTime);
 }

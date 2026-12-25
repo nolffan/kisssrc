@@ -41,6 +41,9 @@ class PickupItem
 		virtual void	Attach(ObjectRef object, DDWORD dwFlags);	// 0x2007bd00
 		virtual void	Update(float fTime);						// 0x2007bf50
 
+		float			GetRed()			{return m_fRed;}
+		float			GetGreen()			{return m_fGreen;}
+		float			GetBlue()			{return m_fBlue;}
 		void			Appear(float fTime);						// 0x2007bdd0
 		void			Float(float fTime);							// 0x2007bee0
 		void			Turn(float fTime)
@@ -48,13 +51,13 @@ class PickupItem
 			if(!m_bAppearing)
 			{
 				Rotation rot;
-				g_pClientDE->GetObjectRotation(m_hObject, &rot);
+				g_pClientDE->GetObjectRotation(m_Object.m_hObject, &rot);
 				g_pClientDE->EulerRotateY(&rot, fTime * MATH_PI);
-				g_pClientDE->SetObjectRotation(m_hObject, &rot);
+				g_pClientDE->SetObjectRotation(m_Object.m_hObject, &rot);
 			}
 		}
 
-		HLOCALOBJ		m_hObject;					// +0x04
+		ObjectRef		m_Object;					// +0x04
 		float			m_fRed;						// +0x08
 		float			m_fGreen;					// +0x0c
 		float			m_fBlue;					// +0x10
@@ -79,7 +82,6 @@ class SwirlPart
 
 						SwirlPart()									// 0x2007c330
 		{
-			m_hObject = 0;
 			m_bUsed = false;
 		}
 						~SwirlPart();								// 0x2007c350
@@ -87,9 +89,10 @@ class SwirlPart
 		void			Create(PickupItem *pItem, bool bSource, int nIndex);	// 0x2007c360
 		void			Remove();									// 0x2007c560
 		bool			Update(float fTime);						// 0x2007c5a0: false at the end
+		float			GetAlpha()			{return m_fAlpha;}
 		bool			Move(float fTime);							// 0x2007c6b0
 
-		HLOCALOBJ		m_hObject;					// +0x00
+		ObjectRef		m_Object;					// +0x00
 		PickupItem		*m_pItem;					// +0x04
 		bool			m_bSource;					// +0x08: the other parts copy this part
 		int				m_nIndex;					// +0x0c
@@ -151,7 +154,6 @@ class FirePart
 
 						FirePart()									// 0x2007cba0
 		{
-			m_hObject = 0;
 			m_bUsed = false;
 		}
 						~FirePart();								// 0x2007cbd0
@@ -159,9 +161,10 @@ class FirePart
 		void			Create(PickupItem *pItem, bool bSource, int nIndex, float fSize);	// 0x2007cbe0
 		void			Remove();									// 0x2007ce10
 		bool			Update(float fTime);						// 0x2007ce50
+		float			GetAlpha()			{return m_fAlpha;}
 		bool			Move(float fTime);							// 0x2007cfa0
 
-		HLOCALOBJ		m_hObject;					// +0x00
+		ObjectRef		m_Object;					// +0x00
 		PickupItem		*m_pItem;					// +0x04
 		bool			m_bSource;					// +0x08
 		int				m_nIndex;					// +0x0c
@@ -212,7 +215,6 @@ class FountainPart
 
 						FountainPart()								// 0x2007d2a0
 		{
-			m_hObject = 0;
 			m_bUsed = false;
 		}
 						~FountainPart();							// 0x2007d2d0
@@ -220,9 +222,11 @@ class FountainPart
 		void			Create(PickupItem *pItem, bool bSource, int nIndex);	// 0x2007d2e0
 		void			Remove();									// 0x2007d540
 		bool			Update(float fTime);						// 0x2007d580
+		float			GetScale()			{return m_fScale;}
+		float			GetAlpha()			{return m_fAlpha;}
 		bool			Move(float fTime);							// 0x2007d6b0
 
-		HLOCALOBJ		m_hObject;					// +0x00
+		ObjectRef		m_Object;					// +0x00
 		PickupItem		*m_pItem;					// +0x04
 		bool			m_bSource;					// +0x08
 		int				m_nIndex;					// +0x0c
@@ -272,7 +276,6 @@ class RingPart
 
 						RingPart()									// 0x2007dad0
 		{
-			m_hObject = 0;
 			m_bUsed = false;
 		}
 						// The deleting destructor is at 0x2007db00.
@@ -281,9 +284,10 @@ class RingPart
 		void			Create(PickupItem *pItem, bool bSource, int nIndex, float fPitch, float fYaw);	// 0x2007db30
 		void			Remove();									// 0x2007dd10
 		bool			Update(float fTime);						// 0x2007dd60
+		float			GetAlpha()			{return m_fAlpha;}
 		bool			Move(float fTime);							// 0x2007de80
 
-		HLOCALOBJ		m_hObject;					// +0x04
+		ObjectRef		m_Object;					// +0x04
 		PickupItem		*m_pItem;					// +0x08
 		bool			m_bSource;					// +0x0c
 		int				m_nIndex;					// +0x10
@@ -326,7 +330,7 @@ class ArmorPickup : public PickupItem
 		virtual void	Attach(ObjectRef object, DDWORD dwFlags);	// 0x2007e270
 		virtual void	Update(float fTime);						// 0x2007e2f0
 
-		HLOCALOBJ		m_hModel;					// +0x54
+		ObjectRef		m_Model;					// +0x54
 		SwirlPickup		*m_pSwirl;					// +0x58
 };
 
@@ -341,7 +345,7 @@ class WeaponPickup : public PickupItem
 		virtual void	Attach(ObjectRef object, DDWORD dwFlags);	// 0x2007e710
 		virtual void	Update(float fTime);						// 0x2007e790
 
-		HLOCALOBJ		m_hModel;					// +0x54
+		ObjectRef		m_Model;					// +0x54
 		SwirlPickup		*m_pSwirl;					// +0x58
 };
 

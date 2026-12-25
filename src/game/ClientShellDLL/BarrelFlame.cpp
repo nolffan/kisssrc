@@ -132,8 +132,9 @@ void BarrelFlame::AddFlames(DVector *pPos, float fTime)
 			continue;
 
 		FadeVisualInfo visual;
-		VEC_SET(visual.m_vScale, m_fScale, m_fScale, m_fScale);
-		float fEndScale = m_fScale * 0.1f;
+		float fScale = m_fScale;
+		VEC_SET(visual.m_vScale, fScale, fScale, fScale);
+		float fEndScale = fScale * 0.1f;
 		VEC_COPY(visual.m_vPos, vPos);
 		visual.m_bLoop = false;
 		visual.m_bRandomFrame = false;

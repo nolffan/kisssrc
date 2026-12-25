@@ -115,7 +115,8 @@ void Leak::AddPuff(DVector *pDir, float fTime)
 {
 	Random();
 	FadeVisualInfo visual;
-	VEC_SET(visual.m_vScale, m_fScale, m_fScale, m_fScale);
+	float fScale = m_fScale;
+	VEC_SET(visual.m_vScale, fScale, fScale, fScale);
 	visual.m_vPos = m_vPos;
 	visual.m_bLoop = true;
 	memcpy(visual.m_Filename, m_Sprite.m_Text, sizeof(visual.m_Filename));
