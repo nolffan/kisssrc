@@ -666,14 +666,6 @@ void CEyeTurret::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)
 }
 
 
-static inline HOBJECT LoadHandle(HMESSAGEREAD hRead)
-{
-	HOBJECT hObject = 0;
-	g_pServerDE->ReadFromLoadSaveMessageObject(hRead, &hObject);
-	return hObject;
-}
-
-
 void CEyeTurret::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 {
 	CBaseClass::LoadObject(hRead, dwParam);

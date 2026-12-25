@@ -105,6 +105,14 @@ enum
 	LOADTYPE_7 = 7
 };
 
+// A static object of this class adds a function that PreStartWorld calls. (The name is ours.)
+class PreStart
+{
+	public:
+
+						PreStart(void (*pFn)());			// 0x100ff880
+};
+
 class CPlayerObj;
 
 // The size is 0x1b0c.
@@ -137,7 +145,6 @@ class ServerShell : public CServerShellDE
 		void			HandleSaveGame(HCLIENT hClient, HMESSAGEREAD hMessage);	// 0x100ff080
 		void			HandleLoadGame(HCLIENT hClient, HMESSAGEREAD hMessage);	// 0x100ff470
 		void			RemoveUnsaved(ObjectList *pList);	// 0x100ff840
-		ServerShell*	AddPreStart(void (*pFn)());			// 0x100ff880
 		void			CacheItems();						// 0x100ffe70
 		void			CacheWeapons();						// 0x100ffda0
 		void			CacheSprites();						// 0x101000b0

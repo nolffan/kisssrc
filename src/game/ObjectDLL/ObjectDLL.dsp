@@ -685,6 +685,26 @@ SOURCE=.\MotionMath.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BossMap24Unipsycho.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ProjectileUni.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossCharacterTiberius.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossNightmare.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossTiberius.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseMonster.h
 # End Source File
 # Begin Source File
@@ -926,6 +946,26 @@ SOURCE=.\WeaponItem.h
 # Begin Source File
 
 SOURCE=.\WeaponType.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossMap24Unipsycho.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ProjectileUni.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossNightmare.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossTiberius.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Crate.h
 # End Source File
 # End Target
 # End Project

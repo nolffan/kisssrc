@@ -113,7 +113,7 @@ void CBossFortunadoGasCloud::Update()
 		CPlayerObj *pPlayer = CPlayerObj::FromHandle(hPlayer);
 		if(pPlayer)
 		{
-			DamageInfo damage(fTime * 50.0f, g_vZero, vPlayer, m_hObject, m_hObject, 0x100, 1);
+			DamageInfo damage(fTime * 50.0f, &g_vZero, &vPlayer, m_hObject, m_hObject, 0x100, 1);
 			pPlayer->Unknown20(&damage);
 		}
 	}
@@ -257,13 +257,11 @@ void CBossFortunadoMissile::DamageObjects(DVector *pPos)
 {
 	SphereList list(pPos, 150.0f);
 	HOBJECT hObject = 0;
-	ObjectLink *pLink;
 
-	while((pLink = list.GetNext()) != 0)
+	while(list.GetNextObject(&hObject))
 	{
 		DVector vPos;
 		Direction vDir;
-		hObject = pLink->m_hObject;
 
 		g_pServerDE->GetObjectPos(hObject, &vPos);
 		VEC_SUB(vDir, vPos, *pPos);
@@ -272,7 +270,7 @@ void CBossFortunadoMissile::DamageObjects(DVector *pPos)
 		CPlayerObj *pPlayer = CPlayerObj::FromHandle(hObject);
 		if(pPlayer)
 		{
-			DamageInfo damage(fDamage, vDir, vPos, m_hObject, m_hObject, 0x20, 1);
+			DamageInfo damage(fDamage, &vDir, &vPos, m_hObject, m_hObject, 0x20, 1);
 			pPlayer->Unknown20(&damage);
 		}
 		else
@@ -280,7 +278,7 @@ void CBossFortunadoMissile::DamageObjects(DVector *pPos)
 			CBarrel *pBarrel = CBarrel::FromHandle(hObject);
 			if(pBarrel)
 			{
-				DamageInfo damage(fDamage, vDir, vPos, m_hObject, m_hObject, 0x20, 1);
+				DamageInfo damage(fDamage, &vDir, &vPos, m_hObject, m_hObject, 0x20, 1);
 				pBarrel->Unknown20(&damage);
 			}
 		}

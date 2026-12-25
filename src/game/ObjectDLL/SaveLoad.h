@@ -20,4 +20,11 @@ inline void LoadBool(HMESSAGEREAD hRead, bool *pVal)
 	*(DBYTE*)pVal = g_pServerDE->ReadFromMessageByte(hRead);
 }
 
+inline HOBJECT LoadHandle(HMESSAGEREAD hRead)
+{
+	HOBJECT hObject = 0;
+	g_pServerDE->ReadFromLoadSaveMessageObject(hRead, &hObject);
+	return hObject;
+}
+
 #endif  // __SAVELOAD_H__

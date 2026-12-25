@@ -79,6 +79,9 @@ class CBaseClass : public BaseClass
 			return pPhysics->SetObjectDims(hObject, pMin, pMax, bPush ? 1 : 0);
 		}
 
+		// Turns on the vertical axis to a point. (The name is ours.)
+		void			TurnToPoint(DVector *pPoint, float fTime, float fRate);	// 0x100d3d50
+
 		virtual DDWORD	EngineMessageFn(DDWORD messageID, void *pData, DFLOAT fData);
 		virtual DDWORD	ObjectMessageFn(HOBJECT hSender, DDWORD messageID, HMESSAGEREAD hRead);
 

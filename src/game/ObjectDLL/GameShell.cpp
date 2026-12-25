@@ -1009,11 +1009,10 @@ void ServerShell::RemoveUnsaved(ObjectList *pList)
 }
 
 
-ServerShell* ServerShell::AddPreStart(void (*pFn)())
+PreStart::PreStart(void (*pFn)())
 {
 	if(s_nPreStart < MAX_PRESTART && pFn)
 		s_PreStart[s_nPreStart++] = pFn;
-	return this;
 }
 
 

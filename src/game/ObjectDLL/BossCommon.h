@@ -145,6 +145,24 @@ inline float LineLengthXZ(float x, float z)
 	return (float)sqrt(fLen);
 }
 
+// Changes an angle to an angle from 0 to 2 pi.
+inline void WrapAngle(float &fAngle)
+{
+	fAngle = (float)(fAngle - floor(fAngle * (1.0f/MATH_CIRCLE)) * MATH_CIRCLE);
+}
+
+// Makes an invisible object that gives the damage to its owner. The names are ours.
+CBaseClass*	AddHitBox(DVector *pPos, DVector *pMin, DVector *pMax, HOBJECT hOwner, DDWORD dwClipFlags);	// 0x100d63d0
+
+// The same as LineLengthXZ, but with a different limit.
+inline float LineLengthXZ2(float x, float z)
+{
+	float fLen = x*x + z*z;
+	if(fLen < 0.0001f)
+		return 0.0f;
+	return (float)sqrt(fLen);
+}
+
 // A function that some points give, with a line between two points.
 class Curve
 {

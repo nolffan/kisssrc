@@ -60,6 +60,8 @@ class CPlayerObj : public CBaseClass
 
 		DVector		GetEyeOffset();						// 0x100f5440: name ours
 		void		PlayVoice(char *pName);				// 0x100f3b60: name ours
+		void		DamageTouch();							// 0x100f3870: a damage of 25, no type (name ours)
+		void		DamageRing();							// 0x100f38e0: a damage of 35, no type (name ours)
 		void		AddVelocity(DVector *pVel);				// 0x100eef50
 		void		WriteMoveParams(HMESSAGEWRITE hWrite);		// 0x100f0030: if MOVECHANGE is set
 		void		LoadCharacter(bool bLocal);					// 0x100f2090: the model of m_nCharacter

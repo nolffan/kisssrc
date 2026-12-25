@@ -32,7 +32,7 @@ class ScriptCommands
 };
 
 // The scripts of the cinematics.
-void	LoadScript(char *pName);					// 0x100c50c0
+void*	LoadScript(char *pName);					// 0x100c50c0: gives the script, or 0
 void	PlayScript(char *pName);					// 0x100c5340
 void	StopScript(char *pName);					// 0x100c5430
 

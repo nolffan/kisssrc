@@ -36,6 +36,21 @@ struct DamageInfo
 		m_Unknown30 = n30;
 	}
 
+				// The same, but with no copies of the vectors.
+				DamageInfo(float fDamage, DVector *pDir, DVector *pPos, HOBJECT hInflictor, HOBJECT hAttacker,
+					int n24, int n28, bool b2c=false, DDWORD n30=0)
+	{
+		m_fDamage = fDamage;
+		m_vDir = *pDir;
+		m_vPos = *pPos;
+		m_hInflictor = hInflictor;
+		m_hAttacker = hAttacker;
+		m_nType = n24;
+		m_Unknown28 = n28;
+		m_bKillInvulnerable = b2c;
+		m_Unknown30 = n30;
+	}
+
 				DamageInfo(HOBJECT hAttacker, HOBJECT hInflictor)
 	{
 		m_vDir.x = m_vDir.y = m_vDir.z = 0.0f;

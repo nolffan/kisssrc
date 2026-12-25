@@ -450,7 +450,7 @@ public:
 	virtual DRESULT	UnloadFile(char *pFilename, DDWORD type);
 	virtual DRESULT	GetWorldBox(DVector &min, DVector &max);
 	virtual HMESSAGEWRITE	StartSpecialEffectMessage(LPBASECLASS pObject);
-	virtual HMESSAGEWRITE	StartInstantSpecialEffectMessage(DVector *pPos);
+	virtual HMESSAGEWRITE	StartInstantSpecialEffectMessage(DVector *pPos, HCLIENT hClient, DBOOL bUnknown);
 	virtual HMESSAGEWRITE	StartMessageToObject(LPBASECLASS pSender, HOBJECT hSendTo, DDWORD messageID);
 	virtual DRESULT			StartMessageToServer(LPBASECLASS pSender, DDWORD messageID, HMESSAGEWRITE *hWrite);
 	virtual HMESSAGEWRITE	StartMessage(HCLIENT hSendTo, DBYTE messageID);
@@ -1488,7 +1488,9 @@ DRESULT CLTServer::StartMessageToServer(LPBASECLASS pSender, DDWORD messageID, H
 
 
 // Server 0x10021e13, Client 0x44c2b0.
-HMESSAGEWRITE CLTServer::StartInstantSpecialEffectMessage(DVector *pPos)
+// KISS: not complete. The retail function (0x10024f9c) also puts the ID of hClient
+// in the packet (+0x54), and bUnknown sets the flag 0x20 (+0x44).
+HMESSAGEWRITE CLTServer::StartInstantSpecialEffectMessage(DVector *pPos, HCLIENT hClient, DBOOL bUnknown)
 {
 	LMessageImpl *pMsg;
 
