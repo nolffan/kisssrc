@@ -85,16 +85,17 @@ inline HLOCALOBJ CreateObject(ObjectCreateStruct *pStruct)
 	return g_hNewObject;
 }
 
-inline void AddObjectFlags(HLOCALOBJ hObject, DDWORD dwFlags)
-{
-	DDWORD dwOld = g_pClientDE->GetObjectFlags(hObject);
-	g_pClientDE->SetObjectFlags(hObject, dwOld | dwFlags);
-}
+// The flags of an object. The object is read two times, as retail does.
+#define AddObjectFlags(hObject, dwNew) \
+	do { \
+		DDWORD dwOldFlags = g_pClientDE->GetObjectFlags(hObject); \
+		g_pClientDE->SetObjectFlags(hObject, dwOldFlags | (dwNew)); \
+	} while(0)
 
-inline void RemoveObjectFlags(HLOCALOBJ hObject, DDWORD dwFlags)
-{
-	DDWORD dwOld = g_pClientDE->GetObjectFlags(hObject);
-	g_pClientDE->SetObjectFlags(hObject, dwOld & ~dwFlags);
-}
+#define RemoveObjectFlags(hObject, dwNew) \
+	do { \
+		DDWORD dwOldFlags = g_pClientDE->GetObjectFlags(hObject); \
+		g_pClientDE->SetObjectFlags(hObject, dwOldFlags & ~(dwNew)); \
+	} while(0)
 
 #endif  // __CLIENTGLOBALS_H__

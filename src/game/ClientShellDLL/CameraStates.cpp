@@ -14,6 +14,7 @@
 #include "Random.h"
 #include "RayCast.h"
 #include "Settings.h"
+#include "../Shared/SaveLoad.h"
 #include "ShellParts.h"
 #include "TrigTable.h"
 
@@ -406,7 +407,7 @@ void SceneCamera::Save(HMESSAGEWRITE hWrite)
 	CameraState::Save(hWrite);
 	g_pClientDE->WriteToMessageVector(hWrite, &m_vPos);
 	g_pClientDE->WriteToMessageRotation(hWrite, &m_rRot);
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fFov);
+	SaveFloat(hWrite, m_fFov);
 }
 
 
@@ -1593,7 +1594,7 @@ void KeyFramePath::Update(float fTime, DVector *pPos, Rotation *pRot)
 
 void KeyFramePath::Save(HMESSAGEWRITE hWrite)
 {
-	g_pClientDE->WriteToMessageFloat(hWrite, m_fTime);
+	SaveFloat(hWrite, m_fTime);
 	g_pClientDE->WriteToMessageDWord(hWrite, m_nFrame);
 	g_pClientDE->WriteToMessageByte(hWrite, m_bPlaying);
 }

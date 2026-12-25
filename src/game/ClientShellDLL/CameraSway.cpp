@@ -89,7 +89,7 @@ void CameraSway::StartPickup(DBYTE nSize)
 
 void CameraSway::SetContainerColor(DVector *pColor)
 {
-	m_vContainer = *pColor;
+	VEC_COPY(m_vContainer, *pColor);
 	m_bContainer = true;
 }
 
@@ -121,7 +121,7 @@ void CameraSway::StartFlash(float fTime, DVector vColor)
 	if(FLASHES_ON())
 	{
 		m_FlashTimer.Start(fTime);
-		m_vFlash = vColor;
+		VEC_COPY(m_vFlash, vColor);
 	}
 }
 

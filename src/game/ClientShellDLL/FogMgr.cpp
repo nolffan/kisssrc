@@ -13,6 +13,21 @@
 FogMgr	g_FogMgr;
 
 
+FogSettings::FogSettings()
+{
+	m_bFog = 1;
+	m_fNear = 0.0f;
+	m_fFar = 8192.0f;
+	m_vColor.x = 0.5f;
+	m_vColor.y = 0.5f;
+	m_vColor.z = 0.5f;
+	m_bSkyFog = 1;
+	m_fSkyNear = 0.0f;
+	m_fSkyFar = 8192.0f;
+	m_bClipping = 0;
+}
+
+
 FogMgr::FogMgr()
 {
 	m_fTime = 0.0f;

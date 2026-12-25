@@ -25,7 +25,7 @@ void ClientData::Read()
 	m_Name[sizeof(m_Name)-1] = 0;
 	strncpy(m_Title, g_pSettings->m_Group1110[1].m_Text, 0x7e);
 	m_Title[0x7e] = 0;
-	m_fColor = g_pSettings->m_Group1110[2].m_fValue;
-	m_fBrightness = g_pSettings->m_Group1110[3].m_fValue;
+	m_fColor = g_pSettings->m_Group1110[2].GetFloat();
+	m_fBrightness = g_pSettings->m_Group1110[3].GetFloat();
 	m_nTeam = (DBYTE)(int)g_pSettings->m_Group1110[4].m_fValue;
 }

@@ -437,7 +437,8 @@ float MoveMgr::GetFriction()
 
 void MoveMgr::ApplyLadder(MoveContainer *pItem, DVector *pVel)
 {
-	RemoveObjectFlags(m_hObject, FLAG_GRAVITY);
+	DDWORD dwFlags = g_pClientDE->GetObjectFlags(m_hObject);
+	g_pClientDE->SetObjectFlags(m_hObject, dwFlags & ~FLAG_GRAVITY);
 }
 
 

@@ -3554,7 +3554,7 @@ bool CClientShell::AreScoresOn()
 {
 	if(!m_pScreenMgr)
 		return false;
-	return m_pScreenMgr->IsOpen(SCREEN_SCORES);
+	return m_pScreenMgr->m_nType == SCREEN_SCORES ? true : false;
 }
 
 

@@ -12,19 +12,7 @@
 // The size is 0x28.
 struct FogSettings
 {
-	FogSettings()				// 0x200d27f0
-	{
-		m_bFog = 1;
-		m_fNear = 0.0f;
-		m_fFar = 8192.0f;
-		m_vColor.x = 0.5f;
-		m_vColor.y = 0.5f;
-		m_vColor.z = 0.5f;
-		m_bSkyFog = 1;
-		m_fSkyNear = 0.0f;
-		m_fSkyFar = 8192.0f;
-		m_bClipping = 0;
-	}
+	FogSettings();				// 0x200d27f0
 
 	char		m_bFog;			// +0x00
 	float		m_fNear;		// +0x04

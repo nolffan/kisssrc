@@ -273,7 +273,9 @@ static DBOOL FilterNotPlayer(HOBJECT hObj, void *pUserData)		// 0x200e3360
 		return DFALSE;
 	if(hObj == (HOBJECT)pUserData)
 		return DFALSE;
-	return hObj != g_pClientDE->GetClientObject();
+	if(hObj == g_pClientDE->GetClientObject())
+		return DFALSE;
+	return DTRUE;
 }
 
 

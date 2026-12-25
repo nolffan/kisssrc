@@ -283,8 +283,8 @@ void NetClient::ReadTorsoAnim(HMESSAGEREAD hRead)
 		{
 			D_WORD nAnim = g_pClientDE->ReadFromMessageWord(hRead);
 			bool bLoop = (nAnim >> 15) & 1;
-			bool bMask = (nAnim >> 13) & 1;
 			bool bRestart = (nAnim >> 14) & 1;
+			bool bMask = (nAnim >> 13) & 1;
 			if(pView->m_Unknown1b8)
 			{
 				bRestart = true;
@@ -387,8 +387,8 @@ void NetClient::RemovePlayer(DBYTE nID)
 bool NetClient::Init()
 {
 	char text[16];
-	char bPrediction = g_pSettings->m_Group1110[6].m_fValue != 0.0f ? 1 : 0;
-	sprintf(text, "%f", (float)bPrediction);
+	int nPrediction = g_pSettings->m_Group1110[6].m_fValue != 0.0f ? 1 : 0;
+	sprintf(text, "%f", (float)(char)nPrediction);
 	g_pCommonLT->SetConVar("prediction", text);
 	g_pClientDE->SetPaused(false);
 
