@@ -48,6 +48,12 @@ struct GibInfo
 };
 
 // The size is 0x2dc.
+inline bool IsAnimDone(HOBJECT hObject)
+{
+	return (g_pServerDE->GetModelPlaybackState(hObject) & MS_PLAYDONE) != 0;
+}
+
+
 class CBaseMonster : public CBaseAI
 {
 	public:
@@ -129,6 +135,8 @@ class CBaseMonster : public CBaseAI
 		CNodeVolume*	GetObjectNodeVolume(HOBJECT hObject);			// 0x1006f6b0
 		CNodeVolume*	GetTargetNodeVolume(HOBJECT hObject);			// 0x1006f880
 		void			AccelerateTo(DVector vDir, float fSpeed, DVector *pVel, float fAccel, float fTime);	// 0x1006f8e0
+		void			AccelerateLimited(DVector vDir, float fMax, DVector *pVel, float fAccel, float fTime);	// 0x1006f9c0
+		void			ApplyFriction(DVector *pVel, float fFriction, float fTime);		// 0x1006fab0
 		void			GoalReached();									// 0x1006fc10
 		DVector			GetStrafeDir(DVector vNormal, DVector vDir);	// 0x10070130
 		bool			IsEnemyDead();									// 0x10071470
@@ -145,9 +153,7 @@ class CBaseMonster : public CBaseAI
 		// Gives the monster the time to go to a position.
 		void			SetPathTimes(DVector *pPos)						// 0x10074030
 		{
-			DVector vDiff;
-			VEC_SUB(vDiff, *pPos, m_vPos);
-			float fTime = VEC_MAG(vDiff) / m_fRunSpeed;
+			float fTime = (*pPos - m_vPos).Mag() / m_fRunSpeed;
 			fTime = fTime + fTime + m_fTime;
 			m_fPathEndTime = fTime + 12.0f;
 			m_fPathRetryTime = fTime + 5.0f;
@@ -232,8 +238,6 @@ class CBaseMonster : public CBaseAI
 };
 
 // Changes a velocity.
-void	AccelerateLimited(DVector vDir, float fMax, DVector *pVel, float fAccel, float fTime);	// 0x1006f9c0
-void	ApplyFriction(DVector *pVel, float fFriction, float fTime);			// 0x1006fab0
 
 // The numbers of a level.
 extern int	g_nDifficulty;			// 0x1015b678

@@ -762,17 +762,20 @@ void CBaseMonster::AccelerateTo(DVector vDir, float fSpeed, DVector *pVel, float
 	if(fSpeed == 0.0f)
 		ResetStuck();
 
-	VEC_NORM(vDir);
-	float fAdd = fSpeed - VEC_DOT(vDir, *pVel);
+	DVector vNorm;
+	float fScale = 1.0f / VEC_MAG(vDir);
+	vNorm.x = fScale * vDir.x;
+	vNorm.y = fScale * vDir.y;
+	vNorm.z = fScale * vDir.z;
+	float fAdd = fSpeed - VEC_DOT(vNorm, *pVel);
 	if(fAdd <= 0.0f)
 		return;
 
 	float fMax = fSpeed * fAccel * fTime;
 	if(fMax > fAdd)
 		fMax = fAdd;
-	pVel->x += fMax * vDir.x;
-	pVel->y += fMax * vDir.y;
-	pVel->z += fMax * vDir.z;
+	VEC_MULSCALAR(vDir, vNorm, fMax);
+	VEC_ADD(*pVel, *pVel, vDir);
 }
 
 
@@ -780,7 +783,7 @@ void CBaseMonster::AccelerateTo(DVector vDir, float fSpeed, DVector *pVel, float
 //	ROUTINE:	AccelerateLimited   [0x1006f9c0]
 // ----------------------------------------------------------------------- //
 
-void AccelerateLimited(DVector vDir, float fMax, DVector *pVel, float fAccel, float fTime)
+void CBaseMonster::AccelerateLimited(DVector vDir, float fMax, DVector *pVel, float fAccel, float fTime)
 {
 	VEC_NORM(vDir);
 	float fAdd = fAccel * fTime;
@@ -803,7 +806,7 @@ void AccelerateLimited(DVector vDir, float fMax, DVector *pVel, float fAccel, fl
 //	ROUTINE:	ApplyFriction   [0x1006fab0]
 // ----------------------------------------------------------------------- //
 
-void ApplyFriction(DVector *pVel, float fFriction, float fTime)
+void CBaseMonster::ApplyFriction(DVector *pVel, float fFriction, float fTime)
 {
 	float fSpeed = VEC_MAG(*pVel);
 	float fNew = fSpeed - fFriction * fTime;
@@ -814,9 +817,7 @@ void ApplyFriction(DVector *pVel, float fFriction, float fTime)
 	}
 
 	fSpeed = 1.0f / fSpeed;
-	pVel->x = fSpeed * pVel->x * fNew;
-	pVel->y = fSpeed * pVel->y * fNew;
-	pVel->z = fSpeed * pVel->z * fNew;
+	VEC_MULSCALAR(*pVel, *pVel, fSpeed * fNew);
 }
 
 
@@ -897,11 +898,6 @@ void CBaseMonster::Move()
 	m_fNextMove = m_fMoveInterval + m_fTime;
 }
 
-
-static inline void SetObjectVelocity(HOBJECT hObject, DVector *pVel)
-{
-	g_pServerDE->SetVelocity(hObject, pVel);
-}
 
 static inline bool IsLevelStarted()
 {
@@ -1010,8 +1006,7 @@ void CBaseMonster::Update()
 		g_pServerDE->GetVelocity(m_hObject, &vVel);
 		vVel.x = 0.0f;
 		vVel.z = 0.0f;
-		VEC_COPY(m_Stuck.m_vVel, vVel);
-		SetObjectVelocity(m_hObject, &vVel);
+		m_Stuck.SetVel(m_hObject, &vVel);
 		SetNextUpdate(m_fUpdateInterval);
 		return;
 	}
@@ -1045,8 +1040,14 @@ DVector CBaseMonster::GetStrafeDir(DVector vNormal, DVector vDir)
 		vStrafe.z = fScale * fX;
 	}
 
-	if(vDir.z * -vStrafe.z + vDir.x * -vStrafe.x >= 0.0f)
-		vStrafe = -vStrafe;
+	float fNegX = -vStrafe.x;
+	float fNegZ = -vStrafe.z;
+	if(vDir.z * fNegZ + vDir.x * fNegX >= 0.0f)
+	{
+		vStrafe.x = fNegX;
+		vStrafe.y = -vStrafe.y;
+		vStrafe.z = fNegZ;
+	}
 
 	_isnan(vStrafe.x);
 	_isnan(vStrafe.y);
@@ -1067,22 +1068,22 @@ bool CBaseMonster::CanReachEnemy()
 	DVector vPos;
 	g_pServerDE->GetObjectPos(m_hEnemy, &vPos);
 	float fDist = VEC_DISTSQR(vPos, m_vPos);
-	if(fDist < m_fReachedGoalDist * m_fReachedGoalDist)
-		return true;
-
-	if(m_dwFlags & AIF_FLY)
+	if(!(fDist < m_fReachedGoalDist * m_fReachedGoalDist))
 	{
-		if(m_bLook != true)
+		if(m_dwFlags & AIF_FLY)
+		{
+			if(m_bLook != true)
+				return false;
+		}
+		else
+		{
+			if(m_bLook != true || !(fDist < 256.0f * 256.0f))
+				return false;
+		}
+
+		if(CanSeePoint(vPos, m_hEnemy) == -1.0f)
 			return false;
 	}
-	else
-	{
-		if(m_bLook != true || !(fDist < 256.0f * 256.0f))
-			return false;
-	}
-
-	if(CanSeePoint(vPos, m_hEnemy) == -1.0f)
-		return false;
 	return true;
 }
 
@@ -1302,7 +1303,7 @@ void CBaseMonster::DropItem(DVector *pVel)
 		VEC_SET(vMax, 24.0f, 24.0f, 24.0f);
 		VEC_SET(vMin, -24.0f, -24.0f, -24.0f);
 		pItem->SetDims(&vMin, &vMax, false);
-		g_pServerDE->SetObjectUserFlags(pItem->m_hObject, g_pServerDE->GetObjectUserFlags(pItem->m_hObject) | 2);
+		SetUserFlags(pItem->m_hObject, GetUserFlags(pItem->m_hObject) | 2);
 
 		float fTime = g_pServerDE->GetTime() + 5.0f;
 		pItem->m_fRemoveTime = g_pServerDE->GetTime() + fTime;
@@ -1513,7 +1514,8 @@ void CBaseMonster::Unknown45()
 
 void CBaseMonster::PlayHitSound()
 {
-	PlaySound(s_HitSounds[RandomInt(0, 4)]);
+	char *pName = s_HitSounds[RandomInt(0, 4)];
+	PlaySound(pName);
 }
 
 
@@ -1523,7 +1525,8 @@ void CBaseMonster::PlayHitSound()
 
 void CBaseMonster::PlaySplatterSound()
 {
-	PlaySound(s_SplatterSounds[RandomInt(0, 2)]);
+	char *pName = s_SplatterSounds[RandomInt(0, 2)];
+	PlaySound(pName);
 }
 
 
@@ -1629,36 +1632,30 @@ void CBaseMonster::GoalReached_Aggressive()
 
 
 // Decreases the speed to zero.
-inline void CBaseMonster::SlowDown()
+__forceinline void CBaseMonster::SlowDown()
 {
-	DVector vOld, vVel, vZero;
+	DVector vOld, vVel;
 
 	g_pPhysicsLT->GetVelocity(m_hObject, &vOld);
 	vVel = vOld;
-	VEC_SET(vZero, 0.0f, 0.0f, 0.0f);
-	AccelerateTo(vZero, 0.0f, &vVel, FRICTION, m_fMoveInterval);
+	AccelerateTo(DVector(0.0f, 0.0f, 0.0f), 0.0f, &vVel, FRICTION, m_fMoveInterval);
 	vVel.y = vOld.y;
-	VEC_COPY(m_Stuck.m_vVel, vVel);
-	SetObjectVelocity(m_hObject, &vVel);
+	m_Stuck.SetVel(m_hObject, &vVel);
 }
 
 
 // Stops the monster, but not its fall.
-inline void CBaseMonster::StopMoving()
+__forceinline void CBaseMonster::StopMoving()
 {
 	DVector vVel;
 
 	g_pPhysicsLT->GetVelocity(m_hObject, &vVel);
-	vVel.x = 0.0f;
-	vVel.z = 0.0f;
-	VEC_COPY(m_Stuck.m_vVel, vVel);
-	SetObjectVelocity(m_hObject, &vVel);
-	m_Stuck.Reset(&m_vPos, &m_vForward, m_fTime);
+	m_Stuck.Stop(m_hObject, &vVel, &m_vPos, &m_vForward, m_fTime);
 }
 
 
 // The movement of a monster with AIF_ACCELERATE.
-inline void CBaseMonster::MoveSmooth()
+__forceinline void CBaseMonster::MoveSmooth()
 {
 	AIPrintf(this, "UpdateMovement_Aggressive: ");
 	if(m_Goal.m_bSet == true)
@@ -1687,8 +1684,7 @@ inline void CBaseMonster::MoveSmooth()
 				VEC_MULSCALAR(vMove, m_vForward, m_fRunSpeed);
 			AccelerateTo(vMove, m_fRunSpeed, &vVel, FRICTION, m_fMoveInterval);
 			vVel.y = vOld.y;
-			VEC_COPY(m_Stuck.m_vVel, vVel);
-			SetObjectVelocity(m_hObject, &vVel);
+			m_Stuck.SetVel(m_hObject, &vVel);
 		}
 	}
 	else
@@ -1730,8 +1726,7 @@ void CBaseMonster::UpdateMovement_Aggressive()
 				vVel.z = m_fRunSpeed * m_vForward.z;
 			}
 			vVel.y = vOld.y;
-			VEC_COPY(m_Stuck.m_vVel, vVel);
-			SetObjectVelocity(m_hObject, &vVel);
+			m_Stuck.SetVel(m_hObject, &vVel);
 		}
 	}
 	else
@@ -1890,8 +1885,7 @@ void CBaseMonster::UpdateMovement_Defensive()
 				vVel.z = m_fRunSpeed * m_vForward.z;
 			}
 			vVel.y = vOld.y;
-			VEC_COPY(m_Stuck.m_vVel, vVel);
-			SetObjectVelocity(m_hObject, &vVel);
+			m_Stuck.SetVel(m_hObject, &vVel);
 		}
 	}
 	else
@@ -2135,8 +2129,7 @@ void CBaseMonster::UpdateMovement_Hunt()
 				vVel.z = m_fRunSpeed * m_vForward.z;
 			}
 			vVel.y = vOld.y;
-			VEC_COPY(m_Stuck.m_vVel, vVel);
-			SetObjectVelocity(m_hObject, &vVel);
+			m_Stuck.SetVel(m_hObject, &vVel);
 		}
 	}
 	else
@@ -2153,9 +2146,9 @@ void CBaseMonster::UpdateAI_Dead()
 	if(m_bDeadDone)
 		return;
 
-	if((g_pServerDE->GetModelPlaybackState(m_hObject) & MS_PLAYDONE) == MS_PLAYDONE)
+	if(IsAnimDone(m_hObject) == true)
 	{
-		g_pServerDE->SetObjectFlags(m_hObject, g_pServerDE->GetObjectFlags(m_hObject) & 0xfff2ff7f);
+		SetFlags(m_hObject, GetFlags(m_hObject) & 0xfff2ff7f);
 		g_pPhysicsLT->SetClipFlags(m_hObject, 0x40);
 		m_bDeadDone = true;
 
@@ -2163,7 +2156,7 @@ void CBaseMonster::UpdateAI_Dead()
 		msg.WriteObject(m_hObject);
 		msg.WriteByte(11);
 		msg.SendToAll(0x39);
-		g_pServerDE->SetObjectUserFlags2(m_hObject, g_pServerDE->GetObjectUserFlags2(m_hObject) & ~0x40000000);
+		SetUserFlags2(m_hObject, GetUserFlags2(m_hObject) & ~0x40000000);
 	}
 }
 
@@ -2190,26 +2183,20 @@ void CBaseMonster::UpdateMovement_Dead()
 {
 	if(m_dwFlags & AIF_ACCELERATE)
 	{
-		DVector vOld, vVel, vZero;
+		DVector vOld, vVel;
 
 		g_pServerDE->GetVelocity(m_hObject, &vOld);
 		vVel = vOld;
-		VEC_SET(vZero, 0.0f, 0.0f, 0.0f);
-		AccelerateTo(vZero, 0.0f, &vVel, FRICTION, m_fMoveInterval);
+		AccelerateTo(DVector(0.0f, 0.0f, 0.0f), 0.0f, &vVel, FRICTION, m_fMoveInterval);
 		vVel.y = vOld.y;
-		VEC_COPY(m_Stuck.m_vVel, vVel);
-		SetObjectVelocity(m_hObject, &vVel);
+		m_Stuck.SetVel(m_hObject, &vVel);
 	}
 	else
 	{
 		DVector vVel;
 
 		g_pServerDE->GetVelocity(m_hObject, &vVel);
-		vVel.x = 0.0f;
-		vVel.z = 0.0f;
-		VEC_COPY(m_Stuck.m_vVel, vVel);
-		SetObjectVelocity(m_hObject, &vVel);
-		m_Stuck.Reset(&m_vPos, &m_vForward, m_fTime);
+		m_Stuck.Stop(m_hObject, &vVel, &m_vPos, &m_vForward, m_fTime);
 	}
 }
 
@@ -2372,7 +2359,7 @@ void CBaseMonster::UpdateAI_Pain()
 		return;
 	}
 
-	if((g_pServerDE->GetModelPlaybackState(m_hObject) & MS_PLAYDONE) == MS_PLAYDONE)
+	if(IsAnimDone(m_hObject) == true)
 		EndPain();
 }
 
@@ -2398,7 +2385,7 @@ void CBaseMonster::FadeOut()
 {
 	m_fFadeStart = g_pServerDE->GetTime();
 	m_nState = MSTATE_FADE;
-	g_pServerDE->SetObjectFlags(m_hObject, g_pServerDE->GetObjectFlags(m_hObject) & ~FLAG_SHADOW);
+	SetFlags(m_hObject, GetFlags(m_hObject) & ~FLAG_SHADOW);
 }
 
 
@@ -2423,9 +2410,9 @@ void CBaseMonster::UpdateFade()
 
 bool CBaseMonster::CanAttack()
 {
-	if(m_fTime < m_fNextAttack)
-		return false;
-	return true;
+	if(m_fTime >= m_fNextAttack)
+		return true;
+	return false;
 }
 
 
@@ -2439,7 +2426,7 @@ bool CBaseMonster::CanHit(HOBJECT hObject)
 	{
 		DVector vPos;
 		g_pServerDE->GetObjectPos(hObject, &vPos);
-		if(m_fMeleeRange * m_fMeleeRange > VEC_DISTSQR(vPos, m_vPos))
+		if(VEC_DISTSQR(vPos, m_vPos) < m_fMeleeRange * m_fMeleeRange)
 			return true;
 	}
 	return false;
@@ -2463,9 +2450,9 @@ bool CBaseMonster::CanShoot(HOBJECT hObject)
 	if(!hObject)
 		return false;
 
-	DVector vDir;
-	g_pServerDE->GetObjectPos(hObject, &vDir);
-	VEC_SUB(vDir, vDir, m_vPos);
+	DVector vPos, vDir;
+	g_pServerDE->GetObjectPos(hObject, &vPos);
+	VEC_SUB(vDir, vPos, m_vPos);
 	float fDist = VEC_MAG(vDir);
 	if(fDist > m_fMaxRange || fDist < m_fMeleeRange)
 		return false;
@@ -2621,21 +2608,19 @@ void CBaseMonster::UpdateMovement_Jump()
 				VEC_MULSCALAR(vMove, m_vForward, m_fRunSpeed);
 			AccelerateLimited(vMove, m_fRunSpeed, &vVel, FRICTION, m_fMoveInterval);
 		}
-		VEC_COPY(m_Stuck.m_vVel, vVel);
-		SetObjectVelocity(m_hObject, &vVel);
+		m_Stuck.SetVel(m_hObject, &vVel);
 	}
 	else
 	{
 		AIPrintf(this, "  HasGoal == DFALSE");
 		g_pPhysicsLT->GetVelocity(m_hObject, &vVel);
 		ApplyFriction(&vVel, FRICTION, m_fMoveInterval);
-		VEC_COPY(m_Stuck.m_vVel, vVel);
-		SetObjectVelocity(m_hObject, &vVel);
+		m_Stuck.SetVel(m_hObject, &vVel);
 	}
 }
 
 
-static inline void SaveVolume(HMESSAGEWRITE hWrite, CNodeVolume *pVolume)
+static inline void SaveVolume(HMESSAGEWRITE hWrite, CNodeVolume *&pVolume)
 {
 	if(pVolume)
 	{
