@@ -505,6 +505,10 @@ SOURCE=.\videomgr.cpp
 
 SOURCE=..\shared\visit_pvs.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\client.rc
+# End Source File
 # End Group
 # Begin Group "Header Files"
 

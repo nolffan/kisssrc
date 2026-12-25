@@ -110,6 +110,17 @@ python3 ext/tools/fpconst.py --targets $H || rc=1
 echo
 echo "vtables and wiring (ext/tools/vtabcheck.py):"
 python3 ext/tools/vtabcheck.py --targets $H || rc=1
+# ... and the resources of the engine binaries (the console font, the name of
+# the renderer that the launcher shows)
+if [ -z "$H" ]; then
+    echo
+    echo "resources (ext/tools/rsrcdiff.py):"
+    for t in client/client.exe server/server.dll d3d/d3d.ren; do
+        out="$(python3 ext/tools/rsrcdiff.py "src/engine/${t%/*}/Release/${t#*/}" "out/reference/${t#*/}")"
+        echo "  ${t#*/}: $(tail -n 1 <<< "$out")"
+        [ "$(wc -l <<< "$out")" = 1 ] || { echo "$out"; rc=1; }
+    done
+fi
 # ... and what all of it rested on, kept with the baseline when one is
 # recorded
 echo

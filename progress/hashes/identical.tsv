@@ -1346,6 +1346,7 @@ C	client.exe	01cd5d70	464	input.obj:?input_ScaleTrigger@@YAHPAUInputMgr@@PAD1MMM
 C	client.exe	01cd5f40	719	input.obj:?input_SaveBindings@@YAXPAU_iobuf@@@Z	16+4,23+4,40+4,46+4,58+4,68+4,74+4,80+4,157+4,163+4,238+4,248+4,302+4,308+4,347+4,353+4,427+4,488+4,507+4,526+4,545+4,591+4,597+4,665+4,671+4	65380f9ccf04c5e58c702e88d91e42ce57de258f2fd8f159ecb07ac302e2f446
 C	client.exe	01cd6210	62	input.obj:?input_FreeDeviceBindings@@YAXPAUDeviceBinding_t@@@Z	25+4,46+4	31b174bd91d6148800bfe1f66467dc5fe8ab22b93200142948d6c3ad93f46775
 C	client.exe	01cd6250	498	input.obj:?input_GetDeviceBindings@@YAPAUDeviceBinding_t@@K@Z	27+4,65+4,145+4,181+4,200+4,225+4,315+4,364+4,458+4,481+4	d755f85bfedc5b0735ac3de1cf4451dfa3880ed8d8a97265640849db872e2bbf
+C	client.exe	01cd6450	673	input.obj:?input_StartDeviceTrack@@YAHPAUInputMgr@@KK@Z	124+4,155+4,202+4,243+4,280+4,305+4,466+4,595+4,618+4,641+4	ad22397bf648d3d7b4540348819e8e806b018b6ea135343dbcf30e0465282e2e
 C	client.exe	01cd6700	17	input.obj:?DeviceObjectCountProc@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z	-	3277cba69058bd46850c3fe446586c12a7f1e2c6d100e1c1f68bb10ba079014d
 C	client.exe	01cd6720	96	input.obj:?EnumTrackObjectProc@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z	61+4	511ea933a26477adca4b1d3da1be33efe054bfa354f4a343e03d0d70f2ea433e
 C	client.exe	01cd6780	1108	input.obj:?input_TrackDevice@@YAHPAUDeviceInput_t@@PAK@Z	29+4,164+4,169+4,281+4,384+4,430+4,492+4,539+4,586+4,633+4,680+4,727+4,774+4,818+4,862+4,906+4,981+4,1092+16	bc377769cdb5ee345cba4fd7eb793b216f3c6ce632a36320c5868cee655da6ae
@@ -12344,6 +12345,8 @@ C	server.dll	1000536e	205	concommand.obj:?cc_TermState@@YAXPAUConsoleState@@@Z	6
 C	server.dll	1000543b	63	concommand.obj:?cc_AddCommand@@YAPAULTExtraCommandStruct@@PAUConsoleState@@PADP6AXHQAPAD@ZK@Z	-	46099d39dee808ee3b802d3dc6f2af8dc39bfcd587ee4ed06b0f5a9dabb95e61
 C	server.dll	1000547a	31	concommand.obj:?cc_RemoveCommand@@YAXPAUConsoleState@@PAULTExtraCommandStruct@@@Z	-	ab04b5c8c594151a079d3d27ccce81a6eb229ce4e338a005a3476f8927db70c4
 C	server.dll	10005499	54	concommand.obj:?cc_FindConsoleVar@@YAPAULTCommandVar@@PAUConsoleState@@PAD@Z	16+4,30+4,43+4	aa2c79ac62fe79b9c2fcc3dadc84e5e68012899b465dd4970106b9944086f5b0
+C	server.dll	100054cf	392	concommand.obj:?cc_RunConfigFile2@@YAHPAUConsoleState@@PADKKKKK@Z	14+4,38+4,51+4,62+4,68+4,87+4,92+4,98+4,109+4,115+4,126+4,136+4,152+4,158+4,169+4,175+4,182+4,212+4,220+4,254+4,291+4,305+4,316+4,328+4,336+4,347+4,355+4,373+4,378+4	460779b893ee76f40214cd65d058b2b1ada501a1c1819d8ad610b1fd0ff69bcf
+C	server.dll	10005657	342	concommand.obj:?cc_SaveConfigFile@@YAHPAUConsoleState@@PAD@Z	16+4,38+4,52+4,63+4,69+4,88+4,93+4,99+4,110+4,116+4,127+4,137+4,151+4,157+4,168+4,174+4,181+4,211+4,219+4,242+4,259+4,270+4,288+4,294+4,329+4	35f5edd259286c16667a46a1765ce54175848893142b56fb3ae23a4ea42eb58f
 C	server.dll	100057ad	31	concommand.obj:?cc_PrintVarDescription@@YAXPAUConsoleState@@PAULTCommandVar@@@Z	20+4	8923dc43efad51f1efdf68577c54904da2af904451954bec1c7e21466d80d421
 C	server.dll	100057cc	56	concommand.obj:?Parse@ConParse@@QAEDXZ	39+4	440bab0c13e01e3d7a85c2fb07f5e2a246c2a213d5674ff8063677903c237e8b
 C	server.dll	10005804	81	concommand.obj:?ParseFind@ConParse@@QAEDPADDK@Z	18+4,48+4,55+4	91141605278e84326cf20a1a8d87861f95b912ca4b586fdfe4ba9ba4d291fb9b
@@ -13205,6 +13208,7 @@ C	server.dll	10023068	25	server_interface.obj:_$E1	2+4,9+4,16+8	1ca08dfb2dfc93ce
 C	server.dll	10023081	12	server_interface.obj:_$E3	1+4,6+4	d14c85ec23aa5a976797b33da89c7e65af909a47f8ce959042a5a21db1afcf75
 C	server.dll	1002308d	11	server_interface.obj:_$E2	2+8	2f22cc3bc6afd14f2a4f553e5a1cf0981f4f5c09721a4973210fe81fd6406d48
 C	server.dll	10023098	78	server_interface.obj:?RunConsoleString@MyServerInterface@@UAEKPAD@Z	10+4,16+4,25+4,30+4,35+4,41+4,46+4,69+4	f7fd992b31b180769988e0db41089538d7d77f861f940dc597d618033acf1319
+C	server.dll	100230e6	259	server_interface.obj:?GetConsoleVar@MyServerInterface@@UAEKPADPAPAUHCONSOLEVAR_t@@0@Z	26+4,32+4,41+4,46+4,51+4,57+4,62+4,88+4,94+4,103+4,108+4,113+4,119+4,124+4,145+4,179+4,185+4,215+4,229+4	ea5d2eef151020eab709428e202e95678a0f7e48c271812099184ade6ff2b575
 C	server.dll	100231e9	77	server_interface.obj:?GetVarValueFloat@MyServerInterface@@UAEKPAUHCONSOLEVAR_t@@PAM@Z	28+4,34+4,43+4,48+4,53+4,59+4,64+4	09a2ea397ab22444d0d5a21fbd321a8a1a04a62976880cf7672cf4ea2a49bcd7
 C	server.dll	10023236	105	server_interface.obj:?GetVarValueString@MyServerInterface@@UAEKPAUHCONSOLEVAR_t@@PADK@Z	35+4,54+4,60+4,69+4,74+4,79+4,85+4,90+4	3b30387f0c8d25b3481b7466925d5409470444e796f551d4b4dfa4dbcf784af6
 C	server.dll	1002329f	94	server_interface.obj:?LoadConfigFile@MyServerInterface@@UAEKPAD@Z	10+4,16+4,25+4,30+4,35+4,41+4,46+4,79+4	7b647e83dd4080a3eee9f2e26232d35614fa66f74e29437af71d7a635e61b1ed

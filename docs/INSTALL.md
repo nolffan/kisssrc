@@ -6,11 +6,10 @@ builds. To build the game yourself, see [`BUILDING.md`](BUILDING.md).
 ## What to download
 
 Nothing yet. There is no release, no archive and no install script
-(`docs/PLAN.md`, package 10). The build makes the engine's binaries, but
-they do not run the game yet (`docs/PLAN.md`, package 5).
+(`docs/PLAN.md`, package 10). You can build the game and play it.
 
 **This repository contains no game data**, except the art and the sounds
-that are part of the launcher itself (`docs/LICENSE_NOTES.md`). The build is to take the
+that are part of the launcher itself (`docs/LICENSE_NOTES.md`). The build takes the
 game's data, and the third-party runtime (Miles, Smacker), from your own
 image of the disc and your own copies of the two patches.
 
@@ -27,21 +26,53 @@ image of the disc and your own copies of the two patches.
 
 ## Install
 
-1. Install the retail game: `make retail` ([`BUILDING.md`](BUILDING.md)).
-   It installs the game from your disc image and the patches into
-   `out/retail/kiss-eu-1.13/game/`, and checks each file.
-2. That directory is the retail game: the retail binaries and the retail
-   data. `make` is to make a game directory with our binaries in it
-   (`docs/PLAN.md`, package 3). It does not exist yet.
+1. Put the disc image and the two patches in `isos/`
+   ([`BUILDING.md`](BUILDING.md)).
+2. Run `make`. It installs the retail game into `out/retail/`, compiles our
+   binaries, and makes the game directory `out/kiss-legacy-release/`.
+
+The files of that directory are hard links to `out/retail/`, or copies. You
+can move the directory, or copy it to a different computer.
 
 ## Linux
 
-Not tested yet. "The command line of the engine" (below) tells how the
-retail launcher starts the engine.
+```sh
+cd out/kiss-legacy-release
+./linux-run.sh                        # the game, in a 640x480 window
+./linux-run.sh --res 1024x768         # a different resolution
+./linux-run.sh --fullscreen           # full screen
+./linux-run.sh --launcher             # the launcher
+./linux-run.sh --help                 # all options
+```
+
+The script uses its own Wine prefix (`~/.wine-kiss`). The window is a virtual
+desktop of Wine. Do not use the window mode of the engine (`++windowed 1`):
+on a 32-bit desktop it draws the menus incorrectly, and the retail engine does
+the same.
+
+Tested in the build container (Wine 9.0, no sound card, no graphics card):
+the menus, levels, save and load, the movies, the launcher, and a network game
+with the dedicated server. Not tested yet: the sound, the music, `--fullscreen`,
+and a complete game.
 
 ## Windows
 
-Not tested yet.
+`windows-run.bat` starts the game. Not tested yet.
+
+## The dedicated server
+
+```sh
+./linux-server.sh                     # -nogamespy -exec server.cfg
+```
+
+Press a key when the script asks for it, then type commands:
+`port 27888`, `start`, `nextlevel`, `quit` (`dedicated.txt` lists them). The
+server needs a terminal, but no display. A player joins with
+`./linux-run.sh +connect <address>:27888`. The default UDP port is 42972.
+
+The retail server ignores a variable on the command line (`+hostname ...`),
+although `dedicated.txt` tells that you can use it. Put the variables in
+`server.cfg`.
 
 ## The command line of the engine
 
@@ -112,6 +143,6 @@ variables.
 
 ## Multiplayer
 
-Not tested yet. Internet games used GameSpy's master server
+A game with the dedicated server works on one computer (above). Internet games used GameSpy's master server
 (`master.gamespy.com` in `dedicated.exe`), which no longer exists. The
 modern build is to use 333networks ([`MODERN.md`](MODERN.md)).

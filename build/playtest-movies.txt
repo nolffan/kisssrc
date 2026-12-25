@@ -1,0 +1,13 @@
+# The movies: the logos play, a key stops the intro, then the title menu.
+#   PLAYTEST_MOVIES=1 PLAYTEST_SCRIPT=build/playtest-movies.txt build/playtest.sh
+window
+wait 4
+shot 1-logo
+wait 7
+shot 2-logo
+key Escape
+wait 4
+shot 3
+key Escape
+wait 12
+shot 4-menu

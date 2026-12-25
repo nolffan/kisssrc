@@ -121,11 +121,11 @@ the Aphex installer that the 1.12 patch adds.
 |---|---|---|---|
 | 1 | `scaffold`: submodules (`ext/toolchains`, `ext/tools`), the install from the disc image and the patches (`build/discs.py`, `build/rtpatch.py`), the build image, `make retail`/`reference`/`progress`, `targets.py` | -- | done (below) |
 | 2 | `import`: the SDK headers of LithTech 1.5, reconstructed from the binaries (exports, the interface tables of `ClientDE`/`ServerDE`, the message IDs), from the Shogo release's `AppHeaders` and the 1998 SDK as a start; `docs/LICENSE_NOTES.md` for what comes from those releases | 1 | done: `src/AppHeaders/` (below) |
-| 3 | `build`: `build/env.sh`, `build/build.mk` and `build/compile.sh` (nolfsrc's, with each binary's revision), `build/all.sh` to assemble a game directory, `build/variant.sh` (debug, modern) | 2 | `make compile` done; no game directory and no variants yet (below) |
+| 3 | `build`: `build/env.sh`, `build/build.mk` and `build/compile.sh` (nolfsrc's, with each binary's revision), `build/all.sh` to assemble a game directory, `build/variant.sh` (debug, modern) | 2 | `make compile` and the game directory (`build/all.sh`) done; no variants yet (below) |
 | 4 | `game`: `cshell.dll` and `object.lto` (8799), `cres.dll` and `sres.dll` (resource scripts from the retail resources; `ext/tools/rsrcdiff.py`), from the disassembly (`docs/surveys/game-code.md`: the Shogo game code is not a pattern for it) | 3 | written; it runs (package 7, below) |
 | 5 | `engine`: `client.exe` (8799), `server.dll` and `d3d.ren` (8447), `cdaudio.dll`, `ima.dll` and `DE_Msg.dll`, with shogosrc's and blood2src's LithTech 1.0 engine | 3 | started: shogosrc's engine is imported (below) |
 | 6 | `launcher`: `psycho.exe` (MFC) and the dedicated server `dedicated.exe` | 3 | `psycho.exe` is written (`src/launcher/`); `dedicated.exe` is written (below) |
-| 7 | `boot`: the built binaries in the game under Wine, to the menu, a level, saving and loading (`make test`, `build/playtest.sh`) | 4-6 | started: the menus, three levels, and quick save and load run as retail does; movies, sound and network games are not tested yet |
+| 7 | `boot`: the built binaries in the game under Wine, to the menu, a level, saving and loading (`make test`, `build/playtest.sh`) | 4-6 | done for the main parts: the menus, three levels, quick save and load, the movies, the launcher and a network game run as retail does (`make test`); the sound, Windows and a complete game are not tested yet |
 | 8 | `match`: byte-matching, module by module, held by `make progress` | 4-6 | |
 | 9 | `modern`: the modern build (`KISSSRC_MODERN`, `MODERN.md`) | 7 | |
 | 10 | `release`: `-private`/`-public` archives, install scripts from the player's own disc and patches (`ext/tools/mkinstall.py`), and the workflow that builds the public archives with `make progress` on the legacy release | 7, 9 | |
@@ -185,8 +185,8 @@ LithTech 1.5 that the binaries show:
 
 `make compile` builds the engine binaries and the three resource DLLs
 (`docs/BUILDING.md`).
-Still to do: `build/all.sh` (the game directory), `build/variant.sh`
-(debug, modern), and the projects of packages 4 and 6.
+`build/all.sh` makes the game directory. Still to do: `build/variant.sh`
+(debug, modern).
 
 - **Run `link.exe` and `lib.exe` with Microsoft's `msvcrt.dll`, not
   Wine's.** With `/OPT:ICF`, `link.exe` uses the `qsort` of `MSVCRT.dll`

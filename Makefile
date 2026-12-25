@@ -1,6 +1,7 @@
 # KISS Psycho Circus: The Nightmare Child, built from source.
 #
-#   make          the retail game (once), then the build (make compile)
+#   make          the retail game (once), then the build: the game directory
+#                 out/kiss-legacy-release/ (build/all.sh)
 #   make retail   install the retail game from your disc image and the two
 #                 patches (once), and check it
 #   make help     everything else
@@ -23,16 +24,18 @@ CONTAINER ?= kisssrc-build
 KISSSRC_ISOS ?=
 ISO_MOUNT := $(if $(KISSSRC_ISOS),-v $(abspath $(KISSSRC_ISOS)):/isos:ro -e KISSSRC_ISOS=/isos)
 
-DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
+DOCKER_RUN = $(call DOCKER_OPTS,$(CONTAINER)) $(IMAGE)
+DOCKER_OPTS = docker run --rm --init --name $(1) \
 	-u $(shell id -u):$(shell id -g) -e HOME=/tmp/home \
 	$(if $(KISSSRC_IMAGE_CHECK),-e KISSSRC_IMAGE_CHECK=$(KISSSRC_IMAGE_CHECK)) \
 	$(if $(KISSSRC_SKIP_RETAIL_CHECK),-e KISSSRC_SKIP_RETAIL_CHECK=$(KISSSRC_SKIP_RETAIL_CHECK)) \
-	-v $(CURDIR):/repo -w /repo $(ISO_MOUNT) $(IMAGE)
+	-v $(CURDIR):/repo -w /repo $(ISO_MOUNT)
 
 .PHONY: all compile image retail retail-list reference progress progress-update progress-ci test \
 	check-tools check-toolchain shell clean distclean help
 
-all: retail compile
+all: check-tools check-toolchain retail
+	$(DOCKER_RUN) bash build/all.sh
 
 # The compilers the build uses (progress/COMPILERS.md, build/build.mk):
 # Visual C++ 6.0 RTM, SP3 and SP4, the msvcrt.dll of VC5 SP3 (for the
@@ -43,7 +46,8 @@ TOOLCHAIN_FILES = $(foreach t,8168 8447 8799,ext/toolchains/msvc-6.00-$(t)/BIN/c
 	ext/toolchains/dxsdk-6.0/include/ddraw.h ext/toolchains/dxsdk-8.0/lib/dinput.lib
 
 help:
-	@echo "make            make retail, then make compile"
+	@echo "make            make retail, then build/all.sh: compile everything and make the"
+	@echo "                game directory out/kiss-legacy-release/, which you can play"
 	@echo "make compile    compile and link what has source, in src/ (TARGETS=<build/build.mk's"
 	@echo "                targets>, e.g. TARGETS=server; all by default)"
 	@echo "make retail     install the retail game, KISS Psycho Circus (Europe) with the"
@@ -59,9 +63,9 @@ help:
 	@echo "make progress-update  record the score in progress/ (the table in progress/README.md)"
 	@echo "make progress-ci  the check without the retail game: the build against"
 	@echo "                progress/hashes/ (finds no new matches)"
-	@echo "make test       start the game under Wine with the binaries of our build: the main"
-	@echo "                menu, the tutorial level, save and load (TEST_OURS=<binaries>; screenshots in"
-	@echo "                out/play/)"
+	@echo "make test       start the game under Wine with the binaries of our build: the menu,"
+	@echo "                a level, save and load, the movies, the launcher, a dedicated server"
+	@echo "                (TESTS=<tests>, TEST_OURS=<binaries>; screenshots in out/play/)"
 	@echo "make shell      a shell in the build container"
 	@echo "make image      (re)build the docker image $(IMAGE)"
 	@echo "make clean      remove out/ (and with it the installed retail game)"
@@ -122,14 +126,27 @@ progress-update: check-tools retail
 progress-ci: check-tools image
 	$(DOCKER_RUN) bash build/progress.sh ci
 
-# The runtime test (build/playtest.sh). TEST_OURS: the binaries that come from
-# our build, "all" or a list; empty for the retail game.
+# The runtime tests (build/playtest.sh, build/playtest-<test>.txt), three at a
+# time, each in its own container. TEST_OURS: the binaries that come from our
+# build, "all" or a list; empty for the retail game. TESTS: which tests.
 TEST_OURS ?= all
-PLAYTEST = PLAYTEST_OURS="$(TEST_OURS)" timeout 300 build/playtest.sh out/retail/kiss-eu-1.13/game
+TESTS ?= menu level save movies launcher server
+TEST_WORLD_level = WORLDS\REALM0\TUTORIAL
+TEST_WORLD_save  = WORLDS\REALM2\R2M1A
+TEST_ENV_save     = -e PLAYTEST_ARGS="+c_ProfileName test"
+TEST_ENV_movies   = -e PLAYTEST_MOVIES=1
+TEST_ENV_launcher = -e PLAYTEST_PROGRAM=launcher
+TEST_ENV_server   = -e PLAYTEST_ARGS="+connect 127.0.0.1:27888"
 test: image
-	$(DOCKER_RUN) bash -c 'PLAYTEST_NAME=menu PLAYTEST_SCRIPT=build/playtest-menu.txt $(PLAYTEST) - && \
-		PLAYTEST_NAME=level PLAYTEST_SCRIPT=build/playtest-level.txt $(PLAYTEST) "WORLDS\REALM0\TUTORIAL" && \
-		PLAYTEST_NAME=save PLAYTEST_ARGS="+c_ProfileName test" PLAYTEST_SCRIPT=build/playtest-save.txt $(PLAYTEST) "WORLDS\REALM2\R2M1A"'
+	@$(DOCKER_RUN) build/playtest.sh prefix
+	@$(MAKE) --no-print-directory -k -j3 $(addprefix test-,$(TESTS))
+
+test-%:
+	@$(call DOCKER_OPTS,$(CONTAINER)-test-$*) -e PLAYTEST_NAME=$* -e PLAYTEST_OURS="$(TEST_OURS)" \
+	  -e PLAYTEST_SCRIPT=build/playtest-$*.txt $(TEST_ENV_$*) $(IMAGE) \
+	  timeout 300 build/playtest.sh out/retail/kiss-eu-1.13/game \
+	  '$(or $(TEST_WORLD_$*),-)' > out/play-$*.log 2>&1; rc=$$?; \
+	  echo "== test $*: $$(tail -n 1 out/play-$*.log)"; exit $$rc
 
 check-tools:
 	@[ -f ext/tools/progress.py ] || { echo "error: ext/tools/ is empty -- run git submodule update --init" >&2; exit 1; }

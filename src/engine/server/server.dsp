@@ -350,6 +350,10 @@ SOURCE=..\shared\timemgr.cpp
 
 SOURCE=..\shared\visit_pvs.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\server.rc
+# End Source File
 # End Group
 # Begin Group "Header Files"
 

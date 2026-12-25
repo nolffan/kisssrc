@@ -674,6 +674,22 @@ int cc_RunConfigFile2(ConsoleState *pState, char *pFilename, DDWORD flags, DDWOR
 		}
 		else
 		{
+#ifdef LT_SERVER_BUILD
+			// server.dll has an older form: the first directory is the
+			// first to try.
+			DDWORD iDir;
+
+			for(iDir=0; iDir < g_nResourceDirs; iDir++)
+			{
+				sprintf(fileName, "%s\\%s", g_ResourceDirs[iDir], pFilename);
+				fp = fopen(fileName, "rt");
+				if(fp)
+					break;
+			}
+
+			if(iDir >= g_nResourceDirs)
+				return FALSE;
+#else
 			int iDir;
 
 			// The last directory is the first to try.
@@ -687,6 +703,7 @@ int cc_RunConfigFile2(ConsoleState *pState, char *pFilename, DDWORD flags, DDWOR
 
 			if(iDir < 0)
 				return FALSE;
+#endif
 		}
 	}
 	else
@@ -742,6 +759,21 @@ int cc_SaveConfigFile(ConsoleState *pState, char *pFilename)
 		}
 		else
 		{
+#ifdef LT_SERVER_BUILD
+			// (as in cc_RunConfigFile2)
+			DDWORD iDir;
+
+			for(iDir=0; iDir < g_nResourceDirs; iDir++)
+			{
+				sprintf(fileName, "%s\\%s", g_ResourceDirs[iDir], pFilename);
+				fp = fopen(fileName, "wt");
+				if(fp)
+					break;
+			}
+
+			if(iDir >= g_nResourceDirs)
+				return FALSE;
+#else
 			int iDir;
 
 			// The last directory is the first to try.
@@ -755,6 +787,7 @@ int cc_SaveConfigFile(ConsoleState *pState, char *pFilename)
 
 			if(iDir < 0)
 				return FALSE;
+#endif
 		}
 	}
 	else

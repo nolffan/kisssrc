@@ -16,6 +16,7 @@ grants nothing.
 | `src/server/gamespy/` | GameSpy's Query & Reporting SDK (2000), as Monolith's `WONAPI` has it (from avp2src's `src/LT2/lithshared/wonapi/WONGameSpy`), changed to match the retail binary | the copyright notice of GameSpy Industries at the start of the files |
 | `src/launcher/` | a reconstruction of `psycho.exe` from the retail binary. No source of it was released. `CRegKey` follows the class of that name in Microsoft's ATL | no licence is declared; the original is Third Law Interactive's |
 | `assets/art/launcher/` | the retail art and sounds that `psycho.exe` is compiled with, as the resources of the retail binary hold them: bitmaps, a palette, an icon and four sounds. About 1.7 MB, not changed. They are committed so that each build makes a complete binary | Third Law Interactive's: the end-user licence of the game |
+| `assets/art/client/` | the icon and the font of the console (a PCX image) that `client.exe` is compiled with, as the retail binary holds them. About 11 kB, not changed | Third Law Interactive's and Monolith Productions': the end-user licence of the game |
 | `build/rtpatch.py` | a port of `rtptool` (github.com/bwrsandman/rtptool), with more of the RTPatch format | MIT, as `rtptool` |
 | `src/game/ObjectDLL/` | a reconstruction of `object.lto` from the retail binary, started. No source of it was released | no licence is declared; the original is Third Law Interactive's |
 

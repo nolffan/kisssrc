@@ -389,6 +389,10 @@ SOURCE=.\worldtree.cpp
 
 SOURCE=.\d3d.def
 # End Source File
+# Begin Source File
+
+SOURCE=.\d3d.rc
+# End Source File
 # End Group
 # Begin Group "Header Files"
 

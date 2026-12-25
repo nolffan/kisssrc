@@ -51,7 +51,8 @@ what it builds.
 
 ## What `make` does
 
-`make` runs `make retail`, then `make compile`.
+`make` runs `make retail`, then `build/all.sh`, which compiles each binary and
+makes the game directory `out/kiss-legacy-release/`.
 
 ### The retail game: `make retail`
 
@@ -106,12 +107,12 @@ that the patch adds.
 
 ### The binaries: `make compile`
 
-`make compile` compiles and links each binary that has source: now the
-engine's `client.exe`, `server.dll`, `d3d.ren`, `cdaudio.dll`,
-`ima.dll` and `DE_Msg.dll`, and the game's `cres.dll` and `sres.dll`. Each output goes into the `Release/` directory of its project
+`make compile` compiles and links each binary of the game: the engine's
+`client.exe`, `server.dll`, `d3d.ren`, `cdaudio.dll`, `ima.dll` and
+`DE_Msg.dll`, the game's `cshell.dll`, `object.lto`, `cres.dll` and
+`sres.dll`, the launcher `psycho.exe`, and the dedicated server
+`dedicated.exe`. Each output goes into the `Release/` directory of its project
 (`src/engine/client/Release/client.exe`), where `make progress` finds it.
-Most of the source is still that of Shogo's engine
-(`src/engine/README.md`), so these binaries do not run the game yet.
 
 - `make compile TARGETS=server` builds one project of the workspace
   `build/Kiss.dsw`.
@@ -131,12 +132,25 @@ header names (`progress/COMPILERS.md`). The linkers run from
 
 ### The game directory: `build/all.sh`
 
-This does not exist yet (`docs/PLAN.md`, package 3). As in the other
-projects, `build/all.sh` is to make the game directory
-`out/kiss-legacy-release/`: the game's data from the retail game, the
-third-party runtime from the retail game, each binary that has source
-compiled by `build/build.mk` (`build/compile.sh`), and an audit of each
-PE file (`MANIFEST.txt`).
+`build/all.sh` makes the game directory `out/kiss-legacy-release/`:
+
+1. **Data.** `build/gamedir.py` takes the data and the third-party runtime
+   (Miles, Smacker) from the retail game. The archives, the movies and the
+   text files are hard links to the retail files, thus they use no more disk.
+   The music and the settings files are copies, because the game or the
+   player can change them. Two things are not copied: the directory `Miles/`,
+   a second copy of the Miles files that nothing reads, and the installer of
+   GameSpy Arcade.
+2. **Compile.** Each binary (`build/compile.sh`).
+3. **Assemble.** Our 12 binaries, and the scripts of `build/game-scripts/`.
+4. **Audit.** `ext/tools/retailextract.py audit` lists each PE file with its
+   origin (`MANIFEST.txt`). A PE file that we did not build and that is not
+   third-party runtime is an error. No retail binary of the game is in the
+   directory.
+
+A second run keeps the files of the player: `autoexec.cfg`, `Save/`, and the
+server configurations. `KISSSRC_GAME_OUT=<directory>` (in the container)
+sets a different directory.
 
 ## Other targets
 
@@ -152,6 +166,7 @@ make progress-update   # record the score in progress/ (the table in
                   #   progress/README.md), and the hashes that make
                   #   progress-ci checks in progress/hashes/
 make progress-ci  # the check without the retail game, against progress/hashes/
+make              # the retail game (once), then the game directory (build/all.sh)
 make test         # start the game under Wine with the binaries of our build
                   #   (build/playtest.sh); screenshots in out/play/
 make shell        # a shell in the build container, at /repo
@@ -165,15 +180,24 @@ The first time, it copies the retail binaries that it compares against
 into `out/reference/` (`build/reference.sh`). `progress/README.md`
 describes the scoring.
 
-`make test` starts the game three times under Wine, in the build container: at the
-main menu, in the tutorial level, and in a level where it saves and loads the
-game. A script gives the input (`build/playtest-menu.txt`,
-`build/playtest-level.txt`, `build/playtest-save.txt`). The test fails if the
-game stops or has an exception. It does not compare the pictures: look at
-the `shots/` directory of `out/play/menu/`, `out/play/level/` and
-`out/play/save/`. `TEST_OURS=` runs the retail
-game, and `TEST_OURS="client.exe"` replaces only that binary. Use this to find
-the binary that has a fault.
+`make test` starts the game under Wine, in the build container, with six
+tests. Three run at the same time.
+
+| Test | What it does |
+|---|---|
+| `menu` | the main menu, and one page of it |
+| `level` | the tutorial level: moves and turns |
+| `save` | a level: saves and loads the game |
+| `movies` | the movies, then the title menu |
+| `launcher` | `psycho.exe`: the display options, the advanced options, then Play |
+| `server` | `dedicated.exe`: a client joins, the map changes, the server stops |
+
+A script gives the input (`build/playtest-<test>.txt`). A test fails if the
+game stops or has an exception. It does not compare the pictures: look at the
+`shots/` directory of `out/play/<test>/`. The container has no sound card,
+thus the tests do not examine the sound. `TESTS="menu level"` runs only
+those tests. `TEST_OURS=` runs the retail game, and `TEST_OURS="client.exe"`
+replaces only that binary. Use this to find the binary that has a fault.
 
 ## Variant builds: debug and modern
 
@@ -190,10 +214,10 @@ is to fix.
 
 ## Playing your build
 
-There is no build that you can play yet. `out/retail/kiss-eu-1.13/game/` is the
-retail game, and [`INSTALL.md`](INSTALL.md) tells what is known of how
-the launcher starts the engine. There are no archives and no install
-scripts yet (`docs/PLAN.md`, package 10).
+`out/kiss-legacy-release/linux-run.sh` starts the game with Wine.
+[`INSTALL.md`](INSTALL.md) tells the options, the launcher and the dedicated
+server. There are no archives and no install scripts yet (`docs/PLAN.md`,
+package 10).
 
 ## Without the retail game: the CI build
 
@@ -204,7 +228,9 @@ CI that builds the variants and runs `make progress-ci`.
 
 What exists now: the retail art of the launcher is committed in
 `assets/art/launcher/` (`LICENSE_NOTES.md`). The build copies it to
-`src/launcher/res/`, because the compilers see only `src/`.
+`src/launcher/res/`, because the compilers see only `src/`. The icon and the
+console font of `client.exe` are in `assets/art/client/`, with a copy in
+`src/engine/client/res/`.
 
 `make progress-ci` checks a build against the hashes
 that `make progress-update` records in `progress/hashes/`, without the

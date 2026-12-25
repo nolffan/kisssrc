@@ -293,12 +293,13 @@ $(TOOLS):
 
 FORCE:
 
-# The retail art of the launcher is committed in assets/art/launcher/. The
+# The retail art of the launcher and of client.exe is committed in
+# assets/art/launcher/ and assets/art/client/. The
 # compilers see only src/ (as a drive), thus each run copies the art that
-# changed to src/launcher/res/ (git-ignored), before the dependencies.
-ART_OK := $(shell mkdir -p src/launcher/res && cp -pu assets/art/launcher/* src/launcher/res/ && echo ok)
+# changed to src/launcher/res/ and src/engine/client/res/ (git-ignored), before the dependencies.
+ART_OK := $(shell mkdir -p src/launcher/res src/engine/client/res && cp -pu assets/art/launcher/* src/launcher/res/ && cp -pu assets/art/client/* src/engine/client/res/ && echo ok)
 ifneq ($(ART_OK),ok)
-$(error cannot copy assets/art/launcher/ to src/launcher/res/)
+$(error cannot copy assets/art/ to the res/ directories)
 endif
 
 # Header dependencies (ext/tools/mkdeps.py), brought up to date on every run

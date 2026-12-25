@@ -20,5 +20,6 @@ __pycache__/
 /src/engine/ima/libs/*.exp
 /src/engine/ima/libs/*.cmd
 
-# A copy of assets/art/launcher/ (build/build.mk)
+# Copies of assets/art/launcher/ and assets/art/client/ (build/build.mk)
 /src/launcher/res/
+/src/engine/client/res/

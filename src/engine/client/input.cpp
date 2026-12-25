@@ -2234,7 +2234,7 @@ static BOOL input_StartDeviceTrack( InputMgr *pMgr, DDWORD nDevices, DDWORD nBuf
 		pDevice->m_pDevice->Unacquire();
 
 		// count how many objects are on this device
-		hResult = pDevice->m_pDevice->EnumObjects( DeviceObjectCountProc, &nObjects, DIDFT_ALL );
+		hResult = pDevice->m_pDevice->EnumObjects( DeviceObjectCountProc, &nObjects, DIDFT_AXIS|DIDFT_BUTTON|DIDFT_POV );
 		if( hResult != DI_OK || nObjects == 0 ) break;
 
 		// now enumerate through all objects on the device
@@ -2242,7 +2242,7 @@ static BOOL input_StartDeviceTrack( InputMgr *pMgr, DDWORD nDevices, DDWORD nBuf
 		if( !pDevice->m_pTrackObjects ) break;
 
 		pInfo = pDevice->m_pTrackObjects;
-		hResult = pDevice->m_pDevice->EnumObjects( EnumTrackObjectProc, &pInfo, DIDFT_ALL );
+		hResult = pDevice->m_pDevice->EnumObjects( EnumTrackObjectProc, &pInfo, DIDFT_AXIS|DIDFT_BUTTON|DIDFT_POV );
 		if( hResult != DI_OK )
 		{
 			delete [] pDevice->m_pTrackObjects;

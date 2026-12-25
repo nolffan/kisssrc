@@ -73,7 +73,9 @@ addresses and its size.
      the result and the memory. It finds a wrong condition, which the other
      two tools do not see.
 
-   `constaudit.py` and `emudiff.py` use the Python packages `unicorn` and
+   `argaudit.py KIND` compares the constant arguments of the calls in the
+   near functions of all five binaries; some of its rows are wrong.
+   `argaudit.py`, `constaudit.py` and `emudiff.py` use the Python packages `unicorn` and
    `capstone`. They read the linked DLL: run `gametry.py` first. An emulator
    difference is a lead, not a proof. A random pointer or a random index can
    cause it. `cover` tells how much of the retail function did run.
@@ -227,6 +229,11 @@ bytes. Write the functions of a file in the retail sequence.
 
 These mistakes are in functions that are not byte-identical yet. Put an entry
 in `docs/RETAIL_BUGS.md` when the function is identical.
+
+- `d3d.ren`: the window mode (`++windowed 1`) on a 32-bit desktop draws the
+  menus at half width and with incorrect colours. The 2D drawing probably
+  uses 16-bit pixels on a 32-bit surface. The retail binaries do the same
+  (seen under Wine).
 
 - 0x1006e960, 0x1006e7c0 (`CBaseMonster::AlertNear`,
   `CBaseMonster::AlertGroup`). When a monster in a script ignores the alarm,

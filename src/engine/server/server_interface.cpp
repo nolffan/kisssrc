@@ -91,7 +91,7 @@ DRESULT MyServerInterface::GetConsoleVar(char *pName, HCONSOLEVAR *hVar, char *p
 	else if (pDefaultVal)
 	{
 		sprintf(tempStr, "%s \"%s\"", pName, pDefaultVal);
-		cc_HandleCommand2(&m_pServerMgr->m_ConsoleState, tempStr, CC_NOCOMMANDS, VAROWNER_SERVER, VARSETTER_SERVER, VARCREATE_ENGINE);
+		cc_HandleCommand2(&m_pServerMgr->m_ConsoleState, tempStr, CC_NOCOMMANDS, VAROWNER_SERVER, VARSETTER_SERVER, VARCREATE_ALL);
 
 		pVar = cc_FindConsoleVar(&m_pServerMgr->m_ConsoleState, pName);
 		if (pVar)

@@ -1342,6 +1342,7 @@ client.exe	sub_1cd5d70
 client.exe	sub_1cd5f40
 client.exe	sub_1cd6210
 client.exe	sub_1cd6250
+client.exe	sub_1cd6450
 client.exe	sub_1cd6700
 client.exe	sub_1cd6720
 client.exe	sub_1cd6780
@@ -12340,6 +12341,8 @@ server.dll	sub_1000536e
 server.dll	sub_1000543b
 server.dll	sub_1000547a
 server.dll	sub_10005499
+server.dll	sub_100054cf
+server.dll	sub_10005657
 server.dll	sub_100057ad
 server.dll	sub_100057cc
 server.dll	sub_10005804
@@ -13201,6 +13204,7 @@ server.dll	sub_10023068
 server.dll	sub_10023081
 server.dll	sub_1002308d
 server.dll	sub_10023098
+server.dll	sub_100230e6
 server.dll	sub_100231e9
 server.dll	sub_10023236
 server.dll	sub_1002329f

@@ -51,22 +51,22 @@ Nightmare Child (Europe)*, and the two English patches,
 ```sh
 git submodule update --init
 ln <your disc image> <the two patches> isos/   # isos/SHA256SUMS
-make            # the retail game, installed into out/retail/kiss-eu-1.13/game/, then the engine
+make            # the retail game (out/retail/), then the game directory out/kiss-legacy-release/
 make progress   # how much of the build matches the retail binaries
 ```
 
-The build makes five engine binaries: `client.exe`, `server.dll`,
-`d3d.ren`, `cdaudio.dll` and `ima.dll`. Most of their functions are written,
-but many are not identical yet. It also makes the launcher, `psycho.exe`, the dedicated server, `dedicated.exe`, and the
-resource DLLs. The two parts of the game code, the server part (`object.lto`)
-and the client part (`cshell.dll`), are written. The game starts with these files, shows its menus and plays levels
-under Wine (`make test`). `make help` lists the other targets. [`docs/BUILDING.md`](docs/BUILDING.md) explains the
+The build makes all 12 binaries of the game: the engine, the two parts of the
+game code (`cshell.dll`, `object.lto`), the launcher (`psycho.exe`), the
+dedicated server (`dedicated.exe`) and the resource DLLs. Many functions are
+not identical to the retail ones yet. With these binaries the game plays under
+Wine: the menus, levels, saved games, the movies, and network games
+(`make test`). `make help` lists the other targets. [`docs/BUILDING.md`](docs/BUILDING.md) explains the
 build in detail.
 
 ## Play
 
-There is no release to download, and no build that you can play yet. See
-[`docs/INSTALL.md`](docs/INSTALL.md) for what there is now. What the
+There is no release to download. Build the game, then start it with
+`out/kiss-legacy-release/linux-run.sh`. See [`docs/INSTALL.md`](docs/INSTALL.md). What the
 modern build is to change is listed in [`CHANGELOG.md`](CHANGELOG.md),
 and in detail in [`docs/MODERN.md`](docs/MODERN.md). The retail bugs that
 it is to fix are to go in [`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md).
@@ -75,7 +75,7 @@ and the console variables in [`docs/VARIABLES.md`](docs/VARIABLES.md).
 
 ## Contributing
 
-Most of the work is still to do: the engine is started, the game is not.
+Most of the work that is left is byte-matching and the modern build.
 [`docs/PLAN.md`](docs/PLAN.md) gives the plan, package by package, the
 sources, and the open questions. `ext/tools/guides/` explains the
 method, from reading the retail machine code to the compiler quirks that

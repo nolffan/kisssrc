@@ -1,0 +1,31 @@
+# The launcher: the display options (the launcher needs them before the first
+# game), the advanced options, then Play:
+#   PLAYTEST_PROGRAM=launcher PLAYTEST_SCRIPT=build/playtest-launcher.txt \
+#       build/playtest.sh
+window 60 Psycho.*
+wait 4
+shot 1-launcher
+point 180 308
+click 1
+wait 5
+point 273 302
+click 1
+wait 8
+shot 2-display
+point 273 371
+click 1
+wait 3
+point 166 344
+click 1
+wait 3
+shot 3-advanced
+point 488 444
+click 1
+wait 3
+shot 4-launcher
+point 197 271
+click 1
+follow client.exe
+window
+wait 45
+shot 5-game

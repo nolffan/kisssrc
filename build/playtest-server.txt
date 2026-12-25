@@ -1,0 +1,21 @@
+# A dedicated server, and a client that joins it:
+#   PLAYTEST_ARGS="+connect 127.0.0.1:27888" \
+#       PLAYTEST_SCRIPT=build/playtest-server.txt build/playtest.sh
+server -nogamespy -exec server.cfg
+log 30 Ready.
+console port 27888
+console start
+log 40 Server started on
+window
+wait 30
+shot 1-joined
+hold Up 2
+shot 2-forward
+console list_ids
+wait 2
+console nextlevel
+wait 25
+shot 3-next-level
+console quit
+wait 5
+shot 4-server-gone

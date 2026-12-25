@@ -19,6 +19,11 @@
 #           "server.dll object.lto". The default is none. With a list, the
 #           test finds which binary causes a fault.
 #
+# PLAYTEST_PROGRAM  "client" (the default): the engine, client.exe.
+#           "launcher": psycho.exe -nocd, with the registry values that the
+#           retail setup writes. The script then clicks Play.
+# PLAYTEST_MOVIES=1  the movies are on.
+#
 # The engine is started as the launcher (psycho.exe, src/launcher/Launch.cpp)
 # starts it: client.exe -windowtitle, -exedir, then -rez for psycho.rez, the
 # game directory and KPCPatch.rez; then the renderer and the screen mode. It
@@ -36,8 +41,14 @@
 #
 # A script (PLAYTEST_SCRIPT=<file>) drives the game with xdotool, one
 # command a line ('#' starts a comment):
-#   window [timeout]   wait (default 120 s) for the game's window, and focus
-#                      it; put it first
+#   window [timeout] [title]  wait (default 120 s) for the window (default
+#                      the game's), and focus it; put it first
+#   point <x> <y>      put the mouse there
+#   follow <exe>       from now on, the test is alive while <exe> is
+#   server <args>...   start dedicated.exe in its own console; its output is
+#                      server.log. The next command can come after "Ready."
+#   console <text>     type a line in the console of the server
+#   log <timeout> <text>  wait until server.log has the text, or fail
 #   mkdir <dir>        make a directory in the run directory
 #   wait <secs>        sleep (fractions allowed)
 #   key <keysym>...    tap keys (X keysyms: Up Down Return Escape F6 ...)
@@ -57,6 +68,13 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 for t in wine xvfb-run xdotool import; do
     command -v $t >/dev/null 2>&1 || { echo "playtest.sh: no $t here -- run it in the build container (make test / make shell)"; exit 2; }
 done
+prefix() {
+    export WINEPREFIX="$REPO/out/play/prefix"
+    export WINEDLLOVERRIDES="mscoree,mshtml=;winedbg.exe=d"
+    [ -d "$WINEPREFIX" ] || { mkdir -p "$REPO/out/play"; wineboot -i >/dev/null 2>&1; wineserver -w; }
+}
+# (`make test` makes the prefix before it starts the tests together)
+[ "${1:-}" = prefix ] && { prefix; exit 0; }
 GAMEDIR="${1:-out/retail/kiss-eu-1.13/game}"
 WORLD="${2:--}"
 SCRIPT="${PLAYTEST_SCRIPT:-}"
@@ -89,7 +107,7 @@ mkdir -p "$RUN/Save"
 
 # our binaries
 OURS="${PLAYTEST_OURS:-}"
-[ "$OURS" = all ] && OURS="client.exe server.dll d3d.ren cshell.dll object.lto cdaudio.dll ima.dll DE_Msg.dll cres.dll sres.dll"
+[ "$OURS" = all ] && OURS="client.exe server.dll d3d.ren cshell.dll object.lto cdaudio.dll ima.dll DE_Msg.dll cres.dll sres.dll psycho.exe dedicated.exe"
 for b in $OURS; do
     f="$(ls "$REPO"/src/*/Release/"$b" "$REPO"/src/*/*/Release/"$b" 2>/dev/null | head -1)"
     [ -n "$f" ] || { echo "$b: not built (make compile)"; exit 2; }
@@ -108,10 +126,17 @@ W="$(echo "Z:$RUN" | tr / '\\')"
 ARGV=(-windowtitle "The Nightmare Child" -exedir "$W" -rez "$W\\psycho.rez" -rez "$W")
 [ -f "$RUN/KPCPatch.rez" ] && ARGV+=(-rez "$W\\KPCPatch.rez")
 ARGV+=(++RenderDll "${PLAYTEST_RENDERER:-d3d.ren}" ++screenwidth "$RES_W" ++screenheight "$RES_H"
-       ++screendepth "$DEPTH" +c_DisableMovies 1)
+       ++screendepth "$DEPTH")
+[ -n "${PLAYTEST_MOVIES:-}" ] || ARGV+=(+c_DisableMovies 1)
 [ "$WORLD" != - ] && ARGV+=(+runworld "$WORLD")
 # shellcheck disable=SC2206
 [ -n "${PLAYTEST_ARGS:-}" ] && ARGV+=($PLAYTEST_ARGS)
+PROGRAM="${PLAYTEST_PROGRAM:-client}"
+case "$PROGRAM" in
+    client) ;;
+    launcher) EXE=psycho.exe; ARGV=(-nocd) ;;
+    *) echo "PLAYTEST_PROGRAM=$PROGRAM: not client or launcher"; exit 2 ;;
+esac
 printf '%s\n' "${ARGV[@]}" > "$RUN/argv.txt"
 echo "$EXE" > "$RUN/exe.txt"
 
@@ -119,23 +144,37 @@ cat > "$RUN/runner.sh" <<'RUNNER'
 #!/bin/bash
 SECS=$1
 mapfile -t ARGV < argv.txt
-wine "$(cat exe.txt)" "${ARGV[@]}" > wine.log 2>&1 &
-PID=$!
-alive() { kill -0 $PID 2>/dev/null; }
+EXE="$(cat exe.txt)"
+if [ "$EXE" = psycho.exe ]; then
+    # what the retail setup and the 1.12 patch write (docs/INSTALL.md)
+    KEY='HKCU\Software\Third Law Interactive\Psycho Circus Launcher\1.0'
+    wine reg delete "$KEY" /f >/dev/null 2>&1
+    for v in RezInstalled MoviesInstalled MusicInstalled; do
+        wine reg add "$KEY" /v $v /t REG_DWORD /d 1 /f >/dev/null 2>&1
+    done
+    wine reg add "$KEY" /v InstallPath /t REG_SZ /d "$(winepath -w "$PWD" 2>/dev/null)" /f >/dev/null 2>&1
+    wine reg add "$KEY" /v PatchRez /t REG_SZ /d KPCPatch.rez /f >/dev/null 2>&1
+fi
+PID=""
+# (the commands of a dedicated server can come before the game starts)
+start() { [ -n "$PID" ] || { wine "$EXE" "${ARGV[@]}" > wine.log 2>&1 & PID=$!; }; }
+FOLLOW=""
+alive() { if [ -n "$FOLLOW" ]; then pgrep -i -f "$FOLLOW" >/dev/null; else kill -0 $PID 2>/dev/null; fi; }
 WIN=""
 STOPPED=""; QUIT=""
 if [ -f script.txt ]; then
     while IFS= read -r line || [ -n "$line" ]; do
         line="${line%%#*}"; set -- $line
         [ $# -eq 0 ] && continue
+        case "$1" in server|console|log|mkdir|wait) ;; *) start ;; esac
         if [ "$1" = quit ] && ! alive; then QUIT=1; break; fi
-        alive || { STOPPED="the game stopped during the script, before: $line"; break; }
+        [ -z "$PID" ] || alive || { STOPPED="the game stopped during the script, before: $line"; break; }
         cmd=$1; shift
         case "$cmd" in
             window)
-                t=${1:-120}; WIN=""
+                t=${1:-120}; WIN=""; [ $# -gt 0 ] && shift; TITLE="${*:-The Nightmare Child}"
                 for _ in $(seq "$t"); do
-                    WIN=$(xdotool search --name '^The Nightmare Child$' 2>/dev/null | head -1)
+                    WIN=$(xdotool search --name "^$TITLE\$" 2>/dev/null | head -1)
                     [ -n "$WIN" ] && break; sleep 1
                 done
                 [ -z "$WIN" ] && { STOPPED="no game window after ${t}s"; break; }
@@ -143,6 +182,17 @@ if [ -f script.txt ]; then
                 xdotool mousemove 320 240 ;;
             wait) sleep "$1" ;;
             mkdir) mkdir -p "$1" ;;
+            point) xdotool mousemove "$1" "$2" ;;
+            follow) for _ in $(seq 60); do pgrep -i -f "$1" >/dev/null && break; sleep 1; done
+                    FOLLOW="[${1:0:1}]${1:1}" ;;
+            server) # Wine reads the terminal only after a read that blocks, and
+                    # dedicated.exe only polls: "pause" does the first read
+                    mkfifo server.in
+                    script -qfc "stty cols 200; WINEDEBUG=-all wine cmd /c \"pause >nul & dedicated.exe $*\"" server.log < server.in > /dev/null 2>&1 &
+                    exec 9> server.in; sleep 4; printf '\r' >&9 ;;
+            console) printf '%s\r' "$*" >&9; sleep 1 ;;
+            log) t=$1; shift; for _ in $(seq "$t"); do grep -a -q -F -- "$*" server.log && break; sleep 1; done
+                 grep -a -q -F -- "$*" server.log || { STOPPED="server.log does not have: $*"; break; } ;;
             key)  for k in "$@"; do xdotool key --delay 100 "$k"; sleep 0.2; done ;;
             hold) xdotool keydown "$1"; sleep "$2"; xdotool keyup "$1" ;;
             down) xdotool keydown "$1" ;;
@@ -159,6 +209,7 @@ if [ -f script.txt ]; then
         esac
     done < script.txt
 fi
+start
 [ -z "$STOPPED" ] && sleep "$SECS"
 import -window root shot.png 2>/dev/null
 ps -ef > ps.txt
@@ -176,12 +227,8 @@ fi
 wineserver -k 2>/dev/null
 RUNNER
 
-export WINEPREFIX="$REPO/out/play/prefix"
 export WINEDEBUG="${PLAYTEST_WINEDEBUG:--all,+seh}"
-export WINEDLLOVERRIDES="mscoree,mshtml=;winedbg.exe=d"
-if [ ! -d "$WINEPREFIX" ]; then
-    wineboot -i >/dev/null 2>&1; wineserver -w
-fi
+prefix
 cd "$RUN"
 printf '</usr/share/alsa/alsa.conf>\npcm.!default { type null }\n' > asound.conf
 export ALSA_CONFIG_PATH="$RUN/asound.conf"

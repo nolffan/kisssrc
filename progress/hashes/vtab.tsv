@@ -1299,6 +1299,7 @@ W	client.exe	?input_ListDevices@@YAXPAUInputMgr@@@Z	10+0,15,23+0,28	06629057f972
 W	client.exe	?input_SaveBindings@@YAXPAU_iobuf@@@Z	16+40,23+0,40+0,58+0,68+0,157+0,238+0,302+0,347+0,427+0,507+0,526+0,545+0,591+0,665+0	7696ed5b2d7e74aeaf8e1ed03c486a7016978b351c9e3324cc656191c93d54b6
 W	client.exe	?input_ScaleTrigger@@YAHPAUInputMgr@@PAD1MMMM@Z	6+0,33+0,97+0,124+0,173+0,255+0,284+0,308+0,326+0,389+0	52e73ffdc5822e3358e747971a4c5a09d1149b21b480a854b0e96254f718adec
 W	client.exe	?input_SetupDeviceFormats@@YAHPAVDeviceDef@@@Z	559+0,622+0,829+0	d3a8b008a327042fc6151f4d69508f136e8a648f81be6130f0bd2bd282cd7cd8
+W	client.exe	?input_StartDeviceTrack@@YAHPAUInputMgr@@KK@Z	243,305,466,595,618,641	e61ed7a1b101f9054e31bbe4869ff55a296eb42357df11bae06c7225e1e428cc
 W	client.exe	?input_Term@@YAXPAUInputMgr@@@Z	54,60,133,172+40,177+0,190,205+40,211+36	e742badc3b23355274a6c90f935fc55818562e4763641fd8c34d733b1cb6d692
 W	client.exe	?input_TrackDevice@@YAHPAUDeviceInput_t@@PAK@Z	164+0,169,430+0,492+0,539+0,586+0,633+0,680+0,727+0,774+0,818+0,862+0,906+0	16e2736cc8842ae4556dd6dbf09e38ac039742b4cfe032316fac6ec7b7b6630b
 W	client.exe	?lasm_AddFunction@@YAHPAULasmMachine@@PADP6AX0@ZK@Z	50,105,115	98bc1b20d8271c4ccc23779f68bf3441594a37da88b238209f63867deddd3e5c
@@ -1872,6 +1873,7 @@ W	server.dll	?GetClientName@CServerMgr@@QAEHHPADH@Z	4,54	dfae7b3275830bf383f3ab7
 W	server.dll	?GetClientName@MyServerInterface@@UAEDHPADH@Z	24	e4495d9b38c4ee0004cfe022ad6a7200ae6fbb1a4b49173e35d9da8112b7e8a4
 W	server.dll	?GetClientPing@CLTServer@@UAEKPAUHCLIENT_t@@AAM@Z	11,17+0,26+0,31+0,36+0,42+0,47,87,93+0,102+0,107+0,112+0,118+0,123	2ee42fcfe6e8b452c2edac3d4c0f845b7d39540280e68fd2dd16d2e1ccdfb597
 W	server.dll	?GetConVar@CLTCommonServer@@UAEPAUHCONSOLEVAR_t@@PAD@Z	12+0,27	fcf0038f44a87f36c6ef84f3bb50d0d2d7307b39f7c0643d3d56fc1a88d483b6
+W	server.dll	?GetConsoleVar@MyServerInterface@@UAEKPADPAPAUHCONSOLEVAR_t@@0@Z	26,32+0,41+0,46+0,51+0,57+0,62,88,94+0,103+0,108+0,113+0,119+0,124,145,179+0,215,229	29c1d1258822bf57ca18b780191f5821acb16320a7925b3fb40d155a983565cb
 W	server.dll	?GetCount@LThreadQueue@@QAEKXZ	5,15	11611883352a81d4c7b122d73282dc51c4054cbcaedc390b08c3bcce5dbb3ef9
 W	server.dll	?GetDir@CRezDir@@QAEPAV1@PBD@Z	34	fe73522a21e4f000d563679acb5179f4c3f686b5b68bab925f1d6109ae6dc18a
 W	server.dll	?GetDirFromPath@CRezDir@@QAEPAV1@PBD@Z	224,345	267e85129c40aa26a3835a061efc20a10cddc06fbb51eacd3020aafa84752b26
@@ -2193,6 +2195,8 @@ W	server.dll	?cc_HandleCommand3@@YAXPAUConsoleState@@PADKKKKK@Z	50,103,141+0,155
 W	server.dll	?cc_HandleCommand@@YAXPAUConsoleState@@PADKKK@Z	21	688b14ad22aea9173cff516bb9f3f67e09dbbf663ce8140aa544aac3a57da94d
 W	server.dll	?cc_InitState@@YAXPAUConsoleState@@KH@Z	21,35,83,151+0,183,208+0,240,293	11530e82735c0cf8ba23b43ffe774f765da7178972ecb4bac45a7e2114b42f87
 W	server.dll	?cc_PrintVarDescription@@YAXPAUConsoleState@@PAULTCommandVar@@@Z	20+0	d9a2cb4443fd62829c2c1d2ec61bd244017a3bf5ecf9894d16e3b73643360101
+W	server.dll	?cc_RunConfigFile2@@YAHPAUConsoleState@@PADKKKKK@Z	14+0,51+0,62+0,87+0,92+0,109+0,126+0,136+0,152+0,169+0,182+0,212+0,291,328+0,347+0,373+0,378	c2291b8988d38040e0432e360e4e55e07d6c7c44045e8fd254cdd854c27f4401
+W	server.dll	?cc_SaveConfigFile@@YAHPAUConsoleState@@PAD@Z	16+0,52+0,63+0,88+0,93+0,110+0,127+0,137+0,151+0,168+0,181+0,211+0,242,259,270,288+0	fcfd4553ce4cd38d0926121b3446433c15a6b953cf7a6ee3655bfd17a86f59cd
 W	server.dll	?cc_SetConsoleVariable@@YAPAULTCommandVar@@PAUConsoleState@@PAD1KKKK@Z	47	df70c5491d7cb7b6b940fccd4ed97329e8c16f4cdc57ae7f9738a9f02ad5d814
 W	server.dll	?cc_TermState@@YAXPAUConsoleState@@@Z	63,79,99,110,129,137,155,166,185	1b1ea9f660096864d4fa1dc64ff6ce715998a63174188d17228bf2dae183248c
 W	server.dll	?ci_AlignRotation@@YAXPAUDRotation_t@@PAV?$_CVector@M@@1@Z	25,126	352646babca825efa236a1eb28cad5d8506958a605e07148cca2732ada9ddf75
