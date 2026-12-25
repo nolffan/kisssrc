@@ -317,9 +317,9 @@ void CPlayerObj::HandleUpdate(HMESSAGEREAD hMessage)
 		float fYaw = pServer->ReadFromMessageFloat(hMessage);
 		m_fYaw = fYaw;
 		g_pServerDE->SetupEuler(&rRot, 0.0f, fYaw, 0.0f);
-		g_pServerDE->SetupEuler(&m_rRot, m_fPitch, m_fYaw, 0.0f);
+		g_pServerDE->SetupEuler(&m_rAimRot, m_fPitch, m_fYaw, 0.0f);
 		pServer->SetObjectRotation(m_hObject, &rRot);
-		g_pServerDE->ReadFromMessageCompPosition(hMessage, &m_vClientPos);
+		g_pServerDE->ReadFromMessageCompPosition(hMessage, &m_vAimPos);
 	}
 
 	if(m_nUpdateFlags & 0x80)
@@ -375,7 +375,7 @@ inline DBYTE CPlayerObj::GetDebugKey()
 			g_pServerDE->GetObjectPos(m_hObject, &vPos);
 			vPos.y += 34.0f;
 			g_pServerDE->SetObjectPos(pGub->m_hObject, &vPos);
-			m_rRot.GetForward(&vVel);
+			m_rAimRot.GetForward(&vVel);
 			VEC_MULSCALAR(vVel, vVel, 800.0f);
 			g_pServerDE->SetVelocity(pGub->m_hObject, &vVel);
 		}
@@ -691,11 +691,11 @@ void CPlayerObj::Update()
 
 	if(!(g_pServerDE->GetServerFlags() & SS_PAUSED))
 	{
-		if(m_Timer144.IsDone(g_pServerDE->GetFrameTime()))
+		if(m_InvulnerableTimer.IsDone(g_pServerDE->GetFrameTime()))
 			StopInvulnerability();
-		if(m_Timer158.IsDone(g_pServerDE->GetFrameTime()))
+		if(m_RageTimer.IsDone(g_pServerDE->GetFrameTime()))
 			StopRage();
-		if(m_Timer16c.IsDone(g_pServerDE->GetFrameTime()))
+		if(m_ChaosHeartTimer.IsDone(g_pServerDE->GetFrameTime()))
 			StopChaosHeart();
 	}
 
@@ -1003,7 +1003,7 @@ void CPlayerObj::SetState(int nState)
 		StopChaosHeart();
 		StopRage();
 		if(m_pWeapon)
-			m_pWeapon->Destroy();
+			m_pWeapon->Unknown0();
 	}
 
 	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(m_hClient, MID_PLAYER_STATE_CHANGE);

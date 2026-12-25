@@ -385,7 +385,8 @@
 		// and ServerDE::SendToX.
 
 			virtual HMESSAGEWRITE	StartSpecialEffectMessage(LPBASECLASS pObject)=0;
-			virtual HMESSAGEWRITE	StartInstantSpecialEffectMessage(DVector *pPos)=0;
+			// KISS: the last two parameters are not in the SDK (server 0x10024f9c: ret 0xc).
+			virtual HMESSAGEWRITE	StartInstantSpecialEffectMessage(DVector *pPos, HCLIENT hClient=DNULL, DBOOL bUnknown=DFALSE)=0;
 			virtual HMESSAGEWRITE	StartMessageToObject(LPBASECLASS pSender, HOBJECT hSendTo, DDWORD messageID)=0;
 			virtual DRESULT			StartMessageToServer(LPBASECLASS pSender, DDWORD messageID, HMESSAGEWRITE *hWrite)=0;
 			virtual HMESSAGEWRITE	StartMessage(HCLIENT hSendTo, DBYTE messageID)=0;

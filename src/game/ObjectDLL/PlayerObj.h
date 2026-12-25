@@ -13,7 +13,7 @@
 #include "PlayerCamera.h"
 #include "Rotation.h"
 #include "Timer.h"
-#include "WeaponAttack.h"
+#include "PlayerWeapon.h"
 
 // What MID_PLAYER_UPDATE_DATA sends: CPlayerObj::m_nChanged.
 enum
@@ -89,11 +89,11 @@ class CPlayerObj : public CBaseClass
 		}
 
 		static bool	IsClass(HOBJECT &hObject);			// 0x100ee900
-		static CPlayerObj*	FromObject(CBaseClass *pObject);	// 0x100ee850
 
 		DVector		GetEyeOffset();						// 0x100f5440: name ours
 		void		PlayVoice(char *pName);				// 0x100f3b60: name ours
 		void		AddVelocity(DVector *pVel);				// 0x100eef50
+		void		AddSplat(struct SplatInfo *pInfo);		// 0x100f4160
 		void		WriteMoveParams(HMESSAGEWRITE hWrite);		// 0x100f0030: if MOVECHANGE is set
 		void		LoadCharacter(bool bLocal);					// 0x100f2090: the model of m_nCharacter
 		bool		HasArmor(int nID);							// 0x100f25f0
@@ -203,8 +203,8 @@ class CPlayerObj : public CBaseClass
 		float		m_fPitch;				// +0xf8
 		float		m_fYaw;					// +0xfc
 		int			m_nChanged;				// +0x100: PLAYERCHANGE_
-		DVector		m_vClientPos;			// +0x104
-		Rotation	m_rRot;					// +0x110
+		DVector		m_vAimPos;			// +0x104
+		Rotation	m_rAimRot;					// +0x110
 		HCLIENT		m_hClient;				// +0x120
 		DDWORD		m_dwFlags;				// +0x124: the flags of the object
 		D_WORD		m_nUpdateFlags;			// +0x128: from the last MID_PLAYER_UPDATE
@@ -221,9 +221,9 @@ class CPlayerObj : public CBaseClass
 		bool		m_bInvulnerable;		// +0x13e: from an item
 		bool		m_bGodMode;				// +0x13f
 		bool		m_Unknown140;			// +0x140: if true, the monsters do not attack ("Notarget")
-		Timer		m_Timer144;
-		Timer		m_Timer158;
-		Timer		m_Timer16c;
+		Timer		m_InvulnerableTimer;
+		Timer		m_RageTimer;
+		Timer		m_ChaosHeartTimer;
 		float		m_Unknown180;
 		Timer		m_Timer184;
 		int			m_nState;				// +0x198: PLAYERSTATE_

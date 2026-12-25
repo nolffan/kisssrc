@@ -669,6 +669,14 @@ SOURCE=.\MotionMath.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\WeaponType.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerWeapon.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseMonster.h
 # End Source File
 # Begin Source File
@@ -742,6 +750,46 @@ SOURCE=.\BossBlackwell.h
 # Begin Source File
 
 SOURCE=.\NightmareHead.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BeastClaws.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Fists.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Draco.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Galaxion.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MagmaCannon.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Punisher.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ThornBlade.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Scourge.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SpiritLance.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Stargaze.cpp
 # End Source File
 # End Target
 # End Project

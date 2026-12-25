@@ -13,7 +13,7 @@ class RayQuery
 {
 	public:
 
-						RayQuery();			// 0x10003a60
+						RayQuery()	{m_Flags = 0; m_FilterFn = 0;}	// 0x10003a60
 
 						operator IntersectQuery*()	{return (IntersectQuery*)this;}
 
@@ -30,7 +30,7 @@ class RayInfo : public IntersectInfo
 {
 	public:
 
-						RayInfo();			// 0x10003a50
+						RayInfo()	{}	// 0x10003a50
 };
 
 #endif  // __INTERSECT_H__

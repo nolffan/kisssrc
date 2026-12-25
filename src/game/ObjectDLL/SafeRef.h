@@ -12,7 +12,7 @@ class SafeRef
 	public:
 
 						SafeRef()		{m_hObject = 0;}
-						~SafeRef()		{Clear();}
+						~SafeRef()		{Set((HOBJECT)0);}
 
 						operator HOBJECT() const	{return m_hObject;}
 

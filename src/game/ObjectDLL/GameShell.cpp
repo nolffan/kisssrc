@@ -12,6 +12,7 @@
 #include "CharMgr.h"
 #include "ExternalData.h"
 #include "IndexFile.h"
+#include "ItemTypes.h"
 #include "MarkerList.h"
 #include "MultiMgr.h"
 #include "ObjectCreate.h"
@@ -187,39 +188,6 @@ struct Unknown1015bcc8
 	DDWORD	m_Unknown10;
 };
 extern Unknown1015bcc8	g_Unknown1015bcc8;
-
-// The data of a weapon type: 0x10053eb0 adds its files to the cache list.
-class WeaponType
-{
-	public:
-		void	Cache();						// 0x10053eb0
-		DBYTE	m_Unknown00[0x108];
-};
-extern WeaponType	g_StarbearerWeapon1;		// 0x10156578
-extern WeaponType	g_StarbearerWeapon2;		// 0x10156470
-extern WeaponType	g_BeastKingWeapon1;			// 0x10155ba0
-extern WeaponType	g_BeastKingWeapon2;			// 0x10156338
-extern WeaponType	g_CelestialWeapon1;			// 0x10156680
-extern WeaponType	g_CelestialWeapon2;			// 0x10155f18
-extern WeaponType	g_DemonWeapon1;				// 0x10156128
-extern WeaponType	g_DemonWeapon2;				// 0x10155cd8
-extern WeaponType	g_BeastClaws;				// 0x10155de0
-extern WeaponType	g_WeaponType10156230;
-extern WeaponType	g_WeaponType10156020;
-extern WeaponType	g_WeaponType101568c0;
-extern WeaponType	g_WeaponType101567b8;
-
-// The table of the item types at 0x10141e40. The size is 0x20.
-struct ItemType
-{
-	char	*m_pName;							// +0x00
-	char	*m_pModel;							// +0x04
-	char	*m_pSkin;							// +0x08
-	char	*m_pSound;							// +0x0c
-	DDWORD	m_Unknown10[4];
-};
-#define NUM_ITEM_TYPES	47
-extern ItemType	g_ItemTypes[NUM_ITEM_TYPES];
 
 // The models and sounds at 0x10143718.
 struct ItemEffect
@@ -581,7 +549,7 @@ void ServerShell::OnMessage(HCLIENT hSender, DBYTE messageID, HMESSAGEREAD hMess
 			{
 				int nValue = g_pServerDE->ReadFromMessageWord(hMessage);
 				if(pPlayer && pPlayer->m_pWeapon)
-					pPlayer->m_pWeapon->m_Unknown74 = nValue;
+					pPlayer->m_pWeapon->m_nSeed = nValue;
 			}
 
 			AimFrame aim;
@@ -1163,29 +1131,29 @@ void ServerShell::CacheWeapons()
 
 	if(nCharacter == 0 || m_GameInfo.m_nType)
 	{
-		g_StarbearerWeapon1.Cache();
-		g_StarbearerWeapon2.Cache();
+		g_ThornBlade.Cache();
+		g_Stargaze.Cache();
 	}
 	if(nCharacter == 1 || m_GameInfo.m_nType)
 	{
-		g_BeastKingWeapon1.Cache();
-		g_BeastKingWeapon2.Cache();
+		g_BeastClaws.Cache();
+		g_SpiritLance.Cache();
 	}
 	if(nCharacter == 2 || m_GameInfo.m_nType)
 	{
-		g_CelestialWeapon1.Cache();
-		g_CelestialWeapon2.Cache();
+		g_Twister.Cache();
+		g_Galaxion.Cache();
 	}
 	if(nCharacter == 3 || m_GameInfo.m_nType)
 	{
-		g_DemonWeapon1.Cache();
-		g_DemonWeapon2.Cache();
+		g_Punisher.Cache();
+		g_Draco.Cache();
 	}
 
-	g_WeaponType10156230.Cache();
-	g_WeaponType10156020.Cache();
-	g_WeaponType101568c0.Cache();
-	g_WeaponType101567b8.Cache();
+	g_Scourge.Cache();
+	g_MagmaCannon.Cache();
+	g_ZeroCannon.Cache();
+	g_WindBlade.Cache();
 }
 
 
@@ -1193,7 +1161,7 @@ void ServerShell::CacheItems()
 {
 	int i;
 
-	for(i=0; i < NUM_ITEM_TYPES; i++)
+	for(i=0; i < NUM_ITEMS; i++)
 	{
 		if(g_ItemTypes[i].m_pModel)
 			g_CacheList.Add(FT_MODEL, g_ItemTypes[i].m_pModel);
