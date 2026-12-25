@@ -57,6 +57,8 @@ class ActivePool : public Pool<T>
 			m_pActive = 0;
 		}
 
+						~ActivePool()		{FreeAll();}
+
 		T*				Alloc()
 		{
 			if(m_nActive > m_nMaxActive)
@@ -80,12 +82,16 @@ class ActivePool : public Pool<T>
 			return pItem;
 		}
 
-		void			Free(T *pItem)
+		// It returns false if the item is not in use or is not of this pool.
+		bool			Free(T *pItem)
 		{
 			T *pPrev = 0;
 			T *pCur = m_pActive;
 
-			if(pItem && pItem >= m_pItems && pItem - m_pItems < m_nMax)
+			if(!pItem)
+				return true;
+
+			if(pItem >= m_pItems && pItem - m_pItems < m_nMax)
 			{
 				while(pCur)
 				{
@@ -97,12 +103,13 @@ class ActivePool : public Pool<T>
 							pPrev->m_pNextActive = pCur->m_pNextActive;
 						m_nActive--;
 						Pool<T>::Free(pCur);
-						break;
+						return true;
 					}
 					pPrev = pCur;
 					pCur = (T*)pCur->m_pNextActive;
 				}
 			}
+			return false;
 		}
 
 		// The same, if the caller knows the item before pItem (NULL for the first item).

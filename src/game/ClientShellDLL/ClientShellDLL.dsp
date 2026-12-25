@@ -345,6 +345,10 @@ SOURCE=.\PolyGrid.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\PowerUp.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\RailBeam.cpp
 # End Source File
 # Begin Source File

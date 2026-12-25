@@ -96,7 +96,7 @@ void FlyingSprite::UpdateAlpha()
 }
 
 
-void FlyingSprite::Update(float fTime)
+void FlyingSprite::UpdateEffect(float fTime)
 {
 	m_fAge += fTime;
 	if(m_bTouched == true && !m_bFading)
@@ -172,7 +172,7 @@ void TrailSprite::Clear()
 }
 
 
-void TrailSprite::Update(float fTime)
+void TrailSprite::UpdateEffect(float fTime)
 {
 	m_fAge += fTime;
 	if(m_bStopped == true && !m_bFading)

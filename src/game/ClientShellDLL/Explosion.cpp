@@ -129,7 +129,7 @@ void Explosion::Update(float fTime)
 		for(FlyingSprite *pSprite = m_pSprites->m_pActive; pSprite; pSprite = pNext)
 		{
 			pNext = (FlyingSprite*)pSprite->m_pNextActive;
-			pSprite->Update(fTime);
+			pSprite->UpdateEffect(fTime);
 			if(pSprite->IsDone() == true)
 				m_pSprites->Free(pSprite);
 		}

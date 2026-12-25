@@ -21,7 +21,7 @@ class FlyingSprite : public BouncingObject, public ActiveItem
 		// The functions of BouncingObject
 		virtual void	Setup(char *pSprite, DVector *pPos, float fTime, float fAlpha, float fInStart, float fInTime, float fOutStart, float fOutTime, float fScale, float fBounce, bool bAdditive);	// 0x20071340
 		virtual void	Clear();										// 0x20071550
-		virtual void	Update(float fTime);							// 0x20071670
+		virtual void	UpdateEffect(float fTime);						// 0x20071670: Update of MovingObject is a different function
 		virtual bool	IsDone();										// 0x200716d0
 
 		// The functions of ActiveItem
@@ -61,7 +61,7 @@ class TrailSprite : public FlyingSprite
 
 		virtual void	Setup(char *pSprite, DVector *pPos, float fTime, float fAlpha, float fInStart, float fInTime, float fOutStart, float fOutTime, float fScale, float fBounce, bool bAdditive);	// 0x20071870
 		virtual void	Clear();										// 0x200719d0
-		virtual void	Update(float fTime);							// 0x200719f0
+		virtual void	UpdateEffect(float fTime);						// 0x200719f0
 		virtual bool	IsDone();										// 0x20071ae0
 		virtual void	SetTrail(char *pSprite, float fHalfWidth, float fAlpha, float fSegmentLength, float fMaxLength, float fShrink, bool bUnlit, bool bAdditive);	// 0x20071930
 
