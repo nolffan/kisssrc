@@ -243,7 +243,8 @@ void PlayerView::ClearWeapons()
 // The player of this client has other weapons.
 void PlayerView::CreateWeapons()
 {
-	if(m_nID != g_NetClient.m_nID && g_pClientShell->IsNetClient())
+	DBYTE nOwnID = g_NetClient.m_nID;
+	if(m_nID != nOwnID && g_pClientShell->IsNetClient())
 	{
 		m_pWeapons[3] = new ThornBladeEffect(this);
 		m_pWeapons[2] = new PunisherEffect(this);
@@ -295,7 +296,7 @@ void PlayerView::Copy(PlayerView *pOther)
 	m_dwFlags = pOther->m_dwFlags;
 	m_nColor = pOther->m_nColor;
 	m_dwUserFlags = pOther->m_dwUserFlags;
-	m_vColor = pOther->m_vColor;
+	VEC_COPY(m_vColor, pOther->m_vColor);
 	strncpy(m_Name, pOther->m_Name, NAME_LEN);
 	m_Name[NAME_LEN] = 0;
 	strncpy(m_Title, pOther->m_Name, TITLE_LEN);
@@ -304,11 +305,11 @@ void PlayerView::Copy(PlayerView *pOther)
 	memcpy(m_Attachments, pOther->m_Attachments, NUM_VIEW_PARTS * sizeof(ViewAttachment));
 	m_hObject = pOther->m_hObject;
 	m_hTorso = pOther->m_hTorso;
-	m_rWaist = pOther->m_rWaist;
-	m_vPos = pOther->m_vPos;
-	m_vUp = pOther->m_vUp;
-	m_vRight = pOther->m_vRight;
-	m_vForward = pOther->m_vForward;
+	ROT_COPY(m_rWaist, pOther->m_rWaist);
+	VEC_COPY(m_vPos, pOther->m_vPos);
+	VEC_COPY(m_vUp, pOther->m_vUp);
+	VEC_COPY(m_vRight, pOther->m_vRight);
+	VEC_COPY(m_vForward, pOther->m_vForward);
 	m_fPitch = pOther->m_fPitch;
 	m_fYaw = pOther->m_fYaw;
 	m_fTorsoYaw = pOther->m_fTorsoYaw;
@@ -439,33 +440,33 @@ void PlayerView::AddArmor(int nPart)
 		return;
 
 	PlayerPart *pPart = s_PlayerParts[nPart];
-	for(; pPart->m_nNode != PART_END; pPart++)
+	for(int i=0; pPart[i].m_nNode != PART_END; i++)
 	{
-		int nNode = pPart->m_nNode;
+		int nNode = pPart[i].m_nNode;
 		if(m_hParts[nNode])
 		{
 			g_pClientDE->DeleteObject(m_hParts[nNode]);
 			m_hParts[nNode] = 0;
 		}
 
-		HLOCALOBJ hBody = s_nNodeBodies[nNode] ? m_hObject : m_hTorso;
-		if(!pPart->m_Models)
+		HLOCALOBJ hBody = s_nNodeBodies[nNode] == 0 ? m_hTorso : m_hObject;
+		if(!pPart[i].m_Models)
 			g_pClientDE->SetModelNodeHideStatus(hBody, g_PartNodes[nNode], true);
 		else
 		{
 			char skin[VIEW_SKIN_LEN];
 
-			g_pClientDE->SetModelNodeHideStatus(hBody, g_PartNodes[nNode], pPart->m_bHideNode);
+			g_pClientDE->SetModelNodeHideStatus(hBody, g_PartNodes[nNode], pPart[i].m_bHideNode);
 			if(g_pClientShell->IsNetClient() == true || m_bMask == true)
-				MakeSkinName(skin, pPart->m_Skins[m_nCharacter], "%s_m.dtx");
+				MakeSkinName(skin, pPart[i].m_Skins[m_nCharacter], "%s_m.dtx");
 			else
-				MakeSkinName(skin, pPart->m_Skins[m_nCharacter], "%s.dtx");
+				MakeSkinName(skin, pPart[i].m_Skins[m_nCharacter], "%s.dtx");
 
-			HLOCALOBJ hPart = CreatePart(pPart->m_Models[m_nCharacter], skin, true);
+			HLOCALOBJ hPart = CreatePart(pPart[i].m_Models[m_nCharacter], skin, true);
 			m_hParts[nNode] = hPart;
 
 			DVector vScale;
-			VEC_SET(vScale, pPart->m_Scale[0], pPart->m_Scale[1], pPart->m_Scale[2]);
+			VEC_SET(vScale, pPart[i].m_Scale[0], pPart[i].m_Scale[1], pPart[i].m_Scale[2]);
 			g_pClientDE->SetObjectScale(hPart, &vScale);
 		}
 	}
@@ -481,15 +482,15 @@ void PlayerView::RemoveArmor(int nPart)
 	if(!pPart)
 		return;
 
-	for(; pPart->m_nNode != PART_END; pPart++)
+	for(int i=0; pPart[i].m_nNode != PART_END; i++)
 	{
-		int nNode = pPart->m_nNode;
+		int nNode = pPart[i].m_nNode;
 		if(m_hParts[nNode])
 		{
 			g_pClientDE->DeleteObject(m_hParts[nNode]);
 			m_hParts[nNode] = 0;
 		}
-		g_pClientDE->SetModelNodeHideStatus(s_nNodeBodies[nNode] ? m_hObject : m_hTorso, g_PartNodes[nNode], false);
+		g_pClientDE->SetModelNodeHideStatus(s_nNodeBodies[nNode] == 0 ? m_hTorso : m_hObject, g_PartNodes[nNode], false);
 	}
 }
 
@@ -518,8 +519,8 @@ void PlayerView::RemoveAll()
 	}
 	if(pInfo)
 	{
-		for(; pInfo->m_nNode != PART_END; pInfo++)
-			RemoveAttachment(pInfo, 0);
+		for(i=0; pInfo[i].m_nNode != PART_END; i++)
+			RemoveAttachment(&pInfo[i], 0);
 	}
 
 	for(i=0; i < NUM_VIEW_WEAPONS; i++)
@@ -529,29 +530,29 @@ void PlayerView::RemoveAll()
 
 void PlayerView::UpdateAttachments(DDWORD dwNew, DDWORD dwOld, PlayerAttachment *pTable)
 {
-	for(PlayerAttachment *pInfo = pTable; pInfo->m_nNode != PART_END; pInfo++)
+	for(int i=0; pTable[i].m_nNode != PART_END; i++)
 	{
-		if(!pInfo->m_dwShowFlag)
+		if(!pTable[i].m_dwShowFlag)
 		{
-			DDWORD dwFlag = pInfo->m_dwHideFlag;
+			DDWORD dwFlag = pTable[i].m_dwHideFlag;
 			bool bHide = (dwFlag & dwNew) && !(dwOld & dwFlag);
 
 			if((!(dwFlag & dwNew) && (dwOld & dwFlag)) ||
-				(!m_Attachments[pInfo->m_nSlot].m_hObject && (dwFlag & dwNew) != dwFlag))
-				AddAttachment(pInfo);
+				(!m_Attachments[pTable[i].m_nSlot].m_hObject && (dwFlag & dwNew) != dwFlag))
+				AddAttachment(&pTable[i]);
 			else if(bHide == true)
-				RemoveAttachment(pInfo, dwNew);
+				RemoveAttachment(&pTable[i], dwNew);
 		}
 		else
 		{
-			DDWORD dwFlag = pInfo->m_dwShowFlag;
+			DDWORD dwFlag = pTable[i].m_dwShowFlag;
 			bool bShow = (dwFlag & dwNew) && !(dwOld & dwFlag);
 			bool bHide = !(dwFlag & dwNew) && (dwOld & dwFlag);
 
 			if(bShow == true)
-				AddAttachment(pInfo);
+				AddAttachment(&pTable[i]);
 			else if(bHide == true)
-				RemoveAttachment(pInfo, dwNew);
+				RemoveAttachment(&pTable[i], dwNew);
 		}
 	}
 }
@@ -596,7 +597,7 @@ void PlayerView::AddAttachment(PlayerAttachment *pInfo)
 	if(!pInfo->m_pModel)
 		return;
 
-	HLOCALOBJ hBody = s_nNodeBodies[nNode] ? m_hObject : m_hTorso;
+	HLOCALOBJ hBody = s_nNodeBodies[nNode] == 0 ? m_hTorso : m_hObject;
 	if(pInfo->m_bHideNode == true)
 		g_pClientDE->SetModelNodeHideStatus(hBody, g_PartNodes[nNode], true);
 
@@ -631,7 +632,7 @@ void PlayerView::RemoveAttachment(PlayerAttachment *pInfo, DDWORD dwFlags)
 	if(pInfo->m_bHideNode == true)
 	{
 		if(!pInfo->m_dwHideFlag || (pInfo->m_dwHideFlag & dwFlags) != pInfo->m_dwHideFlag)
-			g_pClientDE->SetModelNodeHideStatus(s_nNodeBodies[pInfo->m_nNode] ? m_hObject : m_hTorso, g_PartNodes[pInfo->m_nNode], false);
+			g_pClientDE->SetModelNodeHideStatus(s_nNodeBodies[pInfo->m_nNode] == 0 ? m_hTorso : m_hObject, g_PartNodes[pInfo->m_nNode], false);
 	}
 }
 
@@ -679,15 +680,16 @@ void PlayerView::RemoveWeapon(int nWeapon)
 	if(m_pWeapons[nWeapon])
 		m_pWeapons[nWeapon]->Stop();
 
-	for(PlayerWeaponModel *pModel = s_WeaponModels[nWeapon]; pModel->m_nNode != PART_END; pModel++)
+	PlayerWeaponModel *pModel = s_WeaponModels[nWeapon];
+	for(int i=0; pModel[i].m_nNode != PART_END; i++)
 	{
-		int nNode = pModel->m_nNode;
+		int nNode = pModel[i].m_nNode;
 		if(m_hParts[nNode])
 		{
 			g_pClientDE->DeleteObject(m_hParts[nNode]);
 			m_hParts[nNode] = 0;
 		}
-		g_pClientDE->SetModelNodeHideStatus(s_nNodeBodies[nNode] ? m_hObject : m_hTorso, g_PartNodes[nNode], false);
+		g_pClientDE->SetModelNodeHideStatus(s_nNodeBodies[nNode] == 0 ? m_hTorso : m_hObject, g_PartNodes[nNode], false);
 	}
 
 	if(m_pWeapons[nWeapon])
@@ -707,22 +709,22 @@ void PlayerView::AddWeapon(int nWeapon)
 	if(m_pWeapons[nWeapon])
 		m_pWeapons[nWeapon]->SetObject(m_hObject);
 
-	for(; pModel->m_nNode != PART_END; pModel++)
+	for(int i=0; pModel[i].m_nNode != PART_END; i++)
 	{
-		int nNode = pModel->m_nNode;
+		int nNode = pModel[i].m_nNode;
 		if(m_hParts[nNode])
 		{
 			g_pClientDE->DeleteObject(m_hParts[nNode]);
 			m_hParts[nNode] = 0;
 		}
 
-		HLOCALOBJ hBody = s_nNodeBodies[nNode] ? m_hObject : m_hTorso;
-		if(!pModel->m_pModel)
+		HLOCALOBJ hBody = s_nNodeBodies[nNode] == 0 ? m_hTorso : m_hObject;
+		if(!pModel[i].m_pModel)
 			g_pClientDE->SetModelNodeHideStatus(hBody, g_PartNodes[nNode], true);
 		else
 		{
-			g_pClientDE->SetModelNodeHideStatus(hBody, g_PartNodes[nNode], !pModel->m_bKeepNode);
-			m_hParts[nNode] = CreatePart(pModel->m_pModel, pModel->m_pSkin, false);
+			g_pClientDE->SetModelNodeHideStatus(hBody, g_PartNodes[nNode], !pModel[i].m_bKeepNode);
+			m_hParts[nNode] = CreatePart(pModel[i].m_pModel, pModel[i].m_pSkin, false);
 		}
 	}
 
@@ -746,7 +748,7 @@ void PlayerView::Update()
 		{
 			DVector vPos;
 			Rotation rRot;
-			g_pClientDE->GetModelNodeTransform(s_nNodeBodies[i] ? m_hObject : m_hTorso, g_PartNodes[i], &vPos, &rRot);
+			g_pClientDE->GetModelNodeTransform(s_nNodeBodies[i] == 0 ? m_hTorso : m_hObject, g_PartNodes[i], &vPos, &rRot);
 			if(i == PART_HEAD)
 				PlaceHead(m_hParts[PART_HEAD], &vPos, &rRot);
 			else
@@ -761,7 +763,7 @@ void PlayerView::Update()
 		if(m_Attachments[i].m_hObject)
 		{
 			int nNode = m_Attachments[i].m_nNode;
-			HLOCALOBJ hBody = s_nNodeBodies[nNode] ? m_hObject : m_hTorso;
+			HLOCALOBJ hBody = s_nNodeBodies[nNode] == 0 ? m_hTorso : m_hObject;
 
 			if(m_Attachments[i].m_bCopyAnim == true)
 			{
@@ -887,14 +889,15 @@ void PlayerView::ShowNodes()
 }
 
 
-static inline void ShowObject(HLOCALOBJ hObject, bool bShow)
-{
-	DDWORD dwFlags = g_pClientDE->GetObjectFlags(hObject);
-	if(bShow == true)
-		dwFlags |= FLAG_VISIBLE;
-	else
-		dwFlags &= ~FLAG_VISIBLE;
-	g_pClientDE->SetObjectFlags(hObject, dwFlags);
+// Changes only the flag FLAG_VISIBLE.
+#define SHOW_OBJECT(hObject, bShow)													\
+{																					\
+	DDWORD dwFlags = g_pClientDE->GetObjectFlags(hObject);							\
+	if(bShow == true)																\
+		dwFlags |= FLAG_VISIBLE;													\
+	else																			\
+		dwFlags &= ~FLAG_VISIBLE;													\
+	g_pClientDE->SetObjectFlags(hObject, dwFlags);									\
 }
 
 
@@ -904,14 +907,14 @@ void PlayerView::Show(bool bShow)
 	for(i=0; i < NUM_VIEW_PARTS; i++)
 	{
 		if(m_hParts[i])
-			ShowObject(m_hParts[i], bShow);
+			SHOW_OBJECT(m_hParts[i], bShow);
 	}
 	for(i=0; i < NUM_VIEW_ATTACHMENTS; i++)
 	{
 		if(m_Attachments[i].m_hObject)
-			ShowObject(m_Attachments[i].m_hObject, bShow);
+			SHOW_OBJECT(m_Attachments[i].m_hObject, bShow);
 	}
-	ShowObject(m_hTorso, bShow);
+	SHOW_OBJECT(m_hTorso, bShow);
 }
 
 
@@ -1210,7 +1213,7 @@ void PlayerView::OnModelKey(HLOCALOBJ hObject, ArgList *pArgs)
 }
 
 
-void PlayerView::PlayAnim(int nAnim, bool bLoop, bool bRestart, bool bMask)
+void PlayerView::PlayAnim(D_WORD nAnim, bool bLoop, bool bRestart, bool bMask)
 {
 	m_nAnim = nAnim;
 	m_bLoop = bLoop;

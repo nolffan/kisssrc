@@ -244,18 +244,7 @@ class SaveItemList
 	public:
 
 					SaveItemList()		{m_pFirst = 0; m_nItems = 0;}
-					~SaveItemList()						// 0x200af620
-					{
-						SaveItem *pItem = m_pFirst;
-						while(pItem)
-						{
-							SaveItem *pNext = pItem->m_pNext;
-							delete pItem;
-							m_nItems--;
-							pItem = pNext;
-						}
-						m_pFirst = 0;
-					}
+					~SaveItemList()		{Clear();}				// 0x200af620
 
 		void Clear()
 		{

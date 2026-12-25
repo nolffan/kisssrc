@@ -98,7 +98,7 @@ class PlayerView
 		void			PlaceLockedHead(HLOCALOBJ hHead, DVector *pPos, DRotation *pRot);	// 0x200c25e0
 
 		void			OnModelKey(HLOCALOBJ hObject, ArgList *pArgs);	// 0x200c2600
-		void			PlayAnim(int nAnim, bool bLoop, bool bRestart, bool bMask);		// 0x200c2670
+		void			PlayAnim(D_WORD nAnim, bool bLoop, bool bRestart, bool bMask);		// 0x200c2670
 		void			UpdateColor(DVector *pColor);			// 0x200c26e0: it does not use pColor
 		void			StopEffects();							// 0x200c2790
 		void			Gib();									// 0x200c2830: the body breaks
