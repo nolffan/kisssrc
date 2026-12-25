@@ -16,6 +16,7 @@ class PlayerCamera
 
 					PlayerCamera();
 		void		NextMonster(HCLIENT hClient);		// 0x100fc6c0
+		void		PrevMonster(HCLIENT hClient)	{}	// 0x100d3d40
 		void		Toggle(HCLIENT hClient);			// 0x100fc750
 		void		NextView(HCLIENT hClient);			// 0x100fc830
 		void		FindTarget(HCLIENT hClient);		// 0x100fc8e0

@@ -20,6 +20,34 @@ class LevelExit
 			memset(m_StartPoint, 0, sizeof(m_StartPoint));
 		}
 
+		// 0x100fb5f0. The same as CopyPath.
+		void		SetNextWorld(char *pWorld)
+		{
+			if(!pWorld)
+			{
+				m_NextWorld[0] = 0;
+				return;
+			}
+
+			unsigned int i, j;
+			for(i=0, j=0; i < PATHNAME_LEN-1 && pWorld[i]; i++, j++)
+			{
+				if(pWorld[i] == '\\')
+				{
+					m_NextWorld[j] = '/';
+					if(pWorld[i+1] == '\\')
+						i++;
+				}
+				else
+					m_NextWorld[j] = pWorld[i];
+			}
+
+			if(i < PATHNAME_LEN-1)
+				m_NextWorld[j] = 0;
+			else
+				m_NextWorld[PATHNAME_LEN-1] = 0;
+		}
+
 		void		Go(HOBJECT hPlayer);				// 0x1002d510
 		void		Go(HOBJECT hPlayer, char *pWorld, char *pNextWorld);	// 0x1002d530
 		void		Save(HMESSAGEWRITE hWrite);			// 0x1002d740

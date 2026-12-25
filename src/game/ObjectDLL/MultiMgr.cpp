@@ -36,7 +36,7 @@ void MultiMgr::SendPlayer(HCLIENT hClient, CPlayerObj *pPlayer)
 
 	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(hClient, MID_PLAYER_ADDED);
 	g_pServerDE->WriteToMessageString(hWrite, pPlayer->m_Name);
-	g_pServerDE->WriteToMessageString(hWrite, pPlayer->m_Skin);
+	g_pServerDE->WriteToMessageString(hWrite, pPlayer->m_Title);
 	g_pServerDE->WriteToMessageByte(hWrite, nId);
 	g_pServerDE->WriteToMessageFloat(hWrite, (float)pPlayer->m_nScore);
 	g_pServerDE->WriteToMessageDWord(hWrite, pPlayer->m_Unknown254);
@@ -73,7 +73,7 @@ void MultiMgr::SendUpdate(HCLIENT hClient, CPlayerObj *pPlayer)
 {
 	float r, g, b, a;
 
-	char *pSkin = pPlayer->m_Skin;
+	char *pTitle = pPlayer->m_Title;
 	DBYTE nId = (DBYTE)g_pServerDE->GetClientID(pPlayer->m_hClient);
 	g_pServerDE->GetObjectColor(pPlayer->m_hObject, &r, &g, &b, &a);
 
@@ -83,8 +83,8 @@ void MultiMgr::SendUpdate(HCLIENT hClient, CPlayerObj *pPlayer)
 
 	if(pPlayer->m_nChanged & PLAYERCHANGE_NAME)
 		g_pServerDE->WriteToMessageString(hWrite, pPlayer->m_Name);
-	if(pPlayer->m_nChanged & PLAYERCHANGE_SKIN)
-		g_pServerDE->WriteToMessageString(hWrite, pSkin);
+	if(pPlayer->m_nChanged & PLAYERCHANGE_TITLE)
+		g_pServerDE->WriteToMessageString(hWrite, pTitle);
 	if(pPlayer->m_nChanged & PLAYERCHANGE_COLOR)
 	{
 		ServerDE *pServerDE = g_pServerDE;

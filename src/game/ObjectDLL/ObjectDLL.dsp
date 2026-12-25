@@ -105,6 +105,10 @@ SOURCE=.\MultiMgr.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Commands.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ExitTrigger.cpp
 # End Source File
 # Begin Source File

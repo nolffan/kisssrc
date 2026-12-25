@@ -449,3 +449,69 @@ function returns an error, but the palette data stays on the texture. Also,
 palettes. Nothing reads that number.
 
 Not fixed, because there is no modern build yet.
+
+### A console command with an incorrect index reads past the command table
+
+`object.lto` 0x100fb910 (`HandleConsoleCommand`,
+`src/game/ObjectDLL/Commands.cpp`). The command table has 59 entries. The
+function refuses an index larger than 59, but it accepts 59. For that index
+it uses data after the end of the two tables as flags and as a function
+address. A client that sends the index 59 can stop the server.
+
+Not fixed, because there is no modern build yet.
+
+### The velocity commands print an unknown number for an incorrect value
+
+`object.lto` 0x100f9760, 0x100f9850, 0x100f9940, 0x100f9a30, 0x100f9b20 and
+0x100f9c10 (`CommandElderJump` and the five similar functions,
+`src/game/ObjectDLL/Commands.cpp`). For a value of zero or less they print
+"%.2f is not a valid jump velocity." (or run, or walk), but they do not give
+the value to the print function. The text shows data from the stack.
+
+Not fixed, because there is no modern build yet.
+
+### The Force command prints an incorrect health
+
+`object.lto` 0x100facf0 (`CommandForce`,
+`src/game/ObjectDLL/Commands.cpp`). When the command increases the health,
+it gives a floating-point number to a "%i" format. The health is correct, but
+the printed number is not.
+
+Not fixed, because there is no modern build yet.
+
+### The ListItems command does not show the last items
+
+`object.lto` 0x100fae90 (`CommandListItems`,
+`src/game/ObjectDLL/Commands.cpp`). The function prints the items in lines of
+five. After the last item it prints the line only if the line is full. But a
+full line is always printed before that, so an incomplete last line is lost.
+
+Not fixed, because there is no modern build yet.
+
+### The GameType command does not change the type of the game
+
+`object.lto` 0x100f9f00 (`CommandGameType`,
+`src/game/ObjectDLL/Commands.cpp`). The command prints that the new type will
+take effect when the next level starts, but it does not store the type.
+
+Not fixed, because there is no modern build yet.
+
+### Some commands print the value that they refused
+
+`object.lto` 0x100f9eb0, 0x100f9f40, 0x100f9f90, 0x100fa0e0 and 0x100fa130
+(`CommandTeamplay`, `CommandRespawnMode`, `CommandRespawnType`,
+`CommandCharacterSelection` and `CommandCharacterChange`,
+`src/game/ObjectDLL/Commands.cpp`). If the value is too large, they store
+zero, but they print the value that the player gave.
+
+Not fixed, because there is no modern build yet.
+
+### A new player brightness does not go to the other players
+
+`object.lto` 0x100fa260 (`CommandPlayerBrightness`,
+`src/game/ObjectDLL/Commands.cpp`). The command changes the color of the
+object, but it does not mark the color as changed, as
+`CommandPlayerColor` (0x100fa180) does. The other clients get the new color
+only after a different change of the color.
+
+Not fixed, because there is no modern build yet.
