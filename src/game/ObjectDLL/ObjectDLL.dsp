@@ -113,6 +113,10 @@ SOURCE=.\CannonBall.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\GasbagCloud.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\JumpStart.cpp
 # End Source File
 # Begin Source File
@@ -138,6 +142,18 @@ SOURCE=.\GroupTrigger.cpp
 # Begin Source File
 
 SOURCE=.\MuzzleFlash.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NodeGraph.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NodeLink.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NodeVolume.cpp
 # End Source File
 # Begin Source File
 
@@ -186,6 +202,10 @@ SOURCE=.\Sound.cpp
 # Begin Source File
 
 SOURCE=.\StringTable.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StumpFireball.cpp
 # End Source File
 # Begin Source File
 
@@ -309,7 +329,19 @@ SOURCE=.\ExitTrigger.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\FatLady.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\FormatString.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Gasbag.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\GasbagCloud.h
 # End Source File
 # Begin Source File
 
@@ -349,6 +381,14 @@ SOURCE=.\NamedList.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\NodeGraph.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\NodeLink.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\ObjectFlags.h
 # End Source File
 # Begin Source File
@@ -374,6 +414,10 @@ SOURCE=.\StrCopy.h
 # Begin Source File
 
 SOURCE=.\Stump.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\StumpFireball.h
 # End Source File
 # Begin Source File
 

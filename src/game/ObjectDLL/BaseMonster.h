@@ -148,19 +148,22 @@ class CBaseMonster : public CBaseAI
 		void			StopMoving();
 		void			MoveSmooth();
 
-		// Damages an object. Remembers if this killed a player.
+		// Damages a player. Remembers if this killed the player.
+		void			DamagePlayer(CPlayerObj *pPlayer, DamageInfo *pDamage)
+		{
+			int nState = pPlayer->m_nState;
+			pPlayer->Unknown20(pDamage);
+			if(nState == 1 && (pPlayer->m_nState == 3 || pPlayer->m_nState == 2))
+				m_bKilledPlayer = true;
+			else
+				m_bKilledPlayer = false;
+		}
+
 		void			DamageObject(HOBJECT hObject, DamageInfo *pDamage)
 		{
 			CPlayerObj *pPlayer = CPlayerObj::Get(hObject);
 			if(pPlayer)
-			{
-				int nState = pPlayer->m_nState;
-				pPlayer->Unknown20(pDamage);
-				if(nState == 1 && (pPlayer->m_nState == 3 || pPlayer->m_nState == 2))
-					m_bKilledPlayer = true;
-				else
-					m_bKilledPlayer = false;
-			}
+				DamagePlayer(pPlayer, pDamage);
 			else
 			{
 				CBaseClass *pObject = CBaseClass::Get(hObject);

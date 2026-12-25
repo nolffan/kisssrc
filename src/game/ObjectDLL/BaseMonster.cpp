@@ -36,7 +36,7 @@ pickupItem_t*	CreateDropItem12(ObjectCreate *pCreate);	// 0x100c79d0
 pickupItem_t*	CreateDropItem13(ObjectCreate *pCreate);	// 0x100c7db0
 pickupItem_t*	CreateDropItem14(ObjectCreate *pCreate);	// 0x100c7f90
 
-extern bool		g_Unknown101587e4;			// ServerShell::StartLevel sets it
+
 struct Unknown10158868
 {
 	DBYTE		m_Unknown00[0xdf];
@@ -428,7 +428,7 @@ void CBaseMonster::AlertGroup(HOBJECT hEnemy)
 			{
 				DVector vPos;
 				g_pServerDE->GetObjectPos(pMonster->m_hObject, &vPos);
-				if((vPos - m_vPos).MagSqr() < m_fGroupAlertRange * m_fGroupAlertRange)
+				if(VEC_DISTSQR(vPos, m_vPos) < m_fGroupAlertRange * m_fGroupAlertRange)
 					pMonster->SetEnemy(hEnemy);
 			}
 		}
@@ -466,7 +466,7 @@ void CBaseMonster::AlertNear(HOBJECT hEnemy)
 		{
 			DVector vPos;
 			g_pServerDE->GetObjectPos(pMonster->m_hObject, &vPos);
-			if((vPos - m_vPos).MagSqr() < m_fNearAlertRange * m_fNearAlertRange)
+			if(VEC_DISTSQR(vPos, m_vPos) < m_fNearAlertRange * m_fNearAlertRange)
 			{
 				if(pMonster->CanSeePoint(vPos, pMonster->m_hObject) != -1.0f)
 					pMonster->SetEnemy(hEnemy);
