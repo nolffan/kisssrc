@@ -128,8 +128,8 @@ IMPLEMENT_GAMECLASS(CBossCharacterChild1)
 
 static DamageBar	s_ChildBar(2, 1000.0f, "Nightmare Child", 999.0f);		// 0x10150640
 
-static HMODELANIM	s_hChildAmbient;				// 0x1012c408
-static HMODELANIM	s_hChildPain;					// 0x1012c40c
+static HMODELANIM	s_hChildAmbient = (HMODELANIM)-1;				// 0x1012c408
+static HMODELANIM	s_hChildPain = (HMODELANIM)-1;					// 0x1012c40c
 
 
 CBossCharacterChild1::CBossCharacterChild1()
@@ -248,9 +248,9 @@ END_CLASS_DEFAULT_FLAGS(CBossCharacterEyeTurret, CBossCharacter, NULL, NULL, 0)
 
 static DamageBar	s_EyeBar(2, 200.0f, "Eye Turret", 999.0f);		// 0x101506a8
 
-static HMODELANIM	s_hEyeOpen;						// 0x1012c4a8
-static HMODELANIM	s_hEyeClose;					// 0x1012c4ac
-static HMODELANIM	s_hEyeStaticClosed;				// 0x1012c4b0
+static HMODELANIM	s_hEyeOpen = (HMODELANIM)-1;						// 0x1012c4a8
+static HMODELANIM	s_hEyeClose = (HMODELANIM)-1;					// 0x1012c4ac
+static HMODELANIM	s_hEyeStaticClosed = (HMODELANIM)-1;				// 0x1012c4b0
 static float		s_fStartTime = -2.0f;			// 0x1012c4b4: thus the eyes do not open together
 
 

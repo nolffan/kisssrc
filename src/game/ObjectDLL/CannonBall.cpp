@@ -121,8 +121,8 @@ void CCannonBall::HitObject(HOBJECT hObject)
 	CBallBuster *pOwner = CBallBuster::FromHandle(m_hOwner.m_hObject);
 	if(pOwner)
 	{
-		pOwner->DamageObject(hObject, &damage);
-		pPlayer = CPlayerObj::Get(hObject);
+		CBaseClass *pObject;
+		pOwner->DamageObject2(hObject, &damage, &pPlayer, &pObject);
 	}
 	else
 	{

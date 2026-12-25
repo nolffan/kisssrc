@@ -265,8 +265,8 @@ void jackInTheBox_t::Update()
 			g_pServerDE->GetObjectPos(pPlayer->m_hObject, &vPlayer);
 			vPlayer -= vPos;
 
-			// NOTE: in a single-player game, a player that is near does not start the box.
-			if(g_pServerShell->GetGameInfo()->m_nType || vPlayer.Mag() > m_fPlayerActivateRange)
+			// In a single-player game, the player must be nearer.
+			if(g_pServerShell->GetGameInfo()->m_nType || vPlayer.Mag() <= m_fPlayerActivateRange)
 				bActivate = pPlayer->m_nState == 1;
 		}
 

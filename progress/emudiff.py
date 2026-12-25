@@ -1,6 +1,6 @@
 """emudiff.py -- run a near function of retail and ours in an emulator, compare.
 
-    PYTHONPATH=out/pylib python3 progress/emudiff.py object|cshell [REGEX] [-n SEEDS] [-v]
+    PYTHONPATH=out/pylib python3 progress/emudiff.py object|cshell [REGEX] [-n SEEDS] [-v] [-i]
 
 A near function has other bytes than retail. This tool looks for differences
 that a player could see. It gives the two functions the same input (seeded
@@ -8,6 +8,12 @@ data in the object, the arguments and the globals) and replaces the engine
 with stubs. Then it compares the calls to the engine with their arguments, the
 result, and the memory. It cannot prove that two functions are equal: `cover`
 tells how much of the retail function did run.
+
+The first 8 seeds are random dwords. The others give each field a value of its
+kind (`fields`), and run ours only when the seed gives new coverage. `-i` runs
+identical functions: a control, there must be almost no difference. In each
+second seed of them, the calls to other functions with a pair are stubs too:
+thus a bad pointer in a base class does not end the run.
 
 Needs unicorn and capstone, out/reference/, a build, and out/progress/pairs.csv.
 Results: out/emudiff-<dll>.txt, one block for each function that differs.
@@ -28,9 +34,10 @@ KIND={'object':dict(ref='object.lto',built='src/game/ObjectDLL/Release/object',
 M32=0xffffffff
 STACK=0x0f000000; STKSZ=0x40000; RET=0x0effff00
 IFACE=0x50000000; STUB=0x51000000; RESULT=0x52000000
-POOL=0x20000000; THIS=0x21000000; SCR=0x23000000; STRS=0x24000000; HEAP=0x25000000
+UNIT=0x53000000; POOL=0x20000000; THIS=0x21000000; SCR=0x23000000; STRS=0x24000000; HEAP=0x25000000
 STRINGS=['','Idle','Player','models/x.abc','1','12.5','Walk','sounds/a.wav','cmd arg','on']
 LIMIT=60000
+PLAIN=8     # so many seeds have input without types
 
 # ------------------------------------------------------------------ headers
 def split(a):
@@ -182,6 +189,53 @@ def load(kind):
         if n in sym: m[sym[n]]=ad
     return K,A,B,sym,names,m,rn,F
 
+# ------------------------------------------------------------------ typed input
+def fields(im,md,a,n):
+    """The fields that a function uses: {offset: (kind, constants)}, its other
+    constants, its floats. Kinds: b byte, w word, f float, p pointer, d other."""
+    from capstone import x86 as X
+    F={};V=set();FC=set();src={};frame=False
+    code=list(md.disasm(bytes(im.mem[a-im.base:a-im.base+n]),a))
+    def put(d,k,v=()):
+        o=F.setdefault(d,[k,set()])
+        if k=='p' or o[0]=='d': o[0]=k
+        o[1].update(v)
+    for i,c in enumerate(code[:3]):
+        if c.mnemonic=='mov' and c.op_str=='ebp, esp': frame=True
+    for i,c in enumerate(code):
+        ops=c.operands; key=None
+        for o in ops:
+            if o.type!=X.X86_OP_MEM: continue
+            b=o.mem.base and c.reg_name(o.mem.base); d=o.mem.disp
+            if b in src and src[b] is not None: put(src[b],'p')
+            if not b:
+                if c.mnemonic[0]=='f' and o.size==4 and im.has(d&M32) and im.sec['.rdata'][0]<=(d&M32)<im.sec['.rdata'][1]: FC.add(im.d(d&M32))
+                continue
+            if b=='esp' or b=='ebp' and frame or o.mem.index or not 0<=d<0x4000: continue
+            k='f' if c.mnemonic[0]=='f' and not c.mnemonic.startswith('fi') and o.size==4 else {1:'b',2:'w'}.get(o.size,'d')
+            if c.mnemonic!='lea' and o.size<=4: put(d,k); key=d
+        im_=[o.imm&M32 for o in ops if o.type==X.X86_OP_IMM]
+        if c.mnemonic in('cmp','sub','test','and') and im_ and im_[0]<0x10000:
+            v={im_[0]}
+            if c.mnemonic in('cmp','sub'): v|={im_[0]+1,max(0,im_[0]-1)}
+            if any(x.mnemonic=='ja' for x in code[i+1:i+3]): v|=set(range(0,min(im_[0],300)+8))
+            r=ops[0].type==X.X86_OP_REG and c.reg_name(ops[0].reg)
+            if key is not None: put(key,F[key][0],v)
+            elif r in src and src[r] is not None: put(src[r],F[src[r]][0],v)
+            V|=v
+        if c.mnemonic=='call': src={k:v for k,v in src.items() if k in('ebx','esi','edi','ebp')}
+        elif ops and ops[0].type==X.X86_OP_REG and c.mnemonic not in('cmp','test','push'):
+            r=c.reg_name(ops[0].reg); src[r]=key if c.mnemonic.startswith('mov') and len(ops)>1 and ops[1].type==X.X86_OP_MEM else src.get(c.reg_name(ops[1].reg)) if c.mnemonic=='mov' and len(ops)>1 and ops[1].type==X.X86_OP_REG else src.get(r) if c.mnemonic in('dec','inc','add','sub') else None
+    return {d:(k,sorted(v)) for d,(k,v) in F.items()},sorted(V),sorted(FC)
+def typed(w,R,k,v):
+    if k=='p' and not(v and R.random()<.6): return struct.pack('<I',R.choice([0]+[w.ptr(R)]*6))
+    if k=='f':
+        c=[struct.unpack('<f',struct.pack('<I',x))[0] for x in w.hint[2]]; c=[x for x in c if x==x and 1e-3<abs(x)<1e6] or [1.0]
+        x=R.choice([0.0,0.0,1.0,R.uniform(-1,1),R.uniform(0,20),R.uniform(-400,400),R.uniform(90,110)]+[R.choice(c)*R.choice([.5,.9,1,1.1,2])]*4)
+        return struct.pack('<f',round(x,3))
+    x=R.choice(([0,1] if k=='b' or v else [0,1,2,3,w.ptr(R),R.randrange(64)])+(v*2 if len(v)<4 else v))
+    return struct.pack('<I',x&M32)[:{'b':1,'w':2}.get(k,4)]
+
 # ------------------------------------------------------------------ the machine
 def rnd(*k): return random.Random(repr(k))
 class Side:
@@ -212,6 +266,44 @@ class Side:
         u.mem_protect(img.base,img.data[0]-img.base,UC_PROT_READ|UC_PROT_EXEC); u.mem_protect(STUB,0x100000,UC_PROT_READ|UC_PROT_EXEC); u.mem_protect(IFACE,0x100000,UC_PROT_READ|UC_PROT_EXEC)
         u.hook_add(UC_HOOK_MEM_WRITE_PROT|UC_HOOK_MEM_FETCH_PROT,s.prot)
         s.clean=u.context_save()
+    def patch(s,on,l):
+        # jump to a stub in place of the function, or the function again
+        for a,i in l:
+            s.u.mem_write(a,b'\xe9'+struct.pack('<i',UNIT+i*16-a-5) if on else bytes(s.im.mem[a-s.im.base:a-s.im.base+5]))
+            s.u.ctl_remove_cache(a,a+16)
+    def unit(s,u,a,n,ud):
+        if a&15: return
+        w=s.w; ra,g,pa,pb,sy=w.units[(a-UNIT)>>4]; esp=u.reg_read(UC_X86_REG_ESP); site=s.d(esp); nm='%x'%ra
+        s.cnt[nm]+=1; R=rnd(s.seed,nm,s.cnt[nm]); L=[]; p=esp+4
+        if g.this: L.append(s.norm(u.reg_read(UC_X86_REG_ECX)))
+        buf=None
+        if g.ret.startswith('S'): buf=s.d(p); p+=4
+        for t in g.args:
+            v=s.d(p); p+=4
+            if t=='N': L.append(struct.unpack('<d',s.r(p-4,8))[0]); p+=4; continue
+            if t.startswith('V?$_CVector'): L.append(struct.unpack('<3f',s.r(p-4,12))); p+=8; continue
+            if t=='M': L.append(struct.unpack('<f',struct.pack('<I',v))[0]); continue
+            if t[0] in'VU': L.append(s.norm(v)); continue
+            if t in('_N','D','E'): v&=255
+            if t in('F','G'): v&=65535
+            q=s.norm(v); L.append(q)
+            if q=='STK':
+                if 'DamageInfo' in t: L.append(tuple(s.norm(x) for x in struct.unpack('<10I',s.r(v,40)))); continue
+                c=s.r(v,12)
+                if 'Vector' in t:
+                    if c[:4]==b'\xcc'*4: s.wr(v,struct.pack('<3f',*[round(R.uniform(-60,60),2) for _ in range(3)]))
+                    else: L.append(struct.unpack('<3f',c))
+                elif c[:4]==b'\xcc'*4 and t in('PM','PH','PI','PK','PPVDObject'): s.wr(v,struct.pack('<f',R.uniform(0,20)) if t=='PM' else struct.pack('<I',w.ptr(R) if 'P' in t[1:] else R.randrange(4)))
+        s.log.append((site,sy,tuple(L)))
+        t=g.ret
+        if buf is not None: s.wr(buf,struct.pack('<4f',*[round(R.uniform(-1,1),2) for _ in range(4)])); res=buf
+        elif t=='X': res=0xdead0000
+        elif t in('_N',): res=R.randrange(2)
+        elif t in('PD','PE'): res=STRS+0x100*R.randrange(len(STRINGS))
+        elif t=='M': res=struct.unpack('<I',typed(w,R,'f',[]))[0]
+        elif t[0]=='P': res=R.choice([0]+[w.classptr(t[2:],R)]*5)
+        else: res=R.choice([0,1,1,2,3]+(w.hint[1] if w.hint else []))
+        u.mem_write(RESULT,struct.pack('<I',res))
     def setg(s,a,v): s.u.mem_write(a,struct.pack('<I',v))
     def r(s,a,n):
         try: return bytes(s.u.mem_read(a,n))
@@ -236,9 +328,7 @@ class Side:
         im=s.im
         if im.has(v) and v>=im.text[0]:
             if s.which=='B':
-                if v in s.w.m: v2=s.w.m[v]
-                else:
-                    q=s.w.near(v); v2=q
+                v2=s.w.m.get(v) or (0 if im.text[1]<=v else s.w.near(v))    # a guessed address of data is not evidence
             else: v2=v
             if im.text[1]>v: return 'F%x'%v2 if v2 else 'F?'
             t=s.cstr(v)
@@ -286,9 +376,9 @@ class Side:
         elif re.search(r'char\s*\*',ret): res=STRS+0x100*R.randrange(len(STRINGS))
         elif 'DRESULT' in ret: res=R.choice([0]*5+[1])
         elif 'DBOOL' in ret: res=R.randrange(2)
-        elif ret in('int','DDWORD','DBYTE','D_WORD','short'): res=R.choice([0,1,1,2,3,4,8,R.randrange(1<<16)])
+        elif ret in('int','DDWORD','DBYTE','D_WORD','short'): res=R.choice([0,1,1,2,3,4,8,R.randrange(1<<16)]+(s.w.hint[1] if s.w.hint else []))
         elif ret=='void': res=0xdead0000
-        else: res=R.choice([0]+[s.w.ptr(R)]*3)
+        else: res=R.choice([0]+[s.w.ptr(R)]*(12 if s.w.hint else 3))
         if nm=='StartHMessageWrite': res=POOL+0x770000
         if kind=='import': res=R.choice([0,1,5])
         if kind=='LMessage' and nm.startswith('Read'): res=0
@@ -330,7 +420,7 @@ def self_uniform(R,s,args,esp,nm):
 
 class World:
     def __init__(s,kind):
-        s.kind=kind; s.K,s.A,s.B,s.sym,s.names,s.m,s.rn,s.F=load(kind); H='src/AppHeaders/'
+        s.hint=None; s.kind=kind; s.K,s.A,s.B,s.sym,s.names,s.m,s.rn,s.F=load(kind); H='src/AppHeaders/'
         # the guard bits of local statics: their use depends on the compiler
         def guards(im):
             t=bytes(im.mem[im.text[0]-im.base:im.text[1]-im.base]); o=set()
@@ -387,6 +477,42 @@ class World:
             if re.search(r'\?1\?\?|\?\?_B|\?\$S',s.names.get(b,'')) or b not in s.names or a in s.gs[0] or b in s.gs[1]: continue
             if s.A.data[0]<=a<s.A.data[1] and s.B.data[0]<=b<s.B.data[1] and not s.dd(s.sa,a) and not s.dd(s.sb,b): g.append((a,b))
         s.zero=sorted(g)
+        # the units: the functions with a pair that a call can reach
+        s.units=[]; md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32)
+        def pops(im,a,n):
+            r={int(i.op_str or '0',0) for i in md.disasm(bytes(im.mem[a-im.base:a-im.base+n]),a) if i.mnemonic=='ret'}
+            return r.pop() if len(r)==1 else None
+        seen=set(s.sa.special)|set(s.sb.special); bn=s.bnames
+        for a,b,n,st,sy in s.F:
+            g=Mangled(sy.split(':',1)[1])
+            if st=='small' or n<=48 or g.args is None or a in seen or b in seen or not s.A.text[0]<=a<s.A.text[1]: continue
+            j=bisect.bisect(bn,b); x,y=pops(s.A,a,n),pops(s.B,b,(bn[j] if j<len(bn) else b+n)-b)
+            if x is None or x!=y: continue
+            seen|={a,b}; s.units.append((a,g,b,x,sy.split(':',1)[1]))
+        s.uid={u[0]:i for i,u in enumerate(s.units)}
+        s.ua,s.ub=Side(s.A,s,'A'),Side(s.B,s,'B')
+        for sd,o in((s.ua,s.sa),(s.ub,s.sb)):
+            sd.pristine,sd.heapkeep,sd.bad=o.pristine,o.heapkeep,o.bad; sd.u.mem_map(UNIT,0x100000)
+            for i,(a,g,b,x,_) in enumerate(s.units): sd.u.mem_write(UNIT+i*16,(b'\xd9\x05' if g.ret=='M' else b'\xa1')+struct.pack('<I',RESULT)+b'\xc2'+struct.pack('<H',x))
+            sd.u.mem_protect(UNIT,0x100000,UC_PROT_READ|UC_PROT_EXEC); sd.u.hook_add(UC_HOOK_CODE,sd.unit,begin=UNIT,end=UNIT+0xfffff)
+            sd.patch(True,[(u[0] if sd is s.ua else u[2],i) for i,u in enumerate(s.units)]); sd.clean=sd.u.context_save()
+        s.both=((s.sa,s.sb),(s.ua,s.ub)); s.real=[]
+    def classptr(s,c,R):
+        l=[i for i in range(24) if s.pool and s.pool[i%len(s.pool)]==c]
+        return POOL+0x10000*R.choice(l) if l else s.ptr(R)+(0 if c in('DObject','CBaseClass') or c in s.vt else 0x8000)
+    def direct(s,im,a,n):
+        c=collections.Counter()
+        for i in capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32).disasm(bytes(im.mem[a-im.base:a-im.base+n]),a):
+            if i.mnemonic=='call' and i.op_str.startswith('0x'): c[int(i.op_str,16)]+=1
+        return c
+    def isolate(s,f):
+        # this function is real, and each function that only one side calls, or not as often
+        a,b,n=f[:3]; bn=s.bnames; j=bisect.bisect(bn,b); x=s.direct(s.A,a,n); y=collections.Counter()
+        for t,k in s.direct(s.B,b,(bn[j] if j<len(bn) else b+n)-b).items(): y[s.m.get(t,-t)]+=k
+        for sd,k in((s.ua,0),(s.ub,2)):
+            sd.patch(True,[(s.units[i][k],i) for i in s.real])
+        s.real=sorted({s.uid[t] for t in set(x)|set(y)|{a} if t in s.uid and (x[t]!=y[t] or t==a)})
+        for sd,k in((s.ua,0),(s.ub,2)): sd.patch(False,[(s.units[i][k],i) for i in s.real])
     def dl(s,sd): return sd.im.base+len(sd.im.mem)-sd.im.data[0]
     def dd(s,sd,a): o=a-sd.im.data[0]; return struct.unpack_from('<I',sd.pristine,o)[0]
     def table(s,seed):
@@ -410,8 +536,14 @@ class World:
         if STRS<=p<STRS+0x1000: return b''.join(x.encode().ljust(256,b'\0') for x in STRINGS).ljust(4096,b'\0')
         t,f=s.table(seed); o=(rnd('pg',p,seed).randrange(0,7168))*4; b=bytearray((f if SCR<=p<SCR+0x10000 else t)[o:o+0x1000])
         if POOL<=p<POOL+0x1000000 and p&0xffff==0 and s.pool:
-            b[0:4]=struct.pack('<I',s.vt[s.pool[(p>>16)%len(s.pool)]][sd is s.sb])
-        if p==THIS and s.cls in s.vt: b[0:4]=struct.pack('<I',s.vt[s.cls][sd is s.sb])
+            b[0:4]=struct.pack('<I',s.vt[s.pool[(p>>16)%len(s.pool)]][sd.which=='B'])
+        if p==THIS and s.cls in s.vt: b[0:4]=struct.pack('<I',s.vt[s.cls][sd.which=='B'])
+        o=p-THIS if THIS<=p<THIS+0x4000 else p&0x7fff if POOL<=p<POOL+0x1000000 and p&0x7fff<0x4000 else None
+        if s.hint and o is not None:
+            for d,(k,v) in s.hint[0].items():
+                if o<=d<o+0xffd:
+                    R=rnd('ty',p,seed,d)
+                    if (d or p&0x8000) and R.random()<.9: q=typed(s,R,k,v); b[d-o:d-o+len(q)]=q
         return bytes(b)
     def arg(s,t,R):
         if t=='M': return [struct.unpack('<I',struct.pack('<f',R.choice([0.0,1.0,.5,round(R.uniform(-200,200),2),round(R.uniform(0,5),2)])))[0]]
@@ -426,10 +558,10 @@ class World:
                 l=[i for i in range(24) if s.pool and s.pool[i%len(s.pool)]==c] or range(24); return [R.choice([0]+[POOL+0x10000*R.choice(list(l))]*5)]
             if t=='P6': return [0]
             if t[1:] in('M',) or 'Vector' in t or 'Rotation' in t: return [SCR+0x100*R.randrange(16)]
-            return [R.choice([0]+[s.ptr(R)+0x400]*6)]
-        return [R.choice([0,1,1,2,3,4,5,7,R.randrange(64),R.randrange(1<<16)])]
-    def run(s,f,seed):
-        a,b,n,st,sy=f; g=Mangled(sy.split(':',1)[1]); s.cls=g.cls
+            return [R.choice([0]+[s.ptr(R)+(0x8000 if s.hint else 0x400)]*6)]
+        return [R.choice([0,1,1,2,3,4,5,7,R.randrange(64),R.randrange(1<<16)]+(s.hint[1] if s.hint else []))]
+    def run(s,f,seed,seen=None):
+        a,b,n,st,sy=f; s.hint=s.hints(f) if seed>=PLAIN else None; g=Mangled(sy.split(':',1)[1]); s.cls=g.cls
         R=rnd(seed,sy); args=[]
         if g.args is None: args=[s.ptr(R) for _ in range(8)]
         else:
@@ -439,16 +571,23 @@ class World:
         if seed%3:
             for i,(x,y) in enumerate(s.zero):
                 if R.random()<.5: gl.append((x,y,struct.unpack('<I',s.table(seed)[0][4*(i%8192):][:4])[0]))
+        s.sa,s.sb=s.both[seed>=PLAIN and seed%2]
         for sd,ad in((s.sa,a),(s.sb,b)):
             sd.reset(seed); sd.heap=s.hbase
             for x,y,v in gl: sd.setg(x if sd is s.sa else y,v)
             for q,(i,ad2) in s.K['g'].items(): sd.setg(ad2 if sd is s.sa else s.sym[q],s.ifaddr[i])
             sd.before=bytes(sd.u.mem_read(sd.im.data[0],s.dl(sd)))
         cov=set(); h=s.sa.u.hook_add(UC_HOOK_BLOCK,lambda u,x,z,d:cov.update(range(x,x+z)),begin=a,end=a+n-1)
-        ra=s.sa.call(a,THIS if g.this else 0xcccccccc,args); s.sa.u.hook_del(h); rb=s.sb.call(b,THIS if g.this else 0xcccccccc,args)
+        ra=s.sa.call(a,THIS if g.this else 0xcccccccc,args); s.sa.u.hook_del(h)
+        if seen is not None and cov<=seen: return None,cov,ra    # nothing new: ours need not run
+        rb=s.sb.call(b,THIS if g.this else 0xcccccccc,args)
         return s.compare(g,ra,rb),cov,ra
+    def hints(s,f):
+        if getattr(s,'hf',None)!=f[0]:
+            md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32); md.detail=True; s.hf=f[0]; s.isolate(f); s.hv=fields(s.A,md,f[0],f[2])
+        return s.hv
     def same(s,x,y):
-        if x==y: return True
+        if x==y or 0xcccccccc in(x,y): return True
         if isinstance(x,tuple) and isinstance(y,tuple): return len(x)==len(y) and all(s.same(p,q) for p,q in zip(x,y))
         if isinstance(x,float) and isinstance(y,float):
             if x!=x or y!=y or abs(x)>1e7 or abs(y)>1e7 or (x and abs(x)<1e-20) or (y and abs(y)<1e-20): return True
@@ -456,7 +595,9 @@ class World:
         if isinstance(x,str) and isinstance(y,str) and x[:1]=='G'==y[:1] and s.rv(x) and s.rv(y): return True
         if isinstance(x,str) and isinstance(y,str): return '?' in(x[-1:],y[-1:]) and x[:1]==y[:1] or x=='S'+'' or False
         if isinstance(x,int) and isinstance(y,int):
-            if 0xcccccccc in(x,y) or 0xcdcdcdcd in(x,y): return True
+            if 0xcdcdcdcd in(x,y): return True
+            if x&255==y&255==0xe9 and x>255: return True    # the code of a patch, read as data
+            if all(all(31<c<127 for c in struct.pack('<I',v).rstrip(b'\0')) and v>0xffff for v in(x,y)): return True    # text, read as a pointer
             p,q=struct.unpack('<2f',struct.pack('<2I',x,y))
             if 1e-6<abs(p)<1e7 or 1e-6<abs(q)<1e7: return s.same(p,q) and abs(p)<1e7 and abs(q)<1e7 and p==p and q==q
         return False
@@ -530,14 +671,15 @@ def start(kind):
 def one(a):
     f,n=a; bad=[];cov=set();ends=collections.Counter()
     for seed in range(n):
-        try: d,c,e=W.run(f,seed)
+        if seed>=PLAIN and len(cov)>=.985*f[2]: break
+        try: d,c,e=W.run(f,seed,cov if seed>=PLAIN+4 else None)
         except Exception as x:
             import traceback; d,c,e=('tool',traceback.format_exc()[-300:],0),set(),''
         cov|=c; ends[e or 'ok']+=1
         if d: bad.append((seed,)+d)
     return f,bad,100*len(cov)//max(1,f[2]),dict(ends)
 def main():
-    a=sys.argv[1:]; n=24; v='-v' in a
+    a=sys.argv[1:]; n=40; v='-v' in a
     if v: a.remove('-v')
     if '-n' in a: i=a.index('-n'); n=int(a[i+1]); del a[i:i+2]
     st='near'

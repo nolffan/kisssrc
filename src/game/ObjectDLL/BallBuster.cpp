@@ -703,7 +703,7 @@ void CBallBuster::UpdateAI_Aggressive()
 void CBallBuster::UpdateMovement_Aggressive()
 {
 	AIPrintf(this, "UpdateMovement_Aggressive: ");
-	if(m_Goal.m_bSet == true)
+	if(m_Goal.m_bSet == true && !m_bAttacking)
 	{
 		AIPrintf(this, "  HasGoal == DTRUE");
 		if(m_bOnGround == true)

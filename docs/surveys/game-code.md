@@ -63,6 +63,20 @@ addresses and its size.
    this DLL, and lists the functions that are not identical (8 seconds).
 5. `python3 progress/gamediff.py object REGEX` shows retail and ours side by
    side. For an `unlinked` function, give the symbol and the retail address.
+6. Do a check of each near function for mistakes. Three tools help:
+   - `python3 progress/nearaudit.py object [REGEX]` compares the calls, the
+     strings and the offsets.
+   - `python3 progress/constaudit.py object` compares the constants, and the
+     initial data of the globals.
+   - `python3 progress/emudiff.py object [REGEX]` runs the two functions in an
+     emulator with the same input. Then it compares the calls to the engine,
+     the result and the memory. It finds a wrong condition, which the other
+     two tools do not see.
+
+   `constaudit.py` and `emudiff.py` use the Python packages `unicorn` and
+   `capstone`. They read the linked DLL: run `gametry.py` first. An emulator
+   difference is a lead, not a proof. A random pointer or a random index can
+   cause it. `cover` tells how much of the retail function did run.
 
 Before a merge, run `make compile`, `make progress` and `make progress-ci`.
 

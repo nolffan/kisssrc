@@ -63,7 +63,7 @@ CBaseClass* LaunchZeroCannon(CPlayerObj *pPlayer, WeaponAttack *pAttack, DBYTE n
 		DamageInfo damage;
 		float fDamage = 0.0f;
 
-		if(nRays != ZEROCANNON_RAYS)
+		if(nRays == ZEROCANNON_RAYS)
 			nHitFlags |= 0x10;
 
 		hit.Cast(vPos, vDir, ZEROCANNON_RANGE, INTERSECT_OBJECTS | 0x0c, FilterObject, hOwner, 0x40c3);
