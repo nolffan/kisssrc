@@ -65,7 +65,7 @@ bool UseJackInTheBox(ObjectRef hItem, CPlayerObj *pPlayer, DVector vPos, DRotati
 
 		g_pServerDE->GetRotationVectors(&rRot, &aim.m_vUp, &aim.m_vRight, &aim.m_vForward);
 		aim.m_vPos = vPos;
-		aim.m_rRot = rRot;
+		(DRotation&)aim.m_rRot = rRot;
 
 		pBox->m_hOwner = pPlayer->m_hObject;
 
@@ -378,7 +378,7 @@ void jackInTheBox_t::Explode()
 		float fDistance = vDir.Mag();
 		Normalize(&vDir);
 
-		if(g_DemonWeapon2.IsBlocked(vPos, vObject, fDistance))
+		if(g_Draco.IsBlocked(vPos, vObject, fDistance))
 			continue;
 
 		float fScale = 1.0f - fDistance / m_fDamageRange;

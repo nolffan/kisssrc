@@ -8,7 +8,8 @@
 #include "BaseClass.h"
 #include "Inventory.h"
 #include "PlayerCamera.h"
-#include "WeaponAttack.h"
+#include "PlayerWeapon.h"
+#include "Timer.h"
 
 // What MID_PLAYER_UPDATE_DATA sends: CPlayerObj::m_nChanged.
 enum
@@ -104,11 +105,16 @@ class CPlayerObj : public CBaseClass
 		int			m_Unknown0f4;
 		DDWORD		m_Unknown0f8[2];
 		int			m_nChanged;				// +0x100: PLAYERCHANGE_
-		DBYTE		m_Unknown104[0x1c];
+		DVector		m_vAimPos;				// +0x104
+		DRotation	m_rAimRot;				// +0x110
 		HCLIENT		m_hClient;				// +0x120
 		DBYTE		m_Unknown124[0xc];
 		DDWORD		m_dwChanges;			// +0x130: MOVECHANGE is 0x10
-		DBYTE		m_Unknown134[0x64];
+		DBYTE		m_Unknown134[0x10];
+		Timer		m_InvulnerableTimer;	// +0x144
+		Timer		m_RageTimer;			// +0x158: more damage without ammo, and no ammo is necessary
+		Timer		m_ChaosHeartTimer;		// +0x16c
+		DBYTE		m_Unknown180[0x18];
 		int			m_nState;				// +0x198: 1 = alive
 		DBYTE		m_Unknown19c[0x30];
 		float		m_fHealth;				// +0x1cc

@@ -6,8 +6,8 @@
 #include "Random.h"
 #include "Rotation.h"
 
-extern DVector	g_vUnknown1016de38;		// one of the axes of the world
-extern DVector	g_vUnknown1016de48;		// one of the axes of the world
+extern DVector	g_vUnknown1016de38;		// 0x1016de48
+extern DVector	g_vUp;		// 0x1016de48
 
 
 void RandomDirection(DVector *pDir)
@@ -48,7 +48,7 @@ void TurnDirection(DVector *pFrom, DVector *pTo, float fRate, float fTime, DVect
 		DVector vSide;
 		if(fabs(pFrom->y) < 0.5f)
 		{
-			CrossVec(&vSide, pFrom, &g_vUnknown1016de48);
+			CrossVec(&vSide, pFrom, &g_vUp);
 			Normalize(&vSide);
 			CrossVec(&vAxis, pFrom, &vSide);
 		}

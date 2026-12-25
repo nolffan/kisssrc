@@ -515,5 +515,13 @@ SOURCE=.\LevelStats.cpp
 
 SOURCE=.\MotionMath.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\WeaponType.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PlayerWeapon.cpp
+# End Source File
 # End Target
 # End Project
