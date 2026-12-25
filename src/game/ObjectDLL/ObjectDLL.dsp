@@ -117,6 +117,26 @@ SOURCE=.\ColdWater.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Door.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotating2WayVertical.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotatingStayOpen.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotatingStayOpenAxis.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorSliding.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ElectrifiedWater.cpp
 # End Source File
 # Begin Source File

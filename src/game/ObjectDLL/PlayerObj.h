@@ -37,6 +37,7 @@ class CPlayerObj : public CBaseClass
 		static CPlayerObj*	FromObject(CBaseClass *pObject);	// 0x100ee850
 
 		DVector		GetEyeOffset();						// 0x100f5440: name ours
+		void		PlayVoice(char *pName);				// 0x100f3b60: name ours
 		void		AddVelocity(DVector *pVel);				// 0x100eef50
 		bool		GiveArmor(int nID);							// 0x100f2510
 		bool		GiveItem(int nID, int nCount, bool bSend);	// 0x100f3440

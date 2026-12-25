@@ -99,7 +99,7 @@ class CBaseClass : public BaseClass
 		virtual bool	Unknown22()						{return false;}
 		virtual bool	Unknown23()						{return false;}
 		virtual bool	Unknown24()						{return true;}
-		virtual bool	Unknown25()						{return false;}
+		virtual DBYTE	Unknown25()						{return false;}		// can a player use it?
 		virtual DBYTE	Unknown26();
 		virtual DBYTE	Unknown27();
 

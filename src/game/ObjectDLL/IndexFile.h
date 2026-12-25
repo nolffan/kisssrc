@@ -44,6 +44,13 @@ class IndexFile
 			return -1;
 		}
 
+		char*		GetName(int i)
+		{
+			if(i >= m_nNames)
+				return 0;
+			return m_ppNames[i];
+		}
+
 		char		**m_ppNames;		// +0x00
 		char		**m_ppFields;		// +0x04: m_nFields for each name
 		int			m_nNames;			// +0x08
