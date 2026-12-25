@@ -505,6 +505,54 @@ SOURCE=.\WeaponItem.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BaseNightmareChild.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossNode.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StarMine.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StargraveGib.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BrainShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EyeTurret.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Boss.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossEffectBattlePoint.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossObstruction.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossBlackwell.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossBlackwellMissile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NightmareHead.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseStargrave.h
 # End Source File
 # Begin Source File
@@ -570,6 +618,62 @@ SOURCE=.\NodeVolume.h
 # Begin Source File
 
 SOURCE=.\ScriptState.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseNightmareChild.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossNode.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Intersect.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\StarMine.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\StargraveGib.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Trace.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BrainShot.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\NightmareFetus.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\EyeTurret.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Boss.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossEffectBattlePoint.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossObstruction.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossBlackwell.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\NightmareHead.h
 # End Source File
 # End Target
 # End Project
