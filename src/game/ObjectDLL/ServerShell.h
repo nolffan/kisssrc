@@ -36,19 +36,21 @@ struct GameInfo
 
 	void		Write(HMESSAGEWRITE hWrite);	// 0x100eac20
 
+	char		IsAutoRespawn()		{return (m_bAutoRespawn == 1) ? 1 : 0;}
+
 	int			m_nType;				// +0x00: GAMETYPE_
 	int			m_nFragLimit;			// +0x04
 	float		m_fTimeLimit;			// +0x08: minutes
 	float		m_fSuicidePenalty;		// +0x0c
 	float		m_fTeamPenalty;			// +0x10: for a kill in the same team
-	bool		m_Unknown14;
+	char		m_bAllowFOVChange;		// +0x14
 	int			m_nMaxPlayers;			// +0x18
-	int			m_Unknown1c;
+	int			m_bAutoRespawn;			// +0x1c
 	int			m_nTeams;				// +0x20: 0 = no teams, 2 = no points for the own team
-	int			m_Unknown24;
-	int			m_Unknown28;
-	int			m_Unknown2c;
-	int			m_Unknown30;
+	int			m_nRespawnMode;			// +0x24: 0 to 2
+	int			m_nRespawnType;			// +0x28: 0 to 5
+	int			m_nCharacterSelection;	// +0x2c: 0 to 3
+	int			m_nCharacterChange;		// +0x30: 0 to 3
 	int			m_Unknown34;
 	int			m_Unknown38;
 	int			m_Unknown3c;
@@ -63,14 +65,14 @@ inline void InitGameInfo(GameInfo *pInfo)
 	pInfo->m_fTimeLimit = 0.0f;
 	pInfo->m_fSuicidePenalty = 1.0f;
 	pInfo->m_fTeamPenalty = 2.0f;
-	pInfo->m_Unknown14 = false;
+	pInfo->m_bAllowFOVChange = false;
 	pInfo->m_nMaxPlayers = 4;
-	pInfo->m_Unknown1c = 0;
+	pInfo->m_bAutoRespawn = 0;
 	pInfo->m_nTeams = 0;
-	pInfo->m_Unknown24 = 0;
-	pInfo->m_Unknown28 = 0;
-	pInfo->m_Unknown2c = 0;
-	pInfo->m_Unknown30 = 0;
+	pInfo->m_nRespawnMode = 0;
+	pInfo->m_nRespawnType = 0;
+	pInfo->m_nCharacterSelection = 0;
+	pInfo->m_nCharacterChange = 0;
 	pInfo->m_Unknown38 = 0;
 	pInfo->m_Unknown3c = 3;
 
@@ -84,7 +86,7 @@ inline void InitGameInfo(GameInfo *pInfo)
 struct ClientInfo
 {
 	char		m_Name[33];				// +0x00
-	char		m_Skin[67];				// +0x21
+	char		m_Title[67];				// +0x21
 	int			m_nScore;				// +0x64
 	int			m_Unknown68;
 	int			m_Unknown6c;
