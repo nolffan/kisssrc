@@ -399,5 +399,13 @@ SOURCE=.\KeysListBox.cpp
 
 SOURCE=.\DisplayMenu.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\Lightning.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StarField.cpp
+# End Source File
 # End Target
 # End Project

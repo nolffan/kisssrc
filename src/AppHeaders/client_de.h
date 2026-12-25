@@ -989,9 +989,11 @@
 
 			void		(*GetLineInfo)(HDELINE hLine, DELine *pLine);
 
+			// KISS has these two functions in this sequence.
+			void		(*SetLineInfo)(HDELINE hLine, DELine *pLine);
+
 			// Adds a line to the end of the line system's list.
 			HDELINE		(*AddLine)(HLOCALOBJ hObj, DELine *pLine);
-			void		(*SetLineInfo)(HDELINE hLine, DELine *pLine);
 			void		(*RemoveLine)(HLOCALOBJ hObj, HDELINE hLine);
 
 			// KISS: RemoveLine with the parameters in the other order.
