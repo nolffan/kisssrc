@@ -123,8 +123,8 @@ void CEyeTurret::PreCreate(ObjectCreate *pCreate, int nType)
 		bool bCanAttack, bBossLinked;
 		char *pScript;
 
-		props.GetBool(&bCanAttack, "CanAttack");
-		props.GetBool(&bBossLinked, "BossLinked");
+		props.GetByte((DBYTE*)&bCanAttack, "CanAttack");
+		props.GetByte((DBYTE*)&bBossLinked, "BossLinked");
 		if(bBossLinked == true)
 			m_nMode = EYEMODE_BOSS;
 		else if(bCanAttack == true)

@@ -38,8 +38,6 @@ class ItemCounts
 extern ItemCounts	g_ItemCounts;					// 0x1015bcc8
 
 // The number of the items in the level that are not ammo or health.
-extern int	g_nLevelItems;							// 0x1015b694
-extern int	g_nLevelItemsTaken;						// 0x1015b698
 
 // The respawn times of a multiplayer game. -1 if the item's own time is used.
 extern float	g_fWeaponRespawnTime;				// 0x1013e5c0

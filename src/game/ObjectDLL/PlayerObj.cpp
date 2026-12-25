@@ -1611,7 +1611,7 @@ void CPlayerObj::Respawn(char *pStartName, int nUnused)
 	if(!pStart)
 	{
 		PrintAll("Error!! Could not find any multiplayer start points. Looking for a singleplayer start point.");
-		if(!g_pServerShell->m_bServerApp)
+		if(g_pServerShell->m_bServerApp)
 			ConsolePrintf("Error!! Could not find any multiplayer start points. Looking for a singleplayer start point.\n");
 
 		GameInfo *pInfo = &g_pServerShell->m_GameInfo;
@@ -2841,7 +2841,7 @@ void CPlayerObj::AddSplat(SplatInfo *pInfo)
 
 	DDWORD dwFlags;
 	g_pServerDE->GetPolyTextureFlags(pInfo->m_hPoly, &dwFlags);
-	if(!(dwFlags & 0x7fff) && !dwFlags)
+	if(!(dwFlags & 0x7fff) && dwFlags)
 		return;
 
 	DPlane plane = pInfo->m_Plane;

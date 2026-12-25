@@ -97,7 +97,7 @@ bool CircleArc::Set(DVector *p1, DVector *p2, DVector *p3, float *pAngle2, float
 
 	VEC_SUB(m_vX, *p1, m_vCenter);
 	m_fRadius = NormalizeLength(&m_vX);
-	CrossVec(&m_vY, &m_vX, &m_vNormal);
+	CrossVec(&m_vY, &m_vNormal, &m_vX);
 
 	CurvePlane planeX(&m_vX, &g_vZero);
 	CurvePlane planeY(&m_vY, &g_vZero);

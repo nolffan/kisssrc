@@ -1206,7 +1206,7 @@ bool CTickler::IsEnemyHidden()		// 0x10091330
 	{
 		DVector vPos;
 		g_pServerDE->GetObjectPos(m_hEnemy, &vPos);
-		if(CanSeePoint(vPos, m_hEnemy) == -1.0f)
+		if(CanSeePoint(m_hEnemy, vPos) == -1.0f)
 			return true;
 	}
 	return false;

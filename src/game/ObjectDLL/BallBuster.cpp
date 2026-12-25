@@ -680,7 +680,7 @@ void CBallBuster::UpdateAI_Aggressive()
 			DVector vPos;
 
 			g_pServerDE->GetObjectPos(m_hEnemy, &vPos);
-			if((vPos - m_vPos).MagSqr() < 262144.0f && CanSeePoint(vPos, m_hEnemy) != -1.0f)
+			if((vPos - m_vPos).MagSqr() < 262144.0f && CanSeePoint(m_hEnemy, vPos) != -1.0f)
 			{
 				SetNextShot();
 				m_Goal.Set(MOVEGOAL_ENEMY, vPos, m_hEnemy, m_fReachedGoalDist);

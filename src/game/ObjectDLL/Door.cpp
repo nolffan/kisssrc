@@ -141,7 +141,7 @@ void CDoor::PreCreate(ObjectCreate *pCreate, int nType)
 		pCreate->m_pFilename[MAX_CS_FILENAME_LEN] = 0;
 		pCreate->SetSkinName("");
 
-		*pCreate->m_pFlags |= FLAG_VISIBLE | FLAG_SOLID | FLAG_BOXPHYSICS;
+		*pCreate->m_pFlags |= FLAG_VISIBLE | FLAG_FULLPOSITIONRES | FLAG_SOLID | FLAG_GOTHRUWORLD;
 		*pCreate->m_pNextUpdate = 0.001f;
 	}
 }

@@ -41,7 +41,7 @@ void grapple_t::PreCreate(ObjectCreate *pCreate, int nType)
 	if(nType == (int)PRECREATE_WORLDFILE)
 	{
 		PropReader props;
-		props.GetBool(&m_bFlash, "FlashObject");
+		props.GetByte((DBYTE*)&m_bFlash, "FlashObject");
 	}
 }
 

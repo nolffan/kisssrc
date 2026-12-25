@@ -301,7 +301,7 @@ void CDoorRotating2WayVertical::SetupPivots()
 			GetLeftSide(m_vSide2, m_vDir2);
 			m_bSide = true;
 		}
-		else if(-m_vDir1.z * vPivots.x + m_vDir1.y * vPivots.y + m_vDir1.x * vPivots.z > 0.0f)
+		else if(-m_vDir1.z * vPivots.x + m_vDir1.y * vPivots.y + m_vDir1.x * vPivots.z <= 0.0f)
 		{
 			GetLeftSide(m_vSide1, m_vDir1);
 			GetRightSide(m_vSide2, m_vDir2);
@@ -408,7 +408,7 @@ void CDoorRotating2WayVertical::OpenAway(DVector *pPos)
 		OpenPivot2();
 	else if(fDist2 < 0.01f)
 		OpenPivot1();
-	else if(vDir1.Dot(m_vSide1) < vDir2.Dot(m_vSide2))
+	else if(vDir1.Dot(m_vSide1) > vDir2.Dot(m_vSide2))
 		OpenPivot1();
 	else
 		OpenPivot2();

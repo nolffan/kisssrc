@@ -460,7 +460,7 @@ void CBaseMonster::AlertNear(HOBJECT hEnemy)
 			g_pServerDE->GetObjectPos(pMonster->m_hObject, &vPos);
 			if(VEC_DISTSQR(vPos, m_vPos) < m_fNearAlertRange * m_fNearAlertRange)
 			{
-				if(pMonster->CanSeePoint(vPos, pMonster->m_hObject) != -1.0f)
+				if(pMonster->CanSeePoint(pMonster->m_hObject, vPos) != -1.0f)
 					pMonster->SetEnemy(hEnemy);
 			}
 		}
@@ -1077,7 +1077,7 @@ bool CBaseMonster::CanReachEnemy()
 				return false;
 		}
 
-		if(CanSeePoint(vPos, m_hEnemy) == -1.0f)
+		if(CanSeePoint(m_hEnemy, vPos) == -1.0f)
 			return false;
 	}
 	return true;
@@ -1275,7 +1275,7 @@ void CBaseMonster::DropItem(DVector *pVel)
 	if(Random(0.0f, 1.0f) > m_fDropChance)
 		return;
 
-	int nItems = g_nLevelItems;
+	int nItems = g_LevelStats.m_nMaxItems;
 	ObjectCreate create;
 	*create.m_pPos = m_vPos;
 
@@ -1318,7 +1318,7 @@ void CBaseMonster::DropItem(DVector *pVel)
 		}
 	}
 
-	g_nLevelItems = nItems;
+	g_LevelStats.m_nMaxItems = nItems;
 }
 
 

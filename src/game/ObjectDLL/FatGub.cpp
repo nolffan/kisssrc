@@ -50,7 +50,7 @@ CFatGub::CFatGub(DBYTE nType) : CBaseClass(nType)
 	m_fAngle1 = MATH_PI;
 	m_fAngleSpeed = 4.0f * MATH_PI;
 	m_fLandEnd = 0.0f;
-	VEC_MULSCALAR(m_vScale0, m_vScale0, m_fScaleFly);
+	VEC_INIT(m_vScale0);
 	VEC_MULSCALAR(m_vScale1, m_vScale1, m_fScaleFly);
 	VEC_MULSCALAR(m_vScale2, m_vScale2, m_fScaleFly);
 	m_fNextLand = 0.0f;

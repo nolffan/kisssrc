@@ -31,8 +31,6 @@ float	g_fArmorRespawnTime = -1.0f;
 float	g_fPickupRespawnTime = -1.0f;
 float	g_fPowerupRespawnTime = -1.0f;
 
-int		g_nLevelItems;
-int		g_nLevelItemsTaken;
 ItemCounts	g_ItemCounts;
 
 
@@ -206,7 +204,7 @@ void pickupItem_t::InitialUpdate(int nType)
 				break;
 
 			default:
-				g_nLevelItems++;
+				g_LevelStats.m_nMaxItems++;
 				break;
 		}
 	}
@@ -534,7 +532,7 @@ void pickupItem_t::Remove(bool bForce)
 				break;
 
 			default:
-				g_nLevelItemsTaken++;
+				g_LevelStats.m_nFoundItems++;
 				break;
 		}
 	}

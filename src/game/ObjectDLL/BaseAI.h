@@ -58,7 +58,7 @@ class CBaseAI : public CBaseClass
 		virtual void	SetAnim(int nAnim, bool bLoop);					// 0x1006cc20: 36
 
 		void			Accelerate(DVector vDir, float fSpeed, DVector *pVel, float fAccel, float fTime);	// 0x1006bc00
-		float			CanSeePoint(DVector vPos, HOBJECT hObject);		// 0x1006bf20: the distance, or -1
+		float			CanSeePoint(HOBJECT hObject, DVector vPos);		// 0x1006bf20: the distance, or -1
 		float			CanSeeObject(HOBJECT hObject, bool bCheckCone);	// 0x1006c190: the distance, or -1
 		bool			TurnToObject(HOBJECT hObject);					// 0x1006c3b0
 		bool			TurnToPoint(DVector vPos);						// 0x1006c410: true if the turn is complete

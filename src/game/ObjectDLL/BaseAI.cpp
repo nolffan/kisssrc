@@ -216,7 +216,7 @@ void CBaseAI::Move()
 
 void CBaseAI::Accelerate(DVector vDir, float fSpeed, DVector *pVel, float fAccel, float fTime)
 {
-	if(vDir.x == 0.0f)
+	if(fSpeed == 0.0f)
 		m_Stuck.Reset(&m_vPos, &m_vForward, m_fTime);
 
 	DVector vNorm;
@@ -363,7 +363,7 @@ static inline float TraceLine(DVector vFrom, DVector vTo, HOBJECT *phHit)
 //	ROUTINE:	CBaseAI::CanSeePoint   [0x1006bf20]
 // ----------------------------------------------------------------------- //
 
-float CBaseAI::CanSeePoint(DVector vPos, HOBJECT hObject)
+float CBaseAI::CanSeePoint(HOBJECT hObject, DVector vPos)
 {
 	if(!g_pServerDE || !m_hObject || !hObject)
 		return 0.0f;
@@ -409,7 +409,7 @@ float CBaseAI::CanSeeObject(HOBJECT hObject, bool bCheckCone)
 			return -1.0f;
 	}
 
-	float fDist = CanSeePoint(vPos, hObject);
+	float fDist = CanSeePoint(hObject, vPos);
 	if(fDist < 0.0f)
 		return -1.0f;
 

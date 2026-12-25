@@ -621,7 +621,7 @@ int AIScript::ParseLine(char *pText, ScriptLine **ppLine, int nLine, char *pFile
 	ConParse parse(pText);
 	int nArgs = 0;
 
-	while(g_pCommonLT->Parse(&parse) && nArgs < MAX_SCRIPTARGS)
+	while(g_pCommonLT->Parse(&parse) == DE_OK && nArgs < MAX_SCRIPTARGS)
 	{
 		for(int i=0; i < parse.m_nArgs; i++)
 		{

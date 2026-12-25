@@ -647,7 +647,7 @@ void CGrinder::UpdateAI_Aggressive()
 			DVector vPos;
 
 			g_pServerDE->GetObjectPos(m_hEnemy, &vPos);
-			if(CanSeePoint(vPos, m_hEnemy) != -1.0f)
+			if(CanSeePoint(m_hEnemy, vPos) != -1.0f)
 			{
 				m_fNextShot = Random(0.0f, s_fMinFireTime) + m_fTime;
 				m_Goal.Set(MOVEGOAL_ENEMY, vPos, m_hEnemy, m_fReachedGoalDist);

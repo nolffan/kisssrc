@@ -177,7 +177,7 @@ void CModelDeco::Unknown19(DDWORD p1)
 
 DBYTE CModelDeco::Unknown25()
 {
-	if(!m_pUseScript->HasCommands())
+	if(!m_pUseScript->IsCreated())
 		return false;
 	if(m_bUsed == true && m_bUseScriptOnce == true)
 		return false;

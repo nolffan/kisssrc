@@ -286,7 +286,7 @@ bool ScriptState::IsTargetVisible()
 	bool bAlive = IsAlive(m_hTarget);
 	bool bInRange = IsInRange(m_hTarget, &fDist);
 	g_pServerDE->GetObjectPos(m_hTarget, &vPos);
-	bool bVisible = m_pMonster->CanSeePoint(vPos, m_hTarget) != -1.0f;
+	bool bVisible = m_pMonster->CanSeePoint(m_hTarget, vPos) != -1.0f;
 	return bAlive && bInRange && bVisible;
 }
 
@@ -307,7 +307,7 @@ void ScriptState::CheckTarget()
 	bool bVisible;
 
 	g_pServerDE->GetObjectPos(m_hTarget, &vPos);
-	if(m_pMonster->CanSeePoint(vPos, m_hTarget) != -1.0f)
+	if(m_pMonster->CanSeePoint(m_hTarget, vPos) != -1.0f)
 	{
 		bVisible = true;
 		m_fLastSeen = m_pMonster->m_fTime;

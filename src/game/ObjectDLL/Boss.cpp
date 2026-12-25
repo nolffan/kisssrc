@@ -75,9 +75,7 @@ CBossCharacter::CBossCharacter(DBYTE nType) : CBaseClass(nType)
 
 bool CBossCharacter::Unknown24()
 {
-	if(m_fHealth <= 0.0f)
-		return false;
-	return true;
+	return m_fHealth <= 0.0f;
 }
 
 

@@ -70,7 +70,8 @@ bool UseJackInTheBox(ObjectRef hItem, CPlayerObj *pPlayer, DVector vPos, DRotati
 		pBox->m_hOwner = pPlayer->m_hObject;
 
 		DVector vForward = aim.m_vForward;
-		vPos += vForward;
+		vPos.x += vForward.x;
+		vPos.z += vForward.z;
 		g_pServerDE->SetObjectPos(pBox->m_hObject, &vPos);
 
 		DVector vVel = vForward * JACK_THROW_SPEED;
