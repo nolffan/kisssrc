@@ -92,7 +92,7 @@ struct CameraPlace
 };
 
 // A point of the curve. The size is 0x38.
-struct CurvePoint
+struct CameraPoint
 {
 	void			SetAngles()			{m_rRot.GetYawPitch(&m_fYaw, &m_fPitch);}
 
@@ -133,13 +133,13 @@ class CameraCurve
 		void		Save(HMESSAGEWRITE hWrite);							// 0x10101d50
 		void		Load(HMESSAGEREAD hRead);							// 0x10101de0
 
-		CurvePoint	*m_pPoint1;				// +0x00
+		CameraPoint	*m_pPoint1;				// +0x00
 		float		m_fTime1;				// +0x04: from the first point to the second
 		float		m_fLength1;				// +0x08
-		CurvePoint	*m_pPoint2;				// +0x0c
+		CameraPoint	*m_pPoint2;				// +0x0c
 		float		m_fTime2;				// +0x10
 		float		m_fLength2;				// +0x14
-		CurvePoint	*m_pPoint3;				// +0x18
+		CameraPoint	*m_pPoint3;				// +0x18
 		Cubic3		m_Pos;					// +0x1c
 		Cubic		m_Yaw;					// +0x4c
 		Cubic		m_Pitch;				// +0x5c

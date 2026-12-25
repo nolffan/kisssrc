@@ -330,9 +330,9 @@ static float NearAngle(float fAngle1, float fAngle2)
 
 CameraCurve::CameraCurve()
 {
-	m_pPoint1 = new CurvePoint;
-	m_pPoint2 = new CurvePoint;
-	m_pPoint3 = new CurvePoint;
+	m_pPoint1 = new CameraPoint;
+	m_pPoint2 = new CameraPoint;
+	m_pPoint3 = new CameraPoint;
 }
 
 
@@ -347,7 +347,7 @@ void CameraCurve::StartLine(CameraPlace *pPlace1, float fTime, CameraPlace *pPla
 
 
 // The vector from one point to another.
-inline void Subtract(CurvePoint *pOut, CurvePoint *pTo, CurvePoint *pFrom)
+inline void Subtract(CameraPoint *pOut, CameraPoint *pTo, CameraPoint *pFrom)
 {
 	VEC_SUB(pOut->m_vVel, pTo->m_vPos, pFrom->m_vPos);
 }
@@ -443,7 +443,7 @@ void CameraCurve::Start(CameraPlace *pPlace1, float fTime1, CameraPlace *pPlace2
 
 void CameraCurve::Next(float fTime, CameraPlace *pPlace)
 {
-	CurvePoint *pPoint = m_pPoint1;
+	CameraPoint *pPoint = m_pPoint1;
 	m_pPoint1 = m_pPoint2;
 	m_pPoint2 = m_pPoint3;
 	m_fTime1 = m_fTime2;
@@ -566,7 +566,7 @@ void CameraCurve::Load(HMESSAGEREAD hRead)
 }
 
 
-void CurvePoint::Save(HMESSAGEWRITE hWrite)
+void CameraPoint::Save(HMESSAGEWRITE hWrite)
 {
 	g_pServerDE->WriteToMessageVector(hWrite, &m_vPos);
 	g_pServerDE->WriteToMessageVector(hWrite, &m_vVel);
@@ -578,7 +578,7 @@ void CurvePoint::Save(HMESSAGEWRITE hWrite)
 }
 
 
-void CurvePoint::Load(HMESSAGEREAD hRead)
+void CameraPoint::Load(HMESSAGEREAD hRead)
 {
 	g_pServerDE->ReadFromMessageVector(hRead, &m_vPos);
 	g_pServerDE->ReadFromMessageVector(hRead, &m_vVel);

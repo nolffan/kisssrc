@@ -66,7 +66,7 @@ void DeadNode::Load(HMESSAGEREAD hRead, DDWORD dwParam)
 }
 
 
-void DeadList::AddSaveObject(ObjectList *pList)
+void DeadList::AddSaveObjects(ObjectList *pList)
 {
 	ObjectCreate create((DBYTE)OT_NORMAL);
 	CDeadMonsterListSaveGameObject *pObject = CDeadMonsterListSaveGameObject::Create(&create);

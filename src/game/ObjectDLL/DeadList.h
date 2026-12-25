@@ -150,6 +150,24 @@ class DeadList : public Pool<DeadNode>
 			FreeAll();
 		}
 
+		void			Clear()
+		{
+			DeadNode *pNode = m_pHead;
+			while(pNode)
+			{
+				DeadNode *pNext = pNode->m_pNext;
+				Free(pNode);
+				pNode = pNext;
+			}
+			m_pHead = 0;
+			m_pTail = 0;
+			m_nItems = 0;
+		}
+
+		void			AddSaveObjects(ObjectList *pList);	// 0x1007d7a0
+		void			Save(HMESSAGEWRITE hWrite, DDWORD dwParam);			// 0x1007d7f0
+		void			Load(HMESSAGEREAD hRead, DDWORD dwParam);			// 0x1007d830
+
 		DeadNode*		Find(HOBJECT hObject)
 		{
 			for(DeadNode *pNode=m_pHead; pNode; pNode=pNode->m_pNext)
@@ -226,24 +244,6 @@ class DeadList : public Pool<DeadNode>
 			}
 			return hOld;
 		}
-
-		void			Clear()
-		{
-			DeadNode *pNode = m_pHead;
-			while(pNode)
-			{
-				DeadNode *pNext = pNode->m_pNext;
-				Free(pNode);
-				pNode = pNext;
-			}
-			m_pHead = 0;
-			m_pTail = 0;
-			m_nItems = 0;
-		}
-
-		void			AddSaveObject(ObjectList *pList);					// 0x1007d7a0
-		void			Save(HMESSAGEWRITE hWrite, DDWORD dwParam);			// 0x1007d7f0
-		void			Load(HMESSAGEREAD hRead, DDWORD dwParam);			// 0x1007d830
 
 		DeadNode		*m_pHead;			// +0x0c
 		DeadNode		*m_pTail;			// +0x10
