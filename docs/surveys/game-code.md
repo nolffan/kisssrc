@@ -132,8 +132,9 @@ bytes. Write the functions of a file in the retail sequence.
   `ObjectCreateStruct::Clear` (0x1000a480). Our compiler expands it. The
   cause is not known.
 - All of the functions of `object.lto` are written, and the DLL links. About
-  740 of them are near: the logic is that of retail, but the compiler makes
-  different code. We did not start the game with this DLL yet.
+  740 of them are near: we wrote them from the disassembly, but the compiler
+  makes different code, so the comparison does not prove their logic. We did
+  not start the game with this DLL yet.
 - Retail has functions that our compiler expands in the function that calls
   them (for example `Pool::Clear`, `TickCounterMgr::Take`). They show as not
   written.

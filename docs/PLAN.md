@@ -272,9 +272,9 @@ patterns of the source, and the open questions.
 
 - `src/game/ObjectDLL/` is the project of `object.lto`. Each function and
   each class is written, and the DLL links. 57% of its code is
-  byte-identical, and nearly all of the other functions have the correct
-  logic but different registers or sequences. We did not start the game with
-  it yet.
+  byte-identical. The other functions come from the disassembly too, but the
+  comparison does not prove them, and no test has run them: we did not start
+  the game with this DLL yet.
 - `src/game/Shared/` has the source that the two DLLs use.
 - `progress/gameclasses.py` prints the properties of each class.
 
