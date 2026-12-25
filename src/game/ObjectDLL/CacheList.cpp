@@ -1,11 +1,19 @@
 // CacheList.cpp -- a list of the files that the engine must load before the level starts.
 //
-// object.lto 0x100d6500 to 0x100d66d0. The names are ours.
+// object.lto 0x100d64e0 to 0x100d66d0. The names are ours.
 
 #include <string.h>
 #include "CacheList.h"
 
 extern ServerDE	*g_pServerDE;
+
+
+void CacheList::Start()
+{
+	if(m_pFirst)
+		Clear();
+	m_bActive = true;
+}
 
 
 void CacheList::Add(DDWORD nType, char *pName)

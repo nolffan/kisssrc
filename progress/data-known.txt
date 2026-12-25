@@ -20,5 +20,3 @@ cdaudio.dll	ours	export name cdaudio.dll
 # are not written. Text of ours that is not in retail still fails. Remove the
 # two entries when the last function is written.
 object.lto	retail	*
-# ObjectDLLSetup gets another number until the other functions are exported.
-object.lto	ours	export ObjectDLLSetup @1

@@ -101,6 +101,10 @@ SOURCE=.\BaseClass.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\MultiMgr.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ExitTrigger.cpp
 # End Source File
 # Begin Source File
@@ -149,6 +153,10 @@ SOURCE=.\Sound.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\StringTable.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Timer.cpp
 # End Source File
 # Begin Source File
@@ -165,11 +173,23 @@ SOURCE=.\ExternalData.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\GameShell.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\IndexFile.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\PlayerCamera.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\PlayerObj.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SessionName.cpp
 # End Source File
 # Begin Source File
 
@@ -217,7 +237,123 @@ SOURCE=.\Volume.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BaseStargrave.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\RechargeStation.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Starburst.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ContainerCodes.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorSliding.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ExitTrigger.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\FormatString.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\GroupTrigger.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Hellspore.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Inventory.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ItemTypes.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\NamedList.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ObjectFlags.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ResetList.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Script.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScriptCommands.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\StrCopy.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\TravelData.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerBrush.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerBrushCinematic.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerBrushDamage.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerBrushDoor.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerBrushGeneric.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerBrushHellspore.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerBrushSecret.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerCommand.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\TriggerTeleportStealth.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseClass.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\MarkerList.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\MultiMgr.h
 # End Source File
 # Begin Source File
 
@@ -257,7 +393,19 @@ SOURCE=.\Sound.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\StringTable.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\TickCounter.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\Timer.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponAttack.h
 # End Source File
 # Begin Source File
 
@@ -277,6 +425,10 @@ SOURCE=.\IndexFile.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\PlayerCamera.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\PlayerObj.h
 # End Source File
 # Begin Source File
@@ -293,7 +445,43 @@ SOURCE=.\SaveLoad.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\SessionName.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\ServerShell.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ItemTypes.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PickupItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseStargrave.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossCommon.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Damage.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\RechargeStation.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Starburst.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Stargrave.h
 # End Source File
 # End Target
 # End Project

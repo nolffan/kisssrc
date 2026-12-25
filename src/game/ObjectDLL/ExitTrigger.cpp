@@ -69,7 +69,7 @@ void CExitTrigger::PreCreate(ObjectCreate *pCreate, int nType)
 			CopyPath(m_Exit.m_StartPoint, pStart);
 	}
 
-	if(g_pServerShell && g_pServerShell->m_bNoPrintAll)
+	if(g_pServerShell && g_pServerShell->m_GameInfo.m_nType)
 		m_bInvalid = true;
 }
 
@@ -114,7 +114,7 @@ DDWORD CExitTrigger::ObjectMessageFn(HOBJECT hSender, DDWORD messageID, HMESSAGE
 
 void CExitTrigger::Enter(HOBJECT &hObject)
 {
-	if(g_pServerShell->m_bNoPrintAll)
+	if(g_pServerShell->m_GameInfo.m_nType)
 		return;
 
 	if(m_bInvalid == true)
@@ -151,7 +151,7 @@ inline CPlayerObj* GetPlayer(HOBJECT hObject)
 
 void LevelExit::Go(HOBJECT hPlayer)
 {
-	Go(hPlayer, g_pServerShell->m_WorldName, m_NextWorld);
+	Go(hPlayer, g_pServerShell->m_Level, m_NextWorld);
 }
 
 
@@ -184,7 +184,7 @@ void LevelExit::Go(HOBJECT hPlayer, char *pWorld, char *pNextWorld)
 
 	HMESSAGEWRITE hMsg = g_pServerDE->StartMessage(0, MID_PLAYER_EXITLEVEL);
 	g_TravelData.Write(hMsg);
-	g_pServerDE->WriteToMessageByte(hMsg, g_pServerShell->GetUnknown1cc());
+	g_pServerDE->WriteToMessageByte(hMsg, g_pServerShell->m_nLoadType);
 	g_pServerDE->EndMessage(hMsg);
 }
 

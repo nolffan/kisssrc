@@ -14,6 +14,7 @@ class ObjectCreate : public ObjectCreateStruct
 {
 	public:
 
+							ObjectCreate();									// 0x100523f0
 							ObjectCreate(DBYTE nType);						// 0x100525d0
 							ObjectCreate(ObjectCreateStruct *pStruct);		// 0x10052780
 
@@ -60,6 +61,17 @@ class ObjectCreate : public ObjectCreateStruct
 			}
 			else
 				m_pSkinName[0] = 0;
+		}
+
+		void				SetEnvMapName(char *pName)
+		{
+			if(pName && pName[0])
+			{
+				strncpy(m_pEnvMapName, pName, MAX_CS_FILENAME_LEN);
+				m_pEnvMapName[MAX_CS_FILENAME_LEN] = 0;
+			}
+			else
+				m_pEnvMapName[0] = 0;
 		}
 
 		void				SetName(char *pName)
