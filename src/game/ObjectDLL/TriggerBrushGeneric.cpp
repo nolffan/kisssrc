@@ -85,7 +85,7 @@ void CTriggerBrush_Generic::InitialUpdate(int nType)
 }
 
 
-static void TriggerGroup(ObjectGroup **ppGroup, char *pName, HOBJECT &hObject);
+void TriggerGroup(ObjectGroup **ppGroup, char *pName, HOBJECT &hObject);
 
 
 void CTriggerBrush_Generic::Enter(HOBJECT &hObject)
@@ -127,7 +127,7 @@ void CTriggerBrush_Generic::Leave(HOBJECT &hObject)
 
 
 // Sends the trigger message to each object of the group. 0x100300a0.
-static void TriggerGroup(ObjectGroup **ppGroup, char *pName, HOBJECT &hObject)
+void TriggerGroup(ObjectGroup **ppGroup, char *pName, HOBJECT &hObject)
 {
 	CBaseClass *pObject = CBaseClass::FromHandle(hObject);
 	if(!pObject)

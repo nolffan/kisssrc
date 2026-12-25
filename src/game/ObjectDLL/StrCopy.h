@@ -28,6 +28,7 @@ class FixedString
 
 		void		Set(char *pText)			{CopyString(m_Text, pText, SIZE-1);}
 					operator char*()			{return m_Text;}
+		bool		IsEmpty()					{return m_Text[0] == 0;}
 
 		void		ToLower()
 		{
@@ -99,6 +100,42 @@ inline void CopyPath(char *pDest, char *pSrc)
 		pDest[j] = 0;
 	else
 		pDest[PATHNAME_LEN-1] = 0;
+}
+
+// Copies a string of at most nLen characters. NULL gives an empty string.
+inline void CopyText(char *pDest, char *pSrc, int nLen)
+{
+	if(!pSrc)
+		pDest[0] = 0;
+	else
+	{
+		strncpy(pDest, pSrc, nLen);
+		pDest[nLen] = 0;
+	}
+}
+
+#define SPRITENAME_LEN	0x40
+
+// The same as CopyPathName, for the name of a sprite.
+inline void CopySpriteName(char *pDest, char *pSrc)
+{
+	unsigned int i, j;
+	for(i=0, j=0; i < SPRITENAME_LEN-1 && pSrc[i]; i++, j++)
+	{
+		if(pSrc[i] == '\\')
+		{
+			pDest[j] = '/';
+			if(pSrc[i+1] == '\\')
+				i++;
+		}
+		else
+			pDest[j] = pSrc[i];
+	}
+
+	if(i < SPRITENAME_LEN-1)
+		pDest[j] = 0;
+	else
+		pDest[SPRITENAME_LEN-1] = 0;
 }
 
 #endif  // __STRCOPY_H__

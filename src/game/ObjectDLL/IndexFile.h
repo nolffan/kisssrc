@@ -44,6 +44,33 @@ class IndexFile
 			return -1;
 		}
 
+		// The same, for the files of a model.
+		int			FindFile(char *pName)
+		{
+			char name[256];
+			int i;
+
+			if(!pName)
+				return -1;
+
+			for(i=0; pName[i]; i++)
+			{
+				if(pName[i] == '\\')
+					name[i] = '/';
+				else
+					name[i] = pName[i];
+			}
+			name[i] = 0;
+
+			for(i=0; i < m_nNames; i++)
+			{
+				if(stricmp(name, m_ppNames[i]) == 0)
+					return i;
+			}
+
+			return -1;
+		}
+
 		// The same, for the names of the levels.
 		int			FindName(char *pName)
 		{

@@ -181,7 +181,23 @@ SOURCE=.\BrainShot.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\CameraCurve.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\CannonBall.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CinematicCamera.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CinematicEvent.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CinematicScript.cpp
 # End Source File
 # Begin Source File
 
@@ -218,6 +234,158 @@ SOURCE=.\DoorSliding.cpp
 # Begin Source File
 
 SOURCE=.\ElectrifiedWater.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventAmbientSound.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventBatwing.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventBossController.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventCameraFOV.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventCameraPath.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventCameraPos.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventDamageBrush.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventEarthquake.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventExplosion.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventFogFade.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventFountain.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventHellspore.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventHint.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventInventory.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventLetterbox.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventLevelVar.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventLightning.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventModel.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventMonster.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventMovePlayer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventMusic.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventNightmareChild.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventPlayer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventScript.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventScriptObject.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventSound.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventStargrave.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventStreamSound.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventSwitch.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventTorch.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventTrigger.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventTriggerGeneric.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventTurnPlayer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventUserInput.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventWater.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventWaterLeak.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EventWindow.cpp
 # End Source File
 # Begin Source File
 
@@ -382,6 +550,10 @@ SOURCE=.\SafeRef.cpp
 # Begin Source File
 
 SOURCE=.\SaveFile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScriptCommands.cpp
 # End Source File
 # Begin Source File
 

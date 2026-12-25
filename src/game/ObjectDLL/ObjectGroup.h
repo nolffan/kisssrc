@@ -120,6 +120,33 @@ class OwnerPtrList
 			return true;
 		}
 
+		int FindItem(T *pItem)
+		{
+			for(int i=0; i < m_nItems; i++)
+			{
+				if(pItem == m_pItems[i])
+					return i;
+			}
+			return -1;
+		}
+
+		// The last item goes to the place of the removed item.
+		void RemoveItem(int i)
+		{
+			if(i >= 0 && i < m_nItems)
+			{
+				m_pItems[i] = m_pItems[m_nItems-1];
+				m_nItems--;
+			}
+		}
+
+		OwnerPtrList()
+		{
+			m_nMax = 0;
+			m_nItems = 0;
+			m_pItems = 0;
+		}
+
 		OwnerPtrList(int nMax)
 		{
 			m_nItems = 0;
@@ -143,6 +170,31 @@ class OwnerPtrList
 			m_pItems = new T*[m_nMax];
 			memset(m_pItems, 0, m_nMax * sizeof(T*));
 			m_nItems = 0;
+		}
+
+		// Replaces the array. It does not delete the items.
+		void Create(int nMax)
+		{
+			m_nMax = nMax;
+			if(m_pItems)
+			{
+				delete[] m_pItems;
+				m_pItems = 0;
+			}
+			SetMax(m_nMax);
+		}
+
+		T* Find(char *pName, bool (*pfnMatch)(char *pName, T *pItem))
+		{
+			if(pfnMatch)
+			{
+				for(int i=0; i < m_nItems; i++)
+				{
+					if(pfnMatch(pName, m_pItems[i]) == true)
+						return m_pItems[i];
+				}
+			}
+			return 0;
 		}
 
 		void DeleteAll()			// 0x10100cb0 (ObjectGroup), 0x100dac30 (Marker)
@@ -293,6 +345,7 @@ class ObjectGroup : public GrowArray<HOBJECT>
 		}
 
 		bool	AddDead();		// 0x100dc710 (name ours): one more object to the count of the CGroupTrigger
+		bool	RemoveDead();	// 0x100dc750 (name ours): one less
 
 		char	m_Name[64];		// +0x10
 		HOBJECT	m_hTrigger;		// +0x50: the CGroupTrigger of the group

@@ -4,10 +4,44 @@
 // groups (0x100dc650 to 0x100dcac8) are not written yet.
 
 #include "ObjectGroup.h"
-
-void ConsolePrintf(char *pFormat, ...);		// 0x100f8f70 (name ours)
+#include "GroupTrigger.h"
+#include "Print.h"
 
 ObjectGroupMgr	*g_pObjectGroupMgr;
+
+
+bool ObjectGroup::AddDead()			// 0x100dc710
+{
+	if(!m_hTrigger)
+		return false;
+
+	HOBJECT hTrigger = m_hTrigger;
+	CGroupTrigger *pTrigger = CGroupTrigger::FromHandle(hTrigger);
+	if(!pTrigger)
+		return false;
+
+	pTrigger->m_nCount++;
+	if(pTrigger->m_nCount >= pTrigger->m_nTriggerCount)
+		pTrigger->Trigger();
+	return true;
+}
+
+
+bool ObjectGroup::RemoveDead()			// 0x100dc750
+{
+	if(!m_hTrigger)
+		return false;
+
+	HOBJECT hTrigger = m_hTrigger;
+	CGroupTrigger *pTrigger = CGroupTrigger::FromHandle(hTrigger);
+	if(!pTrigger)
+		return false;
+
+	pTrigger->m_nCount--;
+	if(pTrigger->m_nCount < 0)
+		pTrigger->m_nCount = 0;
+	return true;
+}
 
 
 // ----------------------------------------------------------------------- //
@@ -24,7 +58,7 @@ ObjectGroup* ObjectGroupMgr::AddGroup(char *pName)
 
 	if(!AddItem(pGroup))
 	{
-		ConsolePrintf("Unable to add group %s. You have too many groups in this level!", pName);
+		PrintAll("Unable to add group %s. You have too many groups in this level!", pName);
 		return 0;
 	}
 

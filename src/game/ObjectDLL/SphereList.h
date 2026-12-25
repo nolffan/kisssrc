@@ -39,6 +39,26 @@ class SphereList
 			return m_pLink;
 		}
 
+		// The same, but with the handle. False at the end of the list.
+		bool		GetNextObject(HOBJECT *phObject)
+		{
+			if(m_pLink)
+			{
+				m_pLink = m_pLink->m_pNext;
+				if(!m_pLink)
+					return false;
+			}
+			else
+			{
+				if(!m_pList || m_pList->m_nInList < 1)
+					return false;
+				m_pLink = m_pList->m_pFirstLink;
+			}
+
+			*phObject = m_pLink->m_hObject;
+			return true;
+		}
+
 		ObjectList	*m_pList;			// +0x00
 		ObjectLink	*m_pLink;			// +0x04
 };
