@@ -33,7 +33,7 @@ void CElectrifiedWater::PreCreate(ObjectCreate *pCreate, int nType)
 {
 	CVolume::PreCreate(pCreate, nType);
 	*pCreate->m_pContainerCode = CC_ELECTRIFIEDWATER;
-	CopyPathOnly(m_SurfaceSprite, "sprites\\world\\waterelect.spr");
+	CopyPathName(m_SurfaceSprite, "sprites\\world\\waterelect.spr");
 
 	if(m_SurfaceSprite[0])
 	{

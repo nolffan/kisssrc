@@ -32,7 +32,7 @@ void CColdWater::PreCreate(ObjectCreate *pCreate, int nType)
 {
 	CVolume::PreCreate(pCreate, nType);
 	*pCreate->m_pContainerCode = CC_COLDWATER;
-	CopyPathOnly(m_SurfaceSprite, "sprites\\world\\watercold.spr");
+	CopyPathName(m_SurfaceSprite, "sprites\\world\\watercold.spr");
 
 	if(m_SurfaceSprite[0])
 	{

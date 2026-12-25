@@ -52,7 +52,7 @@ inline void CopyName(char *pDest, char *pSrc)
 
 // Copies a path of at most PATHNAME_LEN-1 characters. Each '\', and each
 // pair of them, becomes one '/'. pSrc is not NULL.
-inline void CopyPathOnly(char *pDest, char *pSrc)
+inline void CopyPathName(char *pDest, char *pSrc)
 {
 	unsigned int i, j;
 	for(i=0, j=0; i < PATHNAME_LEN-1 && pSrc[i]; i++, j++)

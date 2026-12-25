@@ -44,11 +44,49 @@ class IndexFile
 			return -1;
 		}
 
+		// The same, for the names of the levels.
+		int			FindName(char *pName)
+		{
+			char name[256];
+			int i;
+
+			if(!pName)
+				return -1;
+
+			for(i=0; *pName; i++, pName++)
+			{
+				if(*pName == '\\')
+					name[i] = '/';
+				else
+					name[i] = *pName;
+			}
+			name[i] = 0;
+
+			for(i=0; i < m_nNames; i++)
+			{
+				if(stricmp(name, m_ppNames[i]) == 0)
+					return i;
+			}
+
+			return -1;
+		}
+
 		char*		GetName(int i)
 		{
 			if(i >= m_nNames)
 				return 0;
 			return m_ppNames[i];
+		}
+
+		char*		GetField(int i, int nField)
+		{
+			if(i >= m_nNames)
+				return 0;
+			if(nField >= m_nFields)
+				return 0;
+			if(!m_ppFields)
+				return 0;
+			return m_ppFields[i*m_nFields + nField];
 		}
 
 		char		**m_ppNames;		// +0x00

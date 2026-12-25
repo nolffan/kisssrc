@@ -34,7 +34,7 @@ void CSoulSoup::PreCreate(ObjectCreate *pCreate, int nType)
 {
 	CVolume::PreCreate(pCreate, nType);
 	*pCreate->m_pContainerCode = CC_SOULSOUP;
-	CopyPathOnly(m_SurfaceSprite, "sprites\\world\\watersoul.spr");
+	CopyPathName(m_SurfaceSprite, "sprites\\world\\watersoul.spr");
 
 	if(m_SurfaceSprite[0])
 	{

@@ -1,0 +1,322 @@
+// MotionMath.cpp -- vectors, rotations and curves for the motion of the objects.
+//
+// object.lto 0x100d28c0 to 0x100d32d0.
+
+#include "MotionMath.h"
+#include "Random.h"
+#include "Rotation.h"
+
+extern DVector	g_vUnknown1016de38;		// one of the axes of the world
+extern DVector	g_vUnknown1016de48;		// one of the axes of the world
+
+
+void RandomDirection(DVector *pDir)
+{
+	float z = RandomOffset(2.0f, 1.0f);
+	pDir->z = z;
+	float fRadius = (float)sqrt(1.0f - z * z);
+	float fAngle = Random(0.0f, MATH_PI * 2.0f);
+	pDir->x = (float)cos(fAngle) * fRadius;
+	pDir->y = (float)sin(fAngle) * fRadius;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	TurnDirection   [0x100d2910]
+// ----------------------------------------------------------------------- //
+
+void TurnDirection(DVector *pFrom, DVector *pTo, float fRate, float fTime, DVector *pOut)
+{
+	float fAngle = (float)acos(pFrom->x*pTo->x + pFrom->y*pTo->y + pFrom->z*pTo->z);
+	float fMax = fRate * fTime;
+
+	if(fAngle <= fMax)
+	{
+		*pOut = *pTo;
+		return;
+	}
+
+	DVector vAxis;
+	if(fAngle < MATH_PI - 0.01)
+	{
+		CrossVec(&vAxis, pFrom, pTo);
+		Normalize(&vAxis);
+	}
+	else
+	{
+		// The directions are opposite: use an axis that is not near pFrom.
+		DVector vSide;
+		if(fabs(pFrom->y) < 0.5f)
+		{
+			CrossVec(&vSide, pFrom, &g_vUnknown1016de48);
+			Normalize(&vSide);
+			CrossVec(&vAxis, pFrom, &vSide);
+		}
+		else
+		{
+			CrossVec(&vSide, pFrom, &g_vUnknown1016de38);
+			Normalize(&vSide);
+			CrossVec(&vAxis, pFrom, &vSide);
+		}
+	}
+
+	Vector3 vTurn;
+	vTurn.Cross(&vAxis, pFrom);
+	((Vector3*)pOut)->Combine(pFrom, (float)cos(fMax), &vTurn, (float)sin(fMax));
+}
+
+
+void Vector3::Combine(DVector *pA, float fA, DVector *pB, float fB)
+{
+	x = pA->x * fA + pB->x * fB;
+	y = pA->y * fA + pB->y * fB;
+	z = pA->z * fA + pB->z * fB;
+}
+
+
+void Vector3::Cross(DVector *pA, DVector *pB)
+{
+	CrossVec(this, pA, pB);
+}
+
+
+void RandomizeRotation(DRotation *pIn, DRotation *pOut, float fMaxAngle)
+{
+	DVector vAxis;
+	RandomDirection(&vAxis);
+	*pOut = *pIn;
+	((Rotation*)pOut)->RotateAroundAxis(&vAxis, Random(-fMaxAngle, fMaxAngle));
+}
+
+
+void RotateVectorY(DVector *pIn, DVector *pOut, float fAngle)
+{
+	float fSin = (float)sin(fAngle);
+	pOut->y = pIn->y;
+	float fCos = (float)cos(fAngle);
+	pOut->x = pIn->x * fCos - pIn->z * fSin;
+	pOut->z = pIn->x * fSin + pIn->z * fCos;
+}
+
+
+void RotateVector(DVector *pIn, DVector *pAxis, DVector *pOut, float fAngle)
+{
+	DVector vSide;
+	CrossVec(&vSide, pIn, pAxis);
+
+	float fCos = (float)cos(fAngle);
+	float fSin = (float)sin(fAngle);
+	pOut->x = pIn->x * fCos + vSide.x * fSin;
+	pOut->y = pIn->y * fCos + vSide.y * fSin;
+	pOut->z = pIn->z * fCos + vSide.z * fSin;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	ChangeSpeed   [0x100d2da0]
+// ----------------------------------------------------------------------- //
+
+float ChangeSpeed(float fTime, float fAccel, float fSpeed, float fNewSpeed, float *pSpeed)
+{
+	if(fAccel < 0.001f)
+	{
+		*pSpeed = fSpeed;
+		return (float)fabs(fTime * fSpeed);
+	}
+
+	float fDiff = fNewSpeed - fSpeed;
+	if(fDiff < 0.0f)
+		fAccel = -fAccel;
+
+	float fNeeded = fDiff / fAccel;
+	if(fNeeded > fTime)
+	{
+		*pSpeed = fDiff / fNeeded * fTime + fSpeed;
+		return (float)fabs((fTime * fAccel * 0.5f + fSpeed) * fTime);
+	}
+
+	*pSpeed = fNewSpeed;
+	return (float)fabs((fNeeded * fAccel * 0.5f + fSpeed) * fNeeded + (fTime - fNeeded) * fNewSpeed);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	TurnToTarget   [0x100d2e60]
+// ----------------------------------------------------------------------- //
+
+void TurnToTarget(DVector *pForward, DVector *pTarget, DVector *pUp, float fRate, float fTime)
+{
+	DVector vRight;
+
+	if(pForward->y > 0.99f)
+	{
+		vRight.x = 1.0f;
+		vRight.z = 0.0f;
+	}
+	else
+	{
+		vRight.x = pForward->z;
+		vRight.z = -pForward->x;
+	}
+	vRight.y = 0.0f;
+
+	float fInv = 1.0f / (float)sqrt(vRight.x*vRight.x + vRight.z*vRight.z);
+	vRight.x *= fInv;
+	vRight.z *= fInv;
+
+	float fSide = vRight.x*pTarget->x + vRight.y*pTarget->y + vRight.z*pTarget->z;
+	if(fSide >= 0.501f || fSide <= -0.501f)
+	{
+		float fMax = fRate * fTime;
+		float fAngle = (float)acos(pForward->x*pTarget->x + pForward->y*pTarget->y + pForward->z*pTarget->z);
+		if(fAngle <= fMax)
+			fMax = fAngle;
+		if(fSide < 0.0f)
+			fMax *= -1.0f;
+
+		Rotation rRot;
+		DVector vUp;
+		g_pServerDE->AlignRotation(&rRot, pForward, pUp);
+		g_pServerDE->RotateAroundAxis(&rRot, pUp, fMax);
+		g_pServerDE->GetRotationVectors(&rRot, &vUp, &vRight, pForward);
+	}
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	AimAtHeight   [0x100d2fe0]
+//
+//	PURPOSE:	Gives the direction pDir, but with the height of pTo.
+// ----------------------------------------------------------------------- //
+
+void AimAtHeight(DVector *pDir, DVector *pFrom, DVector *pTo, DVector *pOut)
+{
+	float dx = pTo->x - pFrom->x;
+	float dz = pTo->z - pFrom->z;
+	float fDist = (float)sqrt(dx*dx + dz*dz);
+
+	pOut->x = pDir->x * fDist;
+	pOut->y = pDir->y * fDist;
+	pOut->z = pDir->z * fDist;
+
+	DVector vPos;
+	vPos.x = pFrom->x + pOut->x;
+	vPos.z = pFrom->z + pOut->z;
+	vPos.y = pTo->y;
+
+	pOut->x = vPos.x - pFrom->x;
+	pOut->y = vPos.y - pFrom->y;
+	pOut->z = vPos.z - pFrom->z;
+	Normalize(pOut);
+}
+
+
+// The corners of a box: the nearest and the farthest in the direction of a plane.
+struct BoxCorners
+{
+				~BoxCorners()	{}				// 0x100d31f0
+
+	int			m_nSides;
+	DVector		m_vNear;
+	DVector		m_vFar;
+};
+
+
+int BoxPlaneSides(DVector *pMin, DVector *pMax, DPlane *pPlane)
+{
+	static BoxCorners box;			// 0x1015b6dc
+
+	box.m_nSides = 0;
+
+	if(pPlane->m_Normal.x < 0.0f)
+	{
+		box.m_vNear.x = pMin->x;
+		box.m_vFar.x = pMax->x;
+	}
+	else
+	{
+		box.m_vNear.x = pMax->x;
+		box.m_vFar.x = pMin->x;
+	}
+
+	if(pPlane->m_Normal.y < 0.0f)
+	{
+		box.m_vNear.y = pMin->y;
+		box.m_vFar.y = pMax->y;
+	}
+	else
+	{
+		box.m_vNear.y = pMax->y;
+		box.m_vFar.y = pMin->y;
+	}
+
+	if(pPlane->m_Normal.z < 0.0f)
+	{
+		box.m_vNear.z = pMin->z;
+		box.m_vFar.z = pMax->z;
+	}
+	else
+	{
+		box.m_vNear.z = pMax->z;
+		box.m_vFar.z = pMin->z;
+	}
+
+	float fFar = box.m_vFar.x*pPlane->m_Normal.x + box.m_vFar.y*pPlane->m_Normal.y + box.m_vFar.z*pPlane->m_Normal.z - pPlane->m_Dist;
+	float fNear = box.m_vNear.x*pPlane->m_Normal.x + box.m_vNear.y*pPlane->m_Normal.y + box.m_vNear.z*pPlane->m_Normal.z - pPlane->m_Dist;
+
+	if(fNear >= 0.0f)
+		box.m_nSides = 1;
+	if(fFar <= 0.0f)
+		box.m_nSides |= 2;
+
+	return box.m_nSides;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	MotionCurve   [0x100d3200 to 0x100d32c0]
+// ----------------------------------------------------------------------- //
+
+MotionCurve::MotionCurve()
+{
+	m_fAccel = 1.0f;
+	m_fStart = 0.0f;
+	m_fSpeed = 0.0f;
+	m_fTime = 0.0f;
+}
+
+
+void MotionCurve::Set(float fAccel, float fSpeed, float fStart, float fTime)
+{
+	if(fAccel >= 0.001f || fAccel <= -0.001f)
+	{
+		m_fAccel = fAccel;
+		m_fSpeed = fSpeed;
+		m_fStart = fStart;
+		m_fTime = fTime;
+	}
+}
+
+
+void MotionCurve::Advance(float fTime)
+{
+	m_fTime += fTime;
+}
+
+
+float MotionCurve::GetSpeed()
+{
+	return m_fTime * m_fAccel + m_fSpeed;
+}
+
+
+float MotionCurve::GetExtreme()
+{
+	return GetPos(-(m_fSpeed / m_fAccel));
+}
+
+
+float MotionCurve::GetPos(float fTime)
+{
+	return (fTime * m_fAccel * 0.5f + m_fSpeed) * fTime + m_fStart;
+}

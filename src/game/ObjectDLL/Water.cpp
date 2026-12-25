@@ -18,7 +18,7 @@ CWater::CWater()
 {
 	m_nGravity = 3;
 	m_nFriction = 2;
-	CopyPathOnly(m_SurfaceSprite, "sprites\\world\\waterplain.spr");
+	CopyPathName(m_SurfaceSprite, "sprites\\world\\waterplain.spr");
 }
 
 
@@ -32,7 +32,7 @@ void CWater::PreCreate(ObjectCreate *pCreate, int nType)
 	CVolume::PreCreate(pCreate, nType);
 
 	if(!m_SurfaceSprite[0])
-		CopyPathOnly(m_SurfaceSprite, "sprites\\world\\waterplain.spr");
+		CopyPathName(m_SurfaceSprite, "sprites\\world\\waterplain.spr");
 
 	*pCreate->m_pContainerCode = CC_WATER;
 

@@ -1,7 +1,7 @@
 """gamediff.py -- a function of the game DLLs side by side: retail | ours.
 
     python3 progress/gamediff.py object|cshell REGEX [-a] [-i]
-    python3 progress/gamediff.py object|cshell FILE.obj:SYMBOL 0xADDR   compare
+    python3 progress/gamediff.py object|cshell FILE.obj:SYMBOL 0xADDR [SIZE]   compare
                                             a function that is not paired
 
 REGEX selects the functions of ours in out/progress/pairs.csv (the name of the
@@ -37,10 +37,11 @@ def main():
     for r in P:
         if not pat.search(r['symbol']) or r['status']=='identical' and '-i' not in sys.argv: continue
         a=int(r['shipped'],16); ob,sy=r['symbol'].split(':',1); x=[]; y=[]
+        if a not in Z: Z[a]=int(A[3]) if len(A)>3 else 512   # no known boundary
         for l in dis(['-d','--start-address=%d'%a,'--stop-address=%d'%(a+Z[a]),'out/reference/'+ref]).splitlines():
             m=re.match(r'\s*([0-9a-f]+):\t(.*?)\s*$',l)
             if m and m[2] not in('nop','int3'):
-                t=re.sub(r'0x([0-9a-f]{8})',lambda m:(sh(N[int(m[1],16)]) if int(m[1],16) in N else 'L%x'%(int(m[1],16)-a) if a<=int(m[1],16)<a+Z[a] else '@%s'%m[1]),m[2])
+                t=re.sub(r'0x([0-9a-f]{8})',lambda m:(sh(N[int(m[1],16)]) if int(m[1],16) in N else 'L%x'%(int(m[1],16)-a) if a<=int(m[1],16)<a+Z[a] else '@%s'%m[1] if 0x10000000<=int(m[1],16)<0x10180000 else '0x%x'%int(m[1],16)),m[2])
                 x.append(re.sub(r' +',' ',t).replace('DWORD PTR ',''))
         if ob not in O: O[ob]=disobj(R+ob)
         on=False

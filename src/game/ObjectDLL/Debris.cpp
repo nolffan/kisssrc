@@ -93,7 +93,7 @@ void CDebris::PreCreate(ObjectCreate *pCreate, int nType)
 			*pCreate->m_pFlags |= FLAG_SHADOW;
 			return;
 		}
-		CopyPathOnly(m_DestroySound, pText);
+		CopyPathName(m_DestroySound, pText);
 
 		prop.GetString(&pText, "Texture");
 		if(!pText || strlen(pText) > PATHNAME_LEN)
@@ -102,7 +102,7 @@ void CDebris::PreCreate(ObjectCreate *pCreate, int nType)
 			*pCreate->m_pFlags |= FLAG_SHADOW;
 			return;
 		}
-		CopyPathOnly(m_Texture, pText);
+		CopyPathName(m_Texture, pText);
 
 		prop.GetLong(&m_nMinDebris, "MinDebris");
 		prop.GetLong(&m_nMaxDebris, "MaxDebris");

@@ -15,7 +15,8 @@ class CCrate : public CWindow
 						CCrate();								// 0x1003c1f0
 		virtual			~CCrate();								// 0x1003c230
 
-		DECLARE_GAMECLASS(CCrate)								// 0x1003c190
+		DECLARE_GAMECLASS(CCrate)
+		DECLARE_FROMOBJECT(CCrate)								// 0x1003c190
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType);		// 0x1003c240
 		virtual void	LoadObject(HMESSAGEREAD hRead, DDWORD dwParam);		// 0x1003c3c0

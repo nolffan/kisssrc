@@ -257,7 +257,7 @@ void CWindow::Break()
 
 	ObjectGroup *pGroup = g_pObjectGroupMgr->FindGroup(m_GroupName);
 	if(pGroup)
-		pGroup->CountTrigger();
+		pGroup->AddDead();
 
 	ObjectMessage msg(this);
 	msg.WriteObject(m_hObject);
@@ -280,7 +280,7 @@ void CWindow::Restore()
 
 	ObjectGroup *pGroup = g_pObjectGroupMgr->FindGroup(m_GroupName);
 	if(pGroup)
-		pGroup->UncountTrigger();
+		pGroup->RemoveDead();
 }
 
 

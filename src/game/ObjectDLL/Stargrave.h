@@ -21,6 +21,8 @@ class CStargrave : public CBaseClass
 		int				m_nStage;				// +0x168
 		DBYTE			m_Unknown16c[0x18];
 		float			m_Unknown184;			// +0x184
+		DBYTE			m_Unknown188[0x14];
+		int				m_nMines;				// +0x19c
 };
 
 #endif  // __STARGRAVE_H__

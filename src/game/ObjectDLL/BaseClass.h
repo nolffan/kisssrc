@@ -18,7 +18,6 @@ struct DamageInfo;			// Damage.h
 
 // Each class has these two functions. (The names are ours.)
 // FromHandle gives NULL if the object is not of the class.
-// FromObject is the same for an object. Only some classes use it: IMPLEMENT_FROMOBJECT.
 #define DECLARE_GAMECLASS(name) \
 		static HCLASS&	GetClassHandle() \
 		{ \
@@ -26,7 +25,6 @@ struct DamageInfo;			// Damage.h
 			return hClass; \
 		} \
 		static name*	FromHandle(HOBJECT &hObject); \
-		static name*	FromObject(CBaseClass *pObject); \
 		static name*	Create(ObjectCreateStruct *pStruct);
 
 #define IMPLEMENT_GAMECLASS(name) \
@@ -46,6 +44,10 @@ struct DamageInfo;			// Damage.h
 		static HCLASS hClass = g_pServerDE->GetClass(#name); \
 		return (name*)g_pServerDE->CreateObject(hClass, pStruct); \
 	}
+
+// The same for an object. Only some classes have it.
+#define DECLARE_FROMOBJECT(name) \
+		static name*	FromObject(CBaseClass *pObject);
 
 #define IMPLEMENT_FROMOBJECT(name) \
 	name* name::FromObject(CBaseClass *pObject) \
@@ -94,6 +96,7 @@ class CBaseClass : public BaseClass
 
 		DRESULT			SetClipFlags(D_WORD flags);
 		DRESULT			SetClipToFlags(D_WORD flags);
+		DRESULT			SetDims(DVector *pMin, DVector *pMax, bool bPush);	// 0x100187f0
 
 		virtual DDWORD	EngineMessageFn(DDWORD messageID, void *pData, DFLOAT fData);
 		virtual DDWORD	ObjectMessageFn(HOBJECT hSender, DDWORD messageID, HMESSAGEREAD hRead);

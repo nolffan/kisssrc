@@ -47,7 +47,7 @@ void CBlood::PreCreate(ObjectCreate *pCreate, int nType)
 	}
 
 	m_fSurfaceHeight = 5.0f;
-	CopyPathOnly(m_SurfaceSprite, "sprites\\world\\waterblood.spr");
+	CopyPathName(m_SurfaceSprite, "sprites\\world\\waterblood.spr");
 	m_fXScaleMin = 1.0f;
 	m_fXScaleMax = 1.0f;
 	m_fYScaleMin = 1.0f;

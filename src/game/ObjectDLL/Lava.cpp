@@ -48,7 +48,7 @@ void CLava::PreCreate(ObjectCreate *pCreate, int nType)
 	}
 
 	m_fSurfaceHeight = 4.0f;
-	CopyPathOnly(m_SurfaceSprite, "sprites\\world\\waterlava.spr");
+	CopyPathName(m_SurfaceSprite, "sprites\\world\\waterlava.spr");
 	m_fXScaleMin = 2.0f;
 	m_fXScaleMax = 4.0f;
 	m_fYScaleMin = 2.0f;

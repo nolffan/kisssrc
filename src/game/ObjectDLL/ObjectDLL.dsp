@@ -177,6 +177,10 @@ SOURCE=.\MultiMgr.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Commands.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ExitTrigger.cpp
 # End Source File
 # Begin Source File
@@ -277,6 +281,10 @@ SOURCE=.\IndexFile.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\PlayerAnims.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\PlayerCamera.cpp
 # End Source File
 # Begin Source File
@@ -290,6 +298,10 @@ SOURCE=.\SessionName.cpp
 # Begin Source File
 
 SOURCE=.\ServerShell.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseAI.cpp
 # End Source File
 # Begin Source File
 
@@ -441,6 +453,10 @@ SOURCE=.\TriggerTeleportStealth.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\BaseMonster.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseClass.h
 # End Source File
 # Begin Source File
@@ -521,6 +537,10 @@ SOURCE=.\IndexFile.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\PlayerAnims.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\PlayerCamera.h
 # End Source File
 # Begin Source File
@@ -549,11 +569,87 @@ SOURCE=.\ServerShell.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\MonsterAnims.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\AIGoal.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Intersect.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseAI.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\ItemTypes.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\PickupItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\AmmoItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ArmorItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseNightmareChild.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossNode.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StarMine.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StargraveGib.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BrainShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\EyeTurret.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Boss.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossEffectBattlePoint.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossObstruction.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossBlackwell.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossBlackwellMissile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\NightmareHead.cpp
 # End Source File
 # Begin Source File
 
@@ -586,6 +682,102 @@ SOURCE=.\Starburst.h
 # Begin Source File
 
 SOURCE=.\Stargrave.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\JackInTheBox.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PickupTrigger.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SaveFile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\LevelStats.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MotionMath.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseMonster.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseSpawner.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\DeadList.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Gibs.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\NodeVolume.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScriptState.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseNightmareChild.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossNode.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\StarMine.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\StargraveGib.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Trace.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BrainShot.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\NightmareFetus.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\EyeTurret.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Boss.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossEffectBattlePoint.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossObstruction.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossBlackwell.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\NightmareHead.h
 # End Source File
 # End Target
 # End Project

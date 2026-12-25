@@ -37,8 +37,63 @@ int		StartBeam(HOBJECT hObject, char *pNode, DVector *pPos, char *pSprite, DDWOR
 void	StopBeam(int nID);													// 0x100da110
 void	StartSparks(HOBJECT hObject, char *pSprite, DVector *pPos, DVector *pDir);	// 0x100da450
 
+// A beam between two nodes of two models.
+void	StartNodeBeam(HOBJECT hObject1, char *pNode1, HOBJECT hObject2, char *pNode2, char *pSprite, DDWORD dwFlags);	// 0x100d9da0
+void	AddSpriteTrail(CBaseClass *pObject, DVector *pVec, char *pSprite, float fVal);	// 0x100da6b0
+void	AddSpinSprite(CBaseClass *pObject, DVector *pSpin, char *pSprite);				// 0x100daa00
+void	AddBurst(DVector *pPos, char *pSprite, float fVal, DBYTE nVal);					// 0x100dab00
+
+// Throws a part of a body. The velocity is pVel, the position is random in the box.
+void	SpawnGib(HOBJECT hObject, DVector *pPos, DVector *pMin, DVector *pMax, float fUnknown, DVector *pVel,
+			float fTime, int nUnknown, int nUnknown2);							// 0x100d9890
+// Copies pIn to pOut, and turns it by a random angle that is not more than fAngle.
+void	SpreadRotation(DRotation *pIn, DRotation *pOut, float fAngle);			// 0x100d2c70
+
 // Turns pFrom to pTo with a limited rate.
 void	TurnVector(DVector *pFrom, DVector *pTo, float fRate, float fTime, DVector *pOut);	// 0x100d2910
+
+extern DVector	g_vUp;					// 0x1016de48
+
+#define SPR_LIGHTNING	"sprites/credits/lightning.spr"
+
+// A direction. (The name is ours.)
+class Direction : public DVector
+{
+	public:
+
+		// Makes the length 1, and gives the old length. A short vector
+		// becomes 0, 0, 1. (0x10018a20)
+		float		Normalize()
+		{
+			float fLen = MagSqr();
+			if(fLen < 0.0001f)
+			{
+				Init(0.0f, 0.0f, 1.0f);
+				return 0.0f;
+			}
+			fLen = (float)sqrt(fLen);
+			*this *= 1.0f / fLen;
+			return fLen;
+		}
+};
+
+// A function that some points give, with a line between two points.
+class Curve
+{
+	public:
+
+					Curve();										// 0x10002c40
+					~Curve();										// 0x10002c50
+
+		void		SetLine(float x1, float y1, float x2, float y2);	// 0x10102c70
+		void		AddPoint(float x, float y);						// 0x10102ca0
+		float		Get(float x);									// 0x10102db0
+
+		DDWORD		m_Unknown00;
+		DDWORD		m_Unknown04;
+};
+
+void	AddExplosion(DVector *pPos);									// 0x100da3c0 (name ours)
 
 // A string property goes to an array of 127 characters.
 #define COPY_SCRIPTNAME(dest, src) \

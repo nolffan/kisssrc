@@ -11,7 +11,7 @@ void ConsolePrintf(char *pFormat, ...);		// 0x100f8f70 (name ours)
 ObjectGroupMgr	*g_pObjectGroupMgr;
 
 
-bool ObjectGroup::CountTrigger()			// 0x100dc710
+bool ObjectGroup::AddDead()			// 0x100dc710
 {
 	if(!m_hTrigger)
 		return false;
@@ -28,7 +28,7 @@ bool ObjectGroup::CountTrigger()			// 0x100dc710
 }
 
 
-bool ObjectGroup::UncountTrigger()			// 0x100dc750
+bool ObjectGroup::RemoveDead()			// 0x100dc750
 {
 	if(!m_hTrigger)
 		return false;

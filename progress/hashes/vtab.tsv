@@ -2995,6 +2995,7 @@ W	object.lto	?GetVector@PropReader@@QAE_NPAV?$_CVector@M@@PAD@Z	9+0	20761661f05b
 W	object.lto	?GiveTo@pamphletItem_t@@UAE_NVObjectRef@@H@Z	67,74,181+0,199+0,214+0,248+0,266+0,281+0,310+0,315	7956f799b6297493d21544f653e6eb5cb64f7ce22d61fec980c7ab7ccfd2daaa
 W	object.lto	?GiveTo@pickupItem_t@@UAE_NVObjectRef@@H@Z	9	399e5d25b01838fb6be9ddebfbfe9bfa4c173973b58dfd9546af1806cf4ca53d
 W	object.lto	?Go@LevelExit@@QAEXPAVDObject@@@Z	1+0,18	926d9729d367a17f6183c1825b6ed5980d932d3b592d0b3956998e130101957a
+W	object.lto	?HandleConsoleCommand@@YAXPAUHCLIENT_t@@PAVLMessage@@@Z	3+0,22+0,50+0,55,88+0,120+0,149+0,173+0,215+0,242+0	f6efc9f53b9c29d80e2a13198b462dd1f2b337faccba18ddaa32b9f723938de1
 W	object.lto	?HandleEndWorld@ServerShell@@QAEXPAUHCLIENT_t@@PAVLMessage@@@Z	2+0,26+0,42+0,49,55+0,86	081bac468ae03153a204fddf65714d58c82b05b9f10a1cea21d9abf956525e40
 W	object.lto	?HandleUpdate@ServerShell@@QAEXPAUHCLIENT_t@@PAVLMessage@@@Z	1+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
 W	object.lto	?InitGame@ServerShell@@QAEXXZ	115+0,160+0,171+0,193+0,210+0	6750318cbcfe9dc9415d8e5d830dd8a7d1bfc6c5d806e7bb82f39e7782e5ec53
@@ -3003,8 +3004,8 @@ W	object.lto	?InitialUpdate@CExitTrigger@@UAEXH@Z	9,27+0,55+0,72+0	6c9b8a6ec49f4
 W	object.lto	?InitialUpdate@CGroupTrigger@@UAEXH@Z	23+0,73+0,79,142+0,147,156+0,227,242+0	1c3926c82e77879a99935d8e8a17eacb4f3ae290e1fb2ed7c818580e6354a505
 W	object.lto	?InitialUpdate@CRechargeStation@@UAEXH@Z	33+0,49+0,79+0,103+0,178,187	c99e93a063db047e22e493e433fcf9294263e11055380282eaaba1d0cb15bfed
 W	object.lto	?InitialUpdate@CStarburst@@UAEXH@Z	14+0,30+0,39+0,57+0	933611f6fa6a5f759b6e44c434b280b8bcbd9bc36a29a1479f7764fb30ee8446
-W	object.lto	?InitialUpdate@CTriggerBrushCinematic@@UAEXH@Z	9,18+0,36+0	43d1c6a461fcfa222fb869d987507056439d825c97518fb62d05b3b683707cc6
 W	object.lto	?InitialUpdate@CTriggerBrushDamage@@UAEXH@Z	27,36+0	e46ef9e4273e2ea38a541e61f6aafdb2b4159c11aba19cdb361edd9e451ee915
+W	object.lto	?InitialUpdate@CTriggerBrushDoor@@UAEXH@Z	9,18+0,36+0	43d1c6a461fcfa222fb869d987507056439d825c97518fb62d05b3b683707cc6
 W	object.lto	?InitialUpdate@CTriggerBrushHellspore@@UAEXH@Z	16,25,34,43+0	57d204781a5632a3a7969fffe69f1e669ba97bce2a010c770031d73128021724
 W	object.lto	?InitialUpdate@CTriggerBrush_Secret@@UAEXH@Z	10,19+0	e46ef9e4273e2ea38a541e61f6aafdb2b4159c11aba19cdb361edd9e451ee915
 W	object.lto	?InitialUpdate@CTriggerCommand@@UAEXH@Z	15,31+0,37,98+0,103,114+0	3a6e97101ab2b60488359e54366d2fff8fc98fa582759023122293b65aa674b4
