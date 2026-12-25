@@ -12,6 +12,7 @@ class Rotation : public DRotation
 {
 	public:
 
+					Rotation()			{m_Vec.x = m_Vec.y = m_Vec.z = 0.0f; m_Spin = 1.0f;}
 					Rotation(DVector *pAxis, float fAngle);
 		void		SetAxis(DVector *pAxis, float fAngle);
 		void		SetEuler(float fYaw, float fPitch, float fRoll);

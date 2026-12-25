@@ -141,6 +141,10 @@ SOURCE=.\Sound.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\StringTable.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Timer.cpp
 # End Source File
 # Begin Source File
@@ -157,6 +161,10 @@ SOURCE=.\ExternalData.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\GameShell.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\IndexFile.cpp
 # End Source File
 # Begin Source File
@@ -165,11 +173,23 @@ SOURCE=.\PlayerObj.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\SessionName.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ServerShell.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\BaseClass.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\MarkerList.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\MultiMgr.h
 # End Source File
 # Begin Source File
 
@@ -209,7 +229,19 @@ SOURCE=.\Sound.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\StringTable.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\TickCounter.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\Timer.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponAttack.h
 # End Source File
 # Begin Source File
 
@@ -242,6 +274,10 @@ SOURCE=.\PropReader.h
 # Begin Source File
 
 SOURCE=.\SaveLoad.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\SessionName.h
 # End Source File
 # Begin Source File
 

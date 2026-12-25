@@ -26,6 +26,44 @@ class PtrList
 			return true;
 		}
 
+		PtrList(int nMax)
+		{
+			m_nItems = 0;
+			m_pItems = 0;
+			SetMax(nMax);
+		}
+
+		~PtrList()
+		{
+			DeleteAll();
+			if(m_pItems)
+			{
+				delete[] m_pItems;
+				m_pItems = 0;
+			}
+		}
+
+		void SetMax(int nMax)
+		{
+			m_nMax = nMax;
+			m_pItems = new T*[m_nMax];
+			memset(m_pItems, 0, m_nMax * sizeof(T*));
+			m_nItems = 0;
+		}
+
+		void DeleteAll()			// 0x10100cb0 (ObjectGroup), 0x100dac30 (Marker)
+		{
+			for(int i=0; i < m_nItems; i++)
+			{
+				if(m_pItems[i])
+				{
+					delete m_pItems[i];
+					m_pItems[i] = 0;
+				}
+			}
+			m_nItems = 0;
+		}
+
 		int		m_nMax;			// +0x00
 		int		m_nItems;		// +0x04
 		T		**m_pItems;		// +0x08
@@ -131,6 +169,7 @@ class ObjectGroup : public GrowArray<HOBJECT>
 	public:
 
 				ObjectGroup()	{m_Unknown50 = 0;}
+				~ObjectGroup()	{if(m_pItems) delete[] m_pItems;}	// 0x100fda10
 
 		char*	GetName()		{return m_Name;}
 
@@ -154,7 +193,11 @@ class ObjectGroupMgr : public PtrList<ObjectGroup>
 {
 	public:
 
+						ObjectGroupMgr() : PtrList<ObjectGroup>(96)	{}
+						~ObjectGroupMgr()							{DeleteAll();}
+
 		ObjectGroup*	AddGroup(char *pName);	// 0x100dcad0
+		void			RemoveObjects(ObjectList *pList);	// 0x100dca60: not written
 
 		ObjectGroup* FindGroup(char *pName)
 		{

@@ -46,6 +46,13 @@ class CacheList : public CacheHead
 {
 	public:
 
+		void		Start()				// 0x100d64e0
+		{
+			if(m_pFirst)
+				Clear();
+			m_bActive = true;
+		}
+
 		void		Add(DDWORD nType, char *pName);
 		void		CacheAll();
 		bool		Find(char *pName);
