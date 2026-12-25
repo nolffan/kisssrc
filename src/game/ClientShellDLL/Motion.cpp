@@ -432,12 +432,8 @@ static ObjectMotionInit	g_ObjectMotionInit;		// 0x201bf270
 
 void AddObjectMotion(ObjectMotion *pMotion)
 {
-	if(g_ObjectMotions.m_nItems < g_ObjectMotions.m_nMax)
-	{
-		g_ObjectMotions.m_pItems[g_ObjectMotions.m_nItems] = pMotion;
-		g_ObjectMotions.m_nItems++;
+	if(g_ObjectMotions.AddItem(pMotion))
 		g_nObjectMotions++;
-	}
 	else
 		pMotion->ClearObject();
 }

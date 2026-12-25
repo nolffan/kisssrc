@@ -129,7 +129,7 @@ class ActivePool : public Pool<T>
 			while(pItem)
 			{
 				T *pNext = (T*)pItem->m_pNextActive;
-				Pool<T>::Free(pItem);
+				FreeInUse(pItem);
 				pItem = pNext;
 			}
 			m_nActive = 0;

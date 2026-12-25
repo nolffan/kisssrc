@@ -101,8 +101,8 @@ void LightFlare::Setup(HLOCALOBJ hObject, DBYTE nId, float fOnTime, float fOffTi
 	{
 		m_fOnTime = fOnTime;
 		m_fOffTime = fOffTime;
-		m_bBlinkOff = 0;
 		m_fBlinkTime = g_pClientDE->GetTime() + m_fOnTime;
+		m_bBlinkOff = 0;
 	}
 
 	if(g_pClientDE->GetObjectType(hObject) == OT_CANVAS)

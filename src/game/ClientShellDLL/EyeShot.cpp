@@ -27,6 +27,19 @@ void EyeShotCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 }
 
 
+void EyeShotCreator::Update(float fTime)
+{
+	EyeShot *pNext;
+	for(EyeShot *pShot = m_pPool->m_pActive; pShot; pShot = pNext)
+	{
+		pNext = (EyeShot*)pShot->m_pNextActive;
+		pShot->Update(fTime);
+		if(pShot->IsDone() == true)
+			m_pPool->Free(pShot);
+	}
+}
+
+
 void EyeShotCreator::OnObjectRemove(ObjectRef &object)
 {
 	for(EyeShot *pShot = m_pPool->m_pActive; pShot; pShot = (EyeShot*)pShot->m_pNextActive)
@@ -103,9 +116,14 @@ void EyeShot::Update(float fTime)
 
 bool EyeShot::IsDone()
 {
-	if(m_hObject || (m_pCanvas && m_pCanvas->GetCount() != 0))
-		return false;
-	return true;
+	if(!m_hObject)
+	{
+		if(!m_pCanvas)
+			return true;
+		if(m_pCanvas->GetCount() == 0)
+			return true;
+	}
+	return false;
 }
 
 

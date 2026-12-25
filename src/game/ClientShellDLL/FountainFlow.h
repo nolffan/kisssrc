@@ -24,7 +24,7 @@ class FountainFlowCreator : public SfxCreator
 
 		void			DeleteLeaks();								// 0x2004fd10
 
-		HLOCALOBJ		m_hObject;					// +0x04
+		ObjectRef		m_Object; 					// +0x04
 		WaterLeak		*m_pLeak1;					// +0x08
 		WaterLeak		*m_pLeak2;					// +0x0c
 		WaterLeak		*m_pLeak3;					// +0x10

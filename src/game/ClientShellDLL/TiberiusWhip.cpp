@@ -24,14 +24,14 @@ void TiberiusWhipCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMes
 	switch(g_pClientDE->ReadFromMessageByte(hMessage))
 	{
 		case 0:
-			m_hBoss = object.m_hObject;
+			m_hBoss.m_hObject = object.m_hObject;
 			CreateWhip();
 			break;
 		case 1:
-			m_hTarget = object.m_hObject;
+			m_hTarget.m_hObject = object.m_hObject;
 			break;
 		case 2:
-			m_hPlayer = object.m_hObject;
+			m_hPlayer.m_hObject = object.m_hObject;
 			break;
 	}
 }
@@ -39,14 +39,14 @@ void TiberiusWhipCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMes
 
 void TiberiusWhipCreator::Update(float fTime)
 {
-	if(!m_hBoss)
+	if(!m_hBoss.m_hObject)
 		return;
 
 	UpdateWhip(fTime);
-	if(m_hPlayer)
+	if(m_hPlayer.m_hObject)
 	{
 		DVector vPos;
-		g_pClientDE->GetObjectPos(m_hPlayer, &vPos);
+		g_pClientDE->GetObjectPos(m_hPlayer.m_hObject, &vPos);
 		g_pClientShell->GetMoveMgr()->MoveTo(&vPos);
 	}
 }
@@ -54,15 +54,15 @@ void TiberiusWhipCreator::Update(float fTime)
 
 void TiberiusWhipCreator::OnObjectRemove(ObjectRef &object)
 {
-	if(object.m_hObject == m_hBoss)
+	if(object.m_hObject == m_hBoss.m_hObject)
 	{
-		m_hBoss = 0;
+		m_hBoss.m_hObject = 0;
 		m_Strip.Clear();
 	}
-	if(object.m_hObject == m_hTarget)
-		m_hTarget = 0;
-	if(object.m_hObject == m_hPlayer)
-		m_hPlayer = 0;
+	if(object.m_hObject == m_hTarget.m_hObject)
+		m_hTarget.m_hObject = 0;
+	if(object.m_hObject == m_hPlayer.m_hObject)
+		m_hPlayer.m_hObject = 0;
 }
 
 
@@ -81,8 +81,8 @@ void TiberiusWhipCreator::UpdateWhip(float fTime)
 
 		DVector vFrom, vTo;
 		Rotation rot;
-		g_pClientDE->GetModelNodeTransform(m_hBoss, s_pNodes[i], &vFrom, &rot);
-		if(m_hTarget)
+		g_pClientDE->GetModelNodeTransform(m_hBoss.m_hObject, s_pNodes[i], &vFrom, &rot);
+		if(m_hTarget.m_hObject)
 		{
 			if(i != 0)
 			{
@@ -92,7 +92,7 @@ void TiberiusWhipCreator::UpdateWhip(float fTime)
 				pQuad->m_Corners[3].m_Color.m_Color[3] = 0.0f;
 				continue;
 			}
-			g_pClientDE->GetObjectPos(m_hTarget, &vTo);
+			g_pClientDE->GetObjectPos(m_hTarget.m_hObject, &vTo);
 		}
 		else
 		{
@@ -100,7 +100,7 @@ void TiberiusWhipCreator::UpdateWhip(float fTime)
 			pQuad->m_Corners[1].m_Color.m_Color[3] = 1.0f;
 			pQuad->m_Corners[2].m_Color.m_Color[3] = 1.0f;
 			pQuad->m_Corners[3].m_Color.m_Color[3] = 1.0f;
-			g_pClientDE->GetModelNodeTransform(m_hBoss, s_pNodes[i+1], &vTo, &rot);
+			g_pClientDE->GetModelNodeTransform(m_hBoss.m_hObject, s_pNodes[i+1], &vTo, &rot);
 		}
 		pQuad->m_Corners[0].m_vPos = DVector(vFrom.x + WHIP_HALFWIDTH, vFrom.y, vFrom.z);
 		pQuad->m_Corners[1].m_vPos = DVector(vFrom.x - WHIP_HALFWIDTH, vFrom.y, vFrom.z);
@@ -119,8 +119,8 @@ void TiberiusWhipCreator::CreateWhip()
 	{
 		DVector vFrom, vTo;
 		Rotation rot;
-		g_pClientDE->GetModelNodeTransform(m_hBoss, s_pNodes[i], &vFrom, &rot);
-		g_pClientDE->GetModelNodeTransform(m_hBoss, s_pNodes[i+1], &vTo, &rot);
+		g_pClientDE->GetModelNodeTransform(m_hBoss.m_hObject, s_pNodes[i], &vFrom, &rot);
+		g_pClientDE->GetModelNodeTransform(m_hBoss.m_hObject, s_pNodes[i+1], &vTo, &rot);
 		m_Strip.m_Corners[0].m_vPos = DVector(vFrom.x + WHIP_HALFWIDTH, vFrom.y, vFrom.z);
 		m_Strip.m_Corners[1].m_vPos = DVector(vFrom.x - WHIP_HALFWIDTH, vFrom.y, vFrom.z);
 		m_Strip.m_Corners[2].m_vPos = DVector(vTo.x + WHIP_HALFWIDTH, vTo.y, vTo.z);

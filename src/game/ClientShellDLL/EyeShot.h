@@ -40,7 +40,7 @@ class EyeShotCreator : public SfxTimedPoolCreator<EyeShot>
 						EyeShotCreator()	{m_pPool = new ActivePool<EyeShot>(32);}	// 0x2004e630
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2004e750
-		// Update: 0x2004e7d0
+		virtual void	Update(float fTime);						// 0x2004e7d0
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x2004e8c0
 		// Clear: 0x2004e8f0
 };

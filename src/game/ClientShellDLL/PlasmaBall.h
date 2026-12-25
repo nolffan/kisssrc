@@ -29,7 +29,7 @@ class PlasmaBall : public ActiveItem
 
 		HLOCALOBJ		m_hObject;					// +0x0010
 		PlasmaSphere	m_Sphere;					// +0x0014
-		Rotation		m_Rot;						// +0x23b4
+		DRotation		m_Rot;						// +0x23b4
 		DVector			m_vSpeed;					// +0x23c4: around the three axes
 		DVector			m_vForward;					// +0x23d0
 };

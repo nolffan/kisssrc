@@ -56,7 +56,7 @@ bool IsSameWaterName(char *pName, WaterSprite *pSprite)
 {
 	if(!pName || !pSprite)
 		return false;
-	return !stricmp(pName, pSprite->m_Name);
+	return stricmp(pName, pSprite->m_Name) == 0;
 }
 
 
@@ -128,7 +128,7 @@ void WaterPoint::AddKey(int nKey, DVector *pPos, Rotation *pRot, float fSpeed)
 
 static inline bool IsSameName(char *pName1, char *pName2)
 {
-	return !strncmp(pName1, pName2, WATERNAME_LEN);
+	return strncmp(pName1, pName2, WATERNAME_LEN) == 0;
 }
 
 

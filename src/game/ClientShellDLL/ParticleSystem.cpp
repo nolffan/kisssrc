@@ -97,6 +97,12 @@ void ParticleSystem::Init()
 }
 
 
+ParticleSystem::~ParticleSystem()
+{
+	Term();
+}
+
+
 void ParticleSystem::Term()
 {
 	Clear();

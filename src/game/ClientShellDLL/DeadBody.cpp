@@ -51,7 +51,7 @@ bool DeadBodyPool::Free(DeadBody *pBody)
 			else
 				pPrev->m_pNextActive = pCur->m_pNextActive;
 			m_nActive--;
-			Pool<DeadBody>::Free(pCur);
+			FreeInUse(pCur);
 			return true;
 		}
 		pPrev = pCur;
@@ -89,7 +89,7 @@ void DeadBodyPool::FreeAll()
 	while(pBody)
 	{
 		DeadBody *pNext = pBody->m_pNextActive;
-		Pool<DeadBody>::Free(pBody);
+		FreeInUse(pBody);
 		pBody = pNext;
 	}
 	m_nActive = 0;

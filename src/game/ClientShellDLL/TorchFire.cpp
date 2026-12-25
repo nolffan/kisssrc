@@ -138,10 +138,10 @@ void TorchFire::AddFlame(DVector *pPos)
 	FlameSpawn spawn;
 
 	spawn.m_fTime = Random(m_fScale * 0.75f, m_fScale);
+	spawn.m_fEndAlpha = 0.0f;
 	VEC_COPY(spawn.m_vPos, *pPos);
 	VEC_SET(spawn.m_vVel, 0.0f, Random(15.0f, 30.0f), 0.0f);
 	VEC_INIT(spawn.m_vAccel);
-	spawn.m_fEndAlpha = 0.0f;
 	spawn.m_pSprite = m_Sprite;
 	float fScale = m_fScale * 0.75f;
 	fScale = Random(fScale * 0.1f, fScale * 0.15f);

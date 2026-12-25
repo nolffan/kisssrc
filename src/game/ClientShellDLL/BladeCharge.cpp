@@ -124,8 +124,8 @@ void BladeCharge::AddFlame(DVector *pPos)
 	FlameSpawn spawn;
 
 	spawn.m_fTime = Random(0.35f, 0.55f);
-	VEC_COPY(spawn.m_vPos, *pPos);
 	spawn.m_fEndAlpha = 0.0f;
+	VEC_COPY(spawn.m_vPos, *pPos);
 	VEC_INIT(spawn.m_vVel);
 	VEC_SET(spawn.m_vAccel, 0.0f, 50.0f, 0.0f);
 	spawn.m_pSprite = "sprites/flares/redflare.spr";

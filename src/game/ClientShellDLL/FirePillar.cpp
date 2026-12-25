@@ -46,13 +46,7 @@ bool FirePillar::IsDone()
 
 void FirePillar::SetSprite(char *pName)
 {
-	if(pName && pName[0])
-	{
-		strncpy(m_Sprite, pName, sizeof(m_Sprite)-1);
-		m_Sprite[sizeof(m_Sprite)-1] = 0;
-	}
-	else
-		m_Sprite[0] = 0;
+	m_Sprite.Set(pName);
 }
 
 

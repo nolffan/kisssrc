@@ -16,7 +16,6 @@ static SfxRegister			g_RegisterFountainFlow(SFX_FOUNTAIN, &g_FountainFlow);
 // safe only because the object is static.
 FountainFlowCreator::FountainFlowCreator()
 {
-	m_hObject = 0;
 	DeleteLeaks();
 }
 
@@ -27,9 +26,9 @@ void FountainFlowCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMes
 
 	DeleteLeaks();
 	info.m_fFloor = g_pClientDE->ReadFromMessageFloat(hMessage);
-	m_hObject = object.m_hObject;
+	m_Object.m_hObject = object.m_hObject;
 	Rotation rot;
-	g_pClientDE->GetModelNodeTransform(m_hObject, "#node_up", &info.m_vPos, &rot);
+	g_pClientDE->GetModelNodeTransform(m_Object.m_hObject, "#node_up", &info.m_vPos, &rot);
 	info.m_fSpeed = 500.0f;
 	info.m_fSpread = 0.03f;
 	m_pLeak1 = CreateWaterLeak(&info, &g_vUp);
@@ -52,15 +51,15 @@ void FountainFlowCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMes
 
 void FountainFlowCreator::Update(float fTime)
 {
-	if(!m_hObject)
+	if(!m_Object.m_hObject)
 		return;
 
 	Rotation rotObject;
-	g_pClientDE->GetObjectRotation(m_hObject, &rotObject);
+	g_pClientDE->GetObjectRotation(m_Object.m_hObject, &rotObject);
 	float fYaw = rotObject.GetYaw();
 
 	// The flags are the bits of a float.
-	DDWORD dwFlags = g_pClientDE->GetObjectUserFlags(m_hObject);
+	DDWORD dwFlags = g_pClientDE->GetObjectUserFlags(m_Object.m_hObject);
 	float fFloor = *(float*)&dwFlags;
 	m_fFloor = fFloor;
 	if(fFloor == FOUNTAIN_OFF)
@@ -78,17 +77,17 @@ void FountainFlowCreator::Update(float fTime)
 
 	Rotation rot;
 	DVector vPos;
-	g_pClientDE->GetModelNodeTransform(m_hObject, "#node1", &vPos, &rot);
+	g_pClientDE->GetModelNodeTransform(m_Object.m_hObject, "#node1", &vPos, &rot);
 	m_pLeak1->SetPos(&vPos);
 	rot.SetEuler(fYaw - MATH_CIRCLE/3.0f, -1.2217305f, 0.0f);
 	m_pLeak1->SetRotation(&rot);
 	m_pLeak1->SetFloor(m_fFloor);
-	g_pClientDE->GetModelNodeTransform(m_hObject, "#node2", &vPos, &rot);
+	g_pClientDE->GetModelNodeTransform(m_Object.m_hObject, "#node2", &vPos, &rot);
 	m_pLeak2->SetPos(&vPos);
 	rot.SetEuler(fYaw - MATH_CIRCLE*2.0f/3.0f, -1.2217305f, 0.0f);
 	m_pLeak2->SetRotation(&rot);
 	m_pLeak2->SetFloor(m_fFloor);
-	g_pClientDE->GetModelNodeTransform(m_hObject, "#node3", &vPos, &rot);
+	g_pClientDE->GetModelNodeTransform(m_Object.m_hObject, "#node3", &vPos, &rot);
 	m_pLeak3->SetPos(&vPos);
 	rot.SetEuler(fYaw, -1.2217305f, 0.0f);
 	m_pLeak3->SetRotation(&rot);
@@ -102,7 +101,7 @@ void FountainFlowCreator::Update(float fTime)
 
 void FountainFlowCreator::OnObjectRemove(ObjectRef &object)
 {
-	if(object.m_hObject == m_hObject)
+	if(object.m_hObject == m_Object.m_hObject)
 		DeleteLeaks();
 }
 
@@ -115,7 +114,7 @@ void FountainFlowCreator::Clear()
 
 void FountainFlowCreator::DeleteLeaks()
 {
-	m_hObject = 0;
+	m_Object.m_hObject = 0;
 	if(m_pLeak1)
 	{
 		delete m_pLeak1;

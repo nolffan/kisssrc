@@ -18,7 +18,7 @@ class ParticleSystem : public ActiveItem
 	public:
 
 						ParticleSystem()	{Init();}				// 0x20058b20
-						~ParticleSystem()	{Term();}				// 0x20058b40
+						~ParticleSystem();					// 0x20058b40
 
 		virtual void	Init();										// 0x20058b50
 		virtual void	Term();										// 0x20058c10

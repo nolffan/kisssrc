@@ -56,7 +56,7 @@ class FlickerLight : public ActiveItem
 	public:
 
 						FlickerLight()		{m_hObject = 0; m_fNextTime = 0.0f;}	// 0x200526a0
-						~FlickerLight()		{}						// 0x20052710
+						~FlickerLight()		{Term();}					// 0x20052710
 
 		virtual void	Init()				{m_hObject = 0; m_fNextTime = 0.0f;}	// 0x20052720
 		virtual void	Term()				{m_Light.Clear();}		// 0x20052730
