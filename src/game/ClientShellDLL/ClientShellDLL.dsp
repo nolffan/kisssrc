@@ -93,6 +93,10 @@ LINK32=link.exe
 # Name "ClientShellDLL - Win32 Debug"
 # Begin Source File
 
+SOURCE=.\Canvas.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ClientShell.cpp
 # End Source File
 # Begin Source File

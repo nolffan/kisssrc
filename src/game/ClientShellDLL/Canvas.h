@@ -6,9 +6,9 @@
 #ifndef __CANVAS_H__
 #define __CANVAS_H__
 
-#include "canvas_de.h"
 #include "EffectPool.h"
 #include "Particle.h"
+#include "canvas_de.h"
 
 
 // A sprite of a canvas, and the particle that moves it. The size is 0x58.
@@ -46,10 +46,10 @@ class LinkedItem : public EffectItem
 {
 	public:
 
-						LinkedItem()			{m_pNext = 0;}
+						LinkedItem()			{m_bUsed = false; m_pNextFree = 0; m_pNext = 0;}
 
 		virtual void	Init()					{}						// 0x2006da10
-		virtual void	Term()					{m_pNextFree = 0; m_pNext = 0;}		// 0x2006da20
+		virtual void	Term()					{m_pNext = 0; m_pPrev = 0;}			// 0x2006da20
 
 		LinkedItem		*m_pNext;					// +0x0c
 		LinkedItem		*m_pPrev;					// +0x10
@@ -63,8 +63,8 @@ class CanvasSprite : public CanvasParticle, public LinkedItem
 						CanvasSprite()			{Reset();}				// 0x2006d9d0
 		virtual			~CanvasSprite()			{Release();}			// 0x2006daa0
 
-		virtual void	Init()					{Reset();}				// 0x2006db10
-		virtual void	Term()					{Release();}			// 0x2006db20
+		virtual void	Init()					{CanvasParticle::Reset();}		// 0x2006db10
+		virtual void	Term()					{CanvasParticle::Release();}	// 0x2006db20
 };
 
 // A pool with a list of the items in use. The size is 0x18.
@@ -205,6 +205,7 @@ extern bool		g_bDrawBiased;				// 0x2010e744
 
 // pUser is the Canvas.
 void	DrawCanvas(ICanvasDraw *pDraw, HLOCALOBJ hObject, void *pUser);			// 0x2006f590
+void	DrawAllCanvas(ICanvasDraw *pDraw, HLOCALOBJ hObject, void *pUser);		// 0x2006fbc0
 // pUser is not used: the canvas is one sprite.
 void	DrawSpriteCanvas(ICanvasDraw *pDraw, HLOCALOBJ hObject, void *pUser);	// 0x2006ed80
 
