@@ -623,7 +623,7 @@ void HostMenu::StartServer()
 {
 	memset(&g_NetClient.m_Host, 0, sizeof(g_NetClient.m_Host));
 	memset(&g_NetClient.m_Game, 0, sizeof(g_NetClient.m_Game));
-	g_NetClient.m_Unknown2964 = 0;
+	g_NetClient.m_pJoin = 0;
 
 	g_NetClient.m_Host.m_Port = (DDWORD)g_pSettings->m_Group1458[16].GetFloat();
 	g_NetClient.m_Host.m_dwFlags = 0;

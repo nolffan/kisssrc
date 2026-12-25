@@ -55,6 +55,17 @@ class MenuEditBox : public MenuControl
 		void			CursorHome();					// 0x20011770
 		void			CursorEnd();					// 0x20011780
 
+		// The characters that the player can use.
+		void			SetCharacters(char *pCharacters)
+		{
+			if(pCharacters)
+			{
+				m_nType = EDITBOX_CUSTOM;
+				strncpy(m_Characters, pCharacters, MAX_EDIT_TEXT-1);
+				m_Characters[MAX_EDIT_TEXT-1] = 0;
+			}
+		}
+
 		void			StartEdit()
 		{
 			if(m_bEditing == true)

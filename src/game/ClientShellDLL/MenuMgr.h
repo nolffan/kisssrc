@@ -38,7 +38,8 @@ enum MenuDialogNumber
 	MENUDIALOG_NEWGAME = 2,		// write over the old games of the player
 	MENUDIALOG_MESSAGE = 7,
 	MENUDIALOG_LOADING = 10,
-	MENUDIALOG_CONNECTING = 12
+	MENUDIALOG_CONNECTING = 12,
+	MENUDIALOG_JOINING = 13
 };
 
 MusicState*		GetGameMusic();							// 0x2002c150: the music from before the menus
@@ -76,6 +77,8 @@ class MenuMgr
 		void			ShowIntermissionMessage(char *pText);	// 0x2002b710
 
 		MenuFont		*GetBoldFont()				{return &m_BoldFont;}
+		// The pointer goes into a char: the result is false for an address that ends with 00. (Retail.)
+		DBOOL			IsDialogOpen()				{return (DBOOL)m_pDialog;}
 		void			ShowDialog(int nDialog);		// 0x2002b800
 		void			CloseDialog();					// 0x2002bb40
 		void			SendMessage5();					// 0x2002bb80

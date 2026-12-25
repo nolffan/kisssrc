@@ -53,6 +53,14 @@ class MenuControl
 			return m_bHighlight == true ? CONTROL_HIGHLIGHT : CONTROL_NORMAL;
 		}
 
+		DDWORD			GetHeight()			{return m_nHeight;}
+
+		void			SetPos(DDWORD x, DDWORD y)
+		{
+			m_nX = x;
+			m_nY = y;
+		}
+
 		void			SetToolTip(char *pText)
 		{
 			if(pText && strlen(pText))

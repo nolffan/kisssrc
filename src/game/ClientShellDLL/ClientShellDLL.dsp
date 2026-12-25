@@ -359,5 +359,13 @@ SOURCE=.\SceneLights.cpp
 
 SOURCE=.\PlayerMenu.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\MenuListBox.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\JoinTcpMenu.cpp
+# End Source File
 # End Target
 # End Project

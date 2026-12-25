@@ -296,7 +296,7 @@ void MenuDialog::FindLinePlaces()
 	{
 		m_pFont->GetTextSize(m_Lines[i], &nWidth, &nHeight);
 		if(!nHeight)
-			nHeight = m_pFont->m_Data.m_Unknown518;
+			nHeight = m_pFont->m_Data.m_nHeight;
 		m_nLineX[i] = nCenterX - (DDWORD)nWidth / 2;
 		m_nLineY[i] = y;
 		y += nHeight;

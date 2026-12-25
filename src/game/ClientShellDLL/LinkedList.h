@@ -35,6 +35,67 @@ class LinkedList
 			m_nItems++;
 		}
 
+		// The function gives less than 0 if the first item is before the second.
+		void AddSorted(T *pItem, int (*pfnCompare)(T*, T*))	// 0x2001f5d0 (ListItem)
+		{
+			Node *pNew = 0;
+
+			if(!m_pHead)
+			{
+				Add(pItem);
+				return;
+			}
+
+			pNew = new Node;
+			pNew->m_pItem = pItem;
+			if(pfnCompare(pItem, m_pHead->m_pItem) < 0)
+			{
+				pNew->m_pNext = m_pHead;
+				m_pHead = pNew;
+				m_nItems++;
+				return;
+			}
+
+			Node *pPrev = m_pHead;
+			for(Node *pNode=m_pHead->m_pNext; pNode; pNode=pNode->m_pNext)
+			{
+				if(pfnCompare(pNode->m_pItem, pItem) > 0)
+				{
+					pNew->m_pNext = pPrev->m_pNext;
+					pPrev->m_pNext = pNew;
+					m_nItems++;
+					return;
+				}
+				pPrev = pNode;
+			}
+			pPrev->m_pNext = pNew;
+			pNew->m_pNext = 0;
+			m_nItems++;
+		}
+
+		void Remove(Node *pRemove)
+		{
+			Node *pPrev = 0;
+			Node *pNode = m_pHead;
+			while(pNode)
+			{
+				if(pNode == pRemove)
+					break;
+				pPrev = pNode;
+				pNode = pNode->m_pNext;
+			}
+			if(!pNode)
+				return;
+
+			Node *pNext = pNode->m_pNext;
+			if(pPrev)
+				pPrev->m_pNext = pNext;
+			else
+				m_pHead = pNext;
+			m_nItems--;
+			delete pNode;
+		}
+
 		void Clear()						// 0x2000d030 (KeyTrigger)
 		{
 			while(m_pHead)

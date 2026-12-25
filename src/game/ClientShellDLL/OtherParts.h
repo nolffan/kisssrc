@@ -67,12 +67,13 @@ class NetClient
 
 		bool			Init();								// 0x200bf6d0: finds the services
 		char*			GetServiceName(char *pText);		// 0x200bf850: from the text for the player; 0 if there is none
+		NetService*		FindService(char *pName);			// 0x200bf930: from the text for the player
 		void			ReadGameSettings();					// 0x200bf990: from g_pSettings to m_Game
 
 		NetService		*m_pServices;			// +0x0000
 		NetHost			m_Host;					// +0x0004
 		GameInfo		m_Game;					// +0x1050
-		int				m_Unknown2964;
+		NetSession		*m_pJoin;				// +0x2964: the game to join
 		NetSession		*m_pSessions;			// +0x2968
 		DBYTE			m_Unknown296c[0x18];
 		DBYTE			m_nID;					// +0x2984: of this client
