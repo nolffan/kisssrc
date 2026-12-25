@@ -1749,5 +1749,9 @@ SOURCE=.\DeadList.cpp
 
 SOURCE=.\ClientData.h
 # End Source File
+# Begin Source File
+
+SOURCE=.\PolyGrid.cpp
+# End Source File
 # End Target
 # End Project

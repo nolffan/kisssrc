@@ -85,9 +85,11 @@ BEGIN_CLASS(CFatLady)
 	ADD_VECTORPROP_VAL_FLAG(BoundingBox, 48.0f, 46.0f, 48.0f, PF_HIDDEN | PF_DIMS)
 END_CLASS_DEFAULT_FLAGS(CFatLady, CBaseMonster, NULL, NULL, 0)
 
+extern char	g_GubModel[];						// 0x10135d2c
+
 static char	*s_Models[] =						// 0x10135de8
 {
-	"models/creatures/fatgub.abc",
+	g_GubModel,
 	s_GibModels[0],
 	s_GibModels[1],
 	s_GibModels[2]

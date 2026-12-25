@@ -499,7 +499,7 @@ void CBladeMaster::Unknown53()
 	msg.SendToAll(MID_SFX);
 
 	SoundInfo sound;
-	sound.Play3D("sounds/monsters/BladeMaster/attack2.wav", &m_vPos, 0, SOUNDRADIUS_LARGE, 0);
+	sound.Play3D("sounds/monsters/BladeMaster/attack1.wav", &m_vPos, 0, SOUNDRADIUS_LARGE, 0);
 }
 
 

@@ -953,7 +953,7 @@ void CTickler::UpdateAI_Aggressive()
 			}
 			if(m_fTime >= m_fNextAttack && (m_bAttacking == true || m_bShooting == true))
 			{
-				DebugPrintf("Attack over at %.2f", m_fTime);
+				DebugPrintf("Attack over at = %.2f", m_fTime);
 				StopShot();
 				ResetCharge();
 				StopHit();

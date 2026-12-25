@@ -64,7 +64,7 @@ static char	*s_AttackSounds[] =						// 0x1013ae04
 
 static char	*s_Sounds[] =						// 0x1013ae10
 {
-	"sounds/monsters/unipsycho/uniWheel.wav",
+	"sounds/monsters/unipsycho/UniWheel.wav",
 	g_FireballSounds[0],
 	g_FireballSounds[1]
 };

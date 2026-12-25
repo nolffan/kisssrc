@@ -306,6 +306,20 @@ void CBaseClass::SetGroup(char *pName)
 }
 
 
+inline void NormalizeXZ(DVector *pVec)
+{
+	float fMagSqr = pVec->x*pVec->x + pVec->z*pVec->z;
+	pVec->y = 0.0f;
+	if(fMagSqr < 0.0001f)
+		pVec->Init(0.0f, 0.0f, 1.0f);
+	else
+	{
+		float fMag = (float)sqrt(fMagSqr);
+		*pVec *= 1.0f / fMag;
+	}
+}
+
+
 void CBaseClass::TurnToPoint(DVector *pPoint, float fTime, float fRate)
 {
 	Rotation rRot;
@@ -316,23 +330,14 @@ void CBaseClass::TurnToPoint(DVector *pPoint, float fTime, float fRate)
 
 	if(vForward.y < -0.001f || vForward.y > 0.001f)
 	{
-		vForward.y = 0.0f;
-		float fLen = vForward.x*vForward.x + vForward.z*vForward.z;
-		if(fLen < 0.0001f)
-			vForward.Init(0.0f, 0.0f, 1.0f);
-		else
-			vForward *= 1.0f / (float)sqrt(fLen);
+		NormalizeXZ(&vForward);
 	}
 
 	g_pServerDE->GetObjectPos(m_hObject, &vPos);
 	vDir.x = pPoint->x - vPos.x;
 	vDir.y = 0.0f;
 	vDir.z = pPoint->z - vPos.z;
-	float fLen = vDir.x*vDir.x + vDir.z*vDir.z;
-	if(fLen < 0.0001f)
-		vDir.Init(0.0f, 0.0f, 1.0f);
-	else
-		vDir *= 1.0f / (float)sqrt(fLen);
+	NormalizeXZ(&vDir);
 
 	float fAngle = (float)acos(VEC_DOT(vForward, vDir));
 	if(fAngle < 0.01f)

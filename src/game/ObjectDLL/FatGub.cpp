@@ -25,7 +25,7 @@ END_CLASS_DEFAULT(CFatGub, CBaseClass, NULL, NULL)
 BEGIN_CLASS(CGubBox)
 END_CLASS_DEFAULT(CGubBox, CBaseClass, NULL, NULL)
 
-static char		s_GubModel[] = "models/creatures/fatgub.abc";
+char		g_GubModel[] = "models/creatures/fatgub.abc";		// 0x10135d2c: FatLady.cpp also uses it
 static char		s_GubSkin[] = "skins/creatures/fatgub.dtx";
 static float	s_fGubHealth = 15.0f;
 static char		*s_pGubSounds[] =
@@ -118,7 +118,7 @@ void CFatGub::PreCreate(ObjectCreate *pCreate, int nType)
 	{
 		pCreate->m_pStruct->m_ObjectType = OT_MODEL;
 		*pCreate->m_pFlags = FLAG_VISIBLE | FLAG_GRAVITY | FLAG_TOUCH_NOTIFY | 0x20;
-		pCreate->SetFilename(s_GubModel);
+		pCreate->SetFilename(g_GubModel);
 		pCreate->SetSkinName(s_GubSkin);
 		*pCreate->m_pScale = m_vSize;
 	}

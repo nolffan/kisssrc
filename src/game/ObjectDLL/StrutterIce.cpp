@@ -858,7 +858,7 @@ void CStrutterIce::UpdateSpecial()		// 0x100a6540
 			}
 			break;
 		default:
-			DebugPrintf("In state AI_SPECIAL with unhandled StrutterSpecial state!!");
+			DebugPrintf("In state AI_SPECIAL with unhandled StrutterIceSpecial state!!");
 	}
 }
 
