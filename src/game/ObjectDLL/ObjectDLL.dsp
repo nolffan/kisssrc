@@ -437,6 +437,10 @@ SOURCE=.\StumpFireball.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Tickler.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Timer.cpp
 # End Source File
 # Begin Source File

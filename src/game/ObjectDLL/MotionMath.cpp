@@ -5,6 +5,7 @@
 #include "MotionMath.h"
 #include "Random.h"
 #include "Rotation.h"
+#include "VecMath.h"
 
 extern DVector	g_vUnknown1016de38;		// one of the axes of the world
 extern DVector	g_vUnknown1016de48;		// one of the axes of the world
@@ -189,7 +190,7 @@ void TurnToTarget(DVector *pForward, DVector *pTarget, DVector *pUp, float fRate
 //	PURPOSE:	Gives the direction pDir, but with the height of pTo.
 // ----------------------------------------------------------------------- //
 
-void AimAtHeight(DVector *pDir, DVector *pFrom, DVector *pTo, DVector *pOut)
+float AimAtHeight(DVector *pDir, DVector *pFrom, DVector *pTo, DVector *pOut)
 {
 	float dx = pTo->x - pFrom->x;
 	float dz = pTo->z - pFrom->z;
@@ -207,7 +208,7 @@ void AimAtHeight(DVector *pDir, DVector *pFrom, DVector *pTo, DVector *pOut)
 	pOut->x = vPos.x - pFrom->x;
 	pOut->y = vPos.y - pFrom->y;
 	pOut->z = vPos.z - pFrom->z;
-	Normalize(pOut);
+	return NormalizeVector(*pOut);
 }
 
 

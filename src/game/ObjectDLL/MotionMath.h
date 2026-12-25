@@ -25,7 +25,7 @@ float	ChangeSpeed(float fTime, float fAccel, float fSpeed, float fNewSpeed, floa
 // Turns pForward around pUp to the side of pTarget.
 void	TurnToTarget(DVector *pForward, DVector *pTarget, DVector *pUp, float fRate, float fTime);	// 0x100d2e60
 
-void	AimAtHeight(DVector *pDir, DVector *pFrom, DVector *pTo, DVector *pOut);	// 0x100d2fe0
+float	AimAtHeight(DVector *pDir, DVector *pFrom, DVector *pTo, DVector *pOut);	// 0x100d2fe0
 
 // Gives the sides of a plane that a box touches: 1 the front, 2 the back.
 int		BoxPlaneSides(DVector *pMin, DVector *pMax, DPlane *pPlane);	// 0x100d30b0
