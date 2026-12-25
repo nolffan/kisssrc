@@ -431,9 +431,9 @@ DBOOL si_IntersectBox(DVector *pFrom, DVector *pTo, DVector *pMin, DVector *pMax
 
 	if (g_pServerMgr && (pWorld = g_pServerMgr->m_pWorldData))
 	{
+		pBsp = pWorld->m_pWorldBsp;
 		BoxTraceResult result;
 
-		pBsp = pWorld->m_pWorldBsp;
 		g_BoxTrace.Trace(pFrom, pTo, pMin, pMax, pBsp, pBsp->m_RootNode, mask, &result);
 
 		pInfo->m_bAllSolid = (DBYTE)result.m_bAllSolid;

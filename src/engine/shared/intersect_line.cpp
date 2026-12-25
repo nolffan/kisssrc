@@ -257,3 +257,184 @@ int i_IntersectLineNode(Node *pRoot, LineQuery *pQuery)
 		}
 	}
 }
+
+
+// ----------------------------------------------------------------------- //
+// KISS: a second trace of a segment, in the form of the box trace
+// (boxtrace.cpp). No function calls it. All of the names are ours.
+// ----------------------------------------------------------------------- //
+
+class SegmentTrace
+{
+public:
+
+				SegmentTrace()
+				{
+					Clear();
+				}
+
+				// KISS client 0x1cd8e40, server 0x10012c61.
+	void		Clear()
+				{
+					m_bAllSolid = 0;
+					m_bStartSolid = 0;
+					m_bInOpen = 1;
+					m_Fraction = 1.0f;
+					m_pNode = 0;
+					m_Unknown_0x54 = 0;
+					m_Mask = 1;
+					VEC_INIT(m_Start);
+					VEC_INIT(m_End);
+					VEC_INIT(m_HitPos);
+					VEC_INIT(m_Unknown_0x30);
+					VEC_INIT(m_Unknown_0x3c);
+				}
+
+	int			m_bAllSolid;		// +0x00
+	int			m_bStartSolid;		// +0x04
+	int			m_bInOpen;			// +0x08
+	DVector		m_Start;			// +0x0c
+	DVector		m_End;				// +0x18
+	DVector		m_HitPos;			// +0x24
+	DVector		m_Unknown_0x30;		// +0x30 always 0
+	DVector		m_Unknown_0x3c;		// +0x3c always 0
+	D_WORD		m_Mask;				// +0x48 selects the surfaces
+	float		m_Fraction;			// +0x4c
+	Node		*m_pNode;			// +0x50 the node of the polygon
+	int			m_Unknown_0x54;		// +0x54 always 0
+};
+
+// KISS client 0x1d4c200, server 0x10049b10.
+static SegmentTrace g_SegmentTrace;
+
+
+// KISS client 0x1cd8ec0.
+// POSSIBLE RETAIL BUG: the fraction of the result is that of the part of the
+// segment in this node (frac), and not that of the full segment (fMid).
+static void i_TraceSegment_R(Node *pNode, float f1, float f2, DVector *p1, DVector *p2)
+{
+	float dot1, dot2, offset, frac, frac2, invDist, fMid;
+	DVector vMid;
+	int i, side;
+
+	if(g_SegmentTrace.m_Fraction <= f1)
+		return;
+
+	if(!pNode)
+		return;
+
+	if(pNode->m_Flags & (NF_IN|NF_OUT))
+		return;
+
+	offset = 0.0f;
+	dot1 = pNode->m_pPlane->m_Normal.x * p1->x + p1->y * pNode->m_pPlane->m_Normal.y + p1->z * pNode->m_pPlane->m_Normal.z - pNode->m_pPlane->m_Dist;
+	dot2 = pNode->m_pPlane->m_Normal.x * p2->x + p2->y * pNode->m_pPlane->m_Normal.y + p2->z * pNode->m_pPlane->m_Normal.z - pNode->m_pPlane->m_Dist;
+
+	if(dot1 >= 0.0f && dot2 >= 0.0f)
+	{
+		i_TraceSegment_R(pNode->m_Sides[1], f1, f2, p1, p2);
+		return;
+	}
+
+	if(dot1 < 0.0f && dot2 < 0.0f)
+	{
+		i_TraceSegment_R(pNode->m_Sides[0], f1, f2, p1, p2);
+		return;
+	}
+
+	// Put the crosspoint a small distance on the near side.
+	if(dot1 < dot2)
+	{
+		side = 0;
+		invDist = 1.0f / (dot1 - dot2);
+		frac2 = (dot1 + offset + INTERSECT_EPSILON) * invDist;
+		frac = (dot1 - offset + INTERSECT_EPSILON) * invDist;
+	}
+	else if(dot1 > dot2)
+	{
+		side = 1;
+		invDist = 1.0f / (dot1 - dot2);
+		frac2 = (dot1 - offset - INTERSECT_EPSILON) * invDist;
+		frac = (dot1 + offset + INTERSECT_EPSILON) * invDist;
+	}
+	else
+	{
+		side = 1;
+		frac = 1.0f;
+		frac2 = 0.0f;
+	}
+
+	// Move up to the node.
+	if(frac < 0.0f)
+		frac = 0.0f;
+	else if(frac > 1.0f)
+		frac = 1.0f;
+
+	fMid = (f2 - f1) * frac + f1;
+	for(i=0; i < 3; i++)
+		((float*)&vMid)[i] = (((float*)p2)[i] - ((float*)p1)[i]) * frac + ((float*)p1)[i];
+
+	i_TraceSegment_R(pNode->m_Sides[side], f1, fMid, p1, &vMid);
+
+	if(side == 1 && pNode->m_pPoly && (pNode->m_pPoly->m_pSurface->m_Unknown_0x5c & g_SegmentTrace.m_Mask))
+	{
+		if(InsideConvex(pNode->m_pPoly, &vMid))
+		{
+			g_SegmentTrace.m_pNode = pNode;
+			g_SegmentTrace.m_Fraction = frac;
+			return;
+		}
+	}
+
+	// Go past the node.
+	if(frac2 < 0.0f)
+		frac2 = 0.0f;
+	else if(frac2 > 1.0f)
+		frac2 = 1.0f;
+
+	fMid = (f2 - f1) * frac2 + f1;
+	for(i=0; i < 3; i++)
+		((float*)&vMid)[i] = (((float*)p2)[i] - ((float*)p1)[i]) * frac2 + ((float*)p1)[i];
+
+	i_TraceSegment_R(pNode->m_Sides[side != 1], fMid, f2, &vMid, p2);
+}
+
+
+// KISS client 0x1cd92f0. The same work as i_IntersectLineNode.
+int i_TraceSegment(WorldBsp *pBsp, LineQuery *pQuery)
+{
+	DVector *p0, *p1;
+
+	p0 = pQuery->m_pP0;
+	p1 = pQuery->m_pP1;
+
+	g_SegmentTrace.m_bAllSolid = 0;
+	g_SegmentTrace.m_bStartSolid = 0;
+	g_SegmentTrace.m_bInOpen = 1;
+	g_SegmentTrace.m_Fraction = 1.0f;
+	g_SegmentTrace.m_pNode = 0;
+	g_SegmentTrace.m_Unknown_0x54 = 0;
+	g_SegmentTrace.m_Mask = pQuery->m_ClipToFlags;
+	VEC_COPY(g_SegmentTrace.m_Start, *p0);
+	VEC_COPY(g_SegmentTrace.m_End, *p1);
+	VEC_COPY(g_SegmentTrace.m_HitPos, *p1);
+	VEC_SET(g_SegmentTrace.m_Unknown_0x30, 0.0f, 0.0f, 0.0f);
+	VEC_SET(g_SegmentTrace.m_Unknown_0x3c, 0.0f, 0.0f, 0.0f);
+
+	i_TraceSegment_R(pBsp->m_RootNode, 0.0f, 1.0f, &g_SegmentTrace.m_Start, &g_SegmentTrace.m_End);
+
+	if(g_SegmentTrace.m_Fraction == 1.0f)
+	{
+		VEC_COPY(g_SegmentTrace.m_HitPos, g_SegmentTrace.m_End);
+	}
+	else
+	{
+		VEC_SUB(g_SegmentTrace.m_HitPos, g_SegmentTrace.m_End, g_SegmentTrace.m_Start);
+		VEC_MULSCALAR(g_SegmentTrace.m_HitPos, g_SegmentTrace.m_HitPos, g_SegmentTrace.m_Fraction);
+		VEC_ADD(g_SegmentTrace.m_HitPos, g_SegmentTrace.m_HitPos, g_SegmentTrace.m_Start);
+	}
+
+	VEC_COPY(*pQuery->m_pIntersectPt, g_SegmentTrace.m_HitPos);
+	pQuery->m_pNodeHit = g_SegmentTrace.m_pNode;
+	return g_SegmentTrace.m_pNode != 0;
+}

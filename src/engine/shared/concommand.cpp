@@ -674,9 +674,10 @@ int cc_RunConfigFile2(ConsoleState *pState, char *pFilename, DDWORD flags, DDWOR
 		}
 		else
 		{
-			DDWORD iDir;
+			int iDir;
 
-			for(iDir=0; iDir < g_nResourceDirs; iDir++)
+			// The last directory is the first to try.
+			for(iDir=g_nResourceDirs-1; iDir >= 0; iDir--)
 			{
 				sprintf(fileName, "%s\\%s", g_ResourceDirs[iDir], pFilename);
 				fp = fopen(fileName, "rt");
@@ -684,7 +685,7 @@ int cc_RunConfigFile2(ConsoleState *pState, char *pFilename, DDWORD flags, DDWOR
 					break;
 			}
 
-			if(iDir >= g_nResourceDirs)
+			if(iDir < 0)
 				return FALSE;
 		}
 	}
@@ -741,9 +742,10 @@ int cc_SaveConfigFile(ConsoleState *pState, char *pFilename)
 		}
 		else
 		{
-			DDWORD iDir;
+			int iDir;
 
-			for(iDir=0; iDir < g_nResourceDirs; iDir++)
+			// The last directory is the first to try.
+			for(iDir=g_nResourceDirs-1; iDir >= 0; iDir--)
 			{
 				sprintf(fileName, "%s\\%s", g_ResourceDirs[iDir], pFilename);
 				fp = fopen(fileName, "wt");
@@ -751,7 +753,7 @@ int cc_SaveConfigFile(ConsoleState *pState, char *pFilename)
 					break;
 			}
 
-			if(iDir >= g_nResourceDirs)
+			if(iDir < 0)
 				return FALSE;
 		}
 	}

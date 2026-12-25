@@ -43,7 +43,7 @@ def main():
     if len(A)>2: P=[dict(shipped=A[2],symbol=A[1],status='by hand')]; pat=re.compile('')
     for r in P:
         if not pat.search(r['symbol']) or r['status']=='identical' and '-i' not in sys.argv: continue
-        a=int(r['shipped'],16); ob,sy=r['symbol'].split(':',1); x=[]; y=[]
+        a=int(r['shipped'],16); ob,sy=(':'+r['symbol'] if ':' not in r['symbol'] else r['symbol']).split(':',1); x=[]; y=[]
         if a not in Z: Z[a]=int(A[3]) if len(A)>3 else 512   # no known boundary
         for l in dis(['-d','--start-address=%d'%a,'--stop-address=%d'%(a+Z[a]),'out/reference/'+ref]).splitlines():
             m=re.match(r'\s*([0-9a-f]+):\t(.*?)\s*$',l)

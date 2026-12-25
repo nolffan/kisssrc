@@ -682,9 +682,9 @@ bool ci_TraceBox(DVector *pStart, DVector *pEnd, DVector *pMins, DVector *pMaxs,
 
 	if (g_pClientMgr && g_pClientMgr->m_pCurShell && (pWorld = g_pClientMgr->m_pCurShell->m_pWorld))
 	{
+		pBsp = pWorld->m_pWorldBsp;
 		BoxTraceResult result;
 
-		pBsp = pWorld->m_pWorldBsp;
 		g_BoxTrace.Trace(pStart, pEnd, pMins, pMaxs, pBsp, pBsp->m_RootNode, mask, &result);
 
 		pInfo->m_bAllSolid = (DBYTE)result.m_bAllSolid;
