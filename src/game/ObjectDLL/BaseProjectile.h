@@ -14,7 +14,7 @@ class CBaseProjectile : public CBaseClass
 	public:
 
 						CBaseProjectile(DBYTE nType=OT_MODEL);			// 0x10077480
-						~CBaseProjectile()	{}							// 0x10077530
+						~CBaseProjectile();							// 0x10077530
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x100775a0
 		virtual void	InitialUpdate(int nType);						// 0x10077650

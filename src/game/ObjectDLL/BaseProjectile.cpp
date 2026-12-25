@@ -24,6 +24,11 @@ CBaseProjectile::CBaseProjectile(DBYTE nType) : CBaseClass(nType)
 }
 
 
+CBaseProjectile::~CBaseProjectile()
+{
+}
+
+
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	CBaseProjectile::PreCreate   [0x100775a0]
 // ----------------------------------------------------------------------- //

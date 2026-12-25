@@ -36,7 +36,7 @@ struct DamageInfo
 		m_Unknown30 = 0;
 	}
 
-				DamageInfo(float fDamage, DVector vDir, DVector vPos, HOBJECT hInflictor, HOBJECT hAttacker,
+				DamageInfo(float fDamage, DVector &vDir, DVector &vPos, HOBJECT hInflictor, HOBJECT hAttacker,
 					int n24, int n28, bool b2c=false, DDWORD n30=0)
 	{
 		m_fDamage = fDamage;

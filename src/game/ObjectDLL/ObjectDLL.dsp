@@ -137,6 +137,14 @@ SOURCE=.\BaseSpawner.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BladeDisc.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BladeMaster.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Blood.cpp
 # End Source File
 # Begin Source File
