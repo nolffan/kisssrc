@@ -81,6 +81,8 @@ class CPlayerObj : public CBaseClass
 		void		Unknown_100f5d20(HMESSAGEREAD hMessage);
 		void		OnNextLevel();										// 0x100f4d60
 		void		UpdateFrame();										// 0x100f3b00
+		class CNodeVolume*	GetNodeVolume();							// 0x100f39f0
+		void		AddKillScore(int nScore);							// 0x100f54b0
 
 		// The messages from cshell.dll.
 		void		HandleUpdate(HMESSAGEREAD hMessage);				// 0x100eef90
@@ -117,7 +119,9 @@ class CPlayerObj : public CBaseClass
 		DDWORD		m_dwMoveFlags;			// +0x134: MOVE_
 		DBYTE		m_Unknown138;
 		bool		m_Unknown139;
-		DBYTE		m_Unknown13a[0x5e];
+		DBYTE		m_Unknown13a[0x6];
+		bool		m_Unknown140;			// +0x140: if true, the monsters do not attack
+		DBYTE		m_Unknown141[0x57];
 		int			m_nState;				// +0x198: 1 = alive
 		DBYTE		m_Unknown19c[0x30];
 		float		m_fHealth;				// +0x1cc

@@ -205,6 +205,10 @@ SOURCE=.\ServerShell.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BaseAI.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\TriggerBrush.cpp
 # End Source File
 # Begin Source File
@@ -349,6 +353,10 @@ SOURCE=.\TriggerTeleportStealth.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\BaseMonster.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseClass.h
 # End Source File
 # Begin Source File
@@ -461,6 +469,22 @@ SOURCE=.\ServerShell.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\MonsterAnims.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\AIGoal.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Intersect.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseAI.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\ItemTypes.cpp
 # End Source File
 # Begin Source File
@@ -522,6 +546,30 @@ SOURCE=.\LevelStats.cpp
 # Begin Source File
 
 SOURCE=.\MotionMath.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseMonster.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseSpawner.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\DeadList.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Gibs.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\NodeVolume.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScriptState.h
 # End Source File
 # End Target
 # End Project
