@@ -708,7 +708,7 @@ void CStrongman::UpdateMovement_Aggressive()
 		AIPrintf(this, "  HasGoal == DTRUE");
 		if(m_bOnGround == true)
 		{
-			GROUND_MOVEMENT(m_fRunSpeed)
+			GROUND_MOVEMENT(m_fRunSpeed, m_fTime < m_fNextAttack)
 		}
 	}
 	else

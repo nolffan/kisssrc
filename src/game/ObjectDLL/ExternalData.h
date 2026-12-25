@@ -62,7 +62,7 @@ class ExternalFloat
 {
 	public:
 
-					ExternalFloat()			{m_fValue = 0.0f; m_nFound = 0;}
+					ExternalFloat()			{m_fValue = 0.0f; m_bFound = false;}
 
 		// If there is no such item, the value is fDefault.
 		void		Load(char *pHeader, char *pItem, float fDefault);	// 0x1007d970
@@ -70,11 +70,7 @@ class ExternalFloat
 					operator float()		{return m_fValue;}
 
 		float		m_fValue;				// +0x00
-		union
-		{
-			bool	m_bFound;				// +0x04
-			int		m_nFound;
-		};
+		bool		m_bFound;				// +0x04
 };
 
 #endif  // __EXTERNALDATA_H__

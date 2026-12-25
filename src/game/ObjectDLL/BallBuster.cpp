@@ -126,7 +126,8 @@ CBallBuster* CBallBuster::FromObject(CBaseClass *pObject)		// 0x10067d90
 	if(pObject)
 	{
 		static HCLASS hClass = g_pServerDE->GetClass("CBallBuster");
-		if(g_pServerDE->IsKindOf(g_pServerDE->GetObjectClass(pObject->m_hObject), hClass))
+		HCLASS hObjectClass = g_pServerDE->GetObjectClass(pObject->m_hObject);
+		if(g_pServerDE->IsKindOf(hObjectClass, hClass))
 			return (CBallBuster*)pObject;
 	}
 	return 0;
@@ -698,12 +699,12 @@ void CBallBuster::UpdateAI_Aggressive()
 void CBallBuster::UpdateMovement_Aggressive()
 {
 	AIPrintf(this, "UpdateMovement_Aggressive: ");
-	if(m_Goal.m_bSet == true && !m_bAttacking)
+	if(m_Goal.m_bSet == true)
 	{
 		AIPrintf(this, "  HasGoal == DTRUE");
 		if(m_bOnGround == true)
 		{
-			GROUND_MOVEMENT(m_fRunSpeed)
+			GROUND_MOVEMENT(m_fRunSpeed, m_fTime < m_fNextAttack || m_fTime < m_fDeflectEnd)
 		}
 	}
 	else
@@ -751,7 +752,7 @@ void CBallBuster::SetDifficulty(int nDifficulty)		// 0x1006ab80
 // The same as an AimFrame, with the functions for the shot that goes back.
 struct ReflectFrame
 {
-	void		Spread(DVector vSize, float fAngle, DVector vOffset);
+	void		Spread(DVector vSize, float fAngle, DVector vOffset);	// 0x1006af90
 
 	DVector		m_vPos;				// +0x00
 	Rotation	m_rRot;				// +0x0c
@@ -760,7 +761,7 @@ struct ReflectFrame
 	DVector		m_vUp;				// +0x34
 };
 
-bool LineHitsSphere(DVector *pStart, DVector *pEnd, DVector *pCenter, float fRadius);
+bool LineHitsSphere(DVector *pStart, DVector *pEnd, DVector *pCenter, float fRadius);	// 0x1006b140
 
 
 bool CBallBuster::ReflectShot(AimFrame *pAim)

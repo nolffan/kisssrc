@@ -57,10 +57,30 @@ struct MonsterData
 	ExternalFloat	m_MinFireTime;			// +0x0b0
 	ExternalFloat	m_MaxFireTime;
 	ExternalFloat	m_PointValue;			// +0x0c0
-	ExternalFloat	m_Unknown0c8[14];
+	ExternalFloat	m_Unknown0c8;
+	ExternalFloat	m_Unknown0d0;
+	ExternalFloat	m_Unknown0d8;
+	ExternalFloat	m_Unknown0e0;
+	ExternalFloat	m_Unknown0e8;
+	ExternalFloat	m_Unknown0f0;
+	ExternalFloat	m_Unknown0f8;
+	ExternalFloat	m_Unknown100;
+	ExternalFloat	m_Unknown108;
+	ExternalFloat	m_Unknown110;
+	ExternalFloat	m_Unknown118;
+	ExternalFloat	m_Unknown120;
+	ExternalFloat	m_Unknown128;
+	ExternalFloat	m_Unknown130;
 	ExternalFloat	m_GubWait;				// +0x138
 	ExternalFloat	m_GibHealth;			// +0x140
-	ExternalFloat	m_Unknown148[8];
+	ExternalFloat	m_Unknown148;
+	ExternalFloat	m_Unknown150;
+	ExternalFloat	m_Unknown158;
+	ExternalFloat	m_Unknown160;
+	ExternalFloat	m_Unknown168;
+	ExternalFloat	m_Unknown170;
+	ExternalFloat	m_Unknown178;
+	ExternalFloat	m_Unknown180;
 };
 
 // Gives the numbers to a monster.
@@ -130,8 +150,8 @@ static inline void AddKillScore(HOBJECT hPlayer, int nScore)
 		pPlayer->AddKillScore(nScore);
 }
 
-// Moves on the ground to the goal with this speed. While the monster attacks, it stops.
-#define GROUND_MOVEMENT(fRun) \
+// Moves on the ground to the goal with this speed. While bStop is true, the friction stops the monster.
+#define GROUND_MOVEMENT(fRun, bStop) \
 	{ \
 		m_Goal.UpdateDirInline(m_vPos); \
 		if(m_Goal.GetDist() < m_Goal.GetRadius()) \
@@ -144,7 +164,7 @@ static inline void AddKillScore(HOBJECT hPlayer, int nScore)
 		DVector vOld, vVel, vMove; \
 		g_pPhysicsLT->GetVelocity(m_hObject, &vOld); \
 		vVel = vOld; \
-		if(m_fTime < m_fNextAttack) \
+		if(bStop) \
 			AccelerateTo(DVector(0.0f, 0.0f, 0.0f), 0.0f, &vVel, FRICTION, m_fMoveInterval); \
 		else if(m_Goal.m_nType != MOVEGOAL_TEMP) \
 		{ \
