@@ -398,7 +398,7 @@ void UnicycleModel::Update(float fTime)
 		if(fTurn < 0.0f)
 		{
 			fSide = -1.0f;
-			VEC_MULSCALAR(vVel, vVel, -1.0f);
+			vVel = vVel * -1.0f;
 			fTurn = VEC_DOT(vVel, vForward);
 		}
 		_isnan(fTurn);

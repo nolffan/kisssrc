@@ -95,7 +95,8 @@ void PoolFallMotion::Update(float fTime)
 		float fDist = VEC_MAG(vDelta);
 		if(fDist <= 30.0f)
 		{
-			float fScale = 0.05f - fDist * (1.0f/30.0f) * 0.049f;
+			float fPart = fDist * (1.0f/30.0f);
+			float fScale = 0.05f - fPart * 0.049f;
 			VEC_MULSCALAR(vDelta, vDelta, fScale);
 		}
 		else
@@ -188,7 +189,8 @@ void FallMotion::Update(float fTime)
 		float fDist = VEC_MAG(vDelta);
 		if(fDist <= 30.0f)
 		{
-			float fScale = 0.05f - fDist * (1.0f/30.0f) * 0.049f;
+			float fPart = fDist * (1.0f/30.0f);
+			float fScale = 0.05f - fPart * 0.049f;
 			VEC_MULSCALAR(vDelta, vDelta, fScale);
 		}
 		else

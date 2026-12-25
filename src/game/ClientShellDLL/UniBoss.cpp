@@ -388,7 +388,7 @@ void PipeFire::Update(float fTime)
 		m_bOn = (g_pClientDE->GetObjectUserFlags(m_Object.m_hObject) & 1) != 0;
 		if(m_bOn != true)
 			return;
-		m_Time.Set(0.0f);
+		m_Time.Set(fTime);
 	}
 	else
 	{
@@ -404,8 +404,9 @@ void PipeFire::Update(float fTime)
 		BlendSpawn spawn;
 		CopyString(spawn.m_Filename, PIPEFIRE_SPRITE, sizeof(spawn.m_Filename)-1);
 		spawn.m_vScale = g_vQuarter;
-		VEC_MULSCALAR(spawn.m_vEndScale, g_vQuarter, 0.25f);
+		spawn.m_vEndScale = spawn.m_vScale * 0.25f;
 		spawn.m_dwFlags = FLAG_VISIBLE;
+		spawn.m_fEndAlpha = 1.0f;
 		spawn.m_bUnknown12c = false;
 		spawn.m_Unknown24 = 1.0f;
 		spawn.m_vPos = s_vPipes[m_nPipe];
@@ -496,7 +497,7 @@ void CenterFire::Update(float fTime)
 		BlendSpawn spawn;
 		CopyString(spawn.m_Filename, PIPEFIRE_SPRITE, sizeof(spawn.m_Filename)-1);
 		spawn.m_vScale = g_vQuarter;
-		VEC_MULSCALAR(spawn.m_vEndScale, g_vQuarter, 0.25f);
+		spawn.m_vEndScale = spawn.m_vScale * 0.25f;
 		spawn.m_dwFlags = FLAG_VISIBLE | FLAG_SPRITECHROMAKEY;
 		spawn.m_fAlpha = 1.0f;
 		spawn.m_bUnknown12c = false;
