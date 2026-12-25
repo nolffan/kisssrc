@@ -1207,7 +1207,7 @@ void MoveMgr::CreateModel(char *pModel, char *pSkin)
 	CopyPathName(create.m_Filename, pModel);
 	CopyPathName(create.m_SkinName, pSkin);
 	create.m_ObjectType = OT_MODEL;
-	create.m_Flags = FLAG_TOUCH_NOTIFY | FLAG_GRAVITY | FLAG_STAIRSTEP | FLAG_MODELKEYS | FLAG_SOLID | FLAG_ANIMTRANSITION | 0x0a;
+	create.m_Flags = FLAG_GRAVITY | FLAG_STAIRSTEP | FLAG_MODELKEYS | FLAG_SOLID | FLAG_ANIMTRANSITION | 0x0a;
 	if(g_pClientShell->IsNetClient())
 		create.m_Flags |= FLAG_MODELTINT;
 

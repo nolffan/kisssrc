@@ -30,16 +30,17 @@ class TickCounter
 		void	Reset()				{m_nLast = 0; m_nTicks = 0;}
 
 		void	Start()				{g_pGameDE->StartCounter(&m_Counter);}
-		void	Stop()				{Add(g_pGameDE->EndCounter(&m_Counter));}		// 0x100f8bb0
 
-		void	Add(DDWORD nTicks)
+		int		Stop()						// 0x100f8bb0, 0x200031a0
 		{
+			DDWORD nTicks = g_pGameDE->EndCounter(&m_Counter);
 			m_nLast = nTicks;
 			m_nTicks += nTicks;
 			if(nTicks > m_nMaxLast)
 				m_nMaxLast = nTicks;
 			if(m_nTicks > m_nMaxTicks)
 				m_nMaxTicks = m_nTicks;
+			return m_nLast;
 		}
 
 		DDWORD	m_Unknown00;
@@ -139,11 +140,12 @@ class TickCounterMgr
 				pCounter->Start();
 		}
 
-		void Stop(int i)
+		int Stop(int i)				// 0x2002c810
 		{
 			TickCounter *pCounter = Get(i);
-			if(pCounter)
-				pCounter->Stop();
+			if(!pCounter)
+				return -1;
+			return pCounter->Stop();
 		}
 
 		int Grow()					// 0x100fd690, 0x200c6b60
@@ -161,28 +163,31 @@ class TickCounterMgr
 			return 1;
 		}
 
+		// The next one that is free, or -1.
+		int FindFree(int nAfter)	// 0x200c6cf0
+		{
+			int i;
+
+			for(i=nAfter+1; i < m_nMax; i++)
+			{
+				if(!m_pCounters[i].m_bUsed)
+					return i;
+			}
+			if(nAfter > 0)
+			{
+				for(i=0; i < nAfter; i++)
+				{
+					if(!m_pCounters[i].m_bUsed)
+						return i;
+				}
+			}
+			return -1;
+		}
+
 		int TakeFree()				// 0x100fd730
 		{
 			int nOld = m_nFree;
-			int i;
-
-			for(i=m_nFree+1; i < m_nMax; i++)
-			{
-				if(!m_pCounters[i].m_bUsed)
-					goto Found;
-			}
-			if(m_nFree > 0)
-			{
-				for(i=0; i < m_nFree; i++)
-				{
-					if(!m_pCounters[i].m_bUsed)
-						goto Found;
-				}
-			}
-			i = -1;
-
-		Found:;
-			m_nFree = i;
+			m_nFree = FindFree(m_nFree);
 			m_nUsed++;
 			m_pCounters[nOld].m_bUsed = 1;
 			return nOld;

@@ -39,6 +39,7 @@ class MoveContainer : public PoolItem
 	public:
 
 						MoveContainer()		{m_pNext = 0;}		// 0x200ba790
+						~MoveContainer()	{}					// 0x2004e5d0
 
 		virtual void	Init()				{}
 
@@ -83,10 +84,11 @@ class MoveContainerList : public Pool<MoveContainer>
 			MoveContainer *pItem = Alloc();
 			if(pItem)
 			{
-				pItem->m_pNext = m_pFirst;
+				MoveContainer *pNext = m_pFirst;
 				m_pFirst = pItem;
+				pItem->m_pNext = pNext;
 				m_nCount++;
-				MoveContainer *pNext = pItem->m_pNext;
+				pNext = pItem->m_pNext;
 				*pItem = item;
 				pItem->m_pNext = pNext;
 			}

@@ -800,18 +800,17 @@ float PlayerCamera::GetRoll(float fRoll, float *pFovX, float *pFovY)
 	m_bSway = false;
 
 	float fRate = 0.523598790f;
-	float fMax = 0.0279999990f;
+	float fMax = 0.028f;
 	bool bLeft = (dwFlags & CONTROL_STRAFELEFT) != 0;
 	bool bRight = (dwFlags & CONTROL_STRAFERIGHT) != 0;
-	if(!(dwFlags & CONTROL_RUN))
+	bool bWalk = !(dwFlags & CONTROL_RUN);
+	if(bWalk == true)
 	{
 		fRate = 0.785398185f;
 		fMax = 0.0350000001f;
 	}
 
-	bool bNewLeft = bLeft;
-	bool bNewRight = bRight;
-	if(!bNewLeft && !bNewRight)
+	if(!bLeft && !bRight)
 	{
 		if(m_bRollRight == true || m_bRollLeft == true)
 			m_fRollStop = g_pClientDE->GetTime();
@@ -837,7 +836,7 @@ float PlayerCamera::GetRoll(float fRoll, float *pFovX, float *pFovY)
 	}
 	else
 	{
-		if((bNewLeft == true && !m_bRollRight) || (bNewRight == true && !m_bRollLeft))
+		if((bLeft == true && !m_bRollRight) || (bRight == true && !m_bRollLeft))
 			m_fRollStart = g_pClientDE->GetTime();
 
 		float fSpeed = 0.0f;
@@ -848,16 +847,16 @@ float PlayerCamera::GetRoll(float fRoll, float *pFovX, float *pFovY)
 			fPart = MATH_HALFPI;
 
 		// The last key is the one that counts.
-		if(bNewLeft == true && bNewRight == true)
+		if(bLeft == true && bRight == true)
 		{
 			if(m_bRollRight == true)
-				bNewLeft = false;
+				bLeft = false;
 			else if(m_bRollLeft == true)
-				bNewRight = false;
+				bRight = false;
 		}
-		if(bNewLeft == true)
+		if(bLeft == true)
 			fSpeed = (float)cos(fPart) * fRate;
-		if(bNewRight == true)
+		if(bRight == true)
 			fSpeed = (float)cos(fPart) * fRate * -1.0f;
 
 		fRoll += g_pClientDE->GetFrameTime() * fSpeed;
@@ -867,8 +866,8 @@ float PlayerCamera::GetRoll(float fRoll, float *pFovX, float *pFovY)
 			fRoll = fMax;
 	}
 
-	m_bRollLeft = bNewRight;
-	m_bRollRight = bNewLeft;
+	m_bRollLeft = bRight;
+	m_bRollRight = bLeft;
 	return fRoll;
 }
 
@@ -893,8 +892,9 @@ float PlayerCamera::GetSpectatorRoll(float fRoll)
 		bRight = true;
 
 	float fRate = 0.523598790f;
-	float fMax = 0.0279999990f;
-	if(!(dwFlags & CONTROL_RUN))
+	float fMax = 0.028f;
+	bool bWalk = !(dwFlags & CONTROL_RUN);
+	if(bWalk == true)
 	{
 		fRate = 0.785398185f;
 		fMax = 0.349999994f;
