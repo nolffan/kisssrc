@@ -53,6 +53,7 @@ static void ClearList()
 }
 
 
+// throw(): retail has no exception frame in the destructor.
 static void RemoveFromList(CTorch *pItem) throw()
 {
 	s_List.Remove(pItem);
