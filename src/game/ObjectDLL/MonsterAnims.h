@@ -93,7 +93,7 @@ class MonsterAnims
 };
 
 // The animations of the models that are loaded.
-class MonsterAnimList : public PtrList<MonsterAnims>
+class MonsterAnimList : public PtrListBase<MonsterAnims>
 {
 	public:
 

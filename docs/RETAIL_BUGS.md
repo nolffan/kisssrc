@@ -515,3 +515,13 @@ object, but it does not mark the color as changed, as
 only after a different change of the color.
 
 Not fixed, because there is no modern build yet.
+
+### A player with the Draco stands with the animation of the Zero Cannon
+
+`object.lto` 0x100ead30 (`PlayerAnimTable::Load`,
+`src/game/ObjectDLL/PlayerAnims.cpp`). The table of the animations gives the
+name "StandAttackZeroCannon" also for the attack with the Draco. All other
+Draco animations have their own name. The table also gives "Jump" for the
+landing.
+
+Not fixed, because there is no modern build yet.

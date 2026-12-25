@@ -426,14 +426,6 @@ void LevelStats::Write(HMESSAGEWRITE hWrite)
 }
 
 
-// Copies a name with a fixed size.
-static inline void CopyName(char *pDest, char *pSrc)
-{
-	strncpy(pDest, pSrc, MAX_WORLDNAME-1);
-	pDest[MAX_WORLDNAME-1] = 0;
-}
-
-
 void LevelStats::Read(HMESSAGEREAD hRead)
 {
 	m_nCharacter = g_pServerDE->ReadFromMessageByte(hRead);

@@ -46,6 +46,19 @@ struct DamageInfo
 		m_Unknown30 = n30;
 	}
 
+				DamageInfo(HOBJECT hAttacker, HOBJECT hInflictor)
+	{
+		m_vDir.x = m_vDir.y = m_vDir.z = 0.0f;
+		m_vPos.x = m_vPos.y = m_vPos.z = 0.0f;
+		m_fDamage = 0.0f;
+		m_hAttacker = hAttacker;
+		m_hInflictor = hInflictor;
+		m_nType = 0;
+		m_Unknown28 = 0;
+		m_bKillInvulnerable = false;
+		m_Unknown30 = 0;
+	}
+
 	float		m_fDamage;			// +0x00
 	DVector		m_vDir;				// +0x04
 	DVector		m_vPos;				// +0x10

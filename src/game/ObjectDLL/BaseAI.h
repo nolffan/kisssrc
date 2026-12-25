@@ -121,6 +121,13 @@ class CBaseAI : public CBaseClass
 		int				m_nBlood;			// +0x15c: a BloodType
 };
 
+// Gives an object the dimensions of its animation.
+inline void SetDimsToAnim(HOBJECT hObject, DVector *pMin, DVector *pMax)
+{
+	g_pServerDE->GetModelAnimUserDims(hObject, pMin, pMax, g_pServerDE->GetModelAnimation(hObject));
+	g_pPhysicsLT->SetObjectDims(hObject, pMin, pMax, 0);
+}
+
 // The flags of m_dwFlags.
 #define AIF_ACCELERATE	0x01				// the velocity changes slowly
 #define AIF_FLY			0x02

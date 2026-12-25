@@ -73,6 +73,8 @@ class PlayerWeapon
 		virtual void	StopAttack();							// slot 4: 0x1005fe30
 		virtual void	Update(float fTime);					// slot 5: 0x1005fe40
 
+		int				GetID()		{return m_pType->m_nID;}
+
 		void			SetPlayer(CPlayerObj *pPlayer);			// 0x1005fc30
 		bool			IsOutOfAmmo();							// 0x1005fe50
 		CBaseClass*		Launch(CPlayerObj *pPlayer, WeaponAttack *pAttack, DBYTE nFlags);	// 0x1005fe90: LAUNCH_

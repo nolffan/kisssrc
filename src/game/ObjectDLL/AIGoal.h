@@ -10,14 +10,15 @@
 #include <math.h>
 #include "SafeRef.h"
 
+// The names are in the debug text of the retail binary, except MOVEGOAL_ENEMY.
 enum GoalType
 {
-	GOAL_NONE,
-	GOAL_AVOID,			// a step to the side; the goal before it comes back
-	GOAL_NODE,			// the link to the next node volume
-	GOAL_NODE2,			// the other end of that link
-	GOAL_ENEMY,
-	GOAL_START			// the position where the monster started
+	MOVEGOAL_NONE,
+	MOVEGOAL_TEMP,			// a step to the side; the goal before it comes back
+	MOVEGOAL_LINKSTART,			// the link to the next node volume
+	MOVEGOAL_LINKEND,			// the other end of that link
+	MOVEGOAL_ENEMY,
+	MOVEGOAL_POS			// the position where the monster started
 };
 
 // The size is 0x4c.
@@ -29,14 +30,14 @@ class AIGoal
 
 		void			Clear()								// 0x100043a0
 		{
-			m_nType = GOAL_NONE;
+			m_nType = MOVEGOAL_NONE;
 			m_bSet = false;
 			m_Object.Clear();
 			m_fDist = 0.0f;
 			m_fRadius = 64.0f;
 			m_fTime = 0.0f;
-			m_vDir.z = m_vDir.y = m_vDir.x = 0.0f;
-			m_vPos.z = m_vPos.y = m_vPos.x = 0.0f;
+			VEC_INIT(m_vDir);
+			VEC_INIT(m_vPos);
 		}
 
 		// Retail does not copy the radius here.
@@ -46,22 +47,22 @@ class AIGoal
 			m_nOldType = m_nType;
 			m_bOldSet = m_bSet;
 			m_OldObject.Set(m_Object);
-			m_vOldPos = m_vPos;
+			VEC_COPY(m_vOldPos, m_vPos);
 		}
 
-		void			Push()
+		__forceinline void			Push()
 		{
-			if(m_nType != GOAL_AVOID)
+			if(m_nType != MOVEGOAL_TEMP)
 			{
 				m_nOldType = m_nType;
 				m_bOldSet = m_bSet;
 				m_OldObject.Set(m_Object);
-				m_vOldPos = m_vPos;
+				VEC_COPY(m_vOldPos, m_vPos);
 				m_fOldRadius = m_fRadius;
 			}
 		}
 
-		void			CheckPos()
+		__forceinline void			CheckPos()
 		{
 			_isnan(m_vPos.x);
 			_isnan(m_vPos.y);
@@ -73,7 +74,7 @@ class AIGoal
 			m_nType = m_nOldType;
 			m_bSet = m_bOldSet;
 			m_Object.Set(m_OldObject);
-			m_vPos = m_vOldPos;
+			VEC_COPY(m_vPos, m_vOldPos);
 			m_fRadius = m_fOldRadius;
 			CheckPos();
 			if(m_Object)
@@ -83,7 +84,7 @@ class AIGoal
 
 		void			Set(int nType, DVector vPos, HOBJECT hObject, float fRadius)	// 0x10072d60
 		{
-			if(nType == GOAL_NONE)
+			if(nType == MOVEGOAL_NONE)
 				return;
 
 			Push();
@@ -91,11 +92,15 @@ class AIGoal
 			m_nType = nType;
 			m_Object.Set(hObject);
 			m_fRadius = fRadius;
-			m_vPos = vPos;
+			VEC_COPY(m_vPos, vPos);
 			m_bSet = true;
 			m_fTime = g_pServerDE->GetTime();
 			CheckPos();
 		}
+
+		DVector			GetPos()		{return m_vPos;}
+		DVector			GetDir()		{return m_vDir;}
+		float			GetDist()		{return m_fDist;}
 
 		void			Update()
 		{
@@ -104,7 +109,7 @@ class AIGoal
 		}
 
 		// The direction and the distance to the goal, without the height.
-		void			UpdateDir(DVector &vPos)
+		__forceinline void			UpdateDir(DVector &vPos)
 		{
 			m_vDir.x = m_vPos.x - vPos.x;
 			m_vDir.y = 0.0f;
@@ -153,8 +158,8 @@ class AIStuck
 
 		void			Reset(DVector *pPos, DVector *pForward, float fTime)		// 0x1006f550
 		{
-			m_vPos = *pPos;
-			m_vForward = *pForward;
+			VEC_COPY(m_vPos, *pPos);
+			VEC_COPY(m_vForward, *pForward);
 			m_fTime = fTime;
 			m_bStuck = false;
 		}
@@ -177,6 +182,22 @@ class AIStuck
 
 			if(fTime - m_fTime > m_fMaxTime && m_fDist < m_fMinDist)
 				m_bStuck = true;
+		}
+
+		// Gives a velocity to the monster.
+		void			SetVel(HOBJECT hObject, DVector *pVel)
+		{
+			VEC_COPY(m_vVel, *pVel);
+			g_pServerDE->SetVelocity(hObject, pVel);
+		}
+
+		// Stops the monster, but not its fall.
+		void			Stop(HOBJECT hObject, DVector *pVel, DVector *pPos, DVector *pForward, float fTime)
+		{
+			pVel->x = 0.0f;
+			pVel->z = 0.0f;
+			SetVel(hObject, pVel);
+			Reset(pPos, pForward, fTime);
 		}
 
 		void			Save(HMESSAGEWRITE hWrite);

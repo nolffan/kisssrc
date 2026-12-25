@@ -280,6 +280,7 @@ class ObjectGroup : public GrowArray<HOBJECT>
 				~ObjectGroup()	{if(m_pItems) delete[] m_pItems;}	// 0x100fda10
 
 		char*	GetName()		{return m_Name;}
+		bool	OnMonsterDead();		// 0x100dc710
 
 		void	SetName(char *pName)
 		{
@@ -291,6 +292,8 @@ class ObjectGroup : public GrowArray<HOBJECT>
 				m_Name[sizeof(m_Name)-1] = 0;
 			}
 		}
+
+		bool	AddDead();		// 0x100dc710 (name ours): one more object to the count of the CGroupTrigger
 
 		char	m_Name[64];		// +0x10
 		HOBJECT	m_hTrigger;		// +0x50: the CGroupTrigger of the group
