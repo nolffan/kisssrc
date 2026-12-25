@@ -93,13 +93,6 @@ struct CameraPlace
 // A point of the curve. The size is 0x38.
 struct CameraPoint
 {
-					CameraPoint()		{ROT_INIT(m_rRot);}
-
-	void			Set(CameraPlace *pPlace)
-	{
-		m_vPos = pPlace->m_vPos;
-		*(DRotation*)&m_rRot = pPlace->m_rRot;
-	}
 	void			SetAngles()			{m_rRot.GetYawPitch(&m_fYaw, &m_fPitch);}
 
 	void			Save(HMESSAGEWRITE hWrite);						// 0x10101e60

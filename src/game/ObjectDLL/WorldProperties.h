@@ -7,6 +7,7 @@
 #define __WORLDPROPERTIES_H__
 
 #include "BaseClass.h"
+#include "StrCopy.h"
 
 extern bool		g_bStartsWithCamera;		// 0x1016de74: the first cinematic uses the camera
 
@@ -26,7 +27,7 @@ class WorldProperties : public CBaseClass
 
 		void			PlayMusic(char *pMusic);						// 0x10104870
 
-		char			m_StartingCinematic[256];	// +0x54
+		FixedString<256>	m_StartingCinematic;	// +0x54
 };
 
 #endif  // __WORLDPROPERTIES_H__

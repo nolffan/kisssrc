@@ -76,7 +76,7 @@ BEGIN_CLASS(WorldProperties)
 	ADD_REALPROP(SkyFogNearZ, 100.0f)
 	ADD_REALPROP(SkyFogFarZ, 1000.0f)
 	ADD_STRINGPROP(EnvironmentMap, "Textures\\metal2.dtx")
-	ADD_ROTATIONPROP_FLAG(SkyPanning, PF_GROUPOWNER | PF_GROUP1)
+	PROP_DEFINEGROUP(SkyPanning, PF_GROUP1)
 	ADD_STRINGPROP_FLAG(PanSkyTexture, "Textures\\SkyPan.dtx", PF_GROUP1)
 	ADD_BOOLPROP_FLAG(PanSky, 0, PF_GROUP1)
 	ADD_REALPROP_FLAG(PanSkyOffsetX, 10.0f, PF_GROUP1)
@@ -101,10 +101,10 @@ static void SetConVarFloat(char *pName, float fVal)			// 0x10104340
 
 static void SetConVarBool(char *pName, bool bVal)			// 0x10104380
 {
-	if(bVal)
-		g_pCommonLT->SetConVar2(pName, "1.0", CONVAR_OWNER);
-	else
+	if(!bVal)
 		g_pCommonLT->SetConVar2(pName, "0.0", CONVAR_OWNER);
+	else
+		g_pCommonLT->SetConVar2(pName, "1.0", CONVAR_OWNER);
 }
 
 
@@ -112,10 +112,10 @@ static void SaveConVar(HMESSAGEWRITE hWrite, char *pName)	// 0x101043b0
 {
 	float fVal;
 	HCONSOLEVAR hVar = g_pCommonLT->GetConVar(pName);
-	if(hVar)
-		fVal = g_pCommonLT->GetVarValueFloat(hVar);
-	else
+	if(!hVar)
 		fVal = 0.0f;
+	else
+		fVal = g_pCommonLT->GetVarValueFloat(hVar);
 	g_pServerDE->WriteToMessageFloat(hWrite, fVal);
 }
 
@@ -127,13 +127,18 @@ static void LoadConVar(HMESSAGEREAD hRead, char *pName)		// 0x101043f0
 }
 
 
-static void SaveConVarString(HMESSAGEWRITE hWrite, char *pName)	// 0x10104420
+static inline char* GetConVarString(char *pName)
 {
 	HCONSOLEVAR hVar = g_pCommonLT->GetConVar(pName);
-	if(hVar)
-		g_pServerDE->WriteToMessageString(hWrite, g_pCommonLT->GetVarValueString(hVar));
-	else
-		g_pServerDE->WriteToMessageString(hWrite, 0);
+	if(!hVar)
+		return 0;
+	return g_pCommonLT->GetVarValueString(hVar);
+}
+
+
+static void SaveConVarString(HMESSAGEWRITE hWrite, char *pName)	// 0x10104420
+{
+	g_pServerDE->WriteToMessageString(hWrite, GetConVarString(pName));
 }
 
 
@@ -147,7 +152,6 @@ static void LoadConVarString(HMESSAGEREAD hRead, char *pName)	// 0x10104470
 
 WorldProperties::WorldProperties()
 {
-	m_StartingCinematic[0] = 0;
 }
 
 
@@ -166,19 +170,19 @@ void WorldProperties::PreCreate(ObjectCreate *pCreate, int nType)
 	if(nType != (int)PRECREATE_WORLDFILE)
 	{
 		g_bStartsWithCamera = false;
-		m_StartingCinematic[0] = 0;
+		m_StartingCinematic.m_Text[0] = 0;
 		return;
 	}
 
 	if(props.GetString256(cinematic, "starting_cinematic") == true && cinematic[0])
 	{
-		memcpy(m_StartingCinematic, cinematic, sizeof(m_StartingCinematic));
+		memcpy(&m_StartingCinematic, cinematic, sizeof(m_StartingCinematic));
 		CinematicScript *pScript = LoadScript(cinematic);
 		if(pScript)
 			g_bStartsWithCamera = pScript->UsesCamera();
 	}
 
-	for(int i=0; i < NUM_VARS; i++)
+	for(int i=0; i < (int)NUM_VARS; i++)
 	{
 		PropReader reader;
 		WorldVar *pVar = &s_Vars[i];
@@ -240,10 +244,10 @@ void WorldProperties::PreCreate(ObjectCreate *pCreate, int nType)
 	}
 
 	HCONSOLEVAR hVar = g_pCommonLT->GetConVar(s_Vars[0].m_pVar);
-	if(hVar)
-		PlayMusic(g_pCommonLT->GetVarValueString(hVar));
-	else
+	if(!hVar)
 		PlayMusic(0);
+	else
+		PlayMusic(g_pCommonLT->GetVarValueString(hVar));
 }
 
 
@@ -258,7 +262,7 @@ void WorldProperties::InitialUpdate(int nType)
 
 void WorldProperties::Update()
 {
-	if(!g_pServerShell->IsMultiplayer() && m_StartingCinematic[0])
+	if(!g_pServerShell->IsMultiplayer() && !m_StartingCinematic.IsEmpty())
 		PlayScript(m_StartingCinematic);
 	g_pServerDE->SetObjectState(m_hObject, OBJSTATE_INACTIVE);
 }
@@ -286,8 +290,8 @@ void WorldProperties::PlayMusic(char *pMusic)
 		}
 		if(pText)
 		{
-			args[i] = pText;
 			nArgs++;
+			args[i] = pText;
 			i++;
 			while(*pText != ' ' && *pText)
 				pText++;
@@ -310,7 +314,7 @@ void WorldProperties::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)
 {
 	CBaseClass::SaveObject(hWrite, dwParam);
 
-	for(int i=0; i < NUM_VARS; i++)
+	for(int i=0; i < (int)NUM_VARS; i++)
 	{
 		WorldVar *pVar = &s_Vars[i];
 		switch(pVar->m_nType)
@@ -356,7 +360,7 @@ void WorldProperties::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 {
 	CBaseClass::LoadObject(hRead, dwParam);
 
-	for(int i=0; i < NUM_VARS; i++)
+	for(int i=0; i < (int)NUM_VARS; i++)
 	{
 		WorldVar *pVar = &s_Vars[i];
 		switch(pVar->m_nType)

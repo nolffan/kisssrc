@@ -11,8 +11,10 @@ GibDetail	g_GibDetail;					// 0x1015bb94
 void GibDetail::Update()
 {
 	HCONSOLEVAR hVar = g_pCommonLT->GetConVar("GibDetail");
-	if(hVar)
-		m_nGibs = (int)g_pCommonLT->GetVarValueFloat(hVar);
+	float fVal;
+	if(!hVar)
+		fVal = 0.0f;
 	else
-		m_nGibs = (int)0.0f;
+		fVal = g_pCommonLT->GetVarValueFloat(hVar);
+	m_nGibs = (int)fVal;
 }

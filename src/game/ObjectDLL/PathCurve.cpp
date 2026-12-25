@@ -5,35 +5,30 @@
 #include <math.h>
 #include "BaseClass.h"
 #include "PathCurve.h"
+#include "SaveLoad.h"
 #include "VecMath.h"
 
 #define MIN_SPEED		1.0f
 
 
-inline float NormalizeDirect(DVector *pVec)
+// A vector that is too short becomes 0, 0, 1. Gives the old length.
+inline float NormalizeLength(DVector *pVec)
 {
-	float x = pVec->x, y = pVec->y, z = pVec->z;
-	float fLen = x*x + y*y + z*z;
+	float fLen = pVec->MagSqr();
 	if(fLen < 0.0001f)
 	{
-		pVec->x = 0.0f;
-		pVec->y = 0.0f;
-		pVec->z = 1.0f;
+		pVec->Init(0.0f, 0.0f, 1.0f);
 		return 0.0f;
 	}
 	fLen = (float)sqrt(fLen);
-	float fScale = 1.0f / fLen;
-	pVec->x *= fScale;
-	pVec->y *= fScale;
-	pVec->z *= fScale;
+	*pVec *= 1.0f / fLen;
 	return fLen;
 }
 
-// The direction from pFrom to pTo. Gives the length.
-inline float SetDirection(PathPoint *pFrom, PathPoint *pTo)
+// The direction from pFrom to pTo.
+inline void SetDirection(PathPoint *pFrom, PathPoint *pTo)
 {
 	VEC_SUB(pFrom->m_vVel, pTo->m_vPos, pFrom->m_vPos);
-	return NormalizeDirect(&pFrom->m_vVel);
 }
 
 
@@ -85,14 +80,16 @@ void PathCurve::Start(float fSpeed, DVector *pPos1, DVector *pPos2, DVector *pPo
 	}
 	else
 	{
-		m_fLength1 = SetDirection(m_pPoint1, m_pPoint2);
-		m_fLength2 = SetDirection(m_pPoint2, m_pPoint3);
+		SetDirection(m_pPoint1, m_pPoint2);
+		m_fLength1 = NormalizeLength(&m_pPoint1->m_vVel);
+		SetDirection(m_pPoint2, m_pPoint3);
+		m_fLength2 = NormalizeLength(&m_pPoint2->m_vVel);
 	}
 
 	m_fTime1 = m_fLength1 / fSpeed;
 	m_fTime2 = m_fLength2 / fSpeed;
-	VEC_MULSCALAR(m_pPoint1->m_vVel, m_pPoint1->m_vVel, fSpeed);
-	VEC_MULSCALAR(m_pPoint2->m_vVel, m_pPoint2->m_vVel, fSpeed);
+	m_pPoint1->m_vVel *= fSpeed;
+	m_pPoint2->m_vVel *= fSpeed;
 	m_Pos.Set(&m_pPoint1->m_vPos, &m_pPoint2->m_vPos, &m_pPoint1->m_vVel, &m_pPoint2->m_vVel, m_fTime1);
 }
 
@@ -105,9 +102,9 @@ void PathCurve::Next(float fSpeed, DVector *pPos)
 	PathPoint *pPoint = m_pPoint1;
 	m_pPoint1 = m_pPoint2;
 	m_pPoint2 = m_pPoint3;
+	m_pPoint3 = pPoint;
 	m_fTime1 = m_fTime2;
 	m_fLength1 = m_fLength2;
-	m_pPoint3 = pPoint;
 	m_pPoint3->m_vPos = *pPos;
 
 	CircleArc arc;
@@ -118,10 +115,13 @@ void PathCurve::Next(float fSpeed, DVector *pPos)
 		arc.GetTangent(fAngle2, &m_pPoint2->m_vVel);
 	}
 	else
-		m_fLength2 = SetDirection(m_pPoint2, m_pPoint3);
+	{
+		SetDirection(m_pPoint2, m_pPoint3);
+		m_fLength2 = NormalizeLength(&m_pPoint2->m_vVel);
+	}
 
 	m_fTime2 = m_fLength2 / fSpeed;
-	VEC_MULSCALAR(m_pPoint2->m_vVel, m_pPoint2->m_vVel, fSpeed);
+	m_pPoint2->m_vVel *= fSpeed;
 	m_Pos.Set(&m_pPoint1->m_vPos, &m_pPoint2->m_vPos, &m_pPoint1->m_vVel, &m_pPoint2->m_vVel, m_fTime1);
 }
 
@@ -141,11 +141,11 @@ void PathCurve::GetPos(float fTime, DVector *pPos)
 void PathCurve::Save(HMESSAGEWRITE hWrite)
 {
 	m_pPoint1->Save(hWrite);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fTime1);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fLength1);
+	SaveFloat(hWrite, m_fTime1);
+	SaveFloat(hWrite, m_fLength1);
 	m_pPoint2->Save(hWrite);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fTime2);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fLength2);
+	SaveFloat(hWrite, m_fTime2);
+	SaveFloat(hWrite, m_fLength2);
 	m_pPoint3->Save(hWrite);
 	m_Pos.Save(hWrite);
 }

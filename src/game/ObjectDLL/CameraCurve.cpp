@@ -6,6 +6,7 @@
 #include <math.h>
 #include "BaseClass.h"
 #include "CameraCurve.h"
+#include "SaveLoad.h"
 
 #define MIN_LENGTH_SQR		0.00001f
 #define MAX_LINE_DOT		0.9999f
@@ -29,20 +30,14 @@ inline float NormalizeLength(Vector3 *pVec)
 
 inline float NormalizeDirect(DVector *pVec)
 {
-	float x = pVec->x, y = pVec->y, z = pVec->z;
-	float fLen = x*x + y*y + z*z;
+	float fLen = pVec->MagSqr();
 	if(fLen < 0.0001f)
 	{
-		pVec->x = 0.0f;
-		pVec->y = 0.0f;
-		pVec->z = 1.0f;
+		pVec->Init(0.0f, 0.0f, 1.0f);
 		return 0.0f;
 	}
 	fLen = (float)sqrt(fLen);
-	float fScale = 1.0f / fLen;
-	pVec->x *= fScale;
-	pVec->y *= fScale;
-	pVec->z *= fScale;
+	*pVec *= 1.0f / fLen;
 	return fLen;
 }
 
@@ -256,10 +251,10 @@ float Cubic::Get(float fTime)
 
 void Cubic::Save(HMESSAGEWRITE hWrite)
 {
-	g_pServerDE->WriteToMessageFloat(hWrite, m_a);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_b);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_c);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_d);
+	SaveFloat(hWrite, m_a);
+	SaveFloat(hWrite, m_b);
+	SaveFloat(hWrite, m_c);
+	SaveFloat(hWrite, m_d);
 }
 
 
@@ -367,11 +362,10 @@ inline void ClampVel(float &fVel, float fLimit)
 	}
 }
 
-// The direction from pPoint to pNext. Gives the length.
-inline float SetDirection(CameraPoint *pPoint, CameraPoint *pFrom, CameraPoint *pTo)
+// The direction from pFrom to pTo.
+inline void SetDirection(CameraPoint *pPoint, CameraPoint *pFrom, CameraPoint *pTo)
 {
 	VEC_SUB(pPoint->m_vVel, pTo->m_vPos, pFrom->m_vPos);
-	return NormalizeDirect(&pPoint->m_vVel);
 }
 
 
@@ -382,11 +376,14 @@ void CameraCurve::Start(CameraPlace *pPlace1, float fTime1, CameraPlace *pPlace2
 	if(fTime2 < MIN_TIME)
 		fTime2 = MIN_TIME;
 
-	m_pPoint1->Set(pPlace1);
+	m_pPoint1->m_vPos = pPlace1->m_vPos;
+	*(DRotation*)&m_pPoint1->m_rRot = pPlace1->m_rRot;
 	m_fTime1 = fTime1;
-	m_pPoint2->Set(pPlace2);
+	m_pPoint2->m_vPos = pPlace2->m_vPos;
+	*(DRotation*)&m_pPoint2->m_rRot = pPlace2->m_rRot;
 	m_fTime2 = fTime2;
-	m_pPoint3->Set(pPlace3);
+	m_pPoint3->m_vPos = pPlace3->m_vPos;
+	*(DRotation*)&m_pPoint3->m_rRot = pPlace3->m_rRot;
 	m_pPoint1->SetAngles();
 	m_pPoint2->SetAngles();
 	m_pPoint3->SetAngles();
@@ -402,18 +399,20 @@ void CameraCurve::Start(CameraPlace *pPlace1, float fTime1, CameraPlace *pPlace2
 	}
 	else
 	{
-		m_fLength1 = SetDirection(m_pPoint1, m_pPoint1, m_pPoint2);
-		m_fLength2 = SetDirection(m_pPoint2, m_pPoint2, m_pPoint3);
+		SetDirection(m_pPoint1, m_pPoint1, m_pPoint2);
+		m_fLength1 = NormalizeDirect(&m_pPoint1->m_vVel);
+		SetDirection(m_pPoint2, m_pPoint2, m_pPoint3);
+		m_fLength2 = NormalizeDirect(&m_pPoint2->m_vVel);
 	}
 
 	float fSpeed1 = m_fLength1 / m_fTime1;
 	float fSpeed2 = m_fLength2 / m_fTime2;
-	VEC_MULSCALAR(m_pPoint1->m_vVel, m_pPoint1->m_vVel, fSpeed1);
+	m_pPoint1->m_vVel *= fSpeed1;
 
 	float fPart1 = m_fTime2 / (m_fTime2 + m_fTime1);
 	float fPart2 = 1.0f - fPart1;
 	float fSpeed = fPart2*fSpeed2 + fPart1*fSpeed1;
-	VEC_MULSCALAR(m_pPoint2->m_vVel, m_pPoint2->m_vVel, fSpeed);
+	m_pPoint2->m_vVel *= fSpeed;
 	m_Pos.Set(&m_pPoint1->m_vPos, &m_pPoint2->m_vPos, &m_pPoint1->m_vVel, &m_pPoint2->m_vVel, m_fTime1);
 
 	float fVel1 = NearAngle(m_pPoint1->m_fYaw, m_pPoint2->m_fYaw) - m_pPoint1->m_fYaw;
@@ -446,7 +445,8 @@ void CameraCurve::Next(float fTime, CameraPlace *pPlace)
 	m_fLength1 = m_fLength2;
 	m_fTime2 = fTime;
 	m_pPoint3 = pPoint;
-	m_pPoint3->Set(pPlace);
+	m_pPoint3->m_vPos = pPlace->m_vPos;
+	*(DRotation*)&m_pPoint3->m_rRot = pPlace->m_rRot;
 	m_pPoint3->SetAngles();
 
 	CircleArc arc;
@@ -457,12 +457,15 @@ void CameraCurve::Next(float fTime, CameraPlace *pPlace)
 		arc.GetTangent(fAngle2, &m_pPoint2->m_vVel);
 	}
 	else
-		m_fLength2 = SetDirection(m_pPoint2, m_pPoint2, m_pPoint3);
+	{
+		SetDirection(m_pPoint2, m_pPoint2, m_pPoint3);
+		m_fLength2 = NormalizeDirect(&m_pPoint2->m_vVel);
+	}
 
 	float fPart1 = m_fTime2 / (m_fTime1 + m_fTime2);
 	float fPart2 = 1.0f - fPart1;
 	float fSpeed = m_fLength2/m_fTime2*fPart2 + m_fLength1/m_fTime1*fPart1;
-	VEC_MULSCALAR(m_pPoint2->m_vVel, m_pPoint2->m_vVel, fSpeed);
+	m_pPoint2->m_vVel *= fSpeed;
 	m_Pos.Set(&m_pPoint1->m_vPos, &m_pPoint2->m_vPos, &m_pPoint1->m_vVel, &m_pPoint2->m_vVel, m_fTime1);
 
 	float fVel1 = NearAngle(m_pPoint1->m_fYaw, m_pPoint2->m_fYaw) - m_pPoint1->m_fYaw;
@@ -488,14 +491,17 @@ void CameraCurve::Next(float fTime, CameraPlace *pPlace)
 void CameraCurve::NextLast()
 {
 	CircleArc arc;
-	float fAngle2, fAngle3;
+	float fAngle3, fAngle2;
 	if(arc.Set(&m_pPoint1->m_vPos, &m_pPoint2->m_vPos, &m_pPoint3->m_vPos, &fAngle2, &fAngle3) == true)
 		arc.GetTangent(fAngle3, &m_pPoint3->m_vVel);
 	else
+	{
 		SetDirection(m_pPoint3, m_pPoint2, m_pPoint3);
+		NormalizeDirect(&m_pPoint3->m_vVel);
+	}
 
 	float fSpeed = m_fLength2 / m_fTime2;
-	VEC_MULSCALAR(m_pPoint3->m_vVel, m_pPoint3->m_vVel, fSpeed);
+	m_pPoint3->m_vVel *= fSpeed;
 	m_Pos.Set(&m_pPoint2->m_vPos, &m_pPoint3->m_vPos, &m_pPoint2->m_vVel, &m_pPoint3->m_vVel, m_fTime2);
 
 	m_pPoint3->m_fYawVel = (NearAngle(m_pPoint2->m_fYaw, m_pPoint3->m_fYaw) - m_pPoint2->m_fYaw) / m_fTime2;
@@ -528,11 +534,11 @@ float CameraCurve::GetPitch(float fTime)
 void CameraCurve::Save(HMESSAGEWRITE hWrite)
 {
 	m_pPoint1->Save(hWrite);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fTime1);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fLength1);
+	SaveFloat(hWrite, m_fTime1);
+	SaveFloat(hWrite, m_fLength1);
 	m_pPoint2->Save(hWrite);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fTime2);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fLength2);
+	SaveFloat(hWrite, m_fTime2);
+	SaveFloat(hWrite, m_fLength2);
 	m_pPoint3->Save(hWrite);
 	m_Pos.Save(hWrite);
 	m_Yaw.Save(hWrite);
@@ -560,10 +566,10 @@ void CameraPoint::Save(HMESSAGEWRITE hWrite)
 	g_pServerDE->WriteToMessageVector(hWrite, &m_vPos);
 	g_pServerDE->WriteToMessageVector(hWrite, &m_vVel);
 	g_pServerDE->WriteToMessageRotation(hWrite, &m_rRot);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fYaw);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fPitch);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fYawVel);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fPitchVel);
+	SaveFloat(hWrite, m_fYaw);
+	SaveFloat(hWrite, m_fPitch);
+	SaveFloat(hWrite, m_fYawVel);
+	SaveFloat(hWrite, m_fPitchVel);
 }
 
 
