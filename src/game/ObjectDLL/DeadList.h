@@ -127,6 +127,9 @@ class DeadNode : public PoolItem
 
 		virtual void	Init()			{Clear();}		// 0x1006d8a0
 
+		void			Save(HMESSAGEWRITE hWrite, DDWORD dwParam);			// 0x1007d660
+		void			Load(HMESSAGEREAD hRead, DDWORD dwParam);			// 0x1007d690
+
 		HOBJECT			m_hObject;			// +0x0c
 		float			m_fTime;			// +0x10
 		DeadNode		*m_pPrev;			// +0x14
@@ -195,7 +198,11 @@ class DeadList : public Pool<DeadNode>
 					return 0;
 			}
 
-			float fTime = g_pServerDE->GetTime();
+			return AddNode(hObject, g_pServerDE->GetTime());
+		}
+
+		HOBJECT			AddNode(HOBJECT hObject, float fTime)
+		{
 			HOBJECT hOld = 0;
 			if(m_nItems >= MAX_DEAD && m_pTail)
 			{
@@ -219,6 +226,24 @@ class DeadList : public Pool<DeadNode>
 			}
 			return hOld;
 		}
+
+		void			Clear()
+		{
+			DeadNode *pNode = m_pHead;
+			while(pNode)
+			{
+				DeadNode *pNext = pNode->m_pNext;
+				Free(pNode);
+				pNode = pNext;
+			}
+			m_pHead = 0;
+			m_pTail = 0;
+			m_nItems = 0;
+		}
+
+		void			AddSaveObject(ObjectList *pList);					// 0x1007d7a0
+		void			Save(HMESSAGEWRITE hWrite, DDWORD dwParam);			// 0x1007d7f0
+		void			Load(HMESSAGEREAD hRead, DDWORD dwParam);			// 0x1007d830
 
 		DeadNode		*m_pHead;			// +0x0c
 		DeadNode		*m_pTail;			// +0x10

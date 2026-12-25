@@ -213,6 +213,10 @@ SOURCE=.\Commands.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\DeadList.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Door.cpp
 # End Source File
 # Begin Source File
