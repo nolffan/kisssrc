@@ -57,7 +57,7 @@ BeastClawsType::BeastClawsType()
 {
 	g_BeastClaws.m_nID = ITEM_BEASTCLAWS;
 	g_BeastClaws.m_nAmmo = 0;
-	g_BeastClaws.m_Unknown08 = 1;
+	g_BeastClaws.m_nCharacter = 1;
 	g_BeastClaws.m_Unknown0c = false;
 	g_BeastClaws.m_Unknown10 = 0;
 	g_BeastClaws.m_Unknown20 = DVector(8.0f, 8.0f, 8.0f);
@@ -76,7 +76,7 @@ BeastClawsType::BeastClawsType()
 	g_BeastClaws.m_Unknownac = DVector(0.15f, 0.15f, 0.15f);
 	g_BeastClaws.m_Unknownb8 = 0.1f;
 	g_BeastClaws.m_Unknownbc = 1;
-	g_BeastClaws.m_Unknownc0 = 0;
+	g_BeastClaws.m_nSlot = 0;
 	g_BeastClaws.m_Unknownc4 = 0;
 	g_BeastClaws.m_nAmmoPerShot = 0;
 	g_BeastClaws.m_nShots = 10;

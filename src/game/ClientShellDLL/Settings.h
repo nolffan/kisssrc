@@ -22,6 +22,8 @@ struct Setting
 		return m_fValue;
 	}
 
+	bool			IsSet()			{return m_fValue != 0.0f;}
+
 	// What the setting has at +0x50. Only the pointer to the value is known.
 	struct Var
 	{
@@ -54,6 +56,13 @@ class ClientSettings
 
 		// These set a setting, and the console variable of it.
 		void			SetFloat(int nGroup, int nItem, float fVal);		// 0x200db800
+		void			SetOn(int nGroup, int nItem, bool bOn)
+		{
+			if(bOn == true)
+				SetFloat(nGroup, nItem, 1.0f);
+			else
+				SetFloat(nGroup, nItem, 0.0f);
+		}
 		void			SetText(int nGroup, int nItem, char *pText);		// 0x200db980
 		void			Apply();											// 0x200dbc90
 

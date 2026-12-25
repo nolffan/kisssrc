@@ -23,15 +23,20 @@ class DisplayMgr
 		// From 640 x 480 to the size of the screen.
 		void			ScalePos(DDWORD x, DDWORD y, int *pX, int *pY)	// 0x200e2cc0
 		{
-			float fScaleX = m_nWidth * (1.0f/640.0f);
 			float fScaleY = m_nHeight * (1.0f/480.0f);
+			float fScaleX = m_nWidth * (1.0f/640.0f);
 			*pX = (int)(x * fScaleX);
 			*pY = (int)(y * fScaleY);
 		}
 
-		DBYTE			m_Unknown000[0x20c];
-		DDWORD			m_nWidth;				// +0x20c
-		DDWORD			m_nHeight;				// +0x210
+		DBYTE			m_Unknown000[0x1e8];
+		HLOCALOBJ		m_hAimObject;			// +0x1e8: the object that the player looks at
+		int				m_nAimType;				// +0x1ec: 3 for an object that the weapons can aim at
+		DBYTE			m_Unknown1f0[8];
+		HSURFACE		m_hScreen;				// +0x1f8
+		DBYTE			m_Unknown1fc[0x10];
+		DDWORD			m_nHeight;				// +0x20c
+		DDWORD			m_nWidth;				// +0x210
 		DBYTE			m_Unknown214[0x374];
 };
 

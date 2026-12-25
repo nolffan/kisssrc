@@ -101,6 +101,118 @@ SOURCE=.\ClientUtil.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\PlayerRespawn.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\FlashEffect.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\OrbitTrail.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Explosion.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SceneMove.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HudInfo.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HudInventory.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HudMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HudItems.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HudItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\HudView.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ShotMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\DracoShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ZeroCannonShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WindBladeShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\TwisterShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ThornBladeWeapon.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\StargazeShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SpiritLanceShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ScourgeShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PunisherWeapon.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MagmaCannonShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BeastClaws.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Ribbon.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\GalaxionShot.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Fists.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ClientWeapon.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=..\Shared\ExternalData.cpp
 # End Source File
 # Begin Source File

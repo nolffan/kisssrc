@@ -65,7 +65,7 @@ ThornBladeType::ThornBladeType()
 {
 	g_ThornBlade.m_nID = ITEM_THORNBLADE;
 	g_ThornBlade.m_nAmmo = 0;
-	g_ThornBlade.m_Unknown08 = 0;
+	g_ThornBlade.m_nCharacter = 0;
 	g_ThornBlade.m_Unknown0c = false;
 	g_ThornBlade.m_Unknown10 = 32;
 	g_ThornBlade.m_Unknown20 = DVector(1.0f, 1.0f, 1.0f);
@@ -84,7 +84,7 @@ ThornBladeType::ThornBladeType()
 	g_ThornBlade.m_Unknownac = DVector(0.15f, 0.15f, 0.15f);
 	g_ThornBlade.m_Unknownb8 = 0.1f;
 	g_ThornBlade.m_Unknownbc = 20;
-	g_ThornBlade.m_Unknownc0 = 1;
+	g_ThornBlade.m_nSlot = 1;
 	g_ThornBlade.m_nAmmoPerShot = 0;
 	g_ThornBlade.m_nShots = 10;
 	g_ThornBlade.m_fStepTime = 0.01f;

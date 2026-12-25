@@ -86,6 +86,6 @@ class LevelStats
 		DDWORD			m_nSentFoundSecrets;	// +0x1e8
 };
 
-extern LevelStats	g_LevelStats;		// 0x1015b4e8
+extern LevelStats	g_LevelStats;		// 0x1015b4e8, 0x201c4b20
 
 #endif  // __LEVELSTATS_H__

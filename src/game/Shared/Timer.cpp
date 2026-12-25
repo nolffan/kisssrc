@@ -57,6 +57,12 @@ float Timer::GetDuration()
 }
 
 
+float Timer::GetLeft()
+{
+	return m_fLeft;
+}
+
+
 float Timer::GetFraction(float fTime)
 {
 	if(!m_bActive)
@@ -88,9 +94,23 @@ float Timer::GetFractionLeft()
 }
 
 
+void Timer::SetFraction(float fFraction)
+{
+	if(fFraction >= 0.0f && fFraction <= 1.0f)
+		m_fLeft = m_fDuration - fFraction * m_fDuration;
+}
+
+
 bool Timer::IsDone(float fTime)
 {
 	return GetFraction(fTime) == 1.0f;
+}
+
+
+// The time that is gone becomes the time that is left.
+void Timer::Reverse()
+{
+	m_fLeft = m_fDuration - m_fLeft;
 }
 
 

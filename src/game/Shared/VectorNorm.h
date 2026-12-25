@@ -20,6 +20,15 @@ class Vector3 : public DVector
 	public:
 
 		float	DotPtr(const DVector *p) const	{return x*p->x + y*p->y + z*p->z;}	// 0x1001ca40, 0x2005c060
+#ifdef CLIENTSHELL
+		// The direction after the hit of a surface.
+		void	Reflect(DVector *pDir, DVector *pNormal)		// 0x20089ee0
+		{
+			float fDot = VEC_DOT(*pDir, *pNormal);
+			DVector vMove = *pNormal * fDot;
+			*(DVector*)this = *pDir - (vMove + vMove);
+		}
+#endif
 		void	Cross(DVector *pA, DVector *pB);						// 0x100d2c30, 0x200b1710
 		void	Combine(DVector *pA, float fA, DVector *pB, float fB);	// 0x100d2be0, 0x200b16c0
 };

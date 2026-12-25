@@ -27,6 +27,7 @@ extern CommonLT		*g_pCommonLT;
 extern PhysicsLT	*g_pPhysicsLT;
 
 extern DVector		g_vUp;
+extern DVector	g_vAxisZ;			// 0x201c8da0
 extern DVector		g_vDown;
 
 #endif  // __GAMEENGINE_H__

@@ -54,7 +54,7 @@ FistsType::FistsType()
 {
 	g_Fists.m_nID = ITEM_FISTS;
 	g_Fists.m_nAmmo = 0;
-	g_Fists.m_Unknown08 = -1;
+	g_Fists.m_nCharacter = -1;
 	g_Fists.m_Unknown0c = true;
 	g_Fists.m_Unknown10 = 0;
 	g_Fists.m_Unknown20 = DVector(8.0f, 8.0f, 8.0f);
@@ -73,7 +73,7 @@ FistsType::FistsType()
 	g_Fists.m_Unknownac = DVector(0.15f, 0.15f, 0.15f);
 	g_Fists.m_Unknownb8 = 0.1f;
 	g_Fists.m_Unknownbc = 2;
-	g_Fists.m_Unknownc0 = 0;
+	g_Fists.m_nSlot = 0;
 	g_Fists.m_Unknownc4 = 0;
 	g_Fists.m_nAmmoPerShot = 0;
 	g_Fists.m_nShots = 1;

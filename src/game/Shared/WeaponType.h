@@ -41,7 +41,7 @@ class WeaponType
 
 		int			m_nID;				// +0x00: an ItemID
 		int			m_nAmmo;			// +0x04: an ItemID
-		int			m_Unknown08;
+		int			m_nCharacter;		// +0x08: the character that can use it, or -1
 		bool		m_Unknown0c;
 		int			m_Unknown10;
 		DVector		m_Unknown14;
@@ -63,7 +63,7 @@ class WeaponType
 		DVector		m_Unknownac;
 		float		m_Unknownb8;
 		int			m_Unknownbc;
-		int			m_Unknownc0;
+		int			m_nSlot;			// +0xc0: 1 to 6, the place in the order of the player. 0: no place
 		int			m_Unknownc4;		// not set by all types
 		int			m_nAmmoPerShot;		// +0xc8
 		int			m_nShots;			// +0xcc: the rays of a shot, or the steps of a swing

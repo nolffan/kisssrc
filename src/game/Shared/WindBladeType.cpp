@@ -67,7 +67,7 @@ WindBladeType::WindBladeType()
 {
 	g_WindBlade.m_nID = ITEM_WINDBLADE;
 	g_WindBlade.m_nAmmo = 19;
-	g_WindBlade.m_Unknown08 = -1;
+	g_WindBlade.m_nCharacter = -1;
 	g_WindBlade.m_Unknown0c = true;
 	g_WindBlade.m_Unknown10 = 32;
 	g_WindBlade.m_Unknown20 = DVector(1.0f, 1.0f, 1.0f);
@@ -88,7 +88,7 @@ WindBladeType::WindBladeType()
 	g_WindBlade.m_Unknownac = DVector(0.15f, 0.15f, 0.15f);
 	g_WindBlade.m_Unknownb8 = 0.1f;
 	g_WindBlade.m_Unknownbc = 1;
-	g_WindBlade.m_Unknownc0 = 0;
+	g_WindBlade.m_nSlot = 0;
 	g_WindBlade.m_Unknownc4 = 0;
 	g_WindBlade.m_nAmmoPerShot = 2;
 	g_WindBlade.m_nShots = 1;

@@ -18,11 +18,14 @@ class Timer
 		void		Update(float fTime);
 		float		GetElapsed();
 		float		GetDuration();
+		float		GetLeft();					// 0x200d68c0: only in cshell.dll
 		float		GetFraction(float fTime);	// 0 at the start, 1 at the end
 		float		GetFraction();
 		float		GetFractionLeft(float fTime);
 		float		GetFractionLeft();
+		void		SetFraction(float fFraction);	// 0x200d6960: only in cshell.dll
 		bool		IsDone(float fTime);
+		void		Reverse();					// 0x200d69f0: only in cshell.dll
 		bool		IsActive();
 		bool		UpdateActive(float fTime);
 		void		SetActive(bool bActive);

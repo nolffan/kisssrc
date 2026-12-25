@@ -234,7 +234,7 @@ CClientShell::CClientShell()
 	m_pInventory = 0;
 	m_pPlayerModel = 0;
 	m_Unknown1384 = 0;
-	m_Unknown1394 = 0;
+	m_nPlayerState = 0;
 	m_bInWorld = false;
 	m_Unknown139d = false;
 	m_Unknown139e = false;
@@ -258,5 +258,5 @@ CClientShell::CClientShell()
 	m_vCameraPos.Init();
 	g_pSettings = 0;
 	m_Unknown84 = 0;
-	m_Unknown1398 = 0;
+	m_nState = 0;
 }

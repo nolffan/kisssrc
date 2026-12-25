@@ -72,9 +72,13 @@ class CClientShell : public CClientShellDE
 		void			UpdateFOV();						// 0x200c7140
 		void			SetFOV(float fDegrees);				// 0x200c71a0
 		bool			StartGame(int nMode, char *pWorld, int p3, int p4, char *pFile, int p6);	// 0x200cd030 (the types are not sure)
+		void			GetPlayerPos(DVector *pPos);		// 0x200cddf0
+		void			AddFlash(DVector *pPos, float fRadius, DVector vColor, float fTime);	// 0x200cc880
 		void			GetCameraPos(DVector *pPos);		// 0x200cd8f0
-		void			SetCameraPos(DVector *pPos);		// 0x200cd8d0
-		MoveMgr*		GetMoveMgr()			{return m_pMoveMgr;}	// 0x200cde10
+		void			GetCameraRotation(DRotation *pRot);	// 0x200cd8d0
+		MoveMgr*		GetMoveMgr();						// 0x200cde10
+		void			GetMoveState(float *pDist, bool *pInAir);	// 0x200cd7f0
+		DDWORD			GetControlFlags();					// 0x200cddd0: CONTROL_ of MoveMgr.h
 		bool			IsPointClear(DVector vPos);			// 0x200cc690: not sure
 
 		MoveMgr			*m_pMoveMgr;			// +0x5c
@@ -90,8 +94,8 @@ class CClientShell : public CClientShellDE
 		DisplayMgr		*m_pDisplay;			// +0x1388
 		ScreenMgr		*m_pScreenMgr;			// +0x138c
 		D_WORD			m_Unknown1390;
-		int				m_Unknown1394;
-		int				m_Unknown1398;
+		int				m_nPlayerState;			// +0x1394: PLAYERSTATE_
+		int				m_nState;				// +0x1398: CLIENTSTATE_; 1 play, 6 paused
 		bool			m_bInWorld;				// +0x139c
 		bool			m_Unknown139d;
 		bool			m_Unknown139e;
@@ -120,7 +124,9 @@ class CClientShell : public CClientShellDE
 		HudMgr			*m_pHudMgr;				// +0x17b8
 		ClientInventory	*m_pInventory;			// +0x17bc
 		WeaponMgr		*m_pWeaponMgr;			// +0x17c0
-		DDWORD			m_Unknown17c4[3];
+		int				m_nScore;				// +0x17c4: from MID_HUD_SCORE
+		float			m_fLevelTime;			// +0x17c8
+		float			m_Unknown17cc;
 };
 
 #endif  // __CLIENTSHELL_H__
