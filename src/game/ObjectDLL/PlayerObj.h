@@ -99,7 +99,7 @@ class CPlayerObj : public CBaseClass
 		bool		HasArmor(int nID);							// 0x100f25f0
 		bool		RemoveArmor(int nID);						// 0x100f2690
 		void		RemoveHealth(float fHealth);				// 0x100f3400
-		void		SelectWeapon(int nID, int nUnused);			// 0x100f42a0
+		void		SelectWeapon(DBYTE nID, int nUnused);			// 0x100f42a0
 		bool		GiveArmor(int nID);							// 0x100f2510
 		bool		GiveItem(int nID, int nCount, bool bSend);	// 0x100f3440
 		bool		AddHealth(float fHealth);					// 0x100f43c0: not more than the maximum
@@ -122,6 +122,12 @@ class CPlayerObj : public CBaseClass
 		void		AddKillScore(int nScore);							// 0x100f54b0
 
 		void		SetupStart(ObjectCreate *pCreate);					// 0x100ef0c0
+		DBYTE		GetDebugKey();
+		void		AnimDone()
+		{
+			if(m_nState == PLAYERSTATE_DYING)
+				SetState(PLAYERSTATE_DEAD);
+		}
 		void		CheckDebugKeys();									// 0x100ef190
 		void		UpdateMoveFlags();									// 0x100ef410
 		void		UpdateSlide();										// 0x100ef6a0

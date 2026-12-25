@@ -47,6 +47,9 @@ enum
 // What cshell.dll gives when the player comes into the level.
 struct ClientData
 {
+	float		GetColor()			{return m_fColor;}
+	float		GetBrightness()		{return m_fBrightness;}
+
 	int			m_nCharacter;			// +0x00
 	char		m_Name[0x7f];			// +0x04
 	char		m_Title[0x81];			// +0x83
@@ -75,6 +78,7 @@ class CFatGub : public CBaseClass
 {
 	public:
 		DECLARE_GAMECLASS(CFatGub)				// 0x1007dc20: Create
+		DDWORD		m_Unknown54;
 		SafeRef		m_hOwner;					// +0x58
 };
 
@@ -91,42 +95,68 @@ float	g_fAvatarUnknown910 = 1.0f;
 static float	s_fLastThrow;					// 0x101686a0
 
 
+inline bool IsKind(HCLASS hObjClass, HCLASS hClass)
+{
+	if(!hClass)
+		return false;
+	return g_pServerDE->IsKindOf(hObjClass, hClass) == DTRUE;
+}
 BEGIN_CLASS(CPlayerObj)
 END_CLASS_DEFAULT_FLAGS(CPlayerObj, CBaseClass, NULL, NULL, CF_HIDDEN)
 
 static DVector	s_vDuckDims(20.0f, 14.0f, 20.0f);		// 0x10168640
-static DVector	s_vDims(20.0f, 56.0f, 20.0f);			// 0x10168650
-static DVector	s_vMin(-20.0f, -56.0f, -20.0f);			// 0x10168660
+static DVector	s_vDims(20.0f, 46.0f, 20.0f);			// 0x10168650
+static DVector	s_vMin(-20.0f, -46.0f, -20.0f);			// 0x10168660
 
 
-IMPLEMENT_GAMECLASS(CPlayerObj)
+// The four functions use one static variable.
+inline HCLASS& GetPlayerClass()
+{
+	static HCLASS hClass = g_pServerDE->GetClass("CPlayerObj");
+	return hClass;
+}
+
+
+CPlayerObj* CPlayerObj::FromHandle(HOBJECT &hObject)
+{
+	HCLASS &hClass = GetPlayerClass();
+	HCLASS hObjClass = g_pServerDE->GetObjectClass(hObject);
+	if(IsKind(hObjClass, hClass))
+		return (CPlayerObj*)g_pServerDE->HandleToObject(hObject);
+	return 0;
+}
+
+
+CPlayerObj* CPlayerObj::Create(ObjectCreateStruct *pStruct)
+{
+	return (CPlayerObj*)g_pServerDE->CreateObject(GetPlayerClass(), pStruct);
+}
 
 
 CPlayerObj* CPlayerObj::FromObject(CBaseClass *pObject)
 {
-	if(!pObject)
-		return 0;
-
-	static HCLASS hClass = g_pServerDE->GetClass("CPlayerObj");
-	if(!g_pServerDE->IsKindOf(g_pServerDE->GetObjectClass(pObject->m_hObject), hClass))
-		return 0;
-	return (CPlayerObj*)pObject;
+	if(pObject)
+	{
+		HCLASS &hClass = GetPlayerClass();
+		HCLASS hObjClass = g_pServerDE->GetObjectClass(pObject->m_hObject);
+		if(g_pServerDE->IsKindOf(hObjClass, hClass))
+			return (CPlayerObj*)pObject;
+	}
+	return 0;
 }
 
 
 bool CPlayerObj::IsClass(HOBJECT &hObject)
 {
-	static HCLASS hClass = g_pServerDE->GetClass("CPlayerObj");
+	HCLASS &hClass = GetPlayerClass();
 	HCLASS hObjClass = g_pServerDE->GetObjectClass(hObject);
-	if(!hClass)
-		return false;
-	return g_pServerDE->IsKindOf(hObjClass, hClass) == DTRUE;
+	return IsKind(hObjClass, hClass);
 }
 
 
 CPlayerObj::CPlayerObj() : CBaseClass(OT_MODEL)
 {
-	m_dwFlags = FLAG_VISIBLE | FLAG_SHADOW | FLAG_SOLID | FLAG_GRAVITY | FLAG_TOUCH_NOTIFY | 0x10d0000;
+	m_dwFlags = 0x10d2c8b;
 	m_Unknown0b4 = g_fAvatarUnknown908;
 	m_Unknown0b0 = g_fAvatarUnknown90c;
 	m_Unknown0b8 = g_fAvatarUnknown910;
@@ -148,8 +178,8 @@ CPlayerObj::CPlayerObj() : CBaseClass(OT_MODEL)
 	m_fAir = MAX_AIR;
 	m_fLastAir = MAX_AIR;
 	m_fKeyTime = 0.0f;
-	m_vStartVel.z = m_vStartVel.y = m_vStartVel.x = 0.0f;
-	m_vStartPos.z = m_vStartPos.y = m_vStartPos.x = 0.0f;
+	m_vStartVel.x = m_vStartVel.y = m_vStartVel.z = 0.0f;
+	m_vStartPos.x = m_vStartPos.y = m_vStartPos.z = 0.0f;
 	m_fMaxHealth = MAX_HEALTH;
 	m_fHealth = MAX_HEALTH;
 	m_fSentHealth = -1.0f;
@@ -167,7 +197,8 @@ CPlayerObj::CPlayerObj() : CBaseClass(OT_MODEL)
 	m_dwForceMove = 0;
 	m_nCharacter = 0;
 	SetName(g_CharacterNames[0]);
-	SetTitle(g_CharacterTitles[m_nCharacter]);
+	strncpy(m_Title, g_CharacterTitles[m_nCharacter], 64);
+	m_Title[64] = 0;
 	m_nTeam = 0;
 	m_nScore = 0;
 	m_Unknown254 = 0;
@@ -220,7 +251,8 @@ void CPlayerObj::PreCreate(ObjectCreate *pCreate, int nType)
 	if(nType != 3)
 	{
 		pCreate->SetName("BunnyGubber");
-		VEC_SET(*pCreate->m_pPos, 5.0f, 80.0f, 5.0f);
+		DVector *pPos = pCreate->m_pPos;
+		VEC_SET(*pPos, 5.0f, 80.0f, 5.0f);
 	}
 
 	for(int i=0; i < 4; i++)
@@ -237,7 +269,8 @@ void CPlayerObj::InitialUpdate(int nType)
 	DVector vScale(1.0f, 1.0f, 1.0f);
 	g_pServerDE->ScaleObject(m_hObject, &vScale);
 	g_pServerDE->SetObjectFlags(m_hObject, m_dwFlags);
-	SetUserFlags2(m_hObject, GetUserFlags2(m_hObject) | 0x40000000);
+	DDWORD dwFlags = g_pServerDE->GetObjectUserFlags2(m_hObject);
+	g_pServerDE->SetObjectUserFlags2(m_hObject, dwFlags | 0x40000000);
 	g_pPhysicsLT->SetClipToFlags(m_hObject, 0x4007);
 	g_pPhysicsLT->SetClipFlags(m_hObject, 2);
 
@@ -281,7 +314,8 @@ void CPlayerObj::HandleUpdate(HMESSAGEREAD hMessage)
 	{
 		DRotation rRot;
 		m_fPitch = pServer->ReadFromMessageFloat(hMessage);
-		float fYaw = m_fYaw = pServer->ReadFromMessageFloat(hMessage);
+		float fYaw = pServer->ReadFromMessageFloat(hMessage);
+		m_fYaw = fYaw;
 		g_pServerDE->SetupEuler(&rRot, 0.0f, fYaw, 0.0f);
 		g_pServerDE->SetupEuler(&m_rRot, m_fPitch, m_fYaw, 0.0f);
 		pServer->SetObjectRotation(m_hObject, &rRot);
@@ -312,8 +346,8 @@ void CPlayerObj::SetupStart(ObjectCreate *pCreate)
 		m_nCharacter = g_ClientData.m_nCharacter;
 		SetName(g_ClientData.m_Name);
 		SetTitle(g_ClientData.m_Title);
-		m_fColor = g_ClientData.m_fColor;
-		m_fBrightness = g_ClientData.m_fBrightness;
+		m_fColor = g_ClientData.GetColor();
+		m_fBrightness = g_ClientData.GetBrightness();
 		*pCreate->m_pFlags |= FLAG_MODELTINT;
 		m_dwFlags |= FLAG_MODELTINT;
 		m_nTeam = g_ClientData.m_nTeam;
@@ -321,36 +355,42 @@ void CPlayerObj::SetupStart(ObjectCreate *pCreate)
 }
 
 
+inline DBYTE CPlayerObj::GetDebugKey()
+{
+	if(g_pServerDE->IsCommandOn(m_hClient, COMMAND_GODMODE))
+		return COMMAND_GODMODE;
+	if(g_pServerDE->IsCommandOn(m_hClient, COMMAND_NOTARGET))
+		return COMMAND_NOTARGET;
+
+	if(g_pServerDE->IsCommandOn(m_hClient, COMMAND_USE) && g_pServerDE->GetTime() - s_fLastThrow > 0.2f)
+	{
+		ObjectCreate create;
+		CFatGub *pGub = CFatGub::Create(&create);
+		if(pGub)
+		{
+			DVector vPos;
+			DVector vVel;
+
+			pGub->m_hOwner.Set(m_hObject);
+			g_pServerDE->GetObjectPos(m_hObject, &vPos);
+			vPos.y += 34.0f;
+			g_pServerDE->SetObjectPos(pGub->m_hObject, &vPos);
+			m_rRot.GetForward(&vVel);
+			VEC_MULSCALAR(vVel, vVel, 800.0f);
+			g_pServerDE->SetVelocity(pGub->m_hObject, &vVel);
+		}
+		s_fLastThrow = g_pServerDE->GetTime();
+	}
+	return 0;
+}
+
+
 void CPlayerObj::CheckDebugKeys()
 {
-	DBYTE nKey;
 	float fTime = g_pServerDE->GetTime();
-
-	if(g_pServerDE->IsCommandOn(m_hClient, COMMAND_GODMODE))
-		nKey = COMMAND_GODMODE;
-	else if(g_pServerDE->IsCommandOn(m_hClient, COMMAND_NOTARGET))
-		nKey = COMMAND_NOTARGET;
-	else
+	DBYTE nKey = GetDebugKey();
+	if(!nKey)
 	{
-		if(g_pServerDE->IsCommandOn(m_hClient, COMMAND_USE) && g_pServerDE->GetTime() - s_fLastThrow > 0.2f)
-		{
-			ObjectCreate create;
-			CFatGub *pGub = CFatGub::Create(&create);
-			if(pGub)
-			{
-				DVector vPos;
-				DVector vVel;
-
-				pGub->m_hOwner.Set(m_hObject);
-				g_pServerDE->GetObjectPos(m_hObject, &vPos);
-				vPos.y += 34.0f;
-				g_pServerDE->SetObjectPos(pGub->m_hObject, &vPos);
-				m_rRot.GetForward(&vVel);
-				VEC_MULSCALAR(vVel, vVel, 800.0f);
-				g_pServerDE->SetVelocity(pGub->m_hObject, &vVel);
-			}
-			s_fLastThrow = g_pServerDE->GetTime();
-		}
 		m_nLastKey = 0;
 		m_fKeyTime = fTime;
 		return;
@@ -450,12 +490,10 @@ void CPlayerObj::UpdateSlide()
 		{
 			DVector vSide, vDown, vVel, vUp;
 			VEC_SET(vUp, 0.0f, 1.0f, 0.0f);
-			VEC_CROSS(vSide, vUp, info.m_Plane.m_Normal);
+			VEC_CROSS(vSide, info.m_Plane.m_Normal, vUp);
 			VEC_NORM(vSide);
-			VEC_CROSS(vDown, info.m_Plane.m_Normal, vSide);
-			vDown.x *= g_pServerDE->GetFrameTime() * -1200.0f;
-			vDown.y *= g_pServerDE->GetFrameTime() * -1200.0f;
-			vDown.z *= g_pServerDE->GetFrameTime() * -1200.0f;
+			VEC_CROSS(vDown, vSide, info.m_Plane.m_Normal);
+			VEC_MULSCALAR(vDown, vDown, g_pServerDE->GetFrameTime() * -1200.0f);
 			g_pPhysicsLT->GetVelocity(m_hObject, &vVel);
 			VEC_ADD(vVel, vVel, vDown);
 			g_pPhysicsLT->SetVelocity(m_hObject, &vVel);
@@ -480,7 +518,7 @@ void CPlayerObj::PlayAnims(bool bStart)
 	int nBody, nTorso;
 	bool bLoop;
 
-	if(g_pServerDE->GetTime() < m_pAnims->m_Unknown0c)
+	if(m_pAnims->IsBusy())
 		return;
 
 	bLoop = true;
@@ -490,9 +528,9 @@ void CPlayerObj::PlayAnims(bool bStart)
 		return;
 	}
 
-	m_pAnims->GetAnims(this, &nBody, &nTorso, 1, (int)&bLoop);
-	m_pAnims->PlayBody(this, nBody, true, bLoop);
-	m_pAnims->PlayTorso(this, nTorso, nBody, bLoop, false);
+	m_pAnims->GetAnims(this, &nBody, &nTorso, 1, &bLoop);
+	m_pAnims->PlayBody(this, nBody, true, bStart);
+	m_pAnims->PlayTorso(this, nTorso, bLoop, bStart, false);
 }
 
 
@@ -504,14 +542,14 @@ void CPlayerObj::UpdateCamera()
 
 void CPlayerObj::FixCamera(DVector *pPos)
 {
-	m_pCamera->m_bFixedPos = true;
-	m_pCamera->m_vPos = *pPos;
+	m_pCamera->SetFixed(true);
+	m_pCamera->SetPos(pPos);
 }
 
 
 void CPlayerObj::FreeCamera()
 {
-	m_pCamera->m_bFixedPos = false;
+	m_pCamera->SetFixed(false);
 }
 
 
@@ -556,11 +594,12 @@ void CPlayerObj::SendState()
 
 void CPlayerObj::UpdateAir()
 {
-	if(!g_pServerDE)
+	ServerDE *pServer = g_pServerDE;
+	if(!pServer)
 		return;
 
 	m_fLastAir = m_fAir;
-	float fTime = g_pServerDE->GetFrameTime();
+	float fTime = pServer->GetFrameTime();
 
 	if(m_nLiquidLevel >= LEVEL_UNDER && (m_nLiquid == 1 || m_nLiquid == 2 || m_nLiquid == 10))
 	{
@@ -573,7 +612,15 @@ void CPlayerObj::UpdateAir()
 			DVector vPos;
 			g_pServerDE->GetObjectPos(m_hObject, &vPos);
 			m_fAir = 0.0f;
-			DamageInfo damage(fTime * 5.0f, g_vUp, vPos, m_hObject, m_hObject, 0x200, 1, false, 3);
+			DamageInfo damage;
+			damage.m_hInflictor = damage.m_hAttacker = m_hObject;
+			damage.m_fDamage = fTime * 5.0f;
+			damage.m_vDir = g_vUp;
+			damage.m_vPos = vPos;
+			damage.m_bKillInvulnerable = false;
+			damage.m_nType = 0x200;
+			damage.m_Unknown28 = 1;
+			damage.m_Unknown30 = 3;
 			Unknown20(&damage);
 		}
 	}
@@ -747,18 +794,22 @@ void CPlayerObj::WriteContainer(HMESSAGEWRITE hWrite, HOBJECT hContainer, int nC
 	g_pServerDE->WriteToMessageByte(hWrite, nCode);
 
 	CVolume *pVolume = GetVolume(hContainer);
-	g_pServerDE->WriteToMessageWord(hWrite, pVolume ? pVolume->m_nID : 0);
+	if(pVolume)
+		g_pServerDE->WriteToMessageWord(hWrite, pVolume->m_nID);
+	else
+		g_pServerDE->WriteToMessageWord(hWrite, 0);
 
 	if(nCode != CC_LADDER)
 	{
 		int nFriction = 0;
 		int nGravity = 3;
-		DVector vCurrent(0.0f, 0.0f, 0.0f);
+		DVector vCurrent;
+		vCurrent.x = vCurrent.y = vCurrent.z = 0.0f;
 		DBYTE bHidden = 0;
 
 		if(pVolume)
 		{
-			vCurrent = pVolume->m_vCurrent;
+			VEC_COPY(vCurrent, pVolume->m_vCurrent);
 			nGravity = pVolume->m_nGravity;
 			nFriction = pVolume->m_nFriction;
 			bHidden = pVolume->m_bHidden;
@@ -882,8 +933,8 @@ void CPlayerObj::SendPhysics()
 		char skin[PATHNAME_LEN+1];
 
 		g_pServerDE->GetModelFilenames(m_hObject, model, PATHNAME_LEN, skin, PATHNAME_LEN);
-		int nModel = g_pModelIndices->FindName(model);
-		int nSkin = g_pSkinIndices->FindName(skin);
+		int nModel = g_pModelIndices->FindFile(model);
+		int nSkin = g_pSkinIndices->FindFile(skin);
 		g_pServerDE->WriteToMessageByte(hWrite, nModel);
 		g_pServerDE->WriteToMessageByte(hWrite, nSkin);
 		g_pServerDE->WriteToMessageByte(hWrite, 0);
@@ -923,36 +974,42 @@ void CPlayerObj::SetState(int nState)
 	}
 
 	m_nState = nState;
-	switch(nState)
+	if(nState != PLAYERSTATE_DYING && nState != PLAYERSTATE_DEAD)
 	{
-		case PLAYERSTATE_ALIVE:
-			SetUserFlags(m_hObject, GetUserFlags(m_hObject) & ~0x40000);
+		if(nState == PLAYERSTATE_ALIVE)
+		{
+			DDWORD dwFlags = g_pServerDE->GetObjectUserFlags(m_hObject);
+			g_pServerDE->SetObjectUserFlags(m_hObject, dwFlags & ~0x40000);
 			SetFlags(m_hObject, GetFlags(m_hObject) | FLAG_VISIBLE);
-			g_pPhysicsLT->SetClipFlags(m_hObject, g_pPhysicsLT->GetClipFlags(m_hObject) | 2);
-			break;
-
-		case PLAYERSTATE_DYING:
+			dwFlags = g_pPhysicsLT->GetClipFlags(m_hObject);
+			g_pPhysicsLT->SetClipFlags(m_hObject, dwFlags | 2);
+		}
+	}
+	else
+	{
+		if(nState == PLAYERSTATE_DYING)
 			m_DeathTimer.Start(0.7f);
-		case PLAYERSTATE_DEAD:
-			m_pAnims->GetDeathAnims(this, &nBody, &nTorso);
-			if(nBody == 0xb1)
-				m_nState = PLAYERSTATE_DEAD;
-			m_pAnims->PlayBody(this, nBody, false, true);
-			m_pAnims->PlayTorso(this, nTorso, false, true, true);
-			SetUserFlags(m_hObject, GetUserFlags(m_hObject) | 0x40000);
-			g_pPhysicsLT->SetClipFlags(m_hObject, g_pPhysicsLT->GetClipFlags(m_hObject) & ~2);
-			StopInvulnerability();
-			StopChaosHeart();
-			StopRage();
-			if(m_pWeapon)
-				m_pWeapon->Destroy();
-			break;
+		m_pAnims->GetDeathAnims(this, &nBody, &nTorso);
+		if(nBody == 0xb1)
+			m_nState = PLAYERSTATE_DEAD;
+		m_pAnims->PlayBody(this, nBody, false, true);
+		m_pAnims->PlayTorso(this, nTorso, false, true, true);
+		DDWORD dwFlags = g_pServerDE->GetObjectUserFlags(m_hObject);
+		g_pServerDE->SetObjectUserFlags(m_hObject, dwFlags | 0x40000);
+		dwFlags = g_pPhysicsLT->GetClipFlags(m_hObject);
+		dwFlags &= ~2;
+		g_pPhysicsLT->SetClipFlags(m_hObject, (D_WORD)dwFlags);
+		StopInvulnerability();
+		StopChaosHeart();
+		StopRage();
+		if(m_pWeapon)
+			m_pWeapon->Destroy();
 	}
 
 	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(m_hClient, MID_PLAYER_STATE_CHANGE);
 	g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)m_nState);
 	if(g_pServerShell->m_GameInfo.m_nType == GAMETYPE_SINGLEPLAYER)
-		g_pServerDE->WriteToMessageByte(hWrite, g_pServerShell->m_nLoadType);
+		g_pServerDE->WriteToMessageByte(hWrite, g_pServerShell->GetLoadType());
 	g_pServerDE->EndMessage(hWrite);
 	ServerAppPrintf(1, "Sent MID_PLAYER_STATE_CHANGE to client id #%d.\n", g_pServerDE->GetClientID(m_hClient));
 }
@@ -996,7 +1053,7 @@ PlayerStart* CPlayerObj::FindStart(char *pName)
 			{
 				for(int i=0; i < nStarts; i++)
 				{
-					if(ppStarts[i] && ppStarts[i]->GetName() && stricmp(pName, ppStarts[i]->GetName()) == 0)
+					if(ppStarts[i] && ppStarts[i]->GetName() && stricmp(pName, ppStarts[i]->GetName()))
 					{
 						nStart = i;
 						break;
@@ -1061,12 +1118,13 @@ PlayerStart* CPlayerObj::FarthestStart()
 	PlayerStart *pStarts[MAX_STARTS];
 	int nStarts = 0;
 	PlayerStart *pBest = 0;
-	float fBest = 0.0f;
 	DVector vPos, vStart;
 
 	GetStarts(GAMETYPE_SINGLEPLAYER, pStarts, &nStarts, MAX_STARTS);
 	if(!nStarts)
 		return 0;
+
+	float fBest = 0.0f;
 
 	g_pServerDE->GetObjectPos(m_hObject, &vPos);
 	for(int i=0; i < nStarts; i++)
@@ -1135,9 +1193,10 @@ PlayerStart* CPlayerObj::HiddenStart()
 }
 
 
-void CPlayerObj::SelectWeapon(int nID, int nUnused)
+void CPlayerObj::SelectWeapon(DBYTE nID, int nUnused)
 {
-	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(m_hClient, MID_WEAPON_SELECT);
+	HCLIENT hClient = m_hClient;
+	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(hClient, MID_WEAPON_SELECT);
 	g_pServerDE->WriteToMessageByte(hWrite, nID);
 	g_pServerDE->EndMessage(hWrite);
 }
@@ -1145,7 +1204,8 @@ void CPlayerObj::SelectWeapon(int nID, int nUnused)
 
 void CPlayerObj::SendWeaponReady(int nReady)
 {
-	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(m_hClient, MID_WEAPON_FORCEREADY);
+	HCLIENT hClient = m_hClient;
+	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(hClient, MID_WEAPON_FORCEREADY);
 	g_pServerDE->WriteToMessageByte(hWrite, nReady);
 	g_pServerDE->EndMessage(hWrite);
 }
@@ -1153,9 +1213,9 @@ void CPlayerObj::SendWeaponReady(int nReady)
 
 HMESSAGEWRITE CPlayerObj::StartMessage(DBYTE nMessage)
 {
-	if(!m_hClient)
-		return 0;
-	return g_pServerDE->StartMessage(m_hClient, nMessage);
+	if(m_hClient)
+		return g_pServerDE->StartMessage(m_hClient, nMessage);
+	return 0;
 }
 
 
@@ -1163,13 +1223,20 @@ void CPlayerObj::ModelStringKey(void *pData)
 {
 	ArgList *pArgs = (ArgList*)pData;
 	char **ppArg = pArgs->argv;
-
-	for(int i=0; i < pArgs->argc; i++, ppArg++)
+	int i = 0;
+	while(i < pArgs->argc)
 	{
 		if(stricmp(*ppArg, "animdone") == 0)
 		{
+			i++;
+			ppArg++;
 			if(m_nState == PLAYERSTATE_DYING)
 				SetState(PLAYERSTATE_DEAD);
+		}
+		else
+		{
+			i++;
+			ppArg++;
 		}
 	}
 }
@@ -1181,7 +1248,7 @@ CPlayerObj* FindPlayer(HCLIENT hClient)
 
 	while(hObject)
 	{
-		CPlayerObj *pPlayer = CPlayerObj::FromHandle(hObject);
+		CPlayerObj *pPlayer = GetPlayer(hObject);
 		if(pPlayer && pPlayer->m_hClient == hClient)
 			return pPlayer;
 
@@ -1230,7 +1297,8 @@ void CPlayerObj::HandleMultiplayerInit(HCLIENT hClient, HMESSAGEREAD hMessage)
 		nTeam = 0;
 	m_nTeam = nTeam;
 
-	SetFlags(m_hObject, GetFlags(m_hObject) | FLAG_MODELTINT);
+	DDWORD dwFlags = g_pServerDE->GetObjectFlags(m_hObject);
+	g_pServerDE->SetObjectFlags(m_hObject, dwFlags | FLAG_MODELTINT);
 
 	DVector vColor;
 	HueToColor(m_fColor, m_fBrightness, &vColor);
@@ -1261,11 +1329,17 @@ void CPlayerObj::InitContainers()
 
 bool CPlayerObj::IsOutside(CharList *pList)
 {
-	for(CharNode *pNode=pList->m_pHead; pNode; pNode=pNode->m_pNext)
+	D_WORD nCode;
+	CharNode *pNode = pList->m_pHead;
+	while(pNode)
 	{
-		D_WORD nCode;
-		if(!g_pServerDE->GetContainerCode(pNode->m_hObject, &nCode) || nCode < FIRST_OTHER_CODE)
+		if(!g_pServerDE->GetContainerCode(pNode->m_hObject, &nCode))
 			return false;
+		if(nCode < FIRST_OTHER_CODE)
+			return false;
+		pNode = pNode->m_pNext;
+		if(!pNode)
+			break;
 	}
 	return true;
 }
@@ -1305,23 +1379,37 @@ void CPlayerObj::AddBlend(float fDamage)
 }
 
 
+inline float Clamp(float fValue, float fMin, float fMax)
+{
+	if(fValue < fMin)
+		return fMin;
+	if(fValue > fMax)
+		return fMax;
+	return fValue;
+}
+
+
+inline float GetBlend(float fDamage)
+{
+	if(fDamage < 10.0f)
+		return fDamage * 6.3f;
+	return fDamage * 1.92f + 63.0f;
+}
+
+
 void CPlayerObj::SendBlend(float fDamage)
 {
 	if(fDamage < 0.0f)
 		fDamage = 0.0f;
 	else if(fDamage > 100.0f)
 		fDamage = 100.0f;
-
-	if(fDamage < 10.0f)
-		fDamage *= 6.3f;
-	else
-		fDamage = fDamage * 1.92f + 63.0f;
-
+	fDamage = fDamage < 10.0f ? fDamage * 6.3f : fDamage * 1.92f + 63.0f;
 	DBYTE nBlend = (DBYTE)fDamage;
 	if(nBlend < 1)
 		nBlend = 1;
 
-	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(m_hClient, MID_BLEND_DAMAGE);
+	HCLIENT hClient = m_hClient;
+	HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(hClient, MID_BLEND_DAMAGE);
 	g_pServerDE->WriteToMessageByte(hWrite, nBlend);
 	g_pServerDE->EndMessage(hWrite);
 }

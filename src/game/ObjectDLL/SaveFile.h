@@ -343,7 +343,7 @@ class SaveFile
 {
 	public:
 
-					SaveFile()				{}		// 0x100d09d0
+					SaveFile();						// 0x100d09d0
 					~SaveFile()				{}		// 0x100d0b80
 
 		bool		Save(char *pSaveName, char *pPlayer, char *pWorld, int nUnused);	// 0x100d0c00

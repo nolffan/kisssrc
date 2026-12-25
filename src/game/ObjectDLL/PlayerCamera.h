@@ -25,6 +25,9 @@ class PlayerCamera
 		void		Load(HMESSAGEREAD hRead, DDWORD dwParam);			// 0x100fca50
 		void		SetTarget(HCLIENT hClient, HOBJECT hTarget, int nView);	// 0x100fcb10
 
+		void		SetFixed(bool bFixed)	{m_bFixedPos = bFixed;}
+		void		SetPos(DVector *pPos)	{VEC_COPY(m_vPos, *pPos);}
+
 		DDWORD		m_Unknown00;
 		HOBJECT		m_hTarget;			// +0x04
 		bool		m_bOn;				// +0x08

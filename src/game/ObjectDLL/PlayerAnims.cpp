@@ -244,7 +244,12 @@ PlayerAnims::PlayerAnims()
 	m_nBody = ANIM_INVALID;
 	m_nTorso = ANIM_INVALID;
 	m_fTorsoEnd = 0.0f;
-	m_Unknown0c = 0;
+	m_fUnknown0c = 0.0f;
+}
+
+
+PlayerAnims::~PlayerAnims()
+{
 }
 
 
@@ -555,7 +560,7 @@ int PlayerAnims::GetStandAnim(CPlayerObj *pPlayer, bool bCrouch, int nPart)
 }
 
 
-void PlayerAnims::GetAnims(CPlayerObj *pPlayer, int *pBody, int *pTorso, int nUnused1, int nUnused2)
+void PlayerAnims::GetAnims(CPlayerObj *pPlayer, int *pBody, int *pTorso, int nUnused1, bool *pLoop)
 {
 	if(pPlayer->m_dwMoveFlags & MOVE_DIRECTIONS)
 	{
