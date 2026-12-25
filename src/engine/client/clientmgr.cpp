@@ -108,8 +108,9 @@
 	void		dsi_ClearKeyDowns();							// Client 0x421130
 	void		dsi_ClearKeyUps();								// Client 0x421140
 	void		dsi_ClearKeyMessages();							// Client 0x421150
+	extern DDWORD	g_LastLButtonUp, g_LastMButtonUp, g_LastRButtonUp;	// client.cpp
 	void		dsi_SetConsoleUp(BOOL bUp);						// Client 0x4211d0
-	void		dsi_SetInputEnabled(BOOL bEnabled);				// KISS client 0x1cc8780
+	void		dsi_SetConsoleEnabled(BOOL bEnabled);				// KISS client 0x1cc8780
 	int			dsi_IsClientActive();							// Client 0x4211e0
 	void*		dsi_GetInstanceHandle();						// Client 0x421280
 	void*		dsi_GetMainWindow();							// Client 0x421290
@@ -578,7 +579,7 @@ DRESULT CClientMgr::StartShell(StartGameRequest *pRequest)
 	pShell->Init(this);
 
 	dsi_SetConsoleUp(FALSE);
-	dsi_SetInputEnabled(TRUE);
+	dsi_SetConsoleEnabled(TRUE);
 
 	switch (pRequest->m_Type)
 	{
@@ -1077,9 +1078,11 @@ void CClientMgr::ProcessAllInput(BOOL bForceClear)
 }
 
 
-// Client 0x40eac0.
+// Client 0x40eac0. KISS client 0x1cb3a20.
 DRESULT CClientMgr::ClearInput()
 {
+	DDWORD doubleClickTime;
+
 	if (CM_DEMOMGR(this)->m_State == 0)
 	{
 		ProcessAllInput(TRUE);
@@ -1087,6 +1090,12 @@ DRESULT CClientMgr::ClearInput()
 		dsi_ClearKeyUps();
 		dsi_ClearKeyMessages();
 		m_InputMgr->ClearInput();
+
+		// The next click is not a double click.
+		doubleClickTime = 2 * GetDoubleClickTime();
+		g_LastLButtonUp = timeGetTime() - doubleClickTime;
+		g_LastMButtonUp = timeGetTime() - doubleClickTime;
+		g_LastRButtonUp = timeGetTime() - doubleClickTime;
 	}
 
 	return DE_OK;

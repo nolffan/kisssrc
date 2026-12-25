@@ -9,8 +9,9 @@
 //	NOTE	  : Ours. The names are from the LithTech 3.x engine
 //              (kernel/src/sys/win/dsys_interface.h, ClientGlob). The
 //              layout is from the retail code (the proof is at each
-//              field). 0x924 bytes: RunClientApp clears 0x249 dwords at
-//              Client 0x489d20 (Client 0x4031b9).
+//              field). 0xb28 bytes: RunClientApp clears 0x2ca dwords at
+//              KISS client 0x1d49ee0 (KISS client 0x1ca66bc). 1.0 has
+//              0x924 bytes.
 //
 //------------------------------------------------------------------
 
@@ -57,11 +58,16 @@
 		D_WORD			m_nKeyDowns;			// +0x724 (Client 0x4039d6)
 		D_WORD			m_nKeyUps;				// +0x726 (Client 0x403bd3)
 		BOOL			m_bIsConsoleUp;			// +0x728 (Client 0x4038e9)
-		BOOL			m_bInputEnabled;		// +0x72c (Client 0x403237, 0x4035e2)
-		char			m_ExitMessage[500];		// +0x730 (Client 0x4034b1)
+		// KISS: the console can be disabled, and the console shows the
+		// version of cshell.dll (names ours).
+		BOOL			m_bConsoleEnabled;		// +0x72c (KISS client 0x1cc8780)
+		char			m_ClientTimeStamp[128];	// +0x730 (KISS client 0x1cc84da)
+		char			m_ClientBuild[384];		// +0x7b0 (KISS client 0x1cc8518; the size includes all that is not known)
+		BOOL			m_bInputEnabled;		// +0x930 (Client 0x403237, 0x4035e2)
+		char			m_ExitMessage[500];		// +0x934 (Client 0x4034b1)
 	};
 
-	typedef char __check_ClientGlob[(sizeof(ClientGlob) == 0x924) ? 1 : -1];
+	typedef char __check_ClientGlob[(sizeof(ClientGlob) == 0xb28) ? 1 : -1];
 
 
 	// Client 0x489d20. client.cpp defines it.
@@ -91,6 +97,9 @@
 		#define g_nKeyDowns					(g_ClientGlob.m_nKeyDowns)
 		#define g_nKeyUps					(g_ClientGlob.m_nKeyUps)
 		#define g_bIsConsoleUp				(g_ClientGlob.m_bIsConsoleUp)
+		#define g_bConsoleEnabled			(g_ClientGlob.m_bConsoleEnabled)
+		#define g_ClientTimeStamp			(g_ClientGlob.m_ClientTimeStamp)
+		#define g_ClientBuild				(g_ClientGlob.m_ClientBuild)
 		#define g_bInputEnabled				(g_ClientGlob.m_bInputEnabled)
 		#define g_ExitMessage				(g_ClientGlob.m_ExitMessage)
 	#endif

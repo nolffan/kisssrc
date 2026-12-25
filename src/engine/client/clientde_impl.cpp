@@ -6130,7 +6130,7 @@ DRESULT ci_RenderUnknownEC(void *p1, void *p2, void *p3)
 // KISS client 0x1cb2300 (name ours).
 void ci_SetConsoleEnabled(DBOOL bEnabled)
 {
-	g_bInputEnabled = bEnabled;
+	g_bConsoleEnabled = bEnabled;
 	if (!bEnabled)
 		g_bIsConsoleUp = FALSE;
 }

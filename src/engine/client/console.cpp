@@ -53,8 +53,6 @@
 
 
 	// The versions of the shells (dsys_interface.cpp).
-	extern char g_ClientTimeStamp[];
-	extern char g_ClientBuild[];
 	extern char g_ServerTimeStamp[];
 	extern char g_ServerBuild[];
 

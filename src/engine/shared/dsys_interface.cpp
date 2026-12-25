@@ -121,7 +121,7 @@ typedef void (*FreeModeListFn)(RMode *pModes);
 	typedef void (*DeleteClientShellFn)(ClientShellDE_t *pShell);
 
 	void dsi_SetConsoleUp(BOOL bUp);
-	void dsi_SetInputEnabled(BOOL bEnabled);
+	void dsi_SetConsoleEnabled(BOOL bEnabled);
 #endif
 
 
@@ -537,8 +537,6 @@ static DRESULT GetOrCopyFile(CServerMgr *pServerMgr, char *pTempPath, char *pFil
 	// Names ours.
 	typedef char* (*GetVersionFn)();
 
-	char g_ClientTimeStamp[128];	// KISS client 0x1d4a610
-	char g_ClientBuild[128];		// KISS client 0x1d4a690
 	char g_ServerTimeStamp[128];	// KISS client 0x1d4a710
 	char g_ServerBuild[128];		// KISS client 0x1d4a790
 #endif
@@ -864,7 +862,7 @@ DRESULT dsi_InitClientShellDE(CClientMgr *pClientMgr)
 	pClientMgr->m_hClientResourceModule = DNULL;
 	pClientMgr->m_hShellModule = DNULL;
 
-	dsi_SetInputEnabled(TRUE);
+	dsi_SetConsoleEnabled(TRUE);
 
 	if(!GetTempPath(sizeof(tempPath), tempPath))
 		strcpy(tempPath, ".\\");
@@ -951,16 +949,6 @@ void dsi_OnMemoryFailure()
 void dsi_ClientSleep(DDWORD ms)
 {
 	Sleep(ms);
-}
-
-
-// KISS client 0x1cc8780 (name ours). To disable the input also takes the
-// console down.
-void dsi_SetInputEnabled(BOOL bEnabled)
-{
-	g_bInputEnabled = bEnabled;
-	if(!bEnabled)
-		dsi_SetConsoleUp(FALSE);
 }
 
 
@@ -1051,6 +1039,23 @@ BOOL dsi_IsConsoleUp()
 void dsi_SetConsoleUp(BOOL bUp)
 {
 	g_bIsConsoleUp = bUp;
+}
+
+
+// KISS client 0x1cc8780 (name ours). To disable the console also takes it
+// down.
+void dsi_SetConsoleEnabled(BOOL bEnabled)
+{
+	g_bConsoleEnabled = bEnabled;
+	if(!bEnabled)
+		dsi_SetConsoleUp(FALSE);
+}
+
+
+// KISS client 0x1cc87a0 (name ours).
+BOOL dsi_IsConsoleEnabled()
+{
+	return g_bConsoleEnabled;
 }
 
 

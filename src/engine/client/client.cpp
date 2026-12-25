@@ -38,6 +38,7 @@
 	void		dsi_PrintToConsole(char *pMsg, ...);		// Client 0x421240
 	void		dsi_MessageBox(char *pMessage, char *pTitle);	// Client 0x4212e0
 	BOOL		dsi_IsConsoleUp();							// Client 0x4211c0
+	BOOL		dsi_IsConsoleEnabled();						// KISS client 0x1cc87a0
 
 	// debugging.cpp: DebugOut (bdefs.h).
 
@@ -108,6 +109,25 @@ typedef int (*GetLithTechCommandLineFn)(int argc, char **argv, int *pnArgs,
 ClientGlob	g_ClientGlob;			// Client 0x489d20
 DDWORD		g_EngineStartMS;		// Client 0x48a644
 
+// KISS: the mouse buttons go to the client shell as key messages (names
+// ours). The time of the last release of each button, and TRUE when the
+// button is up.
+DDWORD		g_LastLButtonUp = timeGetTime();	// KISS client 0x1d49e88
+DDWORD		g_LastMButtonUp = timeGetTime();	// KISS client 0x1d4aa0c
+DDWORD		g_LastRButtonUp = timeGetTime();	// KISS client 0x1d4aa18
+static BOOL	g_bLButtonIsUp = TRUE;				// KISS client 0x1d3f3a8
+static BOOL	g_bRButtonIsUp = TRUE;				// KISS client 0x1d3f3ac
+static BOOL	g_bMButtonIsUp = TRUE;				// KISS client 0x1d3f3b0
+
+// The key codes of the mouse messages (names ours). A button that goes
+// down gives VK_LBUTTON, VK_RBUTTON or VK_MBUTTON.
+#define KEY_LBUTTONDBLCLK	0xB0
+#define KEY_RBUTTONDBLCLK	0xB1
+#define KEY_MBUTTONDBLCLK	0xB2
+#define KEY_LBUTTONHELD		0xB3
+#define KEY_RBUTTONHELD		0xB4
+#define KEY_MBUTTONHELD		0xB5
+
 
 // ------------------------------------------------------------------ //
 // Functions.
@@ -142,6 +162,16 @@ static char* GetParameter(char *pName, int argc, char **argv)
 static char* GetCommandLineParameter(char *pName)
 {
 	return GetParameter(pName, __argc, __argv);
+}
+
+
+// KISS client 0x1ca6610 (name ours). Adds a key message. It does not
+// examine the size of the buffer.
+static void AddKeyDown(DDWORD key, DDWORD rep)
+{
+	g_ClientGlob.m_KeyDowns[g_ClientGlob.m_nKeyDowns] = key;
+	g_ClientGlob.m_KeyDownReps[g_ClientGlob.m_nKeyDowns] = rep;
+	++g_ClientGlob.m_nKeyDowns;
 }
 
 
@@ -214,7 +244,7 @@ static int RunClientApp(HINSTANCE hInstance, CommandLineArgs *pArgs)
 	pGlob->m_bBreakOnError = GetParameter("breakonerror", pArgs->m_Argc, pArgs->m_Argv) != DNULL;
 
 	// Create the main window.
-	wndclass.style			= CS_HREDRAW | CS_VREDRAW;
+	wndclass.style			= CS_HREDRAW | CS_VREDRAW | CS_DBLCLKS;
 	wndclass.lpfnWndProc	= MainWndProc;
 	wndclass.cbClsExtra		= 0;
 	wndclass.cbWndExtra		= 0;
@@ -319,8 +349,8 @@ END_MAINLOOP:;
 // starts the client manager.
 static BOOL StartClient(ClientGlob *pGlob, CommandLineArgs *pArgs)
 {
-	char *resTrees[MAX_RESTREES];
-	DDWORD nResTrees;
+	static char *resTrees[MAX_RESTREES];
+	static DDWORD nResTrees;
 	int i;
 	char *pDir, *pConfigFile;
 	DDWORD initStartTime;
@@ -380,6 +410,8 @@ static LRESULT WINAPI MainWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM
 	FILE *fp;
 	PAINTSTRUCT ps;
 	WPARAM wSysParam;
+	LTCommandVar *pVar;
+	DDWORD button, time, doubleClickTime;
 
 	if (g_ClientGlob.m_bProcessWindowMessages)
 	{
@@ -448,32 +480,37 @@ static LRESULT WINAPI MainWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM
 			{
 				if (wParam == VK_TILDE)
 				{
-					if ((GetAsyncKeyState(VK_SHIFT) & 0x8000) && (GetAsyncKeyState(VK_CONTROL) & 0x8000))
+					// KISS: only if the console is enabled (or to close it).
+					if (dsi_IsConsoleEnabled() == TRUE ||
+						(dsi_IsConsoleEnabled() == FALSE && g_ClientGlob.m_bIsConsoleUp == TRUE))
 					{
-						g_CV_NumConsoleLines = 0;
-					}
-					else if (GetAsyncKeyState(VK_SHIFT) & 0x8000)
-					{
-						++g_CV_NumConsoleLines;
-					}
-					else if (GetAsyncKeyState(VK_CONTROL) & 0x8000)
-					{
-						--g_CV_NumConsoleLines;
-					}
-					else
-					{
-						g_ClientGlob.m_bIsConsoleUp = !g_ClientGlob.m_bIsConsoleUp;
-						if (!g_ClientGlob.m_bIsConsoleUp)
+						if ((GetAsyncKeyState(VK_SHIFT) & 0x8000) && (GetAsyncKeyState(VK_CONTROL) & 0x8000))
 						{
-							if (g_ClientGlob.m_pClientMgr && g_ClientGlob.m_pClientMgr->m_InputMgr)
-								g_ClientGlob.m_pClientMgr->m_InputMgr->FlushInputBuffers(g_ClientGlob.m_pClientMgr->m_InputMgr);
+							g_CV_NumConsoleLines = 0;
 						}
-					}
+						else if (GetAsyncKeyState(VK_SHIFT) & 0x8000)
+						{
+							++g_CV_NumConsoleLines;
+						}
+						else if (GetAsyncKeyState(VK_CONTROL) & 0x8000)
+						{
+							--g_CV_NumConsoleLines;
+						}
+						else
+						{
+							g_ClientGlob.m_bIsConsoleUp = !g_ClientGlob.m_bIsConsoleUp;
+							if (!g_ClientGlob.m_bIsConsoleUp)
+							{
+								if (g_ClientGlob.m_pClientMgr && g_ClientGlob.m_pClientMgr->m_InputMgr)
+									g_ClientGlob.m_pClientMgr->m_InputMgr->FlushInputBuffers(g_ClientGlob.m_pClientMgr->m_InputMgr);
+							}
+						}
 
-					if (g_CV_NumConsoleLines < 0)
-						g_CV_NumConsoleLines = 0;
-					else if (g_CV_NumConsoleLines > MAX_CONSOLE_LINES)
-						g_CV_NumConsoleLines = MAX_CONSOLE_LINES;
+						if (g_CV_NumConsoleLines < 0)
+							g_CV_NumConsoleLines = 0;
+						else if (g_CV_NumConsoleLines > MAX_CONSOLE_LINES)
+							g_CV_NumConsoleLines = MAX_CONSOLE_LINES;
+					}
 				}
 				else if (dsi_IsConsoleUp() && wParam == VK_UP)
 				{
@@ -495,6 +532,98 @@ static LRESULT WINAPI MainWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM
 
 				return 0;
 			}
+
+			// KISS: Alt and the tilde key open the console when the
+			// console variable "developer" is set.
+			case WM_SYSKEYDOWN:
+			{
+				if (wParam == VK_TILDE && (lParam & 0x20000000) && !g_ClientGlob.m_bIsConsoleUp)
+				{
+					pVar = cc_FindConsoleVar(&g_ClientConsoleState, "developer");
+					if (pVar && pVar->floatVal != 0.0f)
+					{
+						g_ClientGlob.m_bIsConsoleUp = !g_ClientGlob.m_bIsConsoleUp;
+						if (!g_ClientGlob.m_bIsConsoleUp)
+						{
+							if (g_ClientGlob.m_pClientMgr && g_ClientGlob.m_pClientMgr->m_InputMgr)
+								g_ClientGlob.m_pClientMgr->m_InputMgr->FlushInputBuffers(g_ClientGlob.m_pClientMgr->m_InputMgr);
+						}
+					}
+				}
+			}
+			break;
+
+			case WM_LBUTTONDOWN:
+			case WM_RBUTTONDOWN:
+			case WM_MBUTTONDOWN:
+			{
+				if (message == WM_LBUTTONDOWN)
+				{
+					button = VK_LBUTTON;
+					g_bLButtonIsUp = FALSE;
+				}
+				else if (message == WM_RBUTTONDOWN)
+				{
+					button = VK_RBUTTON;
+					g_bRButtonIsUp = FALSE;
+				}
+				else if (message == WM_MBUTTONDOWN)
+				{
+					button = VK_MBUTTON;
+					g_bMButtonIsUp = FALSE;
+				}
+
+				if (!dsi_IsConsoleUp() && g_ClientGlob.m_nKeyDowns < MAX_KEYBUFFER)
+					AddKeyDown(button, 0);
+			}
+			break;
+
+			case WM_LBUTTONUP:
+			case WM_RBUTTONUP:
+			case WM_MBUTTONUP:
+			{
+				if (message == WM_LBUTTONUP)
+					g_bLButtonIsUp = TRUE;
+				else if (message == WM_RBUTTONUP)
+					g_bRButtonIsUp = TRUE;
+				else if (message == WM_MBUTTONUP)
+					g_bMButtonIsUp = TRUE;
+
+				if (!dsi_IsConsoleUp() && g_ClientGlob.m_nKeyDowns < MAX_KEYBUFFER)
+				{
+					time = timeGetTime();
+					doubleClickTime = GetDoubleClickTime();
+
+					// RETAIL BUG: one click also adds a key message, with
+					// the key code -1 (the variable is unsigned).
+					button = (DDWORD)-1;
+					if (message == WM_LBUTTONUP)
+					{
+						if ((int)(time - g_LastLButtonUp) < (int)doubleClickTime)
+							button = KEY_LBUTTONDBLCLK;
+
+						g_LastLButtonUp = time;
+					}
+					else if (message == WM_RBUTTONUP)
+					{
+						if ((int)(time - g_LastRButtonUp) < (int)doubleClickTime)
+							button = KEY_RBUTTONDBLCLK;
+
+						g_LastRButtonUp = time;
+					}
+					else if (message == WM_MBUTTONUP)
+					{
+						if ((int)(time - g_LastMButtonUp) < (int)doubleClickTime)
+							button = KEY_MBUTTONDBLCLK;
+
+						g_LastMButtonUp = time;
+					}
+
+					if (button > 0)
+						AddKeyDown(button, 0);
+				}
+			}
+			break;
 
 			case WM_SYSCOMMAND:
 			{
@@ -572,6 +701,18 @@ static LRESULT WINAPI MainWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM
 			}
 		}
 	}
+
+	// A button that stays down gives a key message for each window message.
+	// RETAIL BUG: the number of the messages in the buffer is not examined
+	// here, thus they can go past its end.
+	if (!g_bLButtonIsUp && message != WM_LBUTTONDOWN)
+		AddKeyDown(KEY_LBUTTONHELD, 0);
+
+	if (!g_bRButtonIsUp && message != WM_RBUTTONDOWN)
+		AddKeyDown(KEY_RBUTTONHELD, 0);
+
+	if (!g_bMButtonIsUp && message != WM_MBUTTONDOWN)
+		AddKeyDown(KEY_MBUTTONHELD, 0);
 
 	return DefWindowProc(hwnd, message, wParam, lParam);
 }
