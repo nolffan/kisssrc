@@ -435,5 +435,13 @@ SOURCE=.\StatsPage.cpp
 
 SOURCE=.\IntermissionMenu.cpp
 # End Source File
+# Begin Source File
+
+SOURCE=.\WeaponEffect.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponEffects.cpp
+# End Source File
 # End Target
 # End Project
