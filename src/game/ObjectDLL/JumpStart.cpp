@@ -49,16 +49,13 @@ void CJumpStart::PreCreate(ObjectCreate *pCreate, int nType)
 		props.GetFloat(&m_fRadius, "Radius");
 		props.GetLong(&m_nDoubleJumpChance, "DoubleJumpChance");
 		props.GetFloat(&fArc, "ArcLength");
-		if(fArc > 0.0f)
-		{
-			if(fArc > 360.0f)
-				fArc = 360.0f;
-		}
-		else
+		if(fArc <= 0.0f)
 		{
 			PrintAll("ArcLength on CJumpStart %s 0! Object removed!", pCreate->m_pName);
 			m_bInvalid = true;
 		}
+		else if(fArc > 360.0f)
+			fArc = 360.0f;
 		fArc = DEG_TO_RAD(fArc);
 		m_fArcCos = (float)cos(fArc * 0.5f);
 

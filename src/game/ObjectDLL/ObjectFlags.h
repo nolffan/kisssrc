@@ -21,4 +21,7 @@ inline void		SetFlags2(HOBJECT hObject, DDWORD dwFlags)		{g_pServerDE->SetObject
 inline void		SetUserFlags(HOBJECT hObject, DDWORD dwFlags)	{g_pServerDE->SetObjectUserFlags(hObject, dwFlags);}
 inline void		SetUserFlags2(HOBJECT hObject, DDWORD dwFlags)	{g_pServerDE->SetObjectUserFlags2(hObject, dwFlags);}
 
+// Use this where retail loads the time with fld.
+inline void		SetNextUpdate(HOBJECT hObject, float fTime)		{g_pServerDE->SetNextUpdate(hObject, fTime);}
+
 #endif  // __OBJECTFLAGS_H__

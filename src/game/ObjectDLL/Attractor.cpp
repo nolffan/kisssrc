@@ -198,9 +198,8 @@ void CAttractor::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 IMPLEMENT_FROMHANDLE(COrbiter)
 
 
-COrbiter::COrbiter(DBYTE nType) : CBaseClass(nType)
+COrbiter::COrbiter(DBYTE nType) : CBaseClass(nType), m_hAttractor(0)
 {
-	m_hAttractor = 0;
 	m_bDone = false;
 }
 

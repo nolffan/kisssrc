@@ -67,6 +67,13 @@ static inline void ScaleVector(DVector &vDest, const DVector &vSrc, float fScale
 	vDest.z = vSrc.z * fScale;
 }
 
+static inline void AddScore(HOBJECT hPlayer, int nScore)
+{
+	CPlayerObj *pPlayer = CPlayerObj::FromHandle(hPlayer);
+	if(pPlayer)
+		pPlayer->AddKillScore(nScore);
+}
+
 static bool	s_bInvisible;					// 0x10156ef0
 
 
@@ -405,7 +412,7 @@ void CBaseMonster::AlertGroup(HOBJECT hEnemy)
 		if(hObject == m_hObject)
 			continue;
 
-		CBaseMonster *pMonster = CBaseMonster::FromHandle(hObject);
+		CBaseMonster *pMonster = CBaseMonster::Get(hObject);
 		if(!pMonster)
 			continue;
 
@@ -421,7 +428,7 @@ void CBaseMonster::AlertGroup(HOBJECT hEnemy)
 			{
 				DVector vPos;
 				g_pServerDE->GetObjectPos(pMonster->m_hObject, &vPos);
-				if(VEC_DISTSQR(vPos, m_vPos) < m_fGroupAlertRange * m_fGroupAlertRange)
+				if((vPos - m_vPos).MagSqr() < m_fGroupAlertRange * m_fGroupAlertRange)
 					pMonster->SetEnemy(hEnemy);
 			}
 		}
@@ -445,7 +452,7 @@ void CBaseMonster::AlertNear(HOBJECT hEnemy)
 		if(hObject == m_hObject)
 			continue;
 
-		CBaseMonster *pMonster = CBaseMonster::FromHandle(hObject);
+		CBaseMonster *pMonster = CBaseMonster::Get(hObject);
 		if(!pMonster)
 			continue;
 
@@ -459,7 +466,7 @@ void CBaseMonster::AlertNear(HOBJECT hEnemy)
 		{
 			DVector vPos;
 			g_pServerDE->GetObjectPos(pMonster->m_hObject, &vPos);
-			if(VEC_DISTSQR(vPos, m_vPos) < m_fNearAlertRange * m_fNearAlertRange)
+			if((vPos - m_vPos).MagSqr() < m_fNearAlertRange * m_fNearAlertRange)
 			{
 				if(pMonster->CanSeePoint(vPos, pMonster->m_hObject) != -1.0f)
 					pMonster->SetEnemy(hEnemy);
@@ -486,8 +493,7 @@ HOBJECT CBaseMonster::CheckForPlayerTarget(bool bCheckCone)
 		float fDist = CanSeeObject(hObject, bCheckCone);
 		if(fDist <= m_fSightRange && fDist != -1.0f)
 		{
-			HOBJECT hPlayer = hObject;
-			CPlayerObj *pPlayer = CPlayerObj::FromHandle(hPlayer);
+			CPlayerObj *pPlayer = CPlayerObj::Get(hObject);
 			if(!pPlayer)
 				return 0;
 
@@ -536,31 +542,35 @@ int CBaseMonster::FindPath(bool bNewTarget)
 		pVolume = GetObjectNodeVolume(m_hObject);
 	if(pVolume)
 		m_pVolume = pVolume;
-	if(!m_pVolume)
-		return PATH_NOSOURCE;
 
-	if(bNewTarget == true)
-		m_hPathTarget.Set(m_Goal.m_Object);
-	if(!m_hPathTarget)
+	if(m_pVolume)
 	{
-		DVector vPos = m_Goal.m_vPos;
-		m_pGoalVolume = GetPointNodeVolume(&vPos);
-	}
-	else
-		m_pGoalVolume = GetTargetNodeVolume(m_hPathTarget);
-	if(!m_pGoalVolume)
+		if(bNewTarget == true)
+			m_hPathTarget.Set(m_Goal.m_Object);
+		if(!m_hPathTarget)
+		{
+			DVector vPos = m_Goal.m_vPos;
+			m_pGoalVolume = GetPointNodeVolume(&vPos);
+		}
+		else
+			m_pGoalVolume = GetTargetNodeVolume(m_hPathTarget);
+
+		if(m_pGoalVolume)
+		{
+			if(m_pGoalVolume == m_pVolume)
+				return PATH_SAMEVOLUME;
+
+			DVector vStart;
+			if(!m_pVolume->GetLinkStart(m_pGoalVolume, &vStart))
+				return PATH_NOLINK;
+
+			m_Goal.Set(MOVEGOAL_LINKSTART, vStart, 0, m_fReachedGoalDist);
+			SetPathTimes(&vStart);
+			return PATH_OK;
+		}
 		return PATH_NOGOALVOLUME;
-
-	if(m_pGoalVolume == m_pVolume)
-		return PATH_SAMEVOLUME;
-
-	DVector vStart;
-	if(!m_pVolume->GetLinkStart(m_pGoalVolume, &vStart))
-		return PATH_NOLINK;
-
-	m_Goal.Set(MOVEGOAL_LINKSTART, vStart, 0, m_fReachedGoalDist);
-	SetPathTimes(&vStart);
-	return PATH_OK;
+	}
+	return PATH_NOSOURCE;
 }
 
 
@@ -655,8 +665,7 @@ CNodeVolume* CBaseMonster::GetPointNodeVolume(DVector *pPos)
 
 	for(int i=0; i < nCount; i++)
 	{
-		HOBJECT hObject = hList[i];
-		CNodeVolume *pVolume = CNodeVolume::FromHandle(hObject);
+		CNodeVolume *pVolume = CNodeVolume::Get(hList[i]);
 		if(pVolume)
 		{
 			pFound = pVolume;
@@ -698,8 +707,7 @@ CNodeVolume* CBaseMonster::GetObjectNodeVolume(HOBJECT hObject)
 	{
 		for(int i=0; i < nCount; i++)
 		{
-			HOBJECT hContainer = hList[i];
-			CNodeVolume *pVolume = CNodeVolume::FromHandle(hContainer);
+			CNodeVolume *pVolume = CNodeVolume::Get(hList[i]);
 			if(pVolume)
 			{
 				pVolumes[nFound] = pVolume;
@@ -744,13 +752,11 @@ CNodeVolume* CBaseMonster::GetObjectNodeVolume(HOBJECT hObject)
 
 CNodeVolume* CBaseMonster::GetTargetNodeVolume(HOBJECT hObject)
 {
-	HOBJECT hTarget = hObject;
-	CBaseMonster *pMonster = CBaseMonster::FromHandle(hTarget);
+	CBaseMonster *pMonster = CBaseMonster::Get(hObject);
 	if(pMonster)
 		return pMonster->m_pVolume;
 
-	hTarget = hObject;
-	CPlayerObj *pPlayer = CPlayerObj::FromHandle(hTarget);
+	CPlayerObj *pPlayer = CPlayerObj::Get(hObject);
 	if(pPlayer)
 		return pPlayer->GetNodeVolume();
 
@@ -945,12 +951,9 @@ void CBaseMonster::Update()
 			return;
 		}
 
-		HOBJECT hVolume = m_hLoadVolume;
-		m_pVolume = CNodeVolume::FromHandle(hVolume);
-		hVolume = m_hLoadGoalVolume;
-		m_pGoalVolume = CNodeVolume::FromHandle(hVolume);
-		hVolume = m_hLoadLastVolume;
-		m_pLastVolume = CNodeVolume::FromHandle(hVolume);
+		m_pVolume = CNodeVolume::Get(m_hLoadVolume);
+		m_pGoalVolume = CNodeVolume::Get(m_hLoadGoalVolume);
+		m_pLastVolume = CNodeVolume::Get(m_hLoadLastVolume);
 		m_pScript->OnLoaded();
 
 		DVector vVel;
@@ -1178,7 +1181,7 @@ void CBaseMonster::TouchNotify(ObjectRef hObject, float fForce)
 	_isnan(info.m_Plane.m_Normal.y);
 	_isnan(info.m_Plane.m_Normal.z);
 
-	if(m_fTime - m_Goal.m_fTime < 0.5f)
+	if(m_Goal.GetAge(m_fTime) < 0.5f)
 	{
 		AIPrintf(this, "  Current goal has not expired.");
 		return;
@@ -1192,8 +1195,7 @@ void CBaseMonster::TouchNotify(ObjectRef hObject, float fForce)
 	float fStrafeDist = 64.0f;
 	if(info.m_hObject != g_pServerDE->GetWorldObject())
 	{
-		HOBJECT hTouched = info.m_hObject;
-		CPlayerObj *pPlayer = CPlayerObj::FromHandle(hTouched);
+		CPlayerObj *pPlayer = CPlayerObj::Get(info.m_hObject);
 		if(pPlayer && m_nState == MSTATE_AGGRESSIVE && !pPlayer->m_Unknown140)
 		{
 			if(m_Goal.m_nType == MOVEGOAL_LINKSTART || m_Goal.m_nType == MOVEGOAL_LINKEND || m_Goal.m_nType == MOVEGOAL_NONE ||
@@ -1340,10 +1342,8 @@ void CBaseMonster::Unknown20(DamageInfo *pDamage)
 
 	if(m_nState != MSTATE_DEAD && m_nState != MSTATE_FADE)
 	{
-		HOBJECT hAttacker = pDamage->m_hAttacker;
-		CPlayerObj *pPlayer = CPlayerObj::FromHandle(hAttacker);
-		hAttacker = pDamage->m_hAttacker;
-		CBaseMonster *pMonster = CBaseMonster::FromHandle(hAttacker);
+		CPlayerObj *pPlayer = CPlayerObj::Get(pDamage->m_hAttacker);
+		CBaseMonster *pMonster = CBaseMonster::Get(pDamage->m_hAttacker);
 
 		if(!m_hEnemy || (m_hEnemy != pDamage->m_hAttacker &&
 			(pDamage->m_fDamage > m_fLastDamage || g_pServerDE->GetTime() >= m_fLastDamageEnd)))
@@ -1386,8 +1386,7 @@ void CBaseMonster::Unknown20(DamageInfo *pDamage)
 			if(pPlayer)
 				pPlayer->AddKillScore(m_nScore);
 
-			HOBJECT hSpawner = m_hSpawner;
-			CBaseSpawner *pSpawner = CBaseSpawner::FromHandle(hSpawner);
+			CBaseSpawner *pSpawner = CBaseSpawner::Get(m_hSpawner);
 			if(pSpawner)
 				pSpawner->OnMonsterDead(m_hObject);
 			if(m_pGroup)
@@ -1403,19 +1402,14 @@ void CBaseMonster::Unknown20(DamageInfo *pDamage)
 			{
 				Gib(pDamage);
 
-				hAttacker = pDamage->m_hAttacker;
-				int nScore = m_nScore;
-				CPlayerObj *pAttacker = CPlayerObj::FromHandle(hAttacker);
-				if(pAttacker)
-					pAttacker->AddKillScore(nScore);
+				AddScore(pDamage->m_hAttacker, m_nScore);
 			}
 			else
 			{
 				HOBJECT hOld = g_DeadList.Add(m_hObject, false);
 				if(hOld)
 				{
-					HOBJECT hFade = hOld;
-					CBaseMonster *pOld = CBaseMonster::FromHandle(hFade);
+					CBaseMonster *pOld = CBaseMonster::Get(hOld);
 					if(pOld)
 						pOld->FadeOut();
 				}
@@ -1557,7 +1551,7 @@ void CBaseMonster::UpdateAI_Aggressive()
 	if(m_Stuck.m_bStuck == true)
 	{
 		AIPrintf(this, "  m_bStuck == DTRUE");
-		if(m_Goal.m_nType == MOVEGOAL_TEMP && m_fTime - m_Goal.m_fTime > 0.5f)
+		if(m_Goal.m_nType == MOVEGOAL_TEMP && m_Goal.GetAge(m_fTime) > 0.5f)
 		{
 			m_Goal.Pop();
 			AIPrintf(this, "    Restored MOVEGOAL_TEMP");
@@ -1746,7 +1740,7 @@ void CBaseMonster::UpdateAI_Defensive()
 	if(m_Stuck.m_bStuck == true)
 	{
 		AIPrintf(this, "  m_bStuck == DTRUE");
-		if(m_Goal.m_nType == MOVEGOAL_TEMP && m_fTime - m_Goal.m_fTime > 0.5f)
+		if(m_Goal.m_nType == MOVEGOAL_TEMP && m_Goal.GetAge(m_fTime) > 0.5f)
 		{
 			m_Goal.Pop();
 			AIPrintf(this, "    Restored MOVEGOAL_TEMP");
@@ -2004,7 +1998,7 @@ void CBaseMonster::UpdateAI_Hunt()
 
 	if(m_Stuck.m_bStuck == true)
 	{
-		if(m_Goal.m_nType == MOVEGOAL_TEMP && m_fTime - m_Goal.m_fTime > 0.5f)
+		if(m_Goal.m_nType == MOVEGOAL_TEMP && m_Goal.GetAge(m_fTime) > 0.5f)
 			m_Goal.Pop();
 		if(m_Goal.m_Object && m_Goal.m_nType != MOVEGOAL_LINKSTART && m_Goal.m_nType != MOVEGOAL_LINKEND)
 		{
@@ -2209,11 +2203,7 @@ void CBaseMonster::UpdateMovement_Dead()
 
 void CBaseMonster::Gib(DamageInfo *pDamage)
 {
-	HOBJECT hAttacker = pDamage->m_hAttacker;
-	int nScore = m_nScore;
-	CPlayerObj *pPlayer = CPlayerObj::FromHandle(hAttacker);
-	if(pPlayer)
-		pPlayer->AddKillScore(nScore);
+	AddScore(pDamage->m_hAttacker, m_nScore);
 
 	if(!g_nGibs)
 		return;

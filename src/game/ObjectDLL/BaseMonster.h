@@ -151,8 +151,7 @@ class CBaseMonster : public CBaseAI
 		// Damages an object. Remembers if this killed a player.
 		void			DamageObject(HOBJECT hObject, DamageInfo *pDamage)
 		{
-			HOBJECT hTemp = hObject;
-			CPlayerObj *pPlayer = CPlayerObj::FromHandle(hTemp);
+			CPlayerObj *pPlayer = CPlayerObj::Get(hObject);
 			if(pPlayer)
 			{
 				int nState = pPlayer->m_nState;
@@ -164,8 +163,7 @@ class CBaseMonster : public CBaseAI
 			}
 			else
 			{
-				hTemp = hObject;
-				CBaseClass *pObject = CBaseClass::FromHandle(hTemp);
+				CBaseClass *pObject = CBaseClass::Get(hObject);
 				if(pObject)
 					pObject->Unknown20(pDamage);
 			}

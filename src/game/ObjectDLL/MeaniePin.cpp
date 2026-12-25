@@ -95,7 +95,7 @@ void CMeaniePin::Update()
 		DamageArea();
 		g_pServerDE->SetNextUpdate(m_hObject, 0.1f);
 	}
-	else if(g_pServerDE->GetTime() >= m_fEndTime)
+	else if(g_pServerDE->GetTime() <= m_fEndTime)	// Retail does this: a late update does not remove the pin.
 		Remove(true);
 }
 

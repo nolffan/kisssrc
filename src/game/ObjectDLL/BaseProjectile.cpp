@@ -30,12 +30,12 @@ CBaseProjectile::CBaseProjectile(DBYTE nType) : CBaseClass(nType)
 
 void CBaseProjectile::PreCreate(ObjectCreate *pCreate, int nType)
 {
-	if(nType != 3)
-	{
-		pCreate->SetFilename("Models/Creatures/CannonBall.abc");
-		pCreate->SetSkinName("Skins/Creatures/BallBuster.dtx");
-		*pCreate->m_pFlags = 0x16009;
-	}
+	if(nType == 3)
+		return;
+
+	pCreate->SetFilename("Models/Creatures/CannonBall.abc");
+	pCreate->SetSkinName("Skins/Creatures/BallBuster.dtx");
+	*pCreate->m_pFlags = 0x16009;
 }
 
 
@@ -49,7 +49,7 @@ void CBaseProjectile::InitialUpdate(int nType)
 	{
 		g_pPhysicsLT->SetForceIgnoreLimit(m_hObject, 0.0f);
 		m_fEndTime = g_pServerDE->GetTime() + 6.0f;
-		g_pServerDE->SetNextUpdate(m_hObject, m_fLifeTime);
+		::SetNextUpdate(m_hObject, m_fLifeTime);
 	}
 }
 
@@ -78,8 +78,7 @@ void CBaseProjectile::TouchNotify(ObjectRef hObject, float fForce)
 
 	if(g_pServerDE->GetObjectFlags(info.m_hObject) & FLAG_SOLID)
 	{
-		HOBJECT hTouched = info.m_hObject;
-		CBaseClass *pObject = CBaseClass::FromHandle(hTouched);
+		CBaseClass *pObject = CBaseClass::Get(info.m_hObject);
 		if(pObject)
 		{
 			DVector vVel, vPos;
@@ -90,8 +89,7 @@ void CBaseProjectile::TouchNotify(ObjectRef hObject, float fForce)
 			DamageInfo damage(m_fDamage, vVel, vPos, m_hObject, m_hOwner, 0, 1);
 			pObject->Unknown20(&damage);
 
-			hTouched = info.m_hObject;
-			CPlayerObj *pPlayer = CPlayerObj::FromHandle(hTouched);
+			CPlayerObj *pPlayer = CPlayerObj::Get(info.m_hObject);
 			if(pPlayer)
 			{
 				DebugPrintf("Changing player velocity");

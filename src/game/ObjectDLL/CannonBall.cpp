@@ -86,14 +86,13 @@ void CCannonBall::Update()
 
 	fTime -= m_fFadeStart;
 	m_fAlpha = 1.0f - fTime * (1.0f/3.0f);
-	if(fTime >= 3.0f)
+	if(fTime < 3.0f)
 	{
-		Remove(true);
-		return;
+		g_pServerDE->SetObjectColor(m_hObject, 0.0f, 0.0f, 0.0f, m_fAlpha);
+		g_pServerDE->SetNextUpdate(m_hObject, 0.05f);
 	}
-
-	g_pServerDE->SetObjectColor(m_hObject, 0.0f, 0.0f, 0.0f, m_fAlpha);
-	g_pServerDE->SetNextUpdate(m_hObject, 0.05f);
+	else
+		Remove(true);
 }
 
 
@@ -103,8 +102,7 @@ void CCannonBall::Update()
 
 void CCannonBall::HitObject(HOBJECT hObject)
 {
-	HOBJECT hTemp = hObject;
-	if(CBallBuster::FromHandle(hTemp))
+	if(CBallBuster::Get(hObject))
 		return;
 
 	DVector vVel, vDir, vPos;
@@ -124,18 +122,15 @@ void CCannonBall::HitObject(HOBJECT hObject)
 	if(pOwner)
 	{
 		pOwner->DamageObject(hObject, &damage);
-		hTemp = hObject;
-		pPlayer = CPlayerObj::FromHandle(hTemp);
+		pPlayer = CPlayerObj::Get(hObject);
 	}
 	else
 	{
-		hTemp = hObject;
-		CBaseClass *pObject = CBaseClass::FromHandle(hTemp);
+		CBaseClass *pObject = CBaseClass::Get(hObject);
 		if(!pObject)
 			return;
 		pObject->Unknown20(&damage);
-		hTemp = hObject;
-		pPlayer = CPlayerObj::FromHandle(hTemp);
+		pPlayer = CPlayerObj::Get(hObject);
 	}
 
 	if(pPlayer)

@@ -16,9 +16,11 @@ class ObjectCreate;
 struct DamageInfo;			// Damage.h
 
 // Each class has these two functions. (The names are ours.)
-// FromHandle gives NULL if the object is not of the class.
+// FromHandle gives NULL if the object is not of the class. Get is the same, but
+// with a copy of the handle: use it where retail makes a copy.
 #define DECLARE_GAMECLASS(name) \
 		static name*	FromHandle(HOBJECT &hObject); \
+		static name*	Get(HOBJECT hObject)	{return FromHandle(hObject);} \
 		static name*	Create(ObjectCreateStruct *pStruct);
 
 #define IMPLEMENT_GAMECLASS(name) \
