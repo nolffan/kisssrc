@@ -56,6 +56,20 @@ extern DVector	g_vUp;					// 0x1016de48
 
 #define SPR_LIGHTNING	"sprites/credits/lightning.spr"
 
+// Makes a vector of length 1, and gives the old length. A short vector becomes 0, 0, 1.
+inline float NormalizeXZ(DVector &vDir)
+{
+	float fLen = vDir.x*vDir.x + vDir.z*vDir.z;
+	if(fLen < 0.0001f)
+	{
+		vDir.Init(0.0f, 0.0f, 1.0f);
+		return 0.0f;
+	}
+	fLen = (float)sqrt(fLen);
+	vDir *= 1.0f / fLen;
+	return fLen;
+}
+
 // A string property goes to an array of 127 characters.
 #define COPY_SCRIPTNAME(dest, src) \
 	if(!(src)) \

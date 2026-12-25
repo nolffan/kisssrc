@@ -481,6 +481,18 @@ SOURCE=.\EyeTurret.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Boss.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossEffectBattlePoint.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossObstruction.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseStargrave.h
 # End Source File
 # Begin Source File
@@ -538,6 +550,18 @@ SOURCE=.\NightmareFetus.h
 # Begin Source File
 
 SOURCE=.\EyeTurret.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Boss.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossEffectBattlePoint.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossObstruction.h
 # End Source File
 # End Target
 # End Project
