@@ -513,8 +513,14 @@ DRESULT sm_LoadObjects(CServerMgr *pServerMgr, DStream *pStream, char *pWorldNam
 		if (pClass)
 		{
 			pClass->m_EngineMessageFn(pObject, MID_PRECREATE, &createStruct, PRECREATE_WORLDFILE);
-			sm_AddObjectToWorld(pServerMgr, pObject, pClass, &createStruct,
-				INVALID_OBJECTID, PRECREATE_WORLDFILE, &pObj);
+
+			// KISS: the object can refuse the creation.
+			if ((createStruct.m_Unknown_0x04 & 2) ||
+				sm_AddObjectToWorld(pServerMgr, pObject, pClass, &createStruct,
+					INVALID_OBJECTID, PRECREATE_WORLDFILE, &pObj) != DE_OK)
+			{
+				sm_FreeObjectOfClass(pServerMgr, pClass, pObject);
+			}
 		}
 
 		// Free the properties.

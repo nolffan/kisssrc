@@ -406,7 +406,7 @@ static int SetupBox()
 	CountAdder cntAdd(&g_SetupBoxTicks);
 
 	VEC_SUB(v, g_P1, g_P0);
-	if(fabs(v.x) < 0.0001f && fabs(v.y) < 0.0001f && fabs(v.z) < 0.0001f)
+	if(fabs(v.x) < PHYSICS_EPSILON && fabs(v.y) < PHYSICS_EPSILON && fabs(v.z) < PHYSICS_EPSILON)
 		return bRet;
 
 	VEC_ADD(offsetPos[0], g_Offset, g_P0);

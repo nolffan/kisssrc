@@ -352,10 +352,12 @@ static void sm_SaveObjectData(CServerMgr *pServerMgr, LTObject *pObj, DStream *p
 
 	pStream->Write(&pObj->m_ObjectType, 1);
 	pStream->Write(&pObj->m_Flags, 4);
+	pStream->Write(&pObj->m_Flags2, 4);
 	pStream->Write(&pObj->m_Pos, sizeof(DVector));
 	pStream->Write(&pObj->m_Scale, sizeof(DVector));
 	pStream->Write(&pObj->m_Rotation, sizeof(DRotation));
 	pStream->Write(&pObj->m_UserFlags, 4);
+	pStream->Write(&pObj->m_UserFlags2, 4);
 
 	if (pObj->sd->m_hName)
 		pStr = (char*)hs_GetElementKey((HHashElement*)pObj->sd->m_hName, DNULL);
@@ -374,6 +376,9 @@ static void sm_SaveObjectData(CServerMgr *pServerMgr, LTObject *pObj, DStream *p
 	}
 
 	pStr = sfm_GetUsedFilename(&pServerMgr->m_FileMgr, (UsedFile*)pObj->sd->m_pSkinFile);
+	pStream->WriteString(pStr);
+
+	pStr = sfm_GetUsedFilename(&pServerMgr->m_FileMgr, (UsedFile*)pObj->sd->m_pEnvMapFile);
 	pStream->WriteString(pStr);
 
 	if (pObj->m_ObjectType == OT_LIGHT)
@@ -408,6 +413,8 @@ static void sm_SaveObjectData(CServerMgr *pServerMgr, LTObject *pObj, DStream *p
 	pStream->Write(&pObj->m_MinDims, sizeof(DVector));
 	pStream->Write(&pObj->m_MaxDims, sizeof(DVector));
 	pStream->Write(&pObj->m_InternalFlags, 4);
+	pStream->Write(&pObj->m_ClipFlags, 2);
+	pStream->Write(&pObj->m_ClipToFlags, 2);
 
 	// The sky index. The loop does not stop at the first match.
 	if (pObj->m_InternalFlags & IFLAG_INSKY)
@@ -762,10 +769,10 @@ static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTO
 	// The saved fields are read into a temporary object and a temporary
 	// server part, as in LithTech 1.5 (savrest.cpp). The destructor of
 	// sData's packet reference runs at each return (Client 0x4251df).
-	SObjData sData;
-	LTObject tempObject;
-	MoveState moveState;
 	ObjectCreateStruct createStruct;
+	LTObject tempObject;
+	SObjData sData;
+	MoveState moveState;
 	ClassDef *pClass;
 	LPBASECLASS pBaseClass;
 	LTObject *pObj;
@@ -798,13 +805,16 @@ static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTO
 
 	pStream->Read(&tempObject.m_ObjectType, 1);
 	pStream->Read(&tempObject.m_Flags, 4);
+	pStream->Read(&tempObject.m_Flags2, 4);
 	pStream->Read(&tempObject.m_Pos, sizeof(DVector));
 	pStream->Read(&tempObject.m_Scale, sizeof(DVector));
 	pStream->Read(&tempObject.m_Rotation, sizeof(DRotation));
 	pStream->Read(&tempObject.m_UserFlags, 4);
+	pStream->Read(&tempObject.m_UserFlags2, 4);
 
 	createStruct.m_ObjectType = tempObject.m_ObjectType;
 	createStruct.m_Flags = tempObject.m_Flags;
+	createStruct.m_Flags2 = tempObject.m_Flags2;
 	// Copies of each component: the server copy moves ten dwords
 	// (server 0x1000d916). A struct copy gives movsd.
 	VEC_COPY(createStruct.m_Pos, tempObject.m_Pos);
@@ -814,6 +824,7 @@ static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTO
 	pStream->ReadString(createStruct.m_Name, MAX_CS_FILENAME_LEN);
 	pStream->ReadString(createStruct.m_Filename, MAX_CS_FILENAME_LEN);
 	pStream->ReadString(createStruct.m_SkinName, MAX_CS_FILENAME_LEN);
+	pStream->ReadString(createStruct.m_EnvMapName, MAX_CS_FILENAME_LEN);
 
 	if (tempObject.m_ObjectType == OT_LIGHT)
 		pStream->Read(&lightRadius, 4);
@@ -828,12 +839,22 @@ static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTO
 	pBaseClass = sm_AllocateObjectOfClass(pServerMgr, pClass);
 	pClass->m_EngineMessageFn(pBaseClass, MID_PRECREATE, &createStruct, PRECREATE_SAVEGAME);
 
-	dResult = sm_AddObjectToWorld(g_pServerMgr, pBaseClass, pClass, &createStruct,
-		INVALID_OBJECTID, INITIALUPDATE_SAVEGAME, &pObj);
+	// KISS: the object can refuse the creation.
+	if (createStruct.m_Unknown_0x04 & 2)
+	{
+		dResult = DE_ERROR;
+	}
+	else
+	{
+		dResult = sm_AddObjectToWorld(g_pServerMgr, pBaseClass, pClass, &createStruct,
+			INVALID_OBJECTID, INITIALUPDATE_SAVEGAME, &pObj);
+	}
+
 	if (dResult != LT_OK)
 		return dResult;
 
 	pObj->m_UserFlags = tempObject.m_UserFlags;
+	pObj->m_UserFlags2 = tempObject.m_UserFlags2;
 	if (pObj->m_ObjectType == OT_LIGHT)
 		((DynamicLight*)pObj)->m_LightRadius = lightRadius;
 
@@ -867,6 +888,8 @@ static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTO
 	pStream->Read(&pObj->m_MaxDims, sizeof(DVector));
 
 	pStream->Read(&internalFlags, 4);
+	pStream->Read(&pObj->m_ClipFlags, 2);
+	pStream->Read(&pObj->m_ClipToFlags, 2);
 	if (internalFlags & IFLAG_INSKY)
 	{
 		pStream->Read(&skyIndex, 2);

@@ -133,6 +133,7 @@ static void (*g_ObjectNodeFn)(Node *pNode);			// Client 0x48b2a4
 static IntersectQuery	*g_pCurQuery;				// Client 0x48b2cc
 static int				g_bProcessNonSolid;			// Client 0x48b2c8
 static D_WORD			g_ClipToFlags;				// KISS: server 0x10049ad8
+static BOOL				g_bStartInBox;				// KISS: server 0x10049b00 (INTERSECT_STARTINBOX)
 
 // The world models that the segment can hit (DLinks, m_pData is the
 // object). They are tested after the world.
@@ -204,7 +205,8 @@ BOOL i_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo, WorldBsp *
 	g_pWorldIntersection = 0;
 	g_hWorldPoly = INVALID_HPOLY;
 	g_bProcessNonSolid = !(pQuery->m_Flags & IGNORE_NONSOLID);
-	g_ClipToFlags = g_pCurQuery->m_ClipToFlags & 0x7FFF;
+	g_ClipToFlags = g_pCurQuery->m_ClipToFlags & ~0x8000;
+	g_bStartInBox = (pQuery->m_Flags & INTERSECT_STARTINBOX) != 0;
 
 	// Precalculate stuff to totally accelerate i_QuickSphereTest.
 	g_V.x = pQuery->m_To.x - pQuery->m_From.x;
@@ -359,6 +361,31 @@ static BOOL i_BoundingBoxTest(DVector *pPoint1, DVector *pPoint2, LTObject *pObj
 {
 	float t;
 	float testCoords[2];
+	DVector vMin, vMax;
+
+	// KISS: does the segment start in the box? The normal is then the
+	// direction of the segment.
+	// RETAIL BUG: m_Dist is the distance of the point from the origin,
+	// not the distance of a plane.
+	if (g_bStartInBox == TRUE)
+	{
+		vMax.x = pPoint1->x + 0.03125f;
+		vMax.y = pPoint1->y + 0.03125f;
+		vMax.z = pPoint1->z + 0.03125f;
+		vMin.x = pPoint1->x - 0.03125f;
+		vMin.y = pPoint1->y - 0.03125f;
+		vMin.z = pPoint1->z - 0.03125f;
+
+		if (vMax.x < pObj->m_MaxBox.x && vMax.y < pObj->m_MaxBox.y && vMax.z < pObj->m_MaxBox.z &&
+			vMin.x > pObj->m_MinBox.x && vMin.y > pObj->m_MinBox.y && vMin.z > pObj->m_MinBox.z)
+		{
+			VEC_COPY(*pIntersectPt, *pPoint1);
+			VEC_SUB(pIntersectPlane->m_Normal, *pPoint2, *pPoint1);
+			VEC_NORM(pIntersectPlane->m_Normal);
+			pIntersectPlane->m_Dist = VEC_MAG(*pPoint1);
+			return TRUE;
+		}
+	}
 
 	// Left/Right.
 	if (pPoint1->x < pObj->m_MinBox.x)

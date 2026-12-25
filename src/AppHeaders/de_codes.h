@@ -120,6 +120,7 @@
 	#define INTERSECT_OBJECTS		1	// Try to hit objects.. small speed hit by doing so.
 	#define IGNORE_NONSOLID			2	// Ignore nonsolid objects and nonsolid surfaces. Just a helper filter.
 	#define INTERSECT_HPOLY			4	// Fill in the HPOLY for this intersection (this slows it down a little).
+	#define INTERSECT_STARTINBOX	8	// KISS: a segment that starts in the box of an object hits it (name ours).
 
 
 	// Object net flags.

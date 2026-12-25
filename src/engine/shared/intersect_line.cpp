@@ -50,11 +50,17 @@ struct IntersectStackEntry
 inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPt)
 {
 	DPlane edgePlane;
-	DVector vTemp;
+	DVector vTemp, vPt;
 	DVector *pNormal;
 	SPolyVertex *pCur, *pPrev, *pEnd;
 
 	if(!(pPoly->m_pSurface->m_Flags & SURF_SOLID))
+		return FALSE;
+
+	// KISS: first the sphere of the polygon.
+	vPt = *pPt;
+	VEC_SUB(vTemp, pPoly->m_Center, vPt);
+	if(VEC_MAGSQR(vTemp) > pPoly->m_Radius*pPoly->m_Radius)
 		return FALSE;
 
 	pNormal = &pPoly->m_pSurface->m_pPlane->m_Normal;
@@ -68,7 +74,7 @@ inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPt)
 		VEC_NORM(edgePlane.m_Normal);
 		edgePlane.m_Dist = VEC_DOT(edgePlane.m_Normal, pCur->m_Vertex->m_Vec);
 
-		if(DIST_TO_PLANE(*pPt, edgePlane) < 0.0f)
+		if(DIST_TO_PLANE(*pPt, edgePlane) < -INTERSECT_EPSILON)
 			return FALSE;
 
 		pPrev = pCur;
