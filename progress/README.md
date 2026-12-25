@@ -37,19 +37,19 @@ size, that these functions make.
 
 | Binary | | Byte-identical functions | Byte-identical code | | Unwritten | Unplaced |
 |---|---|--:|--:|---|--:|--:|
-| `client.exe` | the engine | 2,319 / 2,956 | 308,197 / 499,157 bytes | `████████████░░░░░░░░` 61.7% | 265 | 10 |
-| `server.dll` | the engine's server | 1,450 / 1,603 | 143,521 / 200,088 bytes | `██████████████░░░░░░` 71.7% | 19 | 5 |
-| `d3d.ren` | the Direct3D renderer | 379 / 481 | 89,797 / 221,542 bytes | `████████░░░░░░░░░░░░` 40.5% | 0 | 19 |
+| `client.exe` | the engine | 2,637 / 2,947 | 352,353 / 497,603 bytes | `██████████████░░░░░░` 70.8% | 43 | 16 |
+| `server.dll` | the engine's server | 1,484 / 1,601 | 157,643 / 200,088 bytes | `███████████████░░░░░` 78.7% | 6 | 7 |
+| `d3d.ren` | the Direct3D renderer | 380 / 481 | 89,825 / 221,542 bytes | `████████░░░░░░░░░░░░` 40.5% | 0 | 24 |
 | `cdaudio.dll` | the engine's CD-audio music driver | 49 / 54 | 4,227 / 4,272 bytes | `███████████████████░` 98.9% | 0 | 0 |
 | `ima.dll` | the engine's DirectMusic (IMA) music driver | 79 / 89 | 6,485 / 6,813 bytes | `███████████████████░` 95.1% | 0 | 0 |
 | `psycho.exe` | the launcher | 180 / 193 | 24,066 / 24,187 bytes | `███████████████████░` 99.4% | 0 | 0 |
 | `dedicated.exe` | the dedicated server | 103 / 112 | 11,659 / 12,459 bytes | `██████████████████░░` 93.5% | 0 | 0 |
-| `cshell.dll` | the game: client | 0 / 5,666 | 0 / 892,498 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 5,666 | 0 |
-| `object.lto` | the game: server objects | 4,609 / 6,833 | 582,213 / 1,014,131 bytes | `███████████░░░░░░░░░` 57.4% | 123 | 18 |
+| `cshell.dll` | the game: client | 4,112 / 5,709 | 470,151 / 891,430 bytes | `██████████░░░░░░░░░░` 52.7% | 137 | 24 |
+| `object.lto` | the game: server objects | 4,627 / 6,832 | 585,734 / 1,015,330 bytes | `███████████░░░░░░░░░` 57.6% | 125 | 13 |
 | `DE_Msg.dll` | the engine's messages, not in the total | 8 / 8 resources | 3,322 / 3,322 bytes | `████████████████████` 100.0% | 0 | -- |
 | `cres.dll` | the game's client resources, not in the total | 42 / 42 resources | 31,706 / 31,706 bytes | `████████████████████` 100.0% | 0 | -- |
 | `sres.dll` | the game's server resources, not in the total | 3 / 3 resources | 2,448 / 2,448 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **9,168 / 17,987** | **1,170,165 / 2,875,147 bytes** | `████████░░░░░░░░░░░░` **40.6%** | **6,073** | **52** |
+| **All** | | **13,651 / 18,018** | **1,702,143 / 2,873,724 bytes** | `███████████░░░░░░░░░` **59.2%** | **311** | **84** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `identical.txt`. `make
