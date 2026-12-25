@@ -853,6 +853,37 @@ SOURCE=.\PickupItem.cpp
 # End Source File
 # Begin Source File
 
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossWalker.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossCharacterBlackwell.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossCathFatlady.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossFortunado.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossFortunadoEffects.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Water.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseStargrave.h
 # End Source File
 # Begin Source File
@@ -888,6 +919,26 @@ SOURCE=.\PlayerWeapon.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\BossMap24Unipsycho.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ProjectileUni.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossCharacterTiberius.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossNightmare.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossTiberius.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseMonster.h
 # End Source File
 # Begin Source File
@@ -913,14 +964,6 @@ SOURCE=.\ScriptState.h
 # Begin Source File
 
 SOURCE=.\Volume.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\Water.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\WeaponItem.cpp
 # End Source File
 # Begin Source File
 
@@ -961,6 +1004,182 @@ SOURCE=.\SpiritLance.cpp
 # Begin Source File
 
 SOURCE=.\Stargaze.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossWalker.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ObjectCalls.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Barrel.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossCathFatlady.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossFortunado.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\CinematicPoint.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\SoundState.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\AmmoItem.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ArmorItem.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\AxisRotation.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Blood.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BoilingTar.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ClassName.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ColdTar.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ColdWater.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Door.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotating2WayVertical.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotatingStayOpen.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\DoorRotatingStayOpenAxis.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ElectrifiedWater.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\JackInTheBox.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Ladder.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Lava.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\LevelStats.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\LevelVars.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ObjectPool.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\PickupTrigger.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\PolyGrid.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\QuickSand.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\RayCast.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\SaveFile.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Slime.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\SoulSoup.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Spawner.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\VecMath.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Volume.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Water.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponItem.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\WeaponType.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossMap24Unipsycho.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\ProjectileUni.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossNightmare.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BossTiberius.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Crate.h
 # End Source File
 # End Target
 # End Project

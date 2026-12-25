@@ -1,8 +1,7 @@
 // BossBlackwell.cpp -- the controller of the boss Blackwell and its nodes.
 //
 // object.lto 0x10013a80 to 0x10014330. The names are ours, but for the names
-// of the classes and of the properties. The code of CBossCharacterBlackwell
-// (0x10014330 to 0x10017700) is not written yet.
+// of the classes and of the properties.
 
 #include "BossBlackwell.h"
 #include "ObjectCreate.h"

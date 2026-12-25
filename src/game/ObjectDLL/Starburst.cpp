@@ -74,7 +74,7 @@ void CStarburst::Update()
 	VEC_SUB(vTo, vTarget, vPos);
 	VEC_NORM(vTo);
 
-	TurnVector(&vVel, &vTo, MATH_HALFPI, fDelta, &vNew);
+	TurnDirection(&vVel, &vTo, MATH_HALFPI, fDelta, &vNew);
 	VEC_MULSCALAR(vNew, vNew, fSpeed);
 	g_pServerDE->Physics()->SetVelocity(m_hObject, &vNew);
 	g_pServerDE->SetNextUpdate(m_hObject, 0.1f);

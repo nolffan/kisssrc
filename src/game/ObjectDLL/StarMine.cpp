@@ -192,7 +192,7 @@ void CStarMine::Update()
 		vTo.y = 0.0f;
 		vTo.z = vPlayer.z - vPos.z;
 		VEC_NORM(vTo);
-		TurnVector(&vVel, &vTo, MATH_HALFPI, fDelta, &vVel);
+		TurnDirection(&vVel, &vTo, MATH_HALFPI, fDelta, &vVel);
 		VEC_MULSCALAR(vVel, vVel, MINE_SPEED);
 		g_pServerDE->Physics()->SetVelocity(m_hObject, &vVel);
 	}

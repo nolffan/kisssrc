@@ -29,4 +29,11 @@ inline void LoadBool(HMESSAGEREAD hRead, bool *pVal)
 		(pRef)->Set(hLoaded); \
 	}
 
+inline HOBJECT LoadHandle(HMESSAGEREAD hRead)
+{
+	HOBJECT hObject = 0;
+	g_pServerDE->ReadFromLoadSaveMessageObject(hRead, &hObject);
+	return hObject;
+}
+
 #endif  // __SAVELOAD_H__

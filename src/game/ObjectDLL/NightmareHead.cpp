@@ -51,7 +51,7 @@ void CNightmareHead::InitialUpdate(int nType)
 
 	HOBJECT hObject = m_hObject;
 	DVector vDims, vMin;
-	g_pServerDE->Common()->GetModelAnimUserDims(hObject, &vMin, &vDims, g_pServerDE->GetModelAnimation(hObject));
+	g_pServerDE->GetModelAnimUserDims(hObject, &vMin, &vDims, g_pServerDE->GetModelAnimation(hObject));
 	g_pPhysicsLT->SetObjectDims(hObject, &vMin, &vDims, 0);
 }
 

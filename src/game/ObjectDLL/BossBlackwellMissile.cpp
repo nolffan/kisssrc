@@ -5,10 +5,12 @@
 
 #include "BossBlackwell.h"
 #include "CharMgr.h"
+#include "ObjectCalls.h"
 #include "ObjectCreate.h"
 #include "ObjectMessage.h"
 #include "PlayerObj.h"
 #include "SaveLoad.h"
+#include "SphereList.h"
 
 #define MAX_STEP		0.2f
 
@@ -89,12 +91,12 @@ CBossBlackwellHatMissile* CBossBlackwellHatMissile::Spawn(DVector *pFrom, DVecto
 
 void CBossBlackwellHatMissile::InitialUpdate(int nType)
 {
-	g_pServerDE->SetNextUpdate(m_hObject, 0.001f);
+	SetNext(m_hObject, 0.001f);
 
 	DVector vMin, vMax;
 	vMax.x = vMax.y = vMax.z = 10.0f;
 	vMin.x = vMin.y = vMin.z = -10.0f;
-	g_pServerDE->Physics()->SetObjectDims(m_hObject, &vMin, &vMax, 1);
+	SetDims(&vMin, &vMax, true);
 	SetClipToFlags(3);
 	SetClipFlags(2);
 	g_pPhysicsLT->SetForceIgnoreLimit(m_hObject, 0.0f);
@@ -146,62 +148,23 @@ void CBossBlackwellHatMissile::Explode()
 }
 
 
-// The objects in a sphere. The destructor releases the list.
-class SphereList
-{
-	public:
-
-						SphereList(DVector *pPos, float fRadius)
-		{
-			m_pList = g_pServerDE->FindObjectsTouchingSphere(pPos, fRadius);
-			m_pLink = 0;
-			m_hObject = 0;
-		}
-
-						~SphereList()
-		{
-			if(m_pList)
-				g_pServerDE->RelinquishList(m_pList);
-		}
-
-		bool			Next()
-		{
-			if(m_pLink)
-			{
-				m_pLink = m_pLink->m_pNext;
-				if(!m_pLink)
-					return false;
-			}
-			else
-			{
-				if(!m_pList || m_pList->m_nInList < 1)
-					return false;
-				m_pLink = m_pList->m_pFirstLink;
-			}
-			m_hObject = m_pLink->m_hObject;
-			return true;
-		}
-
-		HOBJECT			m_hObject;
-		ObjectList		*m_pList;
-		ObjectLink		*m_pLink;
-};
-
-
 void CBossBlackwellHatMissile::DamagePlayers(DVector *pPos)
 {
 	SphereList list(pPos, 150.0f);
 
-	while(list.Next())
+	HOBJECT hObject = 0;
+	ObjectLink *pLink;
+	while((pLink = list.GetNext()) != 0)
 	{
 		DVector vPos;
 		Direction vDir;
+		hObject = pLink->m_hObject;
 
-		g_pServerDE->GetObjectPos(list.m_hObject, &vPos);
+		g_pServerDE->GetObjectPos(hObject, &vPos);
 		VEC_SUB(vDir, vPos, *pPos);
 		float fDist = vDir.Normalize();
 		float fDamage = s_HatDamage.Get(fDist);
-		CPlayerObj *pPlayer = CPlayerObj::FromHandle(list.m_hObject);
+		CPlayerObj *pPlayer = CPlayerObj::FromHandle(hObject);
 		if(pPlayer)
 		{
 			DamageInfo damage(fDamage, vDir, vPos, m_hObject, m_hObject, 0x20, 0x10);
@@ -296,7 +259,7 @@ CBossBlackwellFireBreath* CBossBlackwellFireBreath::Spawn(DVector *pPos, DVector
 
 void CBossBlackwellFireBreath::InitialUpdate(int nType)
 {
-	g_pServerDE->SetNextUpdate(m_hObject, 0.001f);
+	SetNext(m_hObject, 0.001f);
 
 	DVector vMin, vMax;
 	vMax.x = vMax.y = vMax.z = 10.0f;
@@ -308,7 +271,7 @@ void CBossBlackwellFireBreath::InitialUpdate(int nType)
 
 	DVector vPlayer, vPos;
 	GetPlayerPos(&vPlayer);
-	g_pServerDE->GetObjectPos(m_hObject, &vPos);
+	GetPos(m_hObject, &vPos);
 	float fX = vPlayer.x - vPos.x;
 	float fZ = vPlayer.z - vPos.z;
 	float fDist = fX*fX + fZ*fZ;
@@ -321,12 +284,6 @@ void CBossBlackwellFireBreath::InitialUpdate(int nType)
 	ObjectMessage msg(this);
 	msg.WriteByte(0x5a);
 	msg.WriteByte(3);
-}
-
-
-void CBossBlackwellFireBreath::SetDims(DVector *pMin, DVector *pMax, bool bFlag)
-{
-	g_pServerDE->Physics()->SetObjectDims(m_hObject, pMin, pMax, bFlag != 0);
 }
 
 
@@ -364,11 +321,10 @@ void CBossBlackwellFireBreath::Steer(DVector *pPos, float fDelta)
 
 		GetPlayerPos(&vPlayer);
 		vTo.x = vPlayer.x - pPos->x;
-		vTo.y = 0.0f;
 		vTo.z = vPlayer.z - pPos->z;
-		float fDist = vTo.Normalize();
+		float fDist = vTo.NormalizeXZ();
 		vOld = m_vDir;
-		TurnVector(&vOld, &vTo, s_TurnRate.Get(m_fTime), fDelta, &m_vDir);
+		TurnDirection(&vOld, &vTo, s_TurnRate.Get(m_fTime), fDelta, &m_vDir);
 		if(fDist < 50.0f)
 			m_bSteer = false;
 	}
