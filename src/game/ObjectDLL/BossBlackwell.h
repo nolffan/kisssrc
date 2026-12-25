@@ -203,6 +203,23 @@ struct MissilePath
 			pPos->y = (m_fSpeedY - fTime * 300.0f) * fTime + m_vStart.y;
 		}
 
+		void			GetVel(float fTime, DVector *pVel)
+		{
+			float fSpeed = m_fSpeed;
+			VEC_MULSCALAR(*pVel, m_vDir, fSpeed);
+			pVel->y += m_fSpeedY - fTime * 600.0f;
+		}
+
+		void			SetVel(DVector *pPos, DVector *pVel)
+		{
+			m_vStart = *pPos;
+			m_fSpeedY = pVel->y;
+			m_vDir.x = pVel->x;
+			m_vDir.z = pVel->z;
+			m_vDir.y = 0.0f;
+			m_fSpeed = m_vDir.Normalize();
+		}
+
 		DVector			m_vStart;				// +0x00
 		Direction		m_vDir;					// +0x0c
 		float			m_fSpeedY;				// +0x18
@@ -229,7 +246,7 @@ class CBossBlackwellHatMissile : public CBossEffect
 		virtual void	SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam);
 		virtual void	Unknown20(DamageInfo *pDamage);
 
-		void			Steer();							// 0x10017d60: not written
+		void			Steer();							// 0x10017d60
 		void			Explode();							// 0x10018080
 		void			DamagePlayers(DVector *pPos);		// 0x100180d0
 

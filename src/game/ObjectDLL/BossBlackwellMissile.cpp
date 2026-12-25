@@ -1,10 +1,11 @@
 // BossBlackwellMissile.cpp -- CBossBlackwellHatMissile and CBossBlackwellFireBreath.
 //
 // object.lto 0x10017700 to 0x10018c20. The names are ours, but for the names
-// of the classes. CBossBlackwellHatMissile::Steer (0x10017d60) is not written yet.
+// of the classes.
 
 #include "BossBlackwell.h"
 #include "CharMgr.h"
+#include "MotionMath.h"
 #include "ObjectCalls.h"
 #include "ObjectCreate.h"
 #include "ObjectMessage.h"
@@ -126,6 +127,31 @@ void CBossBlackwellHatMissile::Update()
 	g_pServerDE->Physics()->MoveObject(m_hObject, &vPos, 0);
 	m_fTimeLeft -= fDelta;
 	Steer();
+}
+
+
+// Turns to the path that goes to the player now.
+void CBossBlackwellHatMissile::Steer()
+{
+	if(m_fTimeLeft < 0.4f)
+		return;
+
+	DVector vPos, vPlayer, vOut;
+	Direction vVel, vWant;
+	MissilePath path;
+
+	g_pServerDE->GetObjectPos(m_hObject, &vPos);
+	GetPlayerPos(&vPlayer);
+	path.Set(&vPos, &vPlayer, m_fTimeLeft);
+
+	m_Path.GetVel(m_fTime, &vVel);
+	vVel.Normalize();
+	path.GetVel(0.0f, &vWant);
+	float fSpeed = vWant.Normalize();
+	TurnDirection(&vVel, &vWant, 0.628318548f, m_fTime, &vOut);
+	VEC_MULSCALAR(vOut, vOut, fSpeed);
+	m_Path.SetVel(&vPos, &vOut);
+	m_fTime = 0.0f;
 }
 
 

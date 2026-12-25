@@ -616,7 +616,7 @@ void CNightmareFetus::Move()
 
 void CNightmareFetus::UpdateMovement_Fight()
 {
-	DVector vCur, vVel, vWant;
+	DVector vWant, vCur, vVel;
 
 	if(m_Goal.m_bSet == true && !m_bEndCharge)
 	{
@@ -716,11 +716,9 @@ bool CNightmareFetus::ShouldStrafe()
 	if(m_fEndStrafe > fTime)
 		return false;
 
-	DVector vDir, vUp, vRight, vForward;
+	DVector vDir(m_vForward.x, 0.0f, m_vForward.z);
+	DVector vUp, vRight, vForward;
 	DRotation rTarget;
-	vDir.x = m_vForward.x;
-	vDir.y = 0.0f;
-	vDir.z = m_vForward.z;
 	VEC_NORM(vDir);
 	g_pServerDE->GetObjectRotation(m_hTarget, &rTarget);
 	g_pServerDE->GetRotationVectors(&rTarget, &vUp, &vRight, &vForward);

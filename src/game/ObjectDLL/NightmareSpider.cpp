@@ -190,7 +190,7 @@ void CNightmareSpider::InitialUpdate(int nType)
 	VEC_MULSCALAR(vMin, vMin, SPIDER_SCALE);
 	VEC_MULSCALAR(vMax, vMax, SPIDER_SCALE);
 	g_pPhysicsLT->SetObjectDims(m_hObject, &vMin, &vMax, 0);
-	VEC_SET(vScale, SPIDER_SCALE, SPIDER_SCALE, SPIDER_SCALE);
+	vScale.x = vScale.y = vScale.z = SPIDER_SCALE;
 	g_pServerDE->ScaleObject(m_hObject, &vScale);
 	SetAnim("Head", true);
 	float fTime = g_pServerDE->GetTime();
@@ -681,7 +681,7 @@ void CNightmareSpider::Move()
 
 void CNightmareSpider::UpdateMovement_Fight()
 {
-	DVector vCur, vWant;
+	DVector vWant, vCur;
 	DVector vVel(0.0f, 0.0f, 0.0f);
 
 	if(m_bLeaping == true || m_bEndLeap == true)
@@ -765,11 +765,9 @@ bool CNightmareSpider::ShouldStrafe()
 	if(m_fEndStrafe > fTime)
 		return false;
 
-	DVector vDir, vUp, vRight, vForward;
+	DVector vDir(m_vForward.x, 0.0f, m_vForward.z);
+	DVector vUp, vRight, vForward;
 	DRotation rTarget;
-	vDir.x = m_vForward.x;
-	vDir.y = 0.0f;
-	vDir.z = m_vForward.z;
 	VEC_NORM(vDir);
 	g_pServerDE->GetObjectRotation(m_hTarget, &rTarget);
 	g_pServerDE->GetRotationVectors(&rTarget, &vUp, &vRight, &vForward);
@@ -906,11 +904,8 @@ void CNightmareSpider::StartDeath()
 	m_fThinkInterval = 0.001f;
 	m_fSproutTime = g_pServerDE->GetTime() + 10.0f;
 
-	DVector vCenter, vOffset;
-	vCenter.x = m_vPos.x;
-	vCenter.y = m_vPos.y - 74.0f;
-	vCenter.z = m_vPos.z;
-	VEC_SET(vOffset, 0.0f, 128.0f, 0.0f);
+	DVector vCenter(m_vPos.x, m_vPos.y - 74.0f, m_vPos.z);
+	DVector vOffset(0.0f, 128.0f, 0.0f);
 	StartCamera(&vCenter, &vOffset, -3.14159274f);
 	m_Unknown2d4 = false;
 }
