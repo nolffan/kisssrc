@@ -34,13 +34,23 @@ inline void SetMonsterScript(CBaseMonster *pMonster, char *pScript)
 		pMonster->m_bStartScript = false;
 }
 
+inline void SetGroupAlert(CBaseMonster *pMonster, DBYTE bAlert, float fRange)
+{
+	pMonster->m_bAlertGroup = bAlert;
+	pMonster->m_fGroupAlertRange = fRange;
+}
+
+inline void SetNearAlert(CBaseMonster *pMonster, DBYTE bAlert, float fRange)
+{
+	pMonster->m_bAlertNear = bAlert;
+	pMonster->m_fNearAlertRange = fRange;
+}
+
 inline void CopyMonsterProps(CMonsterSpawner *pSpawner, CBaseMonster *pMonster)
 {
 	SetMonsterScript(pMonster, pSpawner->m_StartScript);
-	pMonster->m_bAlertGroup = pSpawner->m_bAlertGroup;
-	pMonster->m_fGroupAlertRange = pSpawner->m_fGroupAlertRange;
-	pMonster->m_bAlertNear = pSpawner->m_bAlertNear;
-	pMonster->m_fNearAlertRange = pSpawner->m_fNearAlertRange;
+	SetGroupAlert(pMonster, pSpawner->m_bAlertGroup, pSpawner->m_fGroupAlertRange);
+	SetNearAlert(pMonster, pSpawner->m_bAlertNear, pSpawner->m_fNearAlertRange);
 	pMonster->m_bDeaf = pSpawner->m_bDeaf;
 }
 

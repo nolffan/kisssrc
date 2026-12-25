@@ -561,7 +561,7 @@ void CEyeTurret::Unknown20(DamageInfo *pDamage)
 
 		ShowDamageBar(&m_hObject, 0.0f, &g_EyeBar);
 		HideDamageBar(&m_hObject);
-		g_pServerDE->SetModelFilenames(m_hEyeBall, "models/creatures/eyeball.abc", "skins/creatures/eyeballdamage.dtx");
+		SetModelFiles(m_hEyeBall, "models/creatures/eyeball.abc", "skins/creatures/eyeballdamage.dtx", 0);
 		HideCover();
 
 		SoundInfo sound;

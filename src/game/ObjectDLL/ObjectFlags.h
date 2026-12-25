@@ -24,4 +24,13 @@ inline void		SetUserFlags2(HOBJECT hObject, DDWORD dwFlags)	{g_pServerDE->SetObj
 // Use this where retail loads the time with fld.
 inline void		SetNextUpdate(HOBJECT hObject, float fTime)		{g_pServerDE->SetNextUpdate(hObject, fTime);}
 
+// SetModelFilenames of the engine, as the game calls it. All callers in the
+// game give a fourth parameter, the environment map or NULL, but the header of
+// the engine does not have it.
+typedef DRESULT	(*SetModelFilesFn)(HOBJECT hObject, char *pModel, char *pSkin, char *pEnvMap);
+inline void		SetModelFiles(HOBJECT hObject, char *pModel, char *pSkin, char *pEnvMap)
+{
+	((SetModelFilesFn)g_pServerDE->SetModelFilenames)(hObject, pModel, pSkin, pEnvMap);
+}
+
 #endif  // __OBJECTFLAGS_H__

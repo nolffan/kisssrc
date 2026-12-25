@@ -7,6 +7,7 @@
 #include "CharMgr.h"
 #include "NamedList.h"
 #include "ObjectCreate.h"
+#include "ObjectFlags.h"
 #include "ObjectGroup.h"
 #include "ObjectMessage.h"
 #include "Print.h"
@@ -264,8 +265,8 @@ HOBJECT CBaseSpawner::SpawnAt(DVector *pPos)
 	g_pServerDE->SetObjectRotation(hObject, &m_rSpawnFacing);
 	g_pServerDE->SetObjectPos(hObject, pPos);
 	pObject->SetGroup(m_SpawnGroup);
-	m_nSpawned++;
 	m_nAlive++;
+	m_nSpawned++;
 	return hObject;
 }
 
@@ -314,11 +315,16 @@ void CBaseSpawner::Update()
 	{
 		m_bActive = false;
 		g_pServerDE->SetNextUpdate(m_hObject, 0.0f);
+		return;
 	}
-	else if(m_bStartWhenLooking == 1 && !bSpawn && !m_bStarted)
+
+	if(m_bStartWhenLooking == 1 && !bSpawn && !m_bStarted)
+	{
 		g_pServerDE->SetNextUpdate(m_hObject, 0.1f);
-	else
-		g_pServerDE->SetNextUpdate(m_hObject, Random(m_fMinTime, m_fMaxTime));
+		return;
+	}
+
+	::SetNextUpdate(m_hObject, Random(m_fMinTime, m_fMaxTime));
 }
 
 
@@ -335,13 +341,16 @@ DDWORD CBaseSpawner::ObjectMessageFn(HOBJECT hSender, DDWORD messageID, HMESSAGE
 			case MID_TRIGGER:
 			{
 				HOBJECT hActivator = g_pServerDE->ReadFromMessageObject(hRead);
-				if(m_bActive)
-					Deactivate();
-				else if(hActivator)
+				if(!m_bActive)
 				{
-					Activate();
-					m_hActivator = hActivator;
+					if(hActivator)
+					{
+						Activate();
+						m_hActivator = hActivator;
+					}
 				}
+				else
+					Deactivate();
 			}
 			break;
 		}
@@ -368,7 +377,7 @@ void CBaseSpawner::CheckActivator()
 		VEC_NORM(vForward);
 		g_pServerDE->GetObjectPos(m_hActivator, &vPos);
 		g_pServerDE->GetObjectPos(m_hObject, &m_vPos);
-		VEC_SUB(vDir, vPos, m_vPos);
+		vDir = vPos - m_vPos;
 		VEC_NORM(vDir);
 		if(VEC_DOT(vDir, vForward) > 0.0f)
 			m_bLooking = false;
@@ -506,6 +515,7 @@ void CBaseSpawner::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 {
 	CBaseClass::LoadObject(hRead, dwParam);
 
+	char *pText;
 	HOBJECT hObject = 0;
 	m_nAlive = g_pServerDE->ReadFromMessageDWord(hRead);
 	m_fMinTime = g_pServerDE->ReadFromMessageFloat(hRead);
@@ -513,14 +523,17 @@ void CBaseSpawner::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 	m_nMaxAlive = g_pServerDE->ReadFromMessageDWord(hRead);
 	m_nMaxSpawned = g_pServerDE->ReadFromMessageDWord(hRead);
 	m_nSpawned = g_pServerDE->ReadFromMessageDWord(hRead);
-	strncpy(m_SpawnClass, g_pServerDE->ReadFromMessageString(hRead), SPAWNCLASS_LEN-1);
+	pText = g_pServerDE->ReadFromMessageString(hRead);
+	strncpy(m_SpawnClass, pText, SPAWNCLASS_LEN-1);
 	m_SpawnClass[SPAWNCLASS_LEN-1] = 0;
 	g_pServerDE->ReadFromMessageRotation(hRead, &m_rSpawnFacing);
 	g_pServerDE->ReadFromMessageVector(hRead, &m_vForward);
 	m_fSpawnVelocity = g_pServerDE->ReadFromMessageFloat(hRead);
-	strncpy(m_Unknown0ac, g_pServerDE->ReadFromMessageString(hRead), SPAWNNAME_LEN-1);
+	pText = g_pServerDE->ReadFromMessageString(hRead);
+	strncpy(m_Unknown0ac, pText, SPAWNNAME_LEN-1);
 	m_Unknown0ac[SPAWNNAME_LEN-1] = 0;
-	strncpy(m_SpawnGroup, g_pServerDE->ReadFromMessageString(hRead), SPAWNGROUP_LEN-1);
+	pText = g_pServerDE->ReadFromMessageString(hRead);
+	strncpy(m_SpawnGroup, pText, SPAWNGROUP_LEN-1);
 	m_SpawnGroup[SPAWNGROUP_LEN-1] = 0;
 	m_bRemove = g_pServerDE->ReadFromMessageByte(hRead);
 	m_bActive = g_pServerDE->ReadFromMessageByte(hRead);
@@ -540,7 +553,8 @@ void CBaseSpawner::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 	m_fLookingTimeOut = g_pServerDE->ReadFromMessageFloat(hRead);
 	m_bRetrigger = g_pServerDE->ReadFromMessageByte(hRead);
 	m_bDoSpawnEffect = g_pServerDE->ReadFromMessageByte(hRead);
-	strncpy(m_Name, g_pServerDE->ReadFromMessageString(hRead), SPAWNNAME_LEN-1);
+	pText = g_pServerDE->ReadFromMessageString(hRead);
+	strncpy(m_Name, pText, SPAWNNAME_LEN-1);
 	m_Name[SPAWNNAME_LEN-1] = 0;
 
 	// This loads the files of the object, as in InitialUpdate.

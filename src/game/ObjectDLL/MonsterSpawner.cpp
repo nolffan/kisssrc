@@ -143,11 +143,16 @@ void CMonsterSpawner::Update()
 	{
 		m_bActive = false;
 		g_pServerDE->SetNextUpdate(m_hObject, 0.0f);
+		return;
 	}
-	else if(m_bStartWhenLooking == 1 && !bSpawn && !m_bStarted)
+
+	if(m_bStartWhenLooking == 1 && !bSpawn && !m_bStarted)
+	{
 		g_pServerDE->SetNextUpdate(m_hObject, 0.1f);
-	else
-		g_pServerDE->SetNextUpdate(m_hObject, Random(m_fMinTime, m_fMaxTime));
+		return;
+	}
+
+	::SetNextUpdate(m_hObject, Random(m_fMinTime, m_fMaxTime));
 }
 
 
@@ -159,7 +164,7 @@ void CMonsterSpawner::OnMonsterDead(HOBJECT hObject)
 
 void CMonsterSpawner::InitMonster(HOBJECT hObject)		// 0x10093e00
 {
-	CBaseMonster *pMonster = CBaseMonster::FromHandle(hObject);
+	CBaseMonster *pMonster = CBaseMonster::Get(hObject);
 	if(pMonster)
 	{
 		pMonster->m_hSpawner = m_hObject;
@@ -182,7 +187,7 @@ void CMonsterSpawner::SetInvisible(HOBJECT hObject)		// 0x10093e90
 	SetFlags(hObject, (GetFlags(hObject) & ~FLAG_SHADOW) | FLAG_ENVIRONMENTMAP);
 	SetFlags2(hObject, GetFlags2(hObject) | 0x60);
 	g_pServerDE->GetModelFilenames(hObject, model, 127, skin, 127);
-	g_pServerDE->SetModelFilenames(hObject, model, skin);
+	SetModelFiles(hObject, model, skin, "skins/invismap.dtx");
 	g_pServerDE->SetObjectColor(hObject, 1.0f, 1.0f, 1.0f, 0.75f);
 }
 
@@ -212,10 +217,12 @@ void CMonsterSpawner::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)
 void CMonsterSpawner::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)		// 0x10094040
 {
 	CBaseSpawner::LoadObject(hRead, dwParam);
+	char *pText;
 	m_bAttackActivator = g_pServerDE->ReadFromMessageByte(hRead);
 	m_bSpawnInvisible = g_pServerDE->ReadFromMessageByte(hRead);
 	m_bUseMonsterProps = g_pServerDE->ReadFromMessageByte(hRead);
-	strncpy(m_StartScript, g_pServerDE->ReadFromMessageString(hRead), sizeof(m_StartScript)-1);
+	pText = g_pServerDE->ReadFromMessageString(hRead);
+	strncpy(m_StartScript, pText, sizeof(m_StartScript)-1);
 	m_StartScript[sizeof(m_StartScript)-1] = 0;
 	m_bAlertGroup = g_pServerDE->ReadFromMessageByte(hRead);
 	m_fGroupAlertRange = g_pServerDE->ReadFromMessageFloat(hRead);

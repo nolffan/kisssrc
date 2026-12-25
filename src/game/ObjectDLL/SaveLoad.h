@@ -21,11 +21,12 @@ inline void LoadBool(HMESSAGEREAD hRead, bool *pVal)
 	*(DBYTE*)pVal = g_pServerDE->ReadFromMessageByte(hRead);
 }
 
-inline void LoadRef(HMESSAGEREAD hRead, SafeRef *pRef)
-{
-	HOBJECT hObject = 0;
-	g_pServerDE->ReadFromLoadSaveMessageObject(hRead, &hObject);
-	pRef->Set(hObject);
-}
+// A macro: retail reads the member before it makes the address of the SafeRef.
+#define LoadRef(hRead, pRef) \
+	{ \
+		HOBJECT hLoaded = 0; \
+		g_pServerDE->ReadFromLoadSaveMessageObject((hRead), &hLoaded); \
+		(pRef)->Set(hLoaded); \
+	}
 
 #endif  // __SAVELOAD_H__

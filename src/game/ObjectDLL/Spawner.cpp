@@ -25,6 +25,7 @@
 #define SPAWNER_CLIPTO		0x6003
 #define SPAWNER_HEALTH		250.0f
 #define SPAWNER_BEAMFLAGS	0x449
+#define SPAWNER_RAD(a)		((a) * 0.0174532924f)
 #define NUM_SPAWNERNODES	4
 
 #define MODEL_BASE			"models/creatures/SpawnerBase.abc"
@@ -34,7 +35,7 @@
 #define SND_DEATH			"sounds/environment/spawner/spawndeath.wav"
 
 // A beam between nodes of two models, with the indices of their names.
-void	StartIndexBeam(HOBJECT hObject1, DBYTE nNode1, HOBJECT hObject2, DBYTE nNode2, DBYTE nSprite, DDWORD dwFlags);	// 0x100d9ff0
+void	StartIndexBeam(HOBJECT hObject1, int nNode1, HOBJECT hObject2, int nNode2, int nSprite, DDWORD dwFlags);	// 0x100d9ff0
 
 // Tells if a line between the two objects is free.
 bool	CanObjectSee(HOBJECT hFrom, HOBJECT hTo);		// 0x100f88f0
@@ -207,10 +208,12 @@ void CSpawner::InitialUpdate(int nType)
 	if(nType != 3)
 	{
 		DVector vMin, vMax;
+		HMODELANIM hAnim;
 
 		g_nMonsters++;
 		g_pServerDE->SetObjectUserFlags2(m_hObject, 0x48000000);
-		g_pServerDE->SetModelAnimation(m_hObject, g_pServerDE->GetAnimIndex(m_hObject, "Dormant"));
+		hAnim = g_pServerDE->GetAnimIndex(m_hObject, "Dormant");
+		g_pServerDE->SetModelAnimation(m_hObject, hAnim);
 		g_pServerDE->GetModelAnimUserDims(m_hObject, &vMin, &vMax, g_pServerDE->GetModelAnimation(m_hObject));
 		vMax.y = 1.0f;
 		g_pPhysicsLT->SetObjectDims(m_hObject, &vMin, &vMax, 0);
@@ -224,16 +227,16 @@ void CSpawner::InitialUpdate(int nType)
 		create.SetSkinName(SKIN_SPAWNER);
 		*create.m_pFlags = 0x10a2089;
 		DVector vPos;
-		vPos = m_vBasePos;
-		vPos.y += vMax.y + vMax.y;
-		*create.m_pPos = vPos;
+		VEC_SET(vPos, m_vBasePos.x, m_vBasePos.y + (vMax.y + vMax.y), m_vBasePos.z);
+		VEC_COPY(*create.m_pPos, vPos);
 
 		CSpawnerTop *pTop = CSpawnerTop::Create(&create);
 		if(pTop)
 		{
 			pTop->m_hSpawner.Set(m_hObject);
 			m_hTop.Set(pTop->m_hObject);
-			g_pServerDE->SetModelAnimation(m_hTop, g_pServerDE->GetAnimIndex(m_hTop, "Dormant"));
+			hAnim = g_pServerDE->GetAnimIndex(m_hTop, "Dormant");
+			g_pServerDE->SetModelAnimation(m_hTop, hAnim);
 			g_pServerDE->GetModelAnimUserDims(m_hTop, &vMin, &vMax, g_pServerDE->GetModelAnimation(m_hObject));
 			vMin.y = -8.0f;
 			g_pPhysicsLT->SetObjectDims(m_hTop, &vMin, &vMax, 0);
@@ -393,11 +396,13 @@ void CSpawner::Unknown20(DamageInfo *pDamage)
 
 void CSpawner::Die(DamageInfo *pDamage)
 {
-	SetUserFlags2(m_hObject, GetUserFlags(m_hObject) & ~0x48000000);
+	DDWORD dwFlags = g_pServerDE->GetObjectUserFlags(m_hObject);
+	g_pServerDE->SetObjectUserFlags2(m_hObject, dwFlags & ~0x48000000);
 	m_nState = SPAWNERSTATE_DYING;
 	g_pServerDE->SetModelLooping(m_hObject, DFALSE);
 	g_pServerDE->SetModelLooping(m_hTop, DFALSE);
-	SetFlags(m_hTop, GetFlags(m_hTop) | FLAG_GRAVITY);
+	dwFlags = g_pServerDE->GetObjectFlags(m_hTop);
+	g_pServerDE->SetObjectFlags(m_hTop, dwFlags | FLAG_GRAVITY);
 	g_pPhysicsLT->SetClipFlags(m_hTop, 0);
 	g_pPhysicsLT->SetClipToFlags(m_hTop, 0x2001);
 	g_pPhysicsLT->SetClipFlags(m_hObject, 0x2000);
@@ -408,7 +413,8 @@ void CSpawner::Die(DamageInfo *pDamage)
 		g_pServerDE->SetModelAnimation(m_hObject, hAnim);
 	else
 		m_nState = SPAWNERSTATE_DEAD;
-	g_pServerDE->SetModelAnimation(m_hTop, g_pServerDE->GetAnimIndex(m_hTop, "Death"));
+	hAnim = g_pServerDE->GetAnimIndex(m_hTop, "Death");
+	g_pServerDE->SetModelAnimation(m_hTop, hAnim);
 	m_bPain = false;
 
 	ShowDamageBar(&m_hObject, 0.0f, &s_DamageBar);
@@ -432,26 +438,34 @@ void CSpawner::UpdateDormant()
 {
 	g_pServerDE->GetObjectPos(m_hObject, &m_vBasePos);
 
-	for(HOBJECT hPlayer = g_pCharMgr->GetFirst(0); hPlayer; hPlayer = g_pCharMgr->GetNext(0))
+	HOBJECT hPlayer = g_pCharMgr->GetFirst(0);
+	while(true)
 	{
+		if(!hPlayer)
+		{
+			m_fNextThink = m_fTime + 0.1f;
+			return;
+		}
+
 		DVector vPos;
 		g_pServerDE->GetObjectPos(hPlayer, &vPos);
-		if(VEC_DIST(vPos, m_vBasePos) < m_fAwakenRadius)
+		DVector vDiff;
+		VEC_SUB(vDiff, vPos, m_vBasePos);
+		if(VEC_MAG(vDiff) < m_fAwakenRadius)
 		{
 			CPlayerObj *pPlayer = CPlayerObj::Get(hPlayer);
 			if(pPlayer && !pPlayer->m_Unknown140)
 			{
 				if(m_bSeePlayer != 1 || CanObjectSee(m_hObject, hPlayer))
-				{
-					Awaken(hPlayer);
-					m_fNextThink = m_fTime + 0.01f;
-					return;
-				}
+					break;
 			}
 		}
+
+		hPlayer = g_pCharMgr->GetNext(0);
 	}
 
-	m_fNextThink = m_fTime + 0.1f;
+	Awaken(hPlayer);
+	m_fNextThink = m_fTime + 0.01f;
 }
 
 
@@ -524,9 +538,12 @@ void CSpawner::Awaken(HOBJECT hActivator)
 	m_nState = SPAWNERSTATE_AWAKEN;
 	m_hActivator = hActivator;
 
-	g_pServerDE->SetModelAnimation(m_hObject, g_pServerDE->GetAnimIndex(m_hObject, "Awaken"));
+	HMODELANIM hAnim;
+	hAnim = g_pServerDE->GetAnimIndex(m_hObject, "Awaken");
+	g_pServerDE->SetModelAnimation(m_hObject, hAnim);
 	g_pServerDE->SetModelLooping(m_hObject, DFALSE);
-	g_pServerDE->SetModelAnimation(m_hTop, g_pServerDE->GetAnimIndex(m_hTop, "Awaken"));
+	hAnim = g_pServerDE->GetAnimIndex(m_hTop, "Awaken");
+	g_pServerDE->SetModelAnimation(m_hTop, hAnim);
 	g_pServerDE->SetModelLooping(m_hTop, DFALSE);
 
 	VEC_COPY(m_vSpawnPos, m_vBasePos);
@@ -535,7 +552,8 @@ void CSpawner::Awaken(HOBJECT hActivator)
 	m_fAwakenEnd = g_pServerDE->GetTime() + 3.0f;
 	m_fSpin = 0.0f;
 
-	SetFlags(m_hTop, GetFlags(m_hTop) & ~FLAG_GRAVITY);
+	DDWORD dwFlags = g_pServerDE->GetObjectFlags(m_hTop);
+	g_pServerDE->SetObjectFlags(m_hTop, dwFlags & ~FLAG_GRAVITY);
 
 	DVector vVel, vAccel;
 	VEC_SET(vVel, 0.0f, 10.0f, 0.0f);
@@ -690,12 +708,10 @@ void CSpawner::SetMaxHealth()		// 0x1009c040
 {
 	int i = FindSpawnerHealth(m_SpawnClass);
 	if(i >= 0 && i < NUM_SPAWNERHEALTH)
-		m_fHealth = m_fMaxHealth = s_Health[i].m_fHealth;
+		m_fMaxHealth = s_Health[i].m_fHealth;
 	else
-	{
 		m_fMaxHealth = SPAWNER_HEALTH;
-		m_fHealth = m_fMaxHealth;
-	}
+	m_fHealth = m_fMaxHealth;
 }
 
 
@@ -711,17 +727,13 @@ void CSpawner::Activate()		// 0x1009c0b0
 
 bool CSpawner::Unknown22()		// 0x1009c0f0
 {
-	if(m_nState == SPAWNERSTATE_DYING || m_nState == SPAWNERSTATE_DEAD)
-		return false;
-	return true;
+	return !(m_nState == SPAWNERSTATE_DYING || m_nState == SPAWNERSTATE_DEAD);
 }
 
 
 bool CSpawner::Unknown24()		// 0x1009c110
 {
-	if(m_nState == SPAWNERSTATE_DYING || m_nState == SPAWNERSTATE_DEAD)
-		return true;
-	return false;
+	return m_nState == SPAWNERSTATE_DYING || m_nState == SPAWNERSTATE_DEAD;
 }
 
 
@@ -801,32 +813,32 @@ void CSpawner::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 
 void CSpawnerTop::Unknown20(DamageInfo *pDamage)
 {
-	if(!m_hSpawner)
+	if(m_hSpawner)
 	{
+		CSpawner *pSpawner = CSpawner::FromHandle(m_hSpawner.m_hObject);
+		if(pSpawner)
+		{
+			pSpawner->Unknown20(pDamage);
+
+			DVector vAxis;
+			VEC_SET(vAxis, pDamage->m_vDir.z, 0.0f, -pDamage->m_vDir.x);
+			VEC_NORM(vAxis);
+
+			float fAngle = pDamage->m_fDamage;
+			if(fAngle > 250.0f)
+				fAngle = 250.0f;
+			fAngle *= 0.004f;
+		fAngle *= SPAWNER_RAD(67.5f);
+			if(fAngle < SPAWNER_RAD(22.5f))
+				fAngle = SPAWNER_RAD(22.5f);
+
+			VEC_COPY(pSpawner->m_vWobbleAxis, vAxis);
+			pSpawner->m_fWobble = fAngle;
+			pSpawner->m_fWobbleStart = g_pServerDE->GetTime();
+		}
+	}
+	else
 		g_pServerDE->RemoveObject(m_hObject);
-		return;
-	}
-
-	CSpawner *pSpawner = CSpawner::FromHandle(m_hSpawner.m_hObject);
-	if(pSpawner)
-	{
-		pSpawner->Unknown20(pDamage);
-
-		DVector vAxis;
-		VEC_SET(vAxis, pDamage->m_vDir.z, 0.0f, -pDamage->m_vDir.x);
-		VEC_NORM(vAxis);
-
-		float fAngle = pDamage->m_fDamage;
-		if(fAngle > 250.0f)
-			fAngle = 250.0f;
-		fAngle = fAngle * 0.004f * 1.1780972f;
-		if(fAngle < 0.3926991f)
-			fAngle = 0.3926991f;
-
-		VEC_COPY(pSpawner->m_vWobbleAxis, vAxis);
-		pSpawner->m_fWobble = fAngle;
-		pSpawner->m_fWobbleStart = g_pServerDE->GetTime();
-	}
 }
 
 
@@ -891,7 +903,8 @@ void CSpawner::SetSpawnProps(HOBJECT hObject, int nSpawned)
 			else if(nSpawned > 5)
 			{
 				nSpawned -= 5;
-				pMonster->m_nScore = (int)ceil(pMonster->m_nScore * (1.0f - nSpawned * 0.05f));
+				int nScore = pMonster->m_nScore;
+				pMonster->m_nScore = (int)ceil((1.0f - nSpawned * 0.05f) * (float)nScore);
 			}
 		}
 	}
