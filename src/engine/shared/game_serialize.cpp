@@ -256,6 +256,8 @@ void sav_SaveObjects(CServerMgr *pServerMgr, DStream *pStream, ObjectList *pList
 		{
 			pVar = (LTCommandVar*)hs_GetElementUserData(hs_GetNextElement(hIterator));
 
+			SAVE_LOG(("  %s = %s", pVar->pVarName, pVar->pStringVal));
+
 			pStream->Write(&bAnyMore, 1);
 
 			strncpy(tempStr, pVar->pVarName, 200);
@@ -796,10 +798,13 @@ static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTO
 	INIT_OBJECTCREATESTRUCT(createStruct);
 
 	pStream->ReadString(className, sizeof(className));
+	LOAD_LOG((msg, "Creating object %s.", className));
+
 	pClass = cb_FindClass(pServerMgr->m_ClassMgr.m_pClassModule, className);
 	if (!pClass)
 	{
 		sm_SetupError(pServerMgr, DE_CANTRESTOREOBJECT, className);
+		LOAD_LOG((msg, "!! sm_CreateNextObject ERROR !! Class %s got DE_CANTRESTOREOBJECT.", className));
 		RETURN_ERROR_PARAM(1, sm_CreateNextObject, DE_CANTRESTOREOBJECT, className);
 	}
 
@@ -851,7 +856,10 @@ static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTO
 	}
 
 	if (dResult != LT_OK)
+	{
+		LOAD_LOG((msg, "!! sm_CreateNextObject ERROR !! Class %s got error #%i.", className, dResult));
 		return dResult;
+	}
 
 	pObj->m_UserFlags = tempObject.m_UserFlags;
 	pObj->m_UserFlags2 = tempObject.m_UserFlags2;
@@ -896,6 +904,8 @@ static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTO
 		if (skyIndex >= MAX_SKYOBJECTS)
 		{
 			sm_SetupError(pServerMgr, DE_CANTRESTOREOBJECT, className);
+			// The 0 is in retail: the text does not use it.
+			LOAD_LOG((msg, "!! sm_CreateNextObject ERROR !! Class %s: MAX_SKYOBJECTS exceeded.", className, 0));
 			RETURN_ERROR_PARAM(1, sm_CreateNextObject, DE_CANTRESTOREOBJECT, className);
 		}
 	}
@@ -988,6 +998,8 @@ static DRESULT sm_RestoreNextObject(CServerMgr *pServerMgr, DStream *pStream, LT
 
 	pStream->Read(&dataPos, 4);
 	pStream->ReadString(className, sizeof(className));
+	LOAD_LOG((msg, "Restoring object %s.", className));
+
 	pStream->SeekTo(dataPos);
 
 	pStream->Read(&cPacket->m_DataLen, 2);
@@ -995,14 +1007,20 @@ static DRESULT sm_RestoreNextObject(CServerMgr *pServerMgr, DStream *pStream, LT
 
 	pStream->Read(&checksum, 2);
 	if (checksum != (D_WORD)gs_Checksum(cPacket->m_Data.GetArray(), cPacket->m_DataLen))
+	{
+		LOAD_LOG((msg, "!! sm_RestoreObject ERROR !!    Class   %s   invalid CRC.", className));
 		RETURN_ERROR(1, sm_RestoreNextObject, LT_INVALIDFILE);
+	}
 
 	pObj->sd->m_pClass->m_EngineMessageFn(pObj->sd->m_pObject, MID_LOADOBJECT,
 		&cPacket->m_Msg, (float)dwParam);
 
 	// The object must read all of its data.
 	if (cPacket->BytesLeft() != 0)
+	{
+		LOAD_LOG((msg, "!! sm_RestoreObject ERROR !!    Class   %s   didn't load all data.", className));
 		RETURN_ERROR(1, sm_RestoreNextObject, LT_INVALIDFILE);
+	}
 
 	sm_CheckObjectIntegrity(pServerMgr);
 	pStream->SeekTo(nextObjectPos);

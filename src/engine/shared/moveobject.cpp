@@ -1625,6 +1625,7 @@ static void GrowDim(MoveState *pState, int nDim, float *pNewDim)
 			pObj->m_MaxDims[nDim] += fGrow - 0.03125f;
 			VEC_COPY(vNewPos, pObj->m_Pos);
 			vNewPos[nDim] = fOldPos;
+			MoveObject(&moveState, vNewPos, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
 		}
 		else
 		{
@@ -1639,9 +1640,8 @@ static void GrowDim(MoveState *pState, int nDim, float *pNewDim)
 		VEC_COPY(vNewPos, pObj->m_Pos);
 		vNewPos[nDim] = fOldPos;
 		pObj->m_MaxDims[nDim] += fDiff;
+		MoveObject(&moveState, vNewPos, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
 	}
-
-	MoveObject(&moveState, vNewPos, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
 }
 
 
@@ -1668,7 +1668,7 @@ static void GrowMinDim(MoveState *pState, int nDim, float *pNewDim)
 	VEC_COPY(vPos, pObj->m_Pos);
 	fHigh = vPos[nDim];
 
-	if (fOldPos + fDiff < fHigh)
+	if (fHigh > fOldPos + fDiff)
 	{
 		// Something stopped it: move it to the other side.
 		fGrow = fHigh - fOldPos;
@@ -1684,6 +1684,7 @@ static void GrowMinDim(MoveState *pState, int nDim, float *pNewDim)
 			pObj->m_MinDims[nDim] += fGrow + 0.03125f;
 			VEC_COPY(vNewPos, pObj->m_Pos);
 			vNewPos[nDim] = fOldPos;
+			MoveObject(&moveState, vNewPos, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
 		}
 		else
 		{
@@ -1701,9 +1702,8 @@ static void GrowMinDim(MoveState *pState, int nDim, float *pNewDim)
 		VEC_COPY(vNewPos, pObj->m_Pos);
 		vNewPos[nDim] = fOldPos;
 		pObj->m_MinDims[nDim] += fDiff;
+		MoveObject(&moveState, vNewPos, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
 	}
-
-	MoveObject(&moveState, vNewPos, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
 }
 
 

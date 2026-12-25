@@ -246,7 +246,14 @@ void pd_Update(CClientShell *pShell)
 		fTimeLeft = DMIN(pObj->cd.m_fMoveTime, timeDelta);
 
 		fParam = fTimeLeft / pObj->cd.m_fMoveTime;
-		VEC_LERP(newPos, pObj->m_Pos, pObj->cd.m_LastUpdatePosServer, fParam);
+		if (pObj->m_Flags2 & FLAG2_NOINTERPOLATION)
+		{
+			VEC_COPY(newPos, pObj->cd.m_LastUpdatePosServer);
+		}
+		else
+		{
+			VEC_LERP(newPos, pObj->m_Pos, pObj->cd.m_LastUpdatePosServer, fParam);
+		}
 
 		pClientShell->OnObjectMove(pClientShell, (HLOCALOBJ)pObj, FALSE, &newPos);
 		cm_MoveObject(pShell->m_pClientMgr, pObj, &newPos, TRUE);

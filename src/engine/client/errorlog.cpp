@@ -27,7 +27,7 @@ static FILE *g_pErrorLogFile;			// Client 0x48b284
 
 
 // Client 0x421ed0. The console calls it for each error message.
-static void PrintToErrorLog(char *pMsg)
+void PrintToErrorLog(char *pMsg)
 {
 	if(g_CV_ErrorLog && g_pErrorLogFile)
 	{

@@ -21,5 +21,20 @@
 		#define SAVE_LOG(args)
 	#endif
 
+	// The client also writes the load of the objects to the error log
+	// (errorlog.cpp). Use: LOAD_LOG((msg, "text %d", n)).
+	#ifdef LT_CLIENT_BUILD
+		void PrintToErrorLog(char *pMsg);
+
+		#define LOAD_LOG(args) \
+		{ \
+			char msg[128]; \
+			sprintf args; \
+			PrintToErrorLog(msg); \
+		}
+	#else
+		#define LOAD_LOG(args)
+	#endif
+
 
 #endif  // __SAVELOG_H__

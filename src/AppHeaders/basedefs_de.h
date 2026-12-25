@@ -827,7 +827,13 @@
 					{
 						m_Flags = 0;
 						m_FilterFn = 0;
+					// RETAIL BUG: client.exe does not set the clip flags
+					// (its header is older than the header of the game
+					// code). Its only user is the bounce of the particles
+					// (client 0x1ceff40).
+					#if !defined(LT_CLIENT_BUILD) || defined(KISSSRC_MODERN)
 						m_ClipToFlags = 0x7FFF;
+					#endif
 					}
 
 		// Start and end points.

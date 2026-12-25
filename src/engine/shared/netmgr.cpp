@@ -1071,6 +1071,7 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *pConn)
 // FALSE if the packet is not for the caller.
 BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pConn, BOOL bMaybeDrop)
 {
+	CPacketRef cUnused;		// KISS: retail has a reference that it does not use.
 	DDWORD packetID;
 	D_WORD headerSize, checksum;
 	CNetQueueNode *pNode;

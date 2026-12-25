@@ -7,3 +7,4 @@ addr,reason
 0x1cdfc1c,interior block of 0x1cdfa30
 0x1ce06bf,interior block of 0x1ce06a0
 0x1cf9982,interior block of 0x1cf9970
+0x1ce7891,"NOT A FUNCTION: interior block of 0x1ce7870 (CollideAgainstWorld): the `je` at 0x1ce7885 jumps to it; nothing calls it"

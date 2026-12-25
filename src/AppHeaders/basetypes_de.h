@@ -399,6 +399,7 @@
 	
 	// Internal flags.  Descriptions are there to help the DE developers remember what
 	// they're there for, NOT for general use!
+	#define FLAG2_NOINTERPOLATION	(1<<1)	// KISS, m_Flags2: the client moves this object at once, without interpolation (client 0x1cf25a6). Name ours.
 	#define FLAG2_UPDATEPAUSED		(1<<8)	// KISS, m_Flags2: update this object in the pause
 											// (client 0x1ca4b81). Name ours.
 	#define FLAG_INTERNAL1			(1<<29)	// (Did the renderer see the object).

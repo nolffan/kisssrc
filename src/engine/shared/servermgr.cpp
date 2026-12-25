@@ -2700,7 +2700,12 @@ DRESULT sm_CacheFile(CServerMgr *pServerMgr, DDWORD fileType, char *pFilename)
 	if (!g_CV_CacheFiles)
 		return DE_OK;
 
-	if (!pFilename || !(pServerMgr->m_InternalFlags & SIF_BUILDINGCACHELIST))
+	if (!pFilename)
+	{
+		RETURN_ERROR(1, ServerDE::CacheFile, LT_ERROR);
+	}
+
+	if (!(pServerMgr->m_InternalFlags & SIF_BUILDINGCACHELIST))
 	{
 		RETURN_ERROR(1, ServerDE::CacheFile, LT_ERROR);
 	}
