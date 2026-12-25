@@ -46,7 +46,6 @@ void	AddBurst(DVector *pPos, char *pSprite, float fVal, DBYTE nVal);					// 0x10
 // Turns pFrom to pTo with a limited rate.
 void	TurnVector(DVector *pFrom, DVector *pTo, float fRate, float fTime, DVector *pOut);	// 0x100d2910
 
-extern DVector	g_vZero;				// 0x1016ddf8: 0, 0, 0
 extern DVector	g_vUp;					// 0x1016de48
 
 #define SPR_LIGHTNING	"sprites/credits/lightning.spr"

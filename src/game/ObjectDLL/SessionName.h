@@ -1,0 +1,14 @@
+// SessionName.h -- the values in the name of a network session: "[NAME:x][HOST:y]...".
+//
+// object.lto 0x10100dd0 to 0x10101060. The names are ours.
+
+#ifndef __SESSIONNAME_H__
+#define __SESSIONNAME_H__
+
+int		GetSessionValue(char *pValue, char *pSession, char *pKey);		// 0x10100dd0
+int		AddSessionValue(char *pSession, char *pKey, char *pValue);		// 0x10100ea0
+int		AddSessionInt(char *pSession, char *pKey, int nValue);			// 0x10100f90
+
+void	MakeSessionName(char *pSession, int nLen, char *pName, char *pHost, char *pLevel, int nType, int nPlayers, int nMaxPlayers);	// 0x10100fd0
+
+#endif  // __SESSIONNAME_H__

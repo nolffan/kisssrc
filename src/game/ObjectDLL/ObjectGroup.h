@@ -8,9 +8,103 @@
 #include <string.h>
 #include "cpp_server_de.h"
 
-// An array of pointers with a fixed size.
 template<class T>
-class PtrList
+class PtrListBase
+{
+	public:
+
+		PtrListBase()
+		{
+			m_nMax = 0;
+			m_nItems = 0;
+			m_pItems = 0;
+		}
+
+		~PtrListBase()
+		{
+			m_nItems = 0;
+			if(m_pItems)
+			{
+				delete[] m_pItems;
+				m_pItems = 0;
+			}
+		}
+
+		int		m_nMax;			// +0x00
+		int		m_nItems;		// +0x04
+		T		**m_pItems;		// +0x08
+};
+
+
+// An array of pointers with a fixed size, from 1 to 10000.
+template<class T>
+class PtrList : public PtrListBase<T>
+{
+	public:
+
+		PtrList(int nMax)
+		{
+			if(nMax < 1)
+				nMax = 1;
+			else if(nMax > 10000)
+				nMax = 10000;
+
+			m_nMax = nMax;
+			m_pItems = new T*[nMax];
+			memset(m_pItems, 0, m_nMax * sizeof(T*));
+			m_nItems = 0;
+		}
+
+		T*		Get(int i)		{return m_pItems[i];}
+
+		bool AddItem(T *pItem)
+		{
+			if(m_nItems >= m_nMax)
+				return false;
+
+			m_pItems[m_nItems] = pItem;
+			m_nItems++;
+			return true;
+		}
+
+		int FindItem(T *pItem)
+		{
+			for(int i=0; i < m_nItems; i++)
+			{
+				if(pItem == m_pItems[i])
+					return i;
+			}
+			return -1;
+		}
+
+		// The last item goes to the place of the removed item.
+		void RemoveItem(int i)
+		{
+			if(i >= 0 && i < m_nItems)
+			{
+				m_pItems[i] = m_pItems[m_nItems-1];
+				m_nItems--;
+			}
+		}
+
+		T* Find(char *pName, bool (*pfnMatch)(char *pName, T *pItem))
+		{
+			if(pfnMatch)
+			{
+				for(int i=0; i < m_nItems; i++)
+				{
+					if(pfnMatch(pName, m_pItems[i]) == true)
+						return m_pItems[i];
+				}
+			}
+			return 0;
+		}
+};
+
+
+// An array of pointers with a fixed size. It owns its items.
+template<class T>
+class OwnerPtrList
 {
 	public:
 
@@ -24,6 +118,44 @@ class PtrList
 			m_pItems[m_nItems] = pItem;
 			m_nItems++;
 			return true;
+		}
+
+		OwnerPtrList(int nMax)
+		{
+			m_nItems = 0;
+			m_pItems = 0;
+			SetMax(nMax);
+		}
+
+		~OwnerPtrList()
+		{
+			DeleteAll();
+			if(m_pItems)
+			{
+				delete[] m_pItems;
+				m_pItems = 0;
+			}
+		}
+
+		void SetMax(int nMax)
+		{
+			m_nMax = nMax;
+			m_pItems = new T*[m_nMax];
+			memset(m_pItems, 0, m_nMax * sizeof(T*));
+			m_nItems = 0;
+		}
+
+		void DeleteAll()			// 0x10100cb0 (ObjectGroup), 0x100dac30 (Marker)
+		{
+			for(int i=0; i < m_nItems; i++)
+			{
+				if(m_pItems[i])
+				{
+					delete m_pItems[i];
+					m_pItems[i] = 0;
+				}
+			}
+			m_nItems = 0;
 		}
 
 		int		m_nMax;			// +0x00
@@ -40,7 +172,7 @@ class GrowArray
 
 		GrowArray()
 		{
-			m_Unknown4 = 0;
+			m_nCur = 0;
 			m_pItems = new T[4];
 			m_pItems[0] = 0;
 			m_nMax = 4;
@@ -89,6 +221,20 @@ class GrowArray
 				RemoveAt(i);
 		}
 
+		T GetFirst()
+		{
+			m_nCur = 0;
+			return m_pItems ? m_pItems[0] : 0;
+		}
+
+		T GetNext()
+		{
+			m_nCur++;
+			if(m_nCur >= m_nItems)
+				return 0;
+			return m_pItems ? m_pItems[m_nCur] : 0;
+		}
+
 		bool Grow()
 		{
 			if(m_nMax >= 128)
@@ -119,7 +265,7 @@ class GrowArray
 		}
 
 		T		*m_pItems;		// +0x00
-		int		m_Unknown4;		// +0x04
+		int		m_nCur;			// +0x04: for GetFirst and GetNext
 		int		m_nItems;		// +0x08
 		int		m_nMax;			// +0x0c
 };
@@ -130,7 +276,8 @@ class ObjectGroup : public GrowArray<HOBJECT>
 {
 	public:
 
-				ObjectGroup()	{m_Unknown50 = 0;}
+				ObjectGroup()	{m_hTrigger = 0;}
+				~ObjectGroup()	{if(m_pItems) delete[] m_pItems;}	// 0x100fda10
 
 		char*	GetName()		{return m_Name;}
 
@@ -146,15 +293,19 @@ class ObjectGroup : public GrowArray<HOBJECT>
 		}
 
 		char	m_Name[64];		// +0x10
-		int		m_Unknown50;	// +0x50
+		HOBJECT	m_hTrigger;		// +0x50: the CGroupTrigger of the group
 };
 
 
-class ObjectGroupMgr : public PtrList<ObjectGroup>
+class ObjectGroupMgr : public OwnerPtrList<ObjectGroup>
 {
 	public:
 
+						ObjectGroupMgr() : OwnerPtrList<ObjectGroup>(96)	{}
+						~ObjectGroupMgr()							{DeleteAll();}
+
 		ObjectGroup*	AddGroup(char *pName);	// 0x100dcad0
+		void			RemoveObjects(ObjectList *pList);	// 0x100dca60: not written
 
 		ObjectGroup* FindGroup(char *pName)
 		{
@@ -186,6 +337,15 @@ class ObjectGroupMgr : public PtrList<ObjectGroup>
 			}
 
 			return pGroup->Add(hObject);
+		}
+
+		void SetTrigger(char *pName, HOBJECT hTrigger)
+		{
+			ObjectGroup *pGroup = FindGroup(pName);
+			if(!pGroup)
+				pGroup = AddGroup(pName);
+			if(pGroup)
+				pGroup->m_hTrigger = hTrigger;
 		}
 };
 

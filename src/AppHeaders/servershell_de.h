@@ -84,7 +84,7 @@
 	class ServerDE;
 
 
-	#define SERVERSHELL_VERSION 3
+	#define SERVERSHELL_VERSION 2		// object.lto 0x100fda40
 
 	typedef ServerShellDE* (*CreateServerShellFn)(ServerDE *pServerDE);
 	typedef void (*DeleteServerShellFn)(ServerShellDE *);
