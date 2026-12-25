@@ -11,6 +11,7 @@
 #include "BaseAI.h"
 #include "Damage.h"
 #include "NodeVolume.h"
+#include "PlayerObj.h"
 #include "ObjectGroup.h"
 #include "ScriptState.h"
 
@@ -147,6 +148,29 @@ class CBaseMonster : public CBaseAI
 		void			StopMoving();
 		void			MoveSmooth();
 
+		// Damages an object. Remembers if this killed a player.
+		void			DamageObject(HOBJECT hObject, DamageInfo *pDamage)
+		{
+			HOBJECT hTemp = hObject;
+			CPlayerObj *pPlayer = CPlayerObj::FromHandle(hTemp);
+			if(pPlayer)
+			{
+				int nState = pPlayer->m_nState;
+				pPlayer->Unknown20(pDamage);
+				if(nState == 1 && (pPlayer->m_nState == 3 || pPlayer->m_nState == 2))
+					m_bKilledPlayer = true;
+				else
+					m_bKilledPlayer = false;
+			}
+			else
+			{
+				hTemp = hObject;
+				CBaseClass *pObject = CBaseClass::FromHandle(hTemp);
+				if(pObject)
+					pObject->Unknown20(pDamage);
+			}
+		}
+
 		bool			IsEnemyType(CBaseMonster *pMonster)
 						{return (m_dwEnemyTypes & pMonster->m_dwType) != 0;}
 
@@ -211,7 +235,7 @@ class CBaseMonster : public CBaseAI
 		float			m_fDamageScale10;		// +0x278
 		DBYTE			m_bDeaf;				// +0x27c
 		DBYTE			m_bDeafToGroupAlerts;	// +0x27d
-		bool			m_Unknown27e;
+		bool			m_bKilledPlayer;
 		ObjectGroup		*m_pGroup;				// +0x280
 		DDWORD			m_dwType;				// +0x284: one bit
 		DDWORD			m_dwEnemyTypes;			// +0x288

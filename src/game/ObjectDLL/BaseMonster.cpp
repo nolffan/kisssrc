@@ -130,7 +130,7 @@ CBaseMonster::CBaseMonster(DBYTE nType) : CBaseAI(nType)
 	m_fNearAlertRange = 1024.0f;
 	m_StartScript[0] = 0;
 	m_bDeaf = 1;
-	m_Unknown27e = false;
+	m_bKilledPlayer = false;
 	m_pGroup = 0;
 	m_dwEnemyTypes = 0xffffffff;
 	m_dwType = 0;
@@ -2651,13 +2651,6 @@ static inline void LoadVolume(HMESSAGEREAD hRead, HOBJECT *phVolume)
 		g_pServerDE->ReadFromLoadSaveMessageObject(hRead, phVolume);
 }
 
-static inline void LoadRef(HMESSAGEREAD hRead, SafeRef *pRef)
-{
-	HOBJECT hObject = 0;
-	g_pServerDE->ReadFromLoadSaveMessageObject(hRead, &hObject);
-	pRef->Set(hObject);
-}
-
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	CBaseMonster::SaveObject   [0x10076760]
@@ -2723,7 +2716,7 @@ void CBaseMonster::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)
 	SaveFloat(hWrite, m_fDamageScale10);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bDeaf);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bDeafToGroupAlerts);
-	g_pServerDE->WriteToMessageByte(hWrite, m_Unknown27e);
+	g_pServerDE->WriteToMessageByte(hWrite, m_bKilledPlayer);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_dwType);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_dwEnemyTypes);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nScore);
@@ -2804,7 +2797,7 @@ void CBaseMonster::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 	m_fDamageScale10 = g_pServerDE->ReadFromMessageFloat(hRead);
 	m_bDeaf = g_pServerDE->ReadFromMessageByte(hRead);
 	m_bDeafToGroupAlerts = g_pServerDE->ReadFromMessageByte(hRead);
-	LoadBool(hRead, &m_Unknown27e);
+	LoadBool(hRead, &m_bKilledPlayer);
 	m_dwType = g_pServerDE->ReadFromMessageDWord(hRead);
 	m_dwEnemyTypes = g_pServerDE->ReadFromMessageDWord(hRead);
 	m_nScore = g_pServerDE->ReadFromMessageDWord(hRead);

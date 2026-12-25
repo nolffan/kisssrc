@@ -22,6 +22,10 @@ struct DamageInfo;			// Damage.h
 		static name*	Create(ObjectCreateStruct *pStruct);
 
 #define IMPLEMENT_GAMECLASS(name) \
+	IMPLEMENT_FROMHANDLE(name) \
+	IMPLEMENT_CREATE(name)
+
+#define IMPLEMENT_FROMHANDLE(name) \
 	name* name::FromHandle(HOBJECT &hObject) \
 	{ \
 		static HCLASS hClass = g_pServerDE->GetClass(#name); \
@@ -32,7 +36,9 @@ struct DamageInfo;			// Damage.h
 		if(bIsClass) \
 			return (name*)g_pServerDE->HandleToObject(hObject); \
 		return 0; \
-	} \
+	}
+
+#define IMPLEMENT_CREATE(name) \
 	name* name::Create(ObjectCreateStruct *pStruct) \
 	{ \
 		static HCLASS hClass = g_pServerDE->GetClass(#name); \

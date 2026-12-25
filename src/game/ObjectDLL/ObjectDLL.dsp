@@ -97,7 +97,31 @@ SOURCE=..\..\AppHeaders\cpp_engineobjects_de.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Attractor.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\BaseClass.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseProjectile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\CannonBall.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\JumpStart.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\JumpTarget.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\MeaniePin.cpp
 # End Source File
 # Begin Source File
 
@@ -113,11 +137,19 @@ SOURCE=.\GroupTrigger.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\MuzzleFlash.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\ObjectCreate.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\ObjectGroup.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\PathTarget.cpp
 # End Source File
 # Begin Source File
 
@@ -249,6 +281,22 @@ SOURCE=.\Starburst.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Attractor.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BallBuster.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\BaseProjectile.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\CannonBall.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\ContainerCodes.h
 # End Source File
 # Begin Source File
@@ -281,6 +329,22 @@ SOURCE=.\ItemTypes.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\JumpStart.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\MeaniePin.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\MotionMath.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\MuzzleFlash.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\NamedList.h
 # End Source File
 # Begin Source File
@@ -301,7 +365,15 @@ SOURCE=.\ScriptCommands.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\SphereList.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\StrCopy.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\Stump.h
 # End Source File
 # Begin Source File
 
@@ -406,6 +478,10 @@ SOURCE=.\TickCounter.h
 # Begin Source File
 
 SOURCE=.\Timer.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\VectorNorm.h
 # End Source File
 # Begin Source File
 

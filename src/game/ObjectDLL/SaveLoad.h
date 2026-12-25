@@ -4,6 +4,7 @@
 #define __SAVELOAD_H__
 
 #include "cpp_server_de.h"
+#include "SafeRef.h"
 
 extern ServerDE	*g_pServerDE;
 
@@ -18,6 +19,13 @@ inline void SaveFloat(HMESSAGEWRITE hWrite, float fVal)
 inline void LoadBool(HMESSAGEREAD hRead, bool *pVal)
 {
 	*(DBYTE*)pVal = g_pServerDE->ReadFromMessageByte(hRead);
+}
+
+inline void LoadRef(HMESSAGEREAD hRead, SafeRef *pRef)
+{
+	HOBJECT hObject = 0;
+	g_pServerDE->ReadFromLoadSaveMessageObject(hRead, &hObject);
+	pRef->Set(hObject);
 }
 
 #endif  // __SAVELOAD_H__
