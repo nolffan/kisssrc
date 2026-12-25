@@ -34,7 +34,7 @@ void CQuickSand::PreCreate(ObjectCreate *pCreate, int nType)
 {
 	CVolume::PreCreate(pCreate, nType);
 	*pCreate->m_pContainerCode = CC_QUICKSAND;
-	CopyPathName(m_SurfaceSprite, "sprites\\world\\waterquick.spr");
+	CopyPathName(m_SurfaceSprite, "sprites/world/waterquick.spr");
 
 	if(m_SurfaceSprite[0])
 	{

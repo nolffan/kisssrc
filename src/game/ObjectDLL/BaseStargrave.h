@@ -13,7 +13,7 @@ class CBaseStargrave : public CBaseClass
 	public:
 
 						CBaseStargrave(DBYTE nType=OT_WORLDMODEL);
-		virtual			~CBaseStargrave();
+		virtual			~CBaseStargrave();	// 0x10001130
 };
 
 #endif  // __BASESTARGRAVE_H__
