@@ -152,8 +152,9 @@ void ScoreScreen::DrawPlayer(HSURFACE hDest, DDWORD x, DDWORD y, int nIcon, int 
 }
 
 
-void ScoreScreen::DrawPlayers(HSURFACE hDest, DDWORD x, DDWORD y)
+void ScoreScreen::DrawPlayers(HSURFACE hDest, DDWORD x, DDWORD nTop)
 {
+	DDWORD y = nTop;
 	DDWORD nHeight = m_pDisplay->m_nHeight;
 	PlayerViewItem *pItem = g_NetClient.m_Views.m_pFirst;
 	if(!pItem)
@@ -174,8 +175,9 @@ void ScoreScreen::DrawPlayers(HSURFACE hDest, DDWORD x, DDWORD y)
 }
 
 
-void ScoreScreen::DrawTeamPlayers(HSURFACE hDest, DDWORD x, DDWORD y)
+void ScoreScreen::DrawTeamPlayers(HSURFACE hDest, DDWORD x, DDWORD nTop)
 {
+	DDWORD y = nTop;
 	DDWORD nHeight = m_pDisplay->m_nHeight;
 	PlayerViewItem *pItem = g_NetClient.m_Views.m_pFirst;
 	if(!pItem)

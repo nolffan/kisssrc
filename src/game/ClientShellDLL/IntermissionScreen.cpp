@@ -168,8 +168,9 @@ void IntermissionScreen::DrawPlayer(HSURFACE hDest, DDWORD x, DDWORD y, int nIco
 }
 
 
-void IntermissionScreen::DrawPlayers(HSURFACE hDest, DDWORD x, DDWORD y)
+void IntermissionScreen::DrawPlayers(HSURFACE hDest, DDWORD x, DDWORD nTop)
 {
+	DDWORD y = nTop;
 	DDWORD nHeight = m_pDisplay->m_nHeight;
 	PlayerViewItem *pItem = g_NetClient.m_Views.m_pFirst;
 	if(!pItem)
@@ -190,8 +191,9 @@ void IntermissionScreen::DrawPlayers(HSURFACE hDest, DDWORD x, DDWORD y)
 }
 
 
-void IntermissionScreen::DrawTeamPlayers(HSURFACE hDest, DDWORD x, DDWORD y)
+void IntermissionScreen::DrawTeamPlayers(HSURFACE hDest, DDWORD x, DDWORD nTop)
 {
+	DDWORD y = nTop;
 	DDWORD nHeight = m_pDisplay->m_nHeight;
 	PlayerViewItem *pItem = g_NetClient.m_Views.m_pFirst;
 	if(!pItem)

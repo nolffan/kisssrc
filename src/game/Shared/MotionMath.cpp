@@ -126,7 +126,9 @@ void RotateVectorY(DVector *pIn, DVector *pOut, float fAngle)
 void RotateVector(DVector *pIn, DVector *pAxis, DVector *pOut, float fAngle)
 {
 	DVector vSide;
-	CrossVec(&vSide, pIn, pAxis);
+	vSide.x = pAxis->z * pIn->y - pIn->z * pAxis->y;
+	vSide.z = pIn->x * pAxis->y - pAxis->x * pIn->y;
+	vSide.y = pIn->z * pAxis->x - pIn->x * pAxis->z;
 
 	float fCos = (float)cos(fAngle);
 	float fSin = (float)sin(fAngle);

@@ -38,7 +38,7 @@ void SoundStart::Init()
 		return;
 
 	m_nResult = LT_ERROR;
-	if(g_pSettings->m_Group0d74[0].IsOn())		// "no sound"
+	if(!g_pSettings->m_Group0d74[0].IsOff())		// "no sound"
 	{
 		m_bInit = false;
 		return;
@@ -141,8 +141,8 @@ void SoundStart::Init()
 	m_nVolume = nVolume;
 	g_pClientDE->SetSoundVolume(nVolume);
 
-	SoundInfo sound;
 	m_bInit = true;
+	SoundInfo sound;
 	sound.PlayLocalVolume("sounds/nothing.wav", 0, 1, 0);
 }
 
