@@ -143,12 +143,6 @@ void CExitTrigger::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 }
 
 
-inline CPlayerObj* GetPlayer(HOBJECT hObject)
-{
-	return CPlayerObj::FromHandle(hObject);
-}
-
-
 void LevelExit::Go(HOBJECT hPlayer)
 {
 	Go(hPlayer, g_pServerShell->m_Level, m_NextWorld);
@@ -184,7 +178,7 @@ void LevelExit::Go(HOBJECT hPlayer, char *pWorld, char *pNextWorld)
 
 	HMESSAGEWRITE hMsg = g_pServerDE->StartMessage(0, MID_PLAYER_EXITLEVEL);
 	g_TravelData.Write(hMsg);
-	g_pServerDE->WriteToMessageByte(hMsg, g_pServerShell->m_nLoadType);
+	g_pServerDE->WriteToMessageByte(hMsg, g_pServerShell->GetLoadType());
 	g_pServerDE->EndMessage(hMsg);
 }
 

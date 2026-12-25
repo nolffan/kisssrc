@@ -112,17 +112,7 @@ class FreePool
 			return false;
 		}
 
-		T*		Alloc()
-		{
-			T *pItem = m_pFree;
-			if(!pItem)
-				return 0;
-
-			m_pFree = (T*)pItem->m_pNextFree;
-			pItem->Init();
-			pItem->m_bUsed = true;
-			return pItem;
-		}
+		T*		Alloc();			// 0x10077370
 
 		void	Free(T *pItem)
 		{
@@ -146,6 +136,19 @@ class FreePool
 		T		*m_pItems;			// +0x04
 		T		*m_pFree;			// +0x08
 };
+
+template<class T>
+T* FreePool<T>::Alloc()
+{
+	T *pItem = m_pFree;
+	if(!pItem)
+		return 0;
+
+	m_pFree = (T*)pItem->m_pNextFree;
+	pItem->Init();
+	pItem->m_bUsed = true;
+	return pItem;
+}
 
 // The size is 0x10.
 class TouchPool : public FreePool<TouchItem>

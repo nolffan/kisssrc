@@ -327,16 +327,7 @@ void CVolume::TouchObject(ContainerPhysics *pPhysics, float fTime)
 		DVector vPos;
 		g_pServerDE->GetObjectPos(pPhysics->m_hObject, &vPos);
 
-		DamageInfo info;
-		info.m_fDamage = fDamage;
-		info.m_vDir = g_vZero;
-		info.m_vPos = vPos;
-		info.m_hInflictor = m_hObject;
-		info.m_hAttacker = m_hObject;
-		info.m_nType = 0x10;
-		info.m_Unknown28 = 2;
-		info.m_bKillInvulnerable = false;
-		info.m_Unknown30 = 0;
+		DamageInfo info(fDamage, g_vZero, vPos, m_hObject, m_hObject, 0x10, 2);
 		pObject->Unknown20(&info);
 
 		pTouch->m_fFirstTime = fTime;

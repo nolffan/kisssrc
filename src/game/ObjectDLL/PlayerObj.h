@@ -36,6 +36,7 @@ class CPlayerObj : public CBaseClass
 		static bool	IsClass(HOBJECT &hObject);			// 0x100ee900
 		static CPlayerObj*	FromObject(CBaseClass *pObject);	// 0x100ee850
 
+		DVector		GetEyeOffset();						// 0x100f5440: name ours
 		void		AddVelocity(DVector *pVel);				// 0x100eef50
 		bool		GiveArmor(int nID);							// 0x100f2510
 		bool		GiveItem(int nID, int nCount, bool bSend);	// 0x100f3440
@@ -90,6 +91,8 @@ class CPlayerObj : public CBaseClass
 		float		m_Unknown26c;
 		DBYTE		m_Unknown270[0x48];
 };
+
+inline CPlayerObj*	GetPlayer(HOBJECT hObject)		{return CPlayerObj::FromHandle(hObject);}
 
 // The player of a client, or NULL.
 CPlayerObj*	FindPlayer(HCLIENT hClient);	// 0x100f4370

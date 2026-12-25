@@ -101,6 +101,34 @@ SOURCE=.\BaseClass.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\Blood.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\BoilingTar.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ColdTar.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ColdWater.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ElectrifiedWater.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Ladder.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Lava.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\MultiMgr.cpp
 # End Source File
 # Begin Source File
@@ -137,6 +165,10 @@ SOURCE=.\Print.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\QuickSand.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\Random.cpp
 # End Source File
 # Begin Source File
@@ -146,6 +178,14 @@ SOURCE=.\Rotation.cpp
 # Begin Source File
 
 SOURCE=.\SafeRef.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Slime.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\SoulSoup.cpp
 # End Source File
 # Begin Source File
 
@@ -458,6 +498,10 @@ SOURCE=.\ItemTypes.cpp
 # Begin Source File
 
 SOURCE=.\PickupItem.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\Water.cpp
 # End Source File
 # Begin Source File
 

@@ -106,4 +106,7 @@ class CBaseClass : public BaseClass
 		char			m_GroupName[GROUPNAME_LEN];	// +0x14
 };
 
+// These give the object of a handle, or NULL. The handle is a copy, as in retail.
+inline CBaseClass*	GetObjectOf(HOBJECT hObject)		{return CBaseClass::FromHandle(hObject);}
+
 #endif  // __BASECLASS_H__
