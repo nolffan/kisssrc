@@ -12,6 +12,7 @@ class CCinematicEventTorchOn : public CCinematicEvent
 {
 	public:
 
+						CCinematicEventTorchOn();
 
 		virtual char*	GetName()	{return "CCinematicEventTorchOn";}	// 0x100bdba0
 		virtual void	Start();				// 0x100bdc00
@@ -27,6 +28,15 @@ REGISTER_EVENT(CCinematicEventTorchOn)
 
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventTorchOn::CCinematicEventTorchOn   [0x100bdbb0]
+// ----------------------------------------------------------------------- //
+CCinematicEventTorchOn::CCinematicEventTorchOn()
+{
+
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	CCinematicEventTorchOn::Start   [0x100bdc00]
 // ----------------------------------------------------------------------- //
 void CCinematicEventTorchOn::Start()
@@ -34,7 +44,7 @@ void CCinematicEventTorchOn::Start()
 	CTorch *pTorch = CTorch::Find(m_Name);
 	if(!pTorch)
 	{
-		PrintAll("%s Could not find torch with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find torch with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pTorch->Start();
@@ -82,6 +92,7 @@ class CCinematicEventTorchOff : public CCinematicEvent
 {
 	public:
 
+						CCinematicEventTorchOff();
 
 		virtual char*	GetName()	{return "CCinematicEventTorchOff";}	// 0x100bde10
 		virtual void	Start();				// 0x100bde70
@@ -97,6 +108,15 @@ REGISTER_EVENT(CCinematicEventTorchOff)
 
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventTorchOff::CCinematicEventTorchOff   [0x100bde20]
+// ----------------------------------------------------------------------- //
+CCinematicEventTorchOff::CCinematicEventTorchOff()
+{
+
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	CCinematicEventTorchOff::Start   [0x100bde70]
 // ----------------------------------------------------------------------- //
 void CCinematicEventTorchOff::Start()
@@ -104,7 +124,7 @@ void CCinematicEventTorchOff::Start()
 	CTorch *pTorch = CTorch::Find(m_Name);
 	if(!pTorch)
 	{
-		PrintAll("%s Could not find torch with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find torch with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pTorch->Stop();

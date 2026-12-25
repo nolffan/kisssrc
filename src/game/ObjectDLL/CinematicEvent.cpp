@@ -4,6 +4,7 @@
 // (ScriptCommand), 0x100c5a60 to 0x100c5d40 (EventClass).
 
 #include "CinematicEvent.h"
+#include "SaveLoad.h"
 
 extern ServerDE	*g_pServerDE;
 
@@ -27,7 +28,7 @@ void CCinematicEvent::SetContext(char *pText)
 
 void CCinematicEvent::Save(HMESSAGEWRITE hWrite)
 {
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fTime);
+	SaveFloat(hWrite, m_fTime);
 	g_pServerDE->WriteToMessageString(hWrite, m_Context);
 }
 

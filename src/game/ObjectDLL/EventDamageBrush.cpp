@@ -45,7 +45,7 @@ void CCinematicEventDamageBrushEnable::Start()
 	CTriggerBrushDamage *pBrush = CTriggerBrushDamage::Find(m_Name);
 	if(!pBrush)
 	{
-		PrintAll("%s Could not find damage brush with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find damage brush with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pBrush->Enable();
@@ -124,7 +124,7 @@ void CCinematicEventDamageBrushDisable::Start()
 	CTriggerBrushDamage *pBrush = CTriggerBrushDamage::Find(m_Name);
 	if(!pBrush)
 	{
-		PrintAll("%s Could not find water damage brush with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find water damage brush with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pBrush->Disable();

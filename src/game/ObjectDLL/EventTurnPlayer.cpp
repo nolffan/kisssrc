@@ -57,7 +57,7 @@ void CCinematicEventTurnPlayer::Start()
 	CCinematicPoint *pPoint = FindCinematicPoint(m_Path, m_nPoint);
 	if(!pPoint)
 	{
-		PrintAll("%s Could not find cinematic point %s:%d", m_Context.m_Text, m_Path, m_nPoint);
+		PrintAll("%s Could not find cinematic point %s:%d", m_Context.m_Text, m_Path.m_Text, m_nPoint);
 		return;
 	}
 
@@ -67,7 +67,8 @@ void CCinematicEventTurnPlayer::Start()
 		s_pTurnPlayer->m_bDone = true;
 	}
 	s_pTurnPlayer = this;
-	TurnPlayerTo(pPoint->GetPos());
+	DVector vPos = *pPoint->GetPos();
+	TurnPlayerTo(&vPos);
 	m_bDone = false;
 }
 
@@ -122,7 +123,10 @@ void CCinematicEventTurnPlayer::Save(HMESSAGEWRITE hWrite)
 	g_pServerDE->WriteToMessageString(hWrite, m_Path);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nPoint);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bDone);
-	g_pServerDE->WriteToMessageByte(hWrite, s_pTurnPlayer == this);
+	bool bTurns = false;
+	if(s_pTurnPlayer == this)
+		bTurns = true;
+	g_pServerDE->WriteToMessageByte(hWrite, bTurns);
 }
 
 

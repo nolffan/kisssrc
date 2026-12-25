@@ -4,9 +4,10 @@
 // retail binary. The other names are ours.
 
 #include "BaseMonster.h"
+#include "CharMgr.h"
 #include "CinematicEvent.h"
-#include "EventUtil.h"
 #include "MonsterSpawner.h"
+#include "ObjectGroup.h"
 #include "Print.h"
 #include "ServerShell.h"
 #include "../Shared/MsgIds.h"
@@ -81,7 +82,8 @@ REGISTER_EVENT(CCinematicEventDisableTargetting)
 // ----------------------------------------------------------------------- //
 CCinematicEventWakeMonsterGroup::CCinematicEventWakeMonsterGroup(char *pGroup)
 {
-	CopyName(m_Group, pGroup);
+	strncpy(m_Group, pGroup, sizeof(m_Group)-1);
+	m_Group[sizeof(m_Group)-1] = 0;
 }
 
 
@@ -94,7 +96,7 @@ void CCinematicEventWakeMonsterGroup::Start()
 		return;
 
 	HOBJECT hPlayer = g_pCharMgr->GetFirst(0);
-	ObjectGroup *pGroup = FindObjectGroup(m_Group);
+	ObjectGroup *pGroup = g_pObjectGroupMgr->FindGroup(m_Group);
 	if(!pGroup)
 		return;
 
@@ -143,7 +145,8 @@ static CCinematicEvent* ParseCCinematicEventWakeMonsterGroup(char *pContext, int
 // ----------------------------------------------------------------------- //
 CCinematicEventDisableAI::CCinematicEventDisableAI(char *pName, bool bDisable)
 {
-	CopyName(m_Name, pName);
+	strncpy(m_Name, pName, sizeof(m_Name)-1);
+	m_Name[sizeof(m_Name)-1] = 0;
 	m_bDisable = bDisable;
 }
 
@@ -208,7 +211,8 @@ void CCinematicEventDisableAI::Load(HMESSAGEREAD hRead)
 // ----------------------------------------------------------------------- //
 CCinematicEventDisableTargetting::CCinematicEventDisableTargetting(char *pName, bool bDisable)
 {
-	CopyName(m_Name, pName);
+	strncpy(m_Name, pName, sizeof(m_Name)-1);
+	m_Name[sizeof(m_Name)-1] = 0;
 	m_bDisable = bDisable;
 }
 

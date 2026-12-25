@@ -3,8 +3,9 @@
 // object.lto 0x100bca80 to 0x100bd360. The names of the events and of the commands are in the
 // retail binary. The other names are ours.
 
+#include "CharMgr.h"
 #include "CinematicEvent.h"
-#include "EventUtil.h"
+#include "ObjectGroup.h"
 #include "Print.h"
 #include "Sound.h"
 
@@ -16,7 +17,7 @@ enum
 	SOUND_LOCAL
 };
 
-#define STREAM_FLAGS	(PLAYSOUND_GETHANDLE | PLAYSOUND_FILESTREAM)
+#define STREAM_FLAGS	(PLAYSOUND_GETHANDLE | PLAYSOUND_TIME | PLAYSOUND_FILESTREAM)
 
 // The same as CopyPathName, for a group.
 inline void CopyPath32(char *pDest, char *pSrc)
@@ -212,10 +213,18 @@ CCinematicEventStreamSound::CCinematicEventStreamSound(char *pGroup, char *pSoun
 void CCinematicEventStreamSound::Start()
 {
 	DVector vPos;
-	if(!GetGroupPos(m_Group, &vPos))
+	if(stricmp(m_Group, "player") == 0)
+		GetPlayerPos(&vPos);
+	else
 	{
-		PrintAll("%s Cant find object with group name \"%s\"", m_Context.m_Text, m_Group);
-		return;
+		ObjectGroup *pGroup = g_pObjectGroupMgr->FindGroup(m_Group);
+		HOBJECT hObject;
+		if(!pGroup || (hObject = pGroup->GetFirst()) == 0)
+		{
+			PrintAll("%s Cant find object with group name \"%s\"", m_Context.m_Text, m_Group);
+			return;
+		}
+		g_pServerDE->GetObjectPos(hObject, &vPos);
 	}
 
 	SoundInfo sound;

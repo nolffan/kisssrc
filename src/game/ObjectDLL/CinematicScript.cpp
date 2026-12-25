@@ -6,6 +6,7 @@
 #include "CinematicScript.h"
 #include "ObjectCreate.h"
 #include "Print.h"
+#include "SaveLoad.h"
 #include "Script.h"
 #include "TextUtil.h"
 #include "../Shared/MsgIds.h"
@@ -758,13 +759,13 @@ bool CinematicScript::IsDone()
 
 void CinematicScript::PrintDone()
 {
-	DebugPrintf("Finished script \"%s\" at time %f", m_Name, m_fTime);
+	DebugPrintf("Finished script \"%s\" at time %f", m_Name.m_Text, m_fTime);
 }
 
 
 void CinematicScript::PrintAborted()
 {
-	DebugPrintf("Aborted script \"%s\" at time %f", m_Name, m_fTime);
+	DebugPrintf("Aborted script \"%s\" at time %f", m_Name.m_Text, m_fTime);
 }
 
 
@@ -804,7 +805,7 @@ char* CinematicScript::GetEndingScript()
 void CinematicScript::Save(HMESSAGEWRITE hWrite)
 {
 	g_pServerDE->WriteToMessageString(hWrite, m_Name);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fTime);
+	SaveFloat(hWrite, m_fTime);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nNext);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bCamera);
 	g_pServerDE->WriteToMessageString(hWrite, m_EndingScript);

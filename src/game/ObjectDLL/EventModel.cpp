@@ -47,11 +47,11 @@ void CCinematicEventModelAnimLoop::Start()
 	CModel *pModel = CModel::Find(m_Name);
 	if(!pModel)
 	{
-		PrintAll("%s Cant find model with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Cant find model with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	if(!pModel->LoopAnim(m_Anim))
-		PrintAll("%s Error setting animation \"%s\"", m_Context.m_Text, m_Anim);
+		PrintAll("%s Error setting animation \"%s\"", m_Context.m_Text, m_Anim.m_Text);
 }
 
 
@@ -131,11 +131,11 @@ void CCinematicEventModelAnim::Start()
 	CModel *pModel = CModel::Find(m_Name);
 	if(!pModel)
 	{
-		PrintAll("%s Cant find model with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Cant find model with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	if(!pModel->PlayAnim(m_Anim))
-		PrintAll("%s Error setting animation \"%s\"", m_Context.m_Text, m_Anim);
+		PrintAll("%s Error setting animation \"%s\"", m_Context.m_Text, m_Anim.m_Text);
 }
 
 
@@ -213,7 +213,7 @@ void CCinematicEventModelAppear::Start()
 	CModel *pModel = CModel::Find(m_Name);
 	if(!pModel)
 	{
-		PrintAll("%s Cant find model with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Cant find model with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pModel->Show();
@@ -292,7 +292,7 @@ void CCinematicEventModelDisappear::Start()
 	CModel *pModel = CModel::Find(m_Name);
 	if(!pModel)
 	{
-		PrintAll("%s Cant find model with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Cant find model with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pModel->Hide();

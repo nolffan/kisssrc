@@ -12,6 +12,7 @@ class CCinematicEventHellsporeOn : public CCinematicEvent
 {
 	public:
 
+						CCinematicEventHellsporeOn();
 
 		virtual char*	GetName()	{return "CCinematicEventHellsporeOn";}	// 0x100b5ef0
 		virtual void	Start();				// 0x100b5f50
@@ -27,6 +28,15 @@ REGISTER_EVENT(CCinematicEventHellsporeOn)
 
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventHellsporeOn::CCinematicEventHellsporeOn   [0x100b5f00]
+// ----------------------------------------------------------------------- //
+CCinematicEventHellsporeOn::CCinematicEventHellsporeOn()
+{
+
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	CCinematicEventHellsporeOn::Start   [0x100b5f50]
 // ----------------------------------------------------------------------- //
 void CCinematicEventHellsporeOn::Start()
@@ -34,7 +44,7 @@ void CCinematicEventHellsporeOn::Start()
 	CHellspore *pSpore = CHellspore::Find(m_Name);
 	if(!pSpore)
 	{
-		PrintAll("%s Could not find hellspore with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find hellspore with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pSpore->Start();
@@ -82,6 +92,7 @@ class CCinematicEventHellsporeOff : public CCinematicEvent
 {
 	public:
 
+						CCinematicEventHellsporeOff();
 
 		virtual char*	GetName()	{return "CCinematicEventHellsporeOff";}	// 0x100b6160
 		virtual void	Start();				// 0x100b61c0
@@ -97,6 +108,15 @@ REGISTER_EVENT(CCinematicEventHellsporeOff)
 
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventHellsporeOff::CCinematicEventHellsporeOff   [0x100b6170]
+// ----------------------------------------------------------------------- //
+CCinematicEventHellsporeOff::CCinematicEventHellsporeOff()
+{
+
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	CCinematicEventHellsporeOff::Start   [0x100b61c0]
 // ----------------------------------------------------------------------- //
 void CCinematicEventHellsporeOff::Start()
@@ -104,7 +124,7 @@ void CCinematicEventHellsporeOff::Start()
 	CHellspore *pSpore = CHellspore::Find(m_Name);
 	if(!pSpore)
 	{
-		PrintAll("%s Could not find hellspore with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find hellspore with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pSpore->Stop();

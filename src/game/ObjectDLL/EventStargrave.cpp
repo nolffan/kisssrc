@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include "CinematicEvent.h"
 #include "Print.h"
+#include "SaveLoad.h"
 #include "Stargrave.h"
 
 
@@ -36,7 +37,8 @@ REGISTER_EVENT(CCinematicEventStargrave_Animate)
 // ----------------------------------------------------------------------- //
 CCinematicEventStargrave_Animate::CCinematicEventStargrave_Animate(char *pAnim, float fPause, bool bLoop)
 {
-	CopyName(m_Anim, pAnim);
+	strncpy(m_Anim, pAnim, sizeof(m_Anim)-1);
+	m_Anim[sizeof(m_Anim)-1] = 0;
 	m_fPause = fPause;
 	m_bLoop = bLoop;
 }
@@ -97,7 +99,7 @@ void CCinematicEventStargrave_Animate::Save(HMESSAGEWRITE hWrite)
 {
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageString(hWrite, m_Anim);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fPause);
+	SaveFloat(hWrite, m_fPause);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bLoop);
 }
 

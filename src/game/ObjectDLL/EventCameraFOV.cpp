@@ -6,6 +6,8 @@
 #include "CinematicCamera.h"
 #include "CinematicEvent.h"
 #include "Print.h"
+#include "SaveLoad.h"
+#include "Rotation.h"
 #include "TextUtil.h"
 
 
@@ -39,7 +41,7 @@ CCinematicEventCameraFOV::CCinematicEventCameraFOV(float fDegrees, float fTime)
 		fDegrees = 10.0f;
 	else if(fDegrees > 170.0f)
 		fDegrees = 170.0f;
-	m_fFOV = fDegrees * 3.14159265f * (1.0f/180.0f);
+	m_fFOV = DEG_TO_RAD(fDegrees);
 
 	if(fTime < 0.0f)
 		fTime = 0.0f;
@@ -85,8 +87,8 @@ static CCinematicEvent* ParseCCinematicEventCameraFOV(char *pContext, int nArgs,
 void CCinematicEventCameraFOV::Save(HMESSAGEWRITE hWrite)
 {
 	CCinematicEvent::Save(hWrite);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fFOV);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fTime2);
+	SaveFloat(hWrite, m_fFOV);
+	SaveFloat(hWrite, m_fTime2);
 }
 
 

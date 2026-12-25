@@ -5,6 +5,7 @@
 
 #include "CinematicEvent.h"
 #include "Print.h"
+#include "SaveLoad.h"
 #include "TextUtil.h"
 #include "WaterMesh.h"
 
@@ -234,7 +235,7 @@ void CCinematicEventWaterFrame::Save(HMESSAGEWRITE hWrite)
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageString(hWrite, m_Name);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nFrame);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fFrameTime);
+	SaveFloat(hWrite, m_fFrameTime);
 }
 
 

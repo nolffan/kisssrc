@@ -39,12 +39,7 @@ REGISTER_EVENT(eventMusic_t)
 // ----------------------------------------------------------------------- //
 eventMusic_t::eventMusic_t()
 {
-	m_nIntensity = -1;
-	m_nGroove = -1;
-	m_nTransition = -1;
-	m_Song[0] = 0;
-	m_bPlay = false;
-	m_bFadeOut = false;
+
 }
 
 

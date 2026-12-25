@@ -3,12 +3,13 @@
 // object.lto 0x100b8070 to 0x100b98e0. The names of the events and of the commands are in the
 // retail binary. The other names are ours.
 
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include "CinematicEvent.h"
 #include "CinematicScript.h"
 #include "IndexFile.h"
 #include "Print.h"
+#include "SaveLoad.h"
 #include "ServerShell.h"
 
 
@@ -46,7 +47,7 @@ CCinematicEventCPrint::CCinematicEventCPrint(char *pName)
 // ----------------------------------------------------------------------- //
 void CCinematicEventCPrint::Start()
 {
-	ConsolePrintf("%s", m_Name);
+	ConsolePrintf("%s", m_Name.m_Text);
 }
 
 
@@ -522,7 +523,7 @@ void CCinematicEventPrintMessage::Save(HMESSAGEWRITE hWrite)
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nMessage);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bColor);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fShowTime);
+	SaveFloat(hWrite, m_fShowTime);
 }
 
 
@@ -606,7 +607,7 @@ void CCinematicEventCenterPrint::Save(HMESSAGEWRITE hWrite)
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageDWord(hWrite, m_nMessage);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bColor);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fShowTime);
+	SaveFloat(hWrite, m_fShowTime);
 }
 
 
@@ -685,7 +686,7 @@ void CCinematicEventSubTitle::Save(HMESSAGEWRITE hWrite)
 {
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageString(hWrite, m_Text);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fShowTime);
+	SaveFloat(hWrite, m_fShowTime);
 }
 
 
@@ -768,7 +769,7 @@ void CCinematicEventCenterText::Save(HMESSAGEWRITE hWrite)
 	CCinematicEvent::Save(hWrite);
 	g_pServerDE->WriteToMessageString(hWrite, m_Text);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bColor);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fShowTime);
+	SaveFloat(hWrite, m_fShowTime);
 }
 
 

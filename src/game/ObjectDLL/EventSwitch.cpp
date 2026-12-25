@@ -45,7 +45,7 @@ void CCinematicEventSwitchUse::Start()
 	CSwitch *pSwitch = CSwitch::Find(m_Name);
 	if(!pSwitch)
 	{
-		PrintAll("%s Could not find switch with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find switch with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pSwitch->TurnOn();
@@ -124,7 +124,7 @@ void CCinematicEventSwitchBack::Start()
 	CSwitch *pSwitch = CSwitch::Find(m_Name);
 	if(!pSwitch)
 	{
-		PrintAll("%s Could not find switch with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find switch with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pSwitch->TurnOff();
@@ -203,7 +203,7 @@ void CCinematicEventSwitchReset::Start()
 	CSwitch *pSwitch = CSwitch::Find(m_Name);
 	if(!pSwitch)
 	{
-		PrintAll("%s Could not find switch with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find switch with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pSwitch->SetOff();

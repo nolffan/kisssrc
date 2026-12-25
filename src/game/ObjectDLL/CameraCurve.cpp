@@ -6,6 +6,7 @@
 #include <math.h>
 #include "BaseClass.h"
 #include "CameraCurve.h"
+#include "SaveLoad.h"
 
 #define MIN_LENGTH_SQR		0.00001f
 #define MAX_LINE_DOT		0.9999f
@@ -256,10 +257,10 @@ float Cubic::Get(float fTime)
 
 void Cubic::Save(HMESSAGEWRITE hWrite)
 {
-	g_pServerDE->WriteToMessageFloat(hWrite, m_a);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_b);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_c);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_d);
+	SaveFloat(hWrite, m_a);
+	SaveFloat(hWrite, m_b);
+	SaveFloat(hWrite, m_c);
+	SaveFloat(hWrite, m_d);
 }
 
 
@@ -528,11 +529,11 @@ float CameraCurve::GetPitch(float fTime)
 void CameraCurve::Save(HMESSAGEWRITE hWrite)
 {
 	m_pPoint1->Save(hWrite);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fTime1);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fLength1);
+	SaveFloat(hWrite, m_fTime1);
+	SaveFloat(hWrite, m_fLength1);
 	m_pPoint2->Save(hWrite);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fTime2);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fLength2);
+	SaveFloat(hWrite, m_fTime2);
+	SaveFloat(hWrite, m_fLength2);
 	m_pPoint3->Save(hWrite);
 	m_Pos.Save(hWrite);
 	m_Yaw.Save(hWrite);
@@ -560,10 +561,10 @@ void CurvePoint::Save(HMESSAGEWRITE hWrite)
 	g_pServerDE->WriteToMessageVector(hWrite, &m_vPos);
 	g_pServerDE->WriteToMessageVector(hWrite, &m_vVel);
 	g_pServerDE->WriteToMessageRotation(hWrite, &m_rRot);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fYaw);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fPitch);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fYawVel);
-	g_pServerDE->WriteToMessageFloat(hWrite, m_fPitchVel);
+	SaveFloat(hWrite, m_fYaw);
+	SaveFloat(hWrite, m_fPitch);
+	SaveFloat(hWrite, m_fYawVel);
+	SaveFloat(hWrite, m_fPitchVel);
 }
 
 

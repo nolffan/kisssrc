@@ -45,7 +45,7 @@ void CCinematicEventAmbientSoundOn::Start()
 	CSoundAmbient *pSound = CSoundAmbient::Find(m_Name);
 	if(!pSound)
 	{
-		PrintAll("%s Could not find ambient sound entity with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find ambient sound entity with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pSound->Start();
@@ -124,7 +124,7 @@ void CCinematicEventAmbientSoundOff::Start()
 	CSoundAmbient *pSound = CSoundAmbient::Find(m_Name);
 	if(!pSound)
 	{
-		PrintAll("%s Could not find ambient sound entity with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find ambient sound entity with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pSound->Stop();

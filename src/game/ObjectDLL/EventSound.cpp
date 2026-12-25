@@ -3,8 +3,9 @@
 // object.lto 0x100bc0c0 to 0x100bc5c0. The names of the events and of the commands are in the
 // retail binary. The other names are ours.
 
+#include "CharMgr.h"
 #include "CinematicEvent.h"
-#include "EventUtil.h"
+#include "ObjectGroup.h"
 #include "Print.h"
 #include "Sound.h"
 
@@ -56,10 +57,18 @@ CCinematicEventSound::CCinematicEventSound(char *pGroup, char *pSound, int nType
 void CCinematicEventSound::Start()
 {
 	DVector vPos;
-	if(!GetGroupPos(m_Group, &vPos))
+	if(stricmp(m_Group, "player") == 0)
+		GetPlayerPos(&vPos);
+	else
 	{
-		PrintAll("%s Cant find object with group name \"%s\"", m_Context.m_Text, m_Group);
-		return;
+		ObjectGroup *pGroup = g_pObjectGroupMgr->FindGroup(m_Group);
+		HOBJECT hObject;
+		if(!pGroup || (hObject = pGroup->GetFirst()) == 0)
+		{
+			PrintAll("%s Cant find object with group name \"%s\"", m_Context.m_Text, m_Group.m_Text);
+			return;
+		}
+		g_pServerDE->GetObjectPos(hObject, &vPos);
 	}
 
 	SoundInfo sound;

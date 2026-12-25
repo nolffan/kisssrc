@@ -45,12 +45,12 @@ CCinematicEventBossController::CCinematicEventBossController(char *pName, char *
 // ----------------------------------------------------------------------- //
 void CCinematicEventBossController::Start()
 {
-	HOBJECT hObject;
+	HOBJECT hObject = 0;
 	((ObjectFinder*)&hObject)->Find(m_Name);
 	CBossController *pBoss = CBossController::FromHandle(hObject);
 	if(!pBoss)
 	{
-		PrintAll("%s Could not find boss controller with name \"%s\"", m_Context.m_Text, m_Name);
+		PrintAll("%s Could not find boss controller with name \"%s\"", m_Context.m_Text, m_Name.m_Text);
 		return;
 	}
 	pBoss->OnCommand(m_Command);
