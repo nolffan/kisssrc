@@ -4,7 +4,7 @@
 #       build/playtest.sh "" 'WORLDS\REALM2\R2M1A'
 mkdir Save/test
 window
-wait 45
+wait 75     # (the first scene of the level; it is slow on a busy computer)
 shot 1-start
 key F2
 wait 6

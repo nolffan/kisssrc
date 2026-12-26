@@ -131,6 +131,23 @@ effect.
 
 Not fixed, because there is no modern build yet.
 
+### The music writes after the end of the list of motifs
+
+`cshell.dll` 0x200d015b (`MusicPlayer::LoadMotifs`,
+`src/game/ClientShellDLL/MusicPlayer.cpp`). The loop increments the pointer
+to the list for each motif, but it increments the count only if DirectMusic
+gives the motif. If `EnumMotif` finds a motif and `GetMotif` does not give it,
+the loop tries the same motif again and again. Each time it makes a segment.
+When there are no more segments, the loop continues and writes -1 after the
+end of the list, until the game stops with an access violation at the write.
+
+A player had this crash with our build. The probable cause is the DirectMusic
+of Wine: its `GetMotif` gives `S_FALSE`. The crash did not occur in our tests
+with Wine 9.0. With Microsoft's DirectMusic the music of the menu plays.
+
+The code is not fixed, because there is no modern build yet. The game
+directories have Microsoft's DirectMusic (`build/directmusic/README.md`).
+
 ### The list of the key bindings loses memory
 
 `client.exe` 0x1cd6250 (`input_GetDeviceBindings`,

@@ -18,10 +18,13 @@ list of files from <retail dir>/.retail-files and sorts each file:
   other data    a hard link to the retail file, or a copy on a different
                 file system. The game only reads these files
 
+`built` also puts Microsoft's DirectMusic there (build/directmusic/README.md).
+
 A binary that is in none of these lists is an error. `built` copies our
 binaries. The two write <game dir>/MANIFEST.txt, which
 `ext/tools/retailextract.py audit` reads.
 """
+import hashlib
 import os
 import sys
 from pathlib import Path
@@ -38,6 +41,25 @@ SETTINGS = {"default.cfg", "server.cfg", "server_bighead.cfg", "maplists/default
 # other is the installer of GameSpy Arcade, a service that is gone.
 NOT_USED = ("miles/", "aphexinstallfull10b5.exe")
 PREFIX = "game/"
+REPO = Path(__file__).resolve().parent.parent
+DIRECTMUSIC = REPO / "ext" / "toolchains" / "directmusic-5.3.1.904"
+
+
+def directmusic(gamedir, man):
+    """Microsoft's DirectMusic as ms_<name>.dll, and the manifest that makes
+    client.exe use it. The music does not work with Wine's DirectMusic."""
+    for line in (DIRECTMUSIC / "SHA256SUMS").read_text().splitlines():
+        if not line.strip():
+            continue
+        want, name = line.split()
+        new = (DIRECTMUSIC / name).read_bytes()
+        if hashlib.sha256(new).hexdigest() != want:
+            sys.exit(f"gamedir.py: {name} is not the file in SHA256SUMS")
+        (gamedir / f"ms_{name}").write_bytes(new)
+        man.add(f"ms_{name}", f"THIRD-PARTY Microsoft DirectMusic: ext/toolchains/{DIRECTMUSIC.name}/{name}")
+    m = "client.exe.manifest"
+    (gamedir / m).write_bytes((REPO / "build" / "directmusic" / m).read_bytes())
+    man.add(m, f"ours build/directmusic/{m}")
 
 
 def data(retaildir, gamedir):
@@ -106,6 +128,7 @@ def built(gamedir, variant, specs):
         if f.suffix == ".sh":
             dest.chmod(0o755)
         man.add(f.name, f"ours build/game-scripts/{f.name}")
+    directmusic(gamedir, man)
     (gamedir / "Save").mkdir(exist_ok=True)
     man.save()
     print(f"== {len(specs)} binaries of our build")

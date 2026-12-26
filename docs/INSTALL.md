@@ -52,8 +52,12 @@ the same.
 
 Tested in the build container (Wine 9.0, no sound card, no graphics card):
 the menus, levels, save and load, the movies, the launcher, and a network game
-with the dedicated server. Not tested yet: the sound, the music, `--fullscreen`,
-and a complete game.
+with the dedicated server. The music of the menu is tested with a virtual sound
+device. Not tested yet: `--fullscreen`, and a complete game.
+
+The game directory contains Microsoft's DirectMusic for the music
+(`ms_*.dll` and `client.exe.manifest`; `build/directmusic/README.md`). To play
+without music, add `+c_DisableMusic 1`.
 
 ## If the game crashes
 

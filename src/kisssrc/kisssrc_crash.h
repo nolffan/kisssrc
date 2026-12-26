@@ -90,6 +90,32 @@ static void KisssrcCrashAddr(HANDLE process, const char *tag, DWORD addr,
     }
 }
 
+/* one code address as module+offset, without dbghelp; 0 when it is not in
+   the code of a module */
+static int KisssrcCrashPlain(const char *tag, DWORD addr)
+{
+    MEMORY_BASIC_INFORMATION mbi;
+    IMAGE_DOS_HEADER *dos;
+    IMAGE_NT_HEADERS *nt;
+    char module[MAX_PATH], *modname;
+    DWORD base;
+
+    if (!VirtualQuery((LPCVOID)addr, &mbi, sizeof(mbi)) || mbi.State != MEM_COMMIT ||
+        !(mbi.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE |
+                         PAGE_EXECUTE_WRITECOPY)))
+        return 0;
+    base = (DWORD)mbi.AllocationBase;
+    if (!base || !GetModuleFileNameA((HMODULE)base, module, sizeof(module)))
+        return 0;
+    modname = strrchr(module, '\\');
+    modname = modname ? modname + 1 : module;
+    dos = (IMAGE_DOS_HEADER *)base;
+    nt = (IMAGE_NT_HEADERS *)(base + dos->e_lfanew);
+    KISSSRC_CRASH_LOG(("  %s 0x%08lx %s+0x%lx  (0x%08lx in its .map)", tag, addr, modname,
+                       addr - base, nt->OptionalHeader.ImageBase + (addr - base)));
+    return 1;
+}
+
 static LONG WINAPI KisssrcCrashFilter(EXCEPTION_POINTERS *ep)
 {
     HMODULE dbghelp;
@@ -121,6 +147,25 @@ static LONG WINAPI KisssrcCrashFilter(EXCEPTION_POINTERS *ep)
     KISSSRC_CRASH_LOG(("CRASH: thread %lu, eax %08lx ebx %08lx ecx %08lx edx %08lx esi %08lx edi %08lx ebp %08lx esp %08lx",
                  GetCurrentThreadId(), ctx.Eax, ctx.Ebx, ctx.Ecx, ctx.Edx,
                  ctx.Esi, ctx.Edi, ctx.Ebp, ctx.Esp));
+
+    /* first without dbghelp.dll: it can fail, and then the log ends there */
+    KISSSRC_CRASH_LOG(("CRASH: the place, and the stack words that point into code:"));
+    if (!KisssrcCrashPlain("eip", ctx.Eip))
+        KISSSRC_CRASH_LOG(("  eip 0x%08lx is not in a module", ctx.Eip));
+    {
+        DWORD *sp = (DWORD *)ctx.Esp;
+        int found = 0;
+
+        for (i = 0; i < 1024 && found < 24; i++) {
+            char tag[16];
+
+            if (IsBadReadPtr(sp + i, sizeof(DWORD)))
+                break;
+            sprintf(tag, "[esp+0x%03x]", i * 4);
+            found += KisssrcCrashPlain(tag, sp[i]);
+        }
+    }
+    KISSSRC_CRASH_LOG(("CRASH: the functions, from dbghelp.dll:"));
 
     dbghelp = LoadLibraryA("dbghelp.dll");
     if (!dbghelp)

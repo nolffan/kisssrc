@@ -33,6 +33,9 @@ take these from it:
 | `smackw32.dll` | Smacker, RAD Game Tools | the game directories |
 | `mss32.dll`, `MSS16.DLL`, `MSSB16.TSK` and the 3D providers (`*.M3D`) | Miles Sound System, RAD Game Tools | the game directories |
 
+The build also puts Microsoft's DirectMusic (`ms_*.dll`) in the game
+directories. It comes from `ext/toolchains/directmusic-5.3.1.904/`.
+
 `make reference` copies the retail binaries into `out/reference/` to
 compare our build with them. They are never run and they never go into a
 game directory.

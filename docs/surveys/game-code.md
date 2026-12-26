@@ -154,6 +154,7 @@ first, because they read its pairs. Each argument `K` is `object` or `cshell`.
 | `constaudit.py K` | the constants, with the data that the operands point to |
 | `flagaudit.py K` | the bits that a function tests, sets and clears |
 | `jumpaudit.py K` | the conditions of the jumps: a condition that is the opposite |
+| `todoaudit.py K` | the retail functions without a pair ("todo"): what our build has at the same place |
 | `stackaudit.py K -create` | the fields that a function sets in each new object |
 | `emudiff.py K` | the result of the two functions in an emulator, with the same input |
 | `datadiff.py K` | the initial data of the global variables |
