@@ -185,8 +185,8 @@ LithTech 1.5 that the binaries show:
 
 `make compile` builds the engine binaries and the three resource DLLs
 (`docs/BUILDING.md`).
-`build/all.sh` makes the game directory. Still to do: `build/variant.sh`
-(debug, modern).
+`build/all.sh` makes the game directory, and `build/variant.sh debug` the
+debug game. Still to do: the modern variants.
 
 - **Run `link.exe` and `lib.exe` with Microsoft's `msvcrt.dll`, not
   Wine's.** With `/OPT:ICF`, `link.exe` uses the `qsort` of `MSVCRT.dll`

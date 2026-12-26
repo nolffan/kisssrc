@@ -24,7 +24,11 @@
 #include "soundmgr.h"
 #include "input.h"
 #include "../cdaudio/musicmgr.h"
+#include "engine_vars.h"
 #include "render.h"
+#ifdef KISSSRC_DEBUG
+#include "../../kisssrc/kisssrc_crash.h"
+#endif
 
 
 // Defined in other files (to headers at integration)
@@ -296,7 +300,7 @@ static int RunClientApp(HINSTANCE hInstance, CommandLineArgs *pArgs)
 			}
 
 			// Center the mouse in the window.
-			if (!g_CV_NullRender && !g_ClientGlob.m_bLostFocus)
+			if (g_CV_CursorCenter && !g_ClientGlob.m_bLostFocus)
 			{
 				GetWindowRect(pGlob->m_hMainWnd, &wndRect);
 				SetCursorPos((wndRect.right - wndRect.left) / 2, (wndRect.bottom - wndRect.top) / 2);
@@ -799,6 +803,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	CommandLineArgs args;
 	int ret;
 
+#ifdef KISSSRC_DEBUG
+	KISSSRC_INSTALL_CRASH_HANDLER();
+	KISSSRC_LOG(("client.exe starts: %s", lpCmdLine));
+#endif
 	args.m_Argv = DNULL;
 	args.m_Argc = 0;
 	args.m_pArgBuffer = DNULL;

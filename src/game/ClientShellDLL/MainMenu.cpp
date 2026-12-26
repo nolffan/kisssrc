@@ -277,7 +277,7 @@ bool MainMenu::OnKey(int nKey, bool bFirst)
 
 	if(nKey == VK_ESCAPE)
 	{
-		if(m_pMenuMgr->Close(false) != true)
+		if(m_pMenuMgr->Close(false) == true)
 			return false;
 	}
 	else if(nKey == VK_UP)
@@ -316,9 +316,9 @@ Select:
 			switch(m_pMenuMgr->m_nOpenMode)
 			{
 				case 1:
-					if(g_pClientShell->IsInWorld() != true)
+					if(g_pClientShell->IsInWorld() == true)
 					{
-						if(m_pMenuMgr->Close(false) != true)
+						if(m_pMenuMgr->Close(false) == true)
 							return false;
 					}
 					break;

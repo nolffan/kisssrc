@@ -4,6 +4,8 @@
 # taken from the retail game.
 #
 #   make              (on the host: runs this in the build container)
+#   make debug        (build/variant.sh runs this in its own tree, into
+#                     out/kiss-legacy-debug/, with symbols)
 #   build/all.sh      (inside the build container, e.g. `make shell`)
 #
 # Needs: the toolchains (ext/toolchains/), Wine (the container has it), and
@@ -41,7 +43,7 @@ bash build/compile.sh all
 
 echo "######## 3. assemble"
 E=src/engine; G=src/game
-python3 build/gamedir.py built "$OUT" legacy \
+python3 build/gamedir.py built "$OUT" "${KISSSRC_VARIANT:-legacy}" \
     $E/client/Release/client.exe=client.exe $E/server/Release/server.dll=server.dll \
     $E/d3d/Release/d3d.ren=d3d.ren $E/cdaudio/Release/cdaudio.dll=cdaudio.dll \
     $E/ima/Release/ima.dll=ima.dll $E/DE_Msg/Release/DE_Msg.dll=DE_Msg.dll \

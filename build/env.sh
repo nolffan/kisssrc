@@ -18,8 +18,7 @@ export RELEASESRC_VARIANTS="KISSSRC_MODERN KISSSRC_DEBUG"
 export RELEASESRC_OUTPUT_DIRS="release debug"
 
 # Extra flags for every compile, link and resource compile, for the debug
-# and modern builds (docs/PLAN.md, package 3: build/variant.sh, not made
-# yet). Empty otherwise -- and the legacy build's command lines are then
+# and modern builds (build/variant.sh). Empty otherwise -- and the legacy build's command lines are then
 # exactly what the project files say.
 export KISSSRC_CFLAGS="${KISSSRC_CFLAGS:-}"
 export KISSSRC_LDFLAGS="${KISSSRC_LDFLAGS:-}"

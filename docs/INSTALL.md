@@ -55,6 +55,18 @@ the menus, levels, save and load, the movies, the launcher, and a network game
 with the dedicated server. Not tested yet: the sound, the music, `--fullscreen`,
 and a complete game.
 
+## If the game crashes
+
+1. Run `make debug`. It makes `out/kiss-legacy-debug/`.
+2. Start the game from that directory, in the same way.
+3. Do the same steps in the game again.
+4. Read `kisssrc.log` in that directory. After a crash it gives the place
+   (`CRASH`) and the functions that called it. The file also has the console
+   output.
+
+`kisssrc.log` can contain the path of the game directory. Examine it before
+you publish it.
+
 ## Windows
 
 `windows-run.bat` starts the game. Not tested yet.

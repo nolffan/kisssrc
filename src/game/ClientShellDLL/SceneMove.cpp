@@ -249,7 +249,7 @@ void WalkTo(DVector *pPos, bool bRun)
 	vForward.z = (float)cos(fYaw);
 	float fAngle = (float)acos(vForward.z * vDir.z + vForward.x * vDir.x);
 
-	if(fAngle < WALK_ANGLE)
+	if(fAngle >= WALK_ANGLE)
 		s_bTurn = true;
 	else
 	{

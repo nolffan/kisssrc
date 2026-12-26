@@ -147,9 +147,9 @@ Canvas* CreateCanvas(DVector *pPos, DRotation *pRot, char *pSprite, DDWORD dwFla
 	create.SetPos(*pPos);
 	ROT_COPY(*create.m_pRotation, *pRot);
 	if(pSprite)
-		create.SetSkinName(pSprite);
+		create.SetFilename(pSprite);
 	else
-		create.SetSkinName("sprites/beams/test.spr");
+		create.SetFilename("sprites/beams/test.spr");
 
 	pCanvas->m_Object.m_hObject = CreateObject(&create);
 	if(!pCanvas->m_Object.m_hObject)

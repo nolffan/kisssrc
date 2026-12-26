@@ -215,19 +215,19 @@ void CClientMgr::UpdateObjects()
 	cm_UpdateSurfaceSprites(this);
 
 	// KISS: in the pause, only the objects with FLAG2_UPDATEPAUSED.
-	if (m_bPaused)
-	{
-		cm_UpdateAnimationsPaused(this);
-		cm_UpdateParticleSystemsPaused(this);
-		cm_UpdatePolyGridsPaused(this);
-		cm_UpdateLineSystemsPaused(this);
-	}
-	else
+	if (!m_bPaused)
 	{
 		cm_UpdateAnimations(this);
 		cm_UpdateParticleSystems(this);
 		cm_UpdatePolyGrids(this);
 		cm_UpdateLineSystems(this);
+	}
+	else
+	{
+		cm_UpdateAnimationsPaused(this);
+		cm_UpdateParticleSystemsPaused(this);
+		cm_UpdatePolyGridsPaused(this);
+		cm_UpdateLineSystemsPaused(this);
 	}
 }
 

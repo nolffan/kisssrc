@@ -45,7 +45,7 @@ void Lightning::Create(DVector *pStart, DVector *pEnd)
 
 	ObjectCreate create(OT_LINESYSTEM);
 	*create.m_pFlags = FLAG_VISIBLE | 0x10;
-	create.SetFilename(m_Sprite);
+	create.SetSkinName(m_Sprite);
 	*create.m_pPos = *pStart;
 	m_hLines = CreateObject(&create);
 	if(!m_hLines)
@@ -264,7 +264,7 @@ void Lightning::Rebuild(DVector *pStart, DVector *pEnd)
 
 	ObjectCreate create(OT_LINESYSTEM);
 	*create.m_pFlags = FLAG_VISIBLE | 0x10;
-	create.SetFilename(m_Sprite);
+	create.SetSkinName(m_Sprite);
 	*create.m_pPos = *pStart;
 	m_hLines = CreateObject(&create);
 	if(!m_hLines)

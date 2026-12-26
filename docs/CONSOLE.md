@@ -5,7 +5,7 @@ Child* (Europe, 1.13): the engine's commands, the game's, and the cheat
 codes. Variables (`Name value`) are listed in [`VARIABLES.md`](VARIABLES.md).
 The modern build's changes are described in [`MODERN.md`](MODERN.md).
 
-There is no build that runs the game yet. The names in this file come from the retail
+The names in this file come from the retail
 binaries: the engine's command tables in `client.exe` (0x1d40980, 30
 entries of 12 bytes) and `server.dll` (0x100464c0, 8 entries of 12
 bytes), and the 64 console programs that `cshell.dll` registers

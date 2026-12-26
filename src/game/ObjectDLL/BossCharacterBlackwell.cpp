@@ -190,7 +190,7 @@ void CBossCharacterBlackwell::Update()
 		{
 			if(m_nNodes >= MAX_BLACKWELLNODES)
 				break;
-			if(!((blackwellNode_t*)pNode)->m_bDoubleSpawn)
+			if(((blackwellNode_t*)pNode)->m_bDoubleSpawn)
 			{
 				m_Nodes[m_nNodes] = pNode;
 				m_nNodes++;

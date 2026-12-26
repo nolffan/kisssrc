@@ -201,16 +201,28 @@ replaces only that binary. Use this to find the binary that has a fault.
 
 ## Variant builds: debug and modern
 
-This does not exist yet (`docs/PLAN.md`, package 3). As in the other
-projects, `make` is to build the legacy release game, the only build
-that `make progress` scores. `make debug` (`KISSSRC_DEBUG`: symbols and
-logging), `make modern` (`KISSSRC_MODERN`: the fixes and features of the
-modern build) and `make modern-debug` (both) are to build the same
-source with those defines, each in a copy of the source
-(`build/variant.sh`), so that the outputs of the release build never
-change. [`MODERN.md`](MODERN.md) gives what is planned, and
-[`RETAIL_BUGS.md`](RETAIL_BUGS.md) the retail bugs that the modern build
-is to fix.
+`make` builds the legacy release game, the only build that `make progress`
+scores. The variants use the same source with more defines, each in a copy
+of the source (`build/variant.sh`), so that the outputs of the release build
+never change.
+
+- `make debug` (`KISSSRC_DEBUG`) makes `out/kiss-legacy-debug/`. The
+  optimisation is that of the release build, with frame pointers and debug
+  information. Each binary has its `.pdb` and its `.map` beside it. The game
+  writes `kisssrc.log` in its directory: all console output, and after a crash
+  the place of the crash and the functions that called it, with file and line
+  (`src/kisssrc/`).
+- `make modern` (`KISSSRC_MODERN`: the fixes and features of the modern build)
+  and `make modern-debug` do not exist yet. [`MODERN.md`](MODERN.md) gives what
+  is planned, and [`RETAIL_BUGS.md`](RETAIL_BUGS.md) the retail bugs that the
+  modern build is to fix.
+
+Code for the debug build is only in `#ifdef KISSSRC_DEBUG` blocks.
+
+`make sweep` starts each of the 53 levels with the debug build, sends random
+keys to the game for a short time, and tells which levels crashed and where
+(`build/sweep.sh`). It does not find other mistakes: compare those with the
+retail game.
 
 ## Playing your build
 

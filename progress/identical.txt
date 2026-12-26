@@ -190,6 +190,7 @@ client.exe	sub_1ca4290
 client.exe	sub_1ca4520
 client.exe	sub_1ca4530
 client.exe	sub_1ca4680
+client.exe	sub_1ca46e0
 client.exe	sub_1ca4730
 client.exe	sub_1ca4840
 client.exe	sub_1ca4950
@@ -258,6 +259,7 @@ client.exe	sub_1ca6670
 client.exe	sub_1ca6680
 client.exe	sub_1ca6690
 client.exe	sub_1ca66a0
+client.exe	sub_1ca66b0
 client.exe	sub_1ca6a70
 client.exe	sub_1ca6be0
 client.exe	sub_1ca73d0
@@ -2569,6 +2571,7 @@ client.exe	sub_1d1a2e0
 client.exe	sub_1d1a320
 client.exe	sub_1d1a390
 client.exe	sub_1d1a3c0
+client.exe	sub_1d1a510
 client.exe	sub_1d1a640
 client.exe	sub_1d1a690
 client.exe	sub_1d1a810
@@ -3321,6 +3324,7 @@ cshell.dll	sub_20021830
 cshell.dll	sub_20021930
 cshell.dll	sub_20021a40
 cshell.dll	sub_20021b90
+cshell.dll	sub_20021c00
 cshell.dll	sub_20021ef0
 cshell.dll	sub_20021f20
 cshell.dll	sub_20021f60
@@ -6214,6 +6218,7 @@ cshell.dll	sub_200cab80
 cshell.dll	sub_200cabc0
 cshell.dll	sub_200cac00
 cshell.dll	sub_200cc000
+cshell.dll	sub_200cc0a0
 cshell.dll	sub_200cc220
 cshell.dll	sub_200cc3c0
 cshell.dll	sub_200cc400
@@ -9558,6 +9563,7 @@ object.lto	sub_1006bd30
 object.lto	sub_1006bd40
 object.lto	sub_1006bd50
 object.lto	sub_1006bd60
+object.lto	sub_1006c190
 object.lto	sub_1006c3b0
 object.lto	sub_1006c620
 object.lto	sub_1006c6b0

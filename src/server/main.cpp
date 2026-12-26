@@ -14,6 +14,9 @@
 #include <stdio.h>
 #include "console.h"
 #include "dedserver.h"
+#ifdef KISSSRC_DEBUG
+#include "../kisssrc/kisssrc_crash.h"
+#endif
 
 
 #define UPDATE_TIME		8		// The time between two updates, in milliseconds
@@ -24,6 +27,10 @@
 
 int main(int argc, char *argv[])
 {
+#ifdef KISSSRC_DEBUG
+	KISSSRC_INSTALL_CRASH_HANDLER();
+	KISSSRC_LOG(("dedicated.exe starts"));
+#endif
 	printf("KISS Psycho Circus: The Nightmare Child Dedicated Server\n");
 	printf("--------------------------------------------------------\n\n");
 	printf("Server Version: %i\n", SI_VERSION);

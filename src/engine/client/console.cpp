@@ -28,6 +28,9 @@
 #include "clientglob.h"
 #include "filemgr.h"
 #include "lthread.h"
+#ifdef KISSSRC_DEBUG
+#include "../../kisssrc/kisssrc_debug.h"
+#endif
 
 
 // Defined in other files (to headers at integration)
@@ -937,6 +940,9 @@ void con_PrintString(CONCOLOR theColor, int filterLevel, char *pMsg)
 
 	g_Console.m_CS.Enter();
 
+#ifdef KISSSRC_DEBUG
+	KISSSRC_LOG(("%s", pMsg));
+#endif
 	if(g_Console.m_ErrorLogFn)
 		g_Console.m_ErrorLogFn(pMsg);
 

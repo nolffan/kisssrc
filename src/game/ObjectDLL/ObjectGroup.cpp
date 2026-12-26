@@ -1,7 +1,6 @@
 // ObjectGroup.cpp -- the named groups of objects.
 //
-// object.lto 0x100dc650 to 0x100dcba0. The functions that save and load the
-// groups (0x100dc650 to 0x100dcac8) are not written yet.
+// object.lto 0x100dc650 to 0x100dcba0.
 
 #include "ObjectGroup.h"
 #include "GroupTrigger.h"

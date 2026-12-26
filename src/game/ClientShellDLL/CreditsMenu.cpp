@@ -959,7 +959,7 @@ void CreditsLine::DrawLine(HSURFACE hDest, BitmapFont *pFont, DDWORD nWidth, DDW
 	DDWORD x = (nWidth - nTextWidth) >> 1;
 	int nTop = -(int)pFont->GetHeight();
 	float fHeight;
-	if((float)nTop < *pY && *pY < (fHeight = (float)nHeight) && bText == true)
+	if((float)nTop < *pY && *pY <= (fHeight = (float)nHeight) && bText == true)
 	{
 		// 1 near the middle of the screen, and 0 near the top and the bottom.
 		float fMiddle = fHeight * 0.5f;
@@ -1018,7 +1018,7 @@ void CreditsLine::DrawPicture(HSURFACE hDest, BitmapFont *pFont, DDWORD nWidth, 
 	g_pClientDE->GetSurfaceDims(m_hPicture, &nPictureWidth, &nPictureHeight);
 	int nTop = -(int)nPictureHeight;
 	float fHeight;
-	if((float)nTop < *pY && *pY < (fHeight = (float)nHeight))
+	if((float)nTop < *pY && *pY <= (fHeight = (float)nHeight))
 	{
 		float fAlpha = 0.0f;
 		float fMiddle = fHeight * 0.5f;

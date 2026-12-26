@@ -153,13 +153,15 @@ first, because they read its pairs. Each argument `K` is `object` or `cshell`.
 | `nearaudit.py K` | the calls, the constants and the members that each function uses |
 | `constaudit.py K` | the constants, with the data that the operands point to |
 | `flagaudit.py K` | the bits that a function tests, sets and clears |
+| `jumpaudit.py K` | the conditions of the jumps: a condition that is the opposite |
+| `stackaudit.py K -create` | the fields that a function sets in each new object |
 | `emudiff.py K` | the result of the two functions in an emulator, with the same input |
 | `datadiff.py K` | the initial data of the global variables |
 | `textaudit.py BINARY` | the texts and the constants of each pair of functions |
 | `enginedata.py BINARY` | the initial data of the globals of the engine |
 | `globalmap.py K` | the globals: one of retail that is two of ours, or one that our code never writes |
 
-The first five tools are for the game code. `textaudit.py` and `globalmap.py`
+The tools with the argument `K` are for the game code. `textaudit.py` and `globalmap.py`
 also read the engine binaries.
 
 These tools found mistakes in functions that the score calls identical. For

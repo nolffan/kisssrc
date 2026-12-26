@@ -90,6 +90,13 @@ def built(gamedir, variant, specs):
             tmp.replace(dest)
         names.add(name.lower())
         man.add(name, f"built ({variant}) {src}")
+        if "debug" in variant:      # the symbols, beside the binary
+            for x in (".pdb", ".map"):
+                sym = Path(src).with_suffix(x)
+                if sym.exists():
+                    out = Path(name).with_suffix(x).name
+                    (gamedir / out).write_bytes(sym.read_bytes())
+                    man.add(out, f"built ({variant}) {sym}")
     if names != BUILT:
         sys.exit(f"gamedir.py: the binaries are not those of BUILT: {sorted(names ^ BUILT)}")
     for f in sorted((Path(__file__).resolve().parent / "game-scripts").iterdir()):

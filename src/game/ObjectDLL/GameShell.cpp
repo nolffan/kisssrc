@@ -1279,10 +1279,10 @@ void ServerShell::CheckNextLevel()
 {
 	if(m_bNextLevel == true)
 	{
-		if(m_GameInfo.m_nType)
-			NextLevel();
-		else
+		if(!m_GameInfo.m_nType)
 			Unknown_1009c0e0();
+		else
+			NextLevel();
 
 		m_bNextLevel = false;
 	}

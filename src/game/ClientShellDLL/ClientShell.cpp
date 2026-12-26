@@ -31,6 +31,7 @@
 #include "MsgIds.h"
 #include "MusicMgr.h"
 #include "NetClient.h"
+#include "ObjectCreate.h"
 #include "PamphletViewer.h"
 #include "RayCast.h"
 #include "Rotation.h"
@@ -636,7 +637,7 @@ DRESULT CClientShell::OnEngineInitialized(struct RMode_t *pMode, DGUID *pAppGuid
 	UpdateFOV();
 	m_pDisplay->Draw();
 
-	if(!g_pSettings->IsOn(&g_pSettings->m_Group0444[0]))
+	if(g_pSettings->IsOn(&g_pSettings->m_Group0444[0]))
 		m_pDisplay->ShowTitle(m_hCamera);
 
 	m_pMenuMgr = new MenuMgr;
@@ -2759,10 +2760,10 @@ void CClientShell::LoadProfile()
 		strcat(folder, "\\");
 
 	sprintf(path, "%sprofiles\\%s.cfg", folder, g_pSettings->m_Group0444[1].m_Text);
-	if(g_pClientDE->ReadConfigFile(path) != DE_ERROR)
-		g_pClientDE->CPrint("Executed user profile %s", path);
-	else
+	if(g_pClientDE->ReadConfigFile(path) == DE_ERROR)
 		g_pClientDE->CPrint("Could not execute user profile %s", path);
+	else
+		g_pClientDE->CPrint("Executed user profile %s", path);
 
 	if(g_pSettings)
 		g_pSettings->ReadAll();
@@ -2899,7 +2900,7 @@ void CClientShell::AddFlash(DVector *pPos, float fRadius, DVector vColor, float 
 	VEC_SUB(vPos, vPos, vFrom);
 
 	float fDist = VEC_MAG(vPos) / fRadius;
-	if(fDist < 1.0f)
+	if(fDist <= 1.0f)
 	{
 		float fScale = 1.0f - fDist;
 		VEC_MULSCALAR(vColor, vColor, fScale);
@@ -3593,13 +3594,12 @@ bool CClientShell::IsInWater()
 // For tests: a flare at a point. No function calls it.
 void CClientShell::CreateMarker(DVector *pPos)
 {
-	ObjectCreateStruct create;
+	ObjectCreate create;
 
-	create.Clear();
-	create.m_ObjectType = OT_SPRITE;
-	CopyString(create.m_Filename, "sprites/flares/blueflare.spr", 127);
-	VEC_COPY(create.m_Pos, *pPos);
-	create.m_Flags = FLAG_VISIBLE | FLAG_ROTATEABLESPRITE;
+	create.m_pStruct->m_ObjectType = OT_SPRITE;
+	create.SetFilename("sprites/flares/blueflare.spr");
+	create.SetPos(*pPos);
+	*create.m_pFlags = FLAG_VISIBLE | 0x200;
 
 	if(!CreateObject(&create))
 		ConsolePrintf("Failed to create marker");

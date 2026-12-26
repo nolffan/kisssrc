@@ -189,7 +189,7 @@ void BossWalker::SetGoal(DVector *pGoal)
 
 	float fAngle = (float)acos(VEC_DOT(vDir, vForward));
 	float fLimit = fDist * m_fUnknown54 * (1.0f/256.0f);
-	if(fLimit > m_fUnknown54)
+	if(fLimit < m_fUnknown54)
 		fLimit = m_fUnknown54;
 	if(fAngle > fLimit)
 		m_bTurnFirst = true;

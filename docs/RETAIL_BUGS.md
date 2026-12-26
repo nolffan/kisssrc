@@ -118,6 +118,19 @@ return 1.0, as it does for an object that is not a light.
 
 Not fixed, because there is no modern build yet.
 
+### Darkness does not hide a far object better from a monster
+
+`object.lto` 0x1006c190 (`CBaseAI::CanSeeObject`,
+`src/game/ObjectDLL/BaseAI.cpp`). In the dark, a monster is to see less of
+an object that is far away. The function calculates a factor from 1.0 (near)
+to 0.5 (at the end of the range of its sight). The test of the distance is
+the opposite of what is necessary: the factor is 1.0 for each object that is
+farther than 1/8 of the range, and the calculation is only for the near
+objects, where the result is larger than 1.0. Thus the distance has almost no
+effect.
+
+Not fixed, because there is no modern build yet.
+
 ### The list of the key bindings loses memory
 
 `client.exe` 0x1cd6250 (`input_GetDeviceBindings`,

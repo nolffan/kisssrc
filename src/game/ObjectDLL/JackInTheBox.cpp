@@ -384,7 +384,7 @@ void jackInTheBox_t::Explode()
 
 		CBaseClass *pObject = (CBaseClass*)g_pServerDE->HandleToObject(hObject);
 		pObject->Unknown20(&damage);
-		if(pObject->Unknown21())
+		if(!pObject->Unknown21())
 			continue;
 
 		CPlayerObj *pPlayer = CPlayerObj::FromObject(pObject);

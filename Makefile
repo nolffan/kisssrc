@@ -31,11 +31,15 @@ DOCKER_OPTS = docker run --rm --init --name $(1) \
 	$(if $(KISSSRC_SKIP_RETAIL_CHECK),-e KISSSRC_SKIP_RETAIL_CHECK=$(KISSSRC_SKIP_RETAIL_CHECK)) \
 	-v $(CURDIR):/repo -w /repo $(ISO_MOUNT)
 
-.PHONY: all compile image retail retail-list reference progress progress-update progress-ci test \
+.PHONY: all debug compile image retail retail-list reference progress progress-update progress-ci test sweep \
 	check-tools check-toolchain shell clean distclean help
 
 all: check-tools check-toolchain retail
 	$(DOCKER_RUN) bash build/all.sh
+
+# The debug build (build/variant.sh), into out/kiss-legacy-debug/.
+debug: check-tools check-toolchain retail
+	$(DOCKER_RUN) bash build/variant.sh debug
 
 # The compilers the build uses (progress/COMPILERS.md, build/build.mk):
 # Visual C++ 6.0 RTM, SP3 and SP4, the msvcrt.dll of VC5 SP3 (for the
@@ -48,6 +52,7 @@ TOOLCHAIN_FILES = $(foreach t,8168 8447 8799,ext/toolchains/msvc-6.00-$(t)/BIN/c
 help:
 	@echo "make            make retail, then build/all.sh: compile everything and make the"
 	@echo "                game directory out/kiss-legacy-release/, which you can play"
+	@echo "make debug      the same with symbols and a crash log, out/kiss-legacy-debug/"
 	@echo "make compile    compile and link what has source, in src/ (TARGETS=<build/build.mk's"
 	@echo "                targets>, e.g. TARGETS=server; all by default)"
 	@echo "make retail     install the retail game, KISS Psycho Circus (Europe) with the"
@@ -66,6 +71,8 @@ help:
 	@echo "make test       start the game under Wine with the binaries of our build: the menu,"
 	@echo "                a level, save and load, the movies, the launcher, a dedicated server"
 	@echo "                (TESTS=<tests>, TEST_OURS=<binaries>; screenshots in out/play/)"
+	@echo "make sweep      play each level of the debug build for a short time, to find crashes"
+	@echo "                (SWEEP=<pattern> SWEEP_JOBS=5)"
 	@echo "make shell      a shell in the build container"
 	@echo "make image      (re)build the docker image $(IMAGE)"
 	@echo "make clean      remove out/ (and with it the installed retail game)"
@@ -147,6 +154,11 @@ test-%:
 	  timeout 300 build/playtest.sh out/retail/kiss-eu-1.13/game \
 	  '$(or $(TEST_WORLD_$*),-)' > out/play-$*.log 2>&1; rc=$$?; \
 	  echo "== test $*: $$(tail -n 1 out/play-$*.log)"; exit $$rc
+
+# Plays each level of the debug build for a short time (build/sweep.sh).
+# SWEEP: a pattern for the names of the levels; SWEEP_JOBS: how many at a time.
+sweep: image
+	@SWEEP="$(SWEEP)" SWEEP_JOBS="$(or $(SWEEP_JOBS),5)" build/sweep.sh run $(IMAGE) $(CONTAINER)
 
 check-tools:
 	@[ -f ext/tools/progress.py ] || { echo "error: ext/tools/ is empty -- run git submodule update --init" >&2; exit 1; }

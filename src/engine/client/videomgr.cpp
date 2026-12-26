@@ -340,10 +340,10 @@ DRESULT SmackVideoMgr::CreateVideo(char *pFilename, DDWORD flags, CVideoInst **p
 		return dResult;
 	}
 
-	if (bTexture)
-		dResult = pVideo->InitTexture();
-	else
+	if (!bTexture)
 		dResult = pVideo->InitScreen();
+	else
+		dResult = pVideo->InitTexture();
 
 	if (dResult != DE_OK)
 	{
