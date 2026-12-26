@@ -206,6 +206,7 @@ C	client.exe	01ca4d20	125	c_util.obj:?cm_UpdatePolyGridsPaused@@YAXPAVCClientMgr
 C	client.exe	01ca4da0	203	c_util.obj:?cm_UpdateLineSystemsPaused@@YAXPAVCClientMgr@@@Z	15+4,20+4,80+4,106+4,149+4	927fe9710ae1c8a15c0dcbc9fbe52e9cfa9006e0172541207b443c63bd494edd
 C	client.exe	01ca4e70	117	c_util.obj:?cm_AddSurfaceEffect@@YAKPAVCClientMgr@@PAUSurfaceEffectDesc_t@@@Z	22+4	300bdda1b1e0b23f41a455ab2d0ddab0cd42c0c8f0e58d91f4922436d00141f3
 C	client.exe	01ca4ef0	35	c_util.obj:?cm_SetupError@@YAXPAVCClientMgr@@KZZ	27+4	63486ff946049d1f33260fbcf28928ae077e16c439625e782a1451c367a36549
+C	client.exe	01ca4f20	152	c_util.obj:?c_ProcessError@@YAKPAVCClientMgr@@K@Z	75+4,126+4,138+4	cd93438aef689adc643a067444419648254c2c58820b92085a81f03ecb689dfa
 C	client.exe	01ca4fc0	152	c_util.obj:?ForwardMessagesToScript@CClientMgr@@QAEXXZ	22+4,39+4,49+4,72+4,88+4,105+4,125+4,139+4,144+4	738f19470cd13f7cf8fbbf58002b0ab16c2c3450563c9a480364e0a45f737423
 C	client.exe	01ca5060	88	c_util.obj:?ForwardCommandChanges@CClientMgr@@QAEXPAHH@Z	-	7976998f106b4da233c8bb1137648f28a46679d6b848f208fb00d1d3bd2915a1
 C	client.exe	01ca50c0	35	c_util.obj:?UpdateFrameRate@CClientMgr@@QAEXXZ	8+4,30+4	643e55fc547c29d236e1f54d8caf78749ca87297628ab2b23d6fcc4711e02b10
@@ -6268,6 +6269,7 @@ C	cshell.dll	200cde10	4	clientshell.obj:?GetMoveMgr@CClientShell@@QAEPAVMoveMgr@
 C	cshell.dll	200cde20	13	clientshell.obj:?IsInWater@CClientShell@@QAE_NXZ	-	7c622585c994f082798238f1995a12aba1718e70e60f6cca11a4c4389114be2c
 C	cshell.dll	200cdf80	43	clientshell.obj:?DemoSerialize@CClientShell@@UAEXPAVDStream@@D@Z	2+4,23+4,36+4	190152a30a2d856b7cdf495479d3a718b02d024e7ae27af20019f71377b1d890
 C	cshell.dll	200cdfb0	12	clientshell.obj:?SRand@CClientShell@@UAEXXZ	6+4	cbb2a0267b01f0c22f4e8f0efa73e28519ccd04d809907b73d926c8f25d307dc
+C	cshell.dll	200cdfc0	65	clientshell.obj:?StartSavePicture@CClientShell@@QAEXXZ	4+4,35+4,54+4,59+4	389e19f645f94d3ef9cb0281101fb78c9edf16f18b2597c9ae4a41e4cd018026
 C	cshell.dll	200ce010	244	clientshell.obj:?UpdateSavePicture@CClientShell@@QAEXXZ	2+4,9+4,17+4,44+4,53+4,64+4,79+4,97+4,117+4,137+4,148+4,154+4,198+4,218+4,233+4	fc1bc554bf0196c707f38ce66c70dd3890f3a6928b5742470e29f389dff79643
 C	cshell.dll	200ce110	129	clientshell.obj:?OnMessageDone@@YAXPAVMessageWindow@@@Z	1+4,15+4,29+4,34+4,48+4,53+4,59+4,81+4,98+4,113+4	4c07a7945c996eb80d2aa4e66709ce4a00958f985e53274be559edacdf5dafd0
 C	cshell.dll	200ce1b0	15	musicplayer.obj:_$E5	4+4,9+4	6a15cd9f770338cbfe280ca4c7ac11952648c38528a6213c1eeda8ec1693f26a

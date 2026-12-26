@@ -665,10 +665,8 @@ DRESULT c_ProcessError(CClientMgr *pClientMgr, DRESULT theError)
 {
 	if (theError & ERROR_DISCONNECT)
 	{
-		// RETAIL BUG: unlike the ERROR_SHUTDOWN case, the client shell
-		// gets the code with the ERROR_DISCONNECT bit (3.x removes it).
 		if (pClientMgr->m_pClientShell)
-			pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell, LTEVENT_DISCONNECT, theError);
+			pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell, LTEVENT_DISCONNECT, theError & ~(ERROR_DISCONNECT | ERROR_SHUTDOWN));
 
 		if (pClientMgr->m_pCurShell)
 		{

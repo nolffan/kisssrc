@@ -32,6 +32,9 @@
 	#define CF_DIMS				(1<<13)	// KISS (server 0x10024170)
 	#define CF_CLIPFLAGS		(1<<14)	// KISS (server 0x1002422a)
 
+	// ObjInfo::m_ChangeFlags: the client has the object (3.x name).
+	#define CF_SENTINFO			0x8000	// KISS (1.0: 0x1000)
+
 	#define CF_OTHERFLAGMASK	0x7F00	// The flags of the second byte.
 
 

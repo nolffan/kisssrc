@@ -337,18 +337,17 @@ static void d3d_DrawViewSprite(ViewParams *pParams, LTObject *pObject, DVector *
 		fSizeX *= fFactor;
 		fSizeY *= fFactor;
 
-		// RETAIL BUG: the factor goes to 3, and the color has only 8 bits.
 		fFactor = vCamPos.z * (1.0f / 768.0f);
 		if(fFactor < 0.0f)
 			fFactor = 0.0f;
-		else if(fFactor > 3.0f)
-			fFactor = 3.0f;
+		else if(fFactor > 0.75f)
+			fFactor = 0.75f;
 
 		color.a = (BYTE)((float)color.a * fFactor);
 
 		// The glow turns when the view moves. RETAIL BUG: vCamPos is in
 		// camera space, but m_Pos is in world space.
-		fAngle = vCamPos.z * (SPRITE_PI / 128.0f);
+		fAngle = vCamPos.z * (SPRITE_PI / 512.0f);
 		VEC_SUB(vDir, vCamPos, pParams->m_Pos);
 		VEC_NORM(vDir);
 		fAngle += VEC_DOT(vDir, pParams->m_vRight) * SPRITE_PI;
@@ -476,12 +475,11 @@ static void d3d_DrawFlatSprite(ViewParams *pParams, LTObject *pObject, DVector *
 		fSizeX *= fFactor;
 		fSizeY *= fFactor;
 
-		// RETAIL BUG: the factor goes to 3, and the color has only 8 bits.
 		fFactor = vCamPos.z * (1.0f / 768.0f);
 		if(fFactor < 0.0f)
 			fFactor = 0.0f;
-		else if(fFactor > 3.0f)
-			fFactor = 3.0f;
+		else if(fFactor > 0.75f)
+			fFactor = 0.75f;
 
 		color.a = (BYTE)((float)color.a * fFactor);
 	}

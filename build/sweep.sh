@@ -65,8 +65,10 @@ one() {
     local name
     name=sweep-$(basename "$1" | tr '[:upper:]' '[:lower:]')
     mkdir -p "out/play/$name"
-    : > "out/play/$name/kisssrc.log"
     cp -alf "$GAME/." "out/play/$name/"
+    # You can play the debug build too: its log, saves and settings are yours.
+    # Remove the links to them here, because the game writes to these files.
+    (cd "out/play/$name" && rm -rf ./Save ./profiles ./autoexec.cfg ./kisssrc.log ./savescreen.pcx)
     docker run --rm --init --network none --name "$CONTAINER-$name" -u "$(id -u):$(id -g)" \
         -e SWEEP_TIME -e SWEEP_SEED -v "$PWD:/repo" -w /repo --entrypoint timeout "$IMAGE" \
         200 build/sweep.sh level "$name" "$1" 2> /dev/null || echo "$1 NOTRUN"

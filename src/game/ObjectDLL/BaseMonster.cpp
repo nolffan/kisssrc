@@ -315,7 +315,7 @@ void CBaseMonster::InitialUpdate(int nType)
 	DVector vPos, vMin, vMax;
 	g_pServerDE->GetObjectDims(m_hObject, &vMin, &vMax);
 	g_pServerDE->GetObjectPos(m_hObject, &vPos);
-	if(g_pPhysicsLT->TestBoxInWorld(&vPos, &vMin, &vMax) == DE_NOTINWORLD)
+	if(g_pPhysicsLT->TestBoxInWorld(&vPos, &vMin, &vMax) == DE_INSIDE)
 	{
 		PropReader props;
 		char *pName;

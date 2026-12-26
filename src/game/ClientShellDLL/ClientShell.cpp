@@ -3633,7 +3633,7 @@ void CClientShell::StartSavePicture()
 		if(g_bWantPicture == true)
 		{
 			m_bSavePicture = true;
-			g_bWantPicture = true;
+			g_bWantPicture = false;
 			g_nPictureFrames = 0;
 		}
 	}

@@ -202,6 +202,7 @@ client.exe	sub_1ca4d20
 client.exe	sub_1ca4da0
 client.exe	sub_1ca4e70
 client.exe	sub_1ca4ef0
+client.exe	sub_1ca4f20
 client.exe	sub_1ca4fc0
 client.exe	sub_1ca5060
 client.exe	sub_1ca50c0
@@ -6264,6 +6265,7 @@ cshell.dll	sub_200cde10
 cshell.dll	sub_200cde20
 cshell.dll	sub_200cdf80
 cshell.dll	sub_200cdfb0
+cshell.dll	sub_200cdfc0
 cshell.dll	sub_200ce010
 cshell.dll	sub_200ce110
 cshell.dll	sub_200ce1b0

@@ -1115,7 +1115,7 @@ void PlayerView::PlaceTorso()
 
 	float fPart = 0.5f;
 	if(m_fPitch <= 0.0f)
-		fPart = ((float)sin(fabs(m_fPitch) * MATH_HALFPI) + 1.0f) * 0.5f;
+		fPart = ((float)sin((float)(fabs(m_fPitch) * (1.0/MATH_HALFPI)) * MATH_HALFPI) + 1.0f) * 0.5f;
 	rRot.RotateAroundAxis(&vRight, fPart * m_fPitch + TORSO_PITCH);
 	g_pClientDE->SetObjectPosAndRotation(m_hTorso, &m_vPos, &rRot);
 

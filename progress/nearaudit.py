@@ -31,7 +31,7 @@ def main():
     global SHORT
     SHORT='-s' in sys.argv; sys.argv=[x for x in sys.argv if x!='-s']
     f=sys.argv[1]; pat=sys.argv[2] if len(sys.argv)>2 else '.'
-    rd=load({'object':'object.lto','cshell':'cshell.dll','client':'client.exe','server':'server.dll'}[f])
+    rd=load({'object':'object.lto','cshell':'cshell.dll','client':'client.exe','server':'server.dll','d3d':'d3d.ren','ima':'ima.dll','dedicated':'dedicated.exe'}[f])
     src=open('progress/gamediff.py').read().replace('%-46.46s','%-160.160s').replace('[:40]','[:150]')
     out=io.StringIO(); sys.argv=['x',f,pat,'-a']
     with contextlib.redirect_stdout(out): exec(compile(src,'gamediff','exec'),{'__name__':'x'})
@@ -55,7 +55,7 @@ def main():
                     m=re.search(r'(?:@|ds:0x)([0-9a-f]{7,8})\b',t)
                     if m:
                         b=rd(int(m[1],16),8)
-                        if b and int(m[1],16)<{'object':0x10129000,'cshell':0x20109000,'client':0x1d42000,'server':0x1004c000}[f]:
+                        if b and int(m[1],16)<{'object':0x10129000,'cshell':0x20109000,'client':0x1d42000,'server':0x1004c000}.get(f,1<<32):
                             q='QWORD' in t; C['float %.6g'%struct.unpack('<d' if q else '<f',b[:8 if q else 4])[0]]+=1
                 else:
                     m=re.search(r'real@\d@([0-9a-f]{20})',t)

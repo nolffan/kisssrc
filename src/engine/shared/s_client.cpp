@@ -33,6 +33,7 @@
 #include "de_world.h"
 #include "packet.h"
 #include "packetdefs.h"
+#include "changeflags.h"
 #include "dhashtable.h"
 #include "soundtrack.h"
 #include "counter.h"
@@ -1055,9 +1056,6 @@ void sm_UpdateClientFileTransfer(CServerMgr *pServerMgr, Client *pClient)
 // ------------------------------------------------------------------ //
 // The update packets.
 // ------------------------------------------------------------------ //
-
-// ObjInfo::m_ChangeFlags: the object is in this update (3.x name).
-#define CF_SENTINFO			0x8000	// KISS (1.0: 0x1000)
 
 // The flags in the object ID of an unguaranteed update (3.x names).
 #define UUF_ANIMINFO		0x1000

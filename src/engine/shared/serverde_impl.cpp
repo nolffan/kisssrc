@@ -4692,7 +4692,7 @@ DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName, ch
 		for (pCur = pListHead->m_pNext; pCur != pListHead; pCur = pCur->m_pNext)
 		{
 			pClient = (Client*)pCur->m_pData;
-			if (pClient->m_ObjInfos[hObj->m_ObjectID].m_ChangeFlags & 0x1000)
+			if (pClient->m_ObjInfos[hObj->m_ObjectID].m_ChangeFlags & CF_SENTINFO)
 				si_SendToClient(pClient, SMSG_CHANGEOBJECTFILENAMES, packet, MESSAGE_GUARANTEED);
 		}
 

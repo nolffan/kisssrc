@@ -597,6 +597,19 @@ void d3d_InitViewBox(ViewBox *pBox, float nearZ, float farZ, ViewParams *pParams
 }
 
 
+// The light grid of the main world (MainWorld +0x0c; objlight.cpp has the
+// same structure). One byte for each cell, 400 units a side.
+struct LightGrid
+{
+	DBYTE		*m_pData;			// +0x00
+	DDWORD		m_nCells;			// +0x04
+	DDWORD		m_XSize;			// +0x08 (also the Y stride)
+	DDWORD		m_YSize;			// +0x0c
+	DDWORD		m_ZSize;			// +0x10
+	DDWORD		m_ZStride;			// +0x14
+	DVector		m_Origin;			// +0x18
+};
+
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_InitFrame   [0x100198c0]
 //
@@ -613,7 +626,7 @@ int d3d_InitFrame(SceneDesc *pDesc, ClipVert *pScratch)
 	WORD fpuControl;
 	D3DRenderContext *pWorld;
 	DWORD i;
-	LightTable *pTable;
+	LightGrid *pTable;
 	DVector vLocal, vInv;
 	int iPos[3];
 	float c000, c100, c010, c110, c001, c101, c011, c111, val;
@@ -671,7 +684,7 @@ int d3d_InitFrame(SceneDesc *pDesc, ClipVert *pScratch)
 	// The fog value at the eye.
 	if(g_CV_CoolFog && g_bEyeFog)
 	{
-		pTable = &g_pRenderWorld->m_LightTable;
+		pTable = (LightGrid*)g_pRenderWorld->m_Unknown_0xc;
 
 		vLocal.x = pDesc->m_Pos.x - pTable->m_Origin.x;
 		vLocal.y = pDesc->m_Pos.y - pTable->m_Origin.y;
@@ -691,16 +704,16 @@ int d3d_InitFrame(SceneDesc *pDesc, ClipVert *pScratch)
 		vInv.y = 1.0f - vLocal.y;
 		vInv.z = 1.0f - vLocal.z;
 
-		pData = &pTable->m_pData[iPos[2]*pTable->m_ZStride + iPos[1]*pTable->m_YStride + iPos[0]];
+		pData = &pTable->m_pData[iPos[2]*pTable->m_ZStride + iPos[1]*pTable->m_XSize + iPos[0]];
 
 		c000 = pData[0];
 		c100 = pData[1];
-		c010 = pData[pTable->m_YStride];
-		c110 = pData[pTable->m_YStride + 1];
+		c010 = pData[pTable->m_XSize];
+		c110 = pData[pTable->m_XSize + 1];
 		c001 = pData[pTable->m_ZStride];
 		c101 = pData[pTable->m_ZStride + 1];
-		c011 = pData[pTable->m_ZStride + pTable->m_YStride];
-		c111 = pData[pTable->m_ZStride + pTable->m_YStride + 1];
+		c011 = pData[pTable->m_ZStride + pTable->m_XSize];
+		c111 = pData[pTable->m_ZStride + pTable->m_XSize + 1];
 
 		val = ((c000*vInv.x + c100*vLocal.x)*vInv.y + (c010*vInv.x + c110*vLocal.x)*vLocal.y)*vInv.z +
 			((c001*vInv.x + c101*vLocal.x)*vInv.y + (c011*vInv.x + c111*vLocal.x)*vLocal.y)*vLocal.z;

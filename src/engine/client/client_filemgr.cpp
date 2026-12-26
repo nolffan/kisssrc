@@ -481,7 +481,13 @@ void* cfm_GetFileIdentifier(ClientFileMgr *pMgr, FileRef *pFileRef, int typeCode
 		}
 	}
 
-	pTreeLink = cfm_FindInFileTrees(pMgr, fixedName);
+	// KISS: "&" and the name of a texture is a sprite of this texture
+	// (LoadSprite). The file has the name without the "&".
+	pChar = fixedName;
+	if (fixedName[0] == '&')
+		pChar = &fixedName[1];
+
+	pTreeLink = cfm_FindInFileTrees(pMgr, pChar);
 	if (!pTreeLink)
 		return DNULL;
 

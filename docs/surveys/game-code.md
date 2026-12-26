@@ -153,7 +153,10 @@ first, because they read its pairs. Each argument `K` is `object` or `cshell`.
 | `nearaudit.py K` | the calls, the constants and the members that each function uses |
 | `constaudit.py K` | the constants, with the data that the operands point to |
 | `flagaudit.py K` | the bits that a function tests, sets and clears |
+| `immaudit.py K` | the numbers in the tests and the masks: a wrong flag, limit or return code |
 | `jumpaudit.py K` | the conditions of the jumps: a condition that is the opposite |
+| `switchaudit.py K` | the block of each case of a `switch` |
+| `closeaudit.py K` | the constants, the texts and the engine calls of a function together with the functions that it calls |
 | `todoaudit.py K` | the retail functions without a pair ("todo"): what our build has at the same place |
 | `stackaudit.py K -create` | the fields that a function sets in each new object |
 | `emudiff.py K` | the result of the two functions in an emulator, with the same input |
@@ -163,12 +166,28 @@ first, because they read its pairs. Each argument `K` is `object` or `cshell`.
 | `globalmap.py K` | the globals: one of retail that is two of ours, or one that our code never writes |
 
 The tools with the argument `K` are for the game code. `textaudit.py` and `globalmap.py`
-also read the engine binaries.
+also read the engine binaries. `nearaudit.py`, `immaudit.py`, `switchaudit.py`
+and `closeaudit.py` also accept `client`, `server`, `d3d`, `ima` and `dedicated`.
 
 These tools found mistakes in functions that the score calls identical. For
 example, `client.exe` had two copies of the list of the resource directories.
 The functions were identical, but the game did not read `default.cfg`, and no
 key had a function.
+
+All the near functions of all the binaries were examined with these tools. This
+found ten mistakes in the source, for example:
+
+- The server did not tell the clients that the model file of an object is
+  different (`si_SetObjectFilenames`, a wrong flag).
+- A sprite with the name `&` and a texture did not load
+  (`cfm_GetFileIdentifier`).
+- The glow sprites had a wrong limit of the alpha, and a wrong rotation
+  (`d3d_DrawViewSprite`, `d3d_DrawFlatSprite`).
+- The mark of the spirit lance stayed for 1 to 2 seconds, not 14 to 20
+  (`SpiritLanceShot::Start`).
+
+Two comments in the source said "RETAIL BUG" about such a mistake. Thus, when a
+near function seems to have a retail bug, compare the constants again.
 
 `emudiff.py`, `flagaudit.py` and `datadiff.py` found mistakes that the other tools did not show, for
 example a wrong bit of a surface flag. Read each row that a tool prints: most

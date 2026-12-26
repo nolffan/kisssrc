@@ -128,7 +128,7 @@ bool SpiritLanceShot::Start(bool bServer)
 		{
 			float fScale = Random(0.4f, 0.6f);
 			GrowingMark *pMark = AddGrowingMark(vPoint, hit.m_Plane.m_Normal, g_SpiritLance.m_pSprites[3], hit.m_hPoly, 15,
-				Random(1.0f, 2.0f), fScale, fScale);
+				Random(14.0f, 20.0f), fScale, fScale);
 			if(pMark)
 				g_pClientDE->SetObjectFlags(pMark->m_Object.m_hObject, g_pClientDE->GetObjectFlags(pMark->m_Object.m_hObject) & ~FLAG_SOLIDLIGHT);
 		}

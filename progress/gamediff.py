@@ -1,6 +1,6 @@
 """gamediff.py -- a function of the game DLLs side by side: retail | ours.
 
-    python3 progress/gamediff.py object|cshell|client|server REGEX [-a] [-i]
+    python3 progress/gamediff.py object|cshell|client|server|d3d|ima|dedicated REGEX [-a] [-i]
     python3 progress/gamediff.py object|cshell FILE.obj:SYMBOL 0xADDR [SIZE]   compare
                                             a function that is not paired
 
@@ -27,8 +27,8 @@ def disobj(p):
 def main():
     A=[x for x in sys.argv[1:] if x not in('-a','-i')]
     if len(A)<2: sys.exit(__doc__)
-    f=A[0]; pat=re.compile(A[1]); ref={'object':'object.lto','cshell':'cshell.dll','client':'client.exe','server':'server.dll'}[f]
-    R='src/%s/Release/'%{'object':'game/ObjectDLL','cshell':'game/ClientShellDLL','client':'engine/client','server':'engine/server'}[f]
+    f=A[0]; pat=re.compile(A[1]); ref={'object':'object.lto','cshell':'cshell.dll','client':'client.exe','server':'server.dll','d3d':'d3d.ren','ima':'ima.dll','dedicated':'dedicated.exe'}[f]
+    R='src/%s/Release/'%{'object':'game/ObjectDLL','cshell':'game/ClientShellDLL','client':'engine/client','server':'engine/server','d3d':'engine/d3d','ima':'engine/ima','dedicated':'server'}[f]
     Z={int(r[0],16):int(r[1]) for r in list(csv.reader(open(f'out/reference/{f}-functions.csv')))[1:] if r}
     # gametry.py keeps the pairs of each binary: take the newest file that has them
     F=[p for p in(f'out/progress/pairs-{f}.csv','out/progress/pairs.csv') if os.path.exists(p) and '\n'+ref+',' in open(p).read()]
