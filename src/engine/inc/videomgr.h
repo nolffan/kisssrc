@@ -44,7 +44,7 @@
 		ObjRef			m_SurfaceRef;		// +0x04
 		SharedTexture	*m_pTexture;		// +0x10
 		ObjRef			m_TextureRef;		// +0x14
-		CMLLNode		m_Link;				// +0x20 in CVideoInst::m_Surfaces
+		CMLLNode		m_Link;				// +0x20 in SmackVideoInst::m_Surfaces
 	};
 
 	typedef char __check_CVideoSurface[(sizeof(CVideoSurface) == 0x2c) ? 1 : -1];
@@ -65,14 +65,9 @@
 		virtual DRESULT	GetVideoStatus() = 0;		// 0, or LT_FINISHED.
 		virtual DRESULT	BindToSurface(Surface *pSurface) = 0;
 
-		// The surface or the texture goes away.
-		void			OnRemoveSurface(Surface *pSurface);			// 0x1d1acc0
-		void			OnRemoveTexture(SharedTexture *pTexture);	// 0x1d1ad40
-
 	public:
 
 		CMLLNode		m_Link;				// +0x04 in CVideoMgr::m_Videos
-		CMultiLinkList<CVideoSurface*>	m_Surfaces;	// +0x10
 	};
 
 

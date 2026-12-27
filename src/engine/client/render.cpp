@@ -145,7 +145,6 @@ void			r_RunConsoleString(char *pString);
 void			r_ConsolePrint(char *pMsg, ...);
 float			ci_GetVarValueFloat(HCONSOLEVAR hVar);
 DRESULT			r_TermRender(CClientMgr *pClientMgr, int surfaceHandling);
-int				r_MakeSysCacheSpace(CClientMgr *pClientMgr, SysCache *pCache, DDWORD size);
 void			r_InitSysCache(SysCache *pCache, DDWORD maxMem);
 
 
@@ -389,30 +388,6 @@ DRESULT r_LoadSystemTexture(SharedTexture *pTexture, TextureData **ppData, BOOL 
 	}
 
 	return DE_OK;
-}
-
-
-// Client 0x4423a0 (name ours). Unloads the least recently used textures
-// until size more bytes fit in the cache. Returns the number of
-// textures that it unloaded, or -1 if the cache is empty and the size
-// does not fit.
-int r_MakeSysCacheSpace(CClientMgr *pClientMgr, SysCache *pCache, DDWORD size)
-{
-	DLink *pHead;
-	int nUnloaded;
-
-	nUnloaded = 0;
-	pHead = &pCache->m_List.m_Head;
-	while (pCache->m_CurMem + size > pCache->m_MaxMem)
-	{
-		if (pHead->m_pNext == pHead)
-			return -1;
-
-		r_UnloadSystemTexture((TextureData*)pHead->m_pPrev->m_pData);
-		nUnloaded++;
-	}
-
-	return nUnloaded;
 }
 
 

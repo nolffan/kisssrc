@@ -42,7 +42,8 @@
 	// +0x00..+0x14 and MoveObject sets the rest.
 	struct MoveState
 	{
-		void			Setup(WorldBsp *pWorldBsp, MoveAbstract *pAbstract, LTObject *pObj, DDWORD bPriority)
+		// __forceinline: retail expands all the calls, also in Inherit.
+		__forceinline void	Setup(WorldBsp *pWorldBsp, MoveAbstract *pAbstract, LTObject *pObj, DDWORD bPriority)
 		{
 			m_pWorldBsp = pWorldBsp;
 			m_pAbstract = pAbstract;

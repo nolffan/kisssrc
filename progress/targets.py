@@ -253,6 +253,14 @@ SHIPPED_LIB = None
 SHIPPED_AS = {}
 SHIPPED_ENV = None
 
+# client.exe: the functions that call a destructor and free the memory are the
+# same for many classes. The first slot of the vtable of the class gives the
+# address: the vtables 0x1d38068, 0x1d380a4, 0x1d38274 and 0x1d38254.
+VTABLE_DESTRUCTORS = {
+    "??_G%s@@UAEPAXI@Z" % name: addr for name, addr in (
+        ("CSoundInstance", 0x01d10730), ("CLocalSoundInstance", 0x01d11430),
+        ("CVideoInst", 0x01d1a770), ("SmackVideoInst", 0x01d1a790))}
+
 DRIVER_OBJS = set()
 
 TARGETS = [
@@ -266,14 +274,16 @@ TARGETS = [
          # formats of dinput.lib (0x1d1fea0: a table of 16-byte
          # elements), more import thunks, and libcmt.lib (8799's) from
          # fpinit.obj (0x1d2034c)
-         app=[(0x01ca1000, 0x01d1bad0), (0x01d1bc40, 0x01d1fe80)]),
+         app=[(0x01ca1000, 0x01d1bad0), (0x01d1bc40, 0x01d1fe80),
+              (0x01d33b90, 0x01d34610)],
+         own_symbols=VTABLE_DESTRUCTORS),
     dict(label="server.dll", what="the engine's server", kind="image",
          shipped=REFERENCE + "/server.dll", stem="server",
          built="src/engine/server/Release/server.dll", optional=True,
          # 1.12. Up to the import thunks (0x10032030), which the linker
          # writes. Then libcmt.lib (8447's): atol, __fpmath and
          # __cfltcvt_init, and from fabs.obj (0x1003209c) 327 unique hits
-         app=[(0x10001000, 0x10032030)]),
+         app=[(0x10001000, 0x10032030), (0x1003fdd0, 0x10040430)]),
     dict(label="d3d.ren", what="the Direct3D renderer", kind="image",
          shipped=REFERENCE + "/d3d.ren", stem="d3d",
          built="src/engine/d3d/Release/d3d.ren", optional=True,

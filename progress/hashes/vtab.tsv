@@ -46,6 +46,7 @@ T	client.exe	??_7CServerMgr@@6B@	4	a102bab77a72f760dbd9714c6f8da4730206a26b83f62
 T	client.exe	??_7CSoundBuffer@@6B@	5	42809b6a81f0db339f2d9932919357064a5928d7d7ed65971888df06d5e6fd67
 T	client.exe	??_7CSoundInstance@@6B@	15	09c5cd64b7f833c95353915e222a37741b4bb7eb69379b614e44cd05d49c3110
 T	client.exe	??_7CStreamingSoundBuffer@@6B@	5	43cfdfb741feb8dfe839074aa612ad3475d7854ff2e36da5f906ec59a687b508
+T	client.exe	??_7CVideoInst@@6B@	8	c797f3b313af301a3c02d389641be47ae4e9ebeedac1573ca1502db5e0794efb
 T	client.exe	??_7CVirtBaseList@@6B@	1	9492619294d3a7a226b3e7c9dad48bbe68be4062414eaf762966ade6e1012feb
 T	client.exe	??_7ClientDE@@6B@	61	e51f84bc4163a47c7516252a32f114f5d68677e5fc74ee01c620b1035da31a51
 T	client.exe	??_7DStream@@6B@	11	9b89fac3a3e98689cd5b3479e9f252278d514acb452ae8e5fa9f694c3c24a0a8
@@ -57,6 +58,7 @@ T	client.exe	??_7SMoveAbstract@@6B@	13	631d2afee084d4fab970916caf997f6d2f2c51a1a
 T	client.exe	??_7SSFile@@6B@	11	361091695eaf3be896cf69868db3e17eba4e4ae69b1aed9dffb5aeb385246a1e
 T	client.exe	??_7SSMemStream@@6B@	11	7171575d2ee459519464c024503c4fc46af994a4dce2e5a34f2fb1f4508a946f
 T	client.exe	??_7ServerDE@@6B@	75	6ee9255a1a9241161c27e8b8b776cc70d14936b970884c7234e6e43b56259f51
+T	client.exe	??_7SmackVideoInst@@6B@	8	936747e027c5f825e22dc0be0bed4ec8512d36adc59f6651a58123a9ca291f9f
 T	client.exe	??_7SmackVideoMgr@@6B@	5	6873b5ad05999c1ac2cc6481221285ef8543d9086af914006501106a7906c455
 T	client.exe	??_7SpriteControlImpl@@6B@	6	3f7e6c7ae215b70cc23acadfe19f2db4fee6007a8b9afc0b9285f23c713c20b8
 T	client.exe	??_7TCPDriver@@6B@	26	851fc2a7613b4742936c3c7814c96cd78e28e1d8f347c74ffa837a32b403da1f
@@ -98,6 +100,7 @@ W	client.exe	??0LMessageImpl@@QAE@XZ	6+0	13edb0ba7d6adac7b13448133143126948eba30
 W	client.exe	??0LTTimer@@QAE@XZ	6	f9176e8a3bfd5c0d3f0072e262be5859e3b6a76fe8fc44068008d9e58bb0e8f2
 W	client.exe	??0LThread@@QAE@XZ	7,15,23+0	df06c9ff50d58a575152e1fa8652e8e05ee5ac1acf10f9d18d33d4944a3e35d9
 W	client.exe	??0LThreadQueue@@QAE@XZ	4	e8270ba013e56095ef1bca4f9e5bfb9b49cdeae8b1ffb9b4f7a5c1065f7692df
+W	client.exe	??0ModelAnim@@QAE@XZ	19,32,77+0	87c0d985dceb83d18ba8e99acd383b581959ee70ad293a1b255435ac84fe35cf
 W	client.exe	??0ObjRefList@@QAE@XZ	6	90f3d2cfc5b6822e0a4270d6a73161efb0f9fb4704fdab3e915191423ff82e0e
 W	client.exe	??0Surface@@QAE@XZ	37,51	79f80144379d0f17f58caf100974aff8506c92c99dc0cbe73df5e5562d72d02a
 W	client.exe	??0TCPDriver@@QAE@XZ	35+0,73,101,126+0,136+0,143+0	a6219621f03d261f2962f4c94b8a19f7c842b76df235733daaada7c2cbb92dc1
@@ -144,6 +147,7 @@ W	client.exe	??1ModelAnim@@QAE@XZ	37,58	27d9341ceb88985018b369f58a3bfd851fdb8cb4
 W	client.exe	??1SSFile@@UAE@XZ	8+0,27+0	0f5dfcd18b3339bc1bdb061e004f58538c9694a6673be945725186a09b443245
 W	client.exe	??1SSMemStream@@UAE@XZ	45,68+0	2660d3f2c5cc94bb125895b61e430ee114f4f185a45e3d48d8508ea29d9bf564
 W	client.exe	??1ServerFileMgr@@QAE@XZ	7	7ccf612e4d251c754c8a81d44ee96dd62985acf5566026f6f2f73b6b42db1dd0
+W	client.exe	??1SmackVideoInst@@UAE@XZ	31+0,44,57,75+0	0d35507f154cfb04a44de20a7d2733ca523fb527e73f548a562c571d5e41ce1b
 W	client.exe	??1SmackVideoMgr@@QAE@XZ	8+0,19+0	a16d40e17cb6b3855f361cf50c8d83de9837eff514de35d59aaaeb1051220c6b
 W	client.exe	??1TCPConnection@@QAE@XZ	16+0,23	987a5ab5a9b70e77f3fb26edc8a5f33031fafc9ddcd0d1400fd30c4054d00048
 W	client.exe	??1TCPDriver@@UAE@XZ	32+0,45,57+0,87,107+0	e2dcb18dc767a2a9e8bca1f111d211998d0f0eee440f3dc7e8dc6b49e5d89f7c
@@ -505,8 +509,8 @@ W	client.exe	?OnMessagePacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient@@@Z	34	71
 W	client.exe	?OnNetProtocolVersionPacket@@YAKPAVCClientShell@@PAVCPacket@@@Z	65,70+0,83+0,88+0,93+0,98+0,104,142,149,154+0,167+0,172+0,177+0,182+0,188	77722d4f0bf5b7652ef5f008ef8c1475f46ba40b177b0efbb304112fe24832c0
 W	client.exe	?OnPortalFlagsPacket@@YAKPAVCClientShell@@PAVCPacket@@@Z	89,94+0,108+0,113+0,118+0,123+0,129,229,234+0,248+0,253+0,258+0,263+0,269,318,325,330+0,343+0,348+0,353+0,358+0,364	449e49d43d24e775ff7a5cd51f44a3f9619e67c3188dafbd81102c266a3a5886
 W	client.exe	?OnPreloadListPacket@@YAKPAVCClientShell@@PAVCPacket@@@Z	54,141,149,156,166,173,286,305,363,387,472,477+0,491+0,496+0,501+0,506+0,512,555,685,690+0,704+0,709+0,714+0,719+0,725,756,882,887+0,901+0,906+0,911+0,916+0,922,956,1074,1079+0,1093+0,1098+0,1103+0,1108+0,1114,1151,1170,1177	3a5c5f1b42c84354811ddd82efcaaf540198aa41e19beca2ba03b58d50075342
-W	client.exe	?OnRemoveSurface@CVideoInst@@QAEXPAVSurface@@@Z	99,105	2bb888247d083c28aca5174c38fc7f184db3aaa0827674c9bb94d4490bdc9266
-W	client.exe	?OnRemoveTexture@CVideoInst@@QAEXPAVSharedTexture@@@Z	45	3bb67c3a071cbdb838e7b866b746c06c3c783182c505ca0d4dd806f78addef43
+W	client.exe	?OnRemoveSurface@SmackVideoInst@@QAEXPAVSurface@@@Z	99,105	2bb888247d083c28aca5174c38fc7f184db3aaa0827674c9bb94d4490bdc9266
+W	client.exe	?OnRemoveTexture@SmackVideoInst@@QAEXPAVSharedTexture@@@Z	45	3bb67c3a071cbdb838e7b866b746c06c3c783182c505ca0d4dd806f78addef43
 W	client.exe	?OnRenderInit@SmackVideoInst@@UAEXXZ	11,22,29,40	6a00fe171d6bd4fb2bffdf7cf076697419f45a76ed819c1c319a7fe1c4fad8fb
 W	client.exe	?OnRenderTerm@SmackVideoInst@@UAEXXZ	35,51	3f982485c6a5112cfea83e90ea2604a3e1da12da531071f16cb1f7ba0082a744
 W	client.exe	?OnSkyDef@@YAKPAVCClientShell@@PAVCPacket@@@Z	29,96,101+0,113+0,118+0,123+0,128+0,134,161,167,172+0,185+0,190+0,195+0,200+0,206,329,334+0,347+0,352+0,357+0,362+0,368	f61629efd43b0d7dbf01c07a82bbfa749aca21bcef3118e53865664e1082dbf0

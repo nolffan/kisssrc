@@ -101,8 +101,6 @@ static void con_Bind(int argc, char *argv[]);
 static void con_RangeBind(int argc, char *argv[]);
 static void con_Scale(int argc, char *argv[]);
 static void con_RangeScale(int argc, char *argv[]);
-static void con_ShowDeviceObjects(int argc, char *argv[]);
-static void con_ShowInputDevices(int argc, char *argv[]);
 static void con_AddAction(int argc, char *argv[]);
 static void con_SSFile(int argc, char *argv[]);
 static void con_UpdateServer(int argc, char *argv[]);
@@ -421,25 +419,6 @@ static void con_RangeScale(int argc, char *argv[])
 			con_Printf(CON_WHITE, 1, "Error finding device: %s, trigger: %s",
 				argv[0], argv[1]);
 	}
-}
-
-
-// Client 0x4169d0.
-static void con_ShowDeviceObjects(int argc, char *argv[])
-{
-	if(argc >= 1)
-	{
-		if(!INPUTMGR->ShowDeviceObjects(argv[0]))
-			con_Printf(CON_WHITE, 1, "Error finding device: %s", argv[0]);
-	}
-}
-
-
-// Client 0x416a10.
-static void con_ShowInputDevices(int argc, char *argv[])
-{
-	if(!INPUTMGR->ShowInputDevices())
-		con_Printf(CON_WHITE, 1, "Error unable to display input devices");
 }
 
 

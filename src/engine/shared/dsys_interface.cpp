@@ -472,6 +472,15 @@ static void dsi_UnloadResourceModule()
 }
 
 
+#ifdef LT_CLIENT_BUILD
+	// KISS client 0x1cc79c0 (name ours; no caller).
+	HINSTANCE dsi_GetResourceModule()
+	{
+		return g_hResourceModule;
+	}
+#endif
+
+
 // Gives the name of a file that LoadLibrary can open: the file itself
 // if it is in a directory tree, else a copy in the temp directory.
 // One if/else chain in which each arm returns, also the inner tests:
@@ -1083,6 +1092,14 @@ void dsi_OnClientShutdown(char *pMsg)
 	{
 		PostQuitMessage(0);
 	}
+}
+
+
+// KISS client 0x1cc8810 (the 3.x name; no caller). The world of the
+// command line.
+char* dsi_GetDefaultWorld()
+{
+	return g_ClientGlob.m_pWorldName;
 }
 
 

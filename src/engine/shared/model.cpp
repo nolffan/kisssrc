@@ -257,20 +257,8 @@ AnimKeyFrame::AnimKeyFrame()
 }
 
 
-ModelAnim::ModelAnim()
-{
-	m_pName = g_EmptyString;
-	m_AnimTime = 0;
-	m_vDims.Init();
-	m_DefAnimNodes = NULL;
-	m_vMin.Init();
-	m_vMax.Init();
-	m_Radius = 0.0f;
-	m_AnimNodes = NULL;
-}
-
-
-AnimNode::AnimNode()
+// The client expands these two constructors.
+inline AnimNode::AnimNode()
 {
 	m_pNode = NULL;
 	m_pAnim = NULL;
@@ -281,6 +269,35 @@ AnimNode::AnimNode()
 	m_KeyFrames = NULL;
 	m_pParent = NULL;
 	m_Children = NULL;
+}
+
+
+inline ModelNode::ModelNode()
+{
+	m_pName = g_EmptyString;
+	m_vMin.Init();
+	m_vMax.Init();
+	m_DefVertices = NULL;
+	m_nDefVertices = 0;
+	m_NodeIndex = 0;
+	m_FlatIndex = 0;
+	m_iParent = (DDWORD)-1;
+	m_Flags = 0;
+	m_Children = NULL;
+	m_nChildren = 0;
+}
+
+
+ModelAnim::ModelAnim()
+{
+	m_pName = g_EmptyString;
+	m_AnimTime = 0;
+	m_vDims.Init();
+	m_DefAnimNodes = NULL;
+	m_vMin.Init();
+	m_vMax.Init();
+	m_Radius = 0.0f;
+	m_AnimNodes = NULL;
 }
 
 
@@ -353,22 +370,6 @@ Model::Model()
 	m_iNormalRefNode = (DDWORD)-1;
 	m_iNormalRefAnim = (DDWORD)-1;
 	m_bNormalRefValid = FALSE;
-}
-
-
-ModelNode::ModelNode()
-{
-	m_pName = g_EmptyString;
-	m_vMin.Init();
-	m_vMax.Init();
-	m_DefVertices = NULL;
-	m_nDefVertices = 0;
-	m_NodeIndex = 0;
-	m_FlatIndex = 0;
-	m_iParent = (DDWORD)-1;
-	m_Flags = 0;
-	m_Children = NULL;
-	m_nChildren = 0;
 }
 
 
@@ -1817,6 +1818,17 @@ void model_SetupNodeTransforms(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAni
 }
 
 
+// KISS server 0x100173b2. Changes the sign of the Z row. The client
+// expands it.
+inline void Model::FlipRoot(DMatrix *pMat)
+{
+	pMat->m[2][0] = -pMat->m[2][0];
+	pMat->m[2][1] = -pMat->m[2][1];
+	pMat->m[2][2] = -pMat->m[2][2];
+	pMat->m[2][3] = -pMat->m[2][3];
+}
+
+
 // Client 0x435ad0, server 0x100149ec. Sets pMat to the transform of
 // the node (the one of its parent, pParent, times its own) and the
 // next ones to the ones of its children. Returns the matrix after
@@ -1926,14 +1938,12 @@ void model_SetupNodeTransformsFrom(Model *pModel, ModelAnim *pAnim1, ModelAnim *
 }
 
 
-// KISS server 0x100173b2. Changes the sign of the Z row.
-void Model::FlipRoot(DMatrix *pMat)
+// KISS: the static has a destructor (server 0x100173e5). Name ours.
+struct SlerpQuat
 {
-	pMat->m[2][0] = -pMat->m[2][0];
-	pMat->m[2][1] = -pMat->m[2][1];
-	pMat->m[2][2] = -pMat->m[2][2];
-	pMat->m[2][3] = -pMat->m[2][3];
-}
+				~SlerpQuat()	{}
+	float		q[4];
+};
 
 
 // Client 0x4362e0, server 0x10014d8f. The transform of one node at a
@@ -1947,12 +1957,6 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2,
 	DDWORD iKey1, DDWORD iKey2, float t, DDWORD iNode, DMatrix *pMat, DMatrix *pOut)
 {
 	static NodeKeyFrame *pKey1, *pKey2;		// Client 0x48bdf8, 0x48be0c
-	// KISS: the static has a destructor (server 0x100173e5). Name ours.
-	struct SlerpQuat
-	{
-					~SlerpQuat()	{}
-		float		q[4];
-	};
 	static SlerpQuat quat;					// Client 0x48bde8, KISS server 0x10049c00
 	AnimNode *pNode1, *pNode2;
 	DMatrix mat, nodeMat, temp;

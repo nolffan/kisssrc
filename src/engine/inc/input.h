@@ -59,11 +59,9 @@
 		void			(*FreeDeviceObjects)(DeviceObject *pList);				// +0x4c Client 0x42e000
 		BOOL			(*GetDeviceName)(DDWORD nDeviceType, char *pStrBuffer, DDWORD nBufferSize);	// +0x50 Client 0x42e020
 		BOOL			(*IsDeviceEnabled)(char *pDeviceName);					// +0x54 Client 0x42e080
-		BOOL			(*ShowDeviceObjects)(char *pDeviceName);				// +0x58 Client 0x42e0a0
-		BOOL			(*ShowInputDevices)();									// +0x5c Client 0x42e160
 	};
 
-	typedef char __check_InputMgr[(sizeof(InputMgr) == 0x60) ? 1 : -1];
+	typedef char __check_InputMgr[(sizeof(InputMgr) == 0x58) ? 1 : -1];
 
 
 	// Gives the input manager (g_MainInputMgr). Returns DE_OK. The

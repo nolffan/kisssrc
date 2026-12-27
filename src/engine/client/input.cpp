@@ -2615,77 +2615,6 @@ static BOOL input_IsDeviceEnabled ( char* pDeviceName )
 }
 
 
-// --------------------------------------------------------------------- //
-// Print out the available controls for a device. Client 0x42e0a0.
-// --------------------------------------------------------------------- //
-
-static BOOL input_ShowDeviceObjects(char* sDeviceName)
-{
-	HRESULT			hResult = DI_OK;
-	DeviceDef*		pDevice = NULL;
-	DeviceObject*	pList = NULL;
-	DeviceObject*	pListPtr = NULL;
-
-	// make sure a name was passed in
-	if ( sDeviceName == NULL) return FALSE;
-
-	// get the device with this name
-	pDevice = input_FindDeviceByName( sDeviceName );
-
-	// check if our device was found
-	if( pDevice == NULL ) return FALSE;
-	if( pDevice->m_pDevice == NULL ) return FALSE;
-
-	// enumerate the objects on the device
-	// RETAIL BUG: when EnumObjects fails, g_pCurrentEnumDevice stays
-	// set and the objects of the list are not freed.
-	g_pCurrentEnumDevice = pDevice;
-	DeviceObject** ppList = &pList;
-	hResult = pDevice->m_pDevice->EnumObjects( DeviceObjectListProc, &ppList, DIDFT_ALL );
-	if (hResult != DI_OK) return FALSE;
-	g_pCurrentEnumDevice = NULL;
-
-	// print out device information for each object
-	pListPtr = pList;
-	while( pListPtr != NULL )
-	{
-		dsi_ConsolePrint("Device = %s  Control = %s Type = %i", pDevice->m_InstanceName, pListPtr->m_ObjectName, (int)pListPtr->m_ObjectType);
-		pListPtr = pListPtr->m_pNext;
-	}
-
-	// remove all the objects from the list
-	DeviceObject* pObject = pList;
-	while( pObject != NULL )
-	{
-		DeviceObject* pNext = pObject->m_pNext;
-		delete pObject;
-		pObject = pNext;
-	}
-
-	return TRUE;
-}
-
-
-// --------------------------------------------------------------------- //
-// Print out the available input devices to the console. Client 0x42e160.
-// --------------------------------------------------------------------- //
-
-static BOOL input_ShowInputDevices()
-{
-	DeviceDef *pDev;
-
-	pDev = g_pDeviceHead;
-	while( pDev )
-	{
-		dsi_ConsolePrint("Device = %s", pDev->m_InstanceName);
-
-		pDev = pDev->m_pNext;
-	}
-
-	return TRUE;
-}
-
-
 // Input managers. Client 0x483400.
 InputMgr g_MainInputMgr =
 {
@@ -2710,9 +2639,7 @@ InputMgr g_MainInputMgr =
 	input_GetDeviceObjects,
 	input_FreeDeviceObjects,
 	input_GetDeviceName,
-	input_IsDeviceEnabled,
-	input_ShowDeviceObjects,
-	input_ShowInputDevices
+	input_IsDeviceEnabled
 };
 
 

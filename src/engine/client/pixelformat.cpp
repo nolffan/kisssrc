@@ -14,6 +14,10 @@
 #include "bdefs.h"
 #include "pixelformat.h"
 
+// Retail expands the functions of the converters, but not the functions of
+// the readers and the writers that they call.
+#pragma inline_depth(2)
+
 
 // ------------------------------------------------------------------ //
 // Pixel readers and the pixel writer.
@@ -148,17 +152,20 @@ template<class T>
 T PixelWriter<T>::Convert(PValue *pValue)
 {
 	PValue value = *pValue;
+	T data;
 
-	return ((T)m_pTables[CP_ALPHA][PVALUE_A(value)] << m_pFormat->m_FirstBits[CP_ALPHA]) |
-		((T)m_pTables[CP_RED][PVALUE_R(value)] << m_pFormat->m_FirstBits[CP_RED]) |
-		((T)m_pTables[CP_GREEN][PVALUE_G(value)] << m_pFormat->m_FirstBits[CP_GREEN]) |
-		((T)m_pTables[CP_BLUE][PVALUE_B(value)] << m_pFormat->m_FirstBits[CP_BLUE]);
+	data = (T)m_pTables[CP_ALPHA][PVALUE_A(value)] << m_pFormat->m_FirstBits[CP_ALPHA];
+	data |= (T)m_pTables[CP_RED][PVALUE_R(value)] << m_pFormat->m_FirstBits[CP_RED];
+	data |= (T)m_pTables[CP_GREEN][PVALUE_G(value)] << m_pFormat->m_FirstBits[CP_GREEN];
+	data |= (T)m_pTables[CP_BLUE][PVALUE_B(value)] << m_pFormat->m_FirstBits[CP_BLUE];
+	return data;
 }
 
 
 // The loops of a conversion.
-// NEAR: retail calls Convert of the reader and of the writer from most of
-// these loops. Here the compiler expands them.
+// NEAR: the sizes are those of retail (but for the readers of a palette,
+// which retail expands in some of the loops). Two variables have each the
+// stack slot of the other.
 template<class SrcType, class DestType, class Converter>
 inline void fm_ConvertLines(FMConvertRequest *pRequest, Converter &converter, SrcType *pDummySrc, DestType *pDummyDest)
 {
@@ -172,12 +179,13 @@ inline void fm_ConvertLines(FMConvertRequest *pRequest, Converter &converter, Sr
 
 	for (y=pRequest->m_Height; y; y--)
 	{
+		x = pRequest->m_Width;
 		pSrc = (SrcType*)pSrcLine;
 		pDest = (DestType*)pDestLine;
 
 		if (pRequest->m_Flags & FMCONVERT_OR)
 		{
-			for (x=pRequest->m_Width; x; x--)
+			for (; x; x--)
 			{
 				*pDest |= converter.Convert(pSrc);
 				pSrc++;
@@ -186,7 +194,7 @@ inline void fm_ConvertLines(FMConvertRequest *pRequest, Converter &converter, Sr
 		}
 		else
 		{
-			for (x=pRequest->m_Width; x; x--)
+			for (; x; x--)
 			{
 				*pDest = converter.Convert(pSrc);
 				pSrc++;
@@ -220,6 +228,26 @@ public:
 
 	Reader		m_Reader;
 	Writer		m_Writer;
+};
+
+
+// Uses only a reader or only a writer.
+template<class SrcType, class DestType, class Part>
+class HalfConverter
+{
+public:
+
+	void Init(FMConvertRequest *pRequest)
+	{
+		m_Part.Init(pRequest);
+	}
+
+	DestType Convert(SrcType *pSrc)
+	{
+		return m_Part.Convert(pSrc);
+	}
+
+	Part		m_Part;
 };
 
 
@@ -326,7 +354,7 @@ static DRESULT fm_8PTo32(FMConvertRequest *pRequest)
 
 	if (pRequest->m_pDestFormat->IsSameFormat(&pRequest->m_pFormatMgr->m_PValueFormat))
 	{
-		PaletteReader<DBYTE> reader;
+		HalfConverter<DBYTE, DDWORD, PaletteReader<DBYTE> > reader;
 
 		reader.Init(pRequest);
 		fm_ConvertLines(pRequest, reader, (DBYTE*)DNULL, (DDWORD*)DNULL);
@@ -371,7 +399,7 @@ static DRESULT fm_8To32(FMConvertRequest *pRequest)
 
 	if (pRequest->m_pDestFormat->IsSameFormat(&pRequest->m_pFormatMgr->m_PValueFormat))
 	{
-		PixelReader<DBYTE> reader;
+		HalfConverter<DBYTE, DDWORD, PixelReader<DBYTE> > reader;
 
 		reader.Init(pRequest);
 		fm_ConvertLines(pRequest, reader, (DBYTE*)DNULL, (DDWORD*)DNULL);
@@ -416,7 +444,7 @@ static DRESULT fm_16To32(FMConvertRequest *pRequest)
 
 	if (pRequest->m_pDestFormat->IsSameFormat(&pRequest->m_pFormatMgr->m_PValueFormat))
 	{
-		PixelReader<D_WORD> reader;
+		HalfConverter<D_WORD, DDWORD, PixelReader<D_WORD> > reader;
 
 		reader.Init(pRequest);
 		fm_ConvertLines(pRequest, reader, (D_WORD*)DNULL, (DDWORD*)DNULL);
@@ -436,7 +464,7 @@ static DRESULT fm_32To8(FMConvertRequest *pRequest)
 
 	if (pRequest->m_pSrcFormat->IsSameFormat(&pRequest->m_pFormatMgr->m_PValueFormat))
 	{
-		PixelWriter<DBYTE> writer;
+		HalfConverter<DDWORD, DBYTE, PixelWriter<DBYTE> > writer;
 
 		writer.Init(pRequest);
 		fm_ConvertLines(pRequest, writer, (DDWORD*)DNULL, (DBYTE*)DNULL);
@@ -456,7 +484,7 @@ static DRESULT fm_32To16(FMConvertRequest *pRequest)
 
 	if (pRequest->m_pSrcFormat->IsSameFormat(&pRequest->m_pFormatMgr->m_PValueFormat))
 	{
-		PixelWriter<D_WORD> writer;
+		HalfConverter<DDWORD, D_WORD, PixelWriter<D_WORD> > writer;
 
 		writer.Init(pRequest);
 		fm_ConvertLines(pRequest, writer, (DDWORD*)DNULL, (D_WORD*)DNULL);

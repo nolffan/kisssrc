@@ -37,8 +37,8 @@ size, that these functions make.
 
 | Binary | | Byte-identical functions | Byte-identical code | | Unwritten | Unplaced |
 |---|---|--:|--:|---|--:|--:|
-| `client.exe` | the engine | 2,688 / 2,950 | 363,974 / 497,218 bytes | `██████████████░░░░░░` 73.2% | 2 | 20 |
-| `server.dll` | the engine's server | 1,489 / 1,595 | 159,573 / 199,980 bytes | `███████████████░░░░░` 79.7% | 0 | 7 |
+| `client.exe` | the engine | 2,736 / 3,005 | 366,864 / 499,680 bytes | `██████████████░░░░░░` 73.4% | 0 | 1 |
+| `server.dll` | the engine's server | 1,509 / 1,619 | 160,992 / 201,441 bytes | `███████████████░░░░░` 79.9% | 0 | 0 |
 | `d3d.ren` | the Direct3D renderer | 379 / 481 | 89,805 / 221,542 bytes | `████████░░░░░░░░░░░░` 40.5% | 0 | 2 |
 | `cdaudio.dll` | the engine's CD-audio music driver | 49 / 54 | 4,227 / 4,272 bytes | `███████████████████░` 98.9% | 0 | 0 |
 | `ima.dll` | the engine's DirectMusic (IMA) music driver | 79 / 89 | 6,485 / 6,813 bytes | `███████████████████░` 95.1% | 0 | 0 |
@@ -49,7 +49,7 @@ size, that these functions make.
 | `DE_Msg.dll` | the engine's messages, not in the total | 8 / 8 resources | 3,322 / 3,322 bytes | `████████████████████` 100.0% | 0 | -- |
 | `cres.dll` | the game's client resources, not in the total | 42 / 42 resources | 31,706 / 31,706 bytes | `████████████████████` 100.0% | 0 | -- |
 | `sres.dll` | the game's server resources, not in the total | 3 / 3 resources | 2,448 / 2,448 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **13,947 / 18,011** | **1,727,751 / 2,873,001 bytes** | `████████████░░░░░░░░` **60.1%** | **23** | **39** |
+| **All** | | **14,015 / 18,090** | **1,732,060 / 2,876,924 bytes** | `████████████░░░░░░░░` **60.2%** | **21** | **13** |
 
 57 more functions are written, but not in our binaries: our compiler expands each call of them. They are not in the columns *Byte-identical*, *Unwritten* or *Unplaced*.
 <!-- progress:end -->

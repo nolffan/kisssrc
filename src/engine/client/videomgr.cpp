@@ -121,8 +121,15 @@ public:
 	DRESULT			UpdateOnScreen();						// 0x1d1af50
 	DRESULT			UpdateTextureVideo();					// 0x1d1b1a0
 
+	// The surface or the texture goes away.
+	void			OnRemoveSurface(Surface *pSurface);			// 0x1d1acc0
+	void			OnRemoveTexture(SharedTexture *pTexture);	// 0x1d1ad40
+
 public:
 
+	// Not in CVideoInst: ~SmackVideoInst (0x1d1a7b0) clears it before it
+	// sets the vtable of CVideoInst.
+	CMultiLinkList<CVideoSurface*>	m_Surfaces;	// +0x10
 	Smack			*m_pSmack;			// +0x18
 	SmackVideoMgr	*m_pMgr;			// +0x1c
 	LPDIRECTDRAWSURFACE4	m_pSurface;	// +0x20 the frame of a screen video
@@ -186,7 +193,7 @@ void CVideoMgr::OnRenderTerm()
 // 0x1d1a230. The surface goes away.
 static DRESULT VideoSurfaceRefFn(ObjRefList *pList, ObjRef *pRef, DDWORD a1, void *a2)
 {
-	CVideoInst *pInst = (CVideoInst*)pRef->m_pUser;
+	SmackVideoInst *pInst = (SmackVideoInst*)pRef->m_pUser;
 	Surface *pSurface = (Surface*)pList->m_pUser;
 
 	if (a1 == 0)
@@ -202,7 +209,7 @@ static DRESULT VideoSurfaceRefFn(ObjRefList *pList, ObjRef *pRef, DDWORD a1, voi
 // 0x1d1a260. The texture goes away.
 static DRESULT VideoTextureRefFn(ObjRefList *pList, ObjRef *pRef, DDWORD a1, void *a2)
 {
-	CVideoInst *pInst = (CVideoInst*)pRef->m_pUser;
+	SmackVideoInst *pInst = (SmackVideoInst*)pRef->m_pUser;
 	SharedTexture *pTexture = (SharedTexture*)pList->m_pUser;
 
 	if (a1 == 0)
@@ -555,7 +562,7 @@ void SmackVideoInst::OnRenderTerm()
 }
 
 
-void CVideoInst::OnRemoveSurface(Surface *pSurface)
+void SmackVideoInst::OnRemoveSurface(Surface *pSurface)
 {
 	MPOS pos, curPos;
 	CVideoSurface *pCur;
@@ -573,7 +580,7 @@ void CVideoInst::OnRemoveSurface(Surface *pSurface)
 }
 
 
-void CVideoInst::OnRemoveTexture(SharedTexture *pTexture)
+void SmackVideoInst::OnRemoveTexture(SharedTexture *pTexture)
 {
 	MPOS pos;
 	CVideoSurface *pCur;
