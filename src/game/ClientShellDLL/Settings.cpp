@@ -419,7 +419,10 @@ void ClientSettings::InitItem(int nGroup, int nItem)
 	_snprintf(pSetting->m_Text, MAX_SETTING_TEXT-1, "%s", pDefault);
 	pSetting->m_bIsText = (nType == SETTINGTYPE_TEXT);
 
-	SendSetting(nCommand, nType, pSetting, g_pClientShell->m_nState == CLIENTSTATE_PLAY);
+	bool bTell = true;
+	if(g_pClientShell->m_nState != CLIENTSTATE_PLAY)
+		bTell = false;
+	SendSetting(nCommand, nType, pSetting, bTell);
 }
 
 
@@ -482,7 +485,10 @@ void ClientSettings::SetFloat(int nGroup, int nItem, float fVal)
 	pSetting->m_bIsText = false;
 	_snprintf(pSetting->m_Text, MAX_SETTING_TEXT-1, "%f", fVal);
 
-	SendSetting(nCommand, nType, pSetting, g_pClientShell->m_nState == CLIENTSTATE_PLAY);
+	bool bTell = true;
+	if(g_pClientShell->m_nState != CLIENTSTATE_PLAY)
+		bTell = false;
+	SendSetting(nCommand, nType, pSetting, bTell);
 }
 
 
@@ -506,7 +512,10 @@ void ClientSettings::SetText(int nGroup, int nItem, char *pText)
 	_snprintf(pSetting->m_Text, MAX_SETTING_TEXT-1, "%s", pText);
 	pSetting->m_bIsText = (nType == SETTINGTYPE_TEXT);
 
-	SendSetting(nCommand, nType, pSetting, g_pClientShell->m_nState == CLIENTSTATE_PLAY);
+	bool bTell = true;
+	if(g_pClientShell->m_nState != CLIENTSTATE_PLAY)
+		bTell = false;
+	SendSetting(nCommand, nType, pSetting, bTell);
 }
 
 
@@ -537,7 +546,10 @@ void ClientSettings::ReadItem(int nGroup, int nItem)
 		_snprintf(pSetting->m_Text, MAX_SETTING_TEXT-1, "%.f", fVal);
 	}
 
-	SendSetting(nCommand, nType, pSetting, g_pClientShell->m_nState == CLIENTSTATE_PLAY);
+	bool bTell = true;
+	if(g_pClientShell->m_nState != CLIENTSTATE_PLAY)
+		bTell = false;
+	SendSetting(nCommand, nType, pSetting, bTell);
 }
 
 

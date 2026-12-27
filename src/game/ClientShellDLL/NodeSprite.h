@@ -17,19 +17,7 @@ class NodeSprite : public ActiveItem
 {
 	public:
 
-						NodeSprite()									// 0x20056cd0
-		{
-			Init();
-			m_fTimer = Random(0.0f, 0.25f);
-			m_fInRate = m_fOutRate = 3.8f;
-			m_fInterval = 0.0f;
-			m_hObject = 0;
-			m_bVisible = false;
-			m_nState = 1;
-			m_fFadeInTime = 0.25f;
-			m_fFadeOutTime = 0.25f;
-			m_fAlpha = 0.95f;
-		}
+						NodeSprite();						// 0x20056cd0
 						~NodeSprite();						// 0x20056d30
 
 		virtual void	Init();										// 0x20056d40

@@ -47,6 +47,8 @@ class PlasmaBallCreator : public SfxPoolCreator<PlasmaBall>
 		// Clear: 0x2004f380
 
 		void			AddBall(ObjectRef &object, char *pSprite, DVector *pSpeed);	// 0x2004f190
+		void			AddBallSpark(DVector *pPos, DVector *pDir);	// 0x2004f3f0
+		void			AddBallSparks(DVector *pPos);				// 0x2004f4f0
 };
 
 #endif  // __PLASMABALL_H__

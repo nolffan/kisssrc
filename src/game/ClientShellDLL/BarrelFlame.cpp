@@ -5,7 +5,7 @@
 #include <math.h>
 #include "BarrelFlame.h"
 #include "Particle.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "Rotation.h"
 #include "VectorNorm.h"
 
@@ -78,7 +78,7 @@ void BarrelFlame::Update(float fTime)
 	for(int i=0; fTime >= 0.0f && i < 2; i++)
 	{
 		DVector vTo, vVel;
-		RayHit hit;
+		TraceInfo hit;
 
 		vVel = m_vVel;
 		vTo.x = fTime * m_vVel.x + m_vPos.x;
@@ -86,7 +86,7 @@ void BarrelFlame::Update(float fTime)
 		vTo.z = fTime * m_vVel.z + m_vPos.z;
 		vVel.y = m_vVel.y - fTime * 570.0f;
 		vTo.y = vVel.y * fTime + m_vPos.y;
-		hit.CastTo(m_vPos, vTo, 6, FilterWorld, 0, 0x41);
+		hit.Trace(m_vPos, vTo, 6, FilterWorld, 0, 0x41);
 		float fPart = hit.m_fFraction;
 		if(hit.m_fFraction < 0.0f)
 			fPart = 0.0f;

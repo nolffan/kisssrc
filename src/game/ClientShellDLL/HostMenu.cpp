@@ -880,8 +880,8 @@ void HostMenu::AddLevels()
 
 	while(pStream->ReadTextLine(sLine, sizeof(sLine)-1) == DE_OK)
 	{
-		if(sLine[0])
-			g_NetClient.m_Game.AddLevel(sLine);
+		if(sLine[0] && !g_NetClient.m_Game.AddLevel(sLine))
+			break;
 	}
 	pStream->Release();
 }

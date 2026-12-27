@@ -7,7 +7,7 @@
 #include "Draco.h"
 #include "ObjectCreate.h"
 #include "PlayerObj.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "VectorNorm.h"
 
 #define FLAME_UPDATE	0.05f
@@ -313,8 +313,8 @@ void dracoFlameFx_t::DamageObjects(float fTime)
 		DVector vPos = pNode->m_vPos;
 		while(!m_bHit && fLeft > 0.0f)
 		{
-			RayHit hit;
-			hit.Cast(vPos, vDir, fLeft, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY, FilterObject, hPlayer, 0x4443);
+			TraceInfo hit;
+			hit.TraceDir(vPos, vDir, fLeft, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY, FilterObject, hPlayer, 0x4443);
 
 			CBaseClass *pHit = GetObjectOf(hit.m_hObject);
 			if(pHit)

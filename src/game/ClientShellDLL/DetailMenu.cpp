@@ -155,12 +155,12 @@ static void OnParticles(MenuSlider *pSlider)
 // 0x2000e1b0
 static void OnTextureSize(MenuOptionList *pList)
 {
-	float fSize = 256.0f;
-
 	g_bNewMode = true;
-	if(pList->m_nValue == 0)
+	int nValue = pList->m_nValue;
+	float fSize = 256.0f;
+	if(nValue == 0)
 		fSize = 64.0f;
-	else if(pList->m_nValue == 1)
+	else if(nValue == 1)
 		fSize = 128.0f;
 	g_pSettings->SetFloat(SETTINGS_DETAIL, 7, fSize);
 }

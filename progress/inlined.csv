@@ -47,12 +47,10 @@ object.lto,0x10059e10,31,MagmaCannon.obj:?Move@AimFrame@@QAEXV?$_CVector@M@@@Z
 object.lto,0x1005b530,29,Scourge.obj:??4Rotation@@QAEXABV0@@Z
 object.lto,0x100620e0,20,Scourge.obj:??0Rotation@@QAE@XZ
 object.lto,0x100634e0,19,ZeroCannon.obj:??0?$_CVector@M@@QAE@M@Z
-object.lto,0x10065ad0,152,BallBuster.obj:?DamageObject@CBaseMonster@@QAEHPAVDObject@@PAUDamageInfo@@@Z
 object.lto,0x1007bcf0,103,BladeMaster.obj:?Clear@JumpList@@QAEXXZ
 object.lto,0x1008b4f0,43,Barrel.obj:??0DamageInfo@@QAE@XZ
 object.lto,0x1008b520,171,GroundPound.obj:?DamageObject2@CBaseMonster@@QAEHPAVDObject@@PAUDamageInfo@@PAPAVCPlayerObj@@PAPAVCBaseClass@@@Z
 object.lto,0x100ea620,20,DamageBars.obj:??0BarSlot@@QAE@XZ
 object.lto,0x100f1b30,32,PlayerObj.obj:?Init@SaveGameInfo@@QAEXXZ
-object.lto,0x100f8bb0,50,ServerShell.obj:?Stop@TickCounter@@QAEHXZ
 object.lto,0x100fd7a0,232,ServerShell.obj:?Take@TickCounterMgr@@QAEHXZ
 object.lto,0x10100d10,79,Gibs.obj:?DeleteAll@?$OwnerPtrList@VGibInfo@@@@QAEXXZ

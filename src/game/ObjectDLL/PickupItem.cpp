@@ -901,7 +901,7 @@ bool pamphletItem_t::GiveTo(ObjectRef hObject, int nCount)
 	if(!pickupItem_t::GiveTo(hObject, nCount))
 		return false;
 
-	char nIndex = g_pPamphletIndices->Find(pName);
+	char nIndex = g_pPamphletIndices->FindFile(pName);
 	if(nIndex >= 0)
 	{
 		HMESSAGEWRITE hWrite = g_pServerDE->StartMessage(0, MID_PAMPHLET);

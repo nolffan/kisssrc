@@ -285,7 +285,7 @@ void CDebris::ReadFlags()
 	if(bVal)
 		m_nFlags |= DEBRISFLAG_BOUNCEHIGH;
 
-	m_nTexture = g_pTextureIndices->Find(m_Texture);
+	m_nTexture = g_pTextureIndices->FindFile(m_Texture);
 	if(m_nTexture >= 0)
 		m_nFlags |= DEBRISFLAG_TEXTUREINDEX;
 }

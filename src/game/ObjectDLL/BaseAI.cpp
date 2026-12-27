@@ -337,14 +337,14 @@ static inline float TraceLine(DVector vFrom, DVector vTo, HOBJECT *phHit)
 	DVector vDiff;
 	VEC_SUB(vDiff, vTo, vFrom);
 	float fLength = VEC_MAG(vDiff);
-	query.m_From = vFrom;
-	query.m_To = vTo;
+	VEC_COPY(query.m_From, vFrom);
+	VEC_COPY(query.m_To, vTo);
 	query.m_Flags = INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY;
 	query.m_FilterFn = 0;
 	query.m_pUserData = 0;
 	query.m_ClipToFlags = 1;
 
-	if(g_pServerDE->IntersectSegment(query, &info) == DTRUE)
+	if(g_pServerDE->IntersectSegment((IntersectQuery*)&query, &info) == DTRUE)
 	{
 		DVector vHit;
 		VEC_SUB(vHit, info.m_Point, vFrom);

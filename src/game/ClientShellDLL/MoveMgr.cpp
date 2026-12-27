@@ -15,7 +15,7 @@
 #include "ClientUtil.h"
 #include "PlayerSounds.h"
 #include "Random.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "Settings.h"
 #include "ShellParts.h"
 #include "Sound.h"
@@ -732,7 +732,7 @@ void MoveMgr::MoveSpectator(DVector *pUp, DVector *pRight, DVector *pForward, DV
 
 bool MoveMgr::CanJumpOut(DVector *pUp, DVector *pRight, DVector *pForward, DVector *pVel)
 {
-	RayHit hit;
+	TraceInfo hit;
 	DVector vPos, vDir;
 	HOBJECT hWorld;
 
@@ -742,7 +742,7 @@ bool MoveMgr::CanJumpOut(DVector *pUp, DVector *pRight, DVector *pForward, DVect
 	g_pPhysicsLT->GetWorldObject(&hWorld);
 
 	// A wall in front of the player, and a free space above it.
-	hit.Cast(vPos, vDir, 64.0f, 3, FilterObject, m_hObject, 0x6003);
+	hit.TraceDir(vPos, vDir, 64.0f, 3, FilterObject, m_hObject, 0x6003);
 	if(IS_WORLD(hit.m_hObject, hWorld))
 	{
 		float fFirst = hit.m_fFraction;
@@ -750,7 +750,7 @@ bool MoveMgr::CanJumpOut(DVector *pUp, DVector *pRight, DVector *pForward, DVect
 		{
 			DVector vHigh;
 			VEC_SET(vHigh, vPos.x, vPos.y + 48.0f, vPos.z);
-			hit.Cast(vHigh, vDir, 64.0f, 3, FilterObject, m_hObject, 0x6003);
+			hit.TraceDir(vHigh, vDir, 64.0f, 3, FilterObject, m_hObject, 0x6003);
 			if(IS_WORLD(hit.m_hObject, hWorld))
 			{
 				if(hit.m_fFraction > fFirst)
@@ -1483,7 +1483,7 @@ void MoveMgr::OnModelKey(HLOCALOBJ hObj, ArgList *pArgs)
 {
 	if(hObj == m_hObject)
 	{
-		char ** volatile ppArgs = pArgs->argv;		// not used
+		volatile int nArgs = pArgs->argc;		// not used
 	}
 }
 

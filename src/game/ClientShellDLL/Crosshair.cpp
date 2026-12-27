@@ -8,7 +8,6 @@
 #include "ConVar.h"
 #include "DisplayMgr.h"
 #include "Projection.h"
-#include "RayCast.h"
 #include "Settings.h"
 #include "ShellParts.h"
 #include "Trace.h"
@@ -333,8 +332,8 @@ void Crosshair::FindTarget()
 	{
 		vFrom = vCamera + vRight * offsets[i][0] + vUp * offsets[i][1];
 
-		RayHit hit;
-		hit.Cast(vFrom, vForward, AIM_LENGTH, INTERSECT_OBJECTS | INTERSECT_HPOLY, FilterNotPlayer, 0, 0x6007);
+		TraceInfo hit;
+		hit.TraceDir(vFrom, vForward, AIM_LENGTH, INTERSECT_OBJECTS | INTERSECT_HPOLY, FilterNotPlayer, 0, 0x6007);
 		HLOCALOBJ hObj = hit.m_hObject;
 
 		if(i == 0)
@@ -404,7 +403,7 @@ void Crosshair::FindTarget()
 		if(i == 0 && g_pClientShell->m_pWeaponMgr)
 		{
 			if(dwFlags & 0xc0000000)
-				hit.Cast(vFrom, vForward, AIM_LENGTH, INTERSECT_OBJECTS | INTERSECT_HPOLY, FilterNotPlayer, 0, 0x6003);
+				hit.TraceDir(vFrom, vForward, AIM_LENGTH, INTERSECT_OBJECTS | INTERSECT_HPOLY, FilterNotPlayer, 0, 0x6003);
 			g_pClientShell->m_pWeaponMgr->m_vAimPoint = hit.m_vPoint;
 		}
 	}

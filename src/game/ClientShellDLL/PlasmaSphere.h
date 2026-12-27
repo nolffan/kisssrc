@@ -16,7 +16,7 @@ class PlasmaRay
 {
 	public:
 
-						PlasmaRay()			{m_Quad.m_dwFlags = 0; m_hLine = 0; m_bTurned = false;}	// 0x2007ebc0
+						PlasmaRay()			{m_hLine = 0; m_bTurned = false;}	// 0x2007ebc0
 						~PlasmaRay()		{m_hLine = 0;}			// 0x2007ebd0
 
 		void			Create(HLOCALOBJ hObject, DVector *pPos, float fLength, float fAlpha);	// 0x2007f7d0

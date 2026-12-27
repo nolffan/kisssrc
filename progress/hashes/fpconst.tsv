@@ -1299,6 +1299,8 @@ cshell.dll	PickupItem.obj	?Move@RingPart@@QAE_NM@Z	235	4	a5f6cc1ea2cd7a665e0bd95
 cshell.dll	PickupItem.obj	?Move@RingPart@@QAE_NM@Z	241	4	d388666e2351caf97e32db79dd5efdff3de2d4073eff49ef61edc7d7fd6a6250
 cshell.dll	PickupItem.obj	?Move@RingPart@@QAE_NM@Z	247	4	d388666e2351caf97e32db79dd5efdff3de2d4073eff49ef61edc7d7fd6a6250
 cshell.dll	PickupItem.obj	?Move@RingPart@@QAE_NM@Z	253	4	9a8208635e00348ab64aac2b759e76391fd47089e9a749bbcec770d9eb5c6421
+cshell.dll	PlasmaBall.obj	?AddBallSparks@PlasmaBallCreator@@QAEXPAV?$_CVector@M@@@Z	47	4	140efb356462f70dd1c7f1dfb10bcc07d0f14d439043fb9e9d50f4d7be71ea96
+cshell.dll	PlasmaBall.obj	?AddBallSparks@PlasmaBallCreator@@QAEXPAV?$_CVector@M@@@Z	70	4	140efb356462f70dd1c7f1dfb10bcc07d0f14d439043fb9e9d50f4d7be71ea96
 cshell.dll	PlasmaBall.obj	?Update@PlasmaBall@@UAEXM@Z	131	4	af024304488a67a855da955990fff3da75711c942d349fa9fb85a850016c5677
 cshell.dll	PlasmaBall.obj	?Update@PlasmaBall@@UAEXM@Z	148	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 cshell.dll	PolyGrid.obj	??0GridSines@@QAE@XZ	27	4	7300c33e44ea6e55fefc57f50a6a450d5899fc84b257a844c820aecb2242b165
@@ -1757,6 +1759,7 @@ cshell.dll	Rotation.obj	?GetYaw@Rotation@@QAEMXZ	98	4	df3f619804a92fdb4057192dc4
 cshell.dll	Rotation.obj	?GetYawPitch@Rotation@@QAEXPAM0@Z	19	4	f327d6c4ad57b5fff97d62b13893c13cee24e133e99afda07ed99f16dc5fb768
 cshell.dll	Rotation.obj	?GetYawPitch@Rotation@@QAEXPAM0@Z	62	4	7496c521e756244cc59582c7250df28f10d3a2767c141e29bfbed346ad1e7f93
 cshell.dll	Curve.obj	?GetEnd@Curve@@QAEMXZ	10	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
+cshell.dll	Settings.obj	?ReadItem@ClientSettings@@QAEXHH@Z	157	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
 cshell.dll	Settings.obj	?GetVar@ClientSettings@@QAEMPAD@Z	37	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
 cshell.dll	FogMgr.obj	?Apply@FogMgr@@QAEXPAUFogSettings@@@Z	363	4	7c5c1d9451c2174c1707bf7f3174b294f8d4f28139a3b51c73cc210d920bb412
 cshell.dll	FogMgr.obj	?Apply@FogMgr@@QAEXPAUFogSettings@@@Z	377	4	7c5c1d9451c2174c1707bf7f3174b294f8d4f28139a3b51c73cc210d920bb412
@@ -1840,6 +1843,9 @@ cshell.dll	PolyStrip.obj	?DeletePoly@PolyStrip@@QAEXPAUStripPoly@@@Z	52	4	d99e58
 cshell.dll	PolyStrip.obj	?DeletePoly@PolyStrip@@QAEXH@Z	77	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
 cshell.dll	PolyStrip.obj	?Shorten@StripPoly@@QAEXHM@Z	118	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
 cshell.dll	PolyStrip.obj	?Shorten@StripPoly@@QAEXHM@Z	491	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+cshell.dll	PolyStrip.obj	?Normalize@?$_CVector@M@@QAEMXZ	32	4	0f2f3591427956b004ca17393783192e0f81858c06bb5496aa2cea004f1ee863
+cshell.dll	PolyStrip.obj	?Normalize@?$_CVector@M@@QAEMXZ	47	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
+cshell.dll	PolyStrip.obj	?Normalize@?$_CVector@M@@QAEMXZ	76	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 cshell.dll	StripSphere.obj	?Create@StripSphere@@QAEXHHPAD@Z	80	4	e7a36cf78479328e919d23dd2290872c9d53ab664e591de70150da82badcbb65
 cshell.dll	CameraSway.obj	?StartPickup@CameraSway@@QAEXE@Z	69	4	af0ff5439963767457709e63313da23382a6292190e2de1ba9c6c87dc6a1927e
 cshell.dll	MapErrors.obj	?UpdateMapErrors@@YAXM@Z	38	4	409303c5035263c102682239f8d654e7e194daae6235aff347c036576a261d96
@@ -1942,6 +1948,8 @@ cshell.dll	MessageWindow.obj	?GetScaleY@MessageWindow@@QAEMXZ	15	4	e00e5eb944418
 cshell.dll	MessageWindow.obj	?GetScaleY@MessageWindow@@QAEMXZ	47	4	eccdfb58c503250cfa8094f5caf5a903dbabcf1c4e89d7afa81889bcd85bccce
 cshell.dll	SceneLight.obj	?Update@SceneLight@@UAEXM@Z	6	4	5d96a77c55b4ac1eea2d77815396c4349292b85e3b07beaca6aff933e7ef8752
 cshell.dll	SceneLight.obj	?Update@SceneLight@@UAEXM@Z	186	4	d88c86f15bbea365d658ad95a81d45367c465f7af6f7264fb077f01747ddc77d
+cshell.dll	PlayerMenu.obj	?Draw@PlayerMenu@@UAEXPAUHSURFACE_t@@@Z	284	4	19b75e139c340dcd72894d35d094ad131c20823712f7ccba4687b340e2cc26c2
+cshell.dll	PlayerMenu.obj	?Draw@PlayerMenu@@UAEXPAUHSURFACE_t@@@Z	361	4	fca31f1667a6aa1bba12fca4e4ea1becd503379d80da3213af07f6cc5702828d
 cshell.dll	MenuListBox.obj	?DrawPicture@MenuListBox@@QAEHPAUHSURFACE_t@@KKMMH@Z	249	8	e163f8cb0f7067a7fc78ca859a77f849aea3214f38fb75b884e4a16be725c905
 cshell.dll	MenuListBox.obj	?OnKey@MenuListBox@@UAE_NH@Z	238	4	75e253f50979177eba47b2d0805ad36038789108924514d2a761a70de057d16f
 cshell.dll	MenuListBox.obj	?OnKey@MenuListBox@@UAE_NH@Z	305	4	ebacf6c4f9768eaa9b399cd9c7f6d8a8a3c2344e21cefbf511060ff0b1cb6109
@@ -1970,6 +1978,9 @@ cshell.dll	CreditsMenu.obj	?TurnVector@@YAXPAV?$_CVector@M@@MMMM0@Z	275	4	df3f61
 cshell.dll	CreditsMenu.obj	?PointAt@CreditsCamera@@QAEXPAVDObject@@@Z	134	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 cshell.dll	CreditsMenu.obj	?Draw@CreditsText@@QAEXPAUHSURFACE_t@@PAVDisplayMgr@@PAVBitmapFont@@M@Z	27	4	80c8a717ccd70c8809eb78e6a9591c003e11c721fe0ccaf62fd592abda1a5593
 cshell.dll	CreditsMenu.obj	?Draw@CreditsText@@QAEXPAUHSURFACE_t@@PAVDisplayMgr@@PAVBitmapFont@@M@Z	81	4	c0e336a5f371ef22cd534e094269f2c1a9635cd080b71ffa671086832d3b60b7
+cshell.dll	CharacterModels.obj	?Update@AvatarHead@@QAEXM@Z	34	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
+cshell.dll	CharacterModels.obj	?Update@AvatarHead@@QAEXM@Z	118	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
+cshell.dll	CharacterModels.obj	?Update@AvatarHead@@QAEXM@Z	136	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 cshell.dll	CharacterMenu.obj	?DrawMessage@CharacterMenu@@QAEXPAUHSURFACE_t@@PAVMenuFont@@@Z	90	4	89a0636b40f7f5be7beca3df1c5352427cae3f2f05cd52cdd9044e4184e072fa
 cshell.dll	CharacterMenu.obj	?DrawMessage@CharacterMenu@@QAEXPAUHSURFACE_t@@PAVMenuFont@@@Z	170	4	9b9ba346be908602f08cc9df103cd4c6463bea6db69062bc77e7819ac69f1200
 cshell.dll	CharacterMenu.obj	?DrawMessage@CharacterMenu@@QAEXPAUHSURFACE_t@@PAVMenuFont@@@Z	176	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57

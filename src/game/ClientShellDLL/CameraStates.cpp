@@ -12,7 +12,7 @@
 #include "NetClient.h"
 #include "Print.h"
 #include "Random.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "Settings.h"
 #include "SaveLoad.h"
 #include "ShellParts.h"
@@ -221,8 +221,8 @@ void ChaseCamera::Update(float fTime, DVector *pPos, Rotation *pRot, float *pFov
 	DVector vEnd;
 	VEC_ADDSCALED(vEnd, vPos, vForward, CHASE_DIST);
 
-	RayHit hit;
-	hit.CastTo(vPos, vEnd, 3, FilterOtherWorld, hTarget, 0x6003);
+	TraceInfo hit;
+	hit.Trace(vPos, vEnd, 3, FilterOtherWorld, hTarget, 0x6003);
 
 	float fDist = CHASE_DIST;
 	if(hit.m_fFraction < 1.0f)
@@ -493,11 +493,11 @@ void DeathCamera::Update(float fTime, DVector *pPos, Rotation *pRot, float *pFov
 
 	DVector vPlayer, vDir;
 	g_pClientDE->GetObjectPos(hPlayer, &vPlayer);
-	RayHit hit;
+	TraceInfo hit;
 	VEC_SUB(vDir, vPos, vPlayer);
 	float fDist = VEC_MAG(vDir);
 	vDir *= 1.0f / fDist;
-	hit.Cast(vPlayer, vDir, fDist + 12.0f, 6, FilterObject, 0, hPlayer != 0);
+	hit.TraceDir(vPlayer, vDir, fDist + 12.0f, 6, FilterObject, 0, hPlayer != 0);
 
 	if(hit.m_fFraction < 1.0f)
 	{

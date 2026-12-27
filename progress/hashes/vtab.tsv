@@ -500,6 +500,7 @@ W	client.exe	?OnCommandStringPacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient@@@Z
 W	client.exe	?OnConnectStagePacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient@@@Z	67,72+0,86+0,91+0,96+0,101+0,107	c26330328887caa315535d2ae9cd0b66eafb08dea27a09f7e5ad3b4dda8fb7d1
 W	client.exe	?OnConsoleVar@@YAKPAVCClientShell@@PAVCPacket@@@Z	12,21,89,94+0,108+0,113+0,118+0,123+0,129,206,211+0,225+0,230+0,235+0,240+0,246,276+0,281	e5824c2fc853763d1ac95ec10b2c04076c58a6a0528a2d83ad172b13725977c7
 W	client.exe	?OnConsoleVarPacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient@@@Z	12,21,89,94+0,108+0,113+0,118+0,123+0,129,206,211+0,225+0,230+0,235+0,240+0,246,287	c4c6d21fd6cf194e9de6114f1025cfbab84becfdac6ffe523b1698363afedc94
+W	client.exe	?OnFileTransferDone@CClientShell@@QAEXPAVCBaseConn@@@Z	1+0,13	ba75f86a310814600a64c5dc44901738d1d5bede769ad3fa8ea1de37c4524644
 W	client.exe	?OnHelloPacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient@@@Z	70,75+0,89+0,94+0,99+0,104+0,110,137,156	c5667acc7cf52f9220cc3b5b9e84de0ed75b646000e0ffe9fe4f53db8560fa2c
 W	client.exe	?OnInstantSpecialEffect@@YAKPAVCClientShell@@PAVCPacket@@@Z	28	875735cf015e73873e298d1b21764ec846dbb0d68231efd37ec76ac9e52fca86
 W	client.exe	?OnLoadWorldPacket@@YAKPAVCClientShell@@PAVCPacket@@@Z	60,84,186,228,233+0,247+0,252+0,257+0,262+0,268,303	81928ab738aa297e055779bcf977c02dccf508d776b41538ae113fb0dbdfda5f
@@ -3304,6 +3305,7 @@ T	cshell.dll	??_7ObjectMotion@@6B@	6	e8bc0fc0970207bbb3bc55499ed0662e66c0568a04f
 T	cshell.dll	??_7OffsetMotion@@6B@	6	9054bece53ed35be9836452746c6924f9be197ed6a66ca4d081b7b4021e1a174
 T	cshell.dll	??_7OrbitTrail@@6B@	2	832b44bb853b97e80c5f48da15e9c1674ebe663262de1328316e0affac5b3307
 T	cshell.dll	??_7OrbitVisual@@6B@	7	a24bd51aba95c5b4fbb781639258d8d927f4311237e9dde216c03a5b3c5f3586
+T	cshell.dll	??_7Particle@@6B@	3	4a64a2f09806d490399930071d52f56ddc12a36d27a844e986e1d93fa1e0a214
 T	cshell.dll	??_7ParticleEmitter@@6B@	2	c1468bfe0b922889fd7420ba13357b496fb6f7a16a38ea3b06285bf286bd4379
 T	cshell.dll	??_7ParticleEmitterCreator@@6B@	5	ca29172261a43596712551b7cf15b0eec44af04d87371202527e74702a5785d4
 T	cshell.dll	??_7ParticleSystemCreator@@6B@	5	f546e264dcd15ab28487c4fd5fe566865ba4c9c3eb21dd6ecf5c805cb05d43d1
@@ -3755,6 +3757,7 @@ W	cshell.dll	??1ObjectMotion@@UAE@XZ	31+0,46,64	fae88148aaf5b23394906e44b585d51e
 W	cshell.dll	??1OffsetMotion@@UAE@XZ	31+0,74	245270712bfc1c4f4eec77ea17d1e2053e61aad6996563bcb16830dd42b0c6c6
 W	cshell.dll	??1OrbitTrail@@QAE@XZ	6+0,11,28	6eb1efb1e7bf18832305d47f1acf8a9001e5ebf3be8c4f4117097d1eb7e2ab88
 W	cshell.dll	??1PamphletViewer@@QAE@XZ	38	668126d40fce7d1018c75a14413304d56631f1588f74bda2bb63f76b6ec80b0d
+W	cshell.dll	??1Particle@@UAE@XZ	32+0,170	2b48d8460b7263cfef701cd010034eea25ca8b1214c9848389f60b9db9be5118
 W	cshell.dll	??1ParticleEmitter@@QAE@XZ	5+0,10	d7c28bf2518df6e86585c52ac8fdf357087a5ff5b2ed78a084f445be4bae4ab0
 W	cshell.dll	??1PickupItemCreator@@QAE@XZ	33+0	d06d3bbe5bec0b93b45f66cae020cbc02d887496e3ddfe96766149171208430c
 W	cshell.dll	??1PlasmaSphere@@QAE@XZ	31+0,93+0	80904b4f7fff7316697ff8a637252e5b777dad7f1a3e6efc20dedf418acaead3
@@ -3846,6 +3849,8 @@ W	cshell.dll	?AddActions@KeyBindings@@QAEXPAUDeviceBinding_t@@@Z	38	0a9b4dd609f5
 W	cshell.dll	?AddAllActions@KeyBindings@@QAEXPAUDeviceBinding_t@@@Z	16	833295623ee7df43508b7c419cb4265514a209a5417607fe4fa50f6af36abd5a
 W	cshell.dll	?AddAllTriggers@KeyBindings@@QAEXPAUDeviceBinding_t@@H@Z	22	3ee6d131aa0c4c7a82b69f30162ab35e5155cbbe3e5a585525fc9d8ec81f1a57
 W	cshell.dll	?AddBall@PlasmaBallCreator@@QAEXAAVObjectRef@@PADPAV?$_CVector@M@@@Z	94	327954ee3b0110bcff0da802f851a2f2fd01f5750141b8de6ab84dcd608f4592
+W	cshell.dll	?AddBallSpark@PlasmaBallCreator@@QAEXPAV?$_CVector@M@@0@Z	8,23,35+0,71+0,103,112+0,179,198+0,221,231	b5048eb4f7ca47938f3ce8b4da62258fbe0f3513264b7591fafa90eb7fa83c18
+W	cshell.dll	?AddBallSparks@PlasmaBallCreator@@QAEXPAV?$_CVector@M@@@Z	25,47+0,56,70+0,79,99	916468dcc4b7845a05c6ba677401102ec2c2bdf70dec263175df3fcc5e84e61b
 W	cshell.dll	?AddBand@MusicPlayer@@QAEHXZ	60,109,153,172,183,204	5977a5ccd2dc12bd170743fe73cfc6bf94d850ea7fc83d9caf728f3012650873
 W	cshell.dll	?AddBarrelFlame@@YAPAVBarrelFlame@@PAVBarrelFlameInfo@@@Z	81,185+0,240	c32937476ff6a392ba30c7ecdf6f430f90133f654f202205dff6dd5aed346541
 W	cshell.dll	?AddBlast@SphereBlastCreator@@QAEXPAV?$_CVector@M@@HME@Z	93	0201638e0af7fa3e02e5fc18f4b5cff944be965fc2bb1c80d7f273611e556a31
@@ -3868,6 +3873,7 @@ W	cshell.dll	?AddGib@FlyingGibCreator@@UAEXPAVDObject@@PAV?$_CVector@M@@HMMMM_N@
 W	cshell.dll	?AddGrowingMark@@YAPAVGrowingMark@@V?$_CVector@M@@0PADKHMMM@Z	63+0,68,74+0,188,230+0,243+0,309	a514626cbcd2f21b1872081a76a7c6485bd7ecde6741b7489126c2c72b8f6963
 W	cshell.dll	?AddItem@MenuListBox@@QAE_NPAD00H_N1@Z	21,167,181	b54791a2d830cd0a6d9ff238bbf6b96fb51839f7d6068ba20f6d0644e9e959d1
 W	cshell.dll	?AddItem@MenuListBox@@QAE_NPADH_N1@Z	18,93,125	b54791a2d830cd0a6d9ff238bbf6b96fb51839f7d6068ba20f6d0644e9e959d1
+W	cshell.dll	?AddLevels@HostMenu@@QAEXXZ	78+10592,105+4240,110+10592,117+10592,140+4240,151+10592,168+4366,173+10592,180+10592,254+0,266+0,329+10592,355+4240,376+4240,388+10592,404+4366,410+10592	ce397d3a1e1d4da0e81d1d553449c2bd4b397e64a90f346b9d3540793c6b7bc1
 W	cshell.dll	?AddMapError@@YAXPAD@Z	10,48	1db8eb4791fa78f5dcddf30852ed0e686e8bf3e5d53911d6010bc9e0c42c3389
 W	cshell.dll	?AddMark@ZeroCannonShot@@QAEXV?$_CVector@M@@0K@Z	19+0,81,147	b66ef9d7c0353e0b00fd9f3ab1dc5d4556369b7f63928bce79c2ea5524b334c0
 W	cshell.dll	?AddMarks@MagmaCannonShot@@QAEXV?$_CVector@M@@0K@Z	28+0,236,251,324,342+0,364+0,373+0,393+0,407+0	6777695b761e3640b069bb3f6e41c5a1893b97d9db850d1f2cb6ecb098da6a03
@@ -4024,6 +4030,7 @@ W	cshell.dll	?Create@FireBurstCreator@@UAEXAAVObjectRef@@EPAVLMessage@@@Z	33+0,5
 W	cshell.dll	?Create@FlameColumnCreator@@UAEXAAVObjectRef@@EPAVLMessage@@@Z	13+0,25+0,46+0,63+0,75+0,91+0,125+0,153	c0a7f8768f7a91653c270fd39d40dc5b15827839dfa8c8764424d116664dc009
 W	cshell.dll	?Create@FlameRing@@QAEXVObjectRef@@@Z	12,28	9d559b26cdbb2d62a6e1b75bab3eba63761fe74be65f629c9bfc8dcb524ce232
 W	cshell.dll	?Create@FlameSpawn@@QAEPAVParticle@@PAVCanvas@@@Z	55,134,148,412,423	b00fe0c62a2f22b738f5ff79450994df521d9119cf378ab15a5b7cb95e8d3497
+W	cshell.dll	?Create@FlameTail@@QAEXPAV?$_CVector@M@@0M@Z	15,27+0,41+0,105+0,111+4,124+0,137+0,155+0,172+4,177+0,182+0,200+0,213+0,267+0,300,309	76a4a85b74c8ff839915cedaba8438c52a63546156a51869071cb2cc90ed6947
 W	cshell.dll	?Create@FlameTube@@QAEXVObjectRef@@@Z	38	931783c2c7d2f7905a4055ddcf0fb34e257149415a57f959fa6feb4cc1f47802
 W	cshell.dll	?Create@FlashEffectCreator@@UAEXAAVObjectRef@@EPAVLMessage@@@Z	70,119+0	5c693a5608e61efa8d4dad03dd064a02bba764f1287b7998fe82314597c0faef
 W	cshell.dll	?Create@FlyingDebrisCreator@@UAEXAAVObjectRef@@EPAVLMessage@@@Z	21+0,33+0,52+0,75+0,92+0,104+0,120+0,141+0,166+0,187+0,221+0,362	deabd67fb2886a5a4ec5591dde56edf05aa1baee19d4900fc3559dbbad8ff6fc
@@ -4154,6 +4161,7 @@ W	cshell.dll	?Draw@MessageWindow@@UAEXPAUHSURFACE_t@@@Z	40,65,166+0,201+0,231+0,
 W	cshell.dll	?Draw@PamphletViewer@@QAEXXZ	41,72+0,94+0,108,229+0,247,362,389	f4f373665542c185df0b3213b139947d068797edf6e2d32d322ab51d58c21daa
 W	cshell.dll	?Draw@PauseScreen@@UAEXPAUHSURFACE_t@@@Z	22+0,57+0,63+0,104+0,135+0,141+0,182+0,195+0,226+0	a0afa2c0b6b1d4826ccb0f9ec24d1d4bf739249afc11cc9cc9ed9a9a77376bc7
 W	cshell.dll	?Draw@PauseTextScreen@@UAEXPAUHSURFACE_t@@@Z	20+0,25,46+0,56+0,62+0,94+0,100+0,119	18aacb48a1d2bbc95d18b8d9679bff46e143516ba7195ea27b00b77204233f7d
+W	cshell.dll	?Draw@PlayerMenu@@UAEXPAUHSURFACE_t@@@Z	194,205,248+0,266+0,284+0,314+0,341+0,361+0,383+0,403+0,424,494,512,545,552,558+0	f8c87a866d1401e9d8e6e89fc013874b34837c3c1c9eb1f339400ad1a7910e19
 W	cshell.dll	?Draw@SaveGameMenu@@UAEXPAUHSURFACE_t@@@Z	14,48,57	3e5c9aa14684d57e8fefffad7237d41c24b721d277ff459d1ed235ce9770e7d6
 W	cshell.dll	?Draw@Stage@@QAEXPAUHSURFACE_t@@PAD@Z	112+0,135,159,196,206,225,235,254,264,283,293,315,325,347,357,379,389,411,462,480,519+0,548,571+0,600,623+0,652,670+0,685+0,717,729+0,742+0,750+0,782,832+0,876+0,899+0,933,949+0,981	5c99ac72f04d915f575868bd93b14d2641b49c8ca7339ca297076e6ccdb49123
 W	cshell.dll	?Draw@UserMapsMenu@@UAEXPAUHSURFACE_t@@@Z	23	f2c441fafaae0f609ccdbb0b4122f59314756cc20afe75fdffd2dc591ea78466
@@ -4429,6 +4437,7 @@ W	cshell.dll	?Init@TwisterShot@@UAEXPAD@Z	23+0,36+0,68	f9b73b9d7dc163a0d2f71d93d
 W	cshell.dll	?Init@UserMapsMenu@@UAEXPAVClientDE@@PAVMenuMgr@@PAVDisplayMgr@@PAVMenu@@@Z	80	90b7858b4f43bd1d4af9cc7f70e360a4791fd98fca757a6383554ed9ce1ffdd1
 W	cshell.dll	?Init@WeaponMgr@@QAEXPAVCClientShell@@@Z	27,72,126,177,228,279,330,381,432,483,534,585,636,687	e7a209dae12daf8d0a6b9d4e1cc2dedeff9a284eab5e7368b361b9bb2dd326f0
 W	cshell.dll	?InitEffects@@YAXXZ	56	d84856fae8fe632a6299499544cc9bee58d3b7dfd1b0777c19340fad8c1bfb8a
+W	cshell.dll	?InitItem@ClientSettings@@QAEXHH@Z	36,138+0,160+0,177+0,225+0,261+0,330,379,413,452	2058c4b15ad4cf5e296635aa3b2eccf515ead5c6f819e575c90f70ca5e08768a
 W	cshell.dll	?InitMapErrors@@YAXXZ	160,170+0,182+0,194+0,211,217+0,222+0	c515cd1ca7f04a3fde2c2dc215eee35f808784f69727953efbee675b3127a96d
 W	cshell.dll	?InitMonsterHealth@@YAXXZ	78,88+0,100+0,112+0,129,135+0,140+0,163+0,168,189+0,239+0,244+0,267+0,272,283+0,343+0,348+0,371+0,376,387+0,447+0,452+0,475+0,480,501+0,551+0,556+0,579+0,584,595+0,655+0,660+0,683+0,688,713+0	af0a5779fd2c5c54310a75984fbf0409778edb835d085ecdc2f65d2a7494cce8
 W	cshell.dll	?InitObject@CRotatingCamera@@UAE_NPAVDObject@@KKKK@Z	28	29c739d3618bd3705bc077a92a31786282f1cdb555db51a09d9732c2ff8b6fa1
@@ -4509,6 +4518,7 @@ W	cshell.dll	?Load@KeyFrame@@QAEXPAVLMessage@@@Z	5+0,24+0,40+0	0389747fcff0d7cac
 W	cshell.dll	?Load@KeyFramePath@@QAEXPAVLMessage@@@Z	5+0,25+0,40+0	0389747fcff0d7cac61088aef6ddf1102c9c3cb5f4563fac1d80e2913a721e61
 W	cshell.dll	?Load@KeysMenu@@UAEXXZ	14,28+0,33+0,65,178,185	6eb6c116bb616c970d6f7df64634fbeba9224f9846caf3a201cbff310db8b6e6
 W	cshell.dll	?Load@LoadGameMenu@@UAEXXZ	18,31+0,36+0,70,133+0,138+0,167,230+0,235+0,265,340+0,351+0,378+0,389+0,459+0,470+0,510+0,521+0,572,586,595,603	8eec66e24538d91d08a001590309e8892096557073bd0571e790a7503c6d0cac
+W	cshell.dll	?Load@MainMenu@@UAEXXZ	7,12+0,17+0,35+0,40+0,146+0,151+0,156+0,161+0,204,258+0,346+0,351+0,356+0,361+0,392,456+0,529+0,534+0,539+0,544+0,575,639+0,712+0,717+0,722+0,727+0,762,826+0,899+0,904+0,909+0,914+0,945,1004+0	379d49ebc080f6ef5b16c6d6d812ca6139f126273c3323974ae64b07d59459ee
 W	cshell.dll	?Load@MultiplayerMenu@@UAEXXZ	6,19+0,24+0,57,120+0,125+0,155,218+0,223+0,253,316+0,321+0,351	b307161ff32fd31f4fd0b1f8b2f7fb2ee55ebf04cb0a7036c92af36df88c2170
 W	cshell.dll	?Load@NewGameMenu@@UAEXXZ	36,72,125,172,219,266,313,366+0,371+0,404,458+0,463+0,491,545+0,550+0,578,632+0,637+0,665,719+0,724+0,752,804+0,809+0,814+0,846	5317b3eb52063a6a6e7d55c3bc50cdb27b91059c296aed8cfa6a74d9424f7e7f
 W	cshell.dll	?Load@PamphletViewer@@QAEXPAVLMessage@@@Z	7,13+0,38+0,71+0,86+0,109+0	d26b92e6ece8a09449379c445e79ccd1d3292f77e3544085bd1bcb56bcdd03a1
@@ -4596,6 +4606,8 @@ W	cshell.dll	?NextCharacter@CharacterMenu@@QAEXXZ	21+4	e6a6b1349641df6ad19ce06a6
 W	cshell.dll	?NextMonster@@YAXHPAPAD@Z	5	8bcaff88d6f4bfa59f3360226fd9f9ed15578748fe902f438cee01b9156cec79
 W	cshell.dll	?NextPamphlet@PamphletViewer@@QAEXXZ	104,150,169,178+0,187,194	d0623b3464d095b50681beff6baa738ec2a123edf983fa43138e8a685c1f4413
 W	cshell.dll	?NextRealm@IntermissionMenu@@QAEXXZ	94	c49e0a1a65da18526291dfb88f36accebc79134391082170a260283543fc5ca1
+W	cshell.dll	?Normalize@?$_CVector@M@@QAEMXZ	32+0,47+0,76+0	89444fc87324d196807b03630915b64cc90bd58fd617895e7b964d21f4848312
+W	cshell.dll	?OnAnimDoneKey@ClientWeapon@@QAEHHPAPADH@Z	54,101,113,133	dd8e276f7b8888f05ec7720fc06b4dc4ed6ae1148c6cfd78958ab2a51abc2553
 W	cshell.dll	?OnAnimEnd@PunisherWeapon@@UAEXXZ	4,27,54	7fb21c0744f0687371045b5d26b24629dbec5ec933d03c27ede60c61bb0a2c8d
 W	cshell.dll	?OnAnimEnd@ThornBladeWeapon@@UAEXXZ	4,19	64a0397393f4d0b7ef10d6a9a293f602868dbdc4d1110aa5b7788dc76098dc01
 W	cshell.dll	?OnAnimEnd@ZeroCannonClientWeapon@@UAEXXZ	27,47,54	6bad558e6b0504f9fbdd45e7e4c3b2a6e5b06e6361f0dc932425fd5248751bcc
@@ -4757,6 +4769,7 @@ W	cshell.dll	?OnSpeech@@YAXPAVMenuCheckBox@@@Z	6+0,29,41	5216b901be2c38cfa6eceb5
 W	cshell.dll	?OnSubtitles@@YAXPAVMenuCheckBox@@@Z	6+0,29,41	5216b901be2c38cfa6eceb52b50125f8e6e2468a9e4d36526ba3065ed972f6cb
 W	cshell.dll	?OnSuicidePenalty@@YAXPAVMenuEditBox@@@Z	29+0,38	75eaec2684761f710f6fbcf1dca36098b5b87ca2f9f6da4a1d4bf1dea9b47a04
 W	cshell.dll	?OnTeamplay@@YAXPAVMenuOptionList@@@Z	33+0,49	75eaec2684761f710f6fbcf1dca36098b5b87ca2f9f6da4a1d4bf1dea9b47a04
+W	cshell.dll	?OnTextureSize@@YAXPAVMenuOptionList@@@Z	59+0,68	75eaec2684761f710f6fbcf1dca36098b5b87ca2f9f6da4a1d4bf1dea9b47a04
 W	cshell.dll	?OnTimeLimit@@YAXPAVMenuEditBox@@@Z	29+0,38	75eaec2684761f710f6fbcf1dca36098b5b87ca2f9f6da4a1d4bf1dea9b47a04
 W	cshell.dll	?OnTouch@MovingObject@@UAEXPAVCollisionInfo@@M@Z	12+0,37+0	3f0fd1f3644cb88308e409fb42537b70e90c82e8f327ad9243bcfc735eba3eb4
 W	cshell.dll	?OnTripleBuf@@YAXPAVMenuCheckBox@@@Z	20+0,40,47,62,69	9811c010bc07c788ed072c7be0f388589c7f1818f94cd69e210ea0b22bfd78a6
@@ -4849,6 +4862,7 @@ W	cshell.dll	?Print@BitmapFont@@QAAXPAUHSURFACE_t@@HHPADZZ	53	dedce5074079fa8617
 W	cshell.dll	?Print@ScreenText@@QAEXPADMHH@Z	30,59+0,83,96,118,185,200+0,237+0,364,377+0,400+0,456+0,493+0,604,641,672	31b4c9efc45b7c48f875bf1b0f5f1addd14f0507b2a1a5845c2630dfc75140fe
 W	cshell.dll	?PrintAligned@BitmapFont@@QAAXPAUHSURFACE_t@@HHHPADZZ	62,68	dd5cf0a394eb8f90eb10841547bfb71c8a0c1f963d08c3ac05fb4104aa64ff7a
 W	cshell.dll	?PrintAlignedV@BitmapFont@@QAEXPAUHSURFACE_t@@HHHPAD1@Z	63,72	dd5cf0a394eb8f90eb10841547bfb71c8a0c1f963d08c3ac05fb4104aa64ff7a
+W	cshell.dll	?PrintInputLock@@YAXHKPADZZ	45+0,187+0	47d44c6ec114d159cc9ab4a6715771bceea545a8c1b9d22a851ca08d7d883d1b
 W	cshell.dll	?Project@HudView@@QAE_NV?$_CVector@M@@PAM1PAV2@@Z	23,32+0,52+0	2904d2a1141def8645736507e420daba6f192b8128ebbba3f3fef71be4d073cf
 W	cshell.dll	?QueryInterface@MusicFileStream@@UAGJABU_GUID@@PAPAX@Z	12+0,30+0,50+0	7b350a1929b1a620f425091371a637f16de7dfcf14cfce18c6df29c832906d9b
 W	cshell.dll	?QueryInterface@MusicLoader@@UAGJABU_GUID@@PAPAX@Z	12+0,32+0	412639efa564c63f7d4fee9fb1ce1f63e2a499261aef2103afd963fec1ec4bee
@@ -4889,6 +4903,7 @@ W	cshell.dll	?ReadFloat@SaveIO@@QAE_NPAXPAM@Z	40+0	27aab0afcddd24f4c35a51d7ab597
 W	cshell.dll	?ReadGameLater@LoadGameMenu@@QAEXXZ	1+0,36,44	9f41982ee6b90b197afa054292988dd279f2d2ab12f389cfb1e9ae4c9c83a2d9
 W	cshell.dll	?ReadGameLater@SaveGameMenu@@QAEXXZ	1+0,33,41	538ef47b8d1c4819e8f2956a628a729da5c557e77a9cec0f0cd3109c6a6fd29b
 W	cshell.dll	?ReadInfoChange@CClientShell@@QAEXPAVLMessage@@@Z	5+0,36+0,65+0,94+0	14c77a030a7297b0a24c8bd2e2ba03c1b69425b3065d46b053f8f8516eccc5d2
+W	cshell.dll	?ReadItem@ClientSettings@@QAEXHH@Z	24,56+0,80+0,128+0,157+0,165+0,195+0,215+0,282,325,353,386	4f815a7f02367ee116eebd33a57ce8d95d5ba3e0687f385a8f33665bf40bb288
 W	cshell.dll	?ReadKeys@HudMgr@@QAEXXZ	35+0	590b365794a28b19e104b3d075b963d07b8639abd5a5da4b99d4ad564cde4e39
 W	cshell.dll	?ReadLevelMusic@MusicMgr@@QAEXXZ	32,51	81a45bde1d69e3059fc3c673db8d85a2bf0de5382fff9fff062076f4829720d5
 W	cshell.dll	?ReadLevelVars@CClientShell@@QAEXXZ	13+0,25+0,36+0,41+0,52+0,57+0,68+0,73+0,84+0,89+0,104+0,135+0,140+0,163+0,181+0,186+0,209+0,227+0,232+0,255+0,273+0,278+0,301+0,319+0,324+0,348+0,360+0,395+0,419+0,424+0,448+0,460+0,506+0,525+0,537+0,556+0,561+0,572+0,577+0,600+0,618+0,623+0,646+0,664+0,669+0,692+0,710+0,715+0,730+0,738+0,759+0,771+0,790+0,795+0,810+0,822+0,844+0,856+0,878+0,883,889+0,898,908+0,915,930+0,935	524a7fb5a1e19a526edf39ef1aec0f86b129feaa8866b171b19874eae63a6ef6
@@ -4910,6 +4925,7 @@ W	cshell.dll	?ReadVelocity@MoveMgr@@QAEXPAVLMessage@@@Z	15+0,36+0	3426fff58dc4c3
 W	cshell.dll	?ReadWord@SaveIO@@QAE_NPAXPAG@Z	33+0	27aab0afcddd24f4c35a51d7ab597704d4f91044ba438ee822d9503f4f6a39b2
 W	cshell.dll	?Record@@YAXHPAPAD@Z	8+0,13,37+0,47,56+0,61	4ed7f0a980cbea537c14548758c0636371890669da70c63985f40efcd5b5eb58
 W	cshell.dll	?RegisterConsoleCommands@@YAXPAVClientDE@@@Z	14+0,24+0,35+0,45+0,56+0,66+0,77+0,87+0,98+0,108+0,119+0,129+0,140+0,150+0,161+0,171+0,182+0,192+0,203+0,213+0,224+0,234+0,245+0,255+0,266+0,276+0,287+0,297+0,308+0,318+0,329+0,339+0,350+0,362+0,371+0,381+0,392+0,402+0,413+0,423+0,434+0,444+0,455+0,465+0,476+0,486+0,497+0,507+0,518+0,528+0,539+0,549+0,560+0,570+0,581+0,591+0,602+0,612+0,623+0,633+0,644+0,654+0,665+0,675+0,686+0,698+0,707+0,717+0,728+0,738+0,749+0,759+0,770+0,780+0,791+0,801+0,812+0,822+0,833+0,843+0,854+0,864+0,875+0,885+0,896+0,906+0,917+0,927+0,938+0,948+0,959+0,969+0,980+0,990+0,1001+0,1011+0,1022+0,1034+0,1043+0,1053+0,1064+0,1074+0,1085+0,1095+0,1106+0,1116+0,1127+0,1137+0,1148+0,1158+0,1169+0,1179+0,1190+0,1200+0,1211+0,1221+0,1232+0,1242+0,1253+0,1263+0,1274+0,1284+0,1295+0,1305+0,1316+0,1326+0,1337+0,1347+0	a04e1bb2779ff6d6d08a847c0c2e909d8059bc91d8f48234a839550d14e1a25f
+W	cshell.dll	?Release@CanvasParticle@@UAEXXZ	27+0	590b365794a28b19e104b3d075b963d07b8639abd5a5da4b99d4ad564cde4e39
 W	cshell.dll	?Release@MusicFileStream@@UAGKXZ	12+0,27	b03a099de76f04f447481ae87ab42bd52a7b32963bdb5205af014908c12f6cb6
 W	cshell.dll	?Release@MusicLoader@@UAGKXZ	3+0,26+0,33+0,62	dec3885e94015f6349bbf8fdd1ba5c43f02b796077649ba03f5deda2b0304b39
 W	cshell.dll	?Release@ScourgeWeapon@@QAEXXZ	5+0,10,17,24	7d96e489d9a00831d03c5b5f19bf1c86e0360292f30b4cb7e2e09fc2cb36a15a
@@ -5068,6 +5084,7 @@ W	cshell.dll	?SetFOV@HudView@@QAEXMHH@Z	36+0	590b365794a28b19e104b3d075b963d07b8
 W	cshell.dll	?SetFOV@InterfaceMenu@@QAEXPAD@Z	42,54,62+0,67,86+0,98,104+0,117+0,125	1558136fe925ad8f29fa5eeb41adef6d921f2a71ad9a3cce9a77351307184636
 W	cshell.dll	?SetFOV@SceneCamera@@QAEXM@Z	6+0,33+0	a9cf391ec47d1c165ce364eefb6cb5e89d1325e8cc656ff227b968816bebb172
 W	cshell.dll	?SetFlags@PlayerView@@QAEXKK_N@Z	67+0,106+0,111,129+0,134+0,147+0,152+0,166+0,171+0,185+0,198+0,203+0,216+0,221+0,235+0,240+0,254+0,259+0,266,283,295+0,302+0,321+0,346,361	3e395bb80f18130455b71e564ad9845049d13e5a2fae72ae77e5499875e0c78d
+W	cshell.dll	?SetFloat@ClientSettings@@QAEXHHM@Z	35,82+0,100+0,131+0,162+0,241,289,322,360	682c48c38965d211bc1396b9621f90889912bd1a9b763c73ca041e4fe4b2c92b
 W	cshell.dll	?SetFog@@YAXPAUFogSettings@@DMMV?$_CVector@M@@DMMD@Z	6+0,37+0,71+0	2e3b1802bca982c422d77fe7e718a44ba4e5e5db8c731554d0e357f216ad105b
 W	cshell.dll	?SetFolder@UserMapsMenu@@QAEXPAD@Z	12,25+0,30+0,60,120+0,166,181	090aace57a65733cf39f65a997e33795d91ad4903d3cc9e4c947e87f77921c3f
 W	cshell.dll	?SetFont@MenuDialog@@QAEXPAVMenuFont@@@Z	11	dc0b25f880198b867007ead5bf978421bdae864aa09ab7067c97f2cd70ea8450
@@ -5127,6 +5144,7 @@ W	cshell.dll	?SetStandardMIDI@MusicPlayer@@QAEXH@Z	17,41+0	143199cc6c35a5bf72f30
 W	cshell.dll	?SetState@FlyingStar@@QAEXH@Z	48,74	9eb6b3b82bc39bbd617b67d5b6c43170029dbc3bf13165c43fd417d56b8f3d63
 W	cshell.dll	?SetState@HudChaos@@QAEXH@Z	36	a147121a42d0b4d39e29fabd1b054f4ac50cdbd54bbef40fe8f36d475c73db42
 W	cshell.dll	?SetTestStats@@YAXXZ	1+0,13+12,25+0,39+1,45+12,59+12,72+138,78+0,88+139,101+12,114+0,128+1,134+139,148+139,161+265,167+0,177+266,190+139,203+0,221+1,227+266,241+266,254+392,266+4,276+8,286+400,296+404,306+408,316+412,326+416,335+420,341+424,351+428,361+432,371+436,381+440,390+444,396+448,406+452,416+456,437+266	da6cf29d90fdf05234087c3aab21a4ddadd41e34ec3de1905dd3700e8d670352
+W	cshell.dll	?SetText@ClientSettings@@QAEXHHPAD@Z	35,68+0,86+0,133+0,176+0,242,290,323,361	377e508d9b58f6e631b3f7367628f5b5baf97f13742dbf4d22fe1d4e4cef39ed
 W	cshell.dll	?SetText@MenuDialog@@QAEXPAD@Z	222,286	8c3f8a74d6019d9932ab41af4e1afc63288714b1ceafde3fdd4c1e30c6cc86aa
 W	cshell.dll	?SetTextureWidth@FirePillar@@QAEXM@Z	6+0,36+0	0ce4f20e95f728454c21bae4004d1430dc898d4fb14077a60d4c753194a8d94b
 W	cshell.dll	?SetView@Matrix@@QAEXPAVRotation@@PAV?$_CVector@M@@@Z	128,155	5515a72e1e2d82f7cecab75f0827c6bf382ebf53c8f6aedfe4ebcff7c8dcfec5
@@ -5298,6 +5316,7 @@ W	cshell.dll	?Term@NewGameMenu@@UAEXXZ	6	43839f86a9b83797dac0db797cf19aa1d81437f
 W	cshell.dll	?Term@ParticleEmitter@@UAEXXZ	17	b2998cc7d16159afff2ecceba380d4dfd01eaafaff079ac5c19a2f2124145902
 W	cshell.dll	?Term@PauseScreen@@UAEXXZ	12+0	590b365794a28b19e104b3d075b963d07b8639abd5a5da4b99d4ad564cde4e39
 W	cshell.dll	?Term@PauseTextScreen@@UAEXXZ	14	b021d4788bd337ab26520c46e75d1cb995e3f39da5be492e5a5d6c2e055de557
+W	cshell.dll	?Term@PlayerMenu@@UAEXXZ	9,68,75,134,164+0,178+0,212+0,226+0	856d48f7cc5c48cc377a76eb9dd9d0c5c52e51385d021d65e107f578ff487265
 W	cshell.dll	?Term@PlayerView@@QAEXXZ	27+0,67+0,92,98+0,148,159	1b6ab82ecbc577388d2a878b37b6847e0e9948c80c00c90ea5537491392897d0
 W	cshell.dll	?Term@PreferencesMenu@@UAEXXZ	5	43839f86a9b83797dac0db797cf19aa1d81437f0f9c03aaa040763e873436081
 W	cshell.dll	?Term@SaveGameMenu@@UAEXXZ	7,59+0,81+0,133+0,163+0,254,270+0	a6e2780d617f5f832474c2675a9c9b72ad35eb9d6d078a98c119167f2dfaedef
@@ -5347,10 +5366,12 @@ W	cshell.dll	?Update@?$SfxTimedPoolCreator@VTicklerShot@@@@UAEXM@Z	48,55,70	887e
 W	cshell.dll	?Update@AcidBall@@UAEXM@Z	10+0,34+0,56+0,61+0,88+0,94+0,120+0,161,181,203,222,243,265,287,309,325,337,347+0,368+0,382+0	4baa8ebea2658cd776bf7b0befcef8f8b2f0c06b16207a1a6cb79fcb3f3c0bf5
 W	cshell.dll	?Update@Avatar@@QAEXM@Z	10,28	8b088ef821f4b4a1c3eb0dbfa74d5c5bc6947b3c7a04935f701eb1dbc8b972b1
 W	cshell.dll	?Update@AvatarCube@@QAEXM@Z	13	89f80dda08d49dee1dc470ec0b9088c703e894172df03c1d84c85bab7381bf24
+W	cshell.dll	?Update@AvatarHead@@QAEXM@Z	34+0,58+0,118+0,136+0,146+0,189+0,202+0,228+0,243+0	59c7da9162edd6bf99a852608a685d3181bf00bffb7351889f077f727f9ed7f9
 W	cshell.dll	?Update@BarrelFlameCreator@@UAEXM@Z	1+0,10+4,23+0,36+0,254,259+0,265+4,282+0,295+0	56197dcea226a05010f8882e5b9af951ee2909328f0c68527f9ad2c0e7d646e8
 W	cshell.dll	?Update@BatSwarm@@UAEXM@Z	6+0,36+0,51+0,93,101,119,147,159,167	0ef5915ba8a592a9afdadbfca66aa2ecfdeee6b9288c97a3f0afb54875e26934
 W	cshell.dll	?Update@BeastClawsEffect@@UAEXM@Z	11	8d6c29181cbffa788c7a8a2053651ebfcaba6e9f4b8b7693fb217459a3283ffd
 W	cshell.dll	?Update@BeastClawsWeapon@@UAEXMPAV?$_CVector@M@@PAVRotation@@@Z	23	f9521da516113b7a3ac62b656ffd0fc780c1434e8ccd2e39edca2aabba53f312
+W	cshell.dll	?Update@BlackwellFire@@QAEXM@Z	2+0,37,45,53,61,76,93,100,113	c21b272f005cf197fc35d2b409b564f23b57580a2a56484448e4908b9a884f0d
 W	cshell.dll	?Update@BlackwellFireCreator@@UAEXM@Z	17+0,44,54+0,64+0,81+0,100,124	cd896f39ce59cc1c6294946a9d687bf1b1d8fe179c7fa414407ebeb6876f2b4f
 W	cshell.dll	?Update@BladeCharge@@UAEXM@Z	19+0,25+0,65,90,112,131,154,177,200,222,256+0,290+0	034ffadb9f8fa661078aa283e43056d5bc71c434045bc15558f728777d7108f5
 W	cshell.dll	?Update@BladeDiscCreator@@UAEXM@Z	1+0,80	baca4db46cc7aca6cad7d6299fd16da8600e779a1c0b1be769a5950fa6ffd6f0
@@ -5415,6 +5436,7 @@ W	cshell.dll	?Update@MoveMgr@@QAEXXZ	1+0,38+0,56+0,79+0,98,105,112,121,128,135,1
 W	cshell.dll	?Update@NodeFire@@UAEXM@Z	18+0,62,75+0,103+0,120+0,132+0,151,163,172+0,185+0,200+0,225,247,270,291,313,336,358,376+0,384+0,399+0,413+0	1e04842c0f08be8e7b88361c02c1309ba73158e582aa3a6486ec9e18de2dea04
 W	cshell.dll	?Update@NodeSphereCreator@@UAEXM@Z	4+0,75	f5163d9bc6876d386cc285b1c5323ad6e2b28e0bea9118977e4f744a409930cf
 W	cshell.dll	?Update@ParticleSystem@@UAEXM@Z	19+0,42+0,74+0,112+0,246+0,298+0,313+0,386+0,405+0,430,463+0,478+0,506+0,532+0	a5adcbcfa49a4ff05e59f41841c9c1621d4914079559a5df67fec2e1291be0fe
+W	cshell.dll	?Update@PickupItemCreator@@UAEXM@Z	2+0,7+4,27+0,40+0,56+0,86+0,137+0,151+4,165+0,178+0	b3bdf5e4752b98c03cc271a4254567812c17614e32c23cc6df8a70161e7e1b6b
 W	cshell.dll	?Update@PlasmaBall@@UAEXM@Z	5+0,31+0,39,60+0,131+0,148+0,204,235+0,240+0,260+0,300+0,332+0,360+0	43d7193929771b73b0c756089e279672f5c711792b8f4a247e7bdd5f80e113b7
 W	cshell.dll	?Update@PlasmaSphere@@UAEXPAV?$_CVector@M@@M@Z	2+0,14+4,27+0,40+0,217+0,265+4,307,327,345+0,382+0,388+4,403+0,416+0	8032338419da1b42b96bba721007abae43a3b18fa4fcce928cb9efd1f79a1ea8
 W	cshell.dll	?Update@PlayerSoundCreator@@UAEXM@Z	33+0,53+0	835097525dae96a1bea35c6ef63cebe8f0829771125ae40d9f4d9894d1ef9fa8
@@ -5453,6 +5475,7 @@ W	cshell.dll	?Update@UnipsychoBall@@UAEXM@Z	10+0,53,73,95,114,135,157,179,201,21
 W	cshell.dll	?Update@WaterLeak@@UAEXM@Z	23,32+0,63,121,138,155,171,272,284	cf8940c296e177e0bbf525d6e3ad8eb8809619ed7330bd98ba13242a606f46d3
 W	cshell.dll	?Update@WaterSurface@@QAEXM@Z	25+0,59,85,114+0	b82b73fd4c28de2e50738486c9e795d3f0600c5bb30f152dfaf77b69c0470264
 W	cshell.dll	?Update@WeaponMgr@@QAEXM@Z	11,100,113,185,195,224,248,256	beec2ea678d17d1d8defa6c82fd87467181b15b035f924b0907bbdc0dde6559b
+W	cshell.dll	?Update@WheelTracker@@QAEMPAV?$_CVector@M@@PAVRotation@@@Z	53	4fec13ab76a219d2195d335ef7ece197a57695ae800e5a58c2b06c8fd3fce37f
 W	cshell.dll	?Update@WindExplosion@@UAE_NM@Z	17,35,53	887b43f5f8f900bf70a42fcb3d90f4e39e4c9e019857d802f6bab1ca7a6e516b
 W	cshell.dll	?Update@WindPuff@@QAE_NM@Z	6+0,24+0,47+0,56+0,121,131+0,148+0,154+0,160+0,179+0,185+0,198+0,216+0,245,254+0,272+0,286+0,292+0,298+0,304+0,400+0,435+0,470+0,494+0,540+0	a5c09096ed1f27642a91a28786ec5326333c1862061a71cffc8f64c94e136157
 W	cshell.dll	?Update@ZeroCannonClientWeapon@@UAEXMPAV?$_CVector@M@@PAVRotation@@@Z	22,44+0,56+0,84+0,110+0,119+0,145,157+0,181,205,212,223,237,244,266+0,299+0,342+0,352+0,392	661e395edb8c7a2388d145a1488ba60a09d757b4da0807b199ae9ee57c8a1a2c
@@ -6058,10 +6081,10 @@ W	object.lto	?Attack@PlayerWeapon@@UAE_NPAUWeaponAttack@@@Z	1+0,28,59,71,78,109,
 W	object.lto	?Attack@PunisherWeapon@@UAE_NPAUWeaponAttack@@@Z	9,77	93cd4679c5e353eda27012a9ea90ee03c0437135a530f9e32e7bceea43db0138
 W	object.lto	?Attack@ScourgeWeapon@@UAE_NPAUWeaponAttack@@@Z	10,34	6cadf7bb907c9ca7af636ebc7e6480401e3bc094b6810544f1883b5667c6b952
 W	object.lto	?Attack@SpiritLanceWeapon@@UAE_NPAUWeaponAttack@@@Z	10,30,45,52	900d87c0c6e8a3d919d03cfa39ecf5829b21ae209b3773cf545522de26abf3b8
+W	object.lto	?Attack@StargazeWeapon@@UAE_NPAUWeaponAttack@@@Z	10,33	23f3c5f59d4d3dcfa9c743986660b3d1950f393e67381429234f06261e6683b7
 W	object.lto	?Attack@ThornBladeWeapon@@UAE_NPAUWeaponAttack@@@Z	10,124	93cd4679c5e353eda27012a9ea90ee03c0437135a530f9e32e7bceea43db0138
 W	object.lto	?Attack@TwisterWeapon@@UAE_NPAUWeaponAttack@@@Z	9,32,45	8623f5ae75d19c811c5bf0f6ee795c7fe33c318da8778c82d38f10bb23f59c27
 W	object.lto	?Attack@WindBladeWeapon@@UAE_NPAUWeaponAttack@@@Z	13,39,114+0	127b9013fcc176be43346eab78bcacdbafb5fd67f295138556868b00cb785e94
-W	object.lto	?Attack@ZeroCannonWeapon@@UAE_NPAUWeaponAttack@@@Z	10,33	23f3c5f59d4d3dcfa9c743986660b3d1950f393e67381429234f06261e6683b7
 W	object.lto	?Awaken@CSpawner@@QAEXPAVDObject@@@Z	11+0,36+0,49+0,68+0,89+0,94+0,113+0,132+0,153+0,195+0,207+0,216+0,244+0,262+0,281+0,331+0	b25ec5a09a5e3ac24d17248ea00ea28f91ca79d0c25798325caa5c3b3d08f0a1
 W	object.lto	?BeginRegisterModel@ModelMgr@@QAEPAVGibInfo@@PAD@Z	37+0,42	320ec08dcb0e1feed5c9744cf9594692425d4297edb9a54464170c1b3de94c09
 W	object.lto	?BoxPlaneSides@@YAHPAV?$_CVector@M@@0PAUDPlane_t@@@Z	51+0,109+0,154+0,270+0,294+0	3c6d300bf23041d235ac7375bf2dd431eced9e17c5f12f1cc0066f3e892cf309
@@ -6208,6 +6231,7 @@ W	object.lto	?Damage@CTriggerBrushDamage@@QAEXM@Z	21,31,53+0,70+0,80+4,98+8	25d1
 W	object.lto	?DamageLimb@CBaseMonster@@UAE_NUDamageInfo@@MMH_N@Z	26,118+0,150,258,277+0,307+0,353	e0ab98f6749e23f554c7260527f74ce0d2bf81e7d93c6989309c83a0df4898ed
 W	object.lto	?DamageLimb@CHeadless@@UAE_NUDamageInfo@@MMH_N@Z	33,103+0,108,142+0,174,182+0,187,270+0,322,340+0,386,409+0,414,433+0,438,465+0,471+0,506+0,512+0	b1172726a8eeaf33955cf8515a8853b0f05dc6158437f3ca31ec1ca7645c1a60
 W	object.lto	?DamageLimb@CMeanieBeanie@@UAE_NUDamageInfo@@MMH_N@Z	5+0,22+0,54,146+0,178,294,313+0,335+0,381,418+0,428+0,444+0,454+0,495+0,505+0,530	f72811c304dc7afe5ddd658aeeb40716cd9a0ae6bfe9ed4c5a6785e5639c8efe
+W	object.lto	?DamageObject@CBaseMonster@@QAEHPAVDObject@@PAUDamageInfo@@@Z	19,110	f1d8e57d1bcd3475f9e66d28eaf5473349a1a88821d468d9a9cdc6183793cc66
 W	object.lto	?Deactivate@CBaseSpawner@@UAEXXZ	17+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
 W	object.lto	?DefaultCNodeVolumeConstructor@@YAXPAX@Z	45	1f34be64a87322a066fa5d8629f3dff87555571f8bb0e3dcc92cfb694943e173
 W	object.lto	?DefaultCScriptMgrConstructor@@YAXPAX@Z	46,58+0	6e7a7a1f0bba852dbe30b1cf3a01cc63f1c06f5c2688855912456c7a303bf520
@@ -6302,6 +6326,7 @@ W	object.lto	?Free@SaveFile@@QAEXXZ	71	8b9d27f7af41ac516cab9ae303eecd30576a3487e
 W	object.lto	?Get@Cubic3@@QAEXMPAV?$_CVector@M@@@Z	14,27,39	795ea772d36b83afe8cf331c43e09446290cb453c28bcf45d26c0f08bcb73043
 W	object.lto	?GetAmmo@PlayerWeapon@@QAEHXZ	14	1988e62e078a7f280d91da85f493c9a9ad9c21bf145f9c72e476fb881918be56
 W	object.lto	?GetAnims@PlayerAnims@@QAEXPAVCPlayerObj@@PAH1HPA_N@Z	49,78,94,115,144,160,187,216,232,253,282,298,331,360,376,397,426,442	bfb75b611742c2a3dbdf95a91233aba1cd831864e1ceaaaf75274f2b2481a689
+W	object.lto	?GetBar@@YAPAUBarSlot@@PAPAVDObject@@_N@Z	65+0	2bc5c25ce0a21ae8295df9ffff396401b3436b3b4feb875e3cc95307b6fcc39d
 W	object.lto	?GetBool@PropReader@@QAE_NPA_NPAD@Z	9+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
 W	object.lto	?GetByte@PropReader@@QAE_NPAEPAD@Z	9+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
 W	object.lto	?GetCirclePos@CBossControllerMap24Unipsycho@@QAEXMPAV?$_CVector@M@@@Z	69+0	36a6508d54460a677eb5b6eb9164edd768d4dd8ecb0ce0ff0b00fd0360589083
@@ -6405,6 +6430,7 @@ W	object.lto	?Init@MonsterAnims@@QAEXPAVDObject@@@Z	37+0	20761661f05b278ad4d161a
 W	object.lto	?Init@PlayerStart@@QAEXXZ	9+0,17+0	ab5c903eadc7d8e0d234c865ca219b9eb7f456530e58c2ab12a9f03e30929b8d
 W	object.lto	?Init@PlayerStats@@UAEXXZ	21	1c673ebd36fcf24e787ba2772951c205b20c44ef949849e2c799e5a0057d7f07
 W	object.lto	?Init@TouchItem@@UAEXXZ	20,29	443373187569b30472edbaae07baa71f3d0a08219bb4dba70c86ee2c50ae04a2
+W	object.lto	?InitAnims@CTickler@@UAEXXZ	23+0,66+0,136+0,144,149+0,158,163+0,172,177+0,186,191+0,200,205+0,214,219+0,228,233+0,242,247+0,256,261+0,270,275+0,284,289+0,298,303+0,312,317+0,326,331+0,340,345+0,354,359+0,368,373+0,382,387+0,396,452+0,488+0,513+0,538+0,563+0,588+0,622+0,647+0,678+0,710+0,717,728+0,735,746+0,753,764+0,771,782+0,789,800+0,807,818+0,825,836+0,843,854+0,861,876	19ac3fe5ee6b3604ed36018a7af67f2d6541949ddb062392b68c3208fefd5ce6
 W	object.lto	?InitContainers@CPlayerObj@@QAEXXZ	14	87667169ac9bd375e0f488bf38704f0f22664ecc16ef1a2a4255425c7492e677
 W	object.lto	?InitGame@ServerShell@@QAEXXZ	115+0,160+0,165,171+0,187+0,193+0,210+0	96a18cd2142cb8c725dea0c158b3afdf36a9e0e44f8adabb3193bf0027ea837e
 W	object.lto	?InitMonster@CMonsterSpawner@@QAEXPAVDObject@@@Z	19,85	49c7e3a60234e0101b3427ed461b156a1d0ba6c87e317b04d139a2eea765434e
@@ -6556,7 +6582,6 @@ W	object.lto	?Load@CCinematicEventBossController@@UAEXPAVLMessage@@@Z	11,17+0,72
 W	object.lto	?Load@CCinematicEventCameraPath@@UAEXPAVLMessage@@@Z	11,17+0,65+0,88+0,106+0,124+0,148,154+0	29d86d56960d59f5afa2b8f7b69649be9b21e73546464b8320503c53af7192ef
 W	object.lto	?Load@CCinematicEventCameraPos@@UAEXPAVLMessage@@@Z	11,17+0,65+0	27ddaef1e86c2bc7f14e766e5e7a01ca654ef55e9dd33e401216fcf0459396cf
 W	object.lto	?Load@CCinematicEventCenterText@@UAEXPAVLMessage@@@Z	12,18+0,68+0,90+0	ee5a3ab4be688638dfb57de02098512caf7a31bbbb930590dcb36972b94d230b
-W	object.lto	?Load@CCinematicEventCheatScript@@UAEXPAVLMessage@@@Z	10,16+0	c84dd0172e653d295cc0eabc63d8da8dec4da9c5a8e055281a2f2653b2044f9d
 W	object.lto	?Load@CCinematicEventDisableTargetting@@UAEXPAVLMessage@@@Z	12,18+0,68+0	27ddaef1e86c2bc7f14e766e5e7a01ca654ef55e9dd33e401216fcf0459396cf
 W	object.lto	?Load@CCinematicEventEarthquake@@UAEXPAVLMessage@@@Z	11,17+0,65+0	27ddaef1e86c2bc7f14e766e5e7a01ca654ef55e9dd33e401216fcf0459396cf
 W	object.lto	?Load@CCinematicEventExplosion@@UAEXPAVLMessage@@@Z	11,17+0,65+0,83+0	ee5a3ab4be688638dfb57de02098512caf7a31bbbb930590dcb36972b94d230b
@@ -6574,12 +6599,13 @@ W	object.lto	?Load@CCinematicEventSound@@UAEXPAVLMessage@@@Z	11,17+0,65+0,119+0	
 W	object.lto	?Load@CCinematicEventStargrave_Animate@@UAEXPAVLMessage@@@Z	12,18+0,68+0,85+0	ee5a3ab4be688638dfb57de02098512caf7a31bbbb930590dcb36972b94d230b
 W	object.lto	?Load@CCinematicEventStreamSound@@UAEXPAVLMessage@@@Z	12,18+0,68+0,117+0	ee5a3ab4be688638dfb57de02098512caf7a31bbbb930590dcb36972b94d230b
 W	object.lto	?Load@CCinematicEventSubTitle@@UAEXPAVLMessage@@@Z	12,18+0,68+0	27ddaef1e86c2bc7f14e766e5e7a01ca654ef55e9dd33e401216fcf0459396cf
-W	object.lto	?Load@CCinematicEventTorchOff@@UAEXPAVLMessage@@@Z	10,16+0	c84dd0172e653d295cc0eabc63d8da8dec4da9c5a8e055281a2f2653b2044f9d
 W	object.lto	?Load@CCinematicEventTriggerDoor@@UAEXPAVLMessage@@@Z	11,17+0,71+0	27ddaef1e86c2bc7f14e766e5e7a01ca654ef55e9dd33e401216fcf0459396cf
+W	object.lto	?Load@CCinematicEventTriggerGeneric@@UAEXPAVLMessage@@@Z	10,16+0	c84dd0172e653d295cc0eabc63d8da8dec4da9c5a8e055281a2f2653b2044f9d
 W	object.lto	?Load@CCinematicEventTriggerSpawner@@UAEXPAVLMessage@@@Z	12,18+0,68+0	27ddaef1e86c2bc7f14e766e5e7a01ca654ef55e9dd33e401216fcf0459396cf
 W	object.lto	?Load@CCinematicEventTriggerVolume@@UAEXPAVLMessage@@@Z	12,18+0,68+0,91+0	ee5a3ab4be688638dfb57de02098512caf7a31bbbb930590dcb36972b94d230b
 W	object.lto	?Load@CCinematicEventTurnPlayer@@UAEXPAVLMessage@@@Z	11,17+0,65+0,83+0,106+0	67bdda131ae5a4a64f59b18cbaf3a6c54ec6c516924cd5ef44069297d4e08cb9
 W	object.lto	?Load@CCinematicEventUserInput@@UAEXPAVLMessage@@@Z	10,16+0	c84dd0172e653d295cc0eabc63d8da8dec4da9c5a8e055281a2f2653b2044f9d
+W	object.lto	?Load@CCinematicEventWakeMonsterGroup@@UAEXPAVLMessage@@@Z	10,16+0	c84dd0172e653d295cc0eabc63d8da8dec4da9c5a8e055281a2f2653b2044f9d
 W	object.lto	?Load@CCinematicEventWaterFrame@@UAEXPAVLMessage@@@Z	11,17+0,65+0,83+0	ee5a3ab4be688638dfb57de02098512caf7a31bbbb930590dcb36972b94d230b
 W	object.lto	?Load@CCinematicEventWaterOn@@UAEXPAVLMessage@@@Z	10,16+0	c84dd0172e653d295cc0eabc63d8da8dec4da9c5a8e055281a2f2653b2044f9d
 W	object.lto	?Load@CCinematicEventWaterTexture@@UAEXPAVLMessage@@@Z	11,17+0,66+0	27ddaef1e86c2bc7f14e766e5e7a01ca654ef55e9dd33e401216fcf0459396cf
@@ -6998,6 +7024,7 @@ W	object.lto	?PreCreate@CStumpFireball@@UAEXPAVObjectCreate@@H@Z	13	a1f2ace623ee
 W	object.lto	?PreCreate@CSwitch@@UAEXPAVObjectCreate@@H@Z	28,59,67+0,77,115+0,132,148,160+0,170,186,198+0,208,224,236+0,246,262,270+0,280,288+0,298,309+0,319,330+0,340,351+0,361,372+0,382,393+0,403,414+0,424,470+0,484+0	37748f8fcf926d8e8c71a322af55d32c692f3cd56086515582563ee8222798c8
 W	object.lto	?PreCreate@CSwitchRotating@@UAEXPAVObjectCreate@@H@Z	24,47,56+0,66,76+0,103+0,129+0,139,147+0,168+0,189+0,198+0,209+0,226,235+0,245,270	ec92d67713e7bd04630c7cdb83424ecac490e2ba1f6f0aa062c3212124dcd113
 W	object.lto	?PreCreate@CSwitchSlide@@UAEXPAVObjectCreate@@H@Z	24,47,56+0,66,76+0,103+0,127+0,137,146+0,156,256+0,271+0,301+0	60fd4951fd50b4ce7d756b95cca106767ffcb70bf972c629bead6489a07385bd
+W	object.lto	?PreCreate@CTickler@@UAEXPAVObjectCreate@@H@Z	16,23+0,28,64+0,73+0,90+0,125+0,134+0,189+0,197,220+0,228,254+0,259,282+0,290,313+0,321,347+0,352,375+0,383,404+0,412,426+0,431	01306657d0e3c1b32aec01ddb8994f86e17ff0b44b4cfa132503bf03c1e0977a
 W	object.lto	?PreCreate@CTorch@@UAEXPAVObjectCreate@@H@Z	32,67,78+0,88,97+0,107,158+0,163,177+0,294+0,299,388+0,398	6eeb43cb6c8bbdee1fbbb384d1aacd704cdb0abf4a17ea1f23594de00aedf7a4
 W	object.lto	?PreCreate@CTorchColored@@UAEXPAVObjectCreate@@H@Z	28,64,72+0,82,91+0,101,143+0,156,201+0,211,262+0,267,280+0,405+0,410,483+0,493	8937c2c90d09646e6404e4a95d7e55cc2d338bb34e6116cb945bd6036005cb9c
 W	object.lto	?PreCreate@CTrapSwinging@@UAEXPAVObjectCreate@@H@Z	74+0,90+0,158,166+0,176,184+0,194,202+0,212,220+0,230	601ca40649ec0870d3329100cc7fad050d21db79f3187253e64c1db0accdcc75
@@ -7106,8 +7133,8 @@ W	object.lto	?Save@AnimState@@QAEXPAVLMessage@@K@Z	5+0,25+0	3e1aeedf23dbe6b1827e
 W	object.lto	?Save@AxisRotation@@QAEXPAVLMessage@@K@Z	5+0,23+0,39+0,55+0	3ba97e5a44aeaf56feed0d2666b3d85f6f6a926386c2b8c4414d97d58da9c6ee
 W	object.lto	?Save@BossWalker@@QAEXPAVLMessage@@@Z	5+0,26+0,42+0,61+0,77+0,96+0,112+0,128+0,144+0,160+0,179+0,198+0,217+0,236+0	b3a8d096d933f68847bcd8f23af267ec2e7a4790c91aa6a4fb1c3b61adf0d90e
 W	object.lto	?Save@CCinematicEvent@@UAEXPAVLMessage@@@Z	5+0,29+0	3e1aeedf23dbe6b1827eaa4132069e28b5d7d3b4fbefe0d2bba4a715b43d06e3
-W	object.lto	?Save@CCinematicEventAmbientSoundOn@@UAEXPAVLMessage@@@Z	10,16+0	40e36e3b3f7aab1e37b87eaa396db53b1fa31da30e7da33aa70560d94c7158de
 W	object.lto	?Save@CCinematicEventBossController@@UAEXPAVLMessage@@@Z	10,16+0,35+0	551fbaf497af139ad7f115408c08c8f0ea609a39d5a87a57e6d35145ceb48432
+W	object.lto	?Save@CCinematicEventCPrint@@UAEXPAVLMessage@@@Z	10,16+0	40e36e3b3f7aab1e37b87eaa396db53b1fa31da30e7da33aa70560d94c7158de
 W	object.lto	?Save@CCinematicEventCameraPath@@UAEXPAVLMessage@@@Z	10,16+0,35+0,54+0,73+0,95+0,123,148+0	875c36c88fb3bbe6c45bdab0e1a23f9b18696ef7b74cce30181e919e53d1cbcf
 W	object.lto	?Save@CCinematicEventCameraPos@@UAEXPAVLMessage@@@Z	10,16+0,35+0	551fbaf497af139ad7f115408c08c8f0ea609a39d5a87a57e6d35145ceb48432
 W	object.lto	?Save@CCinematicEventCenterText@@UAEXPAVLMessage@@@Z	10,16+0,35+0,54+0	ae1a78f60ad89f917f5e55299187c7b893160f94b9060fd05b3ad016863c86bf
@@ -7561,6 +7588,7 @@ W	object.lto	?Stop@CWaterLeak@@QAEXXZ	8	5b3123a93c68d38cd71838880778e4aac0faf168
 W	object.lto	?Stop@ScriptState@@UAEXXZ	16+0,21,31	75912de968e78b378a2936371da7106049a79654651e510b6761691da613d9e8
 W	object.lto	?Stop@ShotCounter@@QAEXXZ	24,42,51	99e28b9747966c40c3c33fc56dc324e0c55e84792379b7cf45e0a42851fb4122
 W	object.lto	?Stop@SoundPlayer@@QAEXXZ	12+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
+W	object.lto	?Stop@TickCounter@@QAEHXZ	5+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
 W	object.lto	?Stop@dracoFlameFx_t@@QAEXXZ	11	9f9c8c134f8a159eb270cf91faf9e8c9d50e483db9860e793d11bba9d7695b5f
 W	object.lto	?StopAttack@CStrutterFire@@QAEXXZ	10+0,53+0	7ac0349e87dc611778c52bb0d5905e350c4d87f24ee07d1cea812f678d6c3415
 W	object.lto	?StopAttack@CStrutterIce@@QAEXXZ	10+0,53+0,73	7e22f24da0d7ba921ae9416261880ac8214732b3d3801ade41d930e9d252e329
@@ -7598,6 +7626,7 @@ W	object.lto	?ThrowItem@@YA_NPAVpickupItem_t@@PAV?$_CVector@M@@1@Z	21,30,37,43+0
 W	object.lto	?ThrowRope@CBossCharacterTiberius@@QAEXXZ	14,35,49,79,88,132,141	68cbe9cf8aeed18764d87231ae4b908e9f046e460d292644b154a8be23acb8b0
 W	object.lto	?TimeToByte@@YAEM@Z	6+0,21+0,29+0,44+0,50+0,67+0	67c78c78bf46bcaa987e32305d558c36198e6f372c853bcbf89526d018748390
 W	object.lto	?Toggle@PlayerCamera@@QAEXPAUHCLIENT_t@@@Z	28+0,33,55,74,85,101,106+0,118,138,180,185+0,190	98b1a48d572769f186084cf39ecd071bb3dc23820cf3b8abb746ce31f8c2c8be
+W	object.lto	?TouchNotify@CBallBuster@@UAEXVObjectRef@@M@Z	42,49	bb3ee82059388248b79755b2381bfa9064ce67508c0a957b4e9bab06c9cd7047
 W	object.lto	?TouchNotify@CBladeMaster@@UAEXVObjectRef@@M@Z	14+0,50+0,78+0,108+0,162+0,279+0,314+0,341+0,430+0,451+0,506,513	5261279450f2394de17dc20eaf7f55fb251a5b6a8012293bf232bb55b04b108f
 W	object.lto	?TouchNotify@CBossBlackwellHatMissile@@UAEXVObjectRef@@M@Z	5+0,10+0,25,42,56	c1b26e3637d2eecbcbfbd1e9902303d6abac91f9a1270394b9bfe2d59d2fcf93
 W	object.lto	?TouchNotify@CBossCharacterMap24Unipsycho@@UAEXVObjectRef@@M@Z	9,29,43,56+0,61	1357049cd9b699308402c2e0c8f0f17ad5acd34910d047db1266c65a5ab08290
@@ -7610,7 +7639,6 @@ W	object.lto	?TouchNotify@CProjectileHellspore@@UAEXVObjectRef@@M@Z	5+0,34,101+8
 W	object.lto	?TouchNotify@CStarMine@@UAEXVObjectRef@@M@Z	12+0,40+0,57+0,74+0,92+0,101+0,118+0	aef9f832aef479a4b22776718edf05077b1c231b820ac8682bb58273581a8683
 W	object.lto	?TouchNotify@CStarburst@@UAEXVObjectRef@@M@Z	12+0,45+0,62+0,79+0,105+0,142,161+0,202+0,228+0,397,414+0,435+0,449+0,458	8f83a24dfaedfde0112053c38c7530aa3d9ded2d5b03d314574177899a3d04e3
 W	object.lto	?TouchNotify@CStump@@UAEXVObjectRef@@M@Z	24+0,65,72	1ce65a6fc70c773b4411facca59324b16a9d323a51834ae3f17d5b3efdd5be19
-W	object.lto	?TouchNotify@CUnipsycho@@UAEXVObjectRef@@M@Z	42,49	bb3ee82059388248b79755b2381bfa9064ce67508c0a957b4e9bab06c9cd7047
 W	object.lto	?TouchNotify@armorItem_t@@UAEXVObjectRef@@M@Z	1+0,53,60	ad6ec03471abc4833c6ab7e233cd2364d4082cfd68d4da37e07dc9a45f2bc3d2
 W	object.lto	?TouchNotify@pickupItem_t@@UAEXVObjectRef@@M@Z	10,38,71,78	66791976189d7b2a0a7042055a4cfe8e076953fba533a451da672ae6d8f2a610
 W	object.lto	?TouchNotify@powerShardItem_t@@UAEXVObjectRef@@M@Z	17,24,34,53,79,93,109	df6bf29cb9dce147342eded303480cd51271bd8fe13da517387883290e36cda2
@@ -7784,7 +7812,7 @@ W	object.lto	?Update@shoulderplatesArmorItem_t@@UAEXXZ	1+0,28,34	a70c4030c351b4e
 W	object.lto	?Update@windbladeProjectile_t@@UAEXXZ	4+0,75+0,98,107+0,163,183,205+0,276+0,295+0,313+0,334+0	f02f2eaa0b2cadd24bc3a5bbf3a23a67ead03c121b12cfa1d0a3298831b1b238
 W	object.lto	?UpdateAI_Dead@CGasbag@@UAEXXZ	10	7e84af7367fd6f9dd64b2ca855c8b5ec4fb21b9b86e869d81afdab0c0d094405
 W	object.lto	?UpdateAI_Dead@CGrinder@@UAEXXZ	22+0,46+0,67+0,80+0,110+0,123+0	352fa70b2a5ca99a548318ebe97f24fd4e98d9c507d7fe6ef61c916b2f0f3dcc
-W	object.lto	?UpdateAI_Dead@CUnipsycho@@UAEXXZ	18+0,35	f752d7c38653496322f6a82d3c43f863a16ae73d63bbf10f40f721ecff8a947a
+W	object.lto	?UpdateAI_Dead@CStrongman@@UAEXXZ	18+0,35	f752d7c38653496322f6a82d3c43f863a16ae73d63bbf10f40f721ecff8a947a
 W	object.lto	?UpdateActive@CSpawner@@QAEXXZ	23,38,79,86,97,110,137+0	7cbdbbadcd47c72f15aff57f770f0a02ee0e073f3d4b685ff9c1b45a674b9dd4
 W	object.lto	?UpdateActive@Timer@@QAE_NM@Z	9	53da715c74d1e9ff5e0eed237597eed7277d66eb54d537909c2a610875b1a3a3
 W	object.lto	?UpdateAim@CTickler@@QAEXXZ	34+0,52+0,159+0	f9c5722c434523bdc1a2b78b8ccb142f9517214ec2cf0b190bbb79bf4788b91d
@@ -7817,7 +7845,7 @@ W	object.lto	?UpdateLand@CFatGub@@QAEXMM@Z	46+0,85,124+0,134+0,142+0,171+0,258+0
 W	object.lto	?UpdateMakeClones@CBossCharacterBlackwell@@QAEXM@Z	8,21	942093d51c0eb19d72eec9760b8eefa6be9c9cc65e3683018c68ed3a4dd37391
 W	object.lto	?UpdateMoveFlags@CPlayerObj@@QAEXXZ	35+0,76+0,118+0,160+0,201+0,243+0,285+0,326+0,369+0,412+0,454+0,497+0,540+0,638	7ef94273e2a576ca3110927469d0d85d4a2502dc454beeb681644dd1832cc35b
 W	object.lto	?UpdateMovement_Dead@CBaseMonster@@UAEXXZ	8+0,138,181+0,262+0	c47530c211d00523a28e4cb1a447800c54cd9b698b5dc2bf5c29c27e66671b55
-W	object.lto	?UpdateMovement_Dead@CMeanieBeanie@@UAEXXZ	8+0,87,133+0,291+0	8f4c3ba37d8cacb977fb6163d21aef71066ba05392b1e6905966ba6b45a9a3d1
+W	object.lto	?UpdateMovement_Dead@CTickler@@UAEXXZ	8+0,87,133+0,291+0	8f4c3ba37d8cacb977fb6163d21aef71066ba05392b1e6905966ba6b45a9a3d1
 W	object.lto	?UpdateMovement_Pain@CBaseMonster@@UAEXXZ	8+0,135,178+0,256+0	cfe2d2fa1102f8c75a35179e573471805dd5dcb46cf1a553c23a87472f9c696b
 W	object.lto	?UpdateMovement_Stop@CNightmareFetus@@QAEXXZ	8+0,74,120+0	17e66d7909bef5b216c9c3e96563575c8f6cfd7a18b11944d4f40586f387d508
 W	object.lto	?UpdateMovement_Stop@CNightmareSpider@@QAEXXZ	8+0,74,120+0	17e66d7909bef5b216c9c3e96563575c8f6cfd7a18b11944d4f40586f387d508

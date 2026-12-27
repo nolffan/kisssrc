@@ -273,17 +273,17 @@ void CDoorRotating2WayVertical::SetupPivots()
 	vPivots.y = 0.0f;
 	vPivots.x = m_vPivot2.x - m_vPivot1.x;
 	vPivots.z = m_vPivot2.z - m_vPivot1.z;
-	float fDist = NormalizeVector(vPivots);
+	float fDist = vPivots.Normalize();
 
 	m_vDir1.y = 0.0f;
 	m_vDir1.x = m_vPos.x - m_vPivot1.x;
 	m_vDir1.z = m_vPos.z - m_vPivot1.z;
-	m_fDist1 = NormalizeVector(m_vDir1);
+	m_fDist1 = m_vDir1.Normalize();
 
 	m_vDir2.y = 0.0f;
 	m_vDir2.x = m_vPos.x - m_vPivot2.x;
 	m_vDir2.z = m_vPos.z - m_vPivot2.z;
-	m_fDist2 = NormalizeVector(m_vDir2);
+	m_fDist2 = m_vDir2.Normalize();
 
 	if(m_fDist1 >= 0.01f && m_fDist2 >= 0.01f)
 	{
@@ -389,13 +389,13 @@ void CDoorRotating2WayVertical::OpenAway(DVector *pPos)
 	vDir1.x = m_vPivot1.x - pPos->x;
 	vDir1.y = 0.0f;
 	vDir1.z = m_vPivot1.z - pPos->z;
-	float fDist1 = NormalizeVector(vDir1);
+	float fDist1 = vDir1.Normalize();
 
 	DVector vDir2;
 	vDir2.x = m_vPivot2.x - pPos->x;
 	vDir2.y = 0.0f;
 	vDir2.z = m_vPivot2.z - pPos->z;
-	float fDist2 = NormalizeVector(vDir2);
+	float fDist2 = vDir2.Normalize();
 
 	if(fDist1 < 0.01f)
 		OpenPivot2();

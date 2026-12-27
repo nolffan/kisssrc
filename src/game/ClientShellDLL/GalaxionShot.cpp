@@ -166,7 +166,7 @@ GalaxionBeam::GalaxionBeam(AimFrame frame, float fLength, float fRadius) : m_Str
 
 GalaxionBeam::~GalaxionBeam()
 {
-	m_Strip.DeleteContainer();
+	m_Strip.Clear();
 }
 
 

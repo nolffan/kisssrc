@@ -166,6 +166,18 @@ first, because they read its pairs. Each argument `K` is `object` or `cshell`.
 | `enginedata.py BINARY` | the initial data of the globals of the engine |
 | `globalmap.py K` | the globals: one of retail that is two of ours, or one that our code never writes |
 
+Two tools read all of the images (`client`, `server`, `d3d`, `cshell`,
+`object`, `dedicated`). Start `make progress-update` before them.
+
+| Tool | What it does |
+|---|---|
+| `nearclass.py [IMAGE ...] [-o CLASS]` | puts the near functions in classes: the same but for the stack (`slots`), the registers (`regs`) or the sequence (`order`), or a `small` or `large` difference |
+| `effectaudit.py [IMAGE ...] [-n]` | the effects that only one of the two functions has: reads and writes of members, calls, parameters, tests. `-n` compares only the numbers and the texts, and has the fewest false lines |
+
+A line of `effectaudit.py` is not a proof. The compiler can calculate a
+number before the program runs, and it can use an offset from another start.
+Read the retail code before you change the source.
+
 The tools with the argument `K` are for the game code. `textaudit.py` and `globalmap.py`
 also read the engine binaries. `nearaudit.py`, `immaudit.py`, `switchaudit.py`
 and `closeaudit.py` also accept `client`, `server`, `d3d`, `ima` and `dedicated`.
@@ -248,11 +260,22 @@ bytes. Write the functions of a file in the retail sequence.
   sequence: `s_pFont` (`MonsterHealth.cpp`) comes after `s_Bars`, as in retail.
 - **A table that no function uses.** The compiler removes it if it is static.
   If retail has it, it is not static (`InputCommands.h`).
+- **One function, not two.** Two functions of ours with almost the same text
+  are frequently one function in retail. `IndexFile::FindFile` replaced a copy
+  that gave a `char`: an index of more than 127 was then incorrect.
+  `TraceInfo` (`Trace.h`) replaced a copy with the name `RayHit`.
+- **The last character of a name in an array.** `*(a[i] + LEN-1) = 0` and
+  `a[i][LEN-1] = 0` give different code (`MonsterAnims.h`).
+- **A `bool` that starts as true.** `bool b = true; if(x != 1) b = false;`
+  gives a jump. `b = (x == 1)` gives `sete` (`Settings.cpp`).
+- **A function that retail calls.** If the body is in the class, our compiler
+  can expand it. Write the body in the `.cpp` file (`NodeSprite::NodeSprite`,
+  `Direction::Sub`).
 
 ## Open
 
 - All of the functions of the two DLLs are written, and the DLLs link. About
-  700 functions of `object.lto` and 780 of `cshell.dll` are near: the
+  680 functions of `object.lto` and 740 of `cshell.dll` are near: the
   compiler makes different code for them. We examined them with the tools
   above, but only a test of the game can prove their logic.
 - Retail has functions that our compiler expands in the function that calls

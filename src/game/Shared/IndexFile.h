@@ -21,30 +21,6 @@ class IndexFile
 		DRESULT		Load(char *pFilename, DDWORD dwUnused);
 
 		// The index of the name, or -1. A '\\' in the name is a '/' in the file.
-		char		Find(char *pName)
-		{
-			char name[256];
-			int i;
-
-			for(i=0; pName[i]; i++)
-			{
-				if(pName[i] == '\\')
-					name[i] = '/';
-				else
-					name[i] = pName[i];
-			}
-			name[i] = 0;
-
-			for(int n=0; n < m_nNames; n++)
-			{
-				if(stricmp(name, m_ppNames[n]) == 0)
-					return n;
-			}
-
-			return -1;
-		}
-
-		// The same, for the files of a model.
 		int			FindFile(char *pName)
 		{
 			char name[256];

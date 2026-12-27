@@ -200,8 +200,7 @@ int MenuListBox::GetRowAtMouse()
 	int nRow = (int)(nY / fRow);
 	if(!GetText(m_nTop + nRow))
 		return -1;
-	nWidth -= (int)(m_pMenuMgr->GetScaleX() * 4.0f);
-	if(x > nWidth + nLeft)
+	if(x > nWidth - (int)(m_pMenuMgr->GetScaleX() * 4.0f) + nLeft)
 		return -1;
 	return nRow;
 }

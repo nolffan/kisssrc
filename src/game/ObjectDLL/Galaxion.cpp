@@ -10,7 +10,7 @@
 #include "ExternalData.h"
 #include "ObjectCreate.h"
 #include "PlayerObj.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "SaveMsg.h"
 #include "SphereList.h"
 #include "VectorNorm.h"
@@ -107,10 +107,10 @@ CBaseClass* LaunchGalaxion(CPlayerObj *pPlayer, WeaponAttack *pAttack, DBYTE nFl
 	float fTotal = 0.0f;
 	DVector vPos = pPlayer->m_pWeapon->m_Unknown58;
 	DVector vDir = pPlayer->m_pWeapon->m_Unknown64;
-	RayHit hit;
+	TraceInfo hit;
 	while(hit.m_fFraction != 1.0f)
 	{
-		hit.Cast(vPos, vDir, 4000.0f, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY, FilterObject, hPlayer, 0x4043);
+		hit.TraceDir(vPos, vDir, 4000.0f, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY, FilterObject, hPlayer, 0x4043);
 		vPos = hit.m_vPoint;
 		fTotal += hit.m_fDist;
 		if(hit.m_hObject == g_pServerDE->GetWorldObject())
@@ -133,7 +133,7 @@ CBaseClass* LaunchGalaxion(CPlayerObj *pPlayer, WeaponAttack *pAttack, DBYTE nFl
 	fTotal = 0.0f;
 	do
 	{
-		hit.Cast(vPos, pVortex->m_vDir, s_fMaxVacuumDist, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY, FilterWorld, hPlayer, 0x4043);
+		hit.TraceDir(vPos, pVortex->m_vDir, s_fMaxVacuumDist, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY, FilterWorld, hPlayer, 0x4043);
 		fTotal += hit.m_fDist;
 		if(hit.m_hObject == g_pServerDE->GetWorldObject())
 			break;

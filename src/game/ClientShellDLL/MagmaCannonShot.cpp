@@ -7,7 +7,7 @@
 #include "ClientShell.h"
 #include "PlayerDecls.h"
 #include "Random.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "VectorNorm.h"
 #include "WeaponMgr.h"
 
@@ -422,7 +422,7 @@ void FireMagmaShot(DBYTE nID, AimFrame frame)
 {
 	float fLeft = g_MagmaCannon.m_fRange;
 	float fRange = fLeft;
-	RayHit hit;
+	TraceInfo hit;
 	float fDamageLeft = g_MagmaCannon.m_fMaxDamage;
 	DVector vPos = frame.m_vPos;
 	char nHitFlags = 0;
@@ -432,7 +432,7 @@ void FireMagmaShot(DBYTE nID, AimFrame frame)
 
 	do
 	{
-		hit.Cast(vPos, frame.m_vForward, fLeft, INTERSECT_OBJECTS | 0x04, FilterObject, 0, 0x4443);
+		hit.TraceDir(vPos, frame.m_vForward, fLeft, INTERSECT_OBJECTS | 0x04, FilterObject, 0, 0x4443);
 		vPos = hit.m_vPoint;
 		fLeft -= hit.m_fFraction * fRange;
 		if(fLeft <= 0.0f || fDamageLeft <= 0.0f)

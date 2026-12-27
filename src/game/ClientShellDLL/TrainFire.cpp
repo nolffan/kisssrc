@@ -129,7 +129,7 @@ void TrainFire::Setup(ObjectRef &object)
 	m_pEyes[0] = new NodeSprite;
 	if(m_pEyes[0])
 	{
-		m_pEyes[0]->Setup(object.m_hObject, SFX_NODESPRITETIME-1, g_pNodeIndices->Find("#leye"), g_pSpriteIndices->Find("sprites/flares/EyeFlare.spr"), 0.0f, 0.0f);
+		m_pEyes[0]->Setup(object.m_hObject, SFX_NODESPRITETIME-1, g_pNodeIndices->FindFile("#leye"), g_pSpriteIndices->FindFile("sprites/flares/EyeFlare.spr"), 0.0f, 0.0f);
 		g_pClientDE->SetObjectColor(m_pEyes[0]->m_hObject, 1.0f, 1.0f, 1.0f, 0.0f);
 		m_pEyes[0]->m_fEndTime = 0.0f;
 		m_pEyes[0]->SetFadeInTime(0.25f);
@@ -139,7 +139,7 @@ void TrainFire::Setup(ObjectRef &object)
 	m_pEyes[1] = new NodeSprite;
 	if(m_pEyes[1])
 	{
-		m_pEyes[1]->Setup(object.m_hObject, SFX_NODESPRITETIME-1, g_pNodeIndices->Find("#reye"), g_pSpriteIndices->Find("sprites/flares/EyeFlare.spr"), 0.0f, 0.0f);
+		m_pEyes[1]->Setup(object.m_hObject, SFX_NODESPRITETIME-1, g_pNodeIndices->FindFile("#reye"), g_pSpriteIndices->FindFile("sprites/flares/EyeFlare.spr"), 0.0f, 0.0f);
 		g_pClientDE->SetObjectColor(m_pEyes[1]->m_hObject, 1.0f, 1.0f, 1.0f, 0.0f);
 		m_pEyes[1]->m_fEndTime = 0.0f;
 		m_pEyes[1]->SetFadeInTime(0.25f);
@@ -265,7 +265,7 @@ FlameTail::~FlameTail()
 	v1 -= 0.25f; \
 }
 
-void FlameTail::AddLines()
+void FlameTail::AddLines(float fTime)
 {
 	int i;
 	StripQuad quad;
@@ -372,7 +372,7 @@ void FlameTail::Create(DVector *pPos, DVector *pDir, float fLength)
 	*create.m_pFlags = 0x13;
 	m_hObject = CreateObject(&create);
 	SetPoints(pPos, pDir, fLength);
-	AddLines();
+	AddLines(0.0f);
 }
 
 

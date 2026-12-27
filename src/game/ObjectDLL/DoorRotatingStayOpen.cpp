@@ -110,7 +110,7 @@ void CDoorRotatingStayOpen::InitialUpdate(int nType)
 	DVector vPos;
 	g_pServerDE->GetObjectPos(m_hObject, &vPos);
 	VEC_SUB(m_vDir, vPos, m_vPivot);
-	m_fDist = NormalizeVector(m_vDir);
+	m_fDist = m_vDir.Normalize();
 	m_vSide.x = m_vDir.z;
 	m_vSide.y = m_vDir.y;
 	m_vSide.z = -m_vDir.x;

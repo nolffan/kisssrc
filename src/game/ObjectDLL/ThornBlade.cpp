@@ -8,7 +8,7 @@
 #include "Door.h"
 #include "PlayerObj.h"
 #include "Random.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "Sound.h"
 #include "Spawner.h"
 #include "VectorNorm.h"
@@ -92,7 +92,7 @@ void ThornBladeWeapon::Swing(float fTime)
 
 bool ThornBladeWeapon::Hit(AimFrame aim, int nDepth)
 {
-	RayHit hit;
+	TraceInfo hit;
 	CBaseClass *pIgnore = (CBaseClass*)m_pPlayer;
 	CBaseClass *pHit = 0;
 	DVector vPos = aim.m_vPos;
@@ -107,7 +107,7 @@ bool ThornBladeWeapon::Hit(AimFrame aim, int nDepth)
 	{
 		HOBJECT hIgnore = pIgnore ? pIgnore->m_hObject : m_pPlayer->m_hObject;
 		nTries++;
-		hit.Cast(vPos, aim.m_vForward, fLeft, INTERSECT_OBJECTS | 0x0c, FilterObject, hIgnore, 0x40c3);
+		hit.TraceDir(vPos, aim.m_vForward, fLeft, INTERSECT_OBJECTS | 0x0c, FilterObject, hIgnore, 0x40c3);
 
 		HOBJECT hHit = hit.m_hObject;
 		pHit = CBaseClass::FromHandle(hHit);

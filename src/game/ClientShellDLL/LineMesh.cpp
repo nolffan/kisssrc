@@ -130,12 +130,15 @@ void LineMesh::Setup(HLOCALOBJ hObject, DVector *pPoints, int nPoints, DBYTE nSp
 	}
 	else
 	{
-		for(i=0; i < nPoints; i += 2)
+		for(i=0; i < nPoints; i++)
 		{
 			VEC_COPY(quad.m_Corners[0].m_vPos, pPoints[i]);
-			VEC_ADD(quad.m_Corners[1].m_vPos, pPoints[i], vUp);
-			VEC_COPY(quad.m_Corners[2].m_vPos, pPoints[i+1]);
-			VEC_ADD(quad.m_Corners[3].m_vPos, pPoints[i+1], vUp);
+			VEC_COPY(quad.m_Corners[1].m_vPos, pPoints[i]);
+			VEC_ADD(quad.m_Corners[1].m_vPos, quad.m_Corners[1].m_vPos, vUp);
+			i++;
+			VEC_COPY(quad.m_Corners[2].m_vPos, pPoints[i]);
+			VEC_COPY(quad.m_Corners[3].m_vPos, pPoints[i]);
+			VEC_ADD(quad.m_Corners[3].m_vPos, quad.m_Corners[3].m_vPos, vUp);
 			g_pClientDE->AddLine(m_hLines, (DELine*)&quad);
 		}
 	}

@@ -73,7 +73,7 @@ class MonsterAnims
 		void		Set(int nAnim, char *pName)			// 0x10002ca0
 		{
 			strncpy(m_Names[nAnim], pName, MONSTER_ANIM_NAME_LEN-1);
-			m_Names[nAnim][MONSTER_ANIM_NAME_LEN-1] = 0;
+			*(m_Names[nAnim] + MONSTER_ANIM_NAME_LEN-1) = 0;
 		}
 
 		void		Init(HOBJECT hObject)				// 0x10002cd0
@@ -104,8 +104,8 @@ class MonsterAnimList : public OwnerPtrList<MonsterAnims>
 		{
 			for(int i=0; i < m_nItems; i++)
 			{
-				if(stricmp(m_pItems[i]->GetModelName(), pModelName) == 0)
-					return m_pItems[i];
+				if(stricmp(Get(i)->GetModelName(), pModelName) == 0)
+					return Get(i);
 			}
 			return 0;
 		}

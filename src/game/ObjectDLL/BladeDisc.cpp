@@ -173,7 +173,7 @@ void CBladeDisc::TouchNotify(ObjectRef hObject, float fForce)
 		ObjectMessage msg(0);
 		msg.WriteObject(m_hObject);
 		msg.WriteByte(0x22);
-		msg.WriteByte(g_pSpriteIndices->Find("sprites/beams/bladetrail.spr"));
+		msg.WriteByte(g_pSpriteIndices->FindFile("sprites/beams/bladetrail.spr"));
 		msg.WriteCompPos(vPos);
 		msg.WriteCompVector(vVel);
 		msg.SendToAll(MID_SFX);

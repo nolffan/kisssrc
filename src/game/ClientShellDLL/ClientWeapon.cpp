@@ -868,10 +868,12 @@ int ClientWeapon::OnAnimDoneKey(int i, char **ppArgs, int nArgs)
 
 		Show(false);
 		if(!m_nNextWeapon)
+		{
 			m_pShell->m_pWeaponMgr->Get(ITEM_FISTS)->SelectReady(true);
+			m_nAnim = NO_ANIM;
+		}
 		else
 			m_pShell->m_pWeaponMgr->Get(m_nNextWeapon)->SelectReady(true);
-		m_nAnim = NO_ANIM;
 	}
 	else
 	{

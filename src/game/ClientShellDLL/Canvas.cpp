@@ -71,26 +71,38 @@ void CanvasParticle::Release()
 	if(m_pMotion)
 	{
 		if(m_pMotion->CanDelete() == true)
-			delete m_pMotion;
+		{
+			SAFE_DELETE(m_pMotion);
+		}
 		else
+		{
 			m_pMotion->Release();
-		m_pMotion = 0;
+			m_pMotion = 0;
+		}
 	}
 	if(m_pVisual)
 	{
 		if(m_pVisual->CanDelete() == true)
-			delete m_pVisual;
+		{
+			SAFE_DELETE(m_pVisual);
+		}
 		else
+		{
 			m_pVisual->Release();
-		m_pVisual = 0;
+			m_pVisual = 0;
+		}
 	}
 	if(m_pTrail)
 	{
 		if(m_pTrail->CanDelete() == true)
-			delete m_pTrail;
+		{
+			SAFE_DELETE(m_pTrail);
+		}
 		else
+		{
 			m_pTrail->Release();
-		m_pTrail = 0;
+			m_pTrail = 0;
+		}
 	}
 }
 

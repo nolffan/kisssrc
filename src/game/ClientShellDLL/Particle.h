@@ -63,10 +63,14 @@ inline void ReleasePart(T* &pPart)
 	if(pPart)
 	{
 		if(pPart->CanDelete() == true)
-			delete pPart;
+		{
+			SAFE_DELETE(pPart);
+		}
 		else
+		{
 			pPart->Release();
-		pPart = 0;
+			pPart = 0;
+		}
 	}
 }
 

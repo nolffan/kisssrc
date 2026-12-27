@@ -353,7 +353,7 @@ void CGrinder::Unknown20(DamageInfo *pDamage)
 
 		ObjectMessage msg(0);
 		msg.WriteByte(SFX_GRINDERDEATH);
-		msg.WriteByte(g_pSpriteIndices->FindName(SPR_DEATH));
+		msg.WriteByte(g_pSpriteIndices->FindFile(SPR_DEATH));
 		DVector vPos;
 		VEC_SET(vPos, m_vPos.x, m_vPos.y + m_vMin.y, m_vPos.z);
 		msg.WriteCompPos(vPos);
@@ -475,7 +475,7 @@ void CGrinder::Shoot()
 	ObjectMessage msg(0);
 	msg.WriteObject(m_hObject);
 	msg.WriteByte(SFX_GRINDERSHOT);
-	msg.WriteByte(g_pSpriteIndices->FindName(SPR_SHOT));
+	msg.WriteByte(g_pSpriteIndices->FindFile(SPR_SHOT));
 	msg.WriteVector(vStart);
 	msg.WriteVector(trace.m_vPoint);
 	msg.SendToAll(MID_SFX);

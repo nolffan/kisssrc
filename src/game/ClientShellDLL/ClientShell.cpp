@@ -33,7 +33,7 @@
 #include "NetClient.h"
 #include "ObjectCreate.h"
 #include "PamphletViewer.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "Rotation.h"
 #include "SaveFile.h"
 #include "ScreenMgr.h"
@@ -2872,9 +2872,9 @@ bool CClientShell::IsPointVisible(DVector *pPos)
 	if(VEC_DOT(vDir, vForward) < 0.707f)
 		return false;
 
-	RayHit hit;
+	TraceInfo hit;
 	memset(&hit, 0, sizeof(hit));
-	hit.CastTo(vPos, *pPos, INTERSECT_OBJECTS | IGNORE_NONSOLID, FilterWorld, 0, 1);
+	hit.Trace(vPos, *pPos, INTERSECT_OBJECTS | IGNORE_NONSOLID, FilterWorld, 0, 1);
 	if(hit.m_fFraction < 1.0f)
 		return false;
 	return true;
@@ -3592,7 +3592,7 @@ bool CClientShell::IsInWater()
 
 
 // For tests: a flare at a point. No function calls it.
-void CClientShell::CreateMarker(DVector *pPos)
+void CreateMarker(DVector *pPos)
 {
 	ObjectCreate create;
 

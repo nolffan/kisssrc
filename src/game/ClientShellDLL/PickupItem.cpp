@@ -111,7 +111,7 @@ void PickupItemCreator::Update(float fTime)
 	}
 	for(i=0; i < m_List.m_nItems; i++)
 	{
-		PickupItem *pItem = (i >= 0 && i < m_List.m_nItems) ? m_List.m_pItems[i] : 0;
+		PickupItem *pItem = m_List.GetItem(i);
 		if(pItem)
 			pItem->Update(fTime);
 	}
@@ -123,7 +123,7 @@ void PickupItemCreator::OnObjectRemove(ObjectRef &object)
 {
 	for(int i=0; i < m_List.m_nItems; i++)
 	{
-		PickupItem *pItem = (i >= 0 && i < m_List.m_nItems) ? m_List.m_pItems[i] : 0;
+		PickupItem *pItem = m_List.GetItem(i);
 		if(pItem && pItem->m_Object.m_hObject == object.m_hObject)
 		{
 			m_List.DeleteItem(i);

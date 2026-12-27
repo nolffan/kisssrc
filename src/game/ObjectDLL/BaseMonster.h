@@ -162,7 +162,12 @@ class CBaseMonster : public CBaseAI
 			CPlayerObj *pPlayer = CPlayerObj::Get(hObject);
 			if(pPlayer)
 			{
-				DamagePlayer(pPlayer, pDamage);
+				int nState = pPlayer->m_nState;
+				pPlayer->Unknown20(pDamage);
+				if(nState == 1 && (pPlayer->m_nState == 3 || pPlayer->m_nState == 2))
+					m_bKilledPlayer = true;
+				else
+					m_bKilledPlayer = false;
 				return 1;
 			}
 			CBaseClass *pObject = CBaseClass::Get(hObject);

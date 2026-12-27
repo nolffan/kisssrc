@@ -11,7 +11,7 @@
 #include "FormatString.h"
 #include "PlayerDecls.h"
 #include "Random.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "Sound.h"
 #include "VectorNorm.h"
 #include "WeaponMgr.h"
@@ -280,9 +280,9 @@ void ZeroCannonClientWeapon::Fire(int nIndex, DVector vPos, Rotation rRot)
 	}
 	else
 	{
-		RayHit hit;
+		TraceInfo hit;
 		frame.Spread(m_pType->m_vSpread, fAngle, m_pType->m_Unknown14);
-		hit.Cast(frame.m_vPos, frame.m_vForward, ZEROCANNON_RANGE, INTERSECT_OBJECTS | 0x04, FilterObject, m_Model, 0x40c3);
+		hit.TraceDir(frame.m_vPos, frame.m_vForward, ZEROCANNON_RANGE, INTERSECT_OBJECTS | 0x04, FilterObject, m_Model, 0x40c3);
 		DBYTE nClient = g_NetClient.m_nID;
 		Shot *pShot = ShotMgr::AddShot(&g_ShotMgr, 0, SHOT_ZEROCANNON, false, NO_SHOT_ID, nClient,
 			aim.m_vPos, hit.m_vPoint, hit.m_Plane.m_Normal, 0, HIT_BACK);
@@ -649,7 +649,7 @@ void ZeroCannonShot::AddMark(DVector vPos, DVector vNormal, HPOLY hPoly)
 
 void ZeroCannonClientWeapon::FireRays(AimFrame *pAim)
 {
-	RayHit hit;
+	TraceInfo hit;
 	HLOCALOBJ hOwner = 0;
 	float fMinDot = -0.1736f;
 	float fTotal = 0.0f;
@@ -663,7 +663,7 @@ void ZeroCannonClientWeapon::FireRays(AimFrame *pAim)
 		if(nRays == ZEROCANNON_RAYS)
 			nHitFlags |= HIT_FIRST;
 
-		hit.Cast(vPos, vDir, ZEROCANNON_RANGE, INTERSECT_OBJECTS | 0x04, FilterObject, hOwner, 0x40c3);
+		hit.TraceDir(vPos, vDir, ZEROCANNON_RANGE, INTERSECT_OBJECTS | 0x04, FilterObject, hOwner, 0x40c3);
 		DVector vRay = vPos - hit.m_vPoint;
 		DVector vNormal = hit.m_Plane.m_Normal;
 		fTotal += VEC_MAG(vRay);

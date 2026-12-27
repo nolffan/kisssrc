@@ -1952,7 +1952,7 @@ void CClientShell::CloseFile(char *pFilename, DBYTE *pFileTime, void *pFile, BOO
 // KISS client 0x1d0e440.
 void CClientShell::OnFileTransferDone(CBaseConn *pConn)
 {
-	con_PrintString(CONRGB(100,100,250), 1, "File transfer/list done");
+	con_Printf(CONRGB(100,100,250), 1, "File transfer/list done");
 }
 
 

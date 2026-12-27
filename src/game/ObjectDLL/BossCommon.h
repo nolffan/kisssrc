@@ -71,6 +71,9 @@ class Direction : public DVector
 		// Retail has this function out of line at 0x1001ca40, and copies of it.
 		float		DotRef(const DVector &v) const	{return x*v.x + y*v.y + z*v.z;}
 
+		// *pA - *pB. (BossCharacterTiberius.cpp)
+		void		Sub(DVector *pA, DVector *pB);					// 0x10026ac0
+
 		// The same as Normalize, with DotRef.
 		float		NormalizeDot()
 		{

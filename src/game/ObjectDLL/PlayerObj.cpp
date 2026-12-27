@@ -34,7 +34,7 @@
 #include "Print.h"
 #include "Punisher.h"
 #include "Random.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "SaveFile.h"
 #include "SaveLoad.h"
 #include "Scourge.h"
@@ -3237,8 +3237,8 @@ void CPlayerObj::Unknown_100f5590()
 
 	m_rAimRot.GetForward(&vForward);
 
-	RayHit hit;
-	hit.Cast(m_vAimPos, vForward, 2500.0f, INTERSECT_OBJECTS | INTERSECT_HPOLY, AimFilter, 0, 0x6007);
+	TraceInfo hit;
+	hit.TraceDir(m_vAimPos, vForward, 2500.0f, INTERSECT_OBJECTS | INTERSECT_HPOLY, AimFilter, 0, 0x6007);
 	hObject = hit.m_hObject;
 
 	if(hObject && hObject != g_pServerDE->GetWorldObject())

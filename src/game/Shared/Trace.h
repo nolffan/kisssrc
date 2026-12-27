@@ -18,7 +18,7 @@ class TraceInfo
 					TraceInfo()			{memset(this, 0, sizeof(*this));}
 					~TraceInfo()		{}
 
-		// From a point to a point. (0x1000eb20)
+		// From a point to a point. (0x1000eb20, cshell.dll 0x200a8520)
 		void		Trace(DVector vFrom, DVector vTo, DDWORD dwFlags, ObjectFilterFn pFilter,
 						void *pUserData, D_WORD wClipToFlags)
 		{
@@ -27,61 +27,77 @@ class TraceInfo
 
 			DVector vLine;
 			VEC_SUB(vLine, vTo, vFrom);
+			VEC_COPY(query.m_From, vFrom);
+			VEC_COPY(query.m_To, vTo);
+			query.m_Flags = dwFlags;
+			query.m_FilterFn = pFilter;
+			query.m_pUserData = pUserData;
+			query.m_ClipToFlags = wClipToFlags;
 			float fLength = VEC_MAG(vLine);
-			query.m_From = vFrom;
-			query.m_To = vTo;
-			Intersect(query, info, vFrom, fLength, dwFlags, pFilter, pUserData, wClipToFlags);
+
+			if(g_pGameDE->IntersectSegment((IntersectQuery*)&query, &info) == DTRUE)
+			{
+				DVector vHit;
+				VEC_SUB(vHit, info.m_Point, vFrom);
+				VEC_COPY(m_vPoint, info.m_Point);
+				m_SurfaceFlags = info.m_SurfaceFlags;
+				m_Plane = info.m_Plane;
+				m_hPoly = info.m_hPoly;
+				m_hObject = info.m_hObject;
+				m_fFraction = (fLength < 0.0001f) ? 0.0f : VEC_MAG(vHit) / fLength;
+				m_fDist = m_fFraction * fLength;
+			}
+			else
+			{
+				VEC_COPY(m_vPoint, query.m_To);
+				m_SurfaceFlags = 0;
+				memset(&m_Plane, 0, sizeof(m_Plane));
+				m_hPoly = (HPOLY)INVALID_HPOLY;
+				m_hObject = 0;
+				m_fFraction = 1.0f;
+				m_fDist = fLength;
+			}
 		}
 
-		// From a point in a direction.
+		// From a point in a direction. If the ray hits nothing, m_hObject is NULL
+		// and m_vPoint is the end of the ray. (0x10053cb0)
 		void		TraceDir(DVector vFrom, DVector vDir, float fLength, DDWORD dwFlags,
 						ObjectFilterFn pFilter, void *pUserData, D_WORD wClipToFlags)
 		{
+			RayQuery query;
+			RayInfo info;
+
 			if(fLength == 0.0f)
 			{
 				memset(this, 0, sizeof(*this));
 				return;
 			}
 
-			RayQuery query;
-			RayInfo info;
-
-			query.m_From = vFrom;
+			VEC_COPY(query.m_From, vFrom);
 			VEC_MULSCALAR(query.m_To, vDir, fLength);
 			VEC_ADD(query.m_To, query.m_To, vFrom);
-			Intersect(query, info, vFrom, fLength, dwFlags, pFilter, pUserData, wClipToFlags);
-		}
-
-		__forceinline void	Intersect(RayQuery &query, RayInfo &info, DVector &vFrom, float fLength, DDWORD dwFlags,
-						ObjectFilterFn pFilter, void *pUserData, D_WORD wClipToFlags)
-		{
 			query.m_Flags = dwFlags;
 			query.m_FilterFn = pFilter;
 			query.m_pUserData = pUserData;
 			query.m_ClipToFlags = wClipToFlags;
 
-			if(g_pGameDE->IntersectSegment(query, &info) == DTRUE)
+			if(g_pGameDE->IntersectSegment((IntersectQuery*)&query, &info) == DTRUE)
 			{
 				DVector vHit;
 				VEC_SUB(vHit, info.m_Point, vFrom);
-				m_vPoint = info.m_Point;
-				m_Plane = info.m_Plane;
-				m_hObject = info.m_hObject;
-				m_hPoly = info.m_hPoly;
+				VEC_COPY(m_vPoint, info.m_Point);
 				m_SurfaceFlags = info.m_SurfaceFlags;
-				float fDist = VEC_MAG(vHit);
-				if(fLength < 0.0001f)
-					m_fFraction = 0.0f;
-				else
-					m_fFraction = fDist / fLength;
+				m_Plane = info.m_Plane;
+				m_hPoly = info.m_hPoly;
+				m_hObject = info.m_hObject;
+				m_fFraction = (fLength < 0.0001f) ? 0.0f : VEC_MAG(vHit) / fLength;
 				m_fDist = m_fFraction * fLength;
 			}
 			else
 			{
-				m_vPoint = query.m_To;
-				m_Plane.m_Normal.Init();
-				m_Plane.m_Dist = 0.0f;
+				VEC_COPY(m_vPoint, query.m_To);
 				m_SurfaceFlags = 0;
+				memset(&m_Plane, 0, sizeof(m_Plane));
 				m_hPoly = (HPOLY)INVALID_HPOLY;
 				m_hObject = 0;
 				m_fFraction = 1.0f;

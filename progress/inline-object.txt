@@ -1,5 +1,4 @@
 # The functions that progress/inlineaudit.py copies: "File: statement;" (see there).
-BallBuster: Emit(&CBaseMonster::DamageObject);
 GroundPound: Emit(&CBaseMonster::DamageObject2);
 BaseMonster: Emit(&CBaseMonster::SetPathTimes);
 BladeMaster: Emit(&JumpList::Clear);
@@ -23,7 +22,6 @@ Scourge: Emit(new Rotation);
 Scourge: Emit(&VectorCopy::Set);
 MagmaCannon: Emit(&AimFrame::Move);
 MagmaCannon: Emit((DVector (DVector::*)(float) const)&DVector::operator*);
-ServerShell: Emit(&TickCounter::Stop);
 ServerShell: Emit(&TickCounterMgr::Get);
 Headless: Emit(&CHeadless::PlayDanceSound);
 BaseMonster: Emit(&DeadList::Add);

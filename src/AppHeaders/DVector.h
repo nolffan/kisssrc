@@ -39,6 +39,26 @@
 			T					MagSqr() const { return (x * x) + (y * y) + (z * z); }
 			T					MagApprox() const;
 
+			// KISS: makes the length 1 and gives the old length. A vector that is
+			// too short becomes 0, 0, 1, and the length is then 0.
+			// cshell.dll 0x200b66f0
+			T					Normalize()
+			{
+				T fLength = MagSqr();
+				if(fLength < 0.0001f)
+				{
+					x = 0.0f;
+					y = 0.0f;
+					z = 1.0f;
+					return 0.0f;
+				}
+
+				fLength = (T)sqrt(fLength);
+				T fScale = 1.0f / fLength;
+				*this *= fScale;
+				return fLength;
+			}
+
 			T					Dot(_CVector<T> v)	const { return (x * v.x) + (y * v.y) + (z * v.z); }
 
 			void				Norm(T nVal = ONE);

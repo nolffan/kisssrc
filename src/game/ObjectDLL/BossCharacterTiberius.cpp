@@ -763,11 +763,11 @@ bool CBossCharacterTiberius::CanCharge()
 
 
 // 0x10026ac0
-static void SubVec(DVector *pOut, DVector *pA, DVector *pB)
+void Direction::Sub(DVector *pA, DVector *pB)
 {
-	pOut->x = pA->x - pB->x;
-	pOut->y = pA->y - pB->y;
-	pOut->z = pA->z - pB->z;
+	x = pA->x - pB->x;
+	y = pA->y - pB->y;
+	z = pA->z - pB->z;
 }
 
 
@@ -791,7 +791,7 @@ void CBossCharacterTiberius::UpdateCharge(float fTime)
 	}
 
 	Direction vCenter;
-	SubVec(&vCenter, &m_vPlayer, &m_vNetCenter);
+	vCenter.Sub(&m_vPlayer, &m_vNetCenter);
 	float fDist = vCenter.DotRef(vCenter);
 	if(fDist <= 0.00001)
 		fDist = 0.0f;

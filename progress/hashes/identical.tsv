@@ -2322,6 +2322,7 @@ C	client.exe	01d0e0f0	170	shellnet.obj:?SendGoodbye@CClientShell@@QAEXXZ	3+4,9+4
 C	client.exe	01d0e1a0	490	shellnet.obj:?SendConsoleVar@CClientShell@@QAEXPAD0EE@Z	3+4,9+4,17+4,66+4,130+4,142+4,193+4,239+4,244+4,258+4,263+4,268+4,273+4,279+4,341+4,387+4,392+4,405+4,410+4,415+4,420+4,426+4,447+4,480+4	f89bc2eb21b808eff4e6e1042e2af4a39a583b4cbcc30710e7179140399aa006
 C	client.exe	01d0e390	121	shellnet.obj:?DoReadType@CPacket@@QAEMM@Z	65+4,70+4,83+4,88+4,93+4,98+4,104+4	fc1f1f54fe359a4c0b5cd39555feb1b8d2cc791343658ebbc4df2d2e9a14b44b
 C	client.exe	01d0e410	8	shellnet.obj:?DoYouHaveThisFile@CClientShell@@QAEHPADKPAX@Z	-	a6bd7b63e4c12708d7f7a7e7d4ba72c1eb5381f5e270fdd13f4a86ae356bac84
+C	client.exe	01d0e440	23	shellnet.obj:?OnFileTransferDone@CClientShell@@QAEXPAVCBaseConn@@@Z	1+4,13+4	9ba1a4b06c45e334cc0c92756618829df15abf78f61551ea579ae540c7d5c60c
 C	client.exe	01d0e470	8	dplaydriver.obj:?GetSessionName@CBaseDriver@@UAEKPADK@Z	-	a37f20f22731fa44d5fe0925ce76fbfb5bf2c8a56f260e67aa2f887a08d7f326
 C	client.exe	01d0e480	33	shellnet.obj:?GetClientObject@CClientShell@@QAEPAVLTObject@@XZ	25+4	c1689fa6c85ddd0616658fabfd94de93072e5f44859ec706d3db5c8a6dc55a66
 C	client.exe	01d0e4b0	18	smoveabstract.obj:??0CMessageObjectHelper@@QAE@PAVCServerMgr@@@Z	8+4	c5dcfa27bfc38e1a6b43664613be14bee779cc9125ec47949cf4bda93f389d5f
@@ -2988,6 +2989,7 @@ C	cshell.dll	2000c280	23	charactermodels.obj:??0AvatarHead@@QAE@XZ	-	d5a9da96f8c
 C	cshell.dll	2000c2a0	5	charactermodels.obj:??1AvatarHead@@QAE@XZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	cshell.dll	2000c2b0	32	charactermodels.obj:?Term@AvatarHead@@QAEXXZ	11+4	8664eb523ffc06f927d4f07daa6e81f5145134c3627ca9340a8d751e8a4e17aa
 C	cshell.dll	2000c5e0	23	spiritlanceshot.obj:?Set@VectorCopy@@QAEXABV?$_CVector@M@@@Z	-	b0798c3342b18df86465000c77db9f402ce1952b14ae918144dee4971d830c4f
+C	cshell.dll	2000c600	264	charactermodels.obj:?Update@AvatarHead@@QAEXM@Z	34+4,58+4,118+4,136+4,146+4,189+4,202+4,228+4,243+4	a9eeccb2c939b68a4963a0b1547ba5cd7b8ebd115d24aa1e42aee6cf06bbb0ea
 C	cshell.dll	2000c710	33	charactermodels.obj:?AddObjects@AvatarHead@@QAEXPAVRenderList@@@Z	-	c32e2672e41cbb86c3d78845838ccde272eb0af6bf471f87f528ce19355a1dd4
 C	cshell.dll	2000c740	37	menu.obj:??0Menu@@QAE@XZ	16+4	7d057f0fd301d6653673b50607dabcaed62bb665d15ca1ce63c5f64afffd30ac
 C	cshell.dll	2000c770	30	menu.obj:??_GMenu@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
@@ -3057,6 +3059,7 @@ C	cshell.dll	2000e0b0	75	detailmenu.obj:?OnEnvMap@@YAXPAVMenuCheckBox@@@Z	7+4,20
 C	cshell.dll	2000e100	46	detailmenu.obj:?OnFlashblend@@YAXPAVMenuCheckBox@@@Z	6+4,29+4,41+4	509b93b4edd24fd429ee2796a4212f36aaa201da60a45e17541348ba08ca4116
 C	cshell.dll	2000e130	67	detailmenu.obj:?OnPortals@@YAXPAVMenuCheckBox@@@Z	7+4,32+4,39+4,54+4,61+4	380f0ac90da626617c9f1a0e2efba7af74d2bad04eb78c3c61a06216a6149b8d
 C	cshell.dll	2000e180	36	detailmenu.obj:?OnParticles@@YAXPAVMenuSlider@@@Z	7+4,19+4,31+4	334248ce0a49e9289c05f34fc5731c615d3569fdabf367149c7b7bac8f4fdaac
+C	cshell.dll	2000e1b0	73	detailmenu.obj:?OnTextureSize@@YAXPAVMenuOptionList@@@Z	6+4,59+4,68+4	064cc68897d2b970048c0ae868a390c8e0d017f4210b79ba2de9858904aceaa4
 C	cshell.dll	2000e200	57	detailmenu.obj:??0DetailMenu@@QAE@XZ	4+4,10+4	c037ba2984745b78355ef34bcc308fb86f71a48b9372973586759f1b25c2a24c
 C	cshell.dll	2000e240	30	detailmenu.obj:??_GDetailMenu@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	cshell.dll	2000e260	79	detailmenu.obj:??1DetailMenu@@UAE@XZ	3+4,9+4,17+4,31+4,44+4,59+4,71+4	e553b9c1b02bc4ce2b5d1cefe7b55886f3fafd4a786136f4d1e602c9f4373bb2
@@ -3190,10 +3193,12 @@ C	cshell.dll	200150a0	95	hostmenu.obj:?IsMouseOverItem@HostMenu@@UAE_NXZ	21+4,31
 C	cshell.dll	20015100	634	hostmenu.obj:?OnKey@HostMenu@@UAE_NH_N@Z	28+4,45+4,54+4,71+4,83+4,341+4,370+4,401+4,443+4,496+4,514+4,519+4,541+4,572+4,581+4,602+4,614+4	27391a92d9d29da9af081cc9e47b1a838aabe5eb86a8319d115b914a6624b7b5
 C	cshell.dll	20015380	18	hostmenu.obj:?Start@HostMenu@@UAEXXZ	-	a18485e7d853af6c5ed9dd64d5fa36169babe82d9247de7e237836c84dcd7c11
 C	cshell.dll	200153a0	74	hostmenu.obj:?OnEditBoxKey@HostMenu@@QAE_NH_N@Z	15+4,50+4	f93bb4ec4047690da58f3d806275b46acbba5ef579614d8bbc34af05c78a729e
+C	cshell.dll	200153f0	75	hostmenu.obj:?OnListKey@HostMenu@@QAE_NH_N@Z	15+4,51+4	da910b791c8c8bf6b431b82ba664265c1c560c02d511731d6bc9d6de3b40630f
 C	cshell.dll	20015440	75	hostmenu.obj:?OnCheckBoxKey@HostMenu@@QAE_NH_N@Z	15+4,51+4	da910b791c8c8bf6b431b82ba664265c1c560c02d511731d6bc9d6de3b40630f
 C	cshell.dll	20015490	89	hostmenu.obj:?SaveSettings@HostMenu@@QAEXXZ	32+4,44+4,50+4,56+4,62+4,75+4,82+4	c4b372cab5535918b506ccb4ea12fc055a932df5b2590e9f2a82e185fe34d62d
 C	cshell.dll	20015500	84	hostmenu.obj:?SelectService@HostMenu@@QAEXXZ	3+4,12+4,17+4,28+4,42+4,68+4	0356d53147283f3fc71a88af0a8c0def897f78d95e8d8b79e3f82e5d061a302c
 C	cshell.dll	20015560	979	hostmenu.obj:?StartServer@HostMenu@@QAEXXZ	6+4,15+4,30+4,44+4,52+4,63+4,68+4,74+4,85+4,97+4,148+4,166+4,184+4,195+4,200+4,208+4,214+4,219+4,226+4,236+4,253+4,258+4,363+4,390+4,413+4,438+4,469+4,499+4,513+4,524+4,540+4,546+4,562+4,593+4,600+4,605+4,610+4,925+4,932+4,937+4,942+4,952+4,964+4	94b3dc1c77b6ae867aad8f20d4318a5ec7174e9d4f9f92c3dff13a28c5c232d5
+C	cshell.dll	20016030	452	hostmenu.obj:?AddLevels@HostMenu@@QAEXXZ	78+4,105+4,110+4,117+4,140+4,146+4,151+4,168+4,173+4,180+4,254+4,260+4,266+4,329+4,355+4,376+4,383+4,388+4,404+4,410+4	4b63563a1fd73bf250bb1a60d2d2c4a0add070f4885c730bd08744684d9e896d
 C	cshell.dll	20016200	30	interfacemenu.obj:?OnInventory@@YAXPAVMenuOptionList@@@Z	7+4,25+4	1953862266da4c8589c30f953567f9c5bb95720f18ca23c83e3cde84bd2913e0
 C	cshell.dll	20016220	22	interfacemenu.obj:?OnFOV@@YAXPAVMenuEditBox@@@Z	6+4,17+4	9a7c8057c12f63904e2e1c3709a14934e49f556d5b66dde841159df163e5e847
 C	cshell.dll	20016240	30	interfacemenu.obj:?OnCrosshair@@YAXPAVMenuOptionList@@@Z	7+4,25+4	933753ca0b4599f2690e27b549eda56ea495127ebc29f24a4a536559c4a26939
@@ -3281,6 +3286,7 @@ C	cshell.dll	2001b0e0	256	joystickmenu.obj:?SetBindings@JoystickMenu@@QAEXXZ	12+
 C	cshell.dll	2001b1e0	55	joystickmenu.obj:?Draw@JoystickMenu@@UAEXPAUHSURFACE_t@@@Z	-	1749ebfc28ab98f0f374d760064bff200fec4532b29afc6ac20e888868ef9174
 C	cshell.dll	2001b220	198	joystickmenu.obj:?Update@JoystickMenu@@UAEXXZ	74+4,83+4	19275325ef7312599ff0357c56f634a4d698117ac291e1ae5b3a84e27816f317
 C	cshell.dll	2001b2f0	95	joystickmenu.obj:?IsMouseOverItem@JoystickMenu@@UAE_NXZ	21+4,31+4	e2f0d73e996a1c6e7dfc8e53a39fbd534df63dadde908528e4f3cce8671b1936
+C	cshell.dll	2001b350	75	joystickmenu.obj:?OnListKey@JoystickMenu@@QAE_NH_N@Z	15+4,51+4	6428d0292bf4ca65c029bf7689f9d2e6cd215c6c319770ec06928aedd1c442e7
 C	cshell.dll	2001b3a0	60	joystickmenu.obj:?OnSliderKey@JoystickMenu@@QAEXH_N@Z	15+4,47+4	bac5e64f95adcec04cd54d17d6ec5be14034ed78bb537840aa7d3d853319c6c4
 C	cshell.dll	2001b3e0	300	joystickmenu.obj:?OnKey@JoystickMenu@@UAE_NH_N@Z	27+4,36+4,59+4,282+4	6fd5b9d0f236a40ad57d0993f67f1106474a6928fad8bfb379927437d3fe908f
 C	cshell.dll	2001b510	18	joystickmenu.obj:?Start@JoystickMenu@@UAEXXZ	-	90984fe4a3a6192f0fa3edbca0a98c3e499e1d13f5ed621203d1f296cdc54523
@@ -3380,6 +3386,7 @@ C	cshell.dll	200210f0	206	mainmenu.obj:??0MainMenu@@QAE@XZ	3+4,9+4,17+4,31+4,36+
 C	cshell.dll	200211c0	30	mainmenu.obj:??_GMainMenu@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	cshell.dll	200211e0	153	mainmenu.obj:??1MainMenu@@UAE@XZ	3+4,9+4,17+4,31+4,44+4,60+4,76+4,92+4,97+4,118+4,133+4,145+4	244ccc9e9b9f1a0c047f277ea3ce680374f0735cdd3fceda71b88890f3f52c32
 C	cshell.dll	20021280	150	mainmenu.obj:?Init@MainMenu@@UAEXPAVClientDE@@PAVMenuMgr@@PAVDisplayMgr@@PAVMenu@@@Z	-	37e96c3be243a7da47f43e99c8e1d54864ade4d8623686361ecea8d0c136528f
+C	cshell.dll	20021320	1128	mainmenu.obj:?Load@MainMenu@@UAEXXZ	7+4,12+4,17+4,35+4,40+4,146+4,151+4,156+4,161+4,204+4,245+4,258+4,346+4,351+4,356+4,361+4,392+4,433+4,456+4,529+4,534+4,539+4,544+4,575+4,616+4,639+4,712+4,717+4,722+4,727+4,762+4,803+4,826+4,899+4,904+4,909+4,914+4,945+4,986+4,1004+4	3f31330e04c0a9d8865a3c628d21d0fcd0776a95d8f52f34dac97c4382c2567f
 C	cshell.dll	20021790	149	mainmenu.obj:?Term@MainMenu@@UAEXXZ	6+4,48+4,80+4	928dc89b7856f0a2c9e5e6845e21ed717118b456505021177ba1f60bfc4aa6dd
 C	cshell.dll	20021830	246	mainmenu.obj:?DrawBracket@MainMenu@@QAEXPAUHSURFACE_t@@@Z	35+4,41+4,46+4,76+4,82+4,87+4,121+4,182+4,222+4	9e541adc76f73801897a9e038c18b4128b30e9897be8b048f659e243b92e41ca
 C	cshell.dll	20021930	271	mainmenu.obj:?Draw@MainMenu@@UAEXPAUHSURFACE_t@@@Z	76+4,81+4,145+4,199+4,204+4	978343b32ea465bb81948ed921a8d8ae7a1c2640478fb9d8c90682f43848add6
@@ -3494,6 +3501,8 @@ C	cshell.dll	200279e0	95	playermenu.obj:??0PlayerMenu@@QAE@XZ	5+4,13+4,74+4,80+4
 C	cshell.dll	20027a40	30	playermenu.obj:??_GPlayerMenu@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	cshell.dll	20027a60	79	playermenu.obj:??1PlayerMenu@@UAE@XZ	3+4,9+4,17+4,31+4,44+4,59+4,71+4	e553b9c1b02bc4ce2b5d1cefe7b55886f3fafd4a786136f4d1e602c9f4373bb2
 C	cshell.dll	20027ab0	43	playermenu.obj:?Init@PlayerMenu@@UAEXPAVClientDE@@PAVMenuMgr@@PAVDisplayMgr@@PAVMenu@@@Z	26+4	4adca236bcb4ef9f531b8279c777f8175610cb3ecfa8a0128b2cda6167bcc873
+C	cshell.dll	200289a0	257	playermenu.obj:?Term@PlayerMenu@@UAEXXZ	9+4,68+4,75+4,98+4,114+4,134+4,164+4,172+4,178+4,212+4,220+4,226+4	612a07f1198d3008a0392492ed06334179b7caf61a4a980c365795aa8e78eab9
+C	cshell.dll	20028ab0	572	playermenu.obj:?Draw@PlayerMenu@@UAEXPAUHSURFACE_t@@@Z	52+4,194+4,205+4,210+4,248+4,266+4,284+4,314+4,341+4,361+4,383+4,403+4,424+4,440+4,446+4,459+4,465+4,478+4,483+4,494+4,512+4,517+4,523+4,528+4,534+4,545+4,552+4,558+4	ad7063518858c65a5468c8e6910f4fa61e8926cef890c1e4060090c3e95fba07
 C	cshell.dll	20028cf0	222	playermenu.obj:?Update@PlayerMenu@@UAEXXZ	98+4,107+4	84e2546d3aef1e05b4eb868a7426951e0596eaba505fa720ca420cca6de4dde7
 C	cshell.dll	20028dd0	60	playermenu.obj:?OnSliderKey@PlayerMenu@@QAEXH_N@Z	15+4,47+4	575309b4e84b65a289118abbb2bf1d50c9372a574931a462cb0307b061007ac8
 C	cshell.dll	20028e10	60	playermenu.obj:?OnListKey@PlayerMenu@@QAEXH_N@Z	15+4,47+4	575309b4e84b65a289118abbb2bf1d50c9372a574931a462cb0307b061007ac8
@@ -3543,6 +3552,7 @@ C	cshell.dll	2002b520	99	menumgr.obj:?SetMenu@MenuMgr@@QAEXPAVMenu@@@Z	91+4	e060
 C	cshell.dll	2002b590	91	menumgr.obj:?ResetCursor@MenuMgr@@QAEXXZ	-	222ed5e548e01559fe0ba466f12e6805f349562baefc4ca95453a7e009cdc45e
 C	cshell.dll	2002b5f0	56	menumgr.obj:?GetDialogPos@MenuMgr@@QAEXPAH0@Z	-	91e7d023dfc5be9d26311c266fc659ca896c17c4a4e4c03abaa2d826ed3b9ada
 C	cshell.dll	2002b800	824	menumgr.obj:?ShowDialog@MenuMgr@@QAEXH@Z	2+4,9+4,17+4,38+4,48+4,74+4,116+4,133+4,153+4,163+4,173+4,211+4,225+4,234+4,247+4,273+4,279+4,310+4,341+4,368+4,373+4,378+4,412+4,443+4,474+4,505+4,560+4,576+4,603+4,608+4,629+4,655+4,681+4,708+4,713+4,738+4,757+4,768+56	559352e31ca704cd89e911f6a9d263e502c797a012e394ac6b87833def33bda9
+C	cshell.dll	2002bb40	58	menumgr.obj:?CloseDialog@MenuMgr@@QAEXXZ	-	b711bc7ee4f998361220e42010e6062963ed55406ae2258de4ceb425a1c5643a
 C	cshell.dll	2002bb80	18	menumgr.obj:?SendMessage5@MenuMgr@@QAEXXZ	-	d2f6e96b3f1bc6939af6c7f33d3f71dee36a469993bf37cb112ddbdf7a6d52df
 C	cshell.dll	2002bba0	144	menumgr.obj:?OnMessage@MenuMgr@@QAEXH@Z	48+4,57+4,93+4,104+4,116+28	b74559aedf4d94cb7ed7c6740df86b012eeeed9568319d9c91b5fd6b9710ac29
 C	cshell.dll	2002bc30	211	menumgr.obj:?OnDialogAnswer@MenuMgr@@QAEXH@Z	65+4,82+4,90+4,107+4,117+4,144+4,186+4,192+4,197+4	03366d7cb00fc27d8cec55039666c4445330a016851716eb5130e6128e46fd9a
@@ -3575,6 +3585,7 @@ C	cshell.dll	2002ced0	294	savegamemenu.obj:?Term@SaveGameMenu@@UAEXXZ	7+4,59+4,8
 C	cshell.dll	2002d000	68	savegamemenu.obj:?Draw@SaveGameMenu@@UAEXPAUHSURFACE_t@@@Z	14+4,48+4,57+4	7f5b1ac998f34fd6f58868f7d20e743d65d15a6575bdfe36235ed5439c5aea7d
 C	cshell.dll	2002d050	198	savegamemenu.obj:?Update@SaveGameMenu@@UAEXXZ	74+4,83+4	736bcb16acbb29c2d96249ab099eef0efb9b126526f85d57475579a8fd43398c
 C	cshell.dll	2002d120	95	savegamemenu.obj:?IsMouseOverItem@SaveGameMenu@@UAE_NXZ	21+4,31+4	e2f0d73e996a1c6e7dfc8e53a39fbd534df63dadde908528e4f3cce8671b1936
+C	cshell.dll	2002d180	74	savegamemenu.obj:?OnEditBoxKey@SaveGameMenu@@QAE_NH_N@Z	15+4,50+4	f93bb4ec4047690da58f3d806275b46acbba5ef579614d8bbc34af05c78a729e
 C	cshell.dll	2002d1d0	800	savegamemenu.obj:?OnKey@SaveGameMenu@@UAE_NH_N@Z	27+4,88+4,96+4,125+4,235+4,242+4,250+4,389+4,416+4,443+4,580+4,601+4,664+4,718+4,748+4,768+4,788+4	f273c10c8af7e7c4d923ef96bd6e5330fd5a4cdf0e7f4b493e8c5ad333c4e5c5
 C	cshell.dll	2002d4f0	388	savegamemenu.obj:?OnSave@SaveGameMenu@@QAE_NXZ	39+4,45+4,60+4,65+4,152+4,169+4,181+4,235+4,241+4,261+4,285+4,291+4,303+4,321+4,340+4,360+4,372+4	315c22c01f960a1cfba29056d37ac53d341a79b6df43ecdc361b324cfc5cbb0e
 C	cshell.dll	2002d680	151	savegamemenu.obj:?SaveGame@SaveGameMenu@@QAE_NXZ	3+4,9+4,17+4,36+4,45+4,50+4,65+4,70+4,101+4,124+4,140+4	af5640cbfc7270e542ecfcc49f8a6f20a28a0bf4a906b25edaa410ebee88f9bb
@@ -3641,6 +3652,7 @@ C	cshell.dll	20030b60	95	titlemenu.obj:?IsMouseOverItem@TitleMenu@@UAE_NXZ	21+4,
 C	cshell.dll	20030bc0	353	titlemenu.obj:?OnKey@TitleMenu@@UAE_NH_N@Z	31+4,48+4,66+4,165+4,297+4,337+4	5b9eb4615c656a30c234993d8dc877d57a914aefe62d25a89a84c1ed4afec287
 C	cshell.dll	20030d30	15	titlemenu.obj:?Start@TitleMenu@@UAEXXZ	-	3a5add9435c8c7cc5699554104c5f3d9fa4235f1181b77e206e161ad407dc288
 C	cshell.dll	20030d40	78	titlemenu.obj:?OnEditBoxKey@TitleMenu@@QAE_NH_N@Z	15+4,54+4	242f73f682fad6594d087ae6de33e89f7f8a526e47d7dbe1f17b7c77f547f63e
+C	cshell.dll	20030d90	72	titlemenu.obj:?OnListKey@TitleMenu@@QAE_NH_N@Z	15+4,48+4	a0ee6ca16354dbbda7f788da447c7d1dc0bbe660975c4514b373da7841d02b77
 C	cshell.dll	20030de0	585	titlemenu.obj:?FillProfiles@TitleMenu@@QAEXXZ	22+4,40+4,46+4,112+4,118+4,155+4,167+4,172+4,191+4,249+4,260+4,295+4,350+4,363+4,388+4,454+4,460+4,480+4,522+4,570+4	0595634ef6fde346edc07e48557f4357fc2f8dfed07f74587d2eb931b6dea024
 C	cshell.dll	20031250	186	titlemenu.obj:?CreateProfile@TitleMenu@@QAEXXZ	65+4,105+4,117+4,129+4,145+4,151+4,156+4	efa7a471d6240bc7546db88b9c34a0a409d33bf80cb0a1ea145f6bf9fb68a0dd
 C	cshell.dll	20031310	133	usermapsmenu.obj:??0UserMapsMenu@@QAE@XZ	3+4,9+4,17+4,31+4,36+4,41+4,63+4,79+4,107+4,125+4	9897554c4629cb08db71680646d8e9873b3b892034e9106b296d55e52ddb0552
@@ -3712,6 +3724,7 @@ C	cshell.dll	20034f80	95	violencemenu.obj:?IsMouseOverItem@ViolenceMenu@@UAE_NXZ
 C	cshell.dll	20034fe0	264	violencemenu.obj:?OnKey@ViolenceMenu@@UAE_NH_N@Z	27+4,36+4,59+4,246+4	59b34b579970c096323b007da115ff016e24ed1f32e4c2de6ad912bb92ce77c6
 C	cshell.dll	200350f0	15	violencemenu.obj:?Start@ViolenceMenu@@UAEXXZ	-	3a5add9435c8c7cc5699554104c5f3d9fa4235f1181b77e206e161ad407dc288
 C	cshell.dll	20035100	72	violencemenu.obj:?OnCheckBoxKey@ViolenceMenu@@QAE_NH_N@Z	15+4,48+4	a0ee6ca16354dbbda7f788da447c7d1dc0bbe660975c4514b373da7841d02b77
+C	cshell.dll	20035150	72	violencemenu.obj:?OnListKey@ViolenceMenu@@QAE_NH_N@Z	15+4,48+4	a0ee6ca16354dbbda7f788da447c7d1dc0bbe660975c4514b373da7841d02b77
 C	cshell.dll	200351a0	52	weaponoptionsmenu.obj:?OnPriority0@@YAXPAVMenuOptionList@@@Z	8+4,32+4,38+4,46+4	c3e9131948f0d88ce98b2d0cc70552b72f0655bf6fc5a2061d96a9ef1e85d7b9
 C	cshell.dll	200351e0	52	weaponoptionsmenu.obj:?OnPriority1@@YAXPAVMenuOptionList@@@Z	8+4,32+4,38+4,46+4	c3e8314eeb11fac5ef2947921bf4bb59a92b8790df0e1054dd9b5738972bcaee
 C	cshell.dll	20035220	52	weaponoptionsmenu.obj:?OnPriority2@@YAXPAVMenuOptionList@@@Z	8+4,32+4,38+4,46+4	53a332c05d72105b2c8828d4b84040fdb18acd217c9ed3914cd635b6c112fe12
@@ -3881,7 +3894,7 @@ C	cshell.dll	2003ee80	5	grinderblast.obj:?Term@GrinderBlast@@UAEXXZ	1+4	e8ebd827
 C	cshell.dll	2003ee90	96	grinderblast.obj:??1GrinderBlast@@QAE@XZ	3+4,9+4,17+4,31+4,44+4,60+4,76+4,88+4	ea88bebb271018acdd6ecae882c39434593a60e00dff7c7f7d4755fefb51ca2e
 C	cshell.dll	2003f2d0	152	grinderblast.obj:?Grow@GrinderBlast@@QAEXM@Z	15+4,45+4,56+4,85+4,95+4,112+4,142+4	379777014277c0a62b6b63b408723f10fde2acdfbc71172ba30765b4fd851010
 C	cshell.dll	2003f370	54	grinderblast.obj:?Wait@GrinderBlast@@QAEXM@Z	11+4,47+4	82eae562499b5421a6446caedbc14633a05c5e7498b14f18d4f284c8bbc4140e
-C	cshell.dll	2003f4a0	11	clientshell.obj:??0RayQuery@@QAE@XZ	-	cbb0415a48eb8eddb22f615044672dc1a9a0d31eef542303511236c106a157e2
+C	cshell.dll	2003f4a0	11	clientshell.obj:??0RayQueryBase@@QAE@XZ	-	cbb0415a48eb8eddb22f615044672dc1a9a0d31eef542303511236c106a157e2
 C	cshell.dll	2003f4b0	124	grinderblast.obj:?Update@GrinderBlast@@QAEXM@Z	30+4,42+4,56+4,70+4,80+4,96+4,108+16	63f9542f92e91d800db68ed7216735fbae4be1c6a16623f158fa537751bd1112
 C	cshell.dll	2003f530	34	grinderblast.obj:?IsDone@GrinderBlast@@QAE_NXZ	5+4	8b4ecc91925c0ae37c7cb0f3e48f87f585bd34f5e00db5821f39441808f4d562
 C	cshell.dll	2003f560	8	grinderblast.obj:?Clear@GrinderBlast@@QAEXXZ	4+4	13d77e397479ad37d5d84c772416dcac9e67753d92935b2155f4d108dba8d887
@@ -4091,7 +4104,9 @@ C	cshell.dll	2004b360	51	blackwellfire.obj:?OnObjectRemove@BlackwellFireCreator@
 C	cshell.dll	2004b3a0	50	blackwellfire.obj:?Clear@BlackwellFireCreator@@UAEXXZ	24+4,38+4,43+4	2524c996cfcf2db5d53940f9032ad406aa099ee54f9e98d4a6d097989703daa7
 C	cshell.dll	2004b840	203	blackwellfire.obj:??1BlackwellFire@@QAE@XZ	3+4,9+4,17+4,30+4,57+4,62+4,83+4,99+4,104+4,125+4,141+4,146+4,167+4,183+4,195+4	b4d6748bf60673cd421f4622ffb3bb844f1a9bbab0249996b89937d358a85fc6
 C	cshell.dll	2004b910	184	blackwellfire.obj:?HandleMessage@BlackwellFire@@QAEXHPAVLMessage@@@Z	22+4,35+4,52+4,69+4,85+4,95+4,132+4,152+4,160+24	1936354d37229791636774b5270b11e07d0893eb15f2751c02595d81831f1464
+C	cshell.dll	2004b9d0	122	blackwellfire.obj:?Update@BlackwellFire@@QAEXM@Z	2+4,37+4,45+4,53+4,61+4,76+4,93+4,100+4,113+4	b3d1bff29b4fe9ec53456d49c7625b6ca3a1d86ed878309b85ffd8d15505bcb8
 C	cshell.dll	2004ba50	1	blackwellfire.obj:?Clear@BlackwellFire@@QAEXXZ	-	ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
+C	cshell.dll	2004ba60	3	blackwellfire.obj:?OnStartDone@BlackwellFire@@QAEXM@Z	-	e598d0c3ba86d917b177d7adde0556aa99bc355543c57aee0a3e50b684dd7e99
 C	cshell.dll	2004c030	12	blackwellfire.obj:??0StripPuff@@QAE@XZ	4+4	6ed687312f2be790fb06a8e06164b72c5d7bd2d6a80d3a66cad7bd7b03fb6528
 C	cshell.dll	2004c040	1	blackwellfire.obj:??1StripPuff@@QAE@XZ	-	ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 C	cshell.dll	2004c050	153	blackwellfire.obj:?Start@StripPuff@@QAEXPAVPolyStrip@@HMV?$_CVector@M@@11MM@Z	26+4,118+4,130+4,135+4,144+4	c1f932661bf9cfa29ba66eeb7d39846b6fc6363689f733728450a8e86c250967
@@ -4167,6 +4182,8 @@ C	cshell.dll	2004f200	101	plasmaball.obj:?Create@PlasmaBallCreator@@UAEXAAVObjec
 C	cshell.dll	2004f270	36	modelturn.obj:?Update@?$SfxPoolCreator@VModelTurn@@@@UAEXM@Z	-	09dcb96be3358a38bcafc94925bb612c08650f0dd074d504faf5d4b54162c37f
 C	cshell.dll	2004f2a0	223	nodesphere.obj:?OnObjectRemove@?$SfxPoolCreator@VNodeSphere@@@@UAEXAAVObjectRef@@@Z	-	1fc0c23d51275d96afd20ab5593dd2ae8c20b74d4fbf5072c76def43c0f61c84
 C	cshell.dll	2004f380	99	nodesphere.obj:?Clear@?$PoolCreatorBase@VNodeSphere@@@@UAEXXZ	-	d4632933028a043b55b4453dad9a6e61ebc3e6df5c43e325243b37e8d8bde177
+C	cshell.dll	2004f3f0	244	plasmaball.obj:?AddBallSpark@PlasmaBallCreator@@QAEXPAV?$_CVector@M@@0@Z	8+4,23+4,35+4,71+4,103+4,112+4,179+4,198+4,221+4,231+4	c7badf218c52312f7ae8af10acfa788d13d1d6a7aa8d97cf07bfe3660efc0f0e
+C	cshell.dll	2004f4f0	115	plasmaball.obj:?AddBallSparks@PlasmaBallCreator@@QAEXPAV?$_CVector@M@@@Z	25+4,47+4,56+4,70+4,79+4,99+4	21ba2a7b492fc2114681dd953860781cdb61f06633458cfc0b496453ccf3b72c
 C	cshell.dll	2004f570	43	plasmaball.obj:??0PlasmaBall@@QAE@XZ	17+4,25+4,31+4	7bddd3383b0d12440fa2d521d74f28fcceb032deb2b97123ea9b0dc489c13e6d
 C	cshell.dll	2004f5a0	8	plasmaball.obj:?Init@PlasmaBall@@UAEXXZ	-	36d47cc8d966d56973b08ec4cc447306dca1ce7bde92ec1aa6476057cf336315
 C	cshell.dll	2004f5b0	5	plasmaball.obj:?Term@PlasmaBall@@UAEXXZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
@@ -4207,6 +4224,7 @@ C	cshell.dll	20050c60	136	trainfire.obj:??0TrainFire@@QAE@XZ	3+4,9+4,17+4,34+4,3
 C	cshell.dll	20050cf0	201	trainfire.obj:??1TrainFire@@QAE@XZ	3+4,9+4,17+4,57+4,63+4,102+4,108+4,139+4,144+4,162+4,178+4,193+4	17c974e7f9af2850bdf9a90a20840b34f9400b43d12f93d963dfdb6d80a8d52a
 C	cshell.dll	200513a0	659	trainfire.obj:?Update@TrainFire@@QAEXM@Z	5+4,34+4,72+4,80+4,100+4,114+4,153+4,165+4,182+4,188+4,214+4,236+4,257+4,279+4,304+4,330+4,380+4,397+4,419+4,441+4,462+4,484+4,498+4,508+4,542+4,588+4,603+4	1639921288e40aab492e90bdac2e0c1eef9709e331670579eb4be1a2fab13b86
 C	cshell.dll	20051850	32	trainfire.obj:??1FlameTail@@QAE@XZ	11+4	8664eb523ffc06f927d4f07daa6e81f5145134c3627ca9340a8d751e8a4e17aa
+C	cshell.dll	200520e0	324	trainfire.obj:?Create@FlameTail@@QAEXPAV?$_CVector@M@@0M@Z	15+4,27+4,41+4,61+4,105+4,111+4,124+4,137+4,155+4,172+4,177+4,182+4,200+4,213+4,267+4,300+4,309+4	fe3ced5d2faa1d56cd4346803f3463006937529482d3ca78726d504d601355b7
 C	cshell.dll	20052290	172	trainfire.obj:?Update@FlameTail@@QAEXPAV?$_CVector@M@@0M@Z	31+4,39+4,51+4,92+4,100+4,149+4,163+4	1edb5d09267d5bbd452ec6bef27333c7be30e4c1e7d967575f59e990bb54f1d0
 C	cshell.dll	20052350	12	trainfire.obj:?Clear@LineStepper@@QAEXXZ	-	182732c19185808c3829ca4a2e9bb9ac2560d246d9b270ad90957a732dfa4356
 C	cshell.dll	20052360	118	trainfire.obj:?Setup@LineStepper@@QAEXPAV?$_CVector@M@@0HMM_N@Z	57+4	d8eba61168cd28119e3b924c1e5c71ce8c801890ce66c2018e97fc5d6b460df6
@@ -4273,7 +4291,7 @@ C	cshell.dll	20056620	84	lightflare.obj:??_ELightFlare@@QAEPAXI@Z	21+4,30+4,41+4
 C	cshell.dll	20056730	247	nodesprite.obj:??0NodeSpriteCreator@@QAE@XZ	3+4,9+4,17+4,34+4,39+4,96+4,117+4,122+4,141+4,239+4	7eafae76520d9775eedf44745f874e7652d6f7a63b1ff52a93e10b2148bee320
 C	cshell.dll	20056bd0	99	nodesprite.obj:?Clear@?$PoolCreatorBase@VNodeSprite@@@@UAEXXZ	-	1db1f481c1b1746967371dd93c12499d05a4ca7afbbffd74776477918bdbe572
 C	cshell.dll	20056d40	51	nodesprite.obj:?Init@NodeSprite@@UAEXXZ	-	a4aed6ea0b0813609813ff80a793dfd8e44fe5ae20c259d8ff656c95c4ccfb6e
-C	cshell.dll	20056d80	5	bladedisc.obj:?Term@NodeSprite@@UAEXXZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
+C	cshell.dll	20056d80	5	nodesprite.obj:?Term@NodeSprite@@UAEXXZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	cshell.dll	20056d90	472	nodesprite.obj:?Setup@NodeSprite@@QAE_NPAVDObject@@EEEMM@Z	20+4,26+4,73+4,125+4,133+4,142+4,150+4,156+4,164+4,183+4,202+4,220+4,225+4,230+4,243+4,261+4,318+4,346+4,383+4	e41628a3abc3f22febd656ce23f336e9dfc7a441ee4776d350ef660e05dc652c
 C	cshell.dll	200574d0	45	nodesprite.obj:?IsDone@NodeSprite@@UAE_NXZ	11+4	e335bf2146ac27452734dac6b1608d82b190d17a30d0c0e59b97db62662bd8bb
 C	cshell.dll	20057500	34	nodesprite.obj:?Clear@NodeSprite@@QAEXXZ	12+4	cd21f97b820c7ba6cd294235975de418fb5a1bad3e8b73a0c3bb826a29ffab91
@@ -4334,6 +4352,7 @@ C	cshell.dll	2005b400	70	shatterglass.obj:?IsDone@GlassShard@@UAE_NXZ	32+4	3a071
 C	cshell.dll	2005b450	31	shatterglass.obj:??0ShatterGlassCreator@@QAE@XZ	15+4	571581393c5efd11c155e766e919f75019b7928d5363940d09c616349bb7ab50
 C	cshell.dll	2005b470	87	shatterglass.obj:?AddShard@ShatterGlassCreator@@QAEXPAVGlassShard@@@Z	-	eaa5f7d6c2884b583af1515e5133544529d2b7f2afc4ad4ea9e4ac4a27170fc0
 C	cshell.dll	2005b9f0	117	shatterglass.obj:?IsInvisibleTexture@@YA_NPAD@Z	39+4,95+4,101+4	d727abbb119842610ec854cb13093ecc7adcaab7739cbc8be18c02cb3553d776
+C	cshell.dll	2005bf50	68	shatterglass.obj:?Update@ShatterGlassCreator@@UAEXM@Z	-	f8408aeeff79bfb1f3cc917e03e74fcd5a76f11f170911d65f3ca3f40b7f69a9
 C	cshell.dll	2005bfa0	3	shatterglass.obj:?OnObjectRemove@ShatterGlassCreator@@UAEXAAVObjectRef@@@Z	-	e598d0c3ba86d917b177d7adde0556aa99bc355543c57aee0a3e50b684dd7e99
 C	cshell.dll	2005bfb0	37	shatterglass.obj:?Clear@ShatterGlassCreator@@UAEXXZ	-	4183f56d8d928427106a8d5e7ab95dc60af7c3a35508aebe90b256d33274f070
 C	cshell.dll	2005bfe0	23	clientshell.obj:?Init@?$_CVector@M@@QAEXMMM@Z	-	52af66aa3019e79ddf6a585457016cf7600d6b5d88ca709a6dd3ba80eaa28bd8
@@ -4706,6 +4725,7 @@ C	cshell.dll	2006bf60	3	visual.obj:?IsDone@Visual@@UAE_NXZ	-	01cb47d078b4841b840
 C	cshell.dll	2006bf70	7	particle.obj:??1Trail@@UAE@XZ	2+4	92eb3b367d6ee91190fb0a8be2e0959e6ee590dca281c332dfc805ffe6f846d2
 C	cshell.dll	2006bf80	20	particle.obj:??0Particle@@QAE@XZ	6+4	fe378335057719695694508280fcedd4aa8f45b6ed28b251b613fb4365772d67
 C	cshell.dll	2006bfa0	30	particle.obj:??_GParticle@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	cshell.dll	2006bfc0	191	particle.obj:??1Particle@@UAE@XZ	3+4,9+4,17+4,32+4,170+4,183+4	b4a4bb5d9f2c292e1102b82e2759f84893e2984bc99e76f88f242090252560a4
 C	cshell.dll	2006c080	159	particle.obj:?Update@Particle@@UAEXM@Z	-	6d1864e44fa46abcfa7b632869743d0bdb5dbf15431a3a52e222470191d76bfd
 C	cshell.dll	2006c120	98	particle.obj:?IsDone@Particle@@UAE_NXZ	45+4,72+4	7c768b62577149f4735a4134f3d7a6c787bdf79f349e1b993fceeaa4fd0246ea
 C	cshell.dll	2006c190	348	particle.obj:?CreateParticle@@YAPAVParticle@@PAVMotion@@PAVVisual@@PAVTrail@@@Z	1+4,42+4,48+4,63+4,76+4,96+4,110+4,121+4,127+4,137+4,155+4	85b3aa56dceec05ba8550fc4f53bd0efdaeeb0b806c7a54a693ba6ce7ecbb976
@@ -4726,6 +4746,7 @@ C	cshell.dll	2006d570	111	particlespawn.obj:?Fill@SpriteInfo@@QAEXPAVObjectCreat
 C	cshell.dll	2006d5e0	146	particlespawn.obj:?Apply@SpriteInfo@@QAEXPAVObjectRef@@@Z	13+4,27+4,120+4	fa10de99fc6b3417d2503b521d466b213c45269ba688e7ba9c15a7cb367c56c6
 C	cshell.dll	2006d680	160	canvas.obj:?Update@CanvasParticle@@UAEXM@Z	-	1dbc04d65ede6af68c43dfb389b30781b58e09817729e4f39757ba7dc12670b2
 C	cshell.dll	2006d720	79	canvas.obj:?Reset@CanvasParticle@@UAEXXZ	-	d982286cf5e5790231da745375d688b7beaf909e82b78cda8916abbbeed5951b
+C	cshell.dll	2006d770	180	canvas.obj:?Release@CanvasParticle@@UAEXXZ	27+4	26c0ea4a69cfb614fe4b850ac14f54b57850ef038af96c623ec44db1c23c0249
 C	cshell.dll	2006da20	9	canvas.obj:?Term@LinkedItem@@UAEXXZ	-	7ad958be05d6bd518e4711f3d29d41e4a09b5fa6fee767171c6a4366722a0d24
 C	cshell.dll	2006da30	30	canvas.obj:??_GCanvasParticle@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	cshell.dll	2006da50	79	canvas.obj:??1CanvasParticle@@UAE@XZ	3+4,9+4,17+4,31+4,44+4,59+4,71+4	e553b9c1b02bc4ce2b5d1cefe7b55886f3fafd4a786136f4d1e602c9f4373bb2
@@ -4957,6 +4978,8 @@ C	cshell.dll	2007b4e0	248	playerrespawn.obj:?RespawnPlayer@PlayerRespawnCreator@
 C	cshell.dll	2007b5e0	11	clientshell.obj:??0ObjectRef@@QAE@PAVDObject@@@Z	-	0d9d4797ad8c81da5b9f78b6e3eba5066720c9a41fbd098a5dac1e8581c3c29c
 C	cshell.dll	2007b660	373	pickupitem.obj:??0PickupItemCreator@@QAE@XZ	3+4,9+4,17+4,45+4,69+4,88+4,130+4,135+4,140+4,145+4,150+4,176+4,194+4,199+4,224+4,242+4,247+4,272+4,290+4,295+4,320+4,325+4,340+4,356+4,365+4	f4ff579bb9af11b20c2a6c09f153cfa23bc5258294a263c2be2c5fb86cc75bf5
 C	cshell.dll	2007b7e0	202	pickupitem.obj:??1PickupItemCreator@@QAE@XZ	3+4,9+4,17+4,33+4,86+4,109+4,174+4,194+4	6069987f9abaf5bda7b3a8e5e6af4bd25678cddbf162ee92c320bfefbd079a9c
+C	cshell.dll	2007bae0	239	pickupitem.obj:?Update@PickupItemCreator@@UAEXM@Z	2+4,7+4,27+4,40+4,56+4,68+4,86+4,95+4,137+4,151+4,165+4,178+4	898e33b4f73df135544af7f3240c442c7f3c2e8c2f11885f9574dc3f5b63cfa5
+C	cshell.dll	2007bbd0	118	pickupitem.obj:?OnObjectRemove@PickupItemCreator@@UAEXAAVObjectRef@@@Z	-	695bf76c175e59a791d4f43de4c94d5beb3f288a7183cdfdba4ba8fee8b2f86a
 C	cshell.dll	2007bc50	57	pickupitem.obj:?Clear@PickupItemCreator@@UAEXXZ	-	eea2cd364604ebd92a9c287ce609d1b5e514daf6f97580c5b7622590e3d465dd
 C	cshell.dll	2007bc90	57	pickupitem.obj:??0PickupItem@@QAE@XZ	9+4	a33123368cd239f3d162b7a58e07507e87ea93db222ac219e23799bf4747c60d
 C	cshell.dll	2007bcd0	30	pickupitem.obj:??_GPickupItem@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
@@ -5010,6 +5033,7 @@ C	cshell.dll	2007e8b0	80	pickupitem.obj:??1?$OwnerPtrList@VPickupItem@@@@QAE@XZ	
 C	cshell.dll	2007eb40	5	plasmasphere.obj:_$E6	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	cshell.dll	2007eb50	31	plasmasphere.obj:_$E5	2+4,12+4,22+4	ef2f144126acd4f7815854e58e3e481999394e89f40dc066c1dc29896b4ec5b8
 C	cshell.dll	2007eb70	73	plasmasphere.obj:??0PlasmaSphere@@QAE@XZ	4+4,9+4,25+4,33+4	5c3f3cf51a64b91f60106e22b7dbcb4b5de31e3e4ce9895666c5683682e17cc9
+C	cshell.dll	2007ebc0	16	plasmasphere.obj:??0PlasmaRay@@QAE@XZ	-	839e8519e5e8d45ddb4f76434d11aba801b9a34ac7d8c65a0dd92725ae10e5d3
 C	cshell.dll	2007ebd0	7	plasmasphere.obj:??1PlasmaRay@@QAE@XZ	-	92eb3b367d6ee91190fb0a8be2e0959e6ee590dca281c332dfc805ffe6f846d2
 C	cshell.dll	2007ebe0	35	plasmasphere.obj:?Reset@PlasmaSphere@@UAEXXZ	-	43a58aa089afbf5ae318d4352527ad4aeb281302e848290f2d6f9d9d7b2d37f2
 C	cshell.dll	2007ec10	171	plasmasphere.obj:??1PlasmaSphere@@QAE@XZ	3+4,9+4,17+4,31+4,93+4,127+4,151+4,163+4	d26ef30cb217cd940a7a2e5444b3f3233e288a8375e724d05c959c264f653e03
@@ -5017,6 +5041,7 @@ C	cshell.dll	2007ecc0	501	plasmasphere.obj:?Create@PlasmaSphere@@UAEXPADPAV?$_CV
 C	cshell.dll	2007eec0	88	plasmasphere.obj:?Clear@PlasmaSphere@@UAEXXZ	53+4	c11042771f45454ebe7e99ec6cc77a1733ff7b6467df30dbd91644f60b0dace7
 C	cshell.dll	2007ef20	477	plasmasphere.obj:?Update@PlasmaSphere@@UAEXPAV?$_CVector@M@@M@Z	2+4,14+4,27+4,40+4,217+4,259+4,265+4,307+4,327+4,345+4,382+4,388+4,403+4,416+4	0ccdd4709bb214bc9281bef0ea603247cd2754d4fb3b46f10c782ae26e5f2475
 C	cshell.dll	2007f690	156	plasmasphere.obj:?SetIcosahedronDirs@PlasmaSphere@@QAEXXZ	4+4,19+4,27+4,41+4,54+4,86+4	e313d596b22567a9cdd5aa5830ee44e0ed79f38056d3e60ca8668c02e20c5fe8
+C	cshell.dll	2007f730	156	plasmasphere.obj:?SetDodecahedronDirs@PlasmaSphere@@QAEXXZ	4+4,19+4,27+4,41+4,54+4,86+4	e313d596b22567a9cdd5aa5830ee44e0ed79f38056d3e60ca8668c02e20c5fe8
 C	cshell.dll	2007fc70	28	emittracker.obj:??0EmitTracker@@QAE@XZ	10+4,19+4	ba63218f950f007ca217011e0db47eee3854a1e6236dea398e3e4cc94bd62b9e
 C	cshell.dll	2007fc90	1	emittracker.obj:??1EmitTracker@@QAE@XZ	-	ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 C	cshell.dll	2007fca0	132	emittracker.obj:?Init@EmitTracker@@QAEXPAV?$_CVector@M@@MM@Z	6+4,31+4,46+4,123+4	d8e009a73082969fe07b039a1316b8bdfc1f79d29aa9cda48d8637e3b62d2daf
@@ -5182,6 +5207,7 @@ C	cshell.dll	20086ed0	148	galaxionshot.obj:??1GalaxionShot@@UAE@XZ	3+4,9+4,17+4,
 C	cshell.dll	20087340	29	blackwellfire.obj:??4StripColor@@QAEXABV0@@Z	-	4326e9d91aa7a30330cd25b8830ca80e15a6efde55b358e24daa1f3ab2ee4660
 C	cshell.dll	20087360	300	galaxionshot.obj:?UpdateShot@GalaxionShot@@UAEXM@Z	21+4,42+4,48+4,66+4,72+4,88+4,101+4,116+4,135+4,156+4,162+4,180+4,209+4,215+4,228+4,241+4	e4f19a479ad8c6bd530523c2166c6ec9c1d9f1c06e74a7f1b00d8a73909e910a
 C	cshell.dll	20087490	271	galaxionshot.obj:??0GalaxionBeam@@QAE@UAimFrame@@MM@Z	3+4,9+4,17+4,56+4,68+4,207+4,213+4,221+4,233+4,244+4,261+4	ab3343648d99e66d80bc2fdae0199aab8f8412d7e864acbdedcaee9fab9d9721
+C	cshell.dll	200875a0	76	galaxionshot.obj:??1GalaxionBeam@@QAE@XZ	3+4,9+4,17+4,41+4,56+4,68+4	5b81c05c19cb06792208a991b67d9c20898753d7ca159fcf7abf9756533be265
 C	cshell.dll	20087d50	20	galaxionshot.obj:??0Rotation@@QAE@XZ	-	60e96949514624bee6a57d6c39188e268c64f2f438ccd7f2e206a7191e5d8c38
 C	cshell.dll	20087d70	176	explosion.obj:?MakeObject@@YAPAVDObject@@PAUObjectCreateStruct_t@@@Z	1+4,7+4,22+4,35+4,57+4,71+4,77+4,87+4,101+4,114+4,170+4	10c5ce8bb0d201598cc03cb793e7ee6d49457515a79f8e4055e6473279262f96
 C	cshell.dll	20087e20	285	galaxionshot.obj:??1GalaxionVortex@@QAE@XZ	27+4,33+4,75+4,96+4,112+4,147+4,168+4,184+4,219+4,240+4,256+4	e92eea6f10e0f28fb42967297de88e7da762e7d5ee7846b98e876b8e68cd3acb
@@ -5381,6 +5407,7 @@ C	cshell.dll	20096a70	271	clientweapon.obj:?OnModelKey@ClientWeapon@@QAEXPAVDObj
 C	cshell.dll	20096b80	7	clientweapon.obj:?OnOtherKey@ClientWeapon@@UAEHHPAPADH@Z	-	d40e99e9c8cd12675033837c77fcb46e2f954edda81423587aa03246c892ea50
 C	cshell.dll	20096b90	244	clientweapon.obj:?OnFlashKey@ClientWeapon@@QAEHHPAPADH@Z	36+4,83+4,118+4,167+4,190+4,214+4,223+4,230+4	2f54d8d131dba5dfcea7b2958563f15e079589e2b5099a53dd5770237f864a93
 C	cshell.dll	20096c90	302	clientweapon.obj:?OnSoundKey@ClientWeapon@@QAEHHPAPADH@Z	46+4,52+4,104+4,113+4,135+4,142+4,157+4,169+4,181+4,219+4,225+4,247+4,266+4,283+4	58378ba79cfdd12b4d5c6920b2c733ba36104ff91f6eed7a9a3806402786a237
+C	cshell.dll	20096dc0	247	clientweapon.obj:?OnAnimDoneKey@ClientWeapon@@QAEHHPAPADH@Z	54+4,101+4,113+4,133+4	a503828ae4006cd3035d93ef1bdfa59b9d70978a9023fdc64ee6bd843b7fd78e
 C	cshell.dll	20096ec0	130	clientweapon.obj:?OnRecoilKey@ClientWeapon@@QAEHHPAPADH@Z	55+4,75+4,95+4,109+4	25e84ea4ab53469a25273afee38ea9b3122247aefe56d6eb172ff5bf313a47f8
 C	cshell.dll	20096f50	55	clientweapon.obj:?SendSelect@ClientWeapon@@QAEXH@Z	2+4,19+4,38+4	cb280e7d65468d39f6190fb9d57d72be9cd4b615c9409ca3c85e47da3babce6e
 C	cshell.dll	20096f90	55	clientweapon.obj:?SendSelectReady@ClientWeapon@@QAEXH@Z	2+4,19+4,38+4	02d0796f3d2a22e1a725c87306057a746789d4ee875594552075b4030c359c3e
@@ -5985,6 +6012,7 @@ C	cshell.dll	200b6670	23	polystrip.obj:?GetSpriteFlags@StripPoly@@QAEKXZ	8+4	7e5
 C	cshell.dll	200b6690	30	polystrip.obj:?SetSpriteFrame@StripPoly@@QAEXK@Z	12+4	999c1c66b9e1d3263cb430706ba57f4e6d4d142169bcc9d6177ca86563c4aed3
 C	cshell.dll	200b66b0	23	polystrip.obj:?GetSpriteFrame@StripPoly@@QAEKXZ	8+4	e62f6ca260493ba170ccd2bc4de9ac41dbc6ef1d1126691e08a9e103b2b0b1f8
 C	cshell.dll	200b66d0	30	polystrip.obj:?SetSprite@StripPoly@@QAEXPAD@Z	12+4	e7add16c26d6075494883fd79347cad9a541cd799956550e929124acbdc00cec
+C	cshell.dll	200b66f0	103	polystrip.obj:?Normalize@?$_CVector@M@@QAEMXZ	32+4,47+4,76+4	322d50cb47f2c2805ccc322a21cf1d6eb200854146c0398b6b645a2592080b07
 C	cshell.dll	200b6760	120	stripsphere.obj:??0StripSphere@@QAE@XZ	-	e0e76098ac6d50b8641a0be89ba4c38644c2d3505081c87b60a1764fbebc53d9
 C	cshell.dll	200b67e0	1	stripsphere.obj:??1StripSphere@@QAE@XZ	-	ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 C	cshell.dll	200b67f0	222	stripsphere.obj:?Create@StripSphere@@QAEXHHPAD@Z	2+4,9+4,21+4,33+4,80+4,101+4,107+4,120+4,150+4,186+4,211+4	8ccbfd564f779c9d82ab1a863fa2d0c67b0530f8b99e0a9bcd40b6cc454216ee
@@ -6107,6 +6135,7 @@ C	cshell.dll	200bde80	1	movemgr.obj:?Unknownbde80@MoveMgr@@QAEXXZ	-	ae3f4619b041
 C	cshell.dll	200bde90	121	movemgr.obj:?OnObjectMove@MoveMgr@@QAEKPAVDObject@@_NPAV?$_CVector@M@@@Z	12+4,48+4,69+4,90+4	a83dee0a44362243a7d7b4bfc73839f3078520ba17768bcb0dc76cf6328c24ab
 C	cshell.dll	200bdf10	121	movemgr.obj:?OnObjectRotate@MoveMgr@@QAEKPAVDObject@@_NPAUDRotation_t@@@Z	12+4,48+4,69+4,90+4	64ebe79a5afbc0df85c555b55225f5625da718f3128c9ad6944154e6158a2cbe
 C	cshell.dll	200bdf90	21	movemgr.obj:?OnObjectRemove@MoveMgr@@QAEXPAVDObject@@@Z	-	8aa58f98521d61237933175c300c7eff774b08d445e937d0507d21f06ae3f211
+C	cshell.dll	200bdfb0	25	movemgr.obj:?OnModelKey@MoveMgr@@QAEXPAVDObject@@PAUArgList_t@@@Z	-	5f54e130d09d87966442ff385090befe2709ea626aff19ed1247b37cc7c914b0
 C	cshell.dll	200be370	264	movemgr.obj:?GetStepSounds@MoveMgr@@QAEXPAPAD0@Z	27+4,80+4,129+4,137+4,162+4,174+4,209+4,221+4,242+4,254+4	acddbe6a012982cd4d39538c29425b16db82e9b0c375ab8d9bb1e39d742510c5
 C	cshell.dll	200be480	107	movemgr.obj:?GetLandSound@MoveMgr@@QAEPADXZ	23+4,77+4,101+4	3d01ad3dcf3ba695c40f597fb119aaca05454feffbe81c8ff72e97e01fd436d4
 C	cshell.dll	200be4f0	78	movemgr.obj:?StartDuck@MoveMgr@@QAE_NXZ	6+4,11+4,19+4,31+4,43+4,50+4,55+4,66+4,71+4	62f9462564ee65dd22c88152917979228bb885284e4717cdd67a323eb8527e25
@@ -6609,6 +6638,7 @@ C	cshell.dll	200d32d0	220	viewsize.obj:?SetViewFOV@@YAXMPAPAVDObject@@@Z	6+4,36+
 C	cshell.dll	200d3780	3	headbob.obj:??0HeadBob@@QAE@XZ	-	58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f
 C	cshell.dll	200d3990	33	indexfile.obj:??0IndexFile@@QAE@PAD@Z	23+4	d22dc249096b016860556797d64157a5322d551149c53dbe758c04286c53f7f7
 C	cshell.dll	200d39c0	152	indexfile.obj:??1IndexFile@@QAE@XZ	26+4,70+4,113+4,135+4	1419be2bcd749d8c6d9c2984ed4d55dbe898cc1103660bcf1d31ae95da831150
+C	cshell.dll	200d3e70	212	inputlock.obj:?PrintInputLock@@YAXHKPADZZ	20+4,25+4,39+4,45+4,55+4,60+4,70+4,107+4,137+4,144+4,154+4,169+4,187+4	1ec8b7bd0bcfa0ba3f5b1339f3408761395dfb6ce92768acd75ccf4a51f68968
 C	cshell.dll	200d4150	110	inputlock.obj:?Update@InputLock@@QAEXXZ	2+4,78+4,95+4	7997dc85df69f10154745efd31cd765063b5725b465fe2403fd8e8a3c7ae7444
 C	cshell.dll	200d41c0	16	itemtypes.obj:??0InventoryKey@@QAE@XZ	-	9d20fb9737545d0eeb198c79dc5d325beabd6d570a4058d3f1e7f4a887df0403
 C	cshell.dll	200d41d0	23	itemtypes.obj:??0InventoryNode@@QAE@XZ	4+4	00c720e664af281368d3bf6f05667365aaee5be864b3293aadf5d17d8b450384
@@ -6798,7 +6828,11 @@ C	cshell.dll	200db150	38	settings.obj:??0Setting@@QAE@XZ	-	3a23a976b505f9ba9739b
 C	cshell.dll	200db180	1	settings.obj:??1ClientSettings@@QAE@XZ	-	ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e
 C	cshell.dll	200db190	700	settings.obj:?Find@ClientSettings@@QAE_NHHPAPAUSetting@@PAPAUSettingInfo@@@Z	39+4,85+4,141+4,197+4,253+4,309+4,365+4,421+4,477+4,533+4,585+4,637+4,656+44	90574aabd0efa383cc027882e35b9bd8bc1d6e4be594f6ede6794ce7c9bcf5dc
 C	cshell.dll	200db450	130	settings.obj:?Link@ClientSettings@@QAEXHH_NMPAD@Z	21+4,106+4	867ed76006acb4081ccff6014ffe609e0a24dcf0a7b9d18f0939bbfcd58f5797
+C	cshell.dll	200db4e0	471	settings.obj:?InitItem@ClientSettings@@QAEXHH@Z	36+4,103+4,138+4,160+4,171+4,177+4,205+4,225+4,236+4,261+4,323+4,330+4,379+4,413+4,445+4,452+4	5a5cd9d0befd52152b3ef03ed3cefba1959eb05599f2f3bf321ba3a3b0835f8d
 C	cshell.dll	200db6c0	320	settings.obj:?Init@ClientSettings@@QAE_NXZ	1+4,21+4,32+4,48+4,59+4,75+4,86+4,102+4,113+4,129+4,140+4,156+4,167+4,183+4,194+4,210+4,221+4,237+4,248+4,264+4,275+4,291+4,304+4,311+4	cf3f741caff4ad79afc8c881ce444ff3f2f9a94c41ec2789ae17d5e1588d1414
+C	cshell.dll	200db800	378	settings.obj:?SetFloat@ClientSettings@@QAEXHHM@Z	35+4,82+4,94+4,100+4,131+4,156+4,162+4,234+4,241+4,289+4,322+4,353+4,360+4	0b7261edcfd5e619e180b55164f5750c711e9f719a780d5fdaa5bb5b6d605e86
+C	cshell.dll	200db980	379	settings.obj:?SetText@ClientSettings@@QAEXHHPAD@Z	35+4,68+4,80+4,86+4,105+4,133+4,151+4,176+4,235+4,242+4,290+4,323+4,354+4,361+4	96be7e2ca83b34990952551e5bdb7d4783ad05be26534d6cd79685645d107e22
+C	cshell.dll	200dbb00	399	settings.obj:?ReadItem@ClientSettings@@QAEXHH@Z	24+4,56+4,80+4,94+4,128+4,139+4,157+4,165+4,195+4,206+4,215+4,275+4,282+4,325+4,353+4,379+4,386+4	bed489704100c12141627e795304455bbf2192993b536939c49f6ea9b7ac3484
 C	cshell.dll	200dbf40	24	settings.obj:?HasVar@ClientSettings@@QAE_NPAD@Z	2+4	779dfe0882e63af5a0d8e4ce3843f06b75db87f66cf9c10d4c609bf9c0aefa8f
 C	cshell.dll	200dbf60	44	settings.obj:?GetVar@ClientSettings@@QAEMPAD@Z	2+4,22+4,37+4	f4658a0a80e115722cebbf703666bfc8a21f1abd330d268438e59ff0d4a419c5
 C	cshell.dll	200dc060	313	settings.obj:?ReadAll@ClientSettings@@QAE_NXZ	1+4,21+4,32+4,48+4,59+4,75+4,86+4,102+4,113+4,129+4,140+4,156+4,167+4,183+4,194+4,210+4,221+4,237+4,248+4,264+4,275+4,291+4,304+4	f96f919d8a02a0549dc46baef13fb4b21b4714b9ee018d29d2c76666ebb960df
@@ -7033,6 +7067,7 @@ C	cshell.dll	200e2590	54	colorcurve.obj:?AddPoint@ColorCurve@@QAEXMPAV?$_CVector
 C	cshell.dll	200e25d0	52	colorcurve.obj:?AddPoint@ColorCurve@@QAEXMMMM@Z	15+4,29+4,43+4	c6e097f854442473f3f9f7338c30183b91b3ce69ee0cf3d471db89122e4fbcf2
 C	cshell.dll	200e2610	51	colorcurve.obj:?Get@ColorCurve@@QAEXMPAV?$_CVector@M@@@Z	11+4,26+4,38+4	1b8a2f81e58a727fdfc1a2743ba996b79b256e2d74ac3d6969ec02430b3c9940
 C	cshell.dll	200e2650	26	wheeltracker.obj:??0WheelTracker@@QAE@XZ	-	8dbf58211f3c4a2b202b811377484d32744ae19466b7fe24618305e219f3927d
+C	cshell.dll	200e2670	82	wheeltracker.obj:?Update@WheelTracker@@QAEMPAV?$_CVector@M@@PAVRotation@@@Z	53+4	7bbea9cec47c27909125402fc8eabbcaf9b027c4f83f6344b80e2f49cb026eee
 C	cshell.dll	200e2720	19	displaymgr.obj:??0DisplayMgr@@QAE@XZ	4+4,11+4	f4db71fb05468055e93745f92b14be97f119abddf3fa9b0e753e53f1a7628830
 C	cshell.dll	200e2740	45	displaymgr.obj:?Reset@DisplayMgr@@QAEXXZ	-	b1b1a0ad153727cee97815a606be75e1cc6ca7366646cd507b2444e17288d735
 C	cshell.dll	200e2800	206	displaymgr.obj:?SaveMode@DisplayMgr@@QAEXXZ	2+4,33+4,46+4,52+4,69+4,99+4,111+4,141+4,153+4,183+4,195+4	156c9fe90cc4e719c29217ce0a713cef2df07a4bfe086bb933ce0fef108e8ca4
@@ -7632,7 +7667,7 @@ C	object.lto	10001000	5	acidball.obj:_$E8	1+4	e8ebd827d1f36d7cfa5e5220610aa63702
 C	object.lto	10001010	105	acidball.obj:_$E7	37+4,49+8,59+4,65+4,71+4,76+4,82+8,92+4,97+4	abdd7a881e3b25387bf2d7d079fe72aa9223c309ca51932909cf2d804383577b
 C	object.lto	10001080	64	basestargrave.obj:?DefaultCBaseStargraveConstructor@@YAXPAX@Z	3+4,9+4,17+4,45+4,56+4	b2596f8b9ce02bcf57214e770dd4e631b0860c17a033214e1903654e4f1e367f
 C	object.lto	100010f0	25	basestargrave.obj:??0CBaseStargrave@@QAE@E@Z	9+4,15+4	adbe63da810848ecc95a40573949fc7624f1a8be0a69a96c760e706d8b03f945
-C	object.lto	10001110	30	armoritem.obj:??_GfireAmmoItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	10001110	30	pickupitem.obj:??_GmaskArmorItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	10001130	11	basestargrave.obj:??1CBaseStargrave@@UAE@XZ	2+4,7+4	01b1fcd329fa67d4211e72b4f783e6c91d0036165a955ec0b75bf63a21387313
 C	object.lto	10001150	5	rechargestation.obj:_$E10	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	10001160	484	rechargestation.obj:_$E9	50+4,68+4,78+4,92+4,109+4,116+4,122+4,141+4,148+4,153+4,187+8,197+4,202+4,208+4,214+4,219+4,225+8,234+4,239+4,246+4,253+4,259+8,269+4,275+4,281+4,286+4,291+4,297+4,302+4,308+8,318+4,324+4,330+4,335+4,340+4,346+4,351+4,357+8,367+4,373+4,379+4,385+4,390+4,396+4,402+4,407+4,425+8,435+4,441+4,447+4,453+4,458+4,464+4,470+4,475+4	a560008d55a16b933997a38715410ea168b8916d32eb633a84f1bed4300c567c
@@ -7655,7 +7690,7 @@ C	object.lto	10001a60	50	rechargestation.obj:?Unknown22@CRechargeStation@@UAE_NX
 C	object.lto	10001aa0	5	attractor.obj:_$E11	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	10001ab0	105	attractor.obj:_$E10	37+4,49+8,59+4,65+4,71+4,76+4,82+8,92+4,97+4	abdd7a881e3b25387bf2d7d079fe72aa9223c309ca51932909cf2d804383577b
 C	object.lto	10001b20	62	starburst.obj:?DefaultCStarburstConstructor@@YAXPAX@Z	3+4,9+4,17+4,43+4,54+4	521e78f99311bc254b6217281a33053a4905b8a83c03d00f110b439b6adcf669
-C	object.lto	10001b60	11	pickupitem.obj:?DefaultbloodRoseItem_tDestructor@@YAXPAX@Z	-	130a5d28a30888bcc07bae93244eb182450113797801cc3130b91b958c696eaf
+C	object.lto	10001b60	11	triggerbrushhellspore.obj:?DefaultCTriggerBrushHellsporeDestructor@@YAXPAX@Z	-	130a5d28a30888bcc07bae93244eb182450113797801cc3130b91b958c696eaf
 C	object.lto	10001ba0	170	starburst.obj:??0CStarburst@@QAE@XZ	3+4,9+4,17+4,34+4,66+4,85+4,108+4,121+4,133+4,146+4,162+4	b2eea63452d44ff06598b3980c2d06594a54c3120ff2e29b3309fc4b0ca3c149
 C	object.lto	10001c50	30	starburst.obj:??_GCStarburst@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	10001c70	141	starburst.obj:??1CStarburst@@UAE@XZ	3+4,9+4,17+4,32+4,57+4,70+4,92+4,105+4,120+4,133+4	291397b3b628c483902f9327bf97998c7ad8ed388de0c5b7f48350d3adefbd8e
@@ -7675,6 +7710,7 @@ C	object.lto	10002540	112	stargrave.obj:??1CStargrave@@UAE@XZ	3+4,9+4,17+4,32+4,
 C	object.lto	100025b0	450	stargrave.obj:?PreCreate@CStargrave@@UAEXPAVObjectCreate@@H@Z	34+4,55+4,72+4,99+4,109+4,126+4,169+4,178+4,188+4,219+4,237+4,247+4,278+4,296+4,306+4,337+4,351+4,371+4,376+4,386+4,406+4,411+4,423+4,428+4	845cf81f871474114fd925d9b68638f1ff1328325783c2384d55ea494e655194
 C	object.lto	10002780	266	stargrave.obj:?InitialUpdate@CStargrave@@UAEXH@Z	13+4,31+4,48+4,67+4,86+4,105+4,123+4,143+4,162+4,190+4,204+4,238+4	8657c432905275b8febf94eda9a2d0583cd9132b71d05958bbdd33ba138da4ab
 C	object.lto	10002890	165	stargrave.obj:?Update@CStargrave@@UAEXXZ	25+4,50+4,108+4,135+4,156+4	e8e7c786ae09905cbb499ec98be1c3ad1cf15b391abddc41add44f691df95066
+C	object.lto	10002940	863	stargrave.obj:?InitAnims@CStargrave@@UAEXXZ	3+4,9+4,17+4,23+4,66+4,80+4,110+4,136+4,144+4,149+4,158+4,163+4,172+4,177+4,186+4,191+4,200+4,205+4,214+4,219+4,228+4,233+4,242+4,247+4,256+4,261+4,270+4,275+4,284+4,289+4,298+4,303+4,312+4,317+4,326+4,331+4,340+4,345+4,354+4,359+4,368+4,373+4,382+4,387+4,396+4,439+4,452+4,472+4,488+4,497+4,513+4,522+4,538+4,547+4,563+4,572+4,588+4,597+4,622+4,628+4,647+4,659+4,678+4,690+4,710+4,717+4,728+4,735+4,746+4,753+4,764+4,771+4,782+4,789+4,800+4,807+4,818+4,825+4,840+4,855+4	b7a2e1ed4a47e9951c4124e057808d008383bd46854a90fe9d5b81c72fa3bed4
 C	object.lto	10002ca0	35	headless.obj:?Set@MonsterAnims@@QAEXHPAD@Z	20+4	14cfdfc13f01993ffed99285cb5998bc0a6e8d56568dbfd96903c319b92998c5
 C	object.lto	10002cd0	82	headless.obj:?Init@MonsterAnims@@QAEXPAVDObject@@@Z	37+4	11f2099b0726c9f6aa7314a4001940f178a27c0467b5ddb24be6eeebf6bc3e86
 C	object.lto	10002d30	203	stargrave.obj:?ModelStringKey@CStargrave@@UAEXPAX@Z	67+4,73+4,87+4,94+4,100+4,114+4,121+4,127+4,153+4,173+4	b5b9053c7bb457e44c89da5ae9226ef7f915e92b51ad460712074d6f0f7f8ae9
@@ -7685,7 +7721,7 @@ C	object.lto	10002f50	142	stargrave.obj:?SelectAttack@CStargrave@@QAEXXZ	17+4,33
 C	object.lto	10002fe0	64	stargrave.obj:?StartMine@CStargrave@@QAEXXZ	18+4,29+4	6a10af773d19019d5a303fb8c3dff1c9d5f366a01bdd55341fbc07c3db567419
 C	object.lto	10003020	204	stargrave.obj:?DropMine@CStargrave@@QAEXXZ	19+4,25+4,50+4,56+4,117+4,127+4,141+4,182+4	cd02554ecd52c759397f2f2877f5aa7090ea3f9b2b7ba82f7d5e125c382f0d6d
 C	object.lto	100030f0	86	stargrave.obj:?StartBeams@CStargrave@@QAEXXZ	18+4,29+4	f23e0e59ac2b4daa53e9af74a6799f85296be2fc777211116e25527120c344d6
-C	object.lto	10003a60	11	zerocannon.obj:??0RayQuery@@QAE@XZ	-	cbb0415a48eb8eddb22f615044672dc1a9a0d31eef542303511236c106a157e2
+C	object.lto	10003a60	11	barrel.obj:??0RayQueryBase@@QAE@XZ	-	cbb0415a48eb8eddb22f615044672dc1a9a0d31eef542303511236c106a157e2
 C	object.lto	10003a70	76	stargrave.obj:?UpdateBeams@CStargrave@@QAEXXZ	46+4,70+4	d1c9a4fd3a275a92494dd3260d6cae5286f841b6c144df8f9e41cdf7e662308f
 C	object.lto	10003ac0	12	stargrave.obj:?StopBeams@CStargrave@@QAEXXZ	8+4	1170cc338931295d43a93fc24f8c0f5c8b4e59a7f7b0ffdf271682a402986974
 C	object.lto	10003ad0	144	stargrave.obj:?IsNear@CStargrave@@QAE_NPAVDObject@@@Z	16+4,44+4,57+4,107+4	e316787b6f0681efdc80c026db2591bcb0bfabe1666f2c075e20017d0f73265b
@@ -8049,7 +8085,8 @@ C	object.lto	10018bc0	90	bossblackwellmissile.obj:?LoadObject@CBossBlackwellFire
 C	object.lto	10018c20	5	bosscathfatlady.obj:_$E7	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	10018c30	331	bosscathfatlady.obj:_$E6	37+4,49+4,55+4,70+4,76+4,82+4,88+4,97+4,134+4,140+4,146+4,152+8,162+4,167+4,173+8,183+4,188+4,194+8,203+4,208+4,215+4,220+4,226+8,237+4,244+4,249+4,255+4,260+4,278+8,288+4,294+4,300+4,305+4,310+4,317+4,322+4	39dfd4f82db8668ee463a8fc26ee7c2c4120f48c04e1fb970690f3903d165013
 C	object.lto	10018d80	62	bosscathfatlady.obj:?DefaultCBossControllerCathFatladyConstructor@@YAXPAX@Z	3+4,9+4,17+4,43+4,54+4	521e78f99311bc254b6217281a33053a4905b8a83c03d00f110b439b6adcf669
-C	object.lto	10018e30	30	armoritem.obj:??_GearthAmmoItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	10018e30	30	bosscathfatlady.obj:??_GCBossControllerCathFatlady@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	10018e50	11	bosscathfatlady.obj:??1CBossControllerCathFatlady@@UAE@XZ	2+4,7+4	01b1fcd329fa67d4211e72b4f783e6c91d0036165a955ec0b75bf63a21387313
 C	object.lto	10018e60	91	bosscathfatlady.obj:?PreCreate@CBossControllerCathFatlady@@UAEXPAVObjectCreate@@H@Z	23+4,31+4,41+4,49+4,59+4,67+4,77+4	52107c66348b6728f7616d63fa106009dd1fd6558726faf94eefe23fd1267556
 C	object.lto	10018ec0	103	bosscathfatlady.obj:?InitialUpdate@CBossControllerCathFatlady@@UAEXH@Z	9+4,18+4,43+4,55+4,60+4,95+4	d7deb00e8083b74eb5249b3c2762e38eaa2b42b9c23a53b583b0a82dc0b4cc01
 C	object.lto	10019060	103	bosscathfatlady.obj:?OnCommand@CBossControllerCathFatlady@@UAEXPAD@Z	16+4,22+4,38+4,43+4,49+4,69+4,95+4	92351a2b0d9b96638652f28b7491fb39eb08be9ce12ac286232ebbfb17bacfbd
@@ -8069,7 +8106,7 @@ C	object.lto	100198c0	120	bosscathfatlady.obj:?Attack@CBossCharacterCathFatlady@
 C	object.lto	10019940	45	bosscathfatlady.obj:?Pose@CBossCharacterCathFatlady@@QAEXXZ	4+4,13+4,28+4	77a241e57b94b9b10efbaafbb63dd380248eff71020be8aed716cac6ac892f0b
 C	object.lto	10019970	38	bosscathfatlady.obj:?SaveObject@CBossCharacterCathFatlady@@UAEXPAVLMessage@@K@Z	5+4,29+4	5ada9b0575c2a8f49403e5e1b6988f250dca975b51887fc5ef0d3714fc1b9c5f
 C	object.lto	100199a0	83	bosscathfatlady.obj:?LoadObject@CBossCharacterCathFatlady@@UAEXPAVLMessage@@K@Z	5+4,32+4,65+4,74+4	9f10b47500c19f19a76ff49b5c1922c1b27f3224502658ec3a79e30febaf97a0
-C	object.lto	10019a40	30	armoritem.obj:??_GammoItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	10019a40	30	pickupitem.obj:??_GshoulderplatesArmorItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	10019a70	73	bosswalker.obj:?Create@BossWalker@@SAPAV1@PAVCBaseClass@@@Z	17+4,31+4,45+4	28debed2deb15b0fce9a85d7f67e27f9d2e71a8725d90951404d2f5ec6b523e4
 C	object.lto	10019ac0	31	bosswalker.obj:?SetParams@BossWalker@@QAEXMMMM@Z	-	e2b1dcec6d6ababd46ddaa6c6281cce874e530724ed8e9acb329e539fc94a70f
 C	object.lto	10019ae0	10	bosswalker.obj:?SetGravity@BossWalker@@QAEX_N@Z	-	da8ed066464dd5609d8fbaa318c37e2ea2eb026f8654af684649d721573ae083
@@ -8081,7 +8118,7 @@ C	object.lto	1001a360	5	bossfortunado.obj:_$E12	1+4	e8ebd827d1f36d7cfa5e5220610a
 C	object.lto	1001a370	608	bossfortunado.obj:_$E11	31+4,51+4,56+4,61+4,66+4,95+4,102+4,108+4,127+4,133+4,140+4,146+4,151+4,187+8,198+4,204+4,210+4,217+4,223+4,229+8,239+4,245+4,251+4,257+8,268+4,276+4,282+4,288+4,294+4,300+4,307+4,313+4,319+8,329+4,335+4,341+4,347+4,353+4,359+4,365+8,375+4,381+4,387+4,393+4,399+4,405+4,423+8,434+4,439+4,445+4,450+4,460+4,466+4,478+4,484+4,491+4,497+4,515+8,526+4,531+4,537+4,543+4,550+4,556+4,561+4,574+4,590+4,598+4	b97cfa62d51739d9a9065d1567c22e03672795f9104811ed167f695060927abe
 C	object.lto	1001a5d0	62	bossfortunado.obj:?DefaultCBossControllerFortunadoConstructor@@YAXPAX@Z	3+4,9+4,17+4,43+4,54+4	521e78f99311bc254b6217281a33053a4905b8a83c03d00f110b439b6adcf669
 C	object.lto	1001a640	113	bossfortunado.obj:?FromHandle@CBossControllerFortunado@@SAPAV1@AAPAVDObject@@@Z	1+4,12+4,17+4,22+4,33+4,39+4,56+4,70+4,93+4	6bd9d4be439fd98a2babee039433d45b44ea4549eb5e8d7e505ad9b425b8d758
-C	object.lto	1001a710	30	armoritem.obj:??_GarmorItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	1001a710	30	pickupitem.obj:??_GgauntletsArmorItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	1001a8b0	201	bossfortunado.obj:?OnCommand@CBossControllerFortunado@@UAEXPAD@Z	34+4,40+4,62+4,77+4,100+4,106+4,124+4,139+4,145+4,163+4,168+4,174+4,192+4	73bccbe30a90106d2e260d8abc434dbca36b21393fdf0aa76dbc6255e2c2984d
 C	object.lto	1001a980	159	bossfortunado.obj:?OnStageDone@CBossControllerFortunado@@QAEXXZ	50+4,62+4,87+4,99+4,124+4,136+4	0071f1a8e6b935673ae3838d0ebe9ee7e5fa309a8669cd45666c4d5dd817b234
 C	object.lto	1001aa20	14	bossfortunado.obj:?MakeGas@CBossControllerFortunado@@QAEXPAV?$_CVector@M@@@Z	6+4	4f883c44af3cd7e04adc3137a7037ecfb78f16ac042001db3dab1dee4f86ad1f
@@ -8095,7 +8132,7 @@ C	object.lto	1001ad50	5	bossfortunado.obj:_$E25	1+4	e8ebd827d1f36d7cfa5e5220610a
 C	object.lto	1001ad60	28	bossfortunado.obj:_$E24	6+4,18+4,23+4	04e1d89d58bd4ce19e73eb2e91a48a398725b5a850de85e76934ccb65235ede9
 C	object.lto	1001ae20	30	bossfortunado.obj:??_GCBossCharacterFortunado@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	1001ae40	178	bossfortunado.obj:??1CBossCharacterFortunado@@UAE@XZ	3+4,9+4,17+4,32+4,88+4,101+4,129+4,142+4,157+4,170+4	48535e679a8df85e3636f769995b425ecfd93d52b5b09e7b766509fe5d47a64e
-C	object.lto	1001b030	18	bossfortunado.obj:?PreCreate@CBossCharacterFortunado@@UAEXPAVObjectCreate@@H@Z	11+4	e347c4b682405bb5cd3dfc30ce9e4741ce3a665a5f18fdebef5dcc1f1019066d
+C	object.lto	1001b030	18	bossnightmare.obj:?PreCreate@CBossCharacterChild1@@UAEXPAVObjectCreate@@H@Z	11+4	e347c4b682405bb5cd3dfc30ce9e4741ce3a665a5f18fdebef5dcc1f1019066d
 C	object.lto	1001b050	374	bossfortunado.obj:?InitialUpdate@CBossCharacterFortunado@@UAEXH@Z	13+4,22+4,39+4,53+4,67+4,73+4,85+4,90+4,98+4,111+4,116+4,124+4,136+4,144+4,150+4,162+4,167+4,175+4,188+4,193+4,201+4,213+4,221+4,227+4,241+4,251+4,257+4,286+4,320+4,329+4,353+4,362+4	a0654703713d0d70af1cd1081ef15fd107db5ed89e95bf8309e441d0f54073e7
 C	object.lto	1001b1d0	166	bossfortunado.obj:?ModelStringKey@CBossCharacterFortunado@@UAEXPAX@Z	25+4,34+4,48+4,57+4,66+4,80+4,89+4,98+4,112+4,121+4,130+4,144+4	575fe613e98c6770c1b84a304cac100b03a5a0fb10d899418a3eeb1098278c95
 C	object.lto	1001bbf0	167	bossfortunado.obj:?Unknown20@CBossCharacterFortunado@@UAEXPAUDamageInfo@@@Z	9+4,65+4,77+4,99+4,109+4,118+4,158+4	34ea2e4775c56518d88b43252835833ccd879e430b9c07050b62172319be715c
@@ -8350,6 +8387,7 @@ C	object.lto	10025db0	149	bosscharactertiberius.obj:?ThrowRope@CBossCharacterTib
 C	object.lto	10025f30	65	bosscharactertiberius.obj:?UpdatePain@CBossCharacterTiberius@@QAEXM@Z	11+4,30+4,48+4,57+4	e92c90de57597c1392c3080959fdd1027ec1e928ff55ffaadec0c6d4cb017c85
 C	object.lto	10025f80	234	bosscharactertiberius.obj:?TryJump@CBossCharacterTiberius@@QAE_NXZ	32+4,89+4,138+4,166+4,184+4,225+4	c924d3d160ca0be96d433b216ed8d9b6110af3b2c438b281dec7bcd713dbf4ba
 C	object.lto	100264f0	144	bosscharactertiberius.obj:?TryCharge@CBossCharacterTiberius@@QAE_NXZ	42+4,63+4,84+4,103+4,121+4,130+4	83249b71b5ab7b102cfdf881d4f6c606d7fa067a36c085304629dc966891755f
+C	object.lto	10026ac0	35	bosscharactertiberius.obj:?Sub@Direction@@QAEXPAV?$_CVector@M@@0@Z	-	df4ad7eefa1cd31f0b0b75252a9add2afbff437f62fd44ecc9e6cb9b835e59fc
 C	object.lto	10026c70	41	bosscharactertiberius.obj:?Start@CBossCharacterTiberius@@QAEXXZ	14+4,22+4,32+4	5195456e4a9c7ecfbb0565267b27620fb2b9b90e1aa7aa0eef5a219cd68114cc
 C	object.lto	10026ce0	99	bosscharactertiberius.obj:?PlayStep@CBossCharacterTiberius@@QAEXXZ	27+4,34+4,48+4,54+4,87+4	879e1a4360a4b25436b62b2c3f96afd88638839f6db56c566cddf17fba0a8f80
 C	object.lto	10026d50	21	bosscharactertiberius.obj:?GetPlayerHeight@CBossCharacterTiberius@@QAEMXZ	-	56ec14e85788d87c0a335b96ffc71f665199f0bcf396f50fe8731754549e2823
@@ -8472,7 +8510,7 @@ C	object.lto	1002cd10	8	doorsliding.obj:?ForceClosed@CDoorSliding@@QAEXXZ	-	1e4b
 C	object.lto	1002cd20	185	doorsliding.obj:?SaveObject@CDoorSliding@@UAEXPAVLMessage@@K@Z	15+4,21+4,40+4,59+4,81+4,100+4,122+4,144+4,163+4	3dad7ea4366a0250b2f47b78585b2cd09e222c992cd88675d4fa4fa42331dbae
 C	object.lto	1002cde0	181	doorsliding.obj:?LoadObject@CDoorSliding@@UAEXPAVLMessage@@K@Z	15+4,21+4,40+4,59+4,77+4,96+4,114+4,132+4,155+4	231b6ae94ff43820f40eccc2543112fd893700878ab58478cdb91b3dc57ce771
 C	object.lto	1002cea0	138	doorrotating2wayvertical.obj:??0?$NamedList@VCDoorRotating2WayVertical@@@@QAE@H@Z	3+4,9+4,17+4,80+4,128+4	54b59ae6c0527cd30e6b22412ea58af166b1f47d90dc631c90d95cb2318f6504
-C	object.lto	1002cf30	43	doorrotatingstayopen.obj:?CompareName@@YA_NPADPAVCDoorRotatingStayOpen@@@Z	18+4,25+4	d764aa52b4519dd66ed6ccd5306ae521670324819b8eb5dfb656542d1fdc7c97
+C	object.lto	1002cf30	43	doorrotating2wayvertical.obj:?CompareName@@YA_NPADPAVCDoorRotatingStayOpen@@@Z	18+4,25+4	d764aa52b4519dd66ed6ccd5306ae521670324819b8eb5dfb656542d1fdc7c97
 C	object.lto	1002cf60	5	exittrigger.obj:_$E6	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	1002cf70	244	exittrigger.obj:_$E5	37+4,49+4,55+4,60+4,80+8,90+4,95+4,101+4,107+4,112+4,118+8,128+4,134+4,140+4,146+4,151+4,157+4,163+4,168+4,186+8,196+4,202+4,208+4,214+4,219+4,225+4,231+4,236+4	d694689d15704c3cd522870d6282d75fd2e7ee3d9ab043b6a02a4a2fd028e7b5
 C	object.lto	1002d070	62	exittrigger.obj:?DefaultCExitTriggerConstructor@@YAXPAX@Z	3+4,9+4,17+4,43+4,54+4	521e78f99311bc254b6217281a33053a4905b8a83c03d00f110b439b6adcf669
@@ -8520,7 +8558,7 @@ C	object.lto	1002e360	35	triggerbrushcinematic.obj:??0CTriggerBrushCinematic@@QA
 C	object.lto	1002e390	30	triggerbrushcinematic.obj:??_GCTriggerBrushCinematic@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	1002e3b0	11	triggerbrushcinematic.obj:??1CTriggerBrushCinematic@@UAE@XZ	2+4,7+4	01b1fcd329fa67d4211e72b4f783e6c91d0036165a955ec0b75bf63a21387313
 C	object.lto	1002e3c0	87	triggerbrushcinematic.obj:?PreCreate@CTriggerBrushCinematic@@UAEXPAVObjectCreate@@H@Z	28+4,53+4,61+4,71+4	12a1792404e1d67a3884724835947ff5f424ace3ee51b24045c4e054800cbb58
-C	object.lto	1002e420	59	triggerbrushcinematic.obj:?InitialUpdate@CTriggerBrushDoor@@UAEXH@Z	9+4,18+4,36+4	e672144dbc59bde4244fa89b952520e600c6b53b18f1f92ee07f0fdd0668356d
+C	object.lto	1002e420	59	triggerbrushdoor.obj:?InitialUpdate@CTriggerBrushDoor@@UAEXH@Z	9+4,18+4,36+4	e672144dbc59bde4244fa89b952520e600c6b53b18f1f92ee07f0fdd0668356d
 C	object.lto	1002e460	52	triggerbrushcinematic.obj:?Update@CTriggerBrushCinematic@@UAEXXZ	18+4,34+4	0469ae3485a650e7d12a207b2c69b5484ac8bbef5274066feb9ed2cf3eac3f0f
 C	object.lto	1002e4a0	49	triggerbrushcinematic.obj:?Enter@CTriggerBrushCinematic@@UAEXAAPAVDObject@@@Z	18+4,31+4	bcb22081a397fe1801546fcb96ca4038fdbff54471e1af3998c3bbf8565934e4
 C	object.lto	1002e4e0	78	triggerbrushcinematic.obj:?SaveObject@CTriggerBrushCinematic@@UAEXPAVLMessage@@K@Z	15+4,21+4,37+4,56+4	b308ccedc65e9e4e708a09a719ad4be77bbe21e95586050d9011cc995bdb99cb
@@ -8561,7 +8599,7 @@ C	object.lto	1002f2e0	33	triggerbrushdamage.obj:?Disable@CTriggerBrushDamage@@QA
 C	object.lto	1002f310	151	triggerbrushdamage.obj:?SaveObject@CTriggerBrushDamage@@UAEXPAVLMessage@@K@Z	15+4,21+4,37+4,53+4,72+4,91+4,110+4,129+4	80b0c368a913fd2fe96ce86226d6999864ea1963de3d3b7bf2e29655b876323a
 C	object.lto	1002f3b0	190	triggerbrushdamage.obj:?LoadObject@CTriggerBrushDamage@@UAEXPAVLMessage@@K@Z	16+4,22+4,49+4,67+4,87+4,102+4,117+4,140+4,163+4	f3a90a0f02543f2f731de7ad6cd4226947e5aff8f140b98567f1e53d8a6fe82e
 C	object.lto	1002f470	138	doorrotatingstayopen.obj:??0?$NamedList@VCDoorRotatingStayOpen@@@@QAE@H@Z	3+4,9+4,17+4,80+4,128+4	54b59ae6c0527cd30e6b22412ea58af166b1f47d90dc631c90d95cb2318f6504
-C	object.lto	1002f500	43	model.obj:?CompareName@@YA_NPADPAVCHellspore@@@Z	18+4,25+4	d764aa52b4519dd66ed6ccd5306ae521670324819b8eb5dfb656542d1fdc7c97
+C	object.lto	1002f500	43	cinematicpath.obj:?CompareName@@YA_NPADPAVCCinematicPath@@@Z	18+4,25+4	d764aa52b4519dd66ed6ccd5306ae521670324819b8eb5dfb656542d1fdc7c97
 C	object.lto	1002f530	5	triggerbrushdoor.obj:_$E6	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	1002f540	460	triggerbrushdoor.obj:_$E5	25+4,37+4,42+4,60+4,66+4,89+4,108+4,115+4,122+4,129+4,163+8,173+4,178+4,184+4,189+4,195+8,205+4,211+4,217+4,223+4,228+4,234+4,239+4,245+8,255+4,261+4,267+4,273+4,282+4,288+4,293+4,299+8,309+4,315+4,321+4,326+4,331+4,337+4,342+4,348+8,358+4,364+4,370+4,375+4,380+4,386+4,391+4,409+8,419+4,425+4,431+4,436+4,441+4,447+4,452+4	ac4b2b7438130f49525d3c96bfb1d38b6c1543225bd71835d4c9eabbfaa341a7
 C	object.lto	1002f710	62	triggerbrushdoor.obj:?DefaultCTriggerBrushDoorConstructor@@YAXPAX@Z	3+4,9+4,17+4,43+4,54+4	521e78f99311bc254b6217281a33053a4905b8a83c03d00f110b439b6adcf669
@@ -8582,7 +8620,7 @@ C	object.lto	1002fd90	80	triggerbrushgeneric.obj:??0CTriggerBrush_Generic@@QAE@X
 C	object.lto	1002fde0	30	triggerbrushgeneric.obj:??_GCTriggerBrush_Generic@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	1002fe00	11	triggerbrushgeneric.obj:??1CTriggerBrush_Generic@@UAE@XZ	2+4,7+4	01b1fcd329fa67d4211e72b4f783e6c91d0036165a955ec0b75bf63a21387313
 C	object.lto	1002fe10	358	triggerbrushgeneric.obj:?PreCreate@CTriggerBrush_Generic@@UAEXPAVObjectCreate@@H@Z	28+4,57+4,66+4,76+4,115+4,120+4,146+4,165+4,175+4,214+4,219+4,248+4,269+4,279+4,290+4,300+4,311+4,321+4,332+4,342+4	3128ab9b46f0cd08dc1aef609c7a1ff357761a8358b0220ac4740d66df4d9564
-C	object.lto	1002ff80	38	triggerteleportstealth.obj:?InitialUpdate@CTriggerBrush_Generic@@UAEXH@Z	9+4,18+4	986d4fa57e782e5123c20b99b14ce8f03be5619a551f3fcdae16e695a4159069
+C	object.lto	1002ff80	38	triggerbrushgeneric.obj:?InitialUpdate@CTriggerBrush_Generic@@UAEXH@Z	9+4,18+4	986d4fa57e782e5123c20b99b14ce8f03be5619a551f3fcdae16e695a4159069
 C	object.lto	1002ffb0	110	triggerbrushgeneric.obj:?Enter@CTriggerBrush_Generic@@UAEXAAPAVDObject@@@Z	36+4,59+4,91+4	be52ba51552884584adcbc61124fcbc783a5580c43bc1d02f33816b35b8f251d
 C	object.lto	10030020	113	triggerbrushgeneric.obj:?Leave@CTriggerBrush_Generic@@UAEXAAPAVDObject@@@Z	36+4,59+4,94+4	dada357e85de354e731ae6466c54b87fd4e418e981c0db539b0a4ea4d4eebf89
 C	object.lto	100300a0	229	triggerbrushgeneric.obj:?TriggerGroup@@YAXPAPAVObjectGroup@@PADAAPAVDObject@@@Z	10+4,40+4,70+4,128+4,152+4,169+4	87134e18ff45381b33ab98b1c986254eed5e270659365f647df9593a373e39f2
@@ -8720,7 +8758,7 @@ C	object.lto	10035600	95	volume.obj:?SetOpen@CVolume@@UAEXXZ	14+4,39+4,69+4,77+4
 C	object.lto	10035660	177	volume.obj:?SetState@CVolume@@QAEXH@Z	-	3caec941fffafc9b366b6fb3d768ea62f9f642ea4acbd43911809d488f90a662
 C	object.lto	10035720	16	volume.obj:?StartSound@CVolume@@QAEXXZ	11+4	3c89f42988ea1ad12d36662807c799ba7bdae767ddd40878479b8523fcdbdb14
 C	object.lto	10035730	16	volume.obj:?EndSound@CVolume@@QAEXXZ	11+4	3c89f42988ea1ad12d36662807c799ba7bdae767ddd40878479b8523fcdbdb14
-C	object.lto	10035740	45	volume.obj:?GetFraction@CVolume@@QAEMMMD@Z	18+4,24+4,32+4,38+4	13ddcf3feab740830007b291f782230f2cd5fbae3ab4291073dd74f958a35eb3
+C	object.lto	10035740	45	doorsliding.obj:?GetFraction@CVolume@@QAEMMMD@Z	18+4,24+4,32+4,38+4	13ddcf3feab740830007b291f782230f2cd5fbae3ab4291073dd74f958a35eb3
 C	object.lto	10035910	17	volume.obj:?Open@CVolume@@QAEXXZ	12+4	9816457859f5d8ea2862747299200899306a9a7c32f24e93303549ac85793746
 C	object.lto	10035930	17	volume.obj:?Close@CVolume@@QAEXXZ	12+4	a09f576cc8502bf420104e42f278db5da7791465b113cbace491ae170df11335
 C	object.lto	10035950	7	volume.obj:?GetName@CVolume@@QAEPADXZ	-	473b5fee5d2f1dfdf2575bc16604eb26ac11ec3fbbd64ada369666efad7cf527
@@ -8815,7 +8853,7 @@ C	object.lto	10039f60	48	flowingwater.obj:??0CFlowingWater@@QAE@XZ	8+4,17+4	92a0
 C	object.lto	10039f90	30	flowingwater.obj:??_GCFlowingWater@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	10039fb0	11	flowingwater.obj:??1CFlowingWater@@UAE@XZ	2+4,7+4	01b1fcd329fa67d4211e72b4f783e6c91d0036165a955ec0b75bf63a21387313
 C	object.lto	10039fc0	412	flowingwater.obj:?PreCreate@CFlowingWater@@UAEXPAVObjectCreate@@H@Z	25+4,47+4,55+4,68+4,76+4,89+4,98+4,116+4,128+4,149+4,179+4,210+4,226+4,232+4,249+4,255+4,273+4,279+4,297+4,303+4,342+4,362+4,383+4	eabab5ee5f12e783fe29d7fe959c175c7b778a1b16cd0bf7ef5610acb6aa7579
-C	object.lto	1003a2d0	83	watermesh.obj:??1WaterMeshList@@QAE@XZ	25+4,66+4	7c1cbbdeaeb5d5547ab06b6f51aa3a6c6837ad36057b2eb65fdeaf82b6555c79
+C	object.lto	1003a2d0	83	gameshell.obj:??1?$OwnerPtrList@VGibNode@@@@QAE@XZ	25+4,66+4	7c1cbbdeaeb5d5547ab06b6f51aa3a6c6837ad36057b2eb65fdeaf82b6555c79
 C	object.lto	1003a330	5	barrel.obj:_$E5	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	1003a340	251	barrel.obj:_$E4	37+4,49+4,55+4,77+8,87+4,92+4,98+8,108+4,113+4,119+8,129+4,135+4,141+4,147+4,152+4,158+8,168+4,173+4,191+8,202+4,210+4,216+4,222+4,227+4,232+4,238+4,243+4	e306a5622af85468e4fecc4f60440c1c693f952d230cf815b8a1cd619f855b74
 C	object.lto	1003a440	62	barrel.obj:?DefaultCBarrelConstructor@@YAXPAX@Z	3+4,9+4,17+4,43+4,54+4	521e78f99311bc254b6217281a33053a4905b8a83c03d00f110b439b6adcf669
@@ -8826,7 +8864,7 @@ C	object.lto	1003a590	329	barrel.obj:?PreCreate@CBarrel@@UAEXPAVObjectCreate@@H@
 C	object.lto	1003a6e0	244	barrel.obj:?InitialUpdate@CBarrel@@UAEXH@Z	4+4,90+4,110+4,134+4,154+4,182+4,214+4	c9410b532c5cbaeac864f29e53c71a55cf2622feb4be9ad458d161ca8c47d5d9
 C	object.lto	1003a870	112	barrel.obj:?Unknown20@CBarrel@@UAEXPAUDamageInfo@@@Z	32+4,41+4,55+4,67+4,89+4	9b75e9b2524e529268be811e921fccb8afcda2be407cbeb976c310dddb78b1f6
 C	object.lto	1003aa90	81	barrel.obj:?StartExplosion@CBarrel@@QAEXXZ	31+4,43+4,60+4	e207356c3e0d133f543feeb30c9c4533e2eadd66b7802ca36609280dcc5aba8f
-C	object.lto	1003af60	89	galaxion.obj:??0DamageInfo@@QAE@MAAV?$_CVector@M@@0PAVDObject@@1HH@Z	-	db64387dc9554e0c0f7a6290bc25ea03d49c8eea002d05587af9e0b2eeba2015
+C	object.lto	1003af60	89	barrel.obj:??0DamageInfo@@QAE@MAAV?$_CVector@M@@0PAVDObject@@1HH@Z	-	db64387dc9554e0c0f7a6290bc25ea03d49c8eea002d05587af9e0b2eeba2015
 C	object.lto	1003afc0	113	barrel.obj:?SaveObject@CBarrel@@UAEXPAVLMessage@@K@Z	15+4,21+4,37+4,56+4,75+4,91+4	f390ec2582b6439b3391702520c5ff21eb83b99241502bf44d4b46e314999222
 C	object.lto	1003b040	109	barrel.obj:?LoadObject@CBarrel@@UAEXPAVLMessage@@K@Z	15+4,21+4,41+4,56+4,71+4,91+4	7338ca12034dfe9fceb75f90becfce28c5d352e72d37b352951bf7fc48f27453
 C	object.lto	1003b0b0	5	leveleffectbatwing.obj:_$E5	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
@@ -8853,7 +8891,7 @@ C	object.lto	1003bc40	13	leveleffectbatwing.obj:?KillAll@CLeveleffectBatwing@@QA
 C	object.lto	1003bc50	307	leveleffectbatwing.obj:?SaveObject@CLeveleffectBatwing@@UAEXPAVLMessage@@K@Z	15+4,21+4,37+4,53+4,72+4,91+4,110+4,129+4,151+4,173+4,201+4,222+4,241+4,263+4,282+4	9ef84216e336b087690677d046a7bec6bf57075c05bff91fb6f0600ed55c03e6
 C	object.lto	1003bd90	393	leveleffectbatwing.obj:?LoadObject@CLeveleffectBatwing@@UAEXPAVLMessage@@K@Z	17+4,23+4,51+4,68+4,94+4,111+4,134+4,152+4,175+4,193+4,211+4,229+4,253+4,288+4,306+4,324+4,353+4,370+4	49cdf0dac236b4dac92d70a6f31883ff3907bf22453c3113b50fd6479065a09c
 C	object.lto	1003bf20	138	hellspore.obj:??0?$NamedList@VCHellspore@@@@QAE@H@Z	3+4,9+4,17+4,80+4,128+4	54b59ae6c0527cd30e6b22412ea58af166b1f47d90dc631c90d95cb2318f6504
-C	object.lto	1003bfb0	35	doorsliding.obj:??1?$NamedList@VCDoorSliding@@@@QAE@XZ	19+4	85bdd02f471b77b51d87524aa8f07a838cabef7cd34d804b509639a231b2868a
+C	object.lto	1003bfb0	35	particlesystem.obj:??1?$NamedList@VCParticleSystem@@@@QAE@XZ	19+4	85bdd02f471b77b51d87524aa8f07a838cabef7cd34d804b509639a231b2868a
 C	object.lto	1003bfe0	5	crate.obj:_$E5	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	1003bff0	176	crate.obj:_$E4	37+4,49+4,55+4,60+4,68+8,78+4,83+4,89+4,95+4,100+4,118+8,128+4,134+4,140+4,146+4,151+4,157+4,163+4,168+4	94d98012e37d0a4480338fe591e4fe9e9895abfb2ea5fe429336daf70a368df2
 C	object.lto	1003c0a0	62	crate.obj:?DefaultCCrateConstructor@@YAXPAX@Z	3+4,9+4,17+4,43+4,54+4	521e78f99311bc254b6217281a33053a4905b8a83c03d00f110b439b6adcf669
@@ -8939,7 +8977,7 @@ C	object.lto	1003e8f0	105	eyeturret.obj:_$E22	37+4,49+8,59+4,65+4,71+4,76+4,82+8
 C	object.lto	1003e960	62	levelvars.obj:?DefaultCLevelVarSaveObjectConstructor@@YAXPAX@Z	3+4,9+4,17+4,43+4,54+4	521e78f99311bc254b6217281a33053a4905b8a83c03d00f110b439b6adcf669
 C	object.lto	1003e9d0	65	levelvars.obj:?Create@CLevelVarSaveObject@@SAPAV1@PAUObjectCreateStruct_t@@@Z	2+4,15+4,20+4,26+4,37+4,47+4,52+4	55cc2e63272de1f850d6044bcb8db573284d41a4deed222fb457a9fe2aed640c
 C	object.lto	1003ea20	18	levelvars.obj:??0CLevelVarSaveObject@@QAE@XZ	4+4,10+4	7b13a8436e78450b35d322d4260dbda87b5122c171208a8a9837bbe11dd45755
-C	object.lto	1003ea40	30	levelvars.obj:??_GCLevelVarSaveObject@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	1003ea40	30	pickupitem.obj:??_GbreastplateArmorItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	1003ea60	5	watermesh.obj:??1CLevelVarSaveObject@@UAE@XZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	1003eb00	109	levelvars.obj:?LoadObject@CLevelVarSaveObject@@UAEXPAVLMessage@@K@Z	15+4,21+4,40+4,57+4,63+4,91+4	50363494e1031d67f97b8e301486aa5e44673076d7b31b60ef24d19a56406b4b
 C	object.lto	1003eb70	67	levelvars.obj:?AddLevelVarSaveObject@@YAXPAUObjectList_t@@@Z	13+4,23+4,45+4	f6fabda6ba72b159ed104b7383a3d8caeca650479af5ad1950e3026ef9c515a0
@@ -9063,7 +9101,7 @@ C	object.lto	10042780	30	soundambient.obj:??_GCSoundAmbient@@UAEPAXI@Z	4+4,17+4	
 C	object.lto	100427a0	134	soundambient.obj:??1CSoundAmbient@@UAE@XZ	3+4,9+4,17+4,31+4,37+4,59+4,64+4,73+4,80+4,99+4,114+4,126+4	962a5c7f11df22d1c0f7220f0a50bf6e2d19d220c41874c1d36e62791415fffc
 C	object.lto	10042830	450	soundambient.obj:?PreCreate@CSoundAmbient@@UAEXPAVObjectCreate@@H@Z	24+4,48+4,54+4,62+4,72+4,105+4,115+4,126+4,136+4,147+4,157+4,168+4,178+4,186+4,207+4,243+4,267+4,277+4,288+4,298+4,309+4,319+4,327+4,348+4,384+4,408+4,418+4,427+4,435+4	1dc3612a7c008584fc1b5c1d44eb8a48b3c3a93ac3a69078568e461eca2bcf5f
 C	object.lto	10042a00	98	soundambient.obj:?InitialUpdate@CSoundAmbient@@UAEXH@Z	11+4,17+4,23+4,49+4,77+4	0abccb2b32b58256a6b242337d85973c715640d4371be0965bf623d4dbdd24a7
-C	object.lto	10042a70	4	window.obj:?GetName@CCinematicPath@@QAEPADXZ	-	eaca16f71d7de67d82e0033e59fb22d163e2d6b7dd0cf0a6bcb8a72b37063339
+C	object.lto	10042a70	4	leveleffectbatwing.obj:?GetName@CCinematicPath@@QAEPADXZ	-	eaca16f71d7de67d82e0033e59fb22d163e2d6b7dd0cf0a6bcb8a72b37063339
 C	object.lto	10042a80	54	soundambient.obj:?Stop@CSoundAmbient@@QAEXXZ	25+4,48+4	09a8da3f6deebdf3881b3ec45a2b118dfc786c2e37d41194cdf4329d4edfc9dd
 C	object.lto	10042ac0	62	soundambient.obj:?Start@CSoundAmbient@@QAEXXZ	24+4,41+4	a34021688d1705aaf1ab2177697a1d8dbef8496b362c5992a5e33024d11a05af
 C	object.lto	10042b00	132	soundambient.obj:?PlaySound@CSoundAmbient@@QAEXXZ	5+4,77+4,123+4	5d4fcabf0b2a3c302a50e65206a78cc45ce2dc9c88303a6416504b9ab1dec741
@@ -9260,8 +9298,8 @@ C	object.lto	1004b410	64	rotatingobject.obj:?DefaultCRotatingObjectConstructor@@
 C	object.lto	1004b480	25	rotatingobject.obj:??0CRotatingObject@@QAE@E@Z	9+4,15+4	adbe63da810848ecc95a40573949fc7624f1a8be0a69a96c760e706d8b03f945
 C	object.lto	1004b4a0	30	rotatingobject.obj:??_GCRotatingObject@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	1004b4c0	11	rotatingobject.obj:??1CRotatingObject@@UAE@XZ	2+4,7+4	01b1fcd329fa67d4211e72b4f783e6c91d0036165a955ec0b75bf63a21387313
-C	object.lto	1004b4d0	18	trap.obj:?SaveObject@CTrap@@UAEXPAVLMessage@@K@Z	11+4	e347c4b682405bb5cd3dfc30ce9e4741ce3a665a5f18fdebef5dcc1f1019066d
-C	object.lto	1004b4f0	18	trap.obj:?LoadObject@CRotatingObject@@UAEXPAVLMessage@@K@Z	11+4	e347c4b682405bb5cd3dfc30ce9e4741ce3a665a5f18fdebef5dcc1f1019066d
+C	object.lto	1004b4d0	18	rotatingobject.obj:?SaveObject@CRotatingObject@@UAEXPAVLMessage@@K@Z	11+4	e347c4b682405bb5cd3dfc30ce9e4741ce3a665a5f18fdebef5dcc1f1019066d
+C	object.lto	1004b4f0	18	rotatingobject.obj:?LoadObject@CRotatingObject@@UAEXPAVLMessage@@K@Z	11+4	e347c4b682405bb5cd3dfc30ce9e4741ce3a665a5f18fdebef5dcc1f1019066d
 C	object.lto	1004b510	5	rotatingceilingfan.obj:_$E3	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	1004b520	259	rotatingceilingfan.obj:_$E2	25+4,47+4,52+4,60+4,66+4,72+4,94+8,104+4,109+4,115+4,120+4,126+8,137+4,145+4,151+4,157+4,163+4,173+4,178+4,196+8,207+4,215+4,221+4,227+4,232+4,237+4,244+4,251+4	ea4b7a29e4a391ac709b9890a985dc24f84fa7585b0c05956e97a8a549e8d701
 C	object.lto	1004b630	62	rotatingceilingfan.obj:?DefaultCRotatingCeilingFanConstructor@@YAXPAX@Z	3+4,9+4,17+4,43+4,54+4	521e78f99311bc254b6217281a33053a4905b8a83c03d00f110b439b6adcf669
@@ -9317,7 +9355,7 @@ C	object.lto	1004d090	30	torch.obj:??_GCTorch@@UAEPAXI@Z	4+4,17+4	b40481af87cc4b
 C	object.lto	1004d0b0	27	torch.obj:??1CTorch@@UAE@XZ	6+4,11+4,21+4	74b1a21a1d9d1318b57d5cf68bafce26da4196ec8e88d13adf5a07024ed72a4a
 C	object.lto	1004d0d0	460	torch.obj:?PreCreate@CTorch@@UAEXPAVObjectCreate@@H@Z	32+4,67+4,78+4,88+4,97+4,107+4,158+4,163+4,177+4,254+4,294+4,299+4,388+4,398+4,414+4	a17eb40e9620b646392b33fd554b26241edb615cd86326f81472fcdd3e04e117
 C	object.lto	1004d2a0	326	torch.obj:?InitialUpdate@CTorch@@UAEXH@Z	3+4,9+4,17+4,41+4,47+4,60+4,82+4,88+4,168+4,203+4,219+4,228+4,239+4,255+4,264+4,296+4,313+4	49eef98c33485c1303b4e2f734d02eaec5f0e9584a84e52d6ddadb19881fa46c
-C	object.lto	1004d3f0	22	torch.obj:?Start@CTorchColored@@QAEXXZ	5+4	eee8ae8e839f5503bbcc9ab1b8684ff2d13b617ac9b15f16799e8ee754a746ff
+C	object.lto	1004d3f0	22	torchcolored.obj:?Start@CTorchColored@@QAEXXZ	5+4	eee8ae8e839f5503bbcc9ab1b8684ff2d13b617ac9b15f16799e8ee754a746ff
 C	object.lto	1004d410	22	torch.obj:?Stop@CTorch@@QAEXXZ	5+4	a84050b43a0856dc76f9bc2fe8e1af619f95cca86903a4acc38bdd131bf8ad3a
 C	object.lto	1004d430	81	torch.obj:?SaveObject@CTorch@@UAEXPAVLMessage@@K@Z	15+4,21+4,37+4,56+4	e1f9090aa40274bdcbfccce058313fce384677d6a60993f4030009b57be2a232
 C	object.lto	1004d490	141	torch.obj:?LoadObject@CTorch@@UAEXPAVLMessage@@K@Z	17+4,23+4,70+4,119+4	cadb1eb4840cc33c388dba88dd44a14c5027031a6058ad0322628c9587cc0120
@@ -9423,7 +9461,7 @@ C	object.lto	10051ed0	321	cpp_engineobjects_de.obj:_$E127	37+4,49+4,55+4,89+8,99
 C	object.lto	10052050	5	nullobject.obj:_$E3	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	10052060	105	nullobject.obj:_$E2	37+4,49+8,59+4,65+4,71+4,76+4,82+8,92+4,97+4	abdd7a881e3b25387bf2d7d079fe72aa9223c309ca51932909cf2d804383577b
 C	object.lto	100520d0	19	cpp_engineobjects_de.obj:?DefaultStartPointConstructor@@YAXPAX@Z	14+4	261391c66920b5e6b088fa1040fc65c816abdac86b3329f870b26669c3619106
-C	object.lto	100520f0	30	armoritem.obj:??_GwaterAmmoItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	100520f0	30	pickupitem.obj:??_GbootsArmorItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	10052140	30	objectmessage.obj:??0ObjectMessage@@QAE@PAVCBaseClass@@@Z	17+4	c5af2757f9cf633bf6bc034affdcd54a41bbff21e89ec681fb854e1f0394cced
 C	object.lto	10052160	46	objectmessage.obj:??1ObjectMessage@@QAE@XZ	18+4	daad1812ca0cdb5c754514de91a207f7e329e8428da5f1453c20918f8dbefc08
 C	object.lto	10052190	20	objectmessage.obj:?WriteByte@ObjectMessage@@QAEXE@Z	-	840ecd60b646c90991907d158f495908fd22dbb65287219311e141c0086a588d
@@ -9460,7 +9498,7 @@ C	object.lto	100531b0	48	sound.obj:?IsDone@SoundPlayer@@QAE_NXZ	10+4	f8a9eeda773
 C	object.lto	100531e0	84	sound.obj:?PlayAmbient@SoundPlayer@@QAEXPADPAV?$_CVector@M@@MM_N@Z	5+4,55+4,72+4	bddb8aa67990eb6bd45fae8630289f2c2c96d19cabec585a5de0a728b6989ad0
 C	object.lto	10053240	84	sound.obj:?Play3D@SoundPlayer@@QAEXPADPAV?$_CVector@M@@MM_N@Z	5+4,55+4,72+4	e235b4eb0d6315f28d878255058fe23308b7f697bafe653a2987d59b84bce7af
 C	object.lto	100532f0	71	sound.obj:?Load@SoundPlayer@@UAEXPAVLMessage@@@Z	10+4,36+4,42+4	5ba9d4f4aa8775e7345aed24427a0d36635d9ed54674187bfc9c93ac90178f81
-C	object.lto	10053340	3	weapontype.obj:?GetName@CinematicScript@@QAEPADXZ	-	58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f
+C	object.lto	10053340	3	levelvars.obj:?GetName@CinematicScript@@QAEPADXZ	-	58367ffa2a0179375018fa0f5c26da24391e42ebe0ed8fdda35a21fc7bdc396f
 C	object.lto	10053350	60	propreader.obj:?GetVector@PropReader@@QAE_NPAV?$_CVector@M@@PAD@Z	9+4	87ea0e5f87f66fc5cdb6addd98b7ac00e396b5fc7871fb4d27e50b04cfca1b2d
 C	object.lto	10053390	52	propreader.obj:?GetFloat@PropReader@@QAE_NPAMPAD@Z	9+4	4250c0d768e24861f701fc18087d00c1a64fe09698fe8323af72513b12a8c9fc
 C	object.lto	100533d0	57	propreader.obj:?GetBool@PropReader@@QAE_NPA_NPAD@Z	9+4	948f36c4c9e8b987e724f6ec931871e3540a2f2142e05f48f23f8f55e1b4613b
@@ -9538,7 +9576,7 @@ C	object.lto	10058cd0	10	magmacannontype.obj:_$E1	1+4,6+4	ca34c0ed9d479badab9000
 C	object.lto	10058d00	891	magmacannontype.obj:??0MagmaCannonType@@QAE@XZ	3+4,9+4,17+4,32+4,58+4,76+4,88+4,100+4,106+4,112+4,138+4,146+4,152+4,178+4,204+4,222+4,240+4,258+4,268+4,294+4,302+4,312+4,338+4,346+4,369+4,391+4,401+4,411+4,420+4,426+4,436+4,446+4,456+4,466+4,492+4,502+4,512+4,528+4,534+4,548+4,568+4,574+4,580+4,586+4,592+4,598+4,632+4,658+4,668+4,694+4,704+4,716+4,724+4,734+4,743+4,749+4,759+4,769+4,779+4,789+4,795+4,805+4,815+4,824+4,830+4,840+8,850+8,860+8,869+4,883+4	0731a2b12944d60f7494aa4732fb31fddd7d9ba1d4e2cd3c48b8df5a4a9e9a45
 C	object.lto	10059080	106	magmacannon.obj:??0MagmaCannonWeapon@@QAE@PAVCPlayerObj@@@Z	3+4,9+4,17+4,30+4,51+4,58+4,63+4,82+4,96+4	818dbc3bcf62074e6f014bef77259f85ac64759f41efb032fe685d9b7203361d
 C	object.lto	1005a150	87	punisher.obj:??0PunisherWeapon@@QAE@PAVCPlayerObj@@@Z	3+4,9+4,17+4,30+4,51+4,58+4,63+4,77+4	1926ac967790842a324aedd128de8af2cb708b85dee25962efd320838cd6b319
-C	object.lto	1005a1b0	31	punisher.obj:?SelectReady@ThornBladeWeapon@@UAE_N_N@Z	9+4	2fb4551e225167bedc16395a0ed0e1ee740290f79da04f46a5af5000dfe74884
+C	object.lto	1005a1b0	31	thornblade.obj:?SelectReady@ThornBladeWeapon@@UAE_N_N@Z	9+4	2fb4551e225167bedc16395a0ed0e1ee740290f79da04f46a5af5000dfe74884
 C	object.lto	1005a1d0	94	punisher.obj:?Attack@PunisherWeapon@@UAE_NPAUWeaponAttack@@@Z	9+4,77+4	a74b570402ae85991c170cd52b513c2fdc99d3b7e9de66f07c3d297bb1391d0c
 C	object.lto	1005a230	34	punisher.obj:?Update@PunisherWeapon@@UAEXM@Z	10+4,25+4	4a7692b83cfe0cc26a68f954d4e93e5d0d15de7540a773dfed3b94ec710af369
 C	object.lto	1005a260	397	punisher.obj:?Swing@PunisherWeapon@@QAEXM@Z	26+4,46+4,142+4,161+4,182+4,209+4,262+4,352+4,384+4	a0e6ee67fc9347b063ec53b19934165e5398537bdbc44fd19f01aa2d69036a8f
@@ -9553,7 +9591,7 @@ C	object.lto	1005b990	64	spiritlance.obj:?Attack@SpiritLanceWeapon@@UAE_NPAUWeap
 C	object.lto	1005c850	10	stargazetype.obj:_$E1	1+4,6+4	ca34c0ed9d479badab9000276bbae84bbbea38ee18333947c45c888d68010f22
 C	object.lto	1005c880	840	stargazetype.obj:??0StargazeType@@QAE@XZ	3+4,9+4,17+4,32+4,70+4,82+4,88+4,114+4,120+4,126+4,132+4,138+4,144+4,190+4,200+4,218+4,244+4,254+4,260+4,288+4,298+4,316+4,330+4,350+4,356+4,390+4,400+4,409+4,414+4,419+4,425+4,435+4,444+4,458+4,464+4,478+4,508+4,514+4,520+4,530+4,548+4,554+4,564+4,570+4,576+4,606+4,616+4,624+4,630+4,638+4,646+4,656+4,666+4,675+4,681+4,691+4,701+4,711+4,733+4,739+4,749+4,759+4,768+4,773+4,779+4,789+8,799+8,809+8,818+4,832+4	4d4831c244be720d09bba812b902dac7561e6ee03267b17ea84e732448f82107
 C	object.lto	1005cbd0	166	stargaze.obj:??0StargazeWeapon@@QAE@PAVCPlayerObj@@@Z	3+4,9+4,17+4,30+4,51+4,58+4,63+4,68+4,73+4,78+4,83+4,88+4,93+4,98+4,103+4,108+4,113+4,119+4,125+4,138+4,156+4	91eda33f3978424ea7234ecb824b1ac0e74e3baf3094d73a7ca03f7210db611b
-C	object.lto	1005cc80	44	zerocannon.obj:?Attack@ZeroCannonWeapon@@UAE_NPAUWeaponAttack@@@Z	10+4,33+4	5379845cb7ba3aa1e12b76526759c59752d2471a2a7a3be52b05f37e14c44807
+C	object.lto	1005cc80	44	stargaze.obj:?Attack@StargazeWeapon@@UAE_NPAUWeaponAttack@@@Z	10+4,33+4	5379845cb7ba3aa1e12b76526759c59752d2471a2a7a3be52b05f37e14c44807
 C	object.lto	1005ccb0	5	rotatingobject.obj:_$E3	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	1005ccc0	105	rotatingobject.obj:_$E2	37+4,49+8,59+4,65+4,71+4,76+4,82+8,92+4,97+4	abdd7a881e3b25387bf2d7d079fe72aa9223c309ca51932909cf2d804383577b
 C	object.lto	1005cd30	62	stargaze.obj:?DefaultstargazeProjectile_tConstructor@@YAXPAX@Z	3+4,9+4,17+4,43+4,54+4	521e78f99311bc254b6217281a33053a4905b8a83c03d00f110b439b6adcf669
@@ -9640,8 +9678,9 @@ C	object.lto	100642c0	692	arachniclown.obj:?LoadArachniClownData@@YAXXZ	6+4,11+4
 C	object.lto	10064580	422	arachniclown.obj:??0CArachniClown@@QAE@E@Z	10+4,18+4,30+4,42+4,53+4,65+4,77+4,88+4,100+4,112+4,123+4,135+4,147+4,158+4,170+4,182+4,193+4,205+4,217+4,222+4,234+4,246+4,251+4,262+4,274+4,279+4,291+4,296+4,308+4	4166928d1d837f047d67048fc95886298c3283c2650997fa0cf81a336683c5f5
 C	object.lto	10064730	30	arachniclown.obj:??_GCArachniClown@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	10064750	184	arachniclown.obj:??1CArachniClown@@UAE@XZ	3+4,9+4,17+4,35+4,80+4,93+4,115+4,128+4,134+4,163+4,176+4	d94a2b47003376bed168fd193b8a304180aa6765e68b5c1ee2b27be3a6963a75
+C	object.lto	10064810	863	arachniclown.obj:?InitAnims@CArachniClown@@UAEXXZ	3+4,9+4,17+4,23+4,66+4,80+4,110+4,136+4,144+4,149+4,158+4,163+4,172+4,177+4,186+4,191+4,200+4,205+4,214+4,219+4,228+4,233+4,242+4,247+4,256+4,261+4,270+4,275+4,284+4,289+4,298+4,303+4,312+4,317+4,326+4,331+4,340+4,345+4,354+4,359+4,368+4,373+4,382+4,387+4,396+4,439+4,452+4,472+4,488+4,497+4,513+4,522+4,538+4,547+4,563+4,572+4,588+4,597+4,622+4,628+4,647+4,659+4,678+4,690+4,710+4,717+4,728+4,735+4,746+4,753+4,764+4,771+4,782+4,789+4,800+4,807+4,818+4,825+4,840+4,855+4	b7a2e1ed4a47e9951c4124e057808d008383bd46854a90fe9d5b81c72fa3bed4
 C	object.lto	10064b70	365	arachniclown.obj:?PreCreate@CArachniClown@@UAEXPAVObjectCreate@@H@Z	16+4,23+4,28+4,44+4,53+4,70+4,76+4,105+4,114+4,133+4,163+4,168+4,176+4,181+4,186+4,194+4,199+4,209+4,214+4,223+4,230+4,237+4,245+4,254+4,261+4,268+4,276+4,285+4,292+4,302+4,307+4,316+4,324+4,329+4,337+4,342+4,347+4,355+4	a78fa886d947c1b23e436e43d05d280d8133571040b0fffe6b301022a38548d9
-C	object.lto	10064ce0	5	fatlady.obj:?Update@CArachniClown@@UAEXXZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
+C	object.lto	10064ce0	5	ballbuster.obj:?Update@CArachniClown@@UAEXXZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	10064cf0	552	arachniclown.obj:?ModelStringKey@CArachniClown@@UAEXPAX@Z	65+4,71+4,84+4,96+4,106+4,112+4,125+4,137+4,147+4,153+4,167+4,177+4,183+4,197+4,207+4,213+4,261+4,267+4,280+4,307+4,350+4,386+4,392+4,405+4,432+4,475+4,499+4,505+4,519+4,526+4	477091b3417f3a912345ce93f2badb7a41ec7f3d074aa880d958db69d8ca7030
 C	object.lto	10064f20	54	arachniclown.obj:?InitialUpdate@CArachniClown@@UAEXH@Z	10+4,15+4,23+4,31+4	93813b8019dfd027074fb55fc738c92fc2806b86b3bca3d3616f73f42366db66
 C	object.lto	10064f60	82	arachniclown.obj:?Unknown45@CArachniClown@@UAEXXZ	14+4,40+4,47+4,70+4	b02daee9b4ee2c8bdbf973b5c81af8381694036016f98757eeb4f4c7e9db881c
@@ -9658,6 +9697,7 @@ C	object.lto	10065630	63	arachniclown.obj:?StartRightBeam@CArachniClown@@QAEXXZ	
 C	object.lto	10065670	5	arachniclown.obj:?Unknown53@CArachniClown@@UAEXXZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	10065680	365	arachniclown.obj:?StartShot@CArachniClown@@QAEXXZ	8+4,21+4,49+4,66+4,99+4,104+4,110+4,123+4,128+4,134+4,156+4,192+4,202+4,218+4,228+4,267+4,272+4,278+4,284+4,300+4,305+4,311+4,317+4,329+4,344+4,353+4	f8710bb3176c572434724421315a9bdd0888783f2822adfc1a68ef55c79fa526
 C	object.lto	100657f0	24	arachniclown.obj:?EndShot@CArachniClown@@QAEXXZ	-	0570693675bcc74907c8053758925cf39af85bc5f695d3b2c1cba19e63882a3b
+C	object.lto	10065ad0	152	headless.obj:?DamageObject@CBaseMonster@@QAEHPAVDObject@@PAUDamageInfo@@@Z	19+4,110+4	9a8ec5844a9495c56fcfc8bf2df8bd2b6660510529592a9efc732bfbf0f74d2d
 C	object.lto	10065b70	152	arachniclown.obj:?ShootBeam@CArachniClown@@QAEXHM@Z	3+4,9+4,17+4,63+4,94+4,101+4,115+4,126+4,140+4	9a95e8cb1654ee7c8f024c71f1a20e2a0196aa68edcf121a41462de12a43c993
 C	object.lto	10065c10	613	arachniclown.obj:?ShootRight@CArachniClown@@QAEX_N0M@Z	45+4,60+4,69+4,77+4,85+4,105+4,122+4,162+4,297+4,307+4,340+4,372+4,438+4,538+4,597+4	f849f605fe5ac9d032f570e5315ba049d75df0d1b221559f7a1de29781fd85e4
 C	object.lto	10065e80	613	arachniclown.obj:?ShootLeft@CArachniClown@@QAEX_N0M@Z	45+4,60+4,69+4,77+4,85+4,105+4,122+4,162+4,297+4,307+4,340+4,372+4,438+4,538+4,597+4	012aa43beb6adbab1bd6c72662536d76ed86240f5907f3c4578845e1d68eb2ec
@@ -9704,12 +9744,13 @@ C	object.lto	100680f0	698	ballbuster.obj:?LoadBallBusterData@@YAXXZ	6+4,11+4,16+
 C	object.lto	100683b0	434	ballbuster.obj:??0CBallBuster@@QAE@E@Z	10+4,18+4,30+4,42+4,53+4,65+4,77+4,88+4,100+4,112+4,123+4,135+4,147+4,158+4,170+4,182+4,193+4,205+4,217+4,222+4,234+4,246+4,251+4,262+4,274+4,279+4,291+4,296+4,308+4	db451a82b61a52744a64c61137e8e47711a03546d2699bc038a78b305ef01b1d
 C	object.lto	10068570	30	ballbuster.obj:??_GCBallBuster@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	10068590	184	ballbuster.obj:??1CBallBuster@@UAE@XZ	3+4,9+4,17+4,35+4,80+4,93+4,115+4,128+4,134+4,163+4,176+4	d94a2b47003376bed168fd193b8a304180aa6765e68b5c1ee2b27be3a6963a75
+C	object.lto	10068650	863	ballbuster.obj:?InitAnims@CBallBuster@@UAEXXZ	3+4,9+4,17+4,23+4,66+4,80+4,110+4,136+4,144+4,149+4,158+4,163+4,172+4,177+4,186+4,191+4,200+4,205+4,214+4,219+4,228+4,233+4,242+4,247+4,256+4,261+4,270+4,275+4,284+4,289+4,298+4,303+4,312+4,317+4,326+4,331+4,340+4,345+4,354+4,359+4,368+4,373+4,382+4,387+4,396+4,439+4,452+4,472+4,488+4,497+4,513+4,522+4,538+4,547+4,563+4,572+4,588+4,597+4,622+4,628+4,647+4,659+4,678+4,690+4,710+4,717+4,728+4,735+4,746+4,753+4,764+4,771+4,782+4,789+4,800+4,807+4,818+4,825+4,840+4,855+4	b7a2e1ed4a47e9951c4124e057808d008383bd46854a90fe9d5b81c72fa3bed4
 C	object.lto	100689b0	501	ballbuster.obj:?PreCreate@CBallBuster@@UAEXPAVObjectCreate@@H@Z	16+4,23+4,28+4,35+4,40+4,47+4,52+4,68+4,77+4,94+4,100+4,129+4,138+4,157+4,186+4,193+4,201+4,210+4,217+4,224+4,232+4,241+4,248+4,258+4,263+4,272+4,279+4,286+4,294+4,303+4,310+4,317+4,325+4,334+4,341+4,351+4,356+4,365+4,372+4,379+4,387+4,396+4,403+4,410+4,418+4,427+4,434+4,444+4,449+4,458+4,465+4,472+4,480+4,489+4	5b374277f026de73e9101cf984b5793854ea3588c30ee198f9f419617c4eab10
 C	object.lto	10068bb0	22	ballbuster.obj:?Think@CBallBuster@@UAEXXZ	17+4	0a1ec7e33b69a1c26d4253d7da58094266298a362c3906d0f679fa07497a7727
 C	object.lto	10068bd0	674	ballbuster.obj:?ModelStringKey@CBallBuster@@UAEXPAX@Z	72+4,78+4,92+4,97+4,103+4,117+4,127+4,133+4,188+4,194+4,207+4,234+4,277+4,312+4,318+4,331+4,358+4,401+4,427+4,433+4,449+4,457+4,475+4,489+4,499+4,513+4,520+4,526+4,545+4,553+4,571+4,588+4,596+4,613+4,620+4,626+4,640+4	c94481bd89aa00a4bc440be963abb929d03acb7527abe8a4674def36b25d21e3
 C	object.lto	10068e80	117	ballbuster.obj:?InitialUpdate@CBallBuster@@UAEXH@Z	10+4,15+4,21+4,26+4,36+4,57+4,77+4,97+4	a82863a7f2664abbd1e46e3b28fe21059445a7cb22ed6bfbb55998b73c8bb39e
 C	object.lto	10068f00	712	ballbuster.obj:?Unknown20@CBallBuster@@UAEXPAUDamageInfo@@@Z	40+4,73+4,92+4,98+4,141+4,185+4,195+4,210+4,239+4,277+4,322+4,430+4,438+4,444+4,492+4,502+4,546+4,579+4,605+4,658+4	3846c825e4ab0c28f5925efa5985bd32e68884caff2334d41a632ac8400032e2
-C	object.lto	100691d0	57	unipsycho.obj:?TouchNotify@CUnipsycho@@UAEXVObjectRef@@M@Z	42+4,49+4	d51441e0f088f83f279923b81ee0c709d135d72c124525a9edf49b7140afc08d
+C	object.lto	100691d0	57	ballbuster.obj:?TouchNotify@CBallBuster@@UAEXVObjectRef@@M@Z	42+4,49+4	d51441e0f088f83f279923b81ee0c709d135d72c124525a9edf49b7140afc08d
 C	object.lto	10069210	82	ballbuster.obj:?Unknown45@CBallBuster@@UAEXXZ	14+4,40+4,47+4,70+4	16ad12b8129b1008c6018d94cfe7d0f353dc0cd0265369c8ff8bc7d7cdad41dc
 C	object.lto	10069270	65	ballbuster.obj:?Unknown46@CBallBuster@@UAEXXZ	14+4,23+4,30+4,53+4	464ba5d181c482f649f04f24b1a1697db06ff998c5451a2f4b47f3e824702bf7
 C	object.lto	100692c0	65	ballbuster.obj:?Unknown47@CBallBuster@@UAEXXZ	14+4,23+4,30+4,53+4	c5cc1d496fcb78f0bc5239086fc566b3c8e32c72f6d27e7b744a8c2190e7dba2
@@ -9744,6 +9785,7 @@ C	object.lto	1006c190	530	baseai.obj:?CanSeeObject@CBaseAI@@QAEMPAVDObject@@_N@Z
 C	object.lto	1006c3b0	82	baseai.obj:?TurnToObject@CBaseAI@@QAE_NPAVDObject@@@Z	8+4,62+4	800a01f8e535d965cae0eb70b712a1e523b2184a312edd49f257dc3f2e0337b9
 C	object.lto	1006c620	130	baseai.obj:?TurnToDir@CBaseAI@@QAE_NV?$_CVector@M@@@Z	1+4,25+4,35+4,54+4,112+4	68e9dba32cc665dc9fd297cc66b0fcabc2fd0900c454e37e71afb53b716410ff
 C	object.lto	1006c6b0	150	baseai.obj:?CheckGround@CBaseAI@@UAEXXZ	15+4,35+4,82+4,98+4,113+4,122+4	b4cfa1fc4f548ff19cdef0e5abfd87633f098952a9a629d086d83d96ec48e2d8
+C	object.lto	1006c750	863	baseai.obj:?InitAnims@CBaseAI@@UAEXXZ	3+4,9+4,17+4,23+4,66+4,80+4,110+4,136+4,144+4,149+4,158+4,163+4,172+4,177+4,186+4,191+4,200+4,205+4,214+4,219+4,228+4,233+4,242+4,247+4,256+4,261+4,270+4,275+4,284+4,289+4,298+4,303+4,312+4,317+4,326+4,331+4,340+4,345+4,354+4,359+4,368+4,373+4,382+4,387+4,396+4,439+4,452+4,472+4,488+4,497+4,513+4,522+4,538+4,547+4,563+4,572+4,588+4,597+4,622+4,628+4,647+4,659+4,678+4,690+4,710+4,717+4,728+4,735+4,746+4,753+4,764+4,771+4,782+4,789+4,800+4,807+4,818+4,825+4,840+4,855+4	b7a2e1ed4a47e9951c4124e057808d008383bd46854a90fe9d5b81c72fa3bed4
 C	object.lto	1006cab0	55	baseai.obj:?PlaySound@CBaseAI@@UAEXPAD@Z	14+4,41+4	81380adfcb42c039746410e1f6863910615f6f5392789ed2b73e4fb5a20d099c
 C	object.lto	1006d0c0	771	baseai.obj:?LoadObject@CBaseAI@@UAEXPAVLMessage@@K@Z	19+4,25+4,41+4,57+4,72+4,87+4,102+4,120+4,138+4,153+4,168+4,186+4,204+4,222+4,240+4,258+4,277+4,295+4,314+4,332+4,350+4,368+4,386+4,404+4,422+4,440+4,458+4,487+4,500+4,516+4,531+4,546+4,561+4,576+4,591+4,606+4,624+4,673+4,687+4,717+4,743+4	170263aba8e3a352f4b13b3fae6c0433d85caac43ac8293999cd802afbeab337
 C	object.lto	1006d3d0	8	blademaster.obj:?Init@JumpNode@@UAEXXZ	-	a20918afdf64c32b95c5c96e341508535041ba350424960e4c7eea12692922c0
@@ -9792,7 +9834,7 @@ C	object.lto	10075fa0	1114	basemonster.obj:?SetDifficulty@CBaseMonster@@UAEXH@Z	
 C	object.lto	10076400	32	basemonster.obj:?Unknown28@CBaseMonster@@UAE_NXZ	-	b75518fc6370a70d1bba7ef376b050ca01bd421232b8b0ff3c7e27262de27ff0
 C	object.lto	10076420	48	basemonster.obj:?Resume@CBaseMonster@@UAEXXZ	4+4,23+4	339a1dda0b18a0dfee745e6bf85ca69778310e61f5d3918b9e1cac311546213b
 C	object.lto	10076760	1482	basemonster.obj:?SaveObject@CBaseMonster@@UAEXPAVLMessage@@K@Z	15+4,21+4,40+4,62+4,84+4,103+4,122+4,141+4,160+4,182+4,204+4,226+4,248+4,267+4,295+4,319+4,351+4,375+4,407+4,431+4,457+4,479+4,501+4,523+4,542+4,564+4,586+4,608+4,627+4,646+4,668+4,690+4,712+4,731+4,750+4,769+4,791+4,816+4,854+4,873+4,892+4,911+4,933+4,952+4,974+4,996+4,1018+4,1040+4,1062+4,1081+4,1100+4,1119+4,1138+4,1157+4,1176+4,1198+4,1220+4,1239+4,1258+4,1277+4,1299+4,1321+4,1340+4,1362+4,1381+4,1403+4,1422+4,1441+4,1460+4	1aeec13f5d4422b55f3d9c64be3028aa039401667f73a4aff5a41b16394e622b
-C	object.lto	10077320	67	volume.obj:?Release@?$FreePool@VTouchItem@@@@QAEXPAVTouchItem@@@Z	-	b5a95103cc2bf264fc9bd00d7bdfdfb4dc7fd8bd7d8445e048e33170b3f78d5e
+C	object.lto	10077320	67	basemonster.obj:?Free@?$Pool@VDeadNode@@@@QAEXPAVDeadNode@@@Z	-	b5a95103cc2bf264fc9bd00d7bdfdfb4dc7fd8bd7d8445e048e33170b3f78d5e
 C	object.lto	10077370	32	basemonster.obj:?Alloc@?$Pool@VDeadNode@@@@QAEPAVDeadNode@@XZ	-	29806b1fd2e4fb5caddc9c14adb8a0e7cb8eb164ddfbe08dfc1c9a9871215fba
 C	object.lto	10077390	5	stargravegib.obj:_$E5	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	100773a0	105	stargravegib.obj:_$E4	37+4,49+8,59+4,65+4,71+4,76+4,82+8,92+4,97+4	abdd7a881e3b25387bf2d7d079fe72aa9223c309ca51932909cf2d804383577b
@@ -9827,6 +9869,7 @@ C	object.lto	10078d10	776	blademaster.obj:?LoadBladeMasterData@@YAXXZ	6+4,11+4,1
 C	object.lto	10079020	491	blademaster.obj:??0CBladeMaster@@QAE@E@Z	10+4,18+4,30+4,42+4,53+4,65+4,77+4,88+4,100+4,112+4,123+4,135+4,147+4,158+4,170+4,182+4,193+4,205+4,217+4,222+4,234+4,246+4,251+4,262+4,274+4,279+4,291+4,296+4,308+4	7a25de1a0a28a03c29f7ad3a3a96c1c882c05066e3c2c8945a2af0c04a832d48
 C	object.lto	10079210	30	blademaster.obj:??_GCBladeMaster@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	10079230	184	blademaster.obj:??1CBladeMaster@@UAE@XZ	3+4,9+4,17+4,35+4,80+4,93+4,115+4,128+4,134+4,163+4,176+4	d94a2b47003376bed168fd193b8a304180aa6765e68b5c1ee2b27be3a6963a75
+C	object.lto	100792f0	863	blademaster.obj:?InitAnims@CBladeMaster@@UAEXXZ	3+4,9+4,17+4,23+4,66+4,80+4,110+4,136+4,144+4,149+4,158+4,163+4,172+4,177+4,186+4,191+4,200+4,205+4,214+4,219+4,228+4,233+4,242+4,247+4,256+4,261+4,270+4,275+4,284+4,289+4,298+4,303+4,312+4,317+4,326+4,331+4,340+4,345+4,354+4,359+4,368+4,373+4,382+4,387+4,396+4,439+4,452+4,472+4,488+4,497+4,513+4,522+4,538+4,547+4,563+4,572+4,588+4,597+4,622+4,628+4,647+4,659+4,678+4,690+4,710+4,717+4,728+4,735+4,746+4,753+4,764+4,771+4,782+4,789+4,800+4,807+4,818+4,825+4,840+4,855+4	6c77d46d705d83107ff0e1e8a50d2e3c0f4f797725d0f0f2db31afb89c714f25
 C	object.lto	10079650	408	blademaster.obj:?PreCreate@CBladeMaster@@UAEXPAVObjectCreate@@H@Z	16+4,23+4,28+4,44+4,53+4,70+4,76+4,105+4,114+4,133+4,162+4,169+4,177+4,186+4,193+4,198+4,206+4,211+4,221+4,226+4,235+4,242+4,249+4,257+4,266+4,273+4,280+4,288+4,297+4,304+4,314+4,319+4,328+4,336+4,341+4,349+4,354+4,359+4,367+4,372+4,382+4,387+4,396+4	57bac2fcfa7bd72d8ce00cdd400b50736a90f001882ba913c7be990511015155
 C	object.lto	100797f0	709	blademaster.obj:?ModelStringKey@CBladeMaster@@UAEXPAX@Z	72+4,78+4,92+4,102+4,108+4,122+4,132+4,138+4,152+4,162+4,168+4,223+4,229+4,242+4,269+4,312+4,347+4,353+4,366+4,393+4,436+4,462+4,468+4,484+4,492+4,510+4,524+4,534+4,548+4,555+4,561+4,580+4,588+4,606+4,623+4,631+4,648+4,655+4,661+4,675+4	035f3528bd22419f906a386e5235a48e8de96be87aed9f210493b6d4ca920d60
 C	object.lto	10079ac0	221	blademaster.obj:?InitialUpdate@CBladeMaster@@UAEXH@Z	13+4,18+4,26+4,38+4,63+4,195+4	37b8a83df63172452fa16f08b79ced9608b2287c44583abf990df0599e280ffb
@@ -9836,12 +9879,12 @@ C	object.lto	10079c50	65	blademaster.obj:?PlayPainSound@CBladeMaster@@UAEXXZ	14+
 C	object.lto	10079ca0	65	blademaster.obj:?PlayAmbientSound@CBladeMaster@@UAEXXZ	14+4,23+4,30+4,53+4	dfc7abb68dbc62756d7b0a14f6a64f81c87bae3025bdba0b70db57768f607573
 C	object.lto	10079e60	688	blademaster.obj:?Unknown20@CBladeMaster@@UAEXPAUDamageInfo@@@Z	34+4,44+4,59+4,88+4,128+4,172+4,280+4,288+4,294+4,322+4,329+4,383+4,405+4,461+4,476+4,522+4,554+4,580+4,633+4	5e1aac8bf97822106696738dc30b8823a4b81aa5f2f7c54f42b1433f6d6f0fb2
 C	object.lto	1007a110	526	blademaster.obj:?TouchNotify@CBladeMaster@@UAEXVObjectRef@@M@Z	14+4,50+4,78+4,108+4,162+4,279+4,314+4,341+4,430+4,451+4,506+4,513+4	b9db9da4d2fed8fc6e097110ee1e30e1758d0e2dc0e1f7884b8ebbdd0b5cf480
-C	object.lto	1007a320	39	blademaster.obj:?Unknown54@CGasbag@@UAEXXZ	12+4	3eb7cebbf4b8115fba3c8c30886e8cde853ec27453685b234496fc63c98e6ec4
+C	object.lto	1007a320	39	gasbag.obj:?Unknown54@CGasbag@@UAEXXZ	12+4	3eb7cebbf4b8115fba3c8c30886e8cde853ec27453685b234496fc63c98e6ec4
 C	object.lto	1007a690	189	blademaster.obj:?Unknown53@CBladeMaster@@UAEXXZ	3+4,9+4,17+4,39+4,64+4,88+4,99+4,110+4,119+4,134+4,143+4,163+4,178+4	d5cd5aa46e96bd32d66eb89731bf8ad6a744adea5d271e32896fec82f7bb395c
 C	object.lto	1007a750	24	blademaster.obj:?EndShot@CBladeMaster@@QAEXXZ	-	489794674d1dfee4604b66959a3e68e3b9bbebc26bab40fe1ed8403eb6d0bff4
 C	object.lto	1007a770	51	blademaster.obj:?SetNextShot@CBladeMaster@@QAEX_N@Z	1+4,11+4,17+4,34+4	cf5c283b95948e1cc8db409f650d63462cc78e6da00566ee73ed310a8e3b2896
 C	object.lto	1007a7b0	386	blademaster.obj:?Shoot@CBladeMaster@@QAEXXZ	16+4,26+4,40+4,93+4,106+4,135+4,148+4,154+4,174+4,180+4,195+4,214+4,232+4,252+4,331+4,372+4	13b78c5d2e58adf480c5c0d1e8b643ed605e28a906473a22de85def4976ce92e
-C	object.lto	1007b540	41	arachniclown.obj:?UpdateAI_Dead@CUnipsycho@@UAEXXZ	18+4,35+4	972be5f01659c8f1a5097cb0bb518fa19ae88ffc31fe621ade8ce4515eae7148
+C	object.lto	1007b540	41	strongman.obj:?UpdateAI_Dead@CStrongman@@UAEXXZ	18+4,35+4	972be5f01659c8f1a5097cb0bb518fa19ae88ffc31fe621ade8ce4515eae7148
 C	object.lto	1007bc40	176	blademaster.obj:??1JumpList@@QAE@XZ	3+4,9+4,17+4,146+4,168+4	65d5af8150d305ff89bddc9456f5ee1ee8a861517e9affc8eb0f1f954c19c221
 C	object.lto	1007bd60	32	blademaster.obj:?SetNextJump@CBladeMaster@@QAEXXZ	14+4	ab2982b01d814a9d40f7b3b6cea594eae8197d0b5c67a6236c3d945b233b668f
 C	object.lto	1007bd80	172	blademaster.obj:?SetDifficulty@CBladeMaster@@UAEXH@Z	7+4,17+4,23+4,30+4,36+4,42+4,48+4,54+4,60+4,66+4,72+4,78+4,84+4,98+4,104+4,110+4,116+4,122+4,128+4,134+4,140+4,146+4,152+4,158+4,164+4	145503fea8113648d26067192d5344f1d5900aae59c039f37be0c5896a052f52
@@ -9853,8 +9896,8 @@ C	object.lto	1007c4d0	105	trainbounds.obj:_$E6	37+4,49+8,59+4,65+4,71+4,76+4,82+
 C	object.lto	1007c540	64	cannonball.obj:?DefaultCCannonBallConstructor@@YAXPAX@Z	3+4,9+4,17+4,45+4,56+4	2f4d3e91cdd33f2997f017b929349da9d3b742ced76f150f2d096517b9c6a4ff
 C	object.lto	1007c5b0	65	cannonball.obj:?Create@CCannonBall@@SAPAV1@PAUObjectCreateStruct_t@@@Z	2+4,15+4,20+4,26+4,37+4,47+4,52+4	55cc2e63272de1f850d6044bcb8db573284d41a4deed222fb457a9fe2aed640c
 C	object.lto	1007c600	66	cannonball.obj:??0CCannonBall@@QAE@E@Z	9+4,15+4,21+4	1d85b57c7479b9ef165db46f9e2ec2411440f433bb244067854a6957a16e0049
-C	object.lto	1007c650	30	armoritem.obj:??_GbootsArmorItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
-C	object.lto	1007c670	5	cannonball.obj:??1CAcidBall@@UAE@XZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
+C	object.lto	1007c650	30	pickupitem.obj:??_GbeltArmorItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	1007c670	5	acidball.obj:??1CAcidBall@@UAE@XZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	1007c680	183	cannonball.obj:?PreCreate@CCannonBall@@UAEXPAVObjectCreate@@H@Z	13+4,33+4,47+4,66+4,95+4,104+4,123+4	0ca00baebde75dce250e00a6f2fe5979e3cee4c8552be4f2b1d8a8be45e42ec8
 C	object.lto	1007c740	139	cannonball.obj:?InitialUpdate@CCannonBall@@UAEXH@Z	2+4,9+4,17+4,34+4,49+4,68+4,79+4,88+4,93+4,116+4,129+4	5a922e3ce3bd35da2ecd0af5685201c8dc6bd603da1b178142516c4434c57ad8
 C	object.lto	1007c7d0	127	cannonball.obj:?Update@CCannonBall@@UAEXXZ	2+4,32+4,38+4,51+4,70+4,93+4	5de931263852b8cc8788aff60e98b737ef8dc23137984d6cfa70f40eba4448e0
@@ -9932,8 +9975,9 @@ C	object.lto	10080530	741	fatlady.obj:?LoadFatLadyData@@YAXXZ	6+4,11+4,16+4,21+4
 C	object.lto	10080820	406	fatlady.obj:??0CFatLady@@QAE@E@Z	10+4,24+4,36+4,48+4,59+4,71+4,83+4,94+4,106+4,118+4,129+4,141+4,153+4,164+4,176+4,188+4,199+4,211+4,223+4,228+4,240+4,252+4,257+4,268+4,280+4,285+4,297+4,302+4,314+4	8781083ce46662ac952a6b861ab7fd7b127493dc6d2fe755625155c35af36542
 C	object.lto	100809c0	30	fatlady.obj:??_GCFatLady@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100809e0	232	fatlady.obj:??1CFatLady@@UAE@XZ	3+4,9+4,17+4,35+4,80+4,93+4,115+4,128+4,134+4,155+4,183+4,196+4,211+4,224+4	f1b1e72b2c6a5147fa64b5f7d36d8b841fb2b99d61dcd57f6c0dbb8eb9168e0b
+C	object.lto	10080ad0	863	fatlady.obj:?InitAnims@CFatLady@@UAEXXZ	3+4,9+4,17+4,23+4,66+4,80+4,110+4,136+4,144+4,149+4,158+4,163+4,172+4,177+4,186+4,191+4,200+4,205+4,214+4,219+4,228+4,233+4,242+4,247+4,256+4,261+4,270+4,275+4,284+4,289+4,298+4,303+4,312+4,317+4,326+4,331+4,340+4,345+4,354+4,359+4,368+4,373+4,382+4,387+4,396+4,439+4,452+4,472+4,488+4,497+4,513+4,522+4,538+4,547+4,563+4,572+4,588+4,597+4,622+4,628+4,647+4,659+4,678+4,690+4,710+4,717+4,728+4,735+4,746+4,753+4,764+4,771+4,782+4,789+4,800+4,807+4,818+4,825+4,840+4,855+4	b7a2e1ed4a47e9951c4124e057808d008383bd46854a90fe9d5b81c72fa3bed4
 C	object.lto	10080e30	433	fatlady.obj:?PreCreate@CFatLady@@UAEXPAVObjectCreate@@H@Z	16+4,23+4,28+4,44+4,53+4,70+4,76+4,105+4,114+4,133+4,162+4,169+4,177+4,186+4,193+4,200+4,208+4,217+4,224+4,234+4,239+4,248+4,255+4,262+4,270+4,279+4,286+4,291+4,299+4,304+4,314+4,319+4,328+4,335+4,342+4,350+4,359+4,366+4,373+4,381+4,390+4,397+4,407+4,412+4,421+4	16aea4548cd6684e1df3b7e56b9af927f27e8c4ed31bec20b897201a783a9d16
-C	object.lto	10080ff0	5	strutterfire.obj:?Think@CArachniClown@@UAEXXZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
+C	object.lto	10080ff0	5	strutterice.obj:?Think@CArachniClown@@UAEXXZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	10081000	667	fatlady.obj:?ModelStringKey@CFatLady@@UAEXPAX@Z	72+4,78+4,92+4,97+4,103+4,117+4,127+4,133+4,188+4,194+4,207+4,234+4,277+4,312+4,318+4,331+4,358+4,401+4,427+4,433+4,449+4,457+4,482+4,487+4,501+4,510+4,517+4,523+4,542+4,550+4,578+4,583+4,601+4,606+4,613+4,619+4,633+4	6498caaa574abfc959b766805201ecb2dd027105b2a1ebaa8e86f48e4634fe54
 C	object.lto	100812a0	94	fatlady.obj:?InitialUpdate@CFatLady@@UAEXH@Z	10+4,15+4,23+4,31+4,68+4,75+4	21c28b893988d3ba2c1c18208bd1de712f4c3dff659f62da6cb325e9c642cf2d
 C	object.lto	10081300	509	fatlady.obj:?Unknown20@CFatLady@@UAEXPAUDamageInfo@@@Z	40+4,73+4,92+4,98+4,141+4,180+4,190+4,205+4,236+4,244+4,250+4,290+4,300+4,343+4,376+4,402+4,455+4	d803f10667d99e2e93ee610f8b139a5c683a52f6d391aa9e0c9cbdf94793546e
@@ -9946,7 +9990,7 @@ C	object.lto	100819e0	39	fatlady.obj:?CanHitEnemy@CFatLady@@UAE_NXZ	-	734d34a7a4
 C	object.lto	10081ba0	57	fatlady.obj:?RemoveGub@CFatLady@@QAEXXZ	19+4,38+4,51+4	c83c3d5e4d1a0646fbccd1abb2bcfe93af048545aea43c2822889f73dafc44ec
 C	object.lto	10081be0	39	fatlady.obj:?Unknown53@CFatLady@@UAEXXZ	12+4,33+4	53e5bfebfedbe222580341ee58a31fc2215852d5fdda3d64c703033f6ea496e5
 C	object.lto	10081d60	35	fatlady.obj:?SetNextShot@CFatLady@@QAEXXZ	1+4,11+4,17+4	15ae81d320771afcb008363285236e635fb14169005289af5b0725ccd4d45938
-C	object.lto	10081d90	55	blademaster.obj:?CanShootEnemy@CBladeMaster@@UAE_NXZ	-	dae15ce66886aa505ac3b80461b231c610c9df68118c1863c3dfcd55495cc296
+C	object.lto	10081d90	55	ballbuster.obj:?CanShootEnemy@CBallBuster@@UAE_NXZ	-	dae15ce66886aa505ac3b80461b231c610c9df68118c1863c3dfcd55495cc296
 C	object.lto	10082ff0	172	fatlady.obj:?SetDifficulty@CFatLady@@UAEXH@Z	7+4,17+4,23+4,30+4,36+4,42+4,48+4,54+4,60+4,66+4,72+4,78+4,84+4,98+4,104+4,110+4,116+4,122+4,128+4,134+4,140+4,146+4,152+4,158+4,164+4	145503fea8113648d26067192d5344f1d5900aae59c039f37be0c5896a052f52
 C	object.lto	100830a0	40	fatlady.obj:?StartPain@CFatLady@@UAEXPAUDamageInfo@@@Z	1+4,32+4	6acaa1126bdf9614f9dd680b125a8b4f0e0518254eda6269cb050de665bd2f51
 C	object.lto	100830d0	106	fatlady.obj:?SaveObject@CFatLady@@UAEXPAVLMessage@@K@Z	15+4,21+4,43+4,65+4,84+4	d41a9f58c361c43ca13671ee8f254632b6ff4595e5178f45e1d642417d571cae
@@ -9969,6 +10013,7 @@ C	object.lto	100837b0	685	gasbag.obj:?LoadGasbagData@@YAXXZ	6+4,11+4,16+4,21+4,3
 C	object.lto	10083a60	517	gasbag.obj:??0CGasbag@@QAE@E@Z	3+4,9+4,17+4,36+4,53+4,59+4,71+4,83+4,94+4,106+4,118+4,129+4,141+4,153+4,164+4,176+4,188+4,199+4,211+4,223+4,234+4,246+4,258+4,263+4,275+4,287+4,292+4,303+4,315+4,320+4,332+4,337+4,349+4,507+4	fb4487aa4bf95d1cadd2815a8a1c4e7e6ed07fc24dc591e01ceaab662065cdce
 C	object.lto	10083c70	30	gasbag.obj:??_GCGasbag@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	10083c90	200	gasbag.obj:??1CGasbag@@UAE@XZ	3+4,9+4,17+4,35+4,80+4,93+4,115+4,128+4,134+4,164+4,179+4,192+4	fb4acab9ae8bab354140fc0ddeefca92896ffd6505ad1b0038daedac438b1666
+C	object.lto	10083d60	863	gasbag.obj:?InitAnims@CGasbag@@UAEXXZ	3+4,9+4,17+4,23+4,66+4,80+4,110+4,136+4,144+4,149+4,158+4,163+4,172+4,177+4,186+4,191+4,200+4,205+4,214+4,219+4,228+4,233+4,242+4,247+4,256+4,261+4,270+4,275+4,284+4,289+4,298+4,303+4,312+4,317+4,326+4,331+4,340+4,345+4,354+4,359+4,368+4,373+4,382+4,387+4,396+4,439+4,452+4,472+4,488+4,497+4,513+4,522+4,538+4,547+4,563+4,572+4,588+4,597+4,622+4,628+4,647+4,659+4,678+4,690+4,710+4,717+4,728+4,735+4,746+4,753+4,764+4,771+4,782+4,789+4,800+4,807+4,818+4,825+4,840+4,855+4	6c77d46d705d83107ff0e1e8a50d2e3c0f4f797725d0f0f2db31afb89c714f25
 C	object.lto	100840c0	410	gasbag.obj:?PreCreate@CGasbag@@UAEXPAVObjectCreate@@H@Z	16+4,23+4,28+4,64+4,73+4,90+4,96+4,125+4,134+4,153+4,182+4,189+4,197+4,206+4,213+4,220+4,228+4,237+4,244+4,254+4,259+4,268+4,275+4,282+4,290+4,299+4,306+4,313+4,321+4,330+4,337+4,347+4,352+4,361+4,369+4,374+4,382+4,387+4,392+4,400+4	47c0f49c65f8138bc7b02ba67f35a2953bc7da7acd9318b042b26070042f24e1
 C	object.lto	10084260	194	gasbag.obj:?ModelStringKey@CGasbag@@UAEXPAX@Z	58+4,64+4,78+4,85+4,91+4,105+4,112+4,118+4,132+4,139+4,145+4	988d194900d9e7da40cd3b64b6620b994e39e55ddb54975b0cb30cfbf99ca949
 C	object.lto	100844b0	391	gasbag.obj:?Unknown20@CGasbag@@UAEXPAUDamageInfo@@@Z	49+4,59+4,70+4,92+4,100+4,106+4,120+4,162+4,172+4,223+4,256+4,283+4,336+4	7fffe5d171aeb61269935caf91bdae8f52af688b2c1f1bdde74f9c3b749a07a7
@@ -10023,6 +10068,7 @@ C	object.lto	10088270	745	grinder.obj:?LoadGrinderData@@YAXXZ	6+4,11+4,16+4,21+4
 C	object.lto	10088560	503	grinder.obj:??0CGrinder@@QAE@E@Z	3+4,9+4,17+4,36+4,53+4,59+4,71+4,83+4,94+4,106+4,118+4,129+4,141+4,153+4,164+4,176+4,188+4,199+4,211+4,223+4,234+4,246+4,258+4,263+4,275+4,287+4,292+4,303+4,315+4,320+4,332+4,337+4,349+4,493+4	16b29cd21cfb68efee70dac74b28b88974d0d08dd147fe5691925b7e3cedadfa
 C	object.lto	10088760	30	grinder.obj:??_GCGrinder@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	10088780	200	grinder.obj:??1CGrinder@@UAE@XZ	3+4,9+4,17+4,35+4,80+4,93+4,115+4,128+4,134+4,164+4,179+4,192+4	68f24ca9c62efc41e8633227b2b1658f3bad90a0b03b4c6400b54d6b90759cf3
+C	object.lto	10088850	863	grinder.obj:?InitAnims@CGrinder@@UAEXXZ	3+4,9+4,17+4,23+4,66+4,80+4,110+4,136+4,144+4,149+4,158+4,163+4,172+4,177+4,186+4,191+4,200+4,205+4,214+4,219+4,228+4,233+4,242+4,247+4,256+4,261+4,270+4,275+4,284+4,289+4,298+4,303+4,312+4,317+4,326+4,331+4,340+4,345+4,354+4,359+4,368+4,373+4,382+4,387+4,396+4,439+4,452+4,472+4,488+4,497+4,513+4,522+4,538+4,547+4,563+4,572+4,588+4,597+4,622+4,628+4,647+4,659+4,678+4,690+4,710+4,717+4,728+4,735+4,746+4,753+4,764+4,771+4,782+4,789+4,800+4,807+4,818+4,825+4,840+4,855+4	b7a2e1ed4a47e9951c4124e057808d008383bd46854a90fe9d5b81c72fa3bed4
 C	object.lto	10088bb0	463	grinder.obj:?PreCreate@CGrinder@@UAEXPAVObjectCreate@@H@Z	16+4,23+4,28+4,35+4,46+4,53+4,64+4,80+4,89+4,106+4,112+4,141+4,150+4,169+4,198+4,205+4,213+4,222+4,229+4,236+4,244+4,253+4,260+4,270+4,275+4,284+4,291+4,298+4,306+4,315+4,322+4,327+4,335+4,340+4,350+4,355+4,364+4,371+4,378+4,386+4,395+4,402+4,407+4,415+4,421+4,429+4,434+4,440+4,445+4,453+4	2b58085f190b0cff93260f1fcf22b620cf8b3131830d106768e6a1279c47c627
 C	object.lto	10088d80	231	grinder.obj:?Update@CGrinder@@UAEXXZ	36+4,56+4,72+4,88+4,102+4,182+4,189+4,221+4	c4d469494c4f56dbe38fe1728d5a8d64d6f9f6d512a1c0bf9d77cfa5497cd9f0
 C	object.lto	10088e70	310	grinder.obj:?ModelStringKey@CGrinder@@UAEXPAX@Z	73+4,79+4,115+4,121+4,137+4,146+4,165+4,182+4,198+4,204+4,223+4,232+4,252+4,264+4,281+4	4f5e364f30ba715422baa744bae0272870a37584e9519bc52a0470b6e90d97c3
@@ -10041,7 +10087,7 @@ C	object.lto	10089d00	70	grinder.obj:?StopShot@CGrinder@@QAEXXZ	36+4,43+4	55eedf
 C	object.lto	10089d50	41	grinder.obj:?IsBusy@CGrinder@@QAE_NXZ	-	119a8fccadebb427e26ddbfa33be45d0c216b9380c53776d56a0aeea7cee5172
 C	object.lto	1008a940	172	grinder.obj:?SetDifficulty@CGrinder@@UAEXH@Z	7+4,17+4,23+4,30+4,36+4,42+4,48+4,54+4,60+4,66+4,72+4,78+4,84+4,98+4,104+4,110+4,116+4,122+4,128+4,134+4,140+4,146+4,152+4,158+4,164+4	145503fea8113648d26067192d5344f1d5900aae59c039f37be0c5896a052f52
 C	object.lto	1008a9f0	148	grinder.obj:?UpdateAI_Dead@CGrinder@@UAEXXZ	22+4,46+4,67+4,80+4,110+4,123+4	3245f0e5bb7912971745de675f1783f95595191820df1d3c446c27f8c9ae6bd1
-C	object.lto	1008aa90	13	grinder.obj:?StartPain@CGrinder@@UAEXPAUDamageInfo@@@Z	6+4	48a011df685f7d4c652f00585be349ab43a8b1bc2e40e52167c375c5d2951d5c
+C	object.lto	1008aa90	13	strongman.obj:?StartPain@CGrinder@@UAEXPAUDamageInfo@@@Z	6+4	48a011df685f7d4c652f00585be349ab43a8b1bc2e40e52167c375c5d2951d5c
 C	object.lto	1008aaa0	165	grinder.obj:?SaveObject@CGrinder@@UAEXPAVLMessage@@K@Z	15+4,21+4,43+4,65+4,84+4,103+4,125+4	5611e6f90e877d7419682532c691f7d4937e3939c0179c42631de92c4deadcc6
 C	object.lto	1008ab50	148	grinder.obj:?LoadObject@CGrinder@@UAEXPAVLMessage@@K@Z	15+4,21+4,39+4,57+4,75+4,93+4,111+4	da561d9438f607ffcb642e5b4c0461edafd930647d4f2971bc87faf7a0378f43
 C	object.lto	1008abf0	5	objectgroup.obj:_$E5	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
@@ -10067,8 +10113,9 @@ C	object.lto	1008bf80	692	headless.obj:?LoadHeadlessData@@YAXXZ	6+4,11+4,16+4,21
 C	object.lto	1008c240	497	headless.obj:??0CHeadless@@QAE@E@Z	3+4,9+4,17+4,36+4,44+4,56+4,68+4,79+4,91+4,103+4,114+4,126+4,138+4,149+4,161+4,173+4,184+4,196+4,208+4,219+4,231+4,247+4,252+4,264+4,276+4,281+4,292+4,304+4,309+4,321+4,326+4,338+4,417+4,487+4	3d66d23ace03fd349f11f85bc7e714212e05e8dd01a340b652e814055e00f96b
 C	object.lto	1008c440	30	headless.obj:??_GCHeadless@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	1008c460	205	headless.obj:??1CHeadless@@UAE@XZ	3+4,9+4,17+4,35+4,80+4,93+4,115+4,128+4,134+4,154+4,169+4,184+4,197+4	2e7636d65c4ad14305520423db3e47150682c755e741fa2ee62c350738a4314c
+C	object.lto	1008c530	863	headless.obj:?InitAnims@CHeadless@@UAEXXZ	3+4,9+4,17+4,23+4,66+4,80+4,110+4,136+4,144+4,149+4,158+4,163+4,172+4,177+4,186+4,191+4,200+4,205+4,214+4,219+4,228+4,233+4,242+4,247+4,256+4,261+4,270+4,275+4,284+4,289+4,298+4,303+4,312+4,317+4,326+4,331+4,340+4,345+4,354+4,359+4,368+4,373+4,382+4,387+4,396+4,439+4,452+4,472+4,488+4,497+4,513+4,522+4,538+4,547+4,563+4,572+4,588+4,597+4,622+4,628+4,647+4,659+4,678+4,690+4,710+4,717+4,728+4,735+4,746+4,753+4,764+4,771+4,782+4,789+4,800+4,807+4,818+4,825+4,840+4,855+4	b7a2e1ed4a47e9951c4124e057808d008383bd46854a90fe9d5b81c72fa3bed4
 C	object.lto	1008c890	450	headless.obj:?PreCreate@CHeadless@@UAEXPAVObjectCreate@@H@Z	16+4,30+4,39+4,56+4,62+4,92+4,99+4,123+4,164+4,206+4,211+4,222+4,229+4,237+4,246+4,253+4,260+4,268+4,277+4,284+4,294+4,299+4,308+4,315+4,322+4,330+4,339+4,346+4,351+4,359+4,364+4,374+4,379+4,388+4,396+4,401+4,409+4,414+4,421+4,429+4,438+4	bfdb5e02a321523335a7857492103fa055a11cd9b9f88a59cfc0f68155ec990f
-C	object.lto	1008ca60	5	fatlady.obj:?Move@CArachniClown@@UAEXXZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
+C	object.lto	1008ca60	5	strutterfire.obj:?Move@CArachniClown@@UAEXXZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	1008ca70	185	headless.obj:?PlayScrapeSound@CHeadless@@QAEX_N@Z	11+4,19+4,33+4,94+4,132+4,146+4,153+4,170+4	4387a0909f87cdaaf409a52b589a2bfc7f63d939e3ab076be9d7a12b17b2a004
 C	object.lto	1008cb30	186	headless.obj:?PlayStepSound@CHeadless@@QAEX_N@Z	11+4,18+4,32+4,93+4,133+4,147+4,154+4,171+4	133cae9ae89ee25c1e23616e0b3e2ac9e7cfec3aaa58b11b7b5ae394801f2a60
 C	object.lto	1008cbf0	631	headless.obj:?ModelStringKey@CHeadless@@UAEXPAX@Z	72+4,78+4,92+4,102+4,108+4,130+4,140+4,146+4,168+4,178+4,184+4,200+4,210+4,216+4,232+4,242+4,248+4,263+4,273+4,279+4,294+4,304+4,310+4,343+4,361+4,385+4,391+4,404+4,431+4,474+4,492+4,498+4,511+4,538+4,581+4	1860635393cb5935e5697043f22c0c1d6d383edbfe148abce1b5f602a03d5389
@@ -10130,8 +10177,8 @@ C	object.lto	10090d20	39	meaniebeanie.obj:?Unknown54@CMeanieBeanie@@UAEXXZ	12+4	
 C	object.lto	100910a0	64	meaniebeanie.obj:?CanHitEnemy@CMeanieBeanie@@UAE_NXZ	-	a684aa6e48013418c1b2d7accf1f3cffad84dfaef5a36386fb53e308edbbe66c
 C	object.lto	100910e0	28	meaniebeanie.obj:?Unknown53@CMeanieBeanie@@UAEXXZ	5+4	eee73f488d09591376e3a03643b97fd7b4fbec17ad92725d91779a2910ac62f3
 C	object.lto	100912f0	59	meaniebeanie.obj:?SetNextShot@CMeanieBeanie@@QAEX_N@Z	12+4,26+4,32+4,39+4	cf290539cfc6740f183a5a2aa43d31977b0f15ae6da6b54d195b6b835131188b
-C	object.lto	10091330	107	gasbag.obj:?IsEnemyHidden@CTickler@@QAE_NXZ	27+4,76+4,82+4	06c2968bdb6af93167bd1ff6c49c1e189f704bed02e26dbe2696969161dcfd7e
-C	object.lto	10092000	402	meaniebeanie.obj:?UpdateMovement_Dead@CMeanieBeanie@@UAEXXZ	8+4,87+4,133+4,291+4	d3971da36aaf6c80d1dcd6c504e1013cfdf94097aac9b74b5da45c16d36aa732
+C	object.lto	10091330	107	tickler.obj:?IsEnemyHidden@CTickler@@QAE_NXZ	27+4,76+4,82+4	06c2968bdb6af93167bd1ff6c49c1e189f704bed02e26dbe2696969161dcfd7e
+C	object.lto	10092000	402	tickler.obj:?UpdateMovement_Dead@CTickler@@UAEXXZ	8+4,87+4,133+4,291+4	d3971da36aaf6c80d1dcd6c504e1013cfdf94097aac9b74b5da45c16d36aa732
 C	object.lto	100921a0	73	meaniebeanie.obj:?Die@CMeanieBeanie@@QAEXPAUDamageInfo@@@Z	11+4,17+4,34+4,58+4,65+4	5683a4e75fd7962c1557d71f6991bfc1d747c9fdbe242caa624d3bd1bb999a49
 C	object.lto	100921f0	185	meaniebeanie.obj:?FallEffects@CMeanieBeanie@@QAEXXZ	3+4,9+4,17+4,33+4,52+4,63+4,72+4,83+4,101+4,112+4,123+4,134+4,148+4,165+4,177+4	009d06272c7d16154c40ab6a763a8a381425e9a00842357ef0f1cca385ea1c56
 C	object.lto	100922b0	222	meaniebeanie.obj:?Fall@CMeanieBeanie@@QAEXXZ	22+4,43+4,56+4,101+4	3a4ff0598d42c3be4a36618dfbf3dcc3a35ba5d0aad358279a865dbd75abdc17
@@ -10187,7 +10234,7 @@ C	object.lto	10094940	64	nodelink.obj:?DefaultCNodeLinkConstructor@@YAXPAX@Z	3+4
 C	object.lto	100949b0	113	nodelink.obj:?FromHandle@CNodeLink@@SAPAV1@AAPAVDObject@@@Z	1+4,12+4,17+4,22+4,33+4,39+4,56+4,70+4,93+4	6bd9d4be439fd98a2babee039433d45b44ea4549eb5e8d7e505ad9b425b8d758
 C	object.lto	10094a30	54	nodelink.obj:??0CNodeLink@@QAE@E@Z	9+4,17+4	977bdbc731be82335a307a449de5db02ac54fce8ab4ffda6bed3288605b2a3d8
 C	object.lto	10094a70	218	nodelink.obj:?PreCreate@CNodeLink@@UAEXPAVObjectCreate@@H@Z	15+4,41+4,60+4,89+4,98+4,115+4,121+4,158+4,172+4,183+4,200+4	1aa4263446e3300e78fdd8194d99a06ee17f43ab91c7e66b4064da82a441dfee
-C	object.lto	10094b50	27	nodelink.obj:?InitialUpdate@CNodeLink@@UAEXH@Z	5+4	144f8118d2ef70a629638d5a582bf1017554480ca224488798134244ba4e2d81
+C	object.lto	10094b50	27	generictarget.obj:?InitialUpdate@CNodeLink@@UAEXH@Z	5+4	144f8118d2ef70a629638d5a582bf1017554480ca224488798134244ba4e2d81
 C	object.lto	10094b70	5	nodevolume.obj:_$E5	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	10094b80	649	nodevolume.obj:_$E4	56+4,62+4,68+4,85+4,121+8,132+4,138+4,144+4,151+4,157+4,163+8,174+4,179+4,185+4,191+4,197+4,203+4,210+4,216+4,222+8,233+4,238+4,244+4,250+4,256+4,262+4,269+4,275+4,281+8,292+4,297+4,303+4,309+4,315+4,321+4,328+4,334+4,340+8,351+4,356+4,362+4,368+4,374+4,380+4,387+4,393+4,411+8,422+4,427+4,433+4,439+4,445+4,451+4,458+4,468+4,480+4,498+8,509+4,514+4,520+4,526+4,532+4,539+4,545+4,550+4,563+4,582+4,587+4,602+4,615+4,634+4,639+4	8d009a0c9f5314e3ec556f6b4cbc4ab880c2daed214eaf9bbd83e2a6deede3da
 C	object.lto	10094e10	64	nodevolume.obj:?DefaultCNodeVolumeConstructor@@YAXPAX@Z	3+4,9+4,17+4,45+4,56+4	fe17d2122d5e7da4541a8d64137f96b1d17ad30a1ff4f0ddb1c8e88d2acc9999
@@ -10201,7 +10248,7 @@ C	object.lto	10095bb0	44	nodevolume.obj:?LoadObject@CNodeVolume@@UAEXPAVLMessage
 C	object.lto	10095c00	5	levelvars.obj:_$E8	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	10095c10	105	levelvars.obj:_$E7	37+4,49+8,59+4,65+4,71+4,76+4,82+8,92+4,97+4	abdd7a881e3b25387bf2d7d079fe72aa9223c309ca51932909cf2d804383577b
 C	object.lto	10095c80	74	pathtarget.obj:?DefaultCPathTargetConstructor@@YAXPAX@Z	3+4,9+4,17+4,48+4,54+4,66+4	7ce1037d7a5edb6684a00abdae3c7ec962512c1cf5b0efe7fad9a539a02530d6
-C	object.lto	10095cd0	5	muzzleflash.obj:??1CrystalBall@@UAE@XZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
+C	object.lto	10095cd0	5	surfacesprite.obj:??1CrystalBall@@UAE@XZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	10095d20	43	aiscript.obj:?Save@ScriptLineEmpty@@UAEXPAVLMessage@@@Z	5+4,24+4	5a0af7f0b342c62d3f88f4449e2a92d548366697b857fa47e6617ac1e8ef3cc7
 C	object.lto	10095d50	31	aiscript.obj:?Load@ScriptLineEmpty@@UAEXPAVLMessage@@@Z	10+4	8053ee268376ddab5977573115815a5679a46c604342bc16fa34d5b06bab19dd
 C	object.lto	10095d70	79	aiscript.obj:?Parse@ScriptLineFloat@@UAEHPAY0EA@DH@Z	53+4	4a71a38c44cf8df9a3a1ef5429def997569dc5cd34692086385211bd86a42f01
@@ -10314,6 +10361,7 @@ C	object.lto	1009ce20	698	strongman.obj:?LoadStrongmanData@@YAXXZ	6+4,11+4,16+4,
 C	object.lto	1009d0e0	443	strongman.obj:??0CStrongman@@QAE@E@Z	10+4,18+4,30+4,42+4,53+4,65+4,77+4,88+4,100+4,112+4,123+4,135+4,147+4,158+4,170+4,182+4,193+4,205+4,217+4,222+4,234+4,246+4,251+4,262+4,274+4,279+4,291+4,296+4,308+4	dfa09ad3863814672cf68fbb431194fed2e4b99351da6da2df6c03223fba096f
 C	object.lto	1009d2a0	30	strongman.obj:??_GCStrongman@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	1009d2c0	184	strongman.obj:??1CStrongman@@UAE@XZ	3+4,9+4,17+4,35+4,80+4,93+4,115+4,128+4,134+4,163+4,176+4	d94a2b47003376bed168fd193b8a304180aa6765e68b5c1ee2b27be3a6963a75
+C	object.lto	1009d380	863	strongman.obj:?InitAnims@CStrongman@@UAEXXZ	3+4,9+4,17+4,23+4,66+4,80+4,110+4,136+4,144+4,149+4,158+4,163+4,172+4,177+4,186+4,191+4,200+4,205+4,214+4,219+4,228+4,233+4,242+4,247+4,256+4,261+4,270+4,275+4,284+4,289+4,298+4,303+4,312+4,317+4,326+4,331+4,340+4,345+4,354+4,359+4,368+4,373+4,382+4,387+4,396+4,439+4,452+4,472+4,488+4,497+4,513+4,522+4,538+4,547+4,563+4,572+4,588+4,597+4,622+4,628+4,647+4,659+4,678+4,690+4,710+4,717+4,728+4,735+4,746+4,753+4,764+4,771+4,782+4,789+4,800+4,807+4,818+4,825+4,840+4,855+4	b7a2e1ed4a47e9951c4124e057808d008383bd46854a90fe9d5b81c72fa3bed4
 C	object.lto	1009d6e0	518	strongman.obj:?PreCreate@CStrongman@@UAEXPAVObjectCreate@@H@Z	16+4,23+4,28+4,35+4,46+4,53+4,64+4,80+4,89+4,106+4,112+4,141+4,150+4,169+4,198+4,218+4,223+4,233+4,253+4,258+4,268+4,288+4,293+4,303+4,323+4,328+4,338+4,358+4,363+4,373+4,393+4,398+4,408+4,428+4,433+4,443+4,463+4,468+4,478+4,498+4,503+4	40ce0d4412073392f92fdd382e5dd4cf781d03930fc4c4ba6ac1db85f9b011bd
 C	object.lto	1009d8f0	627	strongman.obj:?ModelStringKey@CStrongman@@UAEXPAX@Z	72+4,78+4,92+4,102+4,108+4,122+4,132+4,138+4,193+4,199+4,212+4,239+4,282+4,317+4,323+4,336+4,363+4,406+4,432+4,438+4,454+4,462+4,480+4,496+4,512+4,518+4,537+4,545+4,563+4,576+4,593+4	5563dfba0526963ccfeb90ec27e2e0dbb9c4860199423cf7868a7630555990ad
 C	object.lto	1009db70	372	strongman.obj:?InitialUpdate@CStrongman@@UAEXH@Z	13+4,18+4,26+4,37+4,72+4,147+4,264+4,306+4,329+4,349+4	f0479e74bd37d2ed067f620ff39f4b99729700dea821e4fc7061f7b89c21290e
@@ -10345,6 +10393,7 @@ C	object.lto	100a01c0	683	strutterfire.obj:?LoadStrutterFireData@@YAXXZ	6+4,11+4
 C	object.lto	100a0470	534	strutterfire.obj:??0CStrutterFire@@QAE@E@Z	3+4,9+4,17+4,36+4,44+4,56+4,68+4,79+4,91+4,103+4,114+4,126+4,138+4,149+4,161+4,173+4,184+4,196+4,208+4,219+4,231+4,247+4,252+4,264+4,276+4,281+4,292+4,304+4,309+4,321+4,326+4,338+4,447+4,524+4	0a51598bbbe6a42cd4d544be63bb289961ff40976f4b138beb321a5290b6c7f6
 C	object.lto	100a0690	30	strutterfire.obj:??_GCStrutterFire@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100a06b0	205	strutterfire.obj:??1CStrutterFire@@UAE@XZ	3+4,9+4,17+4,35+4,80+4,93+4,115+4,128+4,134+4,154+4,169+4,184+4,197+4	2e7636d65c4ad14305520423db3e47150682c755e741fa2ee62c350738a4314c
+C	object.lto	100a0780	863	strutterfire.obj:?InitAnims@CStrutterFire@@UAEXXZ	3+4,9+4,17+4,23+4,66+4,80+4,110+4,136+4,144+4,149+4,158+4,163+4,172+4,177+4,186+4,191+4,200+4,205+4,214+4,219+4,228+4,233+4,242+4,247+4,256+4,261+4,270+4,275+4,284+4,289+4,298+4,303+4,312+4,317+4,326+4,331+4,340+4,345+4,354+4,359+4,368+4,373+4,382+4,387+4,396+4,439+4,452+4,472+4,488+4,497+4,513+4,522+4,538+4,547+4,563+4,572+4,588+4,597+4,622+4,628+4,647+4,659+4,678+4,690+4,710+4,717+4,728+4,735+4,746+4,753+4,764+4,771+4,782+4,789+4,800+4,807+4,818+4,825+4,840+4,855+4	b7a2e1ed4a47e9951c4124e057808d008383bd46854a90fe9d5b81c72fa3bed4
 C	object.lto	100a0ae0	368	strutterfire.obj:?PreCreate@CStrutterFire@@UAEXPAVObjectCreate@@H@Z	16+4,23+4,28+4,44+4,56+4,71+4,77+4,104+4,114+4,131+4,158+4,165+4,173+4,182+4,189+4,196+4,204+4,213+4,220+4,230+4,235+4,244+4,251+4,258+4,266+4,275+4,282+4,289+4,297+4,306+4,313+4,323+4,328+4,337+4,345+4,350+4,358+4	cf03982b9a9ee951f44ada3d58f19f73ca098629946a887effd762ff272eed32
 C	object.lto	100a0c50	70	strutterfire.obj:?Update@CStrutterFire@@UAEXXZ	4+4,28+4,34+4	89adb4158fd293b454cc65528a71a36500b6a3a8dd893796374140a6342dce19
 C	object.lto	100a0ca0	303	strutterfire.obj:?ModelStringKey@CStrutterFire@@UAEXPAX@Z	73+4,79+4,93+4,103+4,109+4,125+4,135+4,141+4,157+4,164+4,170+4,185+4,192+4,198+4,213+4,220+4,226+4,253+4,273+4	3f76b0a65671030d14d589d9a31f26045d788700dbf677e85279cc41f689680f
@@ -10356,14 +10405,14 @@ C	object.lto	100a1370	67	strutterfire.obj:?PlayPainSound@CStrutterFire@@UAEXXZ	1
 C	object.lto	100a13c0	67	strutterfire.obj:?PlayAmbientSound@CStrutterFire@@UAEXXZ	14+4,23+4,30+4,55+4	7ac6bef4405d88c7bace19508eed367c3d3ef6c0c770f4fb62c33ad090afc16c
 C	object.lto	100a1410	185	strutterfire.obj:?PlayScrapeSound@CStrutterFire@@QAEX_N@Z	11+4,19+4,33+4,94+4,132+4,146+4,153+4,170+4	4387a0909f87cdaaf409a52b589a2bfc7f63d939e3ab076be9d7a12b17b2a004
 C	object.lto	100a14d0	186	strutterfire.obj:?PlayStepSound@CStrutterFire@@QAEX_N@Z	11+4,18+4,32+4,93+4,133+4,147+4,154+4,171+4	78c4a01b2cff6c80f92bc71fc1f7eebdb93af58f2deb2c4a7f7e6947e46421cc
-C	object.lto	100a18f0	55	strutterice.obj:?CanHitEnemy@CStrutterFire@@UAE_NXZ	4+4	6a11443517942e5b4265493aa312188366015d3c883282fc0b77aeacc1743a24
+C	object.lto	100a18f0	55	strutterfire.obj:?CanHitEnemy@CStrutterFire@@UAE_NXZ	4+4	6a11443517942e5b4265493aa312188366015d3c883282fc0b77aeacc1743a24
 C	object.lto	100a1930	32	strutterfire.obj:?SetNextMove@CStrutterIce@@QAEXXZ	14+4	3663f6a5d56c5c74440d0fd7512d3b2e8589c9c92a302c213f0ff40a34aaddd1
 C	object.lto	100a2150	86	strutterfire.obj:?StartSpikes@CStrutterFire@@QAEXXZ	26+4,41+4,47+4,67+4,74+4	e175210f1e3294850764c0ff27a3cd39f9590af008f0e43d8888a44f91d74683
 C	object.lto	100a21b0	57	strutterfire.obj:?ShowSpikes@CStrutterFire@@QAEXXZ	5+4,16+4,38+4	dd4ab762a3ed037abb2ccf285dc2e0e74283794797a91213a46aaffaef6a17a2
 C	object.lto	100a21f0	121	strutterfire.obj:?Unknown53@CStrutterFire@@UAEXXZ	42+4,62+4,71+4,77+4,97+4	2ad351b2a8f79ae8ba6c2c8267b72b6ac8a3d79e7808cc356cf71aa20da41cd7
 C	object.lto	100a2270	35	strutterfire.obj:?SetNextShot@CStrutterFire@@QAEXXZ	1+4,11+4,17+4	15ae81d320771afcb008363285236e635fb14169005289af5b0725ccd4d45938
 C	object.lto	100a22a0	82	strutterfire.obj:?StopAttack@CStrutterFire@@QAEXXZ	10+4,53+4	8248b0860ceadb510965974cd7b5b5edd18c9a27cf3b7137711eeb5d7d5298ad
-C	object.lto	100a2300	49	strutterice.obj:?IsBusy@CStrutterIce@@QAE_NXZ	-	f30032ba8eb9c880074aae51407ed7be231581eccd193e894a2aec4ff02147c9
+C	object.lto	100a2300	49	strutterfire.obj:?IsBusy@CStrutterIce@@QAE_NXZ	-	f30032ba8eb9c880074aae51407ed7be231581eccd193e894a2aec4ff02147c9
 C	object.lto	100a2340	553	strutterfire.obj:?DoSpecialMove@CStrutterFire@@QAEXXZ	25+4,68+4,80+4,219+4,228+4,306+4,315+4,394+4,403+4,456+4,482+4,496+4,510+4,543+4	389847acd300cfdfb00a5486228f6eca010fa68ada237bf9103da3eb83ef6f4a
 C	object.lto	100a3120	17	strutterfire.obj:?EndPain@CStrutterFire@@UAEXXZ	4+4,11+4	d815ff42cc16f6550c47efebab95f6cec16eebae5d54dfcfa4196816b8c3fe37
 C	object.lto	100a3140	122	strutterfire.obj:?StartSpecial@CStrutterFire@@QAEXH@Z	35+4,41+4,61+4,70+4	d96329791045e9718e4830154b460e757f58079630bc396d87d5c8e58acfe998
@@ -10382,6 +10431,7 @@ C	object.lto	100a3990	683	strutterice.obj:?LoadStrutterIceData@@YAXXZ	6+4,11+4,1
 C	object.lto	100a3c40	550	strutterice.obj:??0CStrutterIce@@QAE@E@Z	3+4,9+4,17+4,36+4,53+4,59+4,71+4,88+4,99+4,111+4,123+4,134+4,146+4,158+4,169+4,181+4,193+4,204+4,216+4,228+4,239+4,251+4,263+4,268+4,280+4,292+4,297+4,308+4,320+4,325+4,337+4,342+4,354+4,463+4,540+4	338f31170eb0c819ad454c219f2ddaf96ff76d7e269fe65f65c4181c5b7ba477
 C	object.lto	100a3e70	30	strutterice.obj:??_GCStrutterIce@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100a3e90	221	strutterice.obj:??1CStrutterIce@@UAE@XZ	3+4,9+4,17+4,35+4,80+4,93+4,115+4,128+4,134+4,154+4,169+4,185+4,200+4,213+4	198a858ebf89834281a6a83efff4536898448a09b26ef53ccbab343fbd41c8d0
+C	object.lto	100a3f70	863	strutterice.obj:?InitAnims@CStrutterIce@@UAEXXZ	3+4,9+4,17+4,23+4,66+4,80+4,110+4,136+4,144+4,149+4,158+4,163+4,172+4,177+4,186+4,191+4,200+4,205+4,214+4,219+4,228+4,233+4,242+4,247+4,256+4,261+4,270+4,275+4,284+4,289+4,298+4,303+4,312+4,317+4,326+4,331+4,340+4,345+4,354+4,359+4,368+4,373+4,382+4,387+4,396+4,439+4,452+4,472+4,488+4,497+4,513+4,522+4,538+4,547+4,563+4,572+4,588+4,597+4,622+4,628+4,647+4,659+4,678+4,690+4,710+4,717+4,728+4,735+4,746+4,753+4,764+4,771+4,782+4,789+4,800+4,807+4,818+4,825+4,840+4,855+4	b7a2e1ed4a47e9951c4124e057808d008383bd46854a90fe9d5b81c72fa3bed4
 C	object.lto	100a42d0	368	strutterice.obj:?PreCreate@CStrutterIce@@UAEXPAVObjectCreate@@H@Z	16+4,23+4,28+4,44+4,56+4,71+4,77+4,104+4,114+4,131+4,158+4,165+4,173+4,182+4,189+4,196+4,204+4,213+4,220+4,230+4,235+4,244+4,251+4,258+4,266+4,275+4,282+4,289+4,297+4,306+4,313+4,323+4,328+4,337+4,345+4,350+4,358+4	c9bfd92876ce406b0a6c856c30dc305778e15315314c9bf7cad191a133e0a0fe
 C	object.lto	100a4440	105	strutterice.obj:?Update@CStrutterIce@@UAEXXZ	4+4,31+4,37+4,99+4	69377095c3d47943e30e1db9d4988d09864bcc346f389b49b4a1b264125df331
 C	object.lto	100a44b0	303	strutterice.obj:?ModelStringKey@CStrutterIce@@UAEXPAX@Z	73+4,79+4,93+4,103+4,109+4,125+4,135+4,141+4,157+4,164+4,170+4,185+4,192+4,198+4,213+4,220+4,226+4,253+4,273+4	3f76b0a65671030d14d589d9a31f26045d788700dbf677e85279cc41f689680f
@@ -10398,7 +10448,7 @@ C	object.lto	100a57d0	65	strutterice.obj:?StartSpikes@CStrutterIce@@QAEXXZ	20+4,
 C	object.lto	100a5820	57	strutterice.obj:?ShowSpikes@CStrutterIce@@QAEXXZ	5+4,16+4,38+4	dd4ab762a3ed037abb2ccf285dc2e0e74283794797a91213a46aaffaef6a17a2
 C	object.lto	100a5860	121	strutterice.obj:?Unknown53@CStrutterIce@@UAEXXZ	42+4,62+4,71+4,77+4,97+4	2ad351b2a8f79ae8ba6c2c8267b72b6ac8a3d79e7808cc356cf71aa20da41cd7
 C	object.lto	100a58e0	35	strutterice.obj:?SetNextShot@CStrutterIce@@QAEXXZ	1+4,11+4,17+4	15ae81d320771afcb008363285236e635fb14169005289af5b0725ccd4d45938
-C	object.lto	100a5910	87	strutterice.obj:?CanShootEnemy@CStrutterIce@@UAE_NXZ	4+4	f2e0aa177bdaaabfc533b90954bb3f1be186b1b5d34f42696a2886de6a372d0b
+C	object.lto	100a5910	87	strutterfire.obj:?CanShootEnemy@CStrutterIce@@UAE_NXZ	4+4	f2e0aa177bdaaabfc533b90954bb3f1be186b1b5d34f42696a2886de6a372d0b
 C	object.lto	100a5970	93	strutterice.obj:?StopAttack@CStrutterIce@@QAEXXZ	10+4,53+4,73+4	cc0d24b846e6dfa57b7c0bd88603997b633f1cd49dfb410b862f77cffe475c42
 C	object.lto	100a59d0	553	strutterice.obj:?DoSpecialMove@CStrutterIce@@QAEXXZ	25+4,68+4,80+4,219+4,228+4,306+4,315+4,394+4,403+4,456+4,482+4,496+4,510+4,543+4	389847acd300cfdfb00a5486228f6eca010fa68ada237bf9103da3eb83ef6f4a
 C	object.lto	100a6470	41	strutterfire.obj:?TouchNotify@CStrutterFire@@UAEXVObjectRef@@M@Z	4+4,26+4,33+4	923e766174957c286e16dd347ea8f57359da659a25574ee7cc623c306459f6f5
@@ -10422,6 +10472,7 @@ C	object.lto	100a6d70	885	stump.obj:?LoadStumpData@@YAXXZ	6+4,11+4,16+4,21+4,31+
 C	object.lto	100a70f0	527	stump.obj:??0CStump@@QAE@E@Z	3+4,9+4,17+4,36+4,44+4,56+4,68+4,79+4,91+4,103+4,114+4,126+4,138+4,149+4,161+4,173+4,184+4,196+4,208+4,219+4,231+4,247+4,252+4,264+4,276+4,281+4,292+4,304+4,309+4,321+4,326+4,338+4,429+4,517+4	a86efa9d8bfcd333eb9ebd6fd0def583c6a35dfce839795279929fa3bd2237ed
 C	object.lto	100a7300	30	stump.obj:??_GCStump@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100a7320	205	stump.obj:??1CStump@@UAE@XZ	3+4,9+4,17+4,35+4,80+4,93+4,115+4,128+4,134+4,154+4,169+4,184+4,197+4	2e7636d65c4ad14305520423db3e47150682c755e741fa2ee62c350738a4314c
+C	object.lto	100a73f0	863	stump.obj:?InitAnims@CStump@@UAEXXZ	3+4,9+4,17+4,23+4,66+4,80+4,110+4,136+4,144+4,149+4,158+4,163+4,172+4,177+4,186+4,191+4,200+4,205+4,214+4,219+4,228+4,233+4,242+4,247+4,256+4,261+4,270+4,275+4,284+4,289+4,298+4,303+4,312+4,317+4,326+4,331+4,340+4,345+4,354+4,359+4,368+4,373+4,382+4,387+4,396+4,439+4,452+4,472+4,488+4,497+4,513+4,522+4,538+4,547+4,563+4,572+4,588+4,597+4,622+4,628+4,647+4,659+4,678+4,690+4,710+4,717+4,728+4,735+4,746+4,753+4,764+4,771+4,782+4,789+4,800+4,807+4,818+4,825+4,840+4,855+4	b7a2e1ed4a47e9951c4124e057808d008383bd46854a90fe9d5b81c72fa3bed4
 C	object.lto	100a7750	368	stump.obj:?PreCreate@CStump@@UAEXPAVObjectCreate@@H@Z	16+4,23+4,28+4,44+4,56+4,71+4,77+4,104+4,114+4,131+4,158+4,165+4,173+4,182+4,189+4,196+4,204+4,213+4,220+4,230+4,235+4,244+4,251+4,258+4,266+4,275+4,282+4,289+4,297+4,306+4,313+4,323+4,328+4,337+4,345+4,350+4,358+4	30871db3fe43b3a0d6f8274b804c1ee1e3bd57bbcb11d46a7e2572d5f0daa415
 C	object.lto	100a78c0	488	stump.obj:?ModelStringKey@CStump@@UAEXPAX@Z	72+4,78+4,92+4,102+4,108+4,122+4,132+4,138+4,171+4,189+4,213+4,219+4,280+4,312+4,349+4,355+4,368+4,395+4,438+4	14840cf6bbe0b2139448506dc8db0bc171b14c2a34b9371358f6e4788b1ff848
 C	object.lto	100a7ab0	626	stump.obj:?InitialUpdate@CStump@@UAEXH@Z	13+4,22+4,30+4,39+4,46+4,62+4,69+4,82+4,94+4,117+4,122+4,159+4,266+4,399+4,419+4,442+4,465+4,497+4,537+4,555+4,564+4,583+4,603+4	5856c698968efdf0b0f240d2ef194a3666404f07d4261833b10214d46d785176
@@ -10477,6 +10528,8 @@ C	object.lto	100aa8d0	838	tickler.obj:?LoadTicklerData@@YAXXZ	6+4,11+4,16+4,21+4
 C	object.lto	100aac20	571	tickler.obj:??0CTickler@@QAE@E@Z	3+4,9+4,17+4,36+4,53+4,59+4,71+4,83+4,94+4,106+4,118+4,129+4,141+4,153+4,164+4,176+4,188+4,199+4,211+4,223+4,234+4,246+4,258+4,263+4,275+4,287+4,292+4,303+4,315+4,320+4,332+4,337+4,349+4,561+4	4ee63ab50ba79b543acd1729627869db7f7d55936a9ba477681f6314cba1548e
 C	object.lto	100aae60	30	tickler.obj:??_GCTickler@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100aae80	200	tickler.obj:??1CTickler@@UAE@XZ	3+4,9+4,17+4,35+4,80+4,93+4,115+4,128+4,134+4,164+4,179+4,192+4	66efffed08c5534af6ac337ef29973a6a83453fbc56b8c3a37787dc1d8b86207
+C	object.lto	100aaf50	899	tickler.obj:?InitAnims@CTickler@@UAEXXZ	3+4,9+4,17+4,23+4,66+4,80+4,110+4,136+4,144+4,149+4,158+4,163+4,172+4,177+4,186+4,191+4,200+4,205+4,214+4,219+4,228+4,233+4,242+4,247+4,256+4,261+4,270+4,275+4,284+4,289+4,298+4,303+4,312+4,317+4,326+4,331+4,340+4,345+4,354+4,359+4,368+4,373+4,382+4,387+4,396+4,439+4,452+4,472+4,488+4,497+4,513+4,522+4,538+4,547+4,563+4,572+4,588+4,597+4,622+4,628+4,647+4,659+4,678+4,690+4,710+4,717+4,728+4,735+4,746+4,753+4,764+4,771+4,782+4,789+4,800+4,807+4,818+4,825+4,836+4,843+4,854+4,861+4,876+4,891+4	3fc429c72584852ef852ff1032ba6c0c95e3c9c828f699f3b356aa0cd8a59284
+C	object.lto	100ab2e0	441	tickler.obj:?PreCreate@CTickler@@UAEXPAVObjectCreate@@H@Z	16+4,23+4,28+4,64+4,73+4,90+4,96+4,125+4,134+4,153+4,182+4,189+4,197+4,206+4,213+4,220+4,228+4,237+4,244+4,254+4,259+4,268+4,275+4,282+4,290+4,299+4,306+4,313+4,321+4,330+4,337+4,347+4,352+4,361+4,368+4,375+4,383+4,392+4,399+4,404+4,412+4,418+4,426+4,431+4	73c1752150ab42ae041f42dcab72bfbe8559930382dbcabd8255f3aabfd31611
 C	object.lto	100ab680	151	tickler.obj:?ModelStringKey@CTickler@@UAEXPAX@Z	46+4,52+4,66+4,73+4,79+4,93+4,100+4,106+4	f9fb4bf9ea4ccf52048585aeecf8a6e64f5dcb9955872322d44fdc642ac93488
 C	object.lto	100abb60	622	tickler.obj:?Unknown20@CTickler@@UAEXPAUDamageInfo@@@Z	42+4,75+4,94+4,100+4,143+4,182+4,198+4,232+4,242+4,253+4,287+4,301+4,319+4,327+4,333+4,347+4,392+4,402+4,453+4,486+4,513+4,566+4	50014b4819038b872a2851257e86cd2184b51784f512294bfc2fb328661a4a3d
 C	object.lto	100abdd0	41	tickler.obj:?TouchNotify@CTickler@@UAEXVObjectRef@@M@Z	4+4,26+4,33+4	923e766174957c286e16dd347ea8f57359da659a25574ee7cc623c306459f6f5
@@ -10517,6 +10570,7 @@ C	object.lto	100af080	741	unipsycho.obj:?LoadUnipsychoData@@YAXXZ	6+4,11+4,16+4,
 C	object.lto	100af370	503	unipsycho.obj:??0CUnipsycho@@QAE@E@Z	3+4,9+4,17+4,36+4,53+4,69+4,75+4,87+4,99+4,110+4,122+4,134+4,145+4,157+4,169+4,180+4,192+4,204+4,215+4,227+4,239+4,250+4,262+4,274+4,279+4,291+4,303+4,308+4,319+4,331+4,336+4,348+4,353+4,365+4,493+4	c62ebe5aa81d08d183e0dd6f45b9e7bd4f1d3f3ad0c94f2b1507c82eb4b3a43c
 C	object.lto	100af570	30	unipsycho.obj:??_GCUnipsycho@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100af590	216	unipsycho.obj:??1CUnipsycho@@UAE@XZ	3+4,9+4,17+4,35+4,80+4,93+4,115+4,128+4,134+4,164+4,180+4,195+4,208+4	17b7352393f64aa21496e16db5fe3a0cf7d20273a6a54abafd0ce01eb10249d6
+C	object.lto	100af670	863	unipsycho.obj:?InitAnims@CUnipsycho@@UAEXXZ	3+4,9+4,17+4,23+4,66+4,80+4,110+4,136+4,144+4,149+4,158+4,163+4,172+4,177+4,186+4,191+4,200+4,205+4,214+4,219+4,228+4,233+4,242+4,247+4,256+4,261+4,270+4,275+4,284+4,289+4,298+4,303+4,312+4,317+4,326+4,331+4,340+4,345+4,354+4,359+4,368+4,373+4,382+4,387+4,396+4,439+4,452+4,472+4,488+4,497+4,513+4,522+4,538+4,547+4,563+4,572+4,588+4,597+4,622+4,628+4,647+4,659+4,678+4,690+4,710+4,717+4,728+4,735+4,746+4,753+4,764+4,771+4,782+4,789+4,800+4,807+4,818+4,825+4,840+4,855+4	b7a2e1ed4a47e9951c4124e057808d008383bd46854a90fe9d5b81c72fa3bed4
 C	object.lto	100af9d0	415	unipsycho.obj:?PreCreate@CUnipsycho@@UAEXPAVObjectCreate@@H@Z	16+4,23+4,28+4,44+4,53+4,70+4,76+4,105+4,114+4,133+4,162+4,169+4,177+4,186+4,193+4,200+4,208+4,217+4,224+4,234+4,239+4,248+4,255+4,262+4,270+4,279+4,286+4,293+4,301+4,310+4,317+4,327+4,332+4,341+4,348+4,355+4,363+4,372+4,379+4,386+4,394+4,403+4	2b4bcef15bf64f631201179bf966cb3ec1a4e7523bb755d0c07e6273e43adce3
 C	object.lto	100afb70	83	unipsycho.obj:?SetAnim@CUnipsycho@@UAEXPAD_N@Z	26+4,50+4,74+4	1060cd77c6181a1058d700bb00f7b0f5776283f5c6f729ae1d08da53f0552979
 C	object.lto	100afbd0	69	unipsycho.obj:?SetAnim@CUnipsycho@@UAEXH_N@Z	31+4,60+4	82c72543be96958ef0924250a3e2154584eac61a90e137c36d8852766d4bfd55
@@ -10603,22 +10657,21 @@ C	object.lto	100b38d0	168	eventcamerapath.obj:?Save@CCinematicEventCameraPath@@U
 C	object.lto	100b3980	180	eventcamerapath.obj:?Load@CCinematicEventCameraPath@@UAEXPAVLMessage@@@Z	11+4,17+4,47+4,65+4,88+4,106+4,124+4,148+4,154+4,170+4	853e14c086e7cf58d36d991c6623808fc29f8febe5245ca67f4e8298350d5bef
 C	object.lto	100b3ae0	90	eventfountain.obj:?CreateCCinematicEventCitySquareFountainOff@@YAPAVCCinematicEvent@@XZ	3+4,9+4,17+4,28+4,54+4,65+4,82+4	033a65190b899b79fe100f6ab5b80ddda252b8e731e02dd8f6c0ecea8f901274
 C	object.lto	100b3b50	18	eventfountain.obj:??0CCinematicEventCitySquareFountainStart@@QAE@XZ	4+4,10+4	7b13a8436e78450b35d322d4260dbda87b5122c171208a8a9837bbe11dd45755
-C	object.lto	100b3b70	30	bosscathfatlady.obj:??_GCBossControllerCathFatlady@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	100b3b70	30	bossfortunado.obj:??_GCBossControllerFortunado@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100b3ba0	5	eventfountain.obj:?Start@CCinematicEventCitySquareFountainStart@@UAEXXZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	100b3bb0	90	eventfountain.obj:?CreateCCinematicEventCitySquareFountainOn@@YAPAVCCinematicEvent@@XZ	3+4,9+4,17+4,28+4,54+4,65+4,82+4	033a65190b899b79fe100f6ab5b80ddda252b8e731e02dd8f6c0ecea8f901274
 C	object.lto	100b3cb0	90	eventfountain.obj:?CreateCCinematicEventCitySquareFountainReset@@YAPAVCCinematicEvent@@XZ	3+4,9+4,17+4,28+4,54+4,65+4,82+4	033a65190b899b79fe100f6ab5b80ddda252b8e731e02dd8f6c0ecea8f901274
 C	object.lto	100b3d20	18	eventfountain.obj:??0CCinematicEventCitySquareFountainReset@@QAE@XZ	4+4,10+4	7b13a8436e78450b35d322d4260dbda87b5122c171208a8a9837bbe11dd45755
-C	object.lto	100b3d40	30	bossfortunado.obj:??_GCBossControllerFortunado@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	100b3d40	30	polygrid.obj:??_GClientSFX@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100b3d70	5	eventfountain.obj:?Start@CCinematicEventCitySquareFountainReset@@UAEXXZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	100b3d80	90	eventfountain.obj:?CreateCCinematicEventCitySquareFountainStart@@YAPAVCCinematicEvent@@XZ	3+4,9+4,17+4,28+4,54+4,65+4,82+4	033a65190b899b79fe100f6ab5b80ddda252b8e731e02dd8f6c0ecea8f901274
 C	object.lto	100b3e80	90	eventfountain.obj:?ParseCCinematicEventCitySquareFountainOff@@YAPAVCCinematicEvent@@PADHPAPAD@Z	3+4,9+4,17+4,28+4,54+4,65+4,82+4	033a65190b899b79fe100f6ab5b80ddda252b8e731e02dd8f6c0ecea8f901274
 C	object.lto	100b3ef0	18	eventfountain.obj:??0CCinematicEventCitySquareFountainOff@@QAE@XZ	4+4,10+4	7b13a8436e78450b35d322d4260dbda87b5122c171208a8a9837bbe11dd45755
-C	object.lto	100b3f10	30	polygrid.obj:??_GClientSFX@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	100b3f10	30	polygrid.obj:??_GPolyGrid@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100b3f40	5	eventfountain.obj:?Start@CCinematicEventCitySquareFountainOff@@UAEXXZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	100b3f50	90	eventfountain.obj:?ParseCCinematicEventCitySquareFountainOn@@YAPAVCCinematicEvent@@PADHPAPAD@Z	3+4,9+4,17+4,28+4,54+4,65+4,82+4	033a65190b899b79fe100f6ab5b80ddda252b8e731e02dd8f6c0ecea8f901274
 C	object.lto	100b4050	90	eventfountain.obj:?ParseCCinematicEventCitySquareFountainReset@@YAPAVCCinematicEvent@@PADHPAPAD@Z	3+4,9+4,17+4,28+4,54+4,65+4,82+4	033a65190b899b79fe100f6ab5b80ddda252b8e731e02dd8f6c0ecea8f901274
 C	object.lto	100b40c0	18	eventfountain.obj:??0CCinematicEventCitySquareFountainOn@@QAE@XZ	4+4,10+4	7b13a8436e78450b35d322d4260dbda87b5122c171208a8a9837bbe11dd45755
-C	object.lto	100b40e0	30	polygrid.obj:??_GPolyGrid@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100b4110	5	eventfountain.obj:?Start@CCinematicEventCitySquareFountainOn@@UAEXXZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	100b4120	90	eventfountain.obj:?ParseCCinematicEventCitySquareFountainStart@@YAPAVCCinematicEvent@@PADHPAPAD@Z	3+4,9+4,17+4,28+4,54+4,65+4,82+4	033a65190b899b79fe100f6ab5b80ddda252b8e731e02dd8f6c0ecea8f901274
 C	object.lto	100b4220	117	eventbosscontroller.obj:?CreateCCinematicEventBossController@@YAPAVCCinematicEvent@@XZ	3+4,9+4,17+4,29+4,57+4,77+4,91+4,109+4	2dfe0ee21b4e5729b8575802965369a54f02890f491f470392b63e001da188fa
@@ -10700,7 +10753,7 @@ C	object.lto	100b6790	282	eventinventory.obj:?ParseeventInventory_t@@YAPAVCCinem
 C	object.lto	100b68b0	74	eventinventory.obj:?Save@eventInventory_t@@UAEXPAVLMessage@@@Z	10+4,16+4,41+4	455b532879602344222e9ae2b2b968a6e9cb2e570a6e07d6ea0ab47f548ee477
 C	object.lto	100b6900	73	eventinventory.obj:?Load@eventInventory_t@@UAEXPAVLMessage@@@Z	10+4,16+4,39+4,59+4	5fcd927b93092cb837367f5e661dbf18072246946f261f6992e8994603dbf1ea
 C	object.lto	100b69f0	110	eventitem.obj:?CreateCCinematicEventItemSpawn@@YAPAVCCinematicEvent@@XZ	3+4,9+4,17+4,29+4,57+4,70+4,84+4,102+4	54adeb1eb3785aec90ca28570ab40b3ea511dea35899b2a46c380c5ace0a366b
-C	object.lto	100b6a60	30	armoritem.obj:??_GbeltArmorItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	100b6a60	30	pickupitem.obj:??_GarmorItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100b6a80	6	eventitem.obj:?GetName@CCinematicEventItemSpawn@@UAEPADXZ	1+4	fc9727eae305b45d1df8a58191610014e9104fa57b472dca0dbbded60cb84d82
 C	object.lto	100b6a90	70	eventitem.obj:??0CCinematicEventItemSpawn@@QAE@PAD@Z	5+4,26+4,42+4	adc8d0d0877d728e0cfdeb2469621a6beab458774fcd598d25261d2b65dc3f5b
 C	object.lto	100b6ae0	54	eventitem.obj:?Start@CCinematicEventItemSpawn@@UAEXXZ	12+4,29+4,34+4,47+4	4cb60c781465589bac34568a00644957d1ce4a891ed379097f99b059d1ab6748
@@ -10712,7 +10765,7 @@ C	object.lto	100b6d10	70	eventitem.obj:??0CCinematicEventItemRemove@@QAE@PAD@Z	5
 C	object.lto	100b6d60	56	eventitem.obj:?Start@CCinematicEventItemRemove@@UAEXXZ	12+4,29+4,34+4,49+4	634d7e4d48c186be58cbacdf82162bd36b1d4993e4ad308bf007508dec170aa5
 C	object.lto	100b6da0	125	eventitem.obj:?ParseCCinematicEventItemRemove@@YAPAVCCinematicEvent@@PADHPAPAD@Z	2+4,9+4,21+4,38+4,43+4,56+4,89+4,100+4,117+4	ba4a4e226d1e66694759848eb2e8d0f09336e0e791af1226a5525e716221747f
 C	object.lto	100b6ec0	117	eventitem.obj:?CreateCCinematicEventItemThrow@@YAPAVCCinematicEvent@@XZ	3+4,9+4,17+4,29+4,57+4,77+4,91+4,109+4	809aed10315a04b37300bd9ff237c8653b0ab84d78afde186f2a107889644dd2
-C	object.lto	100b6f40	5	eventstreamsound.obj:??1CCinematicEventItemRemove@@UAE@XZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
+C	object.lto	100b6f40	5	eventitem.obj:??1CCinematicEventItemRemove@@UAE@XZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	100b6f50	6	eventitem.obj:?GetName@CCinematicEventItemThrow@@UAEPADXZ	1+4	fc9727eae305b45d1df8a58191610014e9104fa57b472dca0dbbded60cb84d82
 C	object.lto	100b6f60	200	eventitem.obj:??0CCinematicEventItemThrow@@QAE@PADM0H@Z	6+4,16+4,43+4,68+4,105+4,149+4	c03bb6cef4e62bc46e45ad5ac0c11b3a54a4aa200a07be85efc0fb4353e9b63a
 C	object.lto	100b7030	257	eventitem.obj:?Start@CCinematicEventItemThrow@@UAEXXZ	24+4,50+4,55+4,78+4,97+4,102+4,120+4,147+4,188+4,242+4	27b6ccf6946b02393f7ca7e3e0db764bf4f4fa619853bbc72394f0c41673efbc
@@ -10785,7 +10838,7 @@ C	object.lto	100b8840	76	eventscript.obj:??0CCinematicEventScriptAbort@@QAE@PAD@
 C	object.lto	100b8890	11	eventscript.obj:??1CCinematicEventScriptAbort@@UAE@XZ	2+4,7+4	01b1fcd329fa67d4211e72b4f783e6c91d0036165a955ec0b75bf63a21387313
 C	object.lto	100b88a0	14	eventscript.obj:?Start@CCinematicEventScriptAbort@@UAEXXZ	8+4	405cbfe00865cb0c277b6ef55c15cdc9eb25d5a2e05ec17ee3558a206f55d17f
 C	object.lto	100b88b0	125	eventscript.obj:?ParseCCinematicEventScriptAbort@@YAPAVCCinematicEvent@@PADHPAPAD@Z	2+4,9+4,21+4,38+4,43+4,56+4,89+4,100+4,117+4	13c9c741be38fc672f63c622b8c477c6012a84dc5c3ca749aa9afffc748b1ce0
-C	object.lto	100b8930	76	eventtorch.obj:?Load@CCinematicEventTorchOff@@UAEXPAVLMessage@@@Z	10+4,16+4,49+4	1d21a7c4426c7c312b20d39102caf30297df6b193fc43716567ca67976f73c2e
+C	object.lto	100b8930	76	eventtriggergeneric.obj:?Load@CCinematicEventTriggerGeneric@@UAEXPAVLMessage@@@Z	10+4,16+4,49+4	1d21a7c4426c7c312b20d39102caf30297df6b193fc43716567ca67976f73c2e
 C	object.lto	100b8a20	83	eventscript.obj:?CreateCCinematicEventCheatScript@@YAPAVCCinematicEvent@@XZ	3+4,9+4,17+4,29+4,55+4,61+4,75+4	b097ad9cb3025420da72898a693a812762d30728187a4d436ee85c7e4128d699
 C	object.lto	100b8a80	6	eventscript.obj:?GetName@CCinematicEventCheatScript@@UAEPADXZ	1+4	fc9727eae305b45d1df8a58191610014e9104fa57b472dca0dbbded60cb84d82
 C	object.lto	100b8a90	49	eventscript.obj:??0CCinematicEventCheatScript@@QAE@PAD@Z	4+4,24+4,29+4	bd47737c013589eda20b806ea6cd4a5a65da7140843f29fb69b2967a2df25562
@@ -10955,7 +11008,7 @@ C	object.lto	100bd490	76	eventswitch.obj:??0CCinematicEventSwitchUse@@QAE@PAD@Z	
 C	object.lto	100bd4e0	11	eventswitch.obj:??1CCinematicEventSwitchUse@@UAE@XZ	2+4,7+4	01b1fcd329fa67d4211e72b4f783e6c91d0036165a955ec0b75bf63a21387313
 C	object.lto	100bd4f0	54	eventswitch.obj:?Start@CCinematicEventSwitchUse@@UAEXXZ	12+4,29+4,34+4,47+4	4cb60c781465589bac34568a00644957d1ce4a891ed379097f99b059d1ab6748
 C	object.lto	100bd530	123	eventswitch.obj:?ParseCCinematicEventSwitchUse@@YAPAVCCinematicEvent@@PADHPAPAD@Z	2+4,9+4,21+4,36+4,41+4,57+4,71+4,104+4,115+4	a8ae2619c38c92cd423e02a112ab83e1b9e87fb187c2567b14fecc4ed17b6f20
-C	object.lto	100bd5b0	38	eventambientsound.obj:?Save@CCinematicEventAmbientSoundOn@@UAEXPAVLMessage@@@Z	10+4,16+4	528a1af027924c3781049ca4e86ad0117803353ddc7dc96f6f1afbc859671044
+C	object.lto	100bd5b0	38	eventscript.obj:?Save@CCinematicEventCPrint@@UAEXPAVLMessage@@@Z	10+4,16+4	528a1af027924c3781049ca4e86ad0117803353ddc7dc96f6f1afbc859671044
 C	object.lto	100bd680	110	eventswitch.obj:?CreateCCinematicEventSwitchBack@@YAPAVCCinematicEvent@@XZ	3+4,9+4,17+4,29+4,57+4,70+4,84+4,102+4	e33bfbab1bea5f687f08ebcb9fc9a635e7987a33b9e42a0d1b606ff7c57c85d5
 C	object.lto	100bd6f0	30	eventswitch.obj:??_GCCinematicEventSwitchBack@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100bd710	6	eventswitch.obj:?GetName@CCinematicEventSwitchBack@@UAEPADXZ	1+4	fc9727eae305b45d1df8a58191610014e9104fa57b472dca0dbbded60cb84d82
@@ -11121,7 +11174,7 @@ C	object.lto	100c1310	25	eventwindow.obj:??0CCinematicEventWindowHide@@QAE@PAD@Z
 C	object.lto	100c1330	54	eventwindow.obj:?Start@CCinematicEventWindowHide@@UAEXXZ	12+4,29+4,34+4	3f37e4733621c23a5bfa2c3b4c3587106520d94a28c2bf2cdeed0622f429fba4
 C	object.lto	100c1370	123	eventwindow.obj:?ParseCCinematicEventWindowHide@@YAPAVCCinematicEvent@@PADHPAPAD@Z	2+4,9+4,21+4,36+4,41+4,57+4,71+4,104+4,115+4	a8ae2619c38c92cd423e02a112ab83e1b9e87fb187c2567b14fecc4ed17b6f20
 C	object.lto	100c1490	110	eventwindow.obj:?CreateCCinematicEventWindowShow@@YAPAVCCinematicEvent@@XZ	3+4,9+4,17+4,29+4,57+4,70+4,84+4,102+4	e33bfbab1bea5f687f08ebcb9fc9a635e7987a33b9e42a0d1b606ff7c57c85d5
-C	object.lto	100c1500	30	armoritem.obj:??_GgauntletsArmorItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	100c1500	30	pickupitem.obj:??_GwaterAmmoItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100c1520	5	eventwindow.obj:??1CCinematicEventWindowHide@@UAE@XZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	100c1530	6	eventwindow.obj:?GetName@CCinematicEventWindowShow@@UAEPADXZ	1+4	fc9727eae305b45d1df8a58191610014e9104fa57b472dca0dbbded60cb84d82
 C	object.lto	100c1540	25	eventwindow.obj:??0CCinematicEventWindowShow@@QAE@PAD@Z	9+4,15+4	adbe63da810848ecc95a40573949fc7624f1a8be0a69a96c760e706d8b03f945
@@ -11142,7 +11195,7 @@ C	object.lto	100c1a30	6	eventplayer.obj:?GetName@CCinematicEventPlayer@@UAEPADXZ
 C	object.lto	100c1a40	49	eventplayer.obj:??0CCinematicEventPlayer@@QAE@PAD@Z	4+4,24+4,29+4	bd47737c013589eda20b806ea6cd4a5a65da7140843f29fb69b2967a2df25562
 C	object.lto	100c1a80	70	eventplayer.obj:?Start@CCinematicEventPlayer@@UAEXXZ	2+4,21+4,28+4,42+4,63+4	e63a57fa8d4ab4bbb331465937e706f3bee30e78071b139630b4e34cf9d8d493
 C	object.lto	100c1ad0	268	eventplayer.obj:?ParseCCinematicEventPlayer@@YAPAVCCinematicEvent@@PADHPAPAD@Z	3+4,9+4,17+4,116+4,186+4,220+4,234+4,257+4	d126105d2e8b6c6c1dd5f0d96b84434e5e79773530569483040202709a77115c
-C	object.lto	100c1be0	68	eventscript.obj:?Load@CCinematicEventCheatScript@@UAEXPAVLMessage@@@Z	10+4,16+4	32eb09b71d7d974f9f1ef606cc0b08794df658a36e5f0b65be0c5ba216525edc
+C	object.lto	100c1be0	68	eventmonster.obj:?Load@CCinematicEventWakeMonsterGroup@@UAEXPAVLMessage@@@Z	10+4,16+4	32eb09b71d7d974f9f1ef606cc0b08794df658a36e5f0b65be0c5ba216525edc
 C	object.lto	100c1cd0	83	eventstargrave.obj:?CreateCCinematicEventStargrave_Animate@@YAPAVCCinematicEvent@@XZ	3+4,9+4,17+4,29+4,55+4,61+4,75+4	5daea15eec2bfa7cb9eb06d79075e7aa0fc6aa1d33cf9ec7499d78799b2fd59f
 C	object.lto	100c1d30	30	eventstargrave.obj:??_GCCinematicEventStargrave_Animate@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100c1d50	11	eventstargrave.obj:??1CCinematicEventStargrave_Animate@@UAE@XZ	2+4,7+4	01b1fcd329fa67d4211e72b4f783e6c91d0036165a955ec0b75bf63a21387313
@@ -11259,7 +11312,7 @@ C	object.lto	100c43a0	152	cinematicevent.obj:??0ScriptCommand@@QAE@PADP6APAVCCin
 C	object.lto	100c4440	152	cinematicevent.obj:??0ScriptCommand@@QAE@PADP6APAVCCinematicEvent@@0HPAPAD@ZH@Z	10+4,61+4,129+4,143+4	ae51fcc60e0a98ae0c8764cd0fd753de564a864c9c43af505fcfe0595cef0cd5
 C	object.lto	100c4550	578	cinematicscript.obj:?ParseLine@CinematicScript@@QAEPAUCommandNode@@PAHPAD1PAMPAVEventList@@0@Z	122+4,157+4,162+4,198+4,222+4,227+4,287+4,292+4,313+4,356+4,362+4,408+4,413+4,443+4,470+4,476+4,491+4,551+4,556+4	f1490a53a0b186ccda55d571214252e7bb99ff1eb938f0aa9e8fd9276525e2b6
 C	object.lto	100c4c00	123	cinematicscript.obj:?FindCommand@@YAPAUCommandNode@@PAD@Z	1+4,19+4,31+4,41+4,58+4,101+4,113+4	dd3ca7d19bcc87140b23b1bbc1beda0c62b6d687cdb38fadfb23b00c19c3b2eb
-C	object.lto	100c4c80	46	cinematicscript.obj:??1?$PtrLinkList@PAVAIScript@@@@QAE@XZ	18+4	094619afe50ac813d7a5279eb76f5eca6a38ed9a5306be5ae64cf656ea682001
+C	object.lto	100c4c80	46	scriptmgr.obj:??1?$PtrLinkList@PAVAIScript@@@@QAE@XZ	18+4	094619afe50ac813d7a5279eb76f5eca6a38ed9a5306be5ae64cf656ea682001
 C	object.lto	100c4da0	148	cinematicscript.obj:?AddLast@EventList@@QAEXPAVCCinematicEvent@@@Z	11+4,80+4	7b5520cd635ff31985bf21fb781995b7869ff5540ead4ae5f0fff32be438dd63
 C	object.lto	100c4e40	10	cinematicscript.obj:_$E5	1+4,6+4	1db2cfb482da387c49ebc1107870f443493c308a8615703854595be31329563a
 C	object.lto	100c4e50	18	cinematicscript.obj:_$E2	3+4,8+4,13+4	b2b159403c41ccd24dace40a27fddd3f9037254c71ec831af8fc689cc7069d8f
@@ -11318,8 +11371,8 @@ C	object.lto	100c6e70	75	cameracurve.obj:?GetTangent@CircleArc@@QAEXMPAV?$_CVect
 C	object.lto	100c7080	160	cameracurve.obj:?Set@Cubic@@QAEXMMMMM@Z	6+4,78+4,96+4	a3b41fdc8800d203fe2befa99315bab4bb38e9ef2c2ce717b4d7eb97351754df
 C	object.lto	100c7120	60	cameracurve.obj:?SetLine@Cubic@@QAEXMMM@Z	6+4	3bedc06f63d9bfbf0fe300e152bc0c92c4212099dfd57f358ea7a66dad7d1cdc
 C	object.lto	100c7160	26	cameracurve.obj:?Get@Cubic@@QAEMM@Z	-	8aa1660c34c09f124536e246b6d69c1a3d4259329afdda5c1ac89734f2d49f72
-C	object.lto	100c7180	88	cameracurve.obj:?Save@MotionCurve@@QAEXPAVLMessage@@@Z	5+4,28+4,47+4,66+4	55240710e735da56aa9aeb9fff83596b1633dc5c90595c491fd0ec56aba6eb2f
-C	object.lto	100c71e0	72	motionmath.obj:?Load@MotionCurve@@QAEXPAVLMessage@@@Z	5+4,24+4,39+4,54+4	9307629683d5b8a70cc9a87f8194b1d42a8d233ee428024e5c824030711bac93
+C	object.lto	100c7180	88	motionmath.obj:?Save@MotionCurve@@QAEXPAVLMessage@@@Z	5+4,28+4,47+4,66+4	55240710e735da56aa9aeb9fff83596b1633dc5c90595c491fd0ec56aba6eb2f
+C	object.lto	100c71e0	72	cameracurve.obj:?Load@MotionCurve@@QAEXPAVLMessage@@@Z	5+4,24+4,39+4,54+4	9307629683d5b8a70cc9a87f8194b1d42a8d233ee428024e5c824030711bac93
 C	object.lto	100c7230	120	cameracurve.obj:?Set@Cubic3@@QAEXPAV?$_CVector@M@@000M@Z	43+4,76+4,109+4	64e950b061722cff208e9b7e7980d8e23c15a9dc2d3582e92b81c7ffd600e67f
 C	object.lto	100c72b0	74	cameracurve.obj:?SetLine@Cubic3@@QAEXPAV?$_CVector@M@@0M@Z	29+4,46+4,63+4	05747f7165fc39e52963d345a8412d99195e772e6cbe3b619b8bb5e645dd5dd2
 C	object.lto	100c7300	69	cameracurve.obj:?Get@Cubic3@@QAEXMPAV?$_CVector@M@@@Z	14+4,27+4,39+4	d200ac5c93b39479af45682fb9a4eed8638e2ae529d13cad6a5bd2912504a146
@@ -11344,7 +11397,7 @@ C	object.lto	100c7c00	46	ammoitem.obj:?PreCreate@fireAmmoItem_t@@UAEXPAVObjectCr
 C	object.lto	100c7c30	5	ammoitem.obj:_$E30	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	100c7c40	202	ammoitem.obj:_$E29	37+4,47+4,65+4,91+4,103+8,113+4,118+4,124+8,134+4,139+4,145+8,156+4,164+4,170+4,175+4,180+4,187+4,194+4	3075b9c2a1234f21a38baae7ad047d595a1656ca9a392161a34ba399d460029d
 C	object.lto	100c7d10	74	ammoitem.obj:?DefaultairAmmoItem_tConstructor@@YAXPAX@Z	3+4,9+4,17+4,48+4,54+4,66+4	3f9ae03c1e0f7b06559a49e09d786f0a3b9a7d32d4a2f1940b58c60bac899860
-C	object.lto	100c7d60	30	armoritem.obj:??_GbreastplateArmorItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	100c7d60	30	pickupitem.obj:??_GfireAmmoItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100c7db0	65	ammoitem.obj:?Create@airAmmoItem_t@@SAPAV1@PAUObjectCreateStruct_t@@@Z	2+4,15+4,20+4,26+4,37+4,47+4,52+4	55cc2e63272de1f850d6044bcb8db573284d41a4deed222fb457a9fe2aed640c
 C	object.lto	100c7e00	46	ammoitem.obj:?PreCreate@airAmmoItem_t@@UAEXPAVObjectCreate@@H@Z	18+4,23+4,36+4	f75baa5874aca7123425b0e34e0bd1c2e582919f6b0e23eb48a75da2eee5fdd7
 C	object.lto	100c7e30	5	ammoitem.obj:_$E37	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
@@ -11502,7 +11555,7 @@ C	object.lto	100cdde0	15	pickupitem.obj:?UsePurifier@@YA_NVObjectRef@@PAVCPlayer
 C	object.lto	100cddf0	5	pickupitem.obj:_$E62	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	100cde00	202	pickupitem.obj:_$E61	37+4,47+4,65+4,91+4,103+8,113+4,118+4,124+8,134+4,139+4,145+8,156+4,164+4,170+4,175+4,180+4,187+4,194+4	3075b9c2a1234f21a38baae7ad047d595a1656ca9a392161a34ba399d460029d
 C	object.lto	100cded0	74	pickupitem.obj:?DefaultchaosHeartItem_tConstructor@@YAXPAX@Z	3+4,9+4,17+4,48+4,54+4,66+4	3f9ae03c1e0f7b06559a49e09d786f0a3b9a7d32d4a2f1940b58c60bac899860
-C	object.lto	100cdf20	5	armoritem.obj:??1airAmmoItem_t@@UAE@XZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
+C	object.lto	100cdf20	5	weaponitem.obj:??1airAmmoItem_t@@UAE@XZ	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	100cdf60	25	pickupitem.obj:?PreCreate@chaosHeartItem_t@@UAEXPAVObjectCreate@@H@Z	13+4,18+4	5d5880071a29f36db064d084e44f151ba77607d061c25dcee0746f12a902c382
 C	object.lto	100cdf80	17	pickupitem.obj:?UseChaosHeart@@YA_NVObjectRef@@PAVCPlayerObj@@V?$_CVector@M@@UDRotation_t@@@Z	10+4	8fa67f2ea27bc55cd915fc6496e0e9f2e97b56cd7bbac5ddf8ed8139d83e3412
 C	object.lto	100cdfa0	5	pickupitem.obj:_$E68	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
@@ -11849,7 +11902,7 @@ C	object.lto	100dc390	136	grapple.obj:?PreCreate@ringGrapple_t@@UAEXPAVObjectCre
 C	object.lto	100dc420	5	grapple.obj:_$E10	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	100dc430	105	grapple.obj:_$E9	37+4,49+8,59+4,65+4,71+4,76+4,82+8,92+4,97+4	abdd7a881e3b25387bf2d7d079fe72aa9223c309ca51932909cf2d804383577b
 C	object.lto	100dc4a0	74	grapple.obj:?DefaultrootGrapple_tConstructor@@YAXPAX@Z	3+4,9+4,17+4,48+4,54+4,66+4	3f9ae03c1e0f7b06559a49e09d786f0a3b9a7d32d4a2f1940b58c60bac899860
-C	object.lto	100dc4f0	30	armoritem.obj:??_GshoulderplatesArmorItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	100dc4f0	30	pickupitem.obj:??_GearthAmmoItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100dc540	136	grapple.obj:?PreCreate@rootGrapple_t@@UAEXPAVObjectCreate@@H@Z	12+4,17+4,26+4,45+4,74+4,83+4,102+4	fd2ade0589745886962c1503cda6d33331072b1bb05e2202205ef14072952497
 C	object.lto	100dc5d0	5	cpp_engineobjects_de.obj:_$E32	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	100dc5e0	105	cpp_engineobjects_de.obj:_$E31	37+4,49+8,59+4,65+4,71+4,76+4,82+8,92+4,97+4	abdd7a881e3b25387bf2d7d079fe72aa9223c309ca51932909cf2d804383577b
@@ -11938,6 +11991,8 @@ C	object.lto	100ea530	129	modelmgr.obj:?CachePlayerWeapons@@YAXH@Z	9+4,14+4,19+4
 C	object.lto	100ea5c0	92	modelmgr.obj:??1?$OwnerPtrList@VGibInfo@@@@QAE@XZ	27+4,33+4,75+4	32fa7ab37adb8e50868a779fb8a2f3e68ca164c54c244fb39bd82edb43876d6c
 C	object.lto	100ea670	20	damagebars.obj:?SetDamageBars@@YAXH@Z	15+4	ec5d018e879a333f8062db10bfd4e4e3cfdaa393ac889b124903d7bea2140541
 C	object.lto	100ea690	6	damagebars.obj:?GetDamageBars@@YAHXZ	1+4	76811197299fd7215ff45276752d25eaa8889353ee70ada1fd839c8a55d34ffc
+C	object.lto	100ea8b0	57	damagebars.obj:?FindBar@@YAPAUBarSlot@@PAPAVDObject@@@Z	9+4,33+4,52+4	e97887c54b78f4ee6d07a5b3f93036b9b298e6a7a9bdc1307b4325d538170bfc
+C	object.lto	100ea8f0	160	damagebars.obj:?GetBar@@YAPAUBarSlot@@PAPAVDObject@@_N@Z	17+4,41+4,50+4,65+4,82+4,98+4,111+4,119+4,133+4,140+4,155+4	c766762c3e247407aa474cb061011da6a2153634a9fbf16f2ad888d712bd93eb
 C	object.lto	100ea990	64	damagebars.obj:?RemoveRecent@@YAXPAUBarSlot@@@Z	2+4,32+4,51+4	5992c1de258aa95677bd5608f7c47df8fbf554a9c28efb2b1b98a690909d1162
 C	object.lto	100ea9d0	31	damagebars.obj:?MakeRecent@@YAXPAUBarSlot@@@Z	1+4,14+4,26+4	b1b1f864a857b49d3d587d5121230e4d3fc59e6b80faeafe6d908f3e2abc308c
 C	object.lto	100ea9f0	22	damagebars.obj:?RemoveBar@@YAXPAUBarSlot@@@Z	16+4	51bc9f730baa101d4ec1c7aafcfc3c6799a1ff63989da438c965b92c198d0e87
@@ -12017,7 +12072,7 @@ C	object.lto	100f15c0	10	playerobj.obj:?Respawn@CPlayerObj@@QAEXXZ	5+4	6ab9b8642
 C	object.lto	100f15d0	413	playerobj.obj:?LoadDefaults@CPlayerObj@@QAEXPADH@Z	3+4,9+4,17+4,35+4,90+4,133+4,138+4,154+4,163+4,171+4,184+4,190+4,216+4,237+4,259+4,268+4,292+4,313+4,334+4,345+4,356+4,365+4,392+4,403+4	d1c765234c94cd1e4990cc359d51edfe2616a5dd0169f1b9a8c6849ee98ef71c
 C	object.lto	100f1770	107	playerobj.obj:?Reload@CPlayerObj@@QAEXXZ	8+4,24+4,46+4,65+4,91+4	a2e7e93e7e5a7405a33142c9dbf67f3c846215a45d0e0ed5727d0e2dc4d080b6
 C	object.lto	100f1ad0	51	obj:SaveFile.obj:??1SaveDirectory@@QAE@XZ	15+4	2989b44ec6970b81c5b1fce88e7db1bc1e0c3083bc90734177a4164f9ef3621f
-C	object.lto	100f1b10	30	armoritem.obj:??_GmaskArmorItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	100f1b10	30	pickupitem.obj:??_GammoItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100f1cf0	387	playerobj.obj:?SaveLevel@CPlayerObj@@QAE_NPAD00H@Z	48+4,74+4,109+4,138+4,170+4,191+4,208+4,261+4,376+4	388ba10df96ffb48f58b3714f89140be8c2e76ac2e92c51dc6022f47d863977b
 C	object.lto	100f1e80	354	playerobj.obj:?LoadGame@CPlayerObj@@QAE_NPAD0H@Z	1+4,24+4,51+4,80+4,116+4,122+4,127+4,136+4,207+4,220+4,232+4,243+4,255+4,264+4,270+4,276+4,282+4,288+4,294+4,300+4,309+4,332+4,341+4	2e4e9eafbfe94bacaec4ce07d04bbd5bc559713ae1e1e304f49c5a855e313cff
 C	object.lto	100f22e0	557	playerobj.obj:?UpdateArmor@CPlayerObj@@QAEXK@Z	9+4,22+4,35+4,60+4,84+4,90+4,152+4,172+4,192+4,204+4,216+4,231+4,243+4,339+4,364+4,389+4,432+4,451+4,464+4,475+4,483+4,502+4,515+4,526+4	575ac88ea9d07e7a09943ee152032d70736137fbfd50c1b2386f382c267a54e2
@@ -12100,7 +12155,7 @@ C	object.lto	100f7820	25	playerstart.obj:?Init@PlayerStart@@QAEXXZ	9+4,17+4	23f1
 C	object.lto	100f7840	5	polygrid.obj:_$E3	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	100f7850	1464	polygrid.obj:_$E2	46+4,57+4,63+4,69+4,98+4,104+4,130+4,145+4,151+4,157+4,195+4,205+4,210+4,216+4,221+4,233+8,244+4,250+4,256+4,263+4,269+4,275+8,286+4,294+4,300+4,307+4,315+4,321+8,331+4,337+4,344+4,350+4,356+8,366+4,372+4,379+4,385+4,403+8,414+4,420+4,425+4,431+4,437+4,443+8,454+4,460+4,473+4,482+4,488+4,494+4,500+4,554+4,560+4,566+4,584+4,590+4,608+4,613+4,619+8,630+4,635+4,641+4,651+4,658+4,664+4,670+8,681+4,686+4,692+4,702+4,709+4,715+4,721+8,732+4,737+4,743+4,753+4,760+4,766+4,772+8,783+4,788+4,794+4,804+4,811+4,817+4,823+8,834+4,839+4,845+4,855+4,862+4,868+4,888+4,922+4,935+4,940+4,959+4,972+4,991+4,996+4,1015+4,1028+4,1047+4,1052+4,1071+4,1085+4,1104+4,1109+4,1125+4,1139+4,1158+4,1163+4,1183+4,1197+4,1216+4,1221+4,1241+4,1255+4,1274+4,1279+4,1299+4,1313+4,1332+4,1337+4,1357+4,1373+4,1390+4,1395+4,1415+4,1429+4,1448+4,1453+4	fe44909438f00e4ec4581affb8d76150ccf75a497c9268720a0f32f7923c18e5
 C	object.lto	100f7e10	62	polygrid.obj:?DefaultPolyGridConstructor@@YAXPAX@Z	3+4,9+4,17+4,43+4,54+4	521e78f99311bc254b6217281a33053a4905b8a83c03d00f110b439b6adcf669
-C	object.lto	100f7f50	30	armoritem.obj:??_GairAmmoItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	100f7f50	30	pickupitem.obj:??_GairAmmoItem_t@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	100f7f70	11	polygrid.obj:??1ClientSFX@@UAE@XZ	2+4,7+4	01b1fcd329fa67d4211e72b4f783e6c91d0036165a955ec0b75bf63a21387313
 C	object.lto	100f7f80	608	polygrid.obj:?Setup@PolyGrid@@QAEXPAV?$_CVector@M@@000PADMMMMMMMMMK@Z	107+4,122+4,175+4,185+4,215+4,230+4,246+4,259+4,272+4,289+4,306+4,323+4,340+4,357+4,374+4,391+4,408+4,425+4,442+4,459+4,476+4,493+4,512+4,531+4,550+4,569+4,588+4	8c7a9e572231c63858ce613896108ad7f47cfa3f6815d1c6d8809983e757faa2
 C	object.lto	100f81e0	661	polygrid.obj:?PreCreate@PolyGrid@@UAEXPAVObjectCreate@@H@Z	31+4,40+4,50+4,124+4,133+4,176+4,185+4,197+4,206+4,217+4,229+4,241+4,253+4,265+4,277+4,288+4,300+4,312+4,324+4,336+4,348+4,359+4,374+4,386+4,398+4,410+4,422+4,433+4,443+4,471+4,481+4,506+4,512+4,537+4,543+4,568+4,574+4,599+4,605+4	81450776cfb0e95d9ddd87b65b525b8737ad795edc01a636b59c3158c5571128
@@ -12109,6 +12164,7 @@ C	object.lto	100f8520	30	polygrid.obj:?CacheFiles@PolyGrid@@QAEXXZ	20+4,25+4	8b4
 C	object.lto	100f8540	427	polygrid.obj:?SaveObject@PolyGrid@@UAEXPAVLMessage@@K@Z	5+4,26+4,42+4,58+4,74+4,96+4,118+4,140+4,162+4,184+4,206+4,228+4,250+4,272+4,291+4,310+4,329+4,348+4,367+4,386+4,405+4	9afaac39d905e65fc3e2a7cf23653198f327f04965d3bd35746cd19bc35eee41
 C	object.lto	100f8890	43	print.obj:?ConsolePrintf@@YAXPADZZ	16+4,21+4,27+4,32+4	2386853e60d0a044e11b28b4fedb542bc28532448199e37c3152ff429bb4584c
 C	object.lto	100f88c0	37	print.obj:?CreateMessage@@YAPAVLMessage@@XZ	1+4,7+4,16+4,32+4	826f4af5e84e504f5e8e4c004cb4dfd2c76053a8db12269b2ae8780ff453b2e5
+C	object.lto	100f8bb0	50	print.obj:?Stop@TickCounter@@QAEHXZ	5+4	1d44fe6b369ed963cb10ad7841bcbd69eaabb054684c2ed999776c4aebc2ae2b
 C	object.lto	100f8bf0	79	print.obj:?TimeToByte@@YAEM@Z	6+4,21+4,29+4,44+4,50+4,61+4,67+4,75+4	eb21a02946e0a865a85f2af5bdeb1074bb30baa0a4c3f9210791f84d9d498d8f
 C	object.lto	100f8c40	167	print.obj:?PrintText@@YAXPAUHCLIENT_t@@EEMPADZZ	16+4,21+4,27+4,44+4,49+4,59+4,91+4,125+4,136+4	1b33bc2134da8244f74e249a08f6549f9999c46e805f872383a23afa589164ad
 C	object.lto	100f8cf0	152	print.obj:?PrintColor@@YAXPAUHCLIENT_t@@EMPADZZ	16+4,21+4,27+4,44+4,49+4,59+4,82+4,110+4,121+4	90c6991e378683b279f54d11ae1c885f7ce9b068c50cedb0a87a22f87ff8586c
@@ -12293,7 +12349,7 @@ C	object.lto	10100fd0	130	sessionname.obj:?MakeSessionName@@YAXPADH000HHH@Z	34+4
 C	object.lto	10101060	69	cameracurve.obj:?NearAngle@@YAMMM@Z	25+4,38+4,51+4,64+4	55a08e4eec75fee2e829377008d5dafbfd1aff79aba3c94ae26d08ca247fa1e3
 C	object.lto	101010b0	125	cameracurve.obj:??0CameraCurve@@QAE@XZ	7+4,45+4,82+4	a448c9303d4fd66fff76619c0cdad50962d4f9c6458a86f0958c0cf480e108c8
 C	object.lto	10101130	134	cameracurve.obj:?StartLine@CameraCurve@@QAEXPAUCameraPlace@@M0@Z	25+4,43+4,62+4,81+4,101+4,123+4	81b5cc3649c6ec75c63d1e5f6b388cd7303094de75725706815728ec4df37d2e
-C	object.lto	10101d10	21	pathcurve.obj:?GetPos@PathCurve@@QAEXMPAV?$_CVector@M@@@Z	14+4	b425e9d0161b81d3fb008731ad363333e25b399d3935e64c84ff5d573021ac2b
+C	object.lto	10101d10	21	cameracurve.obj:?GetPos@PathCurve@@QAEXMPAV?$_CVector@M@@@Z	14+4	b425e9d0161b81d3fb008731ad363333e25b399d3935e64c84ff5d573021ac2b
 C	object.lto	10101d30	16	cameracurve.obj:?GetYaw@CameraCurve@@QAEMM@Z	9+4	aef7e99c5040a0e9becad257106f44021a032b67ae6b9d25a43c5aad74b47998
 C	object.lto	10101d40	16	cameracurve.obj:?GetPitch@CameraCurve@@QAEMM@Z	9+4	362f8f826732a1c8c068b5cb059a7bf57a93a9ddb6017a9edb1de543cd7b1bed
 C	object.lto	10101d50	142	cameracurve.obj:?Save@CameraCurve@@QAEXPAVLMessage@@@Z	12+4,18+4,37+4,59+4,65+4,84+4,106+4,115+4,124+4,133+4	ef7118bd9a93065e196b295acd64fb160085088f5c9fa4789074c4a9954a1eb4
@@ -12313,7 +12369,7 @@ C	object.lto	101020f0	43	stringtable.obj:?Load@StringTable@@QAEHPAD@Z	14+4	6f380
 C	object.lto	10102120	5	cpp_engineobjects_de.obj:_$E80	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	object.lto	10102130	105	cpp_engineobjects_de.obj:_$E79	37+4,49+8,59+4,65+4,71+4,76+4,82+8,92+4,97+4	abdd7a881e3b25387bf2d7d079fe72aa9223c309ca51932909cf2d804383577b
 C	object.lto	101021a0	88	surfacesprite.obj:?DefaultCSurfaceSpriteConstructor@@YAXPAX@Z	3+4,9+4,17+4,48+4,54+4,80+4	6dc86be9384d555f43bc80966e2cf155da2c5b47684c5bf14b2031cb0b3991b5
-C	object.lto	10102200	30	acidball.obj:??_GCAcidBall@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
+C	object.lto	10102200	30	cannonball.obj:??_GCAcidBall@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	object.lto	101022a0	38	surfacesprite.obj:?InitialUpdate@CSurfaceSprite@@UAEXH@Z	9+4,18+4	570ab8a3164d6153af3296e60bb95cf678cb2da2e351b2780c5eadf1e0a18122
 C	object.lto	101022d0	122	surfacesprite.obj:?Update@CSurfaceSprite@@UAEXXZ	1+4,29+4,49+4,69+4,76+4,101+4	b05fe0f3d2bd96bc1b7e18222761fb75f0bea8aab914265efff7c636ee0b3e64
 C	object.lto	10102350	342	surfacesprite.obj:?AddSurfaceSprite@@YAXKPAV?$_CVector@M@@K0PAD@Z	2+4,9+4,21+4,62+4,67+4,81+4,103+4,109+4,185+4,213+4,230+4,247+4,264+4,294+4,314+4,330+4	6a7b51759a4f654bc42bce5c52d91368e6ba69ba3fd41f73b50db8b866242728
@@ -12355,7 +12411,7 @@ C	object.lto	101030f0	424	soundstate.obj:?SetState@SoundState@@QAEXH@Z	125+4,162
 C	object.lto	101032a0	101	soundstate.obj:?Save@SoundState@@UAEXPAVLMessage@@@Z	10+4,16+4,35+4,54+4,76+4	8ddbce169b89c0fa0bdec31b2e593e3eb6b4c7efb53bf22091592be647d5e7ca
 C	object.lto	10103310	97	soundstate.obj:?Load@SoundState@@UAEXPAVLMessage@@@Z	10+4,16+4,35+4,59+4,76+4	7e9916b29ef78107839df5367924946c5464b5cddc31361bbd2428f4a0cf547c
 C	object.lto	10103380	39	pathcurve.obj:??0PathCurve@@QAE@XZ	6+4,15+4,25+4	0a916ac9b1f281e4588eb1bf7351ad70b43d16e561646c130fb1bd203c459e50
-C	object.lto	101033b0	72	pathcurve.obj:??1PathCurve@@QAE@XZ	11+4,33+4,56+4	e50fb3e30517b8a5987027fcdd5296769a3e8b3297ed4e0aae8becfa0aa61b33
+C	object.lto	101033b0	72	cameracurve.obj:??1PathCurve@@QAE@XZ	11+4,33+4,56+4	e50fb3e30517b8a5987027fcdd5296769a3e8b3297ed4e0aae8becfa0aa61b33
 C	object.lto	10103400	605	pathcurve.obj:?Start@PathCurve@@QAEXMPAV?$_CVector@M@@00@Z	6+4,125+4,172+4,193+4,274+4,289+4,315+4,413+4,428+4,454+4,594+4	2d3fd1fc9ced7a9689bec53b4379d55d5a4639ee5f2bdcbafc06ed8161597e34
 C	object.lto	10103660	375	pathcurve.obj:?Next@PathCurve@@QAEXMPAV?$_CVector@M@@@Z	6+4,105+4,145+4,223+4,238+4,268+4,364+4	618c10ce3cde724a7e0bc236c23559e585c75694bd2689dce078e7dc89f9466d
 C	object.lto	101037e0	4	pathcurve.obj:?GetLength@PathCurve@@QAEMXZ	-	a4b7d4539fa03abbe69a398ca110f35831e031556ffd14e0089956276d803f49

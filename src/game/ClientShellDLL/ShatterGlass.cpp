@@ -58,7 +58,7 @@ bool GlassShard::Setup(ShardPoint *pPoint1, ShardPoint *pPoint2, ShardPoint *pPo
 	VEC_MULSCALAR(vPos, vPos, 1.0f/3.0f);
 
 	VEC_SUB(vVel, vPos, *pCenter);
-	float fDist = NormalizeVector(vVel);
+	float fDist = vVel.Normalize();
 	float fSpeed = RandomOffset(20.0f, -80.0f) / (float)log10(fDist + 100.0f);
 	if(fSpeed < 20.0f)
 		fSpeed = 20.0f;
@@ -372,10 +372,7 @@ void ShatterGlassCreator::Update(float fTime)
 		{
 			m_pShards[i]->Update(fTime);
 			if(m_pShards[i]->IsDone() == true)
-			{
-				delete m_pShards[i];
-				m_pShards[i] = 0;
-			}
+				SAFE_DELETE(m_pShards[i]);
 		}
 	}
 }

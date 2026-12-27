@@ -169,9 +169,8 @@ class LightningSegments
 			VEC_COPY(pNew->m_vStart, vPlace);
 			VEC_COPY(pNew->m_vEnd, pSegment->m_vEnd);
 			VEC_COPY(pSegment->m_vEnd, vPlace);
-			if(!IsEmpty())
-				return InsertAfter(pSegment, pNew);
-			return 0;
+			InsertAfter(pSegment, pNew);
+			return pNew;
 		}
 
 		LightningSegment	*m_pFirst;		// +0x00

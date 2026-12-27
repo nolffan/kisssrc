@@ -20,7 +20,7 @@ ScreenText: Emit(&Pool<ScreenLine>::Free);
 ScreenText: Emit(&Pool<ScreenLine>::FreeInUse);
 MovingObject: Emit(new MovingObject);
 ObjectCache: EmitClass((CachedList*)0);
-ClientShell: Emit(&RayHit::CastTo);
+ClientShell: Emit(&TraceInfo::Trace);
 Lightning: Emit(&CreateObject);
 KeysMenu: Emit(&KeyBindings::GetNextTrigger);
 BlackwellFire: Emit(new RisingRibbon);

@@ -6,7 +6,7 @@
 #include "SpiritLanceShot.h"
 #include "ExternalData.h"
 #include "Random.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "VectorNorm.h"
 
 typedef char CheckSpiritLance[sizeof(SpiritLanceWeapon) == 0x31c ? 1 : -1];
@@ -111,8 +111,8 @@ bool SpiritLanceShot::Start(bool bServer)
 	rRot.Align(&vDir, &vUp);
 	m_Frame.Set(&vPos, &rRot);
 
-	RayHit hit;
-	hit.Cast(m_vPos, m_vDir, 4000.0f, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY, FilterWorld, m_Object.m_hObject, 0x40c3);
+	TraceInfo hit;
+	hit.TraceDir(m_vPos, m_vDir, 4000.0f, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY, FilterWorld, m_Object.m_hObject, 0x40c3);
 	m_fLength = hit.m_fDist;
 	m_pBeam = new LanceBeam(m_Frame, m_fLength, 30.0f);
 	DVector vPoint = hit.m_vPoint - m_vDir;

@@ -155,7 +155,7 @@ void CBarrel::Push(DVector *pDir, float fDamage)
 	float fMaxSpeed = fSpeed > 1000.0f ? fSpeed : 1000.0f;
 	VEC_ADD(vVel, vVel, vForce);
 
-	float fNewSpeed = NormalizeVector(vVel);
+	float fNewSpeed = vVel.Normalize();
 	if(fNewSpeed > fMaxSpeed)
 		fNewSpeed = fMaxSpeed;
 	VEC_MULSCALAR(vVel, vVel, fNewSpeed);

@@ -9,13 +9,11 @@
 
 #include "GameEngine.h"
 
-class RayQuery
+class RayQueryBase
 {
 	public:
 
-						RayQuery()	{m_Flags = 0; m_FilterFn = 0;}	// 0x10003a60
-
-						operator IntersectQuery*()	{return (IntersectQuery*)this;}
+						RayQueryBase()	{m_Flags = 0; m_FilterFn = 0;}	// 0x10003a60
 
 		DVector			m_From;
 		DVector			m_To;				// +0x0c
@@ -24,6 +22,13 @@ class RayQuery
 		ObjectFilterFn	m_FilterFn;			// +0x28
 		void			*m_pUserData;		// +0x2c
 		unsigned short	m_ClipToFlags;		// +0x30
+};
+
+class RayQuery : public RayQueryBase
+{
+	public:
+
+						RayQuery()	{}
 };
 
 class RayInfo : public IntersectInfo

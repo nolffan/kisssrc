@@ -626,7 +626,7 @@ void StripRing::Set(DVector vPos, DVector vDir, float fHeight, float fWidth, flo
 		m_vRight.x = vDir.z;
 		m_vRight.z = -vDir.x;
 		m_vRight.y = 0.0f;
-		NormalizeVector(m_vRight);
+		m_vRight.Normalize();
 	}
 
 	CrossVec(&m_vUp, &vDir, &m_vRight);
@@ -764,7 +764,7 @@ void StripPoly::CalcSides()
 	Normalize(&m_vAcross[0]);
 
 	m_vAcross[1] = m_Corners[3].m_vPos - m_Corners[2].m_vPos;
-	NormalizeVector(m_vAcross[1]);
+	m_vAcross[1].Normalize();
 
 	m_fMidLength = (m_fLength[1] + m_fLength[0]) * 0.5f;
 	m_nShortSide = m_fLength[0] < m_fLength[1] ? 0 : 1;

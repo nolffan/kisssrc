@@ -97,6 +97,21 @@ void NodeSpriteCreator::Remove(HLOCALOBJ hObject, DBYTE nNode)
 }
 
 
+NodeSprite::NodeSprite()
+{
+	Init();
+	m_fTimer = Random(0.0f, 0.25f);
+	m_fInRate = m_fOutRate = 3.8f;
+	m_fInterval = 0.0f;
+	m_hObject = 0;
+	m_bVisible = false;
+	m_nState = 1;
+	m_fFadeInTime = 0.25f;
+	m_fFadeOutTime = 0.25f;
+	m_fAlpha = 0.95f;
+}
+
+
 NodeSprite::~NodeSprite()
 {
 	Clear();

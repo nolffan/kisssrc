@@ -550,7 +550,7 @@ void CStrutterIce::ShootSpike()
 	ObjectMessage msg(0);
 	msg.WriteObject(m_hObject);
 	msg.WriteByte(0x29);
-	msg.WriteByte(g_pSpriteIndices->Find("sprites/weapons/zerocannon/zerotrail.spr"));
+	msg.WriteByte(g_pSpriteIndices->FindFile("sprites/weapons/zerocannon/zerotrail.spr"));
 	msg.WriteByte(1);
 	msg.WriteVector(vStart);
 	msg.WriteVector(trace.m_vPoint);

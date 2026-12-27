@@ -16,9 +16,10 @@ float WheelTracker::Update(DVector *pPos, Rotation *pRot)
 {
 	DVector vMove;
 	VEC_SUB(vMove, *pPos, m_vPos);
-	float fDist = VEC_DOT(vMove, m_vForward);
+	DVector *pForward = &m_vForward;
+	float fDist = VEC_DOT(vMove, *pForward);
 
-	pRot->GetForward(&m_vForward);
+	pRot->GetForward(pForward);
 	m_vPos = *pPos;
 	return fDist;
 }

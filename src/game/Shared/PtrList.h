@@ -98,6 +98,7 @@ class PtrList : public PtrListBase<T>
 		}
 };
 
+#define SAFE_DELETE(p)	{if(p) {delete (p); (p) = 0;}}
 
 // An array of pointers with a fixed size. It owns its items.
 template<class T>

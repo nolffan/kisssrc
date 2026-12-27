@@ -46,7 +46,7 @@ void CSwitchSlide::PreCreate(ObjectCreate *pCreate, int nType)
 		prop.GetVector(&vDest, "destination");
 		prop.GetVector(&vPos, "Pos");
 		m_vDir = vDest - vPos;
-		m_fOnDist = NormalizeVector(m_vDir);
+		m_fOnDist = m_vDir.Normalize();
 		m_fSpeed = m_fOnDist / fSwitchTime;
 	}
 }

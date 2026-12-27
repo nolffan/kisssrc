@@ -713,8 +713,7 @@ void MenuMgr::CloseDialog()
 	if(m_pDialog)
 	{
 		m_pDialog->m_bVisible = false;
-		delete m_pDialog;
-		m_pDialog = 0;
+		SAFE_DELETE(m_pDialog);
 	}
 	m_nDialog = -1;
 }

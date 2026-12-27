@@ -216,9 +216,6 @@ int MenuDialog::OnDialogKey(int nKey)
 		}
 	}
 
-	if(nKey == VK_LBUTTON && IsMouseOverItem() != true)
-		return ANSWER_NONE;
-
 	if(nKey != VK_LBUTTON && nKey != VK_RETURN)
 	{
 		if(nKey == VK_ESCAPE)
@@ -233,6 +230,7 @@ int MenuDialog::OnDialogKey(int nKey)
 				case DIALOG_CANCEL:
 					return ANSWER_CANCEL;
 				case DIALOG_OKAY:
+					return ANSWER_OKAY;
 				default:
 					return ANSWER_OKAY;
 			}
@@ -257,6 +255,9 @@ int MenuDialog::OnDialogKey(int nKey)
 		return ANSWER_NONE;
 	}
 
+	if(nKey == VK_LBUTTON && IsMouseOverItem() != true)
+		return ANSWER_NONE;
+
 Select:
 	m_Buttons[m_nButton].OnClick(true);
 	m_pDisplay->RequestClear();
@@ -269,6 +270,7 @@ Select:
 		case DIALOG_CANCEL:
 			return ANSWER_CANCEL;
 		case DIALOG_OKAY:
+			return ANSWER_OKAY;
 		default:
 			return ANSWER_OKAY;
 	}

@@ -6,7 +6,7 @@
 #include "ZeroCannon.h"
 #include "BallBuster.h"
 #include "PlayerObj.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "ServerShell.h"
 #include "VectorNorm.h"
 
@@ -38,7 +38,7 @@ bool ZeroCannonWeapon::Attack(WeaponAttack *pAttack)
 // surface is small. The result is always NULL.
 CBaseClass* LaunchZeroCannon(CPlayerObj *pPlayer, WeaponAttack *pAttack, DBYTE nFlags, HOBJECT hOwner)
 {
-	RayHit hit;
+	TraceInfo hit;
 	HOBJECT hPlayer = pPlayer->m_hObject;
 	PlayerWeapon *pWeapon = pPlayer->m_pWeapon;
 	if(!(nFlags & LAUNCH_NOSTATS))
@@ -66,7 +66,7 @@ CBaseClass* LaunchZeroCannon(CPlayerObj *pPlayer, WeaponAttack *pAttack, DBYTE n
 		if(nRays == ZEROCANNON_RAYS)
 			nHitFlags |= 0x10;
 
-		hit.Cast(vPos, vDir, ZEROCANNON_RANGE, INTERSECT_OBJECTS | 0x0c, FilterObject, hOwner, 0x40c3);
+		hit.TraceDir(vPos, vDir, ZEROCANNON_RANGE, INTERSECT_OBJECTS | 0x0c, FilterObject, hOwner, 0x40c3);
 		DVector vRay = vPos - hit.m_vPoint;
 		DVector vPoint = hit.m_vPoint;
 		fTotal += VEC_MAG(vRay);
@@ -89,7 +89,7 @@ CBaseClass* LaunchZeroCannon(CPlayerObj *pPlayer, WeaponAttack *pAttack, DBYTE n
 				if(pAI)
 				{
 					nHitFlags |= 2;
-					hit.Cast(vPoint, vDir, ZEROCANNON_RANGE, INTERSECT_OBJECTS | 0x0e, FilterObject, hOwner, 0x6003);
+					hit.TraceDir(vPoint, vDir, ZEROCANNON_RANGE, INTERSECT_OBJECTS | 0x0e, FilterObject, hOwner, 0x6003);
 					pAI->AddSplat((SplatInfo*)&hit);
 
 					CBallBuster *pBall = CBallBuster::FromObject(pAI);
@@ -111,7 +111,7 @@ CBaseClass* LaunchZeroCannon(CPlayerObj *pPlayer, WeaponAttack *pAttack, DBYTE n
 					if(pTarget)
 					{
 						nHitFlags |= 2;
-						hit.Cast(vPoint, vDir, ZEROCANNON_RANGE, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY, FilterObject, hOwner, 0x6003);
+						hit.TraceDir(vPoint, vDir, ZEROCANNON_RANGE, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY, FilterObject, hOwner, 0x6003);
 						pTarget->AddSplat((SplatInfo*)&hit);
 					}
 				}

@@ -42,10 +42,11 @@ struct GameInfo
 		return m_Levels[nLevel];
 	}
 
-	void		AddLevel(char *pName)
+	// False if the list is full.
+	bool		AddLevel(char *pName)
 	{
 		if(m_nLevels >= MAX_GAME_LEVELS)
-			return;
+			return false;
 		if(!pName)
 			m_Levels[m_nLevels][0] = 0;
 		else
@@ -54,6 +55,7 @@ struct GameInfo
 			m_Levels[m_nLevels][MAX_LEVEL_NAME-1] = 0;
 		}
 		m_nLevels++;
+		return true;
 	}
 
 	int			m_nType;				// +0x00: GAMETYPE_

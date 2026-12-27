@@ -7,7 +7,7 @@
 #include "ClassName.h"
 #include "ExternalData.h"
 #include "PlayerObj.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "ServerShell.h"
 #include "SphereList.h"
 #include "VectorNorm.h"
@@ -49,10 +49,10 @@ void SpiritLanceWeapon::Fire(AimFrame *pAim, HOBJECT hIgnore)
 {
 	bool bImpact = true;
 
-	RayHit hit;
+	TraceInfo hit;
 	DVector vDir = pAim->m_vForward;
 	DVector vPos = pAim->m_vPos;
-	hit.Cast(vPos, vDir, 4000.0f, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY, FilterWorld, hIgnore, 0x4043);
+	hit.TraceDir(vPos, vDir, 4000.0f, INTERSECT_OBJECTS | IGNORE_NONSOLID | INTERSECT_HPOLY, FilterWorld, hIgnore, 0x4043);
 
 	float fWidth = s_fDamageRadius * 1.5f;
 	vPos = hit.m_vPoint;

@@ -141,7 +141,7 @@ void CLeak::InitialUpdate(int nType)
 		prop.GetVector(&vPos, "Pos");
 		prop.GetVector(&vAim, "aim_at");
 		VEC_SUB(vDir, vAim, vPos);
-		NormalizeVector(vDir);
+		vDir.Normalize();
 
 		prop.GetFloat(&fVelocity, "velocity");
 		if(fVelocity < 1.0f)

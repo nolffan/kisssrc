@@ -46,7 +46,7 @@ struct SettingInfo
 	float			*m_pValue;				// +0x48: another place for the value
 	char			*m_pText;				// +0x4c: the same for a text
 	DDWORD			m_nOwner;				// +0x50: for SetConVar2
-	int				m_bKeep;				// +0x54: 1 = the console writes it to the configuration
+	bool			m_bKeep;				// +0x54: 1 = the console writes it to the configuration
 };
 
 // The size is 0x54.

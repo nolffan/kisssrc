@@ -265,7 +265,7 @@ void AvatarHead::Update(float fTime)
 	if(m_nState == HEAD_FADEIN)
 	{
 		m_fTime += fTime;
-		double fAlpha;
+		float fAlpha;
 		if(m_fTime >= m_fDuration)
 		{
 			fAlpha = 1.0f;
@@ -279,7 +279,7 @@ void AvatarHead::Update(float fTime)
 	else if(m_nState == HEAD_FADEOUT)
 	{
 		m_fTime += fTime;
-		double fAlpha;
+		float fAlpha;
 		if(m_fTime >= m_fDuration)
 		{
 			fAlpha = 0.0f;

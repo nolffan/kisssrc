@@ -40,7 +40,7 @@ void PlasmaBallCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessa
 
 
 // Nothing calls it, but AddBallSparks does.
-void AddBallSpark(DVector *pPos, DVector *pDir)					// 0x2004f3f0
+void PlasmaBallCreator::AddBallSpark(DVector *pPos, DVector *pDir)					// 0x2004f3f0
 {
 	SparkSpawn spawn;
 	DRotation rot, rotNew;
@@ -63,7 +63,7 @@ void AddBallSpark(DVector *pPos, DVector *pDir)					// 0x2004f3f0
 
 
 // Nothing calls it.
-void AddBallSparks(DVector *pPos)									// 0x2004f4f0
+void PlasmaBallCreator::AddBallSparks(DVector *pPos)									// 0x2004f4f0
 {
 	for(int i=0; i < 16; i++)
 	{

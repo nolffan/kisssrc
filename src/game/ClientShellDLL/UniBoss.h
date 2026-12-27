@@ -40,7 +40,7 @@ class BossRider : public ObjectEffect
 		void			CreateWheel();								// 0x20048a40
 		void			UpdateWheel();								// 0x20048c60
 		bool			IsHurt();									// 0x20048d80
-		void			AddHandFire(DVector *pPos, DVector *pHand);	// 0x20049230
+		void			AddHandFire(DVector *pPos, DVector *pHand, float fLeft);	// 0x20049230
 		void			GetHeadPos(DVector *pPos, DRotation *pRot);	// 0x20049490
 		void			GetNodePos(DVector *pPos, char *pNode);		// 0x200494f0
 

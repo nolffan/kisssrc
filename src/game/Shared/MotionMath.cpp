@@ -233,7 +233,7 @@ float AimAtHeight(DVector *pDir, DVector *pFrom, DVector *pTo, DVector *pOut)
 	pOut->x = vPos.x - pFrom->x;
 	pOut->y = vPos.y - pFrom->y;
 	pOut->z = vPos.z - pFrom->z;
-	return NormalizeVector(*pOut);
+	return pOut->Normalize();
 }
 
 

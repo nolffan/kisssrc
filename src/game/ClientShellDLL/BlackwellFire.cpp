@@ -156,7 +156,7 @@ void BlackwellFire::Update(float fTime)
 	}
 	m_StartTimer.Update(fTime);
 	if(m_StartTimer.IsActive())
-		OnStartDone();
+		OnStartDone(fTime);
 }
 
 
@@ -165,7 +165,7 @@ void BlackwellFire::Clear()
 }
 
 
-void BlackwellFire::OnStartDone()
+void BlackwellFire::OnStartDone(float fTime)
 {
 }
 

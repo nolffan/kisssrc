@@ -4,7 +4,7 @@
 
 #include "WeaponType.h"
 #include "Random.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "VectorNorm.h"
 #ifndef CLIENTSHELL
 #include "BaseClass.h"
@@ -53,8 +53,8 @@ bool WeaponType::IsBlocked(DVector vFrom, DVector vTo, HOBJECT hTarget)
 	float fLength = vDir.Mag();
 	Normalize(&vDir);
 
-	RayHit hit;
-	hit.Cast(vFrom, vDir, fLength, INTERSECT_OBJECTS | INTERSECT_HPOLY | IGNORE_NONSOLID, FilterWorld, 0, 0x4043);
+	TraceInfo hit;
+	hit.TraceDir(vFrom, vDir, fLength, INTERSECT_OBJECTS | INTERSECT_HPOLY | IGNORE_NONSOLID, FilterWorld, 0, 0x4043);
 #ifdef CLIENTSHELL
 	if(hit.m_hObject != hTarget)
 	{

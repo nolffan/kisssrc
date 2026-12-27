@@ -36,7 +36,7 @@ void PrintInputLock(int nType, DDWORD dwFlags, char *pFormat, ...)		// 0x200d3e6
 	va_start(args, pFormat);
 	_vsnprintf(text, sizeof(text)-1, pFormat, args);
 	_snprintf(message, sizeof(message)-1, "%s, reason: ", s_TypeNames[nType]);
-	for(int i=0; i < sizeof(s_ReasonNames)/sizeof(s_ReasonNames[0]); i++)
+	for(int i=0; i < (int)(sizeof(s_ReasonNames)/sizeof(s_ReasonNames[0])); i++)
 	{
 		if(dwFlags & (1 << i))
 			strcat(message, s_ReasonNames[i]);

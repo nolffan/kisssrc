@@ -25,7 +25,7 @@ void AxisRotation::Setup(DVector *pPoint1, DVector *pPoint2)
 {
 	VEC_COPY(m_vPoint, *pPoint1);
 	VEC_SUB(m_vAxis, *pPoint2, *pPoint1);
-	if(NormalizeVector(m_vAxis) < 0.001f)
+	if(m_vAxis.Normalize() < 0.001f)
 		return;
 
 	float fAngle = (float)acos(VEC_DOT(m_vAxis, g_vUp));
@@ -40,7 +40,7 @@ void AxisRotation::Setup(DVector *pPoint1, DVector *pPoint2)
 
 	DVector vCross;
 	CrossVec(&vCross, &g_vUp, &m_vAxis);
-	NormalizeVector(vCross);
+	vCross.Normalize();
 	Rotation rot(&vCross, -fAngle);
 	rot.GetVectors(&m_vUnknown18, &m_vAxis, &m_vUnknown0c);
 }

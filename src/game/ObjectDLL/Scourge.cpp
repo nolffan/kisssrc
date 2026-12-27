@@ -6,7 +6,7 @@
 #include "BallBuster.h"
 #include "ExternalData.h"
 #include "PlayerObj.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "ServerShell.h"
 #include "Sound.h"
 
@@ -42,10 +42,10 @@ void ScourgeWeapon::Lash(AimFrame *pAim, HOBJECT hIgnore)
 
 	m_Counter.Start();
 
-	RayHit hit;
+	TraceInfo hit;
 	DVector vDir = pAim->m_vForward;
 	DVector vPos = pAim->m_vPos;
-	hit.Cast(vPos, vDir, 4000.0f, INTERSECT_OBJECTS | 0x0c, FilterObject, hIgnore, 0x40c3);
+	hit.TraceDir(vPos, vDir, 4000.0f, INTERSECT_OBJECTS | 0x0c, FilterObject, hIgnore, 0x40c3);
 
 	CBaseClass *pHit = GetObjectOf(hit.m_hObject);
 	CBallBuster *pBall = CBallBuster::FromObject(pHit);

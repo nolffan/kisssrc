@@ -69,7 +69,7 @@ void StripSphere::Update(DVector vPos, DVector vDir, DVector vScale)
 		vRight.x = vDir.z;
 		vRight.z = -vDir.x;
 		vRight.y = 0.0f;
-		NormalizeVector(vRight);
+		vRight.Normalize();
 	}
 
 	Rotation rRot;

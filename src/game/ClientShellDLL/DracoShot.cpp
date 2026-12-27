@@ -11,7 +11,7 @@
 #include "MsgIds.h"
 #include "PlayerEffects.h"
 #include "Random.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "VectorNorm.h"
 #include "WeaponMgr.h"
 
@@ -519,8 +519,8 @@ void DracoShot::FindHit()
 			n += 4;
 		}
 
-		RayHit hit;
-		hit.Cast(pNode->m_vPos, vDir, fLeft, IGNORE_NONSOLID | INTERSECT_HPOLY | 0x08, FilterObject, 0, 0x4043);
+		TraceInfo hit;
+		hit.TraceDir(pNode->m_vPos, vDir, fLeft, IGNORE_NONSOLID | INTERSECT_HPOLY | 0x08, FilterObject, 0, 0x4043);
 		if(hit.m_fFraction != 1.0f)
 		{
 			// Find the node where the flame hits. The nodes after it are off.

@@ -1447,10 +1447,6 @@ SOURCE=.\QuickSand.h
 # End Source File
 # Begin Source File
 
-SOURCE=.\RayCast.h
-# End Source File
-# Begin Source File
-
 SOURCE=.\SaveFile.h
 # End Source File
 # Begin Source File

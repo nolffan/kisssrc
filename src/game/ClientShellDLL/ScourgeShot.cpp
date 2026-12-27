@@ -10,7 +10,7 @@
 #include "MsgIds.h"
 #include "PlayerDecls.h"
 #include "Random.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "Sound.h"
 #include "VectorNorm.h"
 #include "WeaponMgr.h"
@@ -105,8 +105,8 @@ void ScourgeWeapon::Fire(int nIndex, DVector vPos, Rotation rRot)
 		DVector vForward, vUp, vRight;
 		rRot.GetVectors(&vForward, &vUp, &vRight);
 
-		RayHit hit;
-		hit.Cast(vPos, vForward, 4000.0f, INTERSECT_OBJECTS | 0x04, FilterObject, g_pClientDE->GetClientObject(), 0x40c3);
+		TraceInfo hit;
+		hit.TraceDir(vPos, vForward, 4000.0f, INTERSECT_OBJECTS | 0x04, FilterObject, g_pClientDE->GetClientObject(), 0x40c3);
 		DVector vStart = vRight * 10.0f + vPos;
 		ShotMgr::AddShot(&g_ShotMgr, ObjectRef(0), SHOT_SCOURGE, false, NO_SHOT_ID,
 			g_NetClient.m_nID, vStart, hit.m_vPoint, hit.m_Plane.m_Normal, hit.m_hPoly, 0);
@@ -363,8 +363,8 @@ bool ScourgeWeapon::TryGrapple(DVector vPos)
 {
 	if(m_nState == SCOURGE_IDLE)
 	{
-		RayHit hit;
-		hit.Cast(vPos, m_Aim.m_vForward, s_fMaxGrappleDist, INTERSECT_OBJECTS | 0x04, FilterObject, 0, 0x6003);
+		TraceInfo hit;
+		hit.TraceDir(vPos, m_Aim.m_vForward, s_fMaxGrappleDist, INTERSECT_OBJECTS | 0x04, FilterObject, 0, 0x6003);
 		if(!(g_pClientDE->GetObjectUserFlags2(hit.m_hObject) & USERFLAG2_GRAPPLE))
 			return false;
 

@@ -104,7 +104,7 @@ void CWaterLeak::PreCreate(ObjectCreate *pCreate, int nType)
 		m_vDir.x = vAim.x - m_vPos.x;
 		m_vDir.y = vAim.y - m_vPos.y;
 		m_vDir.z = vAim.z - m_vPos.z;
-		NormalizeVector(m_vDir);
+		m_vDir.Normalize();
 		m_fFloor = vFloor.y;
 		prop.GetByte((DBYTE*)&m_bOn, "start_on");
 		prop.GetString256(m_Name, "Name");

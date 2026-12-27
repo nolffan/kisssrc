@@ -7,7 +7,7 @@
 #include "BaseAI.h"
 #include "PlayerObj.h"
 #include "Random.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "Sound.h"
 
 
@@ -22,7 +22,7 @@ FistsWeapon::FistsWeapon(CPlayerObj *pPlayer)
 bool FistsWeapon::Attack(WeaponAttack *pAttack)
 {
 	CBaseClass *pIgnore = (CBaseClass*)m_pPlayer;
-	RayHit hit;
+	TraceInfo hit;
 	CBaseClass *pHit = 0;
 	DVector vPos = pAttack->m_Aim.m_vPos;
 	float fReach = m_pType->m_fReach;
@@ -37,7 +37,7 @@ bool FistsWeapon::Attack(WeaponAttack *pAttack)
 	for(int i = 0; i < 2; i++)
 	{
 		HOBJECT hIgnore = pIgnore ? pIgnore->m_hObject : m_pPlayer->m_hObject;
-		hit.Cast(vPos, pAttack->m_Aim.m_vForward, fReach, INTERSECT_OBJECTS | 0x0e, FilterObject, hIgnore, 0x4043);
+		hit.TraceDir(vPos, pAttack->m_Aim.m_vForward, fReach, INTERSECT_OBJECTS | 0x0e, FilterObject, hIgnore, 0x4043);
 
 		HOBJECT hHit = hit.m_hObject;
 		pHit = (CBaseClass*)CBaseAI::FromHandle(hHit);

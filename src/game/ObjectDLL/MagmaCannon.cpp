@@ -7,7 +7,7 @@
 #include "BallBuster.h"
 #include "PlayerObj.h"
 #include "Random.h"
-#include "RayCast.h"
+#include "Trace.h"
 #include "ServerShell.h"
 
 #define MAX_MAGMA_SHOTS		20
@@ -87,7 +87,7 @@ bool MagmaCannonWeapon::Attack(WeaponAttack *pAttack)
 void MagmaCannonWeapon::Fire(CPlayerObj *pPlayer, WeaponAttack *pAttack, DBYTE nFlags, HOBJECT hIgnore)
 {
 	HOBJECT hPlayer = pPlayer->m_hObject;
-	RayHit hit;
+	TraceInfo hit;
 	float fLeft = m_pType->m_fRange;
 	float fRange = fLeft;
 	float fDamageLeft = m_pType->m_fMaxDamage;
@@ -104,7 +104,7 @@ void MagmaCannonWeapon::Fire(CPlayerObj *pPlayer, WeaponAttack *pAttack, DBYTE n
 		DVector vDir = pAttack->m_Aim.m_vForward;
 		DamageInfo damage;
 
-		hit.Cast(vPos, vDir, fLeft, INTERSECT_OBJECTS | 0x0c, FilterObject, hIgnore, 0x4443);
+		hit.TraceDir(vPos, vDir, fLeft, INTERSECT_OBJECTS | 0x0c, FilterObject, hIgnore, 0x4443);
 
 		if(hit.m_hObject != hIgnore)
 		{

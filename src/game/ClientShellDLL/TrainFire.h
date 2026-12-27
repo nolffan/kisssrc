@@ -50,7 +50,7 @@ class FlameTail
 		void			Setup(DVector *pPos, DVector *pDir, float fMaxLength, float fMinLength, float fHalfWidth, float fWaveSpeed, float fPhase, float fLengthSpeed);	// 0x20052230
 		void			Update(DVector *pPos, DVector *pDir, float fTime);	// 0x20052290
 
-		void			AddLines();									// 0x20051870
+		void			AddLines(float fTime);						// 0x20051870
 		void			SetLines(float fWave);						// 0x20051ac0
 		void			SetPoints(DVector *pPos, DVector *pDir, float fLength);	// 0x20051dd0
 		void			Create(DVector *pPos, DVector *pDir, float fLength);	// 0x200520e0

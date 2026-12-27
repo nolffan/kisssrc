@@ -397,8 +397,7 @@ void PlayerMenu::Term()
 		if(m_pItems[i])
 		{
 			m_pItems[i]->Term();
-			delete m_pItems[i];
-			m_pItems[i] = 0;
+			SAFE_DELETE(m_pItems[i]);
 		}
 	}
 
@@ -473,12 +472,12 @@ void PlayerMenu::Draw(HSURFACE hDest)
 		{
 			HueToColor(s_fHue, s_fLight, &m_pView->m_vColor);
 			m_pView->UpdateColor(&m_pView->m_vColor);
-			s_fOldHue = s_fHue;
-			s_fOldLight = s_fLight;
 		}
+		s_fOldHue = s_fHue;
+		s_fOldLight = s_fLight;
 		m_pView->Update();
-		DrawView();
 	}
+	DrawView();
 	g_pClientDE->StartOptimized2D();
 }
 

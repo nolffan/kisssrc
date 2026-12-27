@@ -118,7 +118,7 @@ class BlackwellFire
 		void			HandleMessage(int nMessage, HMESSAGEREAD hMessage);	// 0x2004b910
 		void			Update(float fTime);						// 0x2004b9d0
 		void			Clear();									// 0x2004ba50
-		void			OnStartDone();								// 0x2004ba60
+		void			OnStartDone(float fTime);					// 0x2004ba60
 		bool			UpdateSmoke(float fTime);					// 0x2004ba70
 		bool			UpdateBurst(float fTime);					// 0x2004bc60
 		bool			UpdateFountain(float fTime);				// 0x2004be30

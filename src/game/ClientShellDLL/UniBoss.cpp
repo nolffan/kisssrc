@@ -288,13 +288,14 @@ void BossRider::Update(float fTime)
 		AddEffect(spawn.Create());
 	}
 	while(m_LeftTracker.GetNext(&vPos, &fLeft, &fFraction) == true)
-		AddHandFire(&vPos, &m_vLeftHand);
+		AddHandFire(&vPos, &m_vLeftHand, fLeft);
 	while(m_RightTracker.GetNext(&vPos, &fLeft, &fFraction) == true)
-		AddHandFire(&vPos, &m_vRightHand);
+		AddHandFire(&vPos, &m_vRightHand, fLeft);
 }
 
 
-void BossRider::AddHandFire(DVector *pPos, DVector *pHand)
+// fLeft is not used.
+void BossRider::AddHandFire(DVector *pPos, DVector *pHand, float fLeft)
 {
 	float fFollow = 0.9f;
 	if(IsHurt() == true)

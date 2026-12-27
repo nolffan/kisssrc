@@ -51,8 +51,8 @@ void BladeDiscCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessag
 		pDisc->m_pSprite = new NodeSprite;
 		if(pDisc->m_pSprite)
 		{
-			pDisc->m_pSprite->Setup(object.m_hObject, SFX_NODESPRITE, g_pNodeIndices->Find("root"),
-				g_pSpriteIndices->Find("sprites/flares/redflare.spr"), 0.0f, 0.0f);
+			pDisc->m_pSprite->Setup(object.m_hObject, SFX_NODESPRITE, g_pNodeIndices->FindFile("root"),
+				g_pSpriteIndices->FindFile("sprites/flares/redflare.spr"), 0.0f, 0.0f);
 			g_pClientDE->SetObjectColor(pDisc->m_pSprite->m_hObject, 1.0f, 1.0f, 1.0f, 0.0f);
 			pDisc->m_pSprite->m_fEndTime = 0.0f;
 			pDisc->m_pSprite->SetFadeInTime(0.25f);

@@ -142,7 +142,6 @@ class CClientShell : public CClientShellDE
 		DDWORD			GetControlFlags();					// 0x200cddd0: CONTROL_
 		void			SetPlayerSpeed(float fSpeed);			// 0x200cdde0
 		bool			IsInWater();						// 0x200cde20: the camera is in a container with effects
-		void			CreateMarker(DVector *pPos);		// 0x200cde30
 		void			StartSavePicture();					// 0x200cdfc0
 		void			UpdateSavePicture();				// 0x200ce010
 		void			ToggleNoClip();						// 0x200c3850
