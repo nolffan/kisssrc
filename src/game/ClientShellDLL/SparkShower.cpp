@@ -11,6 +11,11 @@ static SparkShowerCreator	g_SparkShowers;
 static SfxRegister			g_RegisterSparkShowers(SFX_SPARKSHOWER, &g_SparkShowers);
 
 
+SparkShowerCreator::SparkShowerCreator()
+{
+}
+
+
 void SparkShowerCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPos, vDir;

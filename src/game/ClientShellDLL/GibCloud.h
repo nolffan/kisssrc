@@ -27,7 +27,7 @@ class GibCloud
 		Canvas			*m_pCanvas;					// +0x00
 };
 
-class GibCloudCreator : public SfxListCreatorBase<GibCloud>
+class GibCloudCreator : public SfxCreator
 {
 	public:
 
@@ -36,10 +36,12 @@ class GibCloudCreator : public SfxListCreatorBase<GibCloud>
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x200604c0
 		virtual void	Update(float fTime);						// 0x20060720
-		// Clear: 0x200607c0
+		virtual void	Clear()			{m_List.DeleteAll();}		// 0x200607c0
 
 		// pMin and pMax are the box of the body. The function changes the three vectors.
 		virtual void	CreateCloud(DVector *pPos, DVector *pMin, DVector *pMax, float fScale);	// 0x20060540
+
+		OwnerPtrList<GibCloud>	m_List;			// +0x04
 };
 
 extern GibCloudCreator	g_GibClouds;		// 0x201a0f10

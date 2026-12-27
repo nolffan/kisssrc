@@ -23,13 +23,6 @@ BEGIN_CLASS(CScriptRunner)
 END_CLASS_DEFAULT(CScriptRunner, CBaseClass, NULL, NULL)
 
 
-CScriptMgr::CScriptMgr() : CBaseClass(OT_NORMAL)
-{
-	m_bLoaded = false;
-	m_pMaster = 0;
-}
-
-
 CScriptMgr::~CScriptMgr()
 {
 	m_Scripts.DeleteItems();
@@ -85,12 +78,6 @@ void CScriptMgr::Update()
 
 	g_pServerDE->SetNextUpdate(m_hObject, 0.0f);
 	g_pServerDE->SetObjectState(m_hObject, OBJSTATE_INACTIVE);
-}
-
-
-CScriptRunner::CScriptRunner() : CBaseClass(OT_NORMAL)
-{
-	m_bDone = false;
 }
 
 

@@ -14,6 +14,23 @@ static PlayerSoundCreator	g_PlayerSounds;
 static SfxRegister			g_RegisterPlayerSounds(SFX_PLAYERSOUND, &g_PlayerSounds);
 
 
+PlayerSoundCreator::PlayerSoundCreator()
+{
+	memset(m_hObjects, 0, sizeof(m_hObjects));
+	for(int i=0; i < MAX_PLAYERSOUNDS; i++)
+	{
+		m_hObjects[i] = 0;
+		m_nSounds[i] = -1;
+		m_hSounds[i] = 0;
+	}
+}
+
+
+PlayerSoundCreator::~PlayerSoundCreator()
+{
+}
+
+
 void PlayerSoundCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	int i;

@@ -363,7 +363,7 @@ class PickupItemCreator : public SfxCreator
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x2007bbd0
 		virtual void	Clear()				{m_List.DeleteAll();}	// 0x2007bc50
 
-		OwnerPtrList<PickupItem>	m_List;			// +0x04
+		OwnerPtrList<PickupItem>	m_List;			// +0x04, ~: 0x2007e8b0
 };
 
 #endif  // __PICKUPITEM_H__

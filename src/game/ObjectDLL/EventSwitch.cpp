@@ -14,6 +14,7 @@ class CCinematicEventSwitchUse : public CCinematicEvent
 
 						CCinematicEventSwitchUse()	{}
 						CCinematicEventSwitchUse(char *pName);
+						~CCinematicEventSwitchUse();	// 0x100bd4e0
 
 		virtual char*	GetName()	{return "CCinematicEventSwitchUse";}	// 0x100bd480
 		virtual void	Start();				// 0x100bd4f0
@@ -34,6 +35,14 @@ REGISTER_EVENT(CCinematicEventSwitchUse)
 CCinematicEventSwitchUse::CCinematicEventSwitchUse(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventSwitchUse::~CCinematicEventSwitchUse   [0x100bd4e0]
+// ----------------------------------------------------------------------- //
+CCinematicEventSwitchUse::~CCinematicEventSwitchUse()
+{
 }
 
 
@@ -93,6 +102,7 @@ class CCinematicEventSwitchBack : public CCinematicEvent
 
 						CCinematicEventSwitchBack()	{}
 						CCinematicEventSwitchBack(char *pName);
+						~CCinematicEventSwitchBack();	// 0x100bd770
 
 		virtual char*	GetName()	{return "CCinematicEventSwitchBack";}	// 0x100bd710
 		virtual void	Start();				// 0x100bd780
@@ -113,6 +123,14 @@ REGISTER_EVENT(CCinematicEventSwitchBack)
 CCinematicEventSwitchBack::CCinematicEventSwitchBack(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventSwitchBack::~CCinematicEventSwitchBack   [0x100bd770]
+// ----------------------------------------------------------------------- //
+CCinematicEventSwitchBack::~CCinematicEventSwitchBack()
+{
 }
 
 
@@ -172,6 +190,7 @@ class CCinematicEventSwitchReset : public CCinematicEvent
 
 						CCinematicEventSwitchReset()	{}
 						CCinematicEventSwitchReset(char *pName);
+						~CCinematicEventSwitchReset();	// 0x100bd9d0
 
 		virtual char*	GetName()	{return "CCinematicEventSwitchReset";}	// 0x100bd970
 		virtual void	Start();				// 0x100bd9e0
@@ -192,6 +211,14 @@ REGISTER_EVENT(CCinematicEventSwitchReset)
 CCinematicEventSwitchReset::CCinematicEventSwitchReset(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventSwitchReset::~CCinematicEventSwitchReset   [0x100bd9d0]
+// ----------------------------------------------------------------------- //
+CCinematicEventSwitchReset::~CCinematicEventSwitchReset()
+{
 }
 
 

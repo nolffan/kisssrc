@@ -59,12 +59,18 @@ static TicklerHeadCreator	g_TicklerHeads;
 static SfxRegister			g_RegisterTicklerHeads(SFX_TICKLERHEAD, &g_TicklerHeads);
 
 
+TicklerHeadCreator::~TicklerHeadCreator()
+{
+	DeletePool();
+}
+
+
 void TicklerHeadCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	g_TickCounters.Start(g_nTickerHeadTicks);
 	TicklerHead *pHead = m_pPool->Alloc();
 	if(pHead)
-		pHead->Setup(object.m_hObject);
+		pHead->Setup(object);
 	g_TickCounters.Stop(g_nTickerHeadTicks);
 }
 
@@ -99,22 +105,22 @@ void TicklerHead::AddPart(HLOCALOBJ hObject, HLOCALOBJ hLines, TicklerPart *pPar
 }
 
 
-void TicklerHead::Setup(HLOCALOBJ hObject)
+void TicklerHead::Setup(ObjectRef object)
 {
 	DVector vPos;
 
-	m_hObject = hObject;
+	m_hObject = object.m_hObject;
 	ObjectCreate create(OT_LINESYSTEM);
 	*create.m_pFlags = FLAG_VISIBLE | 2 | FLAG_SPRITECHROMAKEY;
 	create.SetSkinName("sprites/beams/ticklerhead.spr");
-	g_pClientDE->GetObjectPos(hObject, &vPos);
+	g_pClientDE->GetObjectPos(object.m_hObject, &vPos);
 	create.SetPos(vPos);
 	m_hLines = CreateObject(&create);
 	if(!m_hLines)
 		return;
 
 	for(int i=0; i < NUM_TICKLERPARTS; i++)
-		AddPart(hObject, m_hLines, &s_Parts[i]);
+		AddPart(object.m_hObject, m_hLines, &s_Parts[i]);
 }
 
 

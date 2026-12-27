@@ -10,6 +10,18 @@ static HeartbeatCreator	g_Heartbeats;
 static SfxRegister		g_RegisterHeartbeats(SFX_HEARTBEAT, &g_Heartbeats);
 
 
+HeartbeatCreator::HeartbeatCreator()
+{
+	for(int i=0; i < MAX_HEARTBEATS; i++)
+		m_Beats[i].m_nType = 0;
+}
+
+
+HeartbeatCreator::~HeartbeatCreator()
+{
+}
+
+
 void HeartbeatCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DBYTE nPlayer = g_pClientDE->ReadFromMessageByte(hMessage);

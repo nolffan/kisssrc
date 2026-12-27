@@ -12,6 +12,17 @@ static SfxRegister			g_RegisterGib(SFX_GIBPLAYER, &g_PlayerRespawn);					// 0x20
 static SfxRegister			g_RegisterRespawn(SFX_RESPAWNPLAYER, &g_PlayerRespawn);			// 0x201bf7f8
 
 
+PlayerRespawnCreator::PlayerRespawnCreator()
+{
+	m_nSprite = -1;
+}
+
+
+PlayerRespawnCreator::~PlayerRespawnCreator()
+{
+}
+
+
 void PlayerRespawnCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DBYTE nPlayer = g_pClientDE->ReadFromMessageByte(hMessage);

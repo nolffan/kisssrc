@@ -52,6 +52,23 @@ void SetWaterSprite(char *pName, char *pSpriteName)
 }
 
 
+void DeleteWaterSprites()
+{
+	while(s_Sprites.m_pFirst)
+	{
+		LinkNode<WaterSprite> *pNext = s_Sprites.m_pFirst->m_pNext;
+		if(s_Sprites.m_pFirst->m_pItem)
+		{
+			delete s_Sprites.m_pFirst->m_pItem;
+			s_Sprites.m_pFirst->m_pItem = 0;
+		}
+		delete s_Sprites.m_pFirst;
+		s_Sprites.m_pFirst = pNext;
+	}
+	s_Sprites.m_nItems = 0;
+}
+
+
 bool IsSameWaterName(char *pName, WaterSprite *pSprite)
 {
 	if(!pName || !pSprite)

@@ -37,7 +37,7 @@ class TorchFire : public ObjectEffect
 		EmitTracker		m_Tracker;					// +0x7c
 };
 
-class TorchFireCreator : public SfxListCreator<TorchFire>
+class TorchFireCreator : public SfxCreator
 {
 	public:
 
@@ -51,8 +51,9 @@ class TorchFireCreator : public SfxListCreator<TorchFire>
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2005a310
 		virtual void	Update(float fTime);						// 0x2005a560
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x2005a630
-		// Clear: 0x2005a6a0
+		virtual void	Clear()			{m_List.DeleteAll();}		// 0x2005a6a0
 
+		OwnerPtrList<TorchFire>	m_List;			// +0x04, ~: 0x2005aac0
 		DDWORD			m_nFrame;					// +0x10
 };
 

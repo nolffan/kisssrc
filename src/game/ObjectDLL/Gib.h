@@ -15,6 +15,7 @@ class CGib : public CBaseClass
 		static CGib*	Create(ObjectCreateStruct *pStruct);			// 0x100db460
 
 						CGib(DBYTE nType=OT_MODEL);						// 0x100db4b0
+		virtual			~CGib();	// 0x100db520
 
 		void			PreCreate(ObjectCreate *pCreate, int nType);	// 0x100db630
 		void			InitialUpdate(int nType);						// 0x100db660

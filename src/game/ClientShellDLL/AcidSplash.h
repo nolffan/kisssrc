@@ -13,6 +13,8 @@ class AcidSplashCreator : public SfxCreator
 {
 	public:
 
+						AcidSplashCreator();	// 0x2003dfd0
+
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2003dfe0
 
 		void			AddDrop(DVector *pPos, DVector *pDir);		// 0x2003e040: does not use pDir

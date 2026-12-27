@@ -63,7 +63,7 @@ class GrinderBlastCreator : public SfxTimedPoolCreator<GrinderBlast>
 	public:
 
 						GrinderBlastCreator()	{m_pPool = new ActivePool<GrinderBlast>(32);}	// 0x2003ea70
-						~GrinderBlastCreator()	{DeletePool();}		// 0x2003eb90
+						~GrinderBlastCreator();		// 0x2003eb90
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2003ebc0
 		// Update: 0x2003ec70, OnObjectRemove: 0x2003ed70, Clear: 0x2003ed80

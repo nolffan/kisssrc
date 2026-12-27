@@ -13,6 +13,7 @@ class CStumpFireball : public CBaseProjectile
 	public:
 
 						CStumpFireball(DBYTE nType=OT_MODEL);			// 0x100a9c50
+						~CStumpFireball();	// 0x100a9ca0
 
 		static CStumpFireball*	Create(ObjectCreateStruct *pStruct);	// 0x100a9c00
 

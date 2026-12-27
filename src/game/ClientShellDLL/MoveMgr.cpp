@@ -1483,8 +1483,7 @@ void MoveMgr::OnModelKey(HLOCALOBJ hObj, ArgList *pArgs)
 {
 	if(hObj == m_hObject)
 	{
-		volatile char **ppArgs = (volatile char**)pArgs->argv;
-		ppArgs;
+		char ** volatile ppArgs = pArgs->argv;		// not used
 	}
 }
 

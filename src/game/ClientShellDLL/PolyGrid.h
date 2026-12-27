@@ -71,7 +71,7 @@ class GridSines
 						GridSines();								// 0x200591e0
 };
 
-class PolyGridCreator : public SfxListCreator<PolyGrid>
+class PolyGridCreator : public SfxCreator
 {
 	public:
 
@@ -80,8 +80,10 @@ class PolyGridCreator : public SfxListCreator<PolyGrid>
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x200592c0
 		virtual void	Update(float fTime);						// 0x20059390
-		// OnObjectRemove: 0x200593c0
-		// Clear: 0x20059430
+		virtual void	OnObjectRemove(ObjectRef &object);			// 0x200593c0
+		virtual void	Clear()			{m_List.DeleteAll();}		// 0x20059430
+
+		OwnerPtrList<PolyGrid>	m_List;			// +0x04, ~: 0x2005a130
 };
 
 #endif  // __POLYGRID_H__

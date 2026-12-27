@@ -45,6 +45,5 @@ class SafeRef
 		HOBJECT			m_hObject;
 };
 
-void	ClearSafeRefs();
 
 #endif  // __SAFEREF_H__

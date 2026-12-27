@@ -16,6 +16,11 @@ static FlashEffectCreator	g_FlashEffects;											// 0x201bf7e8
 static SfxRegister			g_RegisterFlashEffects(SFX_FLASH, &g_FlashEffects);		// 0x201bf7e0
 
 
+FlashEffectCreator::~FlashEffectCreator()
+{
+}
+
+
 // Retail does not delete the effect if the list is full.
 void FlashEffectCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {

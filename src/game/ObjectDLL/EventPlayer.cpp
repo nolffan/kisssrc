@@ -16,6 +16,7 @@ class CCinematicEventPlayer : public CCinematicEvent
 
 						CCinematicEventPlayer()	{}
 						CCinematicEventPlayer(char *pCommand);
+						~CCinematicEventPlayer()	{}	// 0x100c1a20
 
 		virtual char*	GetName()	{return "CCinematicEventPlayer";}	// 0x100c1a30
 		virtual void	Start();				// 0x100c1a80

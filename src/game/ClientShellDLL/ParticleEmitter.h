@@ -65,7 +65,7 @@ class ParticleEmitterCreator : public SfxPoolCreator<ParticleEmitter>
 	public:
 
 						ParticleEmitterCreator()	{m_pPool = new ActivePool<ParticleEmitter>(256);}	// 0x20057660
-						~ParticleEmitterCreator()	{DeletePool();}	// 0x200577f0
+						~ParticleEmitterCreator();		// 0x200577f0
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20057820
 		// Update: 0x20057a10

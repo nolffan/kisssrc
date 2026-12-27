@@ -16,6 +16,14 @@ CGenericTarget::CGenericTarget(DBYTE nType) : CBaseClass(nType)
 }
 
 
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CGenericTarget::~CGenericTarget   [0x100db280]
+// ----------------------------------------------------------------------- //
+CGenericTarget::~CGenericTarget()
+{
+}
+
+
 void CGenericTarget::PreCreate(ObjectCreate *pCreate, int nType)
 {
 	CBaseClass::PreCreate(pCreate, nType);

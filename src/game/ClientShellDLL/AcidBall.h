@@ -29,10 +29,10 @@ class AcidBall : public ObjectEffect
 		DVector			m_vPos;						// +0x10
 		EmitTracker		m_Tracker;					// +0x1c
 		VelocityTracker	m_Velocity;					// +0x44
-		OwnerPtrList<Particle>	m_Particles;		// +0x5c
+		OwnerPtrList<Particle>	m_Particles;		// +0x5c, ~: 0x2003dee0
 };
 
-class AcidBallCreator : public SfxListCreator<AcidBall>
+class AcidBallCreator : public SfxCreator
 {
 	public:
 
@@ -41,7 +41,9 @@ class AcidBallCreator : public SfxListCreator<AcidBall>
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2003d7f0
 		virtual void	Update(float fTime);						// 0x2003d8e0
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x2003d910
-		// Clear: 0x2003d980
+		virtual void	Clear()			{m_List.DeleteAll();}		// 0x2003d980
+
+		OwnerPtrList<AcidBall>	m_List;			// +0x04, ~: 0x2003df30
 };
 
 #endif  // __ACIDBALL_H__

@@ -233,7 +233,7 @@ class AIStuck
 			Reset(pPos, pForward, fTime);
 		}
 
-		void			Save(HMESSAGEWRITE hWrite);
+		void			Save(HMESSAGEWRITE hWrite);		// in BaseAI.cpp
 		void			Load(HMESSAGEREAD hRead);
 
 		DVector			m_vPos;				// +0x00

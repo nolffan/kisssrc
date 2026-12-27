@@ -34,14 +34,14 @@ class FlashEffectCreator : public SfxCreator
 	public:
 
 						FlashEffectCreator()	{m_List.Create(MAX_FLASH_EFFECTS);}	// 0x2007aa40
-						// The destructor is at 0x2007aad0.
+						~FlashEffectCreator();	// 0x2007aad0
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2007ab30
 		virtual void	Update(float fTime);						// 0x2007abd0
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x2007ac10
 		virtual void	Clear()					{m_List.DeleteAll();}	// 0x2007ac90
 
-		OwnerPtrList<FlashEffect>	m_List;			// +0x04
+		OwnerPtrList<FlashEffect>	m_List;			// +0x04, ~: 0x2007b250
 };
 
 #endif  // __FLASHEFFECT_H__

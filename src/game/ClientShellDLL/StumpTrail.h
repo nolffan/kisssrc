@@ -36,7 +36,7 @@ class StumpTrail : public ObjectEffect
 		OwnerPtrList<Particle>	m_Particles;		// +0x5c: if it is off
 };
 
-class StumpTrailCreator : public SfxListCreator<StumpTrail>
+class StumpTrailCreator : public SfxCreator
 {
 	public:
 
@@ -45,7 +45,9 @@ class StumpTrailCreator : public SfxListCreator<StumpTrail>
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20042a30
 		virtual void	Update(float fTime);						// 0x20042b30
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x20042b60
-		// Clear: 0x20042bd0
+		virtual void	Clear()			{m_List.DeleteAll();}		// 0x20042bd0
+
+		OwnerPtrList<StumpTrail>	m_List;			// +0x04, ~: 0x200431f0
 };
 
 #endif  // __STUMPTRAIL_H__

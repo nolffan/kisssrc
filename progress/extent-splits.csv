@@ -176,3 +176,5 @@ object.lto,0x1010c230,"a function that nothing calls: the function in front ends
 object.lto,0x1010d6c0,"a function that nothing calls: the function in front ends at 0x1010d6bf with `ret`"
 client.exe,0x1cdfa80,"a function that nothing calls (model.cpp): 0x1cdfa7c is the last `ret` of Model::RemoveRemovableNodes; 0x1cdfa80 makes its own exception frame"
 client.exe,0x1ce4810,"a function that nothing calls (model.cpp): the function in front ends with `ret`, then padding to 16; 0x1ce4810 has its own stack arguments"
+client.exe,0x1ce05a0,"a function that nothing calls: 0x1ce0598 is the `ret` of ModelFrameRef::IsValid (model.cpp), then padding to 16"
+client.exe,0x1ce05b0,"a function that nothing calls: 0x1ce05ae is the `ret` of ModelFrameRef::GetPrevAnim (model.cpp), then padding"

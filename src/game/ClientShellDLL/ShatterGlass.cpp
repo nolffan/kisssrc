@@ -165,6 +165,14 @@ bool GlassShard::IsDone()
 }
 
 
+ShatterGlassCreator::ShatterGlassCreator()
+{
+	for(int i=0; i < MAX_SHARDS; i++)
+		m_pShards[i] = 0;
+	m_nNext = 0;
+}
+
+
 void ShatterGlassCreator::AddShard(GlassShard *pShard)
 {
 	if(m_pShards[m_nNext])

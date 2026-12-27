@@ -66,7 +66,7 @@ class JackInTheBoxList
 	public:
 
 					JackInTheBoxList();					// 0x100ca620
-					~JackInTheBoxList()					{}
+					~JackInTheBoxList();
 
 		void		Add(ObjectRef hBox);				// 0x100ca640
 		void		Remove(ObjectRef hBox);				// 0x100ca660

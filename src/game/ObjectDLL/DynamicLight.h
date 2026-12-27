@@ -13,7 +13,6 @@ class CDynamicLight : public CBaseClass
 	public:
 
 						CDynamicLight(DBYTE nType=OT_NORMAL);	// 0x10039250
-		virtual			~CDynamicLight()	{}
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType);		// 0x10039270
 		virtual void	InitialUpdate(int nType);							// 0x10039290

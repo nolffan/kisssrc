@@ -14,6 +14,7 @@ class CCinematicEventLetterbox : public CCinematicEvent
 
 						CCinematicEventLetterbox()	{}
 						CCinematicEventLetterbox(bool bOn);
+						~CCinematicEventLetterbox();	// 0x100b7470
 
 		virtual char*	GetName()	{return "CCinematicEventLetterbox";}	// 0x100b7440
 		virtual void	Start();				// 0x100b7480
@@ -34,6 +35,14 @@ REGISTER_EVENT(CCinematicEventLetterbox)
 CCinematicEventLetterbox::CCinematicEventLetterbox(bool bOn)
 {
 	m_bOn = bOn;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventLetterbox::~CCinematicEventLetterbox   [0x100b7470]
+// ----------------------------------------------------------------------- //
+CCinematicEventLetterbox::~CCinematicEventLetterbox()
+{
 }
 
 

@@ -72,8 +72,8 @@ struct Setting
 	bool			IsOn()
 	{
 		if(m_bLinked == true && m_pInfo && m_pInfo->m_pValue)
-			return *m_pInfo->m_pValue != 0.0f;
-		return m_fValue != 0.0f;
+			return *m_pInfo->m_pValue == 0.0f ? false : true;
+		return m_fValue == 0.0f ? false : true;
 	}
 
 	bool			IsOff()
@@ -156,9 +156,9 @@ class ClientSettings
 		void			Save(DStream *pStream);								// 0x200dc250
 		void			Load(DStream *pStream);								// 0x200dc2a0
 
-		DBOOL			IsOn(Setting *pSetting)								// 0x20007c70
+		bool			IsOn(Setting *pSetting)								// 0x20007c70
 		{
-			return pSetting->GetValue() != 0.0f;
+			return pSetting->IsOn();
 		}
 
 		// +0x0000: 0 c_MouseLook, 1 c_MouseInvert, 2 c_MouseSensitivity,

@@ -29,6 +29,11 @@ CJumpStart::CJumpStart() : CBaseClass(OT_NORMAL)
 }
 
 
+CJumpStart::~CJumpStart()
+{
+}
+
+
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	CJumpStart::PreCreate   [0x1008ef40]
 // ----------------------------------------------------------------------- //

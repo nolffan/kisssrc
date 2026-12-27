@@ -1,8 +1,9 @@
 // SafeRef.cpp -- a handle that follows an object when the object gets a new handle.
 //
-// object.lto 0x100f9320 to 0x100f9670. The names are ours.
+// object.lto 0x100f92e0 to 0x100f9670. The names are ours.
 
 #include <math.h>
+#include <string.h>
 #include "SafeRef.h"
 
 #define SAFEREF_TABLE_SIZE	4096
@@ -16,27 +17,39 @@ struct SafeRefNode
 	SafeRefNode		*m_pNext;
 };
 
-static SafeRefNode	*g_SafeRefs[SAFEREF_TABLE_SIZE];		// 0x101696a0
+// The table of all references. The names are ours.
+class SafeRefTable
+{
+	public:
+
+					SafeRefTable()			// 0x100f92f0
+					{
+						memset(m_pNodes, 0, sizeof(m_pNodes));
+					}
+
+					~SafeRefTable()			// 0x100f9320
+					{
+						for(int i=0; i < SAFEREF_TABLE_SIZE; i++)
+						{
+							while(m_pNodes[i])
+							{
+								SafeRefNode *pNext = m_pNodes[i]->m_pNext;
+								SAFE_DELETE(m_pNodes[i]);
+								m_pNodes[i] = pNext;
+							}
+						}
+					}
+
+		SafeRefNode	*m_pNodes[SAFEREF_TABLE_SIZE];
+};
+
+static SafeRefTable	s_Table;			// 0x101696a0
 
 
 static inline int HashHandle(HOBJECT hObject)
 {
 	float fHash = ((DDWORD)hObject & 0xffff) * 0.618034f;
 	return (int)((fHash - (float)floor(fHash)) * (float)SAFEREF_TABLE_SIZE);
-}
-
-
-void ClearSafeRefs()
-{
-	for(int i=0; i < SAFEREF_TABLE_SIZE; i++)
-	{
-		while(g_SafeRefs[i])
-		{
-			SafeRefNode *pNext = g_SafeRefs[i]->m_pNext;
-			SAFE_DELETE(g_SafeRefs[i]);
-			g_SafeRefs[i] = pNext;
-		}
-	}
 }
 
 
@@ -63,8 +76,8 @@ void SafeRef::Link()
 		SafeRefNode *pNode = new SafeRefNode;
 		pNode->m_pRef = this;
 		pNode->m_hObject = hObject;
-		pNode->m_pNext = g_SafeRefs[i];
-		g_SafeRefs[i] = pNode;
+		pNode->m_pNext = s_Table.m_pNodes[i];
+		s_Table.m_pNodes[i] = pNode;
 	}
 }
 
@@ -76,14 +89,14 @@ void SafeRef::Unlink()
 	if(hObject)
 	{
 		int i = HashHandle(hObject);
-		SafeRefNode *pNode = g_SafeRefs[i];
+		SafeRefNode *pNode = s_Table.m_pNodes[i];
 		if(pNode)
 		{
 			if(pNode->m_pRef == this && pNode->m_hObject == hObject)
 			{
 				SafeRefNode *pNext = pNode->m_pNext;
 				delete pNode;
-				g_SafeRefs[i] = pNext;
+				s_Table.m_pNodes[i] = pNext;
 				return;
 			}
 
@@ -107,7 +120,7 @@ void SafeRef::Unlink()
 inline SafeRef* TakeSafeRef(HOBJECT hObject)
 {
 	int i = HashHandle(hObject);
-	SafeRefNode *pNode = g_SafeRefs[i];
+	SafeRefNode *pNode = s_Table.m_pNodes[i];
 	if(!pNode)
 		return 0;
 
@@ -116,7 +129,7 @@ inline SafeRef* TakeSafeRef(HOBJECT hObject)
 		SafeRef *pRef = pNode->m_pRef;
 		SafeRefNode *pNext = pNode->m_pNext;
 		delete pNode;
-		g_SafeRefs[i] = pNext;
+		s_Table.m_pNodes[i] = pNext;
 		return pRef;
 	}
 

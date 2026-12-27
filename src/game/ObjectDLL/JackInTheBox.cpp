@@ -333,7 +333,7 @@ void jackInTheBox_t::TouchNotify(ObjectRef hObject, float fForce)
 	}
 
 	float fDot = vVel.Dot(info.m_Plane.m_Normal);
-	DVector vNormal = info.m_Plane.m_Normal * DVector(fDot, fDot, fDot);
+	DVector vNormal = info.m_Plane.m_Normal * DVector(fDot);
 	DVector vBounce = vVel - vNormal * 2.0f;
 	vVel = vBounce * 0.45f;
 	g_pPhysicsLT->SetVelocity(m_hObject, &vVel);
@@ -445,6 +445,11 @@ JackInTheBoxList::JackInTheBoxList()
 {
 	memset(this, 0, sizeof(*this));
 	Clear();
+}
+
+
+JackInTheBoxList::~JackInTheBoxList()
+{
 }
 
 

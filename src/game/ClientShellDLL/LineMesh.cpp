@@ -10,6 +10,12 @@ static LineMeshCreator	g_LineMeshes;
 static SfxRegister		g_RegisterLineMeshes(SFX_LINEMESH, &g_LineMeshes);
 
 
+LineMeshCreator::~LineMeshCreator()
+{
+	DeletePool();
+}
+
+
 void LineMeshCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPoints[MAX_LINEPOINTS];

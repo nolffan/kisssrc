@@ -14,8 +14,8 @@ class PlayerViewCreator : public SfxCreator
 {
 	public:
 
-						PlayerViewCreator()		{}					// 0x20063050
-						~PlayerViewCreator()	{Clear();}			// 0x20063060
+						PlayerViewCreator();		// 0x20063050
+						~PlayerViewCreator();		// 0x20063060
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20063070
 		virtual void	Update(float fTime);						// 0x200631e0

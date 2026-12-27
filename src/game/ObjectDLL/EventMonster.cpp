@@ -21,6 +21,7 @@ class CCinematicEventWakeMonsterGroup : public CCinematicEvent
 
 						CCinematicEventWakeMonsterGroup()	{}
 						CCinematicEventWakeMonsterGroup(char *pGroup);
+						~CCinematicEventWakeMonsterGroup()	{}	// 0x100c23b0
 
 		virtual char*	GetName()	{return "CCinematicEventWakeMonsterGroup";}	// 0x100c23c0
 		virtual void	Start();				// 0x100c2690
@@ -41,6 +42,7 @@ class CCinematicEventDisableAI : public CCinematicEvent
 
 						CCinematicEventDisableAI()	{}
 						CCinematicEventDisableAI(char *pName, bool bDisable);
+						~CCinematicEventDisableAI()	{}	// 0x100c24f0
 
 		virtual char*	GetName()	{return "CCinematicEventDisableAI";}	// 0x100c2500
 		virtual void	Start();				// 0x100c28a0
@@ -62,6 +64,7 @@ class CCinematicEventDisableTargetting : public CCinematicEvent
 
 						CCinematicEventDisableTargetting()	{}
 						CCinematicEventDisableTargetting(char *pName, bool bDisable);
+						~CCinematicEventDisableTargetting()	{}	// 0x100c2630
 
 		virtual char*	GetName()	{return "CCinematicEventDisableTargetting";}	// 0x100c2640
 		virtual void	Start();				// 0x100c2a70

@@ -18,6 +18,7 @@ class CCinematicEventTriggerGeneric : public CCinematicEvent
 
 						CCinematicEventTriggerGeneric()	{}
 						CCinematicEventTriggerGeneric(char *pName);
+						~CCinematicEventTriggerGeneric();	// 0x100bf510
 
 		virtual char*	GetName()	{return "CCinematicEventTriggerGeneric";}	// 0x100bf4b0
 		virtual void	Start();				// 0x100bf520
@@ -38,6 +39,14 @@ REGISTER_EVENT(CCinematicEventTriggerGeneric)
 CCinematicEventTriggerGeneric::CCinematicEventTriggerGeneric(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventTriggerGeneric::~CCinematicEventTriggerGeneric   [0x100bf510]
+// ----------------------------------------------------------------------- //
+CCinematicEventTriggerGeneric::~CCinematicEventTriggerGeneric()
+{
 }
 
 

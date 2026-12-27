@@ -71,7 +71,11 @@ class CScriptMgr : public CBaseClass
 {
 	public:
 
-						CScriptMgr();									// 0x10097090
+						CScriptMgr() : CBaseClass(OT_NORMAL)		// in 0x10097090
+						{
+							m_bLoaded = false;
+							m_pMaster = 0;
+						}
 						~CScriptMgr();									// 0x10097140
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10097200
@@ -103,7 +107,7 @@ class CScriptRunner : public CBaseClass
 {
 	public:
 
-						CScriptRunner();								// 0x10097510
+						CScriptRunner() : CBaseClass(OT_NORMAL)	{m_bDone = false;}	// in 0x10097510
 
 		virtual DDWORD	ObjectMessageFn(HOBJECT hSender, DDWORD messageID, HMESSAGEREAD hRead);	// 0x100978c0
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x100975a0

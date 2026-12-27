@@ -576,11 +576,6 @@ ScourgeGlowShot::ScourgeGlowShot() : Shot(m_Object)
 }
 
 
-ScourgeGlowShot::~ScourgeGlowShot()
-{
-}
-
-
 void ScourgeGlowShot::Init(va_list args)
 {
 	m_nIndex = (char)va_arg(args, int);

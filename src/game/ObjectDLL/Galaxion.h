@@ -43,6 +43,7 @@ class galaxionProjectile_t : public CBaseClass
 	public:
 
 						galaxionProjectile_t();				// 0x10056f10
+						~galaxionProjectile_t();	// 0x10056fc0
 
 		DECLARE_GAMECLASS(galaxionProjectile_t)
 

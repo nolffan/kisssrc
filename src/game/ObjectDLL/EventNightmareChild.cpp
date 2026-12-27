@@ -16,6 +16,7 @@ class CCinematicEventNightmareChild_Activate : public CCinematicEvent
 
 						CCinematicEventNightmareChild_Activate()	{}
 						CCinematicEventNightmareChild_Activate(float fWait, float fSproutWait);
+						~CCinematicEventNightmareChild_Activate()	{}	// 0x100c1740
 
 		virtual char*	GetName()	{return "CCinematicEventNightmareChild_Activate";}	// 0x100c1750
 		virtual void	Start();				// 0x100c1790

@@ -46,6 +46,16 @@ static ColumnRing s_Rings[NUM_COLUMNRINGS] =						// 0x2010e240
 static DVector	s_vDirs[NUM_COLUMNDIRS];							// 0x201a0f58
 
 
+FlameColumnCreator::FlameColumnCreator()
+{
+}
+
+
+FlameColumnCreator::~FlameColumnCreator()
+{
+}
+
+
 void FlameColumnCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPos, vDir;

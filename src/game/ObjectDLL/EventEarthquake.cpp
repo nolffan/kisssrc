@@ -18,6 +18,7 @@ class CCinematicEventEarthquake : public CCinematicEvent
 
 						CCinematicEventEarthquake()	{}
 						CCinematicEventEarthquake(char *pGroup, float fScale);
+						~CCinematicEventEarthquake();	// 0x100b4bb0
 
 		virtual char*	GetName()	{return "CCinematicEventEarthquake";}	// 0x100b4b10
 		virtual void	Start();				// 0x100b4bc0
@@ -44,6 +45,14 @@ CCinematicEventEarthquake::CCinematicEventEarthquake(char *pGroup, float fScale)
 		fScale = 5.0f;
 	m_Group.Set(pGroup);
 	m_fScale = fScale;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventEarthquake::~CCinematicEventEarthquake   [0x100b4bb0]
+// ----------------------------------------------------------------------- //
+CCinematicEventEarthquake::~CCinematicEventEarthquake()
+{
 }
 
 

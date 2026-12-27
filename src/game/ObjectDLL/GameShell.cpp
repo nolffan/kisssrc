@@ -66,7 +66,6 @@ extern char			*g_MessageNames[];			// 0x10142c24
 extern char			*g_GibModels[4];			// 0x10141924
 extern char			*g_GibSkins[4];				// 0x10141934
 
-ClientData	g_ClientData;				// 0x1015ba58
 
 
 void	CacheCharacterSounds(int nCharacter);	// 0x100f7070

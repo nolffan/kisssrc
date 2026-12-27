@@ -34,7 +34,7 @@ static char		*s_FontNames[NUM_TEXT_COLORS] =				// 0x2011c9e4
 ScreenText		g_ScreenText;
 
 
-ScreenText::ScreenText() : m_Lines(MAX_SCREEN_LINES)
+ScreenText::ScreenText()
 {
 	memset(m_pFonts, 0, sizeof(m_pFonts));
 	m_nWidth = 226;

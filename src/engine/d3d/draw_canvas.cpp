@@ -469,7 +469,7 @@ DRESULT CanvasDraw::DisableTexture()
 //	PURPOSE:	Calls the function of a canvas.
 // ----------------------------------------------------------------------- //
 
-static void d3d_DrawCanvas(ViewParams *pParams, LTObject *pObject)
+void d3d_DrawCanvas(ViewParams *pParams, LTObject *pObject)
 {
 	CanvasInstance *pCanvas = (CanvasInstance*)pObject;
 
@@ -547,7 +547,7 @@ void d3d_DrawSolidCanvases()
 }
 
 
-static void d3d_SortCanvases(BaseObjectSet *pSet);
+void d3d_SortCanvases(BaseObjectSet *pSet);
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_DrawTranslucentCanvases   [0x10026980]
@@ -611,7 +611,7 @@ static CanvasBucket		g_CanvasBuckets[NUM_CANVAS_BUCKETS];	// 0x101674a0
 //	PURPOSE:	Sorts the canvases of a set by their distance (roughly).
 // ----------------------------------------------------------------------- //
 
-static void d3d_SortCanvases(BaseObjectSet *pSet)
+void d3d_SortCanvases(BaseObjectSet *pSet)
 {
 	DWORD i;
 	int iBucket, iObject;

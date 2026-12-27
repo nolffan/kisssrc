@@ -103,6 +103,7 @@
 
 		void		TestInLeaf(Leaf *pLeaf);						// KISS client 0x1ca33f0
 		void		Trace_R(Node *pNode, float p1f, float p2f, DVector *p1, DVector *p2);	// KISS client 0x1ca3400
+		int			IsInPoly(WorldPoly *pPoly, DVector *pPos);
 		int			ClipToNode(Node *pNode);						// KISS client 0x1ca38d0
 
 		int				m_nTraces;		// +0x00

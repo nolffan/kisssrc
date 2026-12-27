@@ -37,19 +37,21 @@ size, that these functions make.
 
 | Binary | | Byte-identical functions | Byte-identical code | | Unwritten | Unplaced |
 |---|---|--:|--:|---|--:|--:|
-| `client.exe` | the engine | 2,684 / 2,949 | 363,822 / 497,586 bytes | `██████████████░░░░░░` 73.1% | 5 | 20 |
-| `server.dll` | the engine's server | 1,488 / 1,601 | 159,572 / 200,088 bytes | `███████████████░░░░░` 79.7% | 6 | 7 |
-| `d3d.ren` | the Direct3D renderer | 380 / 481 | 89,825 / 221,542 bytes | `████████░░░░░░░░░░░░` 40.5% | 0 | 24 |
+| `client.exe` | the engine | 2,688 / 2,950 | 363,974 / 497,218 bytes | `██████████████░░░░░░` 73.2% | 2 | 20 |
+| `server.dll` | the engine's server | 1,489 / 1,595 | 159,573 / 199,980 bytes | `███████████████░░░░░` 79.7% | 0 | 7 |
+| `d3d.ren` | the Direct3D renderer | 379 / 481 | 89,805 / 221,542 bytes | `████████░░░░░░░░░░░░` 40.5% | 0 | 2 |
 | `cdaudio.dll` | the engine's CD-audio music driver | 49 / 54 | 4,227 / 4,272 bytes | `███████████████████░` 98.9% | 0 | 0 |
 | `ima.dll` | the engine's DirectMusic (IMA) music driver | 79 / 89 | 6,485 / 6,813 bytes | `███████████████████░` 95.1% | 0 | 0 |
 | `psycho.exe` | the launcher | 180 / 193 | 24,066 / 24,187 bytes | `███████████████████░` 99.4% | 0 | 0 |
 | `dedicated.exe` | the dedicated server | 103 / 112 | 11,659 / 12,459 bytes | `██████████████████░░` 93.5% | 0 | 0 |
-| `cshell.dll` | the game: client | 4,115 / 5,709 | 471,345 / 891,430 bytes | `██████████░░░░░░░░░░` 52.8% | 137 | 24 |
-| `object.lto` | the game: server objects | 4,628 / 6,832 | 586,264 / 1,015,330 bytes | `███████████░░░░░░░░░` 57.7% | 125 | 13 |
+| `cshell.dll` | the game: client | 4,227 / 5,708 | 476,754 / 891,280 bytes | `██████████░░░░░░░░░░` 53.4% | 16 | 4 |
+| `object.lto` | the game: server objects | 4,753 / 6,829 | 591,208 / 1,015,250 bytes | `███████████░░░░░░░░░` 58.2% | 5 | 6 |
 | `DE_Msg.dll` | the engine's messages, not in the total | 8 / 8 resources | 3,322 / 3,322 bytes | `████████████████████` 100.0% | 0 | -- |
 | `cres.dll` | the game's client resources, not in the total | 42 / 42 resources | 31,706 / 31,706 bytes | `████████████████████` 100.0% | 0 | -- |
 | `sres.dll` | the game's server resources, not in the total | 3 / 3 resources | 2,448 / 2,448 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **13,706 / 18,020** | **1,717,265 / 2,873,707 bytes** | `███████████░░░░░░░░░` **59.7%** | **273** | **88** |
+| **All** | | **13,947 / 18,011** | **1,727,751 / 2,873,001 bytes** | `████████████░░░░░░░░` **60.1%** | **23** | **39** |
+
+57 more functions are written, but not in our binaries: our compiler expands each call of them. They are not in the columns *Byte-identical*, *Unwritten* or *Unplaced*.
 <!-- progress:end -->
 
 Every function in that table is recorded in `identical.txt`. `make
@@ -82,6 +84,7 @@ Each retail function gets one status (`out/progress/functions.csv`):
 | `near` | we have the function, but the bytes are different |
 | `small` | we have it, but it is almost all relocations: reconstructed, not verified |
 | `attempted` | no match, but the source cites the address |
+| `inlined` | our source has it, but our compiler expands each call of it, so our binary has no copy. `progress/inlineaudit.py` makes a copy, and the copy is equal to the shipped bytes (`progress/inlined.csv`). It is in the denominator, but not in `identical` or `unwritten` |
 | `todo` | we have no code for it yet |
 | `crt` | outside the binary's own code (`app` in `targets.py`): the static C runtime and C++ library, the import thunks. Listed, not counted |
 | `middleware` | third-party code inside the binary's own code. Listed, not counted |

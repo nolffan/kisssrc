@@ -13,7 +13,7 @@ class SparkShowerCreator : public SfxCreator
 {
 	public:
 
-						SparkShowerCreator()	{}					// 0x20064460
+						SparkShowerCreator();		// 0x20064460
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20064470
 

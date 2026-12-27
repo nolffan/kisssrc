@@ -46,7 +46,7 @@ class UnipsychoBallCreator : public SfxCreator
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x200473c0
 		virtual void	Clear()				{m_List.DeleteAll();}	// 0x20047430
 
-		OwnerPtrList<UnipsychoBall>	m_List;			// +0x04
+		OwnerPtrList<UnipsychoBall>	m_List;			// +0x04, ~: 0x20047870
 };
 
 #endif  // __UNIPSYCHOBALL_H__

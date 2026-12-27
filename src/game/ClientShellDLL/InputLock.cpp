@@ -48,12 +48,6 @@ void PrintInputLock(int nType, DDWORD dwFlags, char *pFormat, ...)		// 0x200d3e6
 
 InputLock::InputLock()
 {
-	Reset();
-}
-
-
-void InputLock::Reset()
-{
 	int i;
 
 	for(i=0; i < MAX_TIMED_LOCKS; i++)

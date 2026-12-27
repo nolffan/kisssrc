@@ -13,7 +13,7 @@ class LocalSoundCreator : public SfxCreator
 {
 	public:
 
-						LocalSoundCreator()	{}						// 0x20062130
+						LocalSoundCreator();		// 0x20062130
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20062140
 };

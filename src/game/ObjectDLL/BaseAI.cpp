@@ -640,7 +640,7 @@ void CBaseAI::SetAnim(int nAnim, bool bLoop)
 }
 
 
-void AIStuck::Save(HMESSAGEWRITE hWrite)
+inline void AIStuck::Save(HMESSAGEWRITE hWrite)
 {
 	g_pServerDE->WriteToMessageVector(hWrite, &m_vPos);
 	g_pServerDE->WriteToMessageVector(hWrite, &m_vForward);
@@ -654,7 +654,7 @@ void AIStuck::Save(HMESSAGEWRITE hWrite)
 }
 
 
-void AIStuck::Load(HMESSAGEREAD hRead)
+inline void AIStuck::Load(HMESSAGEREAD hRead)
 {
 	g_pServerDE->ReadFromMessageVector(hRead, &m_vPos);
 	g_pServerDE->ReadFromMessageVector(hRead, &m_vForward);

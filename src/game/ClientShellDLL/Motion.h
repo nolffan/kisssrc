@@ -27,12 +27,28 @@ class Motion
 };
 
 
-// The arguments of a PoolFallMotion and of a FallMotion. The size is 0x54.
+// The arguments of a PoolFallMotion. The size is 0x54.
+class PoolFallMotionInfo
+{
+	public:
+
+						PoolFallMotionInfo();			// 0x2006a2d0
+
+		DVector			m_vPos;						// +0x00
+		DVector			m_vVel;						// +0x0c
+		DVector			m_vAccel;					// +0x18: 0, -1200, 0
+		float			m_fTime;					// +0x24
+		DVector			m_vUnknown28[3];			// +0x28
+		MotionPathFn	m_pfnPath;					// +0x4c
+		void			*m_pPathUser;				// +0x50
+};
+
+// The arguments of a FallMotion: the same. The size is 0x54.
 class FallMotionInfo
 {
 	public:
 
-						FallMotionInfo();			// 0x2006a2d0, 0x2006a760
+						FallMotionInfo();			// 0x2006a760
 
 		DVector			m_vPos;						// +0x00
 		DVector			m_vVel;						// +0x0c
@@ -66,7 +82,7 @@ class PoolFallMotion : public Motion, public EffectItem
 		void			*m_pPathUser;				// +0x64
 };
 
-PoolFallMotion*	CreatePoolFallMotion(FallMotionInfo *pInfo);			// 0x2006a3a0
+PoolFallMotion*	CreatePoolFallMotion(PoolFallMotionInfo *pInfo);			// 0x2006a3a0
 
 // The same, but it is not for a pool. The size is 0x5c.
 class FallMotion : public Motion
@@ -123,12 +139,12 @@ class BounceMotion : public DropMotion
 };
 
 
-// The arguments of a DriftMotion and of a CenterMotion. The size is 0x40.
+// The arguments of a DriftMotion. The size is 0x40.
 class DriftMotionInfo
 {
 	public:
 
-						DriftMotionInfo();			// 0x2006ad20, 0x2006b700
+						DriftMotionInfo();			// 0x2006ad20
 
 		DVector			m_vCenter;					// +0x00
 		DVector			m_vDrift;					// +0x0c
@@ -256,6 +272,22 @@ class TimedMotion : public StaticMotion
 TimedMotion*	CreateTimedMotion(DVector *pPos, DRotation *pRot, float fTime);	// 0x2006b630
 
 
+// The arguments of a CenterMotion. The size is 0x40.
+class CenterMotionInfo
+{
+	public:
+
+						CenterMotionInfo();			// 0x2006b700
+
+		DVector			m_vCenter;					// +0x00
+		DVector			m_vDrift;					// +0x0c
+		DVector			m_vPos;						// +0x18
+		DVector			m_vVel;						// +0x24
+		DVector			m_vAccel;					// +0x30: 0, -1200, 0
+		float			m_fTime;					// +0x3c
+};
+
+
 // A DriftMotion that is relative to a center. The size is 0x54.
 class CenterMotion : public Motion
 {
@@ -277,7 +309,7 @@ class CenterMotion : public Motion
 		float			m_fLeft;					// +0x50
 };
 
-CenterMotion*	CreateCenterMotion(DriftMotionInfo *pInfo);				// 0x2006b7a0
+CenterMotion*	CreateCenterMotion(CenterMotionInfo *pInfo);				// 0x2006b7a0
 
 
 // Adds an offset to a motion. The offset goes to a point that another object

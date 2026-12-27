@@ -24,6 +24,7 @@ class CCinematicEventSound : public CCinematicEvent
 
 						CCinematicEventSound()	{}
 						CCinematicEventSound(char *pGroup, char *pSound, int nType);
+						~CCinematicEventSound();	// 0x100bc290
 
 		virtual char*	GetName()	{return "CCinematicEventSound";}	// 0x100bc1f0
 		virtual void	Start();				// 0x100bc2a0
@@ -48,6 +49,14 @@ CCinematicEventSound::CCinematicEventSound(char *pGroup, char *pSound, int nType
 	m_Group.Set(pGroup);
 	m_Sound.Set(pSound);
 	m_nType = nType;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventSound::~CCinematicEventSound   [0x100bc290]
+// ----------------------------------------------------------------------- //
+CCinematicEventSound::~CCinematicEventSound()
+{
 }
 
 

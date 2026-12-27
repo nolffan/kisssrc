@@ -17,14 +17,21 @@ class SaveIO
 {
 	public:
 
+		// object.lto has one copy of the functions with the same code.
+		bool		WriteFloat(HANDLE hFile, float fVal);				// 0x100cf610, 0x200ada10
 		bool		ReadFloat(HANDLE hFile, float *pVal);				// 0x100cf510, 0x200ada40
 		bool		WriteByte(HANDLE hFile, DBYTE nVal);				// 0x100cf560, 0x200ada90
 		bool		ReadByte(HANDLE hFile, DBYTE *pVal);				// 0x100cf590, 0x200adac0
+		bool		WriteInt(HANDLE hFile, int nVal);					// 0x100cf610, 0x200adb00
+		bool		ReadInt(HANDLE hFile, int *pVal);					// 0x100cf5d0, 0x200adb30
+		bool		WriteWord(HANDLE hFile, D_WORD nVal);				// 0x200adb70: no function calls it
+		bool		ReadWord(HANDLE hFile, D_WORD *pVal);				// 0x200adba0: no function calls it
+		bool		WriteLong(HANDLE hFile, long nVal);					// 0x100cf610, 0x200adbf0
+		bool		ReadLong(HANDLE hFile, long *pVal);					// 0x100cf5d0, 0x200adc20
+		bool		WriteDWord(HANDLE hFile, DDWORD nVal);				// 0x100cf610, 0x200adc60
 		bool		ReadDWord(HANDLE hFile, DDWORD *pVal);				// 0x100cf5d0, 0x200adc90
-		bool		WriteDWord(HANDLE hFile, DDWORD nVal);				// 0x100cf610
-		bool		WriteFloat(HANDLE hFile, float fVal);				// 0x100cf610
-		bool		WriteRaw(HANDLE hFile, void *pData, DDWORD nLen);	// 0x100cf640
-		bool		ReadRaw(HANDLE hFile, void *pData, DDWORD nLen);	// 0x100cf680
+		bool		WriteRaw(HANDLE hFile, void *pData, DDWORD nLen);	// 0x100cf640, 0x200adcd0
+		bool		ReadRaw(HANDLE hFile, void *pData, DDWORD nLen);	// 0x100cf680, 0x200add10
 };
 
 extern SaveIO	g_SaveIO;			// 0x1015b4e4

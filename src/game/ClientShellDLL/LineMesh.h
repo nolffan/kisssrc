@@ -43,7 +43,7 @@ class LineMeshCreator : public PoolCreatorBase<LineMesh>
 	public:
 
 						LineMeshCreator()	{m_pPool = new ActivePool<LineMesh>(256);}	// 0x200616c0
-						~LineMeshCreator()	{DeletePool();}			// 0x200617f0
+						~LineMeshCreator();		// 0x200617f0
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20061820
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x200619d0

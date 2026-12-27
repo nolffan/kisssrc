@@ -125,22 +125,25 @@ class LinkedList
 			m_nItems = 0;
 		}
 
-		T* GetFirst()						// 0x2000cc90
+		T* GetFirst()
 		{
 			if(!m_pHead)
 				return 0;
 			return m_pHead->m_pItem;
 		}
 
-		T* GetNext(T *pItem)				// 0x2000cca0
+		T* GetNext(T *pItem)
 		{
-			for(Node *pNode=m_pHead; pNode; pNode=pNode->m_pNext)
+			Node *pNode = m_pHead;
+			while(pNode)
 			{
-				if(pNode->m_pItem == pItem)
+				T *pCur = pNode->m_pItem;
+				pNode = pNode->m_pNext;
+				if(pCur == pItem)
 				{
-					if(!pNode->m_pNext)
-						return 0;
-					return pNode->m_pNext->m_pItem;
+					if(pNode)
+						return pNode->m_pItem;
+					return 0;
 				}
 			}
 			return 0;

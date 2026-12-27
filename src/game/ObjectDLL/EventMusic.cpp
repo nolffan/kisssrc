@@ -15,6 +15,7 @@ class eventMusic_t : public CCinematicEvent
 	public:
 
 						eventMusic_t();
+						~eventMusic_t();	// 0x100baa80
 
 		virtual char*	GetName()	{return "eventMusic_t";}	// 0x100baa10
 		virtual void	Start();				// 0x100baa90
@@ -46,6 +47,14 @@ eventMusic_t::eventMusic_t()
 	m_Song[0] = 0;
 	m_bPlay = false;
 	m_bFadeOut = false;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	eventMusic_t::~eventMusic_t   [0x100baa80]
+// ----------------------------------------------------------------------- //
+eventMusic_t::~eventMusic_t()
+{
 }
 
 

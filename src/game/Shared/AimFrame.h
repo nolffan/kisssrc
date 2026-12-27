@@ -21,7 +21,7 @@ struct AimFrame
 		m_vPos = *pPos;
 		m_rRot = *(Rotation*)pRot;
 	}
-	void		Set(DVector *pPos, DRotation *pRot)
+	__forceinline void	Set(DVector *pPos, DRotation *pRot)
 	{
 		g_pGameDE->GetRotationVectors(pRot, &m_vUp, &m_vRight, &m_vForward);
 		m_vPos = *pPos;

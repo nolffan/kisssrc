@@ -31,8 +31,6 @@ float	g_fArmorRespawnTime = -1.0f;
 float	g_fPickupRespawnTime = -1.0f;
 float	g_fPowerupRespawnTime = -1.0f;
 
-ItemCounts	g_ItemCounts;
-
 
 BEGIN_CLASS(pickupItem_t)
 	ADD_BOOLPROP_FLAG(Respawn, 0, 0)
@@ -470,7 +468,7 @@ void pickupItem_t::Bounce(ObjectRef hObject, float fForce)
 	}
 
 	float fDot = vVel.Dot(info.m_Plane.m_Normal);
-	DVector vNormal = info.m_Plane.m_Normal * DVector(fDot, fDot, fDot);
+	DVector vNormal = info.m_Plane.m_Normal * DVector(fDot);
 	DVector vBounce = vVel - vNormal * 2.0f;
 	vVel = vBounce * 0.45f;
 	g_pPhysicsLT->SetVelocity(m_hObject, &vVel);
@@ -1115,26 +1113,3 @@ ItemUseFn g_ItemUseFns[NUM_ITEMS] =
 	UseArmor,
 	0, 0
 };
-
-
-void ItemCounts::Save(HMESSAGEWRITE hWrite)
-{
-	g_pServerDE->WriteToMessageDWord(hWrite, m_nAll);
-	g_pServerDE->WriteToMessageByte(hWrite, NUM_ITEMSOURCES);
-	for(int i = 0; i < NUM_ITEMSOURCES; i++)
-		g_pServerDE->WriteToMessageDWord(hWrite, m_nSource[i]);
-}
-
-
-void ItemCounts::Load(HMESSAGEREAD hRead)
-{
-	m_nAll = g_pServerDE->ReadFromMessageDWord(hRead);
-	int nCount = g_pServerDE->ReadFromMessageByte(hRead);
-	for(int i = 0; i < nCount; i++)
-	{
-		if(i < NUM_ITEMSOURCES)
-			m_nSource[i] = g_pServerDE->ReadFromMessageDWord(hRead);
-		else
-			g_pServerDE->ReadFromMessageDWord(hRead);
-	}
-}

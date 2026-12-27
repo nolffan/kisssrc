@@ -47,6 +47,7 @@ class stargazeProjectile_t : public CBaseClass
 	public:
 
 						stargazeProjectile_t();				// 0x1005cdf0
+						~stargazeProjectile_t();	// 0x1005cee0
 
 		DECLARE_GAMECLASS(stargazeProjectile_t)
 

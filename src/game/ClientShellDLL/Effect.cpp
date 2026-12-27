@@ -33,7 +33,8 @@ void ObjectEffect::SetObject(ObjectRef &object)
 
 void ObjectEffect::DeleteObject()
 {
-	DeleteObjectRef(m_Object);
+	if(m_Object.m_hObject)
+		DeleteHooked(m_Object.m_hObject);
 }
 
 

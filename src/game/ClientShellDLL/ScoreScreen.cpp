@@ -30,7 +30,7 @@ ScoreScreen::~ScoreScreen()
 
 void ScoreScreen::SetDisplay()
 {
-	Screen::SetDisplay();
+	m_pDisplay = g_pClientShell->m_pDisplay;
 }
 
 

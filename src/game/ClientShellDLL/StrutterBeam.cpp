@@ -10,6 +10,12 @@ static StrutterBeamCreator	g_StrutterBeams;
 static SfxRegister			g_RegisterStrutterBeams(SFX_STRUTTERBEAM, &g_StrutterBeams);
 
 
+StrutterBeamCreator::~StrutterBeamCreator()
+{
+	DeletePool();
+}
+
+
 void StrutterBeamCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DBYTE nSprite = g_pClientDE->ReadFromMessageByte(hMessage);

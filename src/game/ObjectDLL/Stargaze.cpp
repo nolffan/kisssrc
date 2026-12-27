@@ -58,6 +58,11 @@ stargazeProjectile_t::stargazeProjectile_t() : CBaseClass(OT_MODEL)
 }
 
 
+stargazeProjectile_t::~stargazeProjectile_t()
+{
+}
+
+
 CBaseClass* LaunchStargaze(CPlayerObj *pPlayer, WeaponAttack *pAttack, DBYTE nFlags)
 {
 	ObjectCreate create;

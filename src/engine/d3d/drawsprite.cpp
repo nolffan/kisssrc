@@ -198,13 +198,13 @@ inline void d3d_ProjectBiasedVert(ClipVert *pVert, float fZBias)
 	pVert->m_vPos.z = vBiasedOut.z;
 }
 
-static void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
+void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
 	float scaleX, float scaleY, SharedTexture *pTex);
-static void d3d_DrawViewSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
+void d3d_DrawViewSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
 	float scaleX, float scaleY, SharedTexture *pTex);
-static void d3d_DrawFlatSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
+void d3d_DrawFlatSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
 	float scaleX, float scaleY, SharedTexture *pTex);
-static BOOL d3d_ClipSprite(LTObject *pObject, HPOLY hPoly, ClipVert **ppPoints, int *pnPoints, ClipVert *pOut);
+BOOL d3d_ClipSprite(LTObject *pObject, HPOLY hPoly, ClipVert **ppPoints, int *pnPoints, ClipVert *pOut);
 
 
 // Transforms the vertices of a sprite (name ours).
@@ -295,7 +295,7 @@ void d3d_DrawSprite(ViewParams *pParams, LTObject *pObject)
 // light color, and the projection with SPRITE_BIAS.
 // ----------------------------------------------------------------------- //
 
-static void d3d_DrawViewSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
+void d3d_DrawViewSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
 	float scaleX, float scaleY, SharedTexture *pTex)
 {
 	ClipVert verts[4], *pVerts;
@@ -433,7 +433,7 @@ static void d3d_DrawViewSprite(ViewParams *pParams, LTObject *pObject, DVector *
 // projection with SPRITE_BIAS, and the stack slots.
 // ----------------------------------------------------------------------- //
 
-static void d3d_DrawFlatSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
+void d3d_DrawFlatSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
 	float scaleX, float scaleY, SharedTexture *pTex)
 {
 	ClipVert verts[4], *pVerts;
@@ -569,7 +569,7 @@ static void d3d_DrawFlatSprite(ViewParams *pParams, LTObject *pObject, DVector *
 // light color are different.
 // ----------------------------------------------------------------------- //
 
-static void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
+void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVector *pPos,
 	float scaleX, float scaleY, SharedTexture *pTex)
 {
 	ClipVert verts[4], clippedVerts[MAX_SPRITE_CLIPVERTS];
@@ -769,7 +769,7 @@ void d3d_ProcessSprite(LTObject *pObject)
 }
 
 
-static void d3d_SortSprites(BaseObjectSet *pSet);
+void d3d_SortSprites(BaseObjectSet *pSet);
 
 
 // ----------------------------------------------------------------------- //
@@ -878,7 +878,7 @@ static SpriteBucket		g_SpriteBuckets[NUM_SPRITE_BUCKETS];	// 0x1016a678
 //	PURPOSE:	Sorts the sprites of a set by their distance (roughly).
 // ----------------------------------------------------------------------- //
 
-static void d3d_SortSprites(BaseObjectSet *pSet)
+void d3d_SortSprites(BaseObjectSet *pSet)
 {
 	DWORD i;
 	int iBucket, iObject;
@@ -949,7 +949,7 @@ static void d3d_SortSprites(BaseObjectSet *pSet)
 // NEAR: one "add" is two instructions later.
 // ----------------------------------------------------------------------- //
 
-static BOOL d3d_ClipSprite(LTObject *pObject, HPOLY hPoly, ClipVert **ppPoints, int *pnPoints, ClipVert *pOut)
+BOOL d3d_ClipSprite(LTObject *pObject, HPOLY hPoly, ClipVert **ppPoints, int *pnPoints, ClipVert *pOut)
 {
 	DPlane thePlane;
 	float dot, d1, d2, t;

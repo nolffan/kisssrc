@@ -8,6 +8,11 @@ static Effect5bCreator	g_Effect5b;
 static SfxRegister		g_RegisterEffect5b(SFX_5B, &g_Effect5b);
 
 
+Effect5bCreator::Effect5bCreator()
+{
+}
+
+
 void Effect5bCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 }
@@ -21,14 +26,14 @@ void Effect5bCreator::Update(float fTime)
 
 void Effect5bCreator::OnObjectRemove(ObjectRef &object)
 {
-	if(object.m_hObject == m_hObject)
-		m_hObject = 0;
+	if(object.m_hObject == m_Object.m_hObject)
+		m_Object.m_hObject = 0;
 }
 
 
 void Effect5bCreator::Clear()
 {
-	m_hObject = 0;
+	m_Object.m_hObject = 0;
 }
 
 

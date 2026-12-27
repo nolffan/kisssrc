@@ -14,8 +14,8 @@ class PlayerRespawnCreator : public SfxCreator
 {
 	public:
 
-						PlayerRespawnCreator()	{m_nSprite = -1;}	// 0x2007b340
-						~PlayerRespawnCreator()	{}					// 0x2007b350
+						PlayerRespawnCreator();		// 0x2007b340
+						~PlayerRespawnCreator();		// 0x2007b350
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2007b360
 

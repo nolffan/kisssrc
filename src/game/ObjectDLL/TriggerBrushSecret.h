@@ -14,7 +14,7 @@ class CTriggerBrush_Secret : public CTriggerBrush
 	public:
 
 						CTriggerBrush_Secret();           // 0x10030b60
-		virtual			~CTriggerBrush_Secret();    // 0x10030ba0
+						// ~CTriggerBrush_Secret: 0x10030ba0
 
 		virtual DDWORD	ObjectMessageFn(HOBJECT hSender, DDWORD messageID, HMESSAGEREAD hRead);	// 0x10030cc0
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10030bb0

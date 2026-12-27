@@ -78,7 +78,7 @@ class FlickerLightCreator : public PoolCreatorBase<FlickerLight>
 			m_pPool = new ActivePool<FlickerLight>(32);
 			m_nFrame = (DDWORD)-1;
 		}
-						~FlickerLightCreator()	{DeletePool();}		// 0x20052740
+						~FlickerLightCreator();		// 0x20052740
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20052770
 		virtual void	Update(float fTime);						// 0x20052890

@@ -8,6 +8,11 @@ static EffectRemover		g_EffectRemover;
 static SfxRegister		g_RegisterEffectRemover(SFX_REMOVEEFFECTS, &g_EffectRemover);
 
 
+EffectRemover::EffectRemover()
+{
+}
+
+
 void EffectRemover::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	if(object.m_hObject)

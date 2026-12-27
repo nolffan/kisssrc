@@ -16,16 +16,16 @@
 // Two sides of a rectangle, and 1. The points have the distance 1 from the center.
 #define ICO_SIDE	0.618034f
 
-static DVector s_vIcosahedron[NUM_ICOSAHEDRON_POINTS] =				// 0x201103a8
+static float s_vIcosahedron[NUM_ICOSAHEDRON_POINTS][3] =				// 0x201103a8
 {
-	DVector(1.0f, 0.0f, ICO_SIDE),
-	DVector(1.0f, 0.0f, -ICO_SIDE),
-	DVector(-1.0f, 0.0f, ICO_SIDE),
-	DVector(-1.0f, 0.0f, -ICO_SIDE),
-	DVector(1.0f, 0.0f, ICO_SIDE),
-	DVector(1.0f, 0.0f, -ICO_SIDE),
-	DVector(-1.0f, 0.0f, ICO_SIDE),
-	DVector(-1.0f, 0.0f, -ICO_SIDE)
+	{1.0f, 0.0f, ICO_SIDE},
+	{1.0f, 0.0f, -ICO_SIDE},
+	{-1.0f, 0.0f, ICO_SIDE},
+	{-1.0f, 0.0f, -ICO_SIDE},
+	{1.0f, 0.0f, ICO_SIDE},
+	{1.0f, 0.0f, -ICO_SIDE},
+	{-1.0f, 0.0f, ICO_SIDE},
+	{-1.0f, 0.0f, -ICO_SIDE}
 };
 
 #define DODE_A		((float)(1.0f / sqrt(3.0)))
@@ -276,7 +276,7 @@ void PlasmaSphere::SetIcosahedronDirs()
 	for(int i=0; i < NUM_ICOSAHEDRON_POINTS; i++)
 	{
 		DVector vDir;
-		VEC_SUB(vDir, s_vIcosahedron[i], g_vZero);
+		VEC_SUB(vDir, *(DVector*)s_vIcosahedron[i], g_vZero);
 		float fMag = 1.0f / VEC_MAG(vDir);
 		VEC_MULSCALAR(vDir, vDir, fMag);
 		VEC_COPY(m_Rays[i].m_vDir, vDir);

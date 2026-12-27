@@ -62,10 +62,8 @@ class CreditsLogo
 		void Term()
 		{
 			if(m_hObject)
-			{
 				g_pClientDE->DeleteObject(m_hObject);
-				m_hObject = 0;
-			}
+			m_hObject = 0;
 		}
 
 		void			Create();							// 0x20003370
@@ -272,7 +270,7 @@ class CreditsMenu : public Menu
 		void			DrawScene();						// 0x20002900
 		void			Strike(Star *pStar);				// 0x20002950: lightning between the star and the logo
 
-		int				m_Unknown64;
+		int				m_nState;				// +0x064: only Start writes it
 		CreditsCamera	m_Camera;				// +0x068
 		CreditsLogo		m_Logo;					// +0x084
 		LogoNodes		m_Nodes;				// +0x0a8

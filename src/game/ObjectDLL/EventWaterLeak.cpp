@@ -15,6 +15,7 @@ class CCinematicEventWaterLeakOn : public CCinematicEvent
 
 						CCinematicEventWaterLeakOn()	{}
 						CCinematicEventWaterLeakOn(char *pName);
+						~CCinematicEventWaterLeakOn();	// 0x100c09f0
 
 		virtual char*	GetName()	{return "CCinematicEventWaterLeakOn";}	// 0x100c0940
 		virtual void	Start();				// 0x100c0a00
@@ -36,6 +37,14 @@ static ScriptCommand s_CommandCCinematicEventWaterLeakOn2("leak_on", ParseCCinem
 CCinematicEventWaterLeakOn::CCinematicEventWaterLeakOn(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventWaterLeakOn::~CCinematicEventWaterLeakOn   [0x100c09f0]
+// ----------------------------------------------------------------------- //
+CCinematicEventWaterLeakOn::~CCinematicEventWaterLeakOn()
+{
 }
 
 
@@ -102,6 +111,7 @@ class CCinematicEventWaterLeakOff : public CCinematicEvent
 
 						CCinematicEventWaterLeakOff()	{}
 						CCinematicEventWaterLeakOff(char *pName);
+						~CCinematicEventWaterLeakOff();	// 0x100c0cb0
 
 		virtual char*	GetName()	{return "CCinematicEventWaterLeakOff";}	// 0x100c0c00
 		virtual void	Start();				// 0x100c0cc0
@@ -123,6 +133,14 @@ static ScriptCommand s_CommandCCinematicEventWaterLeakOff2("leak_off", ParseCCin
 CCinematicEventWaterLeakOff::CCinematicEventWaterLeakOff(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventWaterLeakOff::~CCinematicEventWaterLeakOff   [0x100c0cb0]
+// ----------------------------------------------------------------------- //
+CCinematicEventWaterLeakOff::~CCinematicEventWaterLeakOff()
+{
 }
 
 

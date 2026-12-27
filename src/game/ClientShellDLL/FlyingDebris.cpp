@@ -13,6 +13,12 @@ static FlyingDebrisCreator	g_FlyingDebris;
 static SfxRegister			g_RegisterFlyingDebris(SFX_DEBRIS, &g_FlyingDebris);
 
 
+FlyingDebrisCreator::~FlyingDebrisCreator()
+{
+	DeletePool();
+}
+
+
 void FlyingDebrisCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPos, vDir;

@@ -133,11 +133,13 @@ class TickCounterMgr
 				pCounter->Reset();
 		}
 
-		void Start(int i)
+		int Start(int i)			// 0x200790d0
 		{
 			TickCounter *pCounter = Get(i);
-			if(pCounter)
-				pCounter->Start();
+			if(!pCounter)
+				return 0;
+			pCounter->Start();
+			return 1;
 		}
 
 		int Stop(int i)				// 0x2002c810

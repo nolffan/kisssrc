@@ -144,11 +144,6 @@ CLevelVarSaveObject::CLevelVarSaveObject()
 }
 
 
-CLevelVarSaveObject::~CLevelVarSaveObject()
-{
-}
-
-
 void CLevelVarSaveObject::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)
 {
 	CSaveGameObject::SaveObject(hWrite, dwParam);

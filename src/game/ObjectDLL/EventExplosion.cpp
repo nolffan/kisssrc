@@ -35,16 +35,16 @@ inline float NormalizeDir(DVector *pVec)
 	return fLen;
 }
 
-static class ExplosionCurve : public Curve
-{
-	public:
+static Curve	s_Curve;						// 0x10159820
 
-					ExplosionCurve()				// 0x100b4e60
-					{
-						SetLine(0.0f, 1.0f, 45.0f, 1.0f);
-						AddPoint(EXPLOSION_RADIUS, 0.0f);
-					}
-} s_Curve;						// 0x10159820
+static struct ExplosionCurve
+{
+	ExplosionCurve()							// 0x100b4e60
+	{
+		s_Curve.SetLine(0.0f, 1.0f, 45.0f, 1.0f);
+		s_Curve.AddPoint(EXPLOSION_RADIUS, 0.0f);
+	}
+} s_InitCurve;
 
 
 class CCinematicEventExplosion : public CCinematicEvent
@@ -53,6 +53,7 @@ class CCinematicEventExplosion : public CCinematicEvent
 
 						CCinematicEventExplosion()	{}
 						CCinematicEventExplosion(char *pPath, int nPoint, float fDamage);
+						~CCinematicEventExplosion();	// 0x100b5050
 
 		virtual char*	GetName()	{return "CCinematicEventExplosion";}	// 0x100b4fe0
 		virtual void	Start();				// 0x100b5060
@@ -77,6 +78,14 @@ CCinematicEventExplosion::CCinematicEventExplosion(char *pPath, int nPoint, floa
 	m_Path.Set(pPath);
 	m_nPoint = nPoint;
 	m_fDamage = fDamage;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventExplosion::~CCinematicEventExplosion   [0x100b5050]
+// ----------------------------------------------------------------------- //
+CCinematicEventExplosion::~CCinematicEventExplosion()
+{
 }
 
 

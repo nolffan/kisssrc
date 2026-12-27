@@ -72,7 +72,7 @@ class WindBladeShot : public Shot, public RibbonSource
 		void			UpdateRibbon(float fTime);						// 0x20098200
 
 		Timer			m_PuffTimer;		// +0x2c
-		OwnerPtrList<WindPuff>	m_Puffs;	// +0x40
+		OwnerPtrList<WindPuff>	m_Puffs;	// +0x40, ~: 0x20098a80
 		NodeSprite		*m_pSprite;			// +0x4c
 		DVector			m_vPos;				// +0x50: of the missile
 		DVector			m_vMove;			// +0x5c: the move of the missile in the last update

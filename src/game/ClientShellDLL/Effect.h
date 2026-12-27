@@ -50,7 +50,7 @@ class EffectList
 		void			DeleteAll();						// 0x20076000
 		bool			IsFull();							// 0x20076040
 
-		OwnerPtrList<Effect>	m_List;		// +0x00
+		OwnerPtrList<Effect>	m_List;		// +0x00, ~: 0x20076060
 };
 
 // The arguments of a new effect at a place. The size is 0x228. Two names of

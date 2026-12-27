@@ -87,7 +87,7 @@ void BladeDiscCreator::Update(float fTime)
 	if(g_nFrame == m_nFrame)
 		return;
 	m_nFrame = g_nFrame;
-	SfxListCreator<BladeDisc>::Update(fTime);
+	UpdateList(m_List, fTime);
 }
 
 

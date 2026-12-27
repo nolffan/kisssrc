@@ -13,6 +13,12 @@ static SphereBlastCreator	g_SphereBlasts;
 static SfxRegister			g_RegisterSphereBlasts(SFX_SPHEREBLAST, &g_SphereBlasts);
 
 
+SphereBlastCreator::~SphereBlastCreator()
+{
+	DeletePool();
+}
+
+
 void SphereBlastCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPos;

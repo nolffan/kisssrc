@@ -14,6 +14,7 @@ class eventInfoMessage_t : public CCinematicEvent
 	public:
 
 						eventInfoMessage_t();
+						~eventInfoMessage_t();	// 0x100b6420
 
 		virtual char*	GetName()	{return "eventInfoMessage_t";}	// 0x100b63d0
 		virtual void	Start();				// 0x100b6430
@@ -34,6 +35,14 @@ REGISTER_EVENT(eventInfoMessage_t)
 eventInfoMessage_t::eventInfoMessage_t()
 {
 
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	eventInfoMessage_t::~eventInfoMessage_t   [0x100b6420]
+// ----------------------------------------------------------------------- //
+eventInfoMessage_t::~eventInfoMessage_t()
+{
 }
 
 

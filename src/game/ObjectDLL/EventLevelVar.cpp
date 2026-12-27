@@ -16,6 +16,7 @@ class CCinematicEventLevelVar : public CCinematicEvent
 
 						CCinematicEventLevelVar()	{}
 						CCinematicEventLevelVar(char *pName, float fValue);
+						~CCinematicEventLevelVar();	// 0x100b7720
 
 		virtual char*	GetName()	{return "CCinematicEventLevelVar";}	// 0x100b76b0
 		virtual void	Start();				// 0x100b7730
@@ -38,6 +39,14 @@ CCinematicEventLevelVar::CCinematicEventLevelVar(char *pName, float fValue)
 {
 	m_Name.Set(pName);
 	m_fValue = fValue;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventLevelVar::~CCinematicEventLevelVar   [0x100b7720]
+// ----------------------------------------------------------------------- //
+CCinematicEventLevelVar::~CCinematicEventLevelVar()
+{
 }
 
 
@@ -105,6 +114,7 @@ class CCinematicEventLevelVarAdd : public CCinematicEvent
 
 						CCinematicEventLevelVarAdd()	{}
 						CCinematicEventLevelVarAdd(char *pName, float fValue);
+						~CCinematicEventLevelVarAdd();	// 0x100b7a70
 
 		virtual char*	GetName()	{return "CCinematicEventLevelVarAdd";}	// 0x100b7a00
 		virtual void	Start();				// 0x100b7a80
@@ -127,6 +137,14 @@ CCinematicEventLevelVarAdd::CCinematicEventLevelVarAdd(char *pName, float fValue
 {
 	m_Name.Set(pName);
 	m_fValue = fValue;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventLevelVarAdd::~CCinematicEventLevelVarAdd   [0x100b7a70]
+// ----------------------------------------------------------------------- //
+CCinematicEventLevelVarAdd::~CCinematicEventLevelVarAdd()
+{
 }
 
 

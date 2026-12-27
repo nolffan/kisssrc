@@ -15,6 +15,7 @@ class CCinematicEventBossController : public CCinematicEvent
 
 						CCinematicEventBossController()	{}
 						CCinematicEventBossController(char *pName, char *pCommand);
+						~CCinematicEventBossController();	// 0x100b4360
 
 		virtual char*	GetName()	{return "CCinematicEventBossController";}	// 0x100b42c0
 		virtual void	Start();				// 0x100b4370
@@ -37,6 +38,14 @@ CCinematicEventBossController::CCinematicEventBossController(char *pName, char *
 {
 	m_Name.Set(pName);
 	m_Command.Set(pCommand);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventBossController::~CCinematicEventBossController   [0x100b4360]
+// ----------------------------------------------------------------------- //
+CCinematicEventBossController::~CCinematicEventBossController()
+{
 }
 
 

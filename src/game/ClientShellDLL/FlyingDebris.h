@@ -63,7 +63,7 @@ class FlyingDebrisCreator : public PoolCreatorBase<FlyingDebris>
 	public:
 
 						FlyingDebrisCreator()	{m_pPool = new ActivePool<FlyingDebris>(128);}	// 0x2004fdc0
-						~FlyingDebrisCreator()	{DeletePool();}		// 0x2004fef0
+						~FlyingDebrisCreator();		// 0x2004fef0
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2004ff20
 		virtual void	Update(float fTime);						// 0x200500a0

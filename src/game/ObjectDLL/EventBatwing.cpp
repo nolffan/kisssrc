@@ -14,6 +14,7 @@ class CCinematicEventBatwingOff : public CCinematicEvent
 
 						CCinematicEventBatwingOff()	{}
 						CCinematicEventBatwingOff(char *pName);
+						~CCinematicEventBatwingOff();	// 0x100b25f0
 
 		virtual char*	GetName()	{return "CCinematicEventBatwingOff";}	// 0x100b2590
 		virtual void	Start();				// 0x100b2600
@@ -34,6 +35,14 @@ REGISTER_EVENT(CCinematicEventBatwingOff)
 CCinematicEventBatwingOff::CCinematicEventBatwingOff(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventBatwingOff::~CCinematicEventBatwingOff   [0x100b25f0]
+// ----------------------------------------------------------------------- //
+CCinematicEventBatwingOff::~CCinematicEventBatwingOff()
+{
 }
 
 

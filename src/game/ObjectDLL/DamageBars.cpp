@@ -18,10 +18,10 @@ struct BarSlot
 {
 				BarSlot()			// 0x100ea620
 	{
-		m_bUsed = false;
 		m_hObject = 0;
-		m_fOffTime = 9999.0f;
+		m_bUsed = false;
 		m_pBar = 0;
+		m_fOffTime = 9999.0f;
 	}
 
 	bool		m_bUsed;		// +0x00

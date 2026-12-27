@@ -30,6 +30,14 @@ grapple_t::grapple_t(DBYTE nType) : CBaseClass(nType)
 }
 
 
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	grapple_t::~grapple_t   [0x100dbf30]
+// ----------------------------------------------------------------------- //
+grapple_t::~grapple_t()
+{
+}
+
+
 void grapple_t::PreCreate(ObjectCreate *pCreate, int nType)
 {
 	CBaseClass::PreCreate(pCreate, nType);

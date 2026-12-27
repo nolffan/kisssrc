@@ -24,19 +24,6 @@ MovingObject::MovingObject()
 }
 
 
-void MovingObject::Reset()
-{
-	m_fGravity = CLIENT_GRAVITY;
-	m_bStopped = false;
-	m_Unknown20 = false;
-	m_fIdleTime = 0.0f;
-	VEC_INIT(m_vTurnSpeed);
-	VEC_INIT(m_vTurn);
-	m_Unknown24 = 0.0f;
-	m_Unknown2c = 0.0f;
-}
-
-
 MovingObject::~MovingObject()
 {
 }

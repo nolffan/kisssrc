@@ -122,8 +122,9 @@ class PoolList : public Pool<T>
 {
 	public:
 
-						PoolList(int nMax) : Pool<T>(nMax)		// 0x200d4bc0
+						PoolList()								// 0x200d4bc0
 		{
+			Create(MAX_SCREEN_LINES);
 			m_pFirst = 0;
 			m_pLast = 0;
 		}

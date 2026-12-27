@@ -35,7 +35,7 @@ class RailBeamCreator : public SfxTimedPoolCreator<RailBeam>
 	public:
 
 						RailBeamCreator()	{m_pPool = new ActivePool<RailBeam>(32);}	// 0x2003f760
-						~RailBeamCreator()	{DeletePool();}			// 0x2003f880
+						~RailBeamCreator();		// 0x2003f880
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2003f8b0
 		// Update: 0x2003fc30, OnObjectRemove: 0x2003fd30, Clear: 0x2003fd40

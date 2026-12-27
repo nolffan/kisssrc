@@ -42,7 +42,7 @@ class StripPuff
 
 		void			Start(PolyStrip *pStrip, int nIndex, float fTime, DVector vPos, DVector vVel, DVector vAccel, float fAngle, float fSpin);	// 0x2004c050
 		bool			Update(float fTime);						// 0x2004c0f0: false when the time is over
-		bool			IsActive()			{return m_Timer.IsActive() ? true : false;}	// 0x2004c540
+		DBOOL			IsActive()			{return m_Timer.IsActive() ? DTRUE : DFALSE;}	// 0x2004c540
 
 		Timer			m_Timer;					// +0x00
 		DVector			m_vPos;						// +0x14
@@ -68,7 +68,33 @@ class RisingRibbon : public RibbonSource
 
 		void			Start(DVector vPos);						// 0x2004c6f0
 		bool			Update(float fTime);						// 0x2004c7e0: false when the time is over
-		bool			IsActive()			{return m_Timer.IsActive() ? true : false;}	// 0x2004c8f0
+		DBOOL			IsActive()			{return m_Timer.IsActive() ? DTRUE : DFALSE;}	// 0x2004c8f0
+
+		Timer			m_Timer;					// +0x004
+		DVector			m_vPos;						// +0x018
+		TimedRibbon		m_Ribbon;					// +0x024
+		float			m_fAngle;					// +0xd10: degrees
+		float			m_fSpin;					// +0xd14
+		float			m_fSpeed;					// +0xd18
+		float			m_fAccel;					// +0xd1c
+		float			m_fRadius;					// +0xd20
+		DDWORD			m_Unknownd24;				// +0xd24
+};
+
+// The same. No function uses it.
+class UnusedRibbon : public RibbonSource
+{
+	public:
+
+						UnusedRibbon();								// 0x2004cae0
+						~UnusedRibbon()		{}						// 0x2004cb20
+
+		virtual void	GetEdge(Ribbon *pRibbon, DVector *pPos1, DVector *pPos2);	// 0x2004cd50
+		
+
+		void			Start(DVector vPos);						// 0x2004cb40
+		bool			Update(float fTime);						// 0x2004cc30: false when the time is over
+		DBOOL			IsActive()			{return m_Timer.IsActive() ? DTRUE : DFALSE;}	// 0x2004cd40
 
 		Timer			m_Timer;					// +0x004
 		DVector			m_vPos;						// +0x018

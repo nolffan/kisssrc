@@ -46,7 +46,7 @@ RSC=rc.exe
 # PROP Ignore_Export_Lib 0
 # PROP Target_Dir ""
 # ADD BASE CPP /nologo /MD /W3 /GX /O2 /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_AFXDLL" /Yu"stdafx.h" /FD /c
-# ADD CPP /nologo /MT /W3 /O2 /I "..\inc" /I "..\..\AppHeaders" /I "..\lib\StdLith" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "LT_RENDER_BUILD" /c
+# ADD CPP /nologo /MT /W3 /O2 /Ob2 /I "..\inc" /I "..\..\AppHeaders" /I "..\lib\StdLith" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "LT_RENDER_BUILD" /c
 # ADD BASE MTL /nologo /D "NDEBUG" /mktyplib203 /o NUL /win32
 # ADD MTL /nologo /D "NDEBUG" /mktyplib203 /o NUL /win32
 # ADD BASE RSC /l 0x409 /d "NDEBUG" /d "_AFXDLL"
@@ -113,14 +113,6 @@ SOURCE=.\drawmodel.cpp
 
 SOURCE=.\modellight.cpp
 
-!IF  "$(CFG)" == "d3d - Win32 Release"
-
-# ADD CPP /Ob2
-
-!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
-
-!ENDIF 
-
 # End Source File
 # Begin Source File
 
@@ -133,14 +125,6 @@ SOURCE=.\common_draw.cpp
 # Begin Source File
 
 SOURCE=.\common_init.cpp
-
-!IF  "$(CFG)" == "d3d - Win32 Release"
-
-# ADD CPP /Ob2
-
-!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
-
-!ENDIF 
 
 # End Source File
 # Begin Source File
@@ -155,14 +139,6 @@ SOURCE=.\histogram.cpp
 
 SOURCE=.\portals.cpp
 
-!IF  "$(CFG)" == "d3d - Win32 Release"
-
-# ADD CPP /Ob2
-
-!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
-
-!ENDIF 
-
 # End Source File
 # Begin Source File
 
@@ -175,14 +151,6 @@ SOURCE=.\pcxfile.cpp
 # Begin Source File
 
 SOURCE=.\surfsprites.cpp
-
-!IF  "$(CFG)" == "d3d - Win32 Release"
-
-# ADD CPP /Ob2
-
-!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
-
-!ENDIF 
 
 # End Source File
 # Begin Source File
@@ -201,14 +169,6 @@ SOURCE=.\counter.cpp
 
 SOURCE=.\d3d_draw.cpp
 
-!IF  "$(CFG)" == "d3d - Win32 Release"
-
-# ADD CPP /Ob2
-
-!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
-
-!ENDIF 
-
 # End Source File
 # Begin Source File
 
@@ -222,26 +182,10 @@ SOURCE=.\d3d_gamma.cpp
 
 SOURCE=.\d3d_init.cpp
 
-!IF  "$(CFG)" == "d3d - Win32 Release"
-
-# ADD CPP /Ob2
-
-!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
-
-!ENDIF 
-
 # End Source File
 # Begin Source File
 
 SOURCE=.\d3d_optimizedsurface.cpp
-
-!IF  "$(CFG)" == "d3d - Win32 Release"
-
-# ADD CPP /Ob2
-
-!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
-
-!ENDIF 
 
 # End Source File
 # Begin Source File
@@ -260,14 +204,6 @@ SOURCE=.\d3d_surface.cpp
 # Begin Source File
 
 SOURCE=.\d3d_texture.cpp
-
-!IF  "$(CFG)" == "d3d - Win32 Release"
-
-# ADD CPP /Ob2
-
-!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
-
-!ENDIF 
 
 # End Source File
 # Begin Source File
@@ -289,22 +225,32 @@ SOURCE=.\drawmodelshadows.cpp
 # Begin Source File
 
 SOURCE=.\drawobjects.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\drawoverlays.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\drawparticles.cpp
 
 !IF  "$(CFG)" == "d3d - Win32 Release"
 
-# ADD CPP /Ob2
+# ADD CPP /Ob1
 
 !ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
 
 !ENDIF 
+
+# End Source File
+# Begin Source File
+
+SOURCE=.\drawoverlays.cpp
+
+!IF  "$(CFG)" == "d3d - Win32 Release"
+
+# ADD CPP /Ob1
+
+!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
+
+!ENDIF 
+
+# End Source File
+# Begin Source File
+
+SOURCE=.\drawparticles.cpp
 
 # End Source File
 # Begin Source File
@@ -355,14 +301,6 @@ SOURCE=.\drawlightmaps.cpp
 
 SOURCE=..\shared\lthread.cpp
 
-!IF  "$(CFG)" == "d3d - Win32 Release"
-
-# ADD CPP /Ob2
-
-!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
-
-!ENDIF 
-
 # End Source File
 # Begin Source File
 
@@ -371,14 +309,6 @@ SOURCE=.\modelanim.cpp
 # Begin Source File
 
 SOURCE=.\tagnodes.cpp
-
-!IF  "$(CFG)" == "d3d - Win32 Release"
-
-# ADD CPP /Ob2
-
-!ELSEIF  "$(CFG)" == "d3d - Win32 Debug"
-
-!ENDIF 
 
 # End Source File
 # Begin Source File

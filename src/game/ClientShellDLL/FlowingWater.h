@@ -30,6 +30,7 @@ struct WaterSprite
 
 char*	GetWaterSprite(char *pName);						// 0x200530d0
 void	SetWaterSprite(char *pName, char *pSprite);			// 0x20053120
+void	DeleteWaterSprites();								// 0x200531a0: no function calls it
 bool	IsSameWaterName(char *pName, WaterSprite *pSprite);	// 0x20053200
 void	AddWaterSprite(char *pName, char *pSprite);			// 0x20053230
 

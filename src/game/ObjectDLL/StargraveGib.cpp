@@ -176,7 +176,7 @@ void CStargraveGib::TouchNotify(ObjectRef hObject, float fForce)
 			float fSpeed = vVel.Mag();
 			vVel *= 1.0f / fSpeed;
 			float fDot = VEC_DOT(vVel, info.m_Plane.m_Normal);
-			DVector vPart = info.m_Plane.m_Normal * DVector(fDot, fDot, fDot);
+			DVector vPart = info.m_Plane.m_Normal * DVector(fDot);
 			vNew = vVel - vPart * 2.0f;
 			vVel = vNew;
 

@@ -53,7 +53,7 @@ class OrbitTrail : public ActiveItem
 		DVector			m_vForward;					// +0x7c
 		DVector			m_vUp;						// +0x88
 		DVector			m_vRight;					// +0x94
-		void			GetPos(DVector *pPos)		{*pPos = m_vTrailPos;}	// 0x2005cb80
+		void			GetPos(DVector *pPos)		{VEC_COPY(*pPos, m_vTrailPos);}	// 0x2005cb80
 
 		DVector			m_vTrailPos;				// +0xa0
 		BeamTrail		*m_pTrail;					// +0xac

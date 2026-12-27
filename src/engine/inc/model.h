@@ -291,6 +291,23 @@
 	typedef char __check_Model[(sizeof(Model) == 0x154) ? 1 : -1];
 
 
+	// Two key frames of a model, and the part between them. Only client.exe
+	// has its functions, and nothing calls them. The names are ours.
+	struct ModelFrameRef
+	{
+		BOOL			IsValid();			// Client 0x1ce0530
+		ModelAnim*		GetPrevAnim();		// Client 0x1ce05a0
+		ModelAnim*		GetCurAnim();		// Client 0x1ce05b0
+
+		Model			*m_pModel;			// +0x00
+		DDWORD			m_iPrevAnim;		// +0x04
+		DDWORD			m_iPrevFrame;		// +0x08
+		DDWORD			m_iCurAnim;			// +0x0c
+		DDWORD			m_iCurFrame;		// +0x10
+		float			m_Percent;			// +0x14 0 to 1
+	};
+
+
 	// What all the models use (memorywatch.cpp prints them).
 	extern DDWORD g_ModelGeometryMemory;	// Client 0x48bde0
 	extern DDWORD g_ModelAnimationMemory;	// Client 0x48bde4

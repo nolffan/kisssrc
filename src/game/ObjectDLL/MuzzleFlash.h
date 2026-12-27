@@ -12,7 +12,7 @@ class CMuzzleFlash : public CBaseClass
 {
 	public:
 
-						CMuzzleFlash(DBYTE nType=OT_MODEL) : CBaseClass(nType)	{}	// 0x10094340
+						CMuzzleFlash(DBYTE nType=OT_MODEL);			// 0x10094340
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10094360
 		virtual void	InitialUpdate(int nType);						// 0x10094420

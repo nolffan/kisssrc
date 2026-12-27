@@ -97,8 +97,8 @@ class TrainFireCreator : public SfxCreator
 {
 	public:
 
-						TrainFireCreator()		{m_pFirst = 0;}		// 0x20050ac0
-						~TrainFireCreator()		{DeleteAll();}		// 0x20050ad0
+						TrainFireCreator();		// 0x20050ac0
+						~TrainFireCreator();		// 0x20050ad0
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20050b10
 		virtual void	Update(float fTime);						// 0x20050b90

@@ -37,7 +37,7 @@ class TicklerShotCreator : public SfxTimedPoolCreator<TicklerShot>
 	public:
 
 						TicklerShotCreator()	{m_pPool = new ActivePool<TicklerShot>(16);}	// 0x20044490
-						~TicklerShotCreator()	{DeletePool();}		// 0x200445b0
+						~TicklerShotCreator();		// 0x200445b0
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x200445e0
 		// Update: 0x20044700, OnObjectRemove: 0x20044800, Clear: 0x20044810

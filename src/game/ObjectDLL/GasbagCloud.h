@@ -14,6 +14,7 @@ class CGasbagCloud : public CBaseClass
 	public:
 
 						CGasbagCloud(DBYTE nType=OT_SPRITE);			// 0x10087000
+						~CGasbagCloud();	// 0x10087050
 
 		static CGasbagCloud*	Create(ObjectCreateStruct *pStruct);	// 0x10086fb0
 		static CGasbagCloud*	CreateAt(DVector *pPos, HOBJECT hOwner);	// 0x100875c0
@@ -38,6 +39,7 @@ class CGasbagContainer : public CBaseClass
 	public:
 
 						CGasbagContainer();								// 0x10087840
+						~CGasbagContainer();	// 0x10087880
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType);	// 0x10087890
 		virtual void	InitialUpdate(int nType);						// 0x100878c0

@@ -113,7 +113,7 @@ class UniBossCreator : public SfxCreator
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x20048480
 		virtual void	Clear();									// 0x200485b0
 
-		OwnerPtrList<BossRider>	m_Riders;			// +0x04
+		OwnerPtrList<BossRider>	m_Riders;			// +0x04, ~: 0x2004a450
 		PipeFire		*m_pPipes[NUM_BOSS_PIPES];	// +0x10
 		CenterFire		*m_pCenter;					// +0x30
 };

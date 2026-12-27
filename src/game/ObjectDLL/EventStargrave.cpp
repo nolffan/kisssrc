@@ -16,6 +16,7 @@ class CCinematicEventStargrave_Animate : public CCinematicEvent
 
 						CCinematicEventStargrave_Animate()	{}
 						CCinematicEventStargrave_Animate(char *pAnim, float fPause, bool bLoop);
+						~CCinematicEventStargrave_Animate()	{}	// 0x100c1d50
 
 		virtual char*	GetName()	{return "CCinematicEventStargrave_Animate";}	// 0x100c1d60
 		virtual void	Start();				// 0x100c1dc0
@@ -121,6 +122,7 @@ class CCinematicEventStargrave_EndScript : public CCinematicEvent
 	public:
 
 						CCinematicEventStargrave_EndScript()	{}
+						~CCinematicEventStargrave_EndScript()	{}	// 0x100c2150
 
 		virtual char*	GetName()	{return "CCinematicEventStargrave_EndScript";}	// 0x100c2160
 		virtual void	Start();				// 0x100c2170

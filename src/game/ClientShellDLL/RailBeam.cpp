@@ -48,6 +48,12 @@ static RailBeamCreator	g_RailBeams;
 static SfxRegister		g_RegisterRailBeams(SFX_RAILBEAM, &g_RailBeams);
 
 
+RailBeamCreator::~RailBeamCreator()
+{
+	DeletePool();
+}
+
+
 void RailBeamCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vFrom, vTo, vDir, vForward, vUp, vRight, vPos;

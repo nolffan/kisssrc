@@ -26,6 +26,11 @@ CGasbagCloud::CGasbagCloud(DBYTE nType) : CBaseClass(nType)
 }
 
 
+CGasbagCloud::~CGasbagCloud()
+{
+}
+
+
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	CGasbagCloud::PreCreate   [0x100870c0]
 // ----------------------------------------------------------------------- //
@@ -200,6 +205,11 @@ void CGasbagCloud::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 CGasbagContainer::CGasbagContainer() : CBaseClass(OT_NORMAL)
 {
 	m_fNextDamage = 0.0f;
+}
+
+
+CGasbagContainer::~CGasbagContainer()
+{
 }
 
 

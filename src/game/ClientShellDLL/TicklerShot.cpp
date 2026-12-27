@@ -15,6 +15,12 @@ static TicklerShotCreator	g_TicklerShots;
 static SfxRegister			g_RegisterTicklerShots(SFX_TICKLERSHOT, &g_TicklerShots);
 
 
+TicklerShotCreator::~TicklerShotCreator()
+{
+	DeletePool();
+}
+
+
 void TicklerShotCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPos, vDir;

@@ -63,7 +63,7 @@ class GroundWaveCreator : public SfxTimedPoolCreator<GroundWave>
 	public:
 
 						GroundWaveCreator()	{m_pPool = new ActivePool<GroundWave>(16);}	// 0x200403b0
-						~GroundWaveCreator()	{DeletePool();}		// 0x200404d0
+						~GroundWaveCreator();		// 0x200404d0
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20040500
 		// Update: 0x20040620, OnObjectRemove: 0x20040720, Clear: 0x20040730

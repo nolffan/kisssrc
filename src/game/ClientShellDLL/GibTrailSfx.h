@@ -10,7 +10,7 @@
 
 #define SFX_GIBTRAIL		0x04
 
-class GibTrailCreator : public SfxListCreatorBase<GibTrail>
+class GibTrailCreator : public SfxCreator
 {
 	public:
 
@@ -20,7 +20,9 @@ class GibTrailCreator : public SfxListCreatorBase<GibTrail>
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x200654e0
 		virtual void	Update(float fTime);						// 0x20065600
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x20065630
-		// Clear: 0x200656a0
+		virtual void	Clear()			{m_List.DeleteAll();}		// 0x200656a0
+
+		OwnerPtrList<GibTrail>	m_List;			// +0x04, ~: 0x20065d00
 };
 
 #endif  // __GIBTRAILSFX_H__

@@ -13,6 +13,7 @@ class ClientSFX : public CBaseClass
 	public:
 
 						ClientSFX(DBYTE nType=0);		// 0x100d6c20
+		virtual			~ClientSFX()	{}	// 0x100f7f70
 };
 
 #endif  // __CLIENTSFX_H__

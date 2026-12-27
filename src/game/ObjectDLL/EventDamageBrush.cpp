@@ -14,6 +14,7 @@ class CCinematicEventDamageBrushEnable : public CCinematicEvent
 
 						CCinematicEventDamageBrushEnable()	{}
 						CCinematicEventDamageBrushEnable(char *pName);
+						~CCinematicEventDamageBrushEnable();	// 0x100b46b0
 
 		virtual char*	GetName()	{return "CCinematicEventDamageBrushEnable";}	// 0x100b4650
 		virtual void	Start();				// 0x100b46c0
@@ -34,6 +35,14 @@ REGISTER_EVENT(CCinematicEventDamageBrushEnable)
 CCinematicEventDamageBrushEnable::CCinematicEventDamageBrushEnable(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventDamageBrushEnable::~CCinematicEventDamageBrushEnable   [0x100b46b0]
+// ----------------------------------------------------------------------- //
+CCinematicEventDamageBrushEnable::~CCinematicEventDamageBrushEnable()
+{
 }
 
 
@@ -93,6 +102,7 @@ class CCinematicEventDamageBrushDisable : public CCinematicEvent
 
 						CCinematicEventDamageBrushDisable()	{}
 						CCinematicEventDamageBrushDisable(char *pName);
+						~CCinematicEventDamageBrushDisable();	// 0x100b4910
 
 		virtual char*	GetName()	{return "CCinematicEventDamageBrushDisable";}	// 0x100b48b0
 		virtual void	Start();				// 0x100b4920
@@ -113,6 +123,14 @@ REGISTER_EVENT(CCinematicEventDamageBrushDisable)
 CCinematicEventDamageBrushDisable::CCinematicEventDamageBrushDisable(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventDamageBrushDisable::~CCinematicEventDamageBrushDisable   [0x100b4910]
+// ----------------------------------------------------------------------- //
+CCinematicEventDamageBrushDisable::~CCinematicEventDamageBrushDisable()
+{
 }
 
 

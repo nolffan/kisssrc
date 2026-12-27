@@ -8,7 +8,8 @@ class CJumpTarget : public CBaseClass
 {
 	public:
 
-						CJumpTarget() : CBaseClass(OT_NORMAL)	{}		// 0x1008f3e0
+						CJumpTarget();								// 0x1008f3e0
+						~CJumpTarget();								// 0x1008f420
 
 		virtual void	InitialUpdate(int nType);						// 0x1008f430
 		virtual void	Update()	{g_pServerDE->RemoveObject(m_hObject);}
@@ -17,6 +18,16 @@ class CJumpTarget : public CBaseClass
 BEGIN_CLASS(CJumpTarget)
 	ADD_COLORPROP_FLAG(Color, 255.0f, 0.0f, 255.0f, PF_HIDDEN)
 END_CLASS_DEFAULT_FLAGS(CJumpTarget, CBaseClass, NULL, NULL, CF_ALWAYSLOAD)
+
+
+CJumpTarget::CJumpTarget() : CBaseClass(OT_NORMAL)
+{
+}
+
+
+CJumpTarget::~CJumpTarget()
+{
+}
 
 
 void CJumpTarget::InitialUpdate(int nType)

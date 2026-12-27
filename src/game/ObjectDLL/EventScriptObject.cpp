@@ -26,6 +26,7 @@ class CCinematicEventScriptObjectPlay : public CCinematicEvent
 		virtual void	Load(HMESSAGEREAD hRead);	// 0x100bb690
 
 						CCinematicEventScriptObjectPlay(char *pName, float fMin, float fMax);	// 0x100bb370
+						~CCinematicEventScriptObjectPlay();	// 0x100bb3e0
 
 		void			StartObject();			// 0x100bb430
 
@@ -60,6 +61,14 @@ CCinematicEventScriptObjectPlay::CCinematicEventScriptObjectPlay(char *pName, fl
 	m_fMin = fMin;
 	m_bDelay = true;
 	m_fMax = fMax;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventScriptObjectPlay::~CCinematicEventScriptObjectPlay   [0x100bb3e0]
+// ----------------------------------------------------------------------- //
+CCinematicEventScriptObjectPlay::~CCinematicEventScriptObjectPlay()
+{
 }
 
 
@@ -184,6 +193,7 @@ class CCinematicEventScriptObjectEnable : public CCinematicEvent
 
 						CCinematicEventScriptObjectEnable()	{}
 						CCinematicEventScriptObjectEnable(char *pName);
+						~CCinematicEventScriptObjectEnable();	// 0x100bb8c0
 
 		virtual char*	GetName()	{return "CCinematicEventScriptObjectEnable";}	// 0x100bb860
 		virtual void	Start();				// 0x100bb8d0
@@ -204,6 +214,14 @@ REGISTER_EVENT(CCinematicEventScriptObjectEnable)
 CCinematicEventScriptObjectEnable::CCinematicEventScriptObjectEnable(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventScriptObjectEnable::~CCinematicEventScriptObjectEnable   [0x100bb8c0]
+// ----------------------------------------------------------------------- //
+CCinematicEventScriptObjectEnable::~CCinematicEventScriptObjectEnable()
+{
 }
 
 
@@ -262,6 +280,7 @@ class CCinematicEventScriptObjectDisable : public CCinematicEvent
 
 						CCinematicEventScriptObjectDisable()	{}
 						CCinematicEventScriptObjectDisable(char *pName);
+						~CCinematicEventScriptObjectDisable();	// 0x100bbb20
 
 		virtual char*	GetName()	{return "CCinematicEventScriptObjectDisable";}	// 0x100bbac0
 		virtual void	Start();				// 0x100bbb30
@@ -282,6 +301,14 @@ REGISTER_EVENT(CCinematicEventScriptObjectDisable)
 CCinematicEventScriptObjectDisable::CCinematicEventScriptObjectDisable(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventScriptObjectDisable::~CCinematicEventScriptObjectDisable   [0x100bbb20]
+// ----------------------------------------------------------------------- //
+CCinematicEventScriptObjectDisable::~CCinematicEventScriptObjectDisable()
+{
 }
 
 
@@ -340,6 +367,7 @@ class CCinematicEventScriptObjectReset : public CCinematicEvent
 
 						CCinematicEventScriptObjectReset()	{}
 						CCinematicEventScriptObjectReset(char *pName);
+						~CCinematicEventScriptObjectReset();	// 0x100bbd80
 
 		virtual char*	GetName()	{return "CCinematicEventScriptObjectReset";}	// 0x100bbd20
 		virtual void	Start();				// 0x100bbd90
@@ -360,6 +388,14 @@ REGISTER_EVENT(CCinematicEventScriptObjectReset)
 CCinematicEventScriptObjectReset::CCinematicEventScriptObjectReset(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventScriptObjectReset::~CCinematicEventScriptObjectReset   [0x100bbd80]
+// ----------------------------------------------------------------------- //
+CCinematicEventScriptObjectReset::~CCinematicEventScriptObjectReset()
+{
 }
 
 
@@ -418,6 +454,7 @@ class CCinematicEventScriptObjectAbort : public CCinematicEvent
 
 						CCinematicEventScriptObjectAbort()	{}
 						CCinematicEventScriptObjectAbort(char *pName);
+						~CCinematicEventScriptObjectAbort();	// 0x100bbfe0
 
 		virtual char*	GetName()	{return "CCinematicEventScriptObjectAbort";}	// 0x100bbf80
 		virtual void	Start();				// 0x100bbff0
@@ -438,6 +475,14 @@ REGISTER_EVENT(CCinematicEventScriptObjectAbort)
 CCinematicEventScriptObjectAbort::CCinematicEventScriptObjectAbort(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventScriptObjectAbort::~CCinematicEventScriptObjectAbort   [0x100bbfe0]
+// ----------------------------------------------------------------------- //
+CCinematicEventScriptObjectAbort::~CCinematicEventScriptObjectAbort()
+{
 }
 
 

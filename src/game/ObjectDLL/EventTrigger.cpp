@@ -33,6 +33,7 @@ class CCinematicEventTriggerDoor : public CCinematicEvent
 
 						CCinematicEventTriggerDoor()	{}
 						CCinematicEventTriggerDoor(char *pName, bool bOpen);
+						~CCinematicEventTriggerDoor();	// 0x100be630
 
 		virtual char*	GetName()	{return "CCinematicEventTriggerDoor";}	// 0x100be0b0
 		virtual void	Start();				// 0x100be640
@@ -55,6 +56,7 @@ class CCinematicEventTriggerVolume : public CCinematicEvent
 
 						CCinematicEventTriggerVolume()	{}
 						CCinematicEventTriggerVolume(char *pName, int nAction, float fTime);
+						~CCinematicEventTriggerVolume();	// 0x100beba0
 
 		virtual char*	GetName()	{return "CCinematicEventTriggerVolume";}	// 0x100be230
 		virtual void	Start();				// 0x100bebb0
@@ -77,6 +79,7 @@ class CCinematicEventTriggerParticleSys : public CCinematicEvent
 
 						CCinematicEventTriggerParticleSys()	{}
 						CCinematicEventTriggerParticleSys(char *pName, int nAction, float fTime=0.0f);
+						~CCinematicEventTriggerParticleSys();	// 0x100beeb0
 
 		virtual char*	GetName()	{return "CCinematicEventTriggerParticleSys";}	// 0x100be360
 		virtual void	Start();				// 0x100beec0
@@ -98,6 +101,7 @@ class CCinematicEventTriggerSpawner : public CCinematicEvent
 
 						CCinematicEventTriggerSpawner()	{}
 						CCinematicEventTriggerSpawner(char *pName, int nAction, float fTime=0.0f);
+						~CCinematicEventTriggerSpawner();	// 0x100bf010
 
 		virtual char*	GetName()	{return "CCinematicEventTriggerSpawner";}	// 0x100be490
 		virtual void	Start();				// 0x100bf020
@@ -119,6 +123,7 @@ class CCinematicEventTriggerSpark : public CCinematicEvent
 
 						CCinematicEventTriggerSpark()	{}
 						CCinematicEventTriggerSpark(char *pName, int nAction, float fTime=0.0f);
+						~CCinematicEventTriggerSpark();	// 0x100bf1b0
 
 		virtual char*	GetName()	{return "CCinematicEventTriggerSpark";}	// 0x100be5c0
 		virtual void	Start();				// 0x100bf1c0
@@ -141,6 +146,14 @@ CCinematicEventTriggerDoor::CCinematicEventTriggerDoor(char *pName, bool bOpen)
 {
 	m_Name.Set(pName);
 	m_bOpen = bOpen;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventTriggerDoor::~CCinematicEventTriggerDoor   [0x100be630]
+// ----------------------------------------------------------------------- //
+CCinematicEventTriggerDoor::~CCinematicEventTriggerDoor()
+{
 }
 
 
@@ -239,6 +252,7 @@ class CCinematicEventTeleportDoor : public CCinematicEvent
 
 						CCinematicEventTeleportDoor()	{}
 						CCinematicEventTeleportDoor(char *pName, bool bOpen);
+						~CCinematicEventTeleportDoor();	// 0x100bea00
 
 		virtual char*	GetName()	{return "CCinematicEventTeleportDoor";}	// 0x100be990
 		virtual void	Start();				// 0x100bea10
@@ -261,6 +275,14 @@ CCinematicEventTeleportDoor::CCinematicEventTeleportDoor(char *pName, bool bOpen
 {
 	m_Name.Set(pName);
 	m_bOpen = bOpen;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventTeleportDoor::~CCinematicEventTeleportDoor   [0x100bea00]
+// ----------------------------------------------------------------------- //
+CCinematicEventTeleportDoor::~CCinematicEventTeleportDoor()
+{
 }
 
 
@@ -337,6 +359,14 @@ CCinematicEventTriggerVolume::CCinematicEventTriggerVolume(char *pName, int nAct
 	m_Name[sizeof(m_Name)-1] = 0;
 	m_nAction = nAction;
 	m_fActionTime = fTime;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventTriggerVolume::~CCinematicEventTriggerVolume   [0x100beba0]
+// ----------------------------------------------------------------------- //
+CCinematicEventTriggerVolume::~CCinematicEventTriggerVolume()
+{
 }
 
 
@@ -438,6 +468,14 @@ CCinematicEventTriggerParticleSys::CCinematicEventTriggerParticleSys(char *pName
 
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventTriggerParticleSys::~CCinematicEventTriggerParticleSys   [0x100beeb0]
+// ----------------------------------------------------------------------- //
+CCinematicEventTriggerParticleSys::~CCinematicEventTriggerParticleSys()
+{
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	CCinematicEventTriggerParticleSys::Start   [0x100beec0]
 // ----------------------------------------------------------------------- //
 void CCinematicEventTriggerParticleSys::Start()
@@ -519,6 +557,14 @@ CCinematicEventTriggerSpawner::CCinematicEventTriggerSpawner(char *pName, int nA
 
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventTriggerSpawner::~CCinematicEventTriggerSpawner   [0x100bf010]
+// ----------------------------------------------------------------------- //
+CCinematicEventTriggerSpawner::~CCinematicEventTriggerSpawner()
+{
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	CCinematicEventTriggerSpawner::Start   [0x100bf020]
 // ----------------------------------------------------------------------- //
 void CCinematicEventTriggerSpawner::Start()
@@ -596,6 +642,14 @@ CCinematicEventTriggerSpark::CCinematicEventTriggerSpark(char *pName, int nActio
 	strncpy(m_Name, pName, sizeof(m_Name)-1);
 	m_Name[sizeof(m_Name)-1] = 0;
 	m_nAction = nAction;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventTriggerSpark::~CCinematicEventTriggerSpark   [0x100bf1b0]
+// ----------------------------------------------------------------------- //
+CCinematicEventTriggerSpark::~CCinematicEventTriggerSpark()
+{
 }
 
 

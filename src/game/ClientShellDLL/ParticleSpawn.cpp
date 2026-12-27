@@ -76,7 +76,7 @@ Particle* MistSpawn::Create(Canvas *pCanvas)
 			return 0;
 	}
 
-	FallMotionInfo motion;
+	PoolFallMotionInfo motion;
 	VEC_COPY(motion.m_vPos, m_vPos);
 	VEC_COPY(motion.m_vVel, m_vVel);
 	VEC_COPY(motion.m_vAccel, m_vAccel);
@@ -140,7 +140,7 @@ Particle* SmokeSpawn::Create(Canvas *pCanvas)
 	}
 	else
 	{
-		FallMotionInfo motion;
+		PoolFallMotionInfo motion;
 		VEC_COPY(motion.m_vPos, m_vPos);
 		VEC_COPY(motion.m_vVel, m_vVel);
 		VEC_COPY(motion.m_vAccel, m_vAccel);
@@ -299,7 +299,7 @@ Particle* FlameSpawn::Create(Canvas *pCanvas)
 			return 0;
 	}
 
-	FallMotionInfo motion;
+	PoolFallMotionInfo motion;
 	VEC_COPY(motion.m_vPos, m_vPos);
 	VEC_COPY(motion.m_vVel, m_vVel);
 	VEC_COPY(motion.m_vAccel, m_vAccel);
@@ -352,7 +352,7 @@ Particle* CenterFlameSpawn::Create(Canvas *pCanvas)
 			return 0;
 	}
 
-	DriftMotionInfo motion;
+	CenterMotionInfo motion;
 	VEC_COPY(motion.m_vDrift, m_vDrift);
 	VEC_COPY(motion.m_vCenter, m_vCenter);
 	VEC_COPY(motion.m_vPos, m_vPos);

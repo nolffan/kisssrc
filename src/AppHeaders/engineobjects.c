@@ -882,3 +882,13 @@ BEGIN_CLASS(PortalView)
 END_CLASS_DEFAULT_FLAGS(PortalView, BaseClass, NULL, NULL, 0)
 
 
+// KISS: a class with no properties and no functions, for the editor.
+typedef struct Zone_t
+{
+	BaseClass	m_BaseClass;
+} Zone;
+
+BEGIN_CLASS(Zone)
+END_CLASS_DEFAULT_FLAGS(Zone, BaseClass, NULL, NULL, CF_NORUNTIME)
+
+

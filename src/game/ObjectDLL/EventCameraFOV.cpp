@@ -17,6 +17,7 @@ class CCinematicEventCameraFOV : public CCinematicEvent
 
 						CCinematicEventCameraFOV()	{}
 						CCinematicEventCameraFOV(float fDegrees, float fTime);
+						~CCinematicEventCameraFOV();	// 0x100b2890
 
 		virtual char*	GetName()	{return "CCinematicEventCameraFOV";}	// 0x100b27e0
 		virtual void	Start();				// 0x100b28a0
@@ -48,6 +49,14 @@ CCinematicEventCameraFOV::CCinematicEventCameraFOV(float fDegrees, float fTime)
 	else if(fTime > 60.0f)
 		fTime = 60.0f;
 	m_fTime2 = fTime;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventCameraFOV::~CCinematicEventCameraFOV   [0x100b2890]
+// ----------------------------------------------------------------------- //
+CCinematicEventCameraFOV::~CCinematicEventCameraFOV()
+{
 }
 
 

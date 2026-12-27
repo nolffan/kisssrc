@@ -29,6 +29,7 @@
 
 							_CVector() {}
 							_CVector(T mx, T my, T mz) {x=mx; y=my; z=mz;}
+							_CVector(T val) {x = y = z = val;}		// KISS: object.lto 0x100634e0
 
 			// Member Functions
 			void				Init(T px=0.0f, T py=0.0f, T pz=0.0f) { x = px; y = py; z = pz; }

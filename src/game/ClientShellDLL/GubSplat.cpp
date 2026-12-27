@@ -14,6 +14,11 @@ static GubSplatCreator	g_GubSplats;
 static SfxRegister		g_RegisterGubSplats(SFX_GUBSPLAT, &g_GubSplats);
 
 
+GubSplatCreator::GubSplatCreator()
+{
+}
+
+
 void GubSplatCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPos, vDir;

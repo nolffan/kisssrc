@@ -14,6 +14,12 @@ static SfxRegister			g_RegisterBloodSplat2(SFX_BLOODSPLAT2, &g_BloodSplats);
 static SfxRegister			g_RegisterBloodSplat3(SFX_BLOODSPLAT3, &g_BloodSplats);
 
 
+BloodSplatCreator::~BloodSplatCreator()
+{
+	DeletePool();
+}
+
+
 // It only reads the message: the effect is not there. The counter does not
 // stop without blood.
 void BloodSplatCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)

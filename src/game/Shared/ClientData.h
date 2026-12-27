@@ -7,9 +7,9 @@
 // The size is 0x110.
 struct ClientData
 {
-#ifdef CLIENTSHELL
-				ClientData();		// 0x200b98f0
+				ClientData();		// 0x100d66c0, 0x200b98f0
 				~ClientData();		// 0x200b9900
+#ifdef CLIENTSHELL
 	void		Read();				// 0x200b9910: from the settings
 #endif
 

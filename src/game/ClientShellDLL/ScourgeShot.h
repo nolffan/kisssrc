@@ -96,7 +96,7 @@ class ScourgeGlowShot : public Shot
 	public:
 
 						ScourgeGlowShot();								// 0x2008e370
-		virtual			~ScourgeGlowShot();								// 0x2008e3b0
+						// ~ScourgeGlowShot: 0x2008e3b0
 
 		virtual void	Init(va_list args);								// slot 3: 0x2008e3c0
 		virtual bool	Start(bool bServer);							// slot 4: 0x2008e3d0

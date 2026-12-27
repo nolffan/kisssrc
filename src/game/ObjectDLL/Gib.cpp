@@ -38,6 +38,14 @@ CGib::CGib(DBYTE nType) : CBaseClass(nType)
 }
 
 
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CGib::~CGib   [0x100db520]
+// ----------------------------------------------------------------------- //
+CGib::~CGib()
+{
+}
+
+
 CGib* CreateGib(ObjectCreateStruct *pStruct, HOBJECT hOwner, DVector *pPos, DRotation *pRot, DVector *pVel, int nBlood)
 {
 	CGib *pGib = CGib::Create(pStruct);

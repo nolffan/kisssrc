@@ -93,7 +93,7 @@ class ShotMgr : public SfxCreator
 
 		Shot*			GetShot(int i)		{return (i >= 0 && i < m_Shots.m_nItems) ? m_Shots.m_pItems[i] : 0;}
 
-		OwnerPtrList<Shot>	m_Shots;		// +0x04
+		OwnerPtrList<Shot>	m_Shots;		// +0x04, ~: 0x2009d840
 		bool			m_Unknown10;
 };
 

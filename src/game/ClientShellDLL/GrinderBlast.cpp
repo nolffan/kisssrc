@@ -15,6 +15,12 @@ GrinderBlastCreator			g_GrinderBlasts;
 static SfxRegister			g_RegisterGrinderBlasts(SFX_GRINDERBLAST, &g_GrinderBlasts);
 
 
+GrinderBlastCreator::~GrinderBlastCreator()
+{
+	DeletePool();
+}
+
+
 void GrinderBlastCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPos;

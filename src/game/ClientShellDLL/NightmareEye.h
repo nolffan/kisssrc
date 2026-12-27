@@ -40,7 +40,7 @@ class NightmareEyeCreator : public SfxCreator
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x2004df40
 		virtual void	Clear()				{m_Eyes.DeleteAll();}	// 0x2004dfc0
 
-		OwnerPtrList<NightmareEye>	m_Eyes;			// +0x04
+		OwnerPtrList<NightmareEye>	m_Eyes;			// +0x04, ~: 0x2004dde0
 };
 
 #endif  // __NIGHTMAREEYE_H__

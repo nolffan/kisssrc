@@ -14,6 +14,12 @@ static SfxRegister			g_RegisterSpawnSphere1(SFX_BASESPAWNER, &g_SpawnSpheres);
 static SfxRegister			g_RegisterSpawnSphere2(SFX_SPAWNER, &g_SpawnSpheres);
 
 
+SpawnSphereCreator::~SpawnSphereCreator()
+{
+	DeletePool();
+}
+
+
 void SpawnSphereCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPos;

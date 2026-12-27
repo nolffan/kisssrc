@@ -9,6 +9,11 @@ static LocalSoundCreator	g_LocalSounds;
 static SfxRegister			g_RegisterLocalSounds(SFX_LOCALSOUND, &g_LocalSounds);
 
 
+LocalSoundCreator::LocalSoundCreator()
+{
+}
+
+
 void LocalSoundCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	char *pName = g_pClientDE->ReadFromMessageString(hMessage);

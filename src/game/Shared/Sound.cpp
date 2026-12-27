@@ -188,6 +188,8 @@ void SoundInfo::PrepareName()
 }
 
 
+#ifndef CLIENTSHELL
+
 void SoundInfo::Save(HMESSAGEWRITE hWrite)
 {
 	g_pGameDE->WriteToMessageDWord(hWrite, m_dwFlags);
@@ -215,6 +217,8 @@ void SoundInfo::Load(HMESSAGEREAD hRead)
 	g_pGameDE->ReadFromMessageVector(hRead, &m_vPosition);
 	m_hSound = 0;
 }
+
+#endif  // CLIENTSHELL
 
 
 SoundPlayer::SoundPlayer()

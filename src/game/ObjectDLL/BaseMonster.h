@@ -55,7 +55,7 @@ class CBaseMonster : public CBaseAI
 {
 	public:
 
-						CBaseMonster(DBYTE nType=OT_WORLDMODEL);		// 0x1006d990
+						CBaseMonster(DBYTE nType=OT_MODEL);		// 0x1006d990
 						~CBaseMonster();								// 0x1006dbb0
 
 		DECLARE_GAMECLASS(CBaseMonster)									// 0x1006d910

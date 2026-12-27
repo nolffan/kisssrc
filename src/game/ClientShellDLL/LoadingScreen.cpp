@@ -25,7 +25,7 @@ LoadingScreen::~LoadingScreen()
 
 void LoadingScreen::SetDisplay()
 {
-	Screen::SetDisplay();
+	m_pDisplay = g_pClientShell->m_pDisplay;
 }
 
 

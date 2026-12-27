@@ -210,61 +210,61 @@ bool LevelStats::ReadFile(HANDLE hFile)
 		return false;
 	}
 
-	if(!g_SaveIO.ReadDWord(hFile, &m_nStartScore))
+	if(!g_SaveIO.ReadLong(hFile, (long*)&m_nStartScore))
 	{
 		ConsolePrintf("Error reading save world object start score.");
 		return false;
 	}
 
-	if(!g_SaveIO.ReadDWord(hFile, &m_nEndScore))
+	if(!g_SaveIO.ReadLong(hFile, (long*)&m_nEndScore))
 	{
 		ConsolePrintf("Error reading save world object end score.");
 		return false;
 	}
 
-	if(!g_SaveIO.ReadDWord(hFile, &m_nMaxKills))
+	if(!g_SaveIO.ReadInt(hFile, (int*)&m_nMaxKills))
 	{
 		ConsolePrintf("Error reading save world object max kills.");
 		return false;
 	}
 
-	if(!g_SaveIO.ReadDWord(hFile, &m_nPlayerKills))
+	if(!g_SaveIO.ReadInt(hFile, (int*)&m_nPlayerKills))
 	{
 		ConsolePrintf("Error reading save world object player kills.");
 		return false;
 	}
 
-	if(!g_SaveIO.ReadDWord(hFile, &m_nMaxSecrets))
+	if(!g_SaveIO.ReadInt(hFile, (int*)&m_nMaxSecrets))
 	{
 		ConsolePrintf("Error reading save world object max secrets.");
 		return false;
 	}
 
-	if(!g_SaveIO.ReadDWord(hFile, &m_nFoundSecrets))
+	if(!g_SaveIO.ReadInt(hFile, (int*)&m_nFoundSecrets))
 	{
 		ConsolePrintf("Error reading save world object found secrets.");
 		return false;
 	}
 
-	if(!g_SaveIO.ReadDWord(hFile, &m_nMaxItems))
+	if(!g_SaveIO.ReadInt(hFile, (int*)&m_nMaxItems))
 	{
 		ConsolePrintf("Error reading save world object max items.");
 		return false;
 	}
 
-	if(!g_SaveIO.ReadDWord(hFile, &m_nFoundItems))
+	if(!g_SaveIO.ReadInt(hFile, (int*)&m_nFoundItems))
 	{
 		ConsolePrintf("Error reading save world object found items.");
 		return false;
 	}
 
-	if(!g_SaveIO.ReadDWord(hFile, (DDWORD*)&m_nShotsFired))
+	if(!g_SaveIO.ReadInt(hFile, &m_nShotsFired))
 	{
 		ConsolePrintf("Error reading save world object shots fired.");
 		return false;
 	}
 
-	if(!g_SaveIO.ReadDWord(hFile, (DDWORD*)&m_nShotsHit))
+	if(!g_SaveIO.ReadInt(hFile, &m_nShotsHit))
 	{
 		ConsolePrintf("Error reading save world object shots hit.");
 		return false;
@@ -342,61 +342,61 @@ bool LevelStats::WriteFile(HANDLE hFile)
 		return false;
 	}
 
-	if(!g_SaveIO.WriteDWord(hFile, m_nStartScore))
+	if(!g_SaveIO.WriteLong(hFile, m_nStartScore))
 	{
 		ConsolePrintf("Error writing save world object start score.");
 		return false;
 	}
 
-	if(!g_SaveIO.WriteDWord(hFile, m_nEndScore))
+	if(!g_SaveIO.WriteLong(hFile, m_nEndScore))
 	{
 		ConsolePrintf("Error writing save world object end score.");
 		return false;
 	}
 
-	if(!g_SaveIO.WriteDWord(hFile, m_nMaxKills))
+	if(!g_SaveIO.WriteInt(hFile, m_nMaxKills))
 	{
 		ConsolePrintf("Error writing save world object max kills.");
 		return false;
 	}
 
-	if(!g_SaveIO.WriteDWord(hFile, m_nPlayerKills))
+	if(!g_SaveIO.WriteInt(hFile, m_nPlayerKills))
 	{
 		ConsolePrintf("Error writing save world object player kills.");
 		return false;
 	}
 
-	if(!g_SaveIO.WriteDWord(hFile, m_nMaxSecrets))
+	if(!g_SaveIO.WriteInt(hFile, m_nMaxSecrets))
 	{
 		ConsolePrintf("Error writing save world object max secrets.");
 		return false;
 	}
 
-	if(!g_SaveIO.WriteDWord(hFile, m_nFoundSecrets))
+	if(!g_SaveIO.WriteInt(hFile, m_nFoundSecrets))
 	{
 		ConsolePrintf("Error writing save world object found secrets.");
 		return false;
 	}
 
-	if(!g_SaveIO.WriteDWord(hFile, m_nMaxItems))
+	if(!g_SaveIO.WriteInt(hFile, m_nMaxItems))
 	{
 		ConsolePrintf("Error writing save world object max items.");
 		return false;
 	}
 
-	if(!g_SaveIO.WriteDWord(hFile, m_nFoundItems))
+	if(!g_SaveIO.WriteInt(hFile, m_nFoundItems))
 	{
 		ConsolePrintf("Error writing save world object found items.");
 		return false;
 	}
 
-	if(!g_SaveIO.WriteDWord(hFile, m_nShotsFired))
+	if(!g_SaveIO.WriteInt(hFile, m_nShotsFired))
 	{
 		ConsolePrintf("Error writing save world object shots fired.");
 		return false;
 	}
 
-	if(!g_SaveIO.WriteDWord(hFile, m_nShotsHit))
+	if(!g_SaveIO.WriteInt(hFile, m_nShotsHit))
 	{
 		ConsolePrintf("Error writing save world object shots hit.");
 		return false;

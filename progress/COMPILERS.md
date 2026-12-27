@@ -88,6 +88,10 @@ providers, `smackw32.dll` (2000-04-06).
   with a table of jumps, and calls to external functions go through it.
   Calls to `static` functions do not: thus the image shows which functions
   of `ima.cpp` are `static`.
+* **`d3d.ren` has `/Ob2`.** The start-up table of retail goes directly to
+  each initializer. Without `/Ob2`, the compiler makes a `jmp` in front of
+  each one. `drawobjects.cpp` and `drawoverlays.cpp` have no initializer, and
+  they give the retail bytes only with `/Ob1`.
 * **`d3d.ren` is `/O2`.** With `/O1`, our source does not link: the
   compiler does not inline `d3d_ClipPoly`, and three objects define it.
 * **The three `0x04` rows of build 8168 in `client.exe` are not its

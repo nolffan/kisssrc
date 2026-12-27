@@ -25,6 +25,12 @@ static char *s_pPatterns[NUM_LIGHTPATTERNS] =			// 0x2010daf8
 };
 
 
+FlickerLightCreator::~FlickerLightCreator()
+{
+	DeletePool();
+}
+
+
 void FlickerLightCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPos, vColor;

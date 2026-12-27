@@ -11,6 +11,11 @@ BEGIN_CLASS(CMuzzleFlash)
 END_CLASS_DEFAULT(CMuzzleFlash, CBaseClass, NULL, NULL)
 
 
+CMuzzleFlash::CMuzzleFlash(DBYTE nType) : CBaseClass(nType)
+{
+}
+
+
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	CMuzzleFlash::PreCreate   [0x10094360]
 // ----------------------------------------------------------------------- //

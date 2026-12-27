@@ -44,7 +44,7 @@ class BloodSpurt
 		Canvas			*m_pCanvas;					// +0x4c
 };
 
-class BloodSpurtCreator : public SfxListCreatorBase<BloodSpurt>
+class BloodSpurtCreator : public SfxCreator
 {
 	public:
 
@@ -58,8 +58,9 @@ class BloodSpurtCreator : public SfxListCreatorBase<BloodSpurt>
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20064820
 		virtual void	Update(float fTime);						// 0x20064ac0
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x20064b90
-		// Clear: 0x20064c00
+		virtual void	Clear()			{m_List.DeleteAll();}		// 0x20064c00
 
+		OwnerPtrList<BloodSpurt>	m_List;			// +0x04, ~: 0x20065320
 		DDWORD			m_nFrame;					// +0x10
 };
 

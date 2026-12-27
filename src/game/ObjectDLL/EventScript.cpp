@@ -19,6 +19,7 @@ class CCinematicEventCPrint : public CCinematicEvent
 
 						CCinematicEventCPrint()	{}
 						CCinematicEventCPrint(char *pName);
+						~CCinematicEventCPrint();	// 0x100b81f0
 
 		virtual char*	GetName()	{return "CCinematicEventCPrint";}	// 0x100b8190
 		virtual void	Start();				// 0x100b8200
@@ -39,6 +40,14 @@ REGISTER_EVENT(CCinematicEventCPrint)
 CCinematicEventCPrint::CCinematicEventCPrint(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventCPrint::~CCinematicEventCPrint   [0x100b81f0]
+// ----------------------------------------------------------------------- //
+CCinematicEventCPrint::~CCinematicEventCPrint()
+{
 }
 
 
@@ -94,6 +103,7 @@ class CCinematicEventScriptLoad : public CCinematicEvent
 
 						CCinematicEventScriptLoad()	{}
 						CCinematicEventScriptLoad(char *pName);
+						~CCinematicEventScriptLoad();	// 0x100b8430
 
 		virtual char*	GetName()	{return "CCinematicEventScriptLoad";}	// 0x100b83d0
 		virtual void	Start();				// 0x100b8440
@@ -114,6 +124,14 @@ REGISTER_EVENT(CCinematicEventScriptLoad)
 CCinematicEventScriptLoad::CCinematicEventScriptLoad(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventScriptLoad::~CCinematicEventScriptLoad   [0x100b8430]
+// ----------------------------------------------------------------------- //
+CCinematicEventScriptLoad::~CCinematicEventScriptLoad()
+{
 }
 
 
@@ -166,6 +184,7 @@ class CCinematicEventScriptPlay : public CCinematicEvent
 
 						CCinematicEventScriptPlay()	{}
 						CCinematicEventScriptPlay(char *pName);
+						~CCinematicEventScriptPlay();	// 0x100b8660
 
 		virtual char*	GetName()	{return "CCinematicEventScriptPlay";}	// 0x100b8600
 		virtual void	Start();				// 0x100b8670
@@ -186,6 +205,14 @@ REGISTER_EVENT(CCinematicEventScriptPlay)
 CCinematicEventScriptPlay::CCinematicEventScriptPlay(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventScriptPlay::~CCinematicEventScriptPlay   [0x100b8660]
+// ----------------------------------------------------------------------- //
+CCinematicEventScriptPlay::~CCinematicEventScriptPlay()
+{
 }
 
 
@@ -238,6 +265,7 @@ class CCinematicEventScriptAbort : public CCinematicEvent
 
 						CCinematicEventScriptAbort()	{}
 						CCinematicEventScriptAbort(char *pName);
+						~CCinematicEventScriptAbort();	// 0x100b8890
 
 		virtual char*	GetName()	{return "CCinematicEventScriptAbort";}	// 0x100b8830
 		virtual void	Start();				// 0x100b88a0
@@ -258,6 +286,14 @@ REGISTER_EVENT(CCinematicEventScriptAbort)
 CCinematicEventScriptAbort::CCinematicEventScriptAbort(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventScriptAbort::~CCinematicEventScriptAbort   [0x100b8890]
+// ----------------------------------------------------------------------- //
+CCinematicEventScriptAbort::~CCinematicEventScriptAbort()
+{
 }
 
 

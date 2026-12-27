@@ -11,6 +11,11 @@ static GasJetCreator	g_GasJets;
 static SfxRegister		g_RegisterGasJets(SFX_GASJET, &g_GasJets);
 
 
+GasJetCreator::~GasJetCreator()
+{
+}
+
+
 void GasJetCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	int nNode[MAX_JETNODES];

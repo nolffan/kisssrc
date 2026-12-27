@@ -17,7 +17,7 @@ class JumpNode : public PoolItem
 
 						JumpNode()		{m_pPrev = 0; m_pNext = 0;}
 
-		virtual void	Init()			{m_pPrev = 0; m_pNext = 0;}
+		virtual void	Init()			{m_pObject = 0;}	// 0x1006d3d0
 
 		CBaseClass		*m_pObject;			// +0x0c
 		JumpNode		*m_pPrev;			// +0x10
@@ -48,7 +48,7 @@ class JumpList : public Pool<JumpNode>
 				while(pNode)
 				{
 					JumpNode *pNext = m_pTail->m_pNext;
-					Free(pNode);
+					FreeInUse(pNode);
 					pNode = pNext;
 				}
 				m_pTail = 0;

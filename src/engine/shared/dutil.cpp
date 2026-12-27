@@ -97,12 +97,9 @@ static void du_PortalTerm(void *pData)
 // KISS client 0x1cc9290. "Portal" InitEffect: the engine has no code for it.
 static void* du_PortalInit(SurfaceData *pSurface, int argc, char **argv)
 {
-	MainWorld *pWorld;
-
+	// The world is read, but it is not used.
 	if(argc >= 1)
-	{
-		pWorld = (MainWorld*)pSurface->m_pWorld;
-	}
+		((volatile SurfaceData*)pSurface)->m_pWorld;
 
 	return NULL;
 }

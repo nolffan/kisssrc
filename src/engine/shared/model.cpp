@@ -935,6 +935,36 @@ void ModelNode::SetParents(DDWORD iParent)
 }
 
 
+// Client 0x1ce0530. The place between two key frames of a model is in the
+// model. (Nothing calls these three. The names are ours.)
+BOOL ModelFrameRef::IsValid()
+{
+	if(!m_pModel)
+		return FALSE;
+	if(m_iPrevAnim >= m_pModel->m_Anims.GetSize() || m_iCurAnim >= m_pModel->m_Anims.GetSize())
+		return FALSE;
+	if(m_iPrevFrame >= m_pModel->m_Anims[m_iPrevAnim]->m_KeyFrames.GetSize())
+		return FALSE;
+	if(m_iCurFrame >= m_pModel->m_Anims[m_iCurAnim]->m_KeyFrames.GetSize())
+		return FALSE;
+	return m_Percent >= 0.0f && m_Percent <= 1.0f;
+}
+
+
+// Client 0x1ce05a0.
+ModelAnim* ModelFrameRef::GetPrevAnim()
+{
+	return m_pModel->m_Anims[m_iPrevAnim];
+}
+
+
+// Client 0x1ce05b0.
+ModelAnim* ModelFrameRef::GetCurAnim()
+{
+	return m_pModel->m_Anims[m_iCurAnim];
+}
+
+
 // Client 0x1ce0a10. The half size of a box around the origin.
 void model_GetDimsFromBounding(DVector *pMin, DVector *pMax, DVector *pDims)
 {

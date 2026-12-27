@@ -24,10 +24,12 @@ class ItemCounts
 {
 	public:
 
+					ItemCounts()						{Clear();}	// 0x100d81f0
+
 		void		Clear()
 		{
 			m_nAll = 0;
-			m_nSource[0] = m_nSource[1] = m_nSource[2] = m_nSource[3] = 0;
+			memset(m_nSource, 0, sizeof(m_nSource));
 		}
 		void		Save(HMESSAGEWRITE hWrite);			// 0x100d8210
 		void		Load(HMESSAGEREAD hRead);			// 0x100d8260

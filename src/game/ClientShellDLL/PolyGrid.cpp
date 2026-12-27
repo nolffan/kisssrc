@@ -71,6 +71,19 @@ void PolyGridCreator::Update(float fTime)
 }
 
 
+void PolyGridCreator::OnObjectRemove(ObjectRef &object)
+{
+	for(int i=0; i < m_List.m_nItems; i++)
+	{
+		if(m_List.m_pItems[i]->GetHandle() == object.m_hObject)
+		{
+			m_List.DeleteItem(i);
+			i--;
+		}
+	}
+}
+
+
 PolyGrid::PolyGrid(ObjectRef &object) : ObjectEffect(object)
 {
 	m_hGrid = 0;

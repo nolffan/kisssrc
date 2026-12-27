@@ -15,6 +15,7 @@ class CJumpStart : public CBaseClass
 	public:
 
 						CJumpStart();									// 0x1008eed0
+						~CJumpStart();	// 0x1008ef30
 
 		DECLARE_GAMECLASS(CJumpStart)									// 0x1008ee50
 

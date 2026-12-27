@@ -49,6 +49,9 @@ class KeyBindings
 		void			DeleteTriggers(LinkedList<KeyTrigger> *pTriggers);		// 0x2000cba0
 		void			Clear();						// 0x2000cbf0
 
+		KeyAction*		GetFirstAction();				// 0x2000cc90: no function calls it
+		KeyAction*		GetNextAction(KeyAction *pAction);	// 0x2000cca0: no function calls it
+
 		KeyTrigger*		GetFirstTrigger(int nCode);		// 0x2000ccf0
 		KeyTrigger*		GetNextTrigger(int nCode, KeyTrigger *pTrigger);	// 0x2000cdc0
 		int				GetNumTriggers(int nCode);		// 0x2000cf10

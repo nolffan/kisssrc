@@ -170,7 +170,7 @@ class WindSphere
 		DVector			m_vNormal;					// +0x00c
 		float			m_fRadius;					// +0x018
 		DDWORD			m_Unknown1c;				// +0x01c: 0
-		OwnerPtrList<WindBolt>	m_Bolts;			// +0x020: always empty
+		OwnerPtrList<WindBolt>	m_Bolts;			// +0x020: always empty, ~: 0x2007a370
 		Timer			m_Timer;					// +0x02c
 		StripSphere		m_Outer;					// +0x040
 		StripSphere		m_Inner;					// +0x124
@@ -213,7 +213,7 @@ class ExplosionCreator : public SfxCreator
 	public:
 
 						ExplosionCreator()		{m_List.Create(MAX_EXPLOSIONS);}	// 0x20077610
-						// The destructor is at 0x200776a0.
+						~ExplosionCreator();	// 0x200776a0
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20077700
 		virtual void	Update(float fTime);						// 0x20077aa0
@@ -224,7 +224,7 @@ class ExplosionCreator : public SfxCreator
 
 		void			Create(char nType, DVector vPos, DVector vNormal);	// 0x200777ac
 
-		OwnerPtrList<TimedEffect>	m_List;			// +0x04
+		OwnerPtrList<TimedEffect>	m_List;			// +0x04, ~: 0x2007a320
 };
 
 #endif  // __EXPLOSION_H__

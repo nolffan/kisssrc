@@ -9,6 +9,17 @@ static PlayerViewCreator	g_PlayerViews;
 static SfxRegister			g_RegisterPlayerViews(SFX_PLAYERVIEW, &g_PlayerViews);
 
 
+PlayerViewCreator::PlayerViewCreator()
+{
+}
+
+
+PlayerViewCreator::~PlayerViewCreator()
+{
+	Clear();
+}
+
+
 void PlayerViewCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vOffset;

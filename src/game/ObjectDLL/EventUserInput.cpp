@@ -14,6 +14,7 @@ class CCinematicEventUserInput : public CCinematicEvent
 
 						CCinematicEventUserInput()	{}
 						CCinematicEventUserInput(bool bOn);
+						~CCinematicEventUserInput();	// 0x100bfb70
 
 		virtual char*	GetName()	{return "CCinematicEventUserInput";}	// 0x100bfb40
 		virtual void	Start();				// 0x100bfb80
@@ -34,6 +35,14 @@ REGISTER_EVENT(CCinematicEventUserInput)
 CCinematicEventUserInput::CCinematicEventUserInput(bool bOn)
 {
 	m_bOn = bOn;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventUserInput::~CCinematicEventUserInput   [0x100bfb70]
+// ----------------------------------------------------------------------- //
+CCinematicEventUserInput::~CCinematicEventUserInput()
+{
 }
 
 

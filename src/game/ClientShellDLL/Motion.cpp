@@ -14,7 +14,7 @@
 
 #define ZERO_VEC(v)			((v).x = (v).y = (v).z = 0.0f)
 
-FallMotionInfo::FallMotionInfo()
+PoolFallMotionInfo::PoolFallMotionInfo()
 {
 	ZERO_VEC(m_vPos);
 	ZERO_VEC(m_vVel);
@@ -42,7 +42,7 @@ PoolFallMotion::~PoolFallMotion()
 }
 
 
-PoolFallMotion* CreatePoolFallMotion(FallMotionInfo *pInfo)
+PoolFallMotion* CreatePoolFallMotion(PoolFallMotionInfo *pInfo)
 {
 	g_TickCounters.Start(g_nParticleDynamicTicks);
 	PoolFallMotion *pMotion = new PoolFallMotion;
@@ -120,6 +120,18 @@ bool PoolFallMotion::IsDone()
 void PoolFallMotion::GetPos(DVector *pPos, DRotation *pRot)
 {
 	VEC_COPY(*pPos, m_vPos);
+}
+
+
+FallMotionInfo::FallMotionInfo()
+{
+	ZERO_VEC(m_vPos);
+	ZERO_VEC(m_vVel);
+	m_vAccel.x = 0.0f;
+	m_vAccel.y = -1200.0f;
+	m_vAccel.z = 0.0f;
+	m_fTime = 0.0f;
+	m_pfnPath = 0;
 }
 
 
@@ -426,10 +438,16 @@ class ObjectMotionInit
 {
 	public:
 
-			ObjectMotionInit()		{g_ObjectMotions.Create(1000);}		// 0x2006b1b0
+			ObjectMotionInit();		// 0x2006b1b0
 };
 
 static ObjectMotionInit	g_ObjectMotionInit;		// 0x201bf270
+
+
+ObjectMotionInit::ObjectMotionInit()
+{
+	g_ObjectMotions.Create(1000);
+}
 
 
 void AddObjectMotion(ObjectMotion *pMotion)
@@ -610,9 +628,18 @@ void TimedMotion::Update(float fTime)
 
 bool TimedMotion::IsDone()
 {
-	if(m_fLeft <= 0.0f)
-		return true;
-	return false;
+	return m_fLeft <= 0.0f;
+}
+
+
+CenterMotionInfo::CenterMotionInfo()
+{
+	ZERO_VEC(m_vPos);
+	ZERO_VEC(m_vVel);
+	m_vAccel.x = 0.0f;
+	m_vAccel.y = -1200.0f;
+	m_vAccel.z = 0.0f;
+	m_fTime = 0.0f;
 }
 
 
@@ -632,7 +659,7 @@ CenterMotion::~CenterMotion()
 }
 
 
-CenterMotion* CreateCenterMotion(DriftMotionInfo *pInfo)
+CenterMotion* CreateCenterMotion(CenterMotionInfo *pInfo)
 {
 	CenterMotion *pMotion = new CenterMotion;
 	if(!pMotion)

@@ -32,7 +32,7 @@ class BladeCharge : public ObjectEffect
 		EmitTracker		m_Tracker;					// +0x20
 };
 
-class BladeChargeCreator : public SfxListCreator<BladeCharge>
+class BladeChargeCreator : public SfxCreator
 {
 	public:
 
@@ -41,7 +41,9 @@ class BladeChargeCreator : public SfxListCreator<BladeCharge>
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2003cfb0
 		virtual void	Update(float fTime);						// 0x2003d060
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x2003d0e0
-		// Clear: 0x2003d140
+		virtual void	Clear()			{m_List.DeleteAll();}		// 0x2003d140
+
+		OwnerPtrList<BladeCharge>	m_List;			// +0x04, ~: 0x2003d650
 };
 
 #endif  // __BLADECHARGE_H__

@@ -183,14 +183,46 @@ void BoxTrace::TestInLeaf(Leaf *pLeaf)
 }
 
 
+// Server 0x100017a3. The compiler of client.exe expands it in Trace_R. (The
+// name is ours.)
+inline int BoxTrace::IsInPoly(WorldPoly *pPoly, DVector *pPos)
+{
+	DPlane *pSurfacePlane;
+	SPolyVertex *pCur, *pPrev, *pEnd;
+	DVector edge;
+	DPlane edgePlane;
+	float len;
+
+	pSurfacePlane = pPoly->m_pSurface->m_pPlane;
+	pEnd = &pPoly->m_Vertices[pPoly->m_nVertices];
+	pCur = pPoly->m_Vertices;
+	pPrev = pEnd - 1;
+	while (pCur != pEnd)
+	{
+		VEC_SUB(edge, pPrev->m_Vertex->m_Vec, pCur->m_Vertex->m_Vec);
+		edgePlane.m_Normal.x = edge.y*pSurfacePlane->m_Normal.z - edge.z*pSurfacePlane->m_Normal.y;
+		edgePlane.m_Normal.y = edge.z*pSurfacePlane->m_Normal.x - edge.x*pSurfacePlane->m_Normal.z;
+		edgePlane.m_Normal.z = edge.x*pSurfacePlane->m_Normal.y - edge.y*pSurfacePlane->m_Normal.x;
+		len = 1.0f / (float)sqrt(VEC_DOT(edgePlane.m_Normal, edgePlane.m_Normal));
+		VEC_MULSCALAR(edgePlane.m_Normal, edgePlane.m_Normal, len);
+		edgePlane.m_Dist = VEC_DOT(pCur->m_Vertex->m_Vec, edgePlane.m_Normal);
+		if (VEC_DOT(edgePlane.m_Normal, *pPos) - edgePlane.m_Dist < BOXTRACE_EPSILON)
+			return 0;
+
+		pPrev = pCur;
+		pCur++;
+	}
+
+	return 1;
+}
+
+
 void BoxTrace::Trace_R(Node *pNode, float p1f, float p2f, DVector *p1, DVector *p2)
 {
-	DPlane *pPlane, *pSurfacePlane;
+	DPlane *pPlane;
 	WorldPoly *pPoly;
-	SPolyVertex *pCur, *pPrev, *pEnd;
-	float t1, t2, offset, frac, frac2, idist, midf, len;
-	DVector mid, edge;
-	DPlane edgePlane;
+	float t1, t2, offset, frac, frac2, idist, midf;
+	DVector mid;
 	int side;
 
 	// Something nearer is already hit.
@@ -259,28 +291,9 @@ void BoxTrace::Trace_R(Node *pNode, float p1f, float p2f, DVector *p1, DVector *
 		pPoly = pNode->m_pPoly;
 		if (pPoly)
 		{
-			if ((m_Mask & pPoly->m_pSurface->m_Unknown_0x5c) && (pPoly->m_pSurface->m_Flags & 1))
+			if ((m_Mask & pPoly->m_pSurface->m_Unknown_0x5c) && (pPoly->m_pSurface->m_Flags & 1) &&
+				IsInPoly(pPoly, &mid) == 1)
 			{
-				pSurfacePlane = pPoly->m_pSurface->m_pPlane;
-				pEnd = &pPoly->m_Vertices[pPoly->m_nVertices];
-				pCur = pPoly->m_Vertices;
-				pPrev = pEnd - 1;
-				while (pCur != pEnd)
-				{
-					VEC_SUB(edge, pPrev->m_Vertex->m_Vec, pCur->m_Vertex->m_Vec);
-					edgePlane.m_Normal.x = edge.y*pSurfacePlane->m_Normal.z - edge.z*pSurfacePlane->m_Normal.y;
-					edgePlane.m_Normal.y = edge.z*pSurfacePlane->m_Normal.x - edge.x*pSurfacePlane->m_Normal.z;
-					edgePlane.m_Normal.z = edge.x*pSurfacePlane->m_Normal.y - edge.y*pSurfacePlane->m_Normal.x;
-					len = 1.0f / (float)sqrt(VEC_DOT(edgePlane.m_Normal, edgePlane.m_Normal));
-					VEC_MULSCALAR(edgePlane.m_Normal, edgePlane.m_Normal, len);
-					edgePlane.m_Dist = VEC_DOT(pCur->m_Vertex->m_Vec, edgePlane.m_Normal);
-					if (VEC_DOT(edgePlane.m_Normal, mid) - edgePlane.m_Dist < BOXTRACE_EPSILON)
-						goto Outside;
-
-					pPrev = pCur;
-					pCur++;
-				}
-
 				m_pResult->m_Fraction = frac;
 				m_pResult->m_Normal.x = pPlane->m_Normal.x;
 				m_pResult->m_Normal.y = pPlane->m_Normal.y;
@@ -294,7 +307,6 @@ void BoxTrace::Trace_R(Node *pNode, float p1f, float p2f, DVector *p1, DVector *
 			}
 		}
 	}
-Outside:
 
 	// Go past the plane.
 	if (frac2 < 0.0f)

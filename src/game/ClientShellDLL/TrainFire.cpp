@@ -23,6 +23,18 @@ static char *s_pPipes[NUM_TRAINFLAMES] =				// 0x2010da04
 };
 
 
+TrainFireCreator::TrainFireCreator()
+{
+	m_pFirst = 0;
+}
+
+
+TrainFireCreator::~TrainFireCreator()
+{
+	DeleteAll();
+}
+
+
 void TrainFireCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	if(!object.m_hObject)

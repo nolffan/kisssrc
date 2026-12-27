@@ -265,6 +265,10 @@ SOURCE=.\Headless.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\ItemCounts.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\JackInTheBox.cpp
 # End Source File
 # Begin Source File
@@ -438,6 +442,10 @@ SOURCE=.\Print.cpp
 # Begin Source File
 
 SOURCE=.\QuickSand.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\ClientData.cpp
 # End Source File
 # Begin Source File
 

@@ -12,8 +12,7 @@ class CrystalBall : public CBaseClass
 {
 	public:
 
-						CrystalBall(DBYTE nType=OT_NORMAL);		// 0x10038c80
-		virtual			~CrystalBall()	{}
+						CrystalBall(DBYTE nType=OT_MODEL);		// 0x10038c80
 
 		virtual void	PreCreate(ObjectCreate *pCreate, int nType);		// 0x10038ca0
 		virtual void	InitialUpdate(int nType);							// 0x10038e10

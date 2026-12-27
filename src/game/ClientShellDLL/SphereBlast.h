@@ -52,7 +52,7 @@ class SphereBlastCreator : public PoolCreatorBase<SphereBlast>
 	public:
 
 						SphereBlastCreator()	{m_pPool = new ActivePool<SphereBlast>(16);}	// 0x20066a50
-						~SphereBlastCreator()	{DeletePool();}		// 0x20066b70
+						~SphereBlastCreator();		// 0x20066b70
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20066ba0
 		virtual void	Update(float fTime);						// 0x20066c90

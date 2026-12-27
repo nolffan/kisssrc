@@ -51,7 +51,7 @@ void	d3d_LightPoly(WorldPoly *pPoly, ClipVert *pVerts, int nVerts);	// 0x1000a8d
 
 // Functions...
 
-static void d3d_DrawGouraudWMTree(LTObject *pObject, Node *pRoot, DWORD clipFlags);
+void d3d_DrawGouraudWMTree(LTObject *pObject, Node *pRoot, DWORD clipFlags);
 
 
 // ----------------------------------------------------------------------- //
@@ -84,7 +84,7 @@ inline void d3d_GetWMPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVerts, DWORD
 //				that is not a portal.
 // ----------------------------------------------------------------------- //
 
-static BOOL d3d_FindWorldModelPortals(LTObject *pObject, WorldBsp *pBsp, DVector *pViewPos, DWORD clipFlags)
+BOOL d3d_FindWorldModelPortals(LTObject *pObject, WorldBsp *pBsp, DVector *pViewPos, DWORD clipFlags)
 {
 	Node *stack[NODESTACK_SIZE], **pStack;
 	Node *pNode;
@@ -189,7 +189,7 @@ void d3d_ProcessWorldModel(LTObject *pObject)
 //	ROUTINE:	d3d_DrawTranslucentWorldModel   [0x10030d00]
 // ----------------------------------------------------------------------- //
 
-static void d3d_DrawTranslucentWorldModel(ViewParams *pParams, LTObject *pObject)
+void d3d_DrawTranslucentWorldModel(ViewParams *pParams, LTObject *pObject)
 {
 	WorldModelInstance *pObj;
 	DMatrix mSavedView, mSavedFull;
@@ -245,7 +245,7 @@ inline void d3d_SetWMVertUV(ClipVert *pVert, float u, float v)
 // copy is expanded. The registers and the stack slots differ.
 // ----------------------------------------------------------------------- //
 
-static void d3d_DrawGouraudWMTree(LTObject *pObject, Node *pRoot, DWORD clipFlags)
+void d3d_DrawGouraudWMTree(LTObject *pObject, Node *pRoot, DWORD clipFlags)
 {
 	Node *stack[NODESTACK_SIZE], **pStack;
 	WorldPoly *pPoly;
@@ -337,7 +337,7 @@ NextNode:
 //				the draw functions.
 // ----------------------------------------------------------------------- //
 
-static void d3d_DrawWorldModelPolies(LTObject *pObject, WorldBsp *pBsp, DVector *pViewPos, DWORD clipFlags)
+void d3d_DrawWorldModelPolies(LTObject *pObject, WorldBsp *pBsp, DVector *pViewPos, DWORD clipFlags)
 {
 	Node *stack[NODESTACK_SIZE], **pStack;
 	Node *pNode;

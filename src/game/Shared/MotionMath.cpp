@@ -394,6 +394,8 @@ int BoxPlaneSides(DVector *pMin, DVector *pMax, DPlane *pPlane)
 }
 
 
+#ifndef CLIENTSHELL
+
 // ----------------------------------------------------------------------- //
 //	MotionCurve   [0x100d3200 to 0x100d32c0]
 // ----------------------------------------------------------------------- //
@@ -459,3 +461,5 @@ void MotionCurve::Load(HMESSAGEREAD hRead)
 	m_fStart = g_pGameDE->ReadFromMessageFloat(hRead);
 	m_fTime = g_pGameDE->ReadFromMessageFloat(hRead);
 }
+
+#endif  // CLIENTSHELL

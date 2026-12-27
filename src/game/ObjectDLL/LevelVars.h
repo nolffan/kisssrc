@@ -25,7 +25,7 @@ class CLevelVarSaveObject : public CSaveGameObject
 	public:
 
 						CLevelVarSaveObject();					// 0x1003ea20
-		virtual			~CLevelVarSaveObject();					// 0x1003ea60
+						// ~CLevelVarSaveObject: 0x1003ea60
 
 		static CLevelVarSaveObject*	Create(ObjectCreateStruct *pStruct);	// 0x1003e9d0
 

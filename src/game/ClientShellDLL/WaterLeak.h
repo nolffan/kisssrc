@@ -74,7 +74,7 @@ class WaterLeakCreator : public SfxCreator
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x20081210
 		virtual void	Clear()				{m_Leaks.DeleteAll();}	// 0x20081290
 
-		OwnerPtrList<WaterLeak>	m_Leaks;			// +0x04
+		OwnerPtrList<WaterLeak>	m_Leaks;			// +0x04, ~: 0x200810a0
 };
 
 #endif  // __WATERLEAK_H__

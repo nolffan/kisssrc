@@ -52,7 +52,7 @@ class MenuSlider : public MenuControl
 				m_nY = m_pFont->GetHeight() + y;
 		}
 
-		void			PlaceSlider()
+		__forceinline void	PlaceSlider()
 		{
 			m_nSliderX = m_nX + (int)((m_nWidth - m_nHalf*2) * (m_fValue * 0.01f));
 			m_nSliderY = (m_nHeight - m_nSliderHeight) / 2 + m_nY;

@@ -49,7 +49,7 @@ class SpawnSphereCreator : public PoolCreatorBase<SpawnSphere>
 	public:
 
 						SpawnSphereCreator()	{m_pPool = new ActivePool<SpawnSphere>(16);}	// 0x20067360
-						~SpawnSphereCreator()	{DeletePool();}		// 0x20067480
+						~SpawnSphereCreator();		// 0x20067480
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x200674b0
 		virtual void	Update(float fTime);						// 0x20067550

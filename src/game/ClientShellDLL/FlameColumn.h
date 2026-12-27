@@ -13,8 +13,8 @@ class FlameColumnCreator : public SfxCreator
 {
 	public:
 
-						FlameColumnCreator()	{}					// 0x20062210
-						~FlameColumnCreator()	{}					// 0x20062220
+						FlameColumnCreator();		// 0x20062210
+						~FlameColumnCreator();		// 0x20062220
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20062230
 		void			Add(DVector *pPos, DVector *pDir, char *pSprite, float fTime, float fScale);	// 0x200622e0

@@ -48,6 +48,7 @@ class CCinematicEventStreamSound : public CCinematicEvent
 
 						CCinematicEventStreamSound()	{}
 						CCinematicEventStreamSound(char *pGroup, char *pSound, int nType);
+						~CCinematicEventStreamSound();	// 0x100bce80
 
 		virtual char*	GetName()	{return "CCinematicEventStreamSound";}	// 0x100bcbe0
 		virtual void	Start();				// 0x100bce90
@@ -202,6 +203,14 @@ CCinematicEventStreamSound::CCinematicEventStreamSound(char *pGroup, char *pSoun
 	CopyPath32(m_Group, pGroup);
 	CopyPathName(m_Sound, pSound);
 	m_nType = nType;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventStreamSound::~CCinematicEventStreamSound   [0x100bce80]
+// ----------------------------------------------------------------------- //
+CCinematicEventStreamSound::~CCinematicEventStreamSound()
+{
 }
 
 

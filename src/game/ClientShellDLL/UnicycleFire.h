@@ -106,9 +106,9 @@ class UnicycleFireCreator : public SfxCreator
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x20045f70
 		virtual void	Clear()				{m_Fires.DeleteAll();}	// 0x200460a0
 
-		OwnerPtrList<NodeFire>		m_Fires;		// +0x04
-		OwnerPtrList<UnicycleModel>	m_Models;		// +0x10
-		OwnerPtrList<FireLight>		m_Lights;		// +0x1c
+		OwnerPtrList<NodeFire>		m_Fires;		// +0x04, ~: 0x20047050
+		OwnerPtrList<UnicycleModel>	m_Models;		// +0x10, ~: 0x200470b0
+		OwnerPtrList<FireLight>		m_Lights;		// +0x1c, ~: 0x20047110
 };
 
 #endif  // __UNICYCLEFIRE_H__

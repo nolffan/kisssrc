@@ -14,6 +14,7 @@ class grapple_t : public CBaseClass
 	public:
 
 						grapple_t(DBYTE nType=OT_MODEL);				// 0x100dbea0
+		virtual			~grapple_t();	// 0x100dbf30
 
 		void			PreCreate(ObjectCreate *pCreate, int nType);	// 0x100dbf40
 		void			InitialUpdate(int nType);						// 0x100dc020

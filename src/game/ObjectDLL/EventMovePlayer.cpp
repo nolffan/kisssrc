@@ -19,6 +19,7 @@ class CCinematicEventMovePlayer : public CCinematicEvent
 
 						CCinematicEventMovePlayer()	{}
 						CCinematicEventMovePlayer(char *pPath);
+						~CCinematicEventMovePlayer();	// 0x100ba5c0
 
 		virtual char*	GetName()	{return "CCinematicEventMovePlayer";}	// 0x100ba560
 		virtual void	Start();				// 0x100ba5d0
@@ -46,6 +47,14 @@ REGISTER_EVENT(CCinematicEventMovePlayer)
 CCinematicEventMovePlayer::CCinematicEventMovePlayer(char *pPath)
 {
 	m_Path.Set(pPath);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventMovePlayer::~CCinematicEventMovePlayer   [0x100ba5c0]
+// ----------------------------------------------------------------------- //
+CCinematicEventMovePlayer::~CCinematicEventMovePlayer()
+{
 }
 
 

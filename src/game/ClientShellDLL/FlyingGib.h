@@ -73,7 +73,7 @@ class FlyingGibCreator : public PoolCreatorBase<FlyingGib>
 	public:
 
 						FlyingGibCreator()		{m_pPool = new ActivePool<FlyingGib>(64);}	// 0x2005ec70
-						~FlyingGibCreator()		{DeletePool();}		// 0x2005eda0
+						~FlyingGibCreator();		// 0x2005eda0
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2005edd0
 		virtual void	Update(float fTime);						// 0x2005f0c0

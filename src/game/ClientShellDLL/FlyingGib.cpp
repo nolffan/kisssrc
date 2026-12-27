@@ -33,6 +33,12 @@ static char *s_pSplats[5] =						// 0x2010e124
 };
 
 
+FlyingGibCreator::~FlyingGibCreator()
+{
+	DeletePool();
+}
+
+
 void FlyingGibCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPos, vDir;

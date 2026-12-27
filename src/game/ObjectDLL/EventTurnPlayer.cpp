@@ -19,6 +19,7 @@ class CCinematicEventTurnPlayer : public CCinematicEvent
 
 						CCinematicEventTurnPlayer()	{}
 						CCinematicEventTurnPlayer(char *pPath, int nPoint);
+						~CCinematicEventTurnPlayer();	// 0x100bf780
 
 		virtual char*	GetName()	{return "CCinematicEventTurnPlayer";}	// 0x100bf710
 		virtual void	Start();				// 0x100bf790
@@ -44,6 +45,14 @@ CCinematicEventTurnPlayer::CCinematicEventTurnPlayer(char *pPath, int nPoint)
 {
 	m_Path.Set(pPath);
 	m_nPoint = nPoint;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventTurnPlayer::~CCinematicEventTurnPlayer   [0x100bf780]
+// ----------------------------------------------------------------------- //
+CCinematicEventTurnPlayer::~CCinematicEventTurnPlayer()
+{
 }
 
 

@@ -35,6 +35,6 @@ class LightningLine : public ObjectEffect
 // Update: 0x20074ea0
 // OnObjectRemove: 0x20074ed0
 // Clear: 0x20074f50
-typedef SfxObjectCreator<LightningLine, 100> LightningLineCreator;
+typedef SfxObjectCreator<LightningLine, 100> LightningLineCreator;	// ~OwnerPtrList<LightningLine>: 0x20074d70
 
 #endif  // __LIGHTNINGLINE_H__

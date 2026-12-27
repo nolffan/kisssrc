@@ -37,7 +37,7 @@ class UniRiderCreator : public SfxCreator
 {
 	public:
 
-						UniRiderCreator()		{m_pRider = 0;}		// 0x2004a520
+						UniRiderCreator();		// 0x2004a520
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2004a530
 		virtual void	Update(float fTime);						// 0x2004a7f0

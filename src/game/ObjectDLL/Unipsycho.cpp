@@ -857,11 +857,6 @@ CUnipsychoSeeker::CUnipsychoSeeker(DBYTE nType) : CAttractor(nType)		// 0x100b1e
 }
 
 
-CUnipsychoSeeker::~CUnipsychoSeeker()		// 0x100b1f00
-{
-}
-
-
 void CUnipsychoSeeker::PreCreate(ObjectCreate *pCreate, int nType)		// 0x100b1f70
 {
 	CAttractor::PreCreate(pCreate, nType);

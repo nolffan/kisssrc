@@ -29,6 +29,6 @@ class NullEffect : public ObjectEffect
 // Update: 0x20073c40
 // OnObjectRemove: 0x20073c70
 // Clear: 0x20073cf0
-typedef SfxObjectCreator<NullEffect, 100> NullEffectCreator;
+typedef SfxObjectCreator<NullEffect, 100> NullEffectCreator;	// ~OwnerPtrList<NullEffect>: 0x20073b10
 
 #endif  // __NULLEFFECT_H__

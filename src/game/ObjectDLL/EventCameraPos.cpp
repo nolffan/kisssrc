@@ -16,6 +16,7 @@ class CCinematicEventCameraPos : public CCinematicEvent
 
 						CCinematicEventCameraPos()	{}
 						CCinematicEventCameraPos(char *pPath, int nPoint);
+						~CCinematicEventCameraPos();	// 0x100b2b60
 
 		virtual char*	GetName()	{return "CCinematicEventCameraPos";}	// 0x100b2af0
 		virtual void	Start();				// 0x100b2b70
@@ -38,6 +39,14 @@ CCinematicEventCameraPos::CCinematicEventCameraPos(char *pPath, int nPoint)
 {
 	m_Path.Set(pPath);
 	m_nPoint = nPoint;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventCameraPos::~CCinematicEventCameraPos   [0x100b2b60]
+// ----------------------------------------------------------------------- //
+CCinematicEventCameraPos::~CCinematicEventCameraPos()
+{
 }
 
 
@@ -110,6 +119,7 @@ class CCinematicEventCameraReset : public CCinematicEvent
 	public:
 
 						CCinematicEventCameraReset();
+						~CCinematicEventCameraReset();	// 0x100b2ec0
 
 		virtual char*	GetName()	{return "CCinematicEventCameraReset";}	// 0x100b2e70
 		virtual void	Start();				// 0x100b2ed0
@@ -126,6 +136,14 @@ REGISTER_EVENT(CCinematicEventCameraReset)
 CCinematicEventCameraReset::CCinematicEventCameraReset()
 {
 
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventCameraReset::~CCinematicEventCameraReset   [0x100b2ec0]
+// ----------------------------------------------------------------------- //
+CCinematicEventCameraReset::~CCinematicEventCameraReset()
+{
 }
 
 

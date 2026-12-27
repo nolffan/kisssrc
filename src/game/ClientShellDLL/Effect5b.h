@@ -13,7 +13,7 @@ class Effect5bCreator : public SfxCreator
 {
 	public:
 
-						Effect5bCreator()	{m_hObject = 0;}		// 0x2004d820
+						Effect5bCreator();		// 0x2004d820
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2004d830
 		virtual void	Update(float fTime);						// 0x2004d840
@@ -22,7 +22,7 @@ class Effect5bCreator : public SfxCreator
 
 		void			UpdateObject(float fTime);					// 0x2004d880
 
-		HLOCALOBJ		m_hObject;					// +0x04
+		ObjectRef		m_Object;					// +0x04
 };
 
 #endif  // __EFFECT5B_H__

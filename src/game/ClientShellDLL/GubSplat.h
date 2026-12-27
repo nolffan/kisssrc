@@ -13,6 +13,8 @@ class GubSplatCreator : public SfxCreator
 {
 	public:
 
+						GubSplatCreator();	// 0x200417f0
+
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20041800
 		virtual void	Update(float fTime)					{}		// 0x20041f50
 		virtual void	OnObjectRemove(ObjectRef &object)	{}		// 0x20041f60

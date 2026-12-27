@@ -39,7 +39,7 @@ static DVector s_vSmokeNodes[NUM_SMOKE_NODES];		// 0x201c0db8
 inline DVector GetReflected(DVector &vDir, DVector &vNormal)
 {
 	float fDot = ((Vector3*)&vDir)->DotPtr(&vNormal);
-	return vDir - vNormal * DVector(fDot, fDot, fDot) * 2.0f;
+	return vDir - vNormal * DVector(fDot) * 2.0f;
 }
 
 
@@ -556,7 +556,7 @@ void ZeroCannonShot::AddPiece(DVector vPos, DVector vDir)
 			return;
 	}
 
-	FallMotionInfo fall;
+	PoolFallMotionInfo fall;
 	fall.m_vPos = vPos;
 	fall.m_vVel = m_vNormal * Random(15.0f, 60.0f);
 	fall.m_vAccel.y = Random(-125.5f, -200.0f);

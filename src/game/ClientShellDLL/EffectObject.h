@@ -11,9 +11,7 @@ inline void DeleteObjectRef(ObjectRef &object)
 {
 	if(object.m_hObject)
 	{
-		if(g_pObjectHook)
-			g_pObjectHook->OnDelete(object);
-		g_pClientDE->DeleteObject(object.m_hObject);
+		object.Delete();
 		object.m_hObject = 0;
 	}
 }

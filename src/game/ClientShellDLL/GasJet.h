@@ -49,14 +49,14 @@ class GasJetCreator : public SfxCreator
 	public:
 
 						GasJetCreator()		{m_List.Create(16);}	// 0x2003e1c0
-						// ~GasJetCreator: 0x2003e250
+						~GasJetCreator();	// 0x2003e250
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2003e330
 		virtual void	Update(float fTime);						// 0x2003e470
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x2003e510
 		virtual void	Clear()				{m_List.DeleteAll();}	// 0x2003e580
 
-		OwnerPtrList<GasJet>	m_List;				// +0x04
+		OwnerPtrList<GasJet>	m_List;				// +0x04, ~: 0x2003e9a0
 };
 
 #endif  // __GASJET_H__

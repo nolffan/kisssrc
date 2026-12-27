@@ -16,6 +16,12 @@ static PlasmaExplosionCreator	g_PlasmaExplosions;
 static SfxRegister		g_RegisterPlasmaExplosions(SFX_PLASMAEXPLOSION, &g_PlasmaExplosions);
 
 
+PlasmaExplosionCreator::~PlasmaExplosionCreator()
+{
+	DeletePool();
+}
+
+
 void PlasmaExplosionCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPos;

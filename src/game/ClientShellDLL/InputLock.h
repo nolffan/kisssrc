@@ -42,8 +42,7 @@ class InputLock
 {
 	public:
 
-					InputLock();										// 0x200d3e60
-		void		Reset();											// 0x200d3f50
+					InputLock();										// 0x200d3f50
 		void		Lock(int nType, DDWORD dwFlags, float fDelay);		// 0x200d3f90
 		void		Unlock(int nType, DDWORD dwFlags, float fDelay);	// 0x200d4070
 		void		Update();											// 0x200d4150

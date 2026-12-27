@@ -27,14 +27,9 @@ class BarrelFlame : public Effect
 {
 	public:
 
-						BarrelFlame()								// 0x20072d80
-		{
-			m_Sprite[0] = 0;
-			m_fTimeLeft = 0.0f;
-			m_fAge = 0.0f;
-		}
+						BarrelFlame();								// 0x20072d80
+						~BarrelFlame();	// 0x20072e00
 						// The deleting destructor is at 0x20072de0.
-						// ~BarrelFlame: 0x20072e00
 		virtual void	Update(float fTime);						// 0x20072fc0
 		virtual bool	IsDone();									// 0x20073560
 
@@ -54,7 +49,7 @@ BarrelFlame*	AddBarrelFlame(BarrelFlameInfo *pInfo);				// 0x20072e70
 
 // A creator for effects without an object.
 template<class T, int MAX_ITEMS>
-class SfxEffectCreator : public SfxListCreatorBase<T>
+class SfxEffectCreator : public SfxCreator
 {
 	public:
 
@@ -84,6 +79,10 @@ class SfxEffectCreator : public SfxListCreatorBase<T>
 				}
 			}
 		}
+
+		virtual void	Clear()							{m_List.DeleteAll();}
+
+		OwnerPtrList<T>	m_List;				// +0x04
 };
 
 class BarrelFlameCreator : public SfxEffectCreator<BarrelFlame, 40>
@@ -96,6 +95,7 @@ class BarrelFlameCreator : public SfxEffectCreator<BarrelFlame, 40>
 		virtual void	Update(float fTime);						// 0x20072c20
 						// Update of the base class: 0x20073860
 						// Clear: 0x200738e0
+						// ~OwnerPtrList<BarrelFlame>: 0x20073760
 };
 
 #endif  // __BARRELFLAME_H__

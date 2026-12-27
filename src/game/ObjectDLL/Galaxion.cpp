@@ -89,6 +89,11 @@ galaxionProjectile_t::galaxionProjectile_t() : CBaseClass(OT_MODEL)
 }
 
 
+galaxionProjectile_t::~galaxionProjectile_t()
+{
+}
+
+
 CBaseClass* LaunchGalaxion(CPlayerObj *pPlayer, WeaponAttack *pAttack, DBYTE nFlags)
 {
 	HOBJECT hPlayer = pPlayer->m_hObject;

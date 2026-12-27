@@ -13,6 +13,7 @@ class CCinematicEventLightningOn : public CCinematicEvent
 	public:
 
 						CCinematicEventLightningOn();
+						~CCinematicEventLightningOn();	// 0x100b7cd0
 
 		virtual char*	GetName()	{return "CCinematicEventLightningOn";}	// 0x100b7c80
 		virtual void	Start();				// 0x100b7ce0
@@ -33,6 +34,14 @@ REGISTER_EVENT(CCinematicEventLightningOn)
 CCinematicEventLightningOn::CCinematicEventLightningOn()
 {
 
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventLightningOn::~CCinematicEventLightningOn   [0x100b7cd0]
+// ----------------------------------------------------------------------- //
+CCinematicEventLightningOn::~CCinematicEventLightningOn()
+{
 }
 
 
@@ -93,6 +102,7 @@ class CCinematicEventLightningOff : public CCinematicEvent
 	public:
 
 						CCinematicEventLightningOff();
+						~CCinematicEventLightningOff();	// 0x100b7f40
 
 		virtual char*	GetName()	{return "CCinematicEventLightningOff";}	// 0x100b7ef0
 		virtual void	Start();				// 0x100b7f50
@@ -113,6 +123,14 @@ REGISTER_EVENT(CCinematicEventLightningOff)
 CCinematicEventLightningOff::CCinematicEventLightningOff()
 {
 
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventLightningOff::~CCinematicEventLightningOff   [0x100b7f40]
+// ----------------------------------------------------------------------- //
+CCinematicEventLightningOff::~CCinematicEventLightningOff()
+{
 }
 
 

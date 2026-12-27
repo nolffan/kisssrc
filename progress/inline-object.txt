@@ -1,0 +1,32 @@
+# The functions that progress/inlineaudit.py copies: "File: statement;" (see there).
+BallBuster: Emit(&CBaseMonster::DamageObject);
+GroundPound: Emit(&CBaseMonster::DamageObject2);
+BaseMonster: Emit(&CBaseMonster::SetPathTimes);
+BladeMaster: Emit(&JumpList::Clear);
+Punisher: Emit(new AimFrame);
+Punisher: Emit(&TraceInfo::Trace);
+Barrel: Emit(&TraceInfo::Trace);
+ServerShell: Emit(&TickCounterMgr::Take);
+Gibs: Emit(&OwnerPtrList<GibInfo>::DeleteAll);
+StarMine: Emit(&MovePoint);
+StarMine: Emit(&CalcThrow);
+DamageBars: Emit(new BarSlot);
+PlayerObj: Emit(&SaveGameInfo::Init);
+PlayerObj: Emit(&SaveHeader::Init);
+Barrel: Emit((DRESULT (CBaseClass::*)(DVector*,DVector*,bool))&CBaseClass::SetDims);
+Barrel: Emit(new DamageInfo);
+Barrel: {DVector v; Emit(new DamageInfo(1.0f, v, v, 0, 0, 1, 2)); Emit(new DamageInfo(3.0f, v, v, 0, 0, 1, 2));}
+GroundPound: Emit(&DamageInfo::Reset);
+Scourge: Emit((void (Rotation::*)(const Rotation&))&Rotation::operator=);
+Scourge: Emit(new AimFrame);
+Scourge: Emit(new Rotation);
+Scourge: Emit(&VectorCopy::Set);
+MagmaCannon: Emit(&AimFrame::Move);
+MagmaCannon: Emit((DVector (DVector::*)(float) const)&DVector::operator*);
+ServerShell: Emit(&TickCounter::Stop);
+ServerShell: Emit(&TickCounterMgr::Get);
+Headless: Emit(&CHeadless::PlayDanceSound);
+BaseMonster: Emit(&DeadList::Add);
+LeveleffectTrain: Emit(&RemoveFromList);
+DoorRotating2WayVertical: Emit(&Vector3::SetLeftSide);
+ZeroCannon: Emit(new DVector(3.0f));

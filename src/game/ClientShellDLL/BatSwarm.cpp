@@ -21,16 +21,20 @@ class BatCurveInit
 {
 	public:
 
-						BatCurveInit()								// 0x20071cd0
-		{
-			g_BatLagCurve.SetLine(-1.0f, 160.0f, 0.0f, 0.0f);
-			g_BatSizeCurve.AddPoint(0.0f, 0.3f);
-			g_BatSizeCurve.AddPoint(0.3f, 0.8f);
-			g_BatSizeCurve.AddPoint(1.0f, 0.0f);
-		}
+						BatCurveInit();								// 0x20071cd0
 };
 
 static BatCurveInit		g_BatCurveInit;
+
+
+BatCurveInit::BatCurveInit()
+{
+	g_BatLagCurve.SetLine(-1.0f, 160.0f, 0.0f, 0.0f);
+	g_BatSizeCurve.AddPoint(0.0f, 0.3f);
+	g_BatSizeCurve.AddPoint(0.3f, 0.8f);
+	g_BatSizeCurve.AddPoint(1.0f, 0.0f);
+}
+
 
 struct BatSlot
 {

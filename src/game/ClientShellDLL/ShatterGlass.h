@@ -71,12 +71,7 @@ class ShatterGlassCreator : public SfxCreator
 {
 	public:
 
-						ShatterGlassCreator()						// 0x2005b450
-		{
-			for(int i=0; i < MAX_SHARDS; i++)
-				m_pShards[i] = 0;
-			m_nNext = 0;
-		}
+						ShatterGlassCreator();		// 0x2005b450
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2005bd30
 		virtual void	Update(float fTime);						// 0x2005bf50

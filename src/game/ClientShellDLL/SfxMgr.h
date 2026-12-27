@@ -50,56 +50,22 @@ void	SetRemoveBiased(bool bRemove);								// 0x20080290
 bool	GetRemoveBiased();											// 0x200802a0
 
 
-// A creator with a list of effects. T is an Effect, or a class with the same functions.
+// A creator with a list has its own member m_List, and not a base class with
+// the list: the retail constructor of each creator frees the list, and not a
+// base class, if an exception comes. The name of this function is ours.
 template<class T>
-class SfxListCreator : public SfxCreator
+inline void UpdateList(OwnerPtrList<T> &list, float fTime)
 {
-	public:
-
-						// The constructor of the creator calls m_List.Create.
-
-		virtual void	Update(float fTime)
+	for(int i=0; i < list.m_nItems; i++)
+	{
+		list.m_pItems[i]->Update(fTime);
+		if(list.m_pItems[i]->IsDone() == true)
 		{
-			for(int i=0; i < m_List.m_nItems; i++)
-			{
-				m_List.m_pItems[i]->Update(fTime);
-				if(m_List.m_pItems[i]->IsDone() == true)
-				{
-					m_List.DeleteItem(i);
-					i--;
-				}
-			}
+			list.DeleteItem(i);
+			i--;
 		}
-
-		virtual void	OnObjectRemove(ObjectRef &object)
-		{
-			for(int i=0; i < m_List.m_nItems; i++)
-			{
-				if(m_List.m_pItems[i]->GetHandle() == object.m_hObject)
-				{
-					m_List.DeleteItem(i);
-					i--;
-				}
-			}
-		}
-
-		virtual void	Clear()							{m_List.DeleteAll();}
-
-		OwnerPtrList<T>	m_List;				// +0x04
-};
-
-
-// A creator with a list, and with its own functions.
-template<class T>
-class SfxListCreatorBase : public SfxCreator
-{
-	public:
-
-		virtual void	Clear()							{m_List.DeleteAll();}
-
-		OwnerPtrList<T>	m_List;				// +0x04
-};
-
+	}
+}
 
 // A creator for objects of the server: each one has an effect. T is an
 // ObjectEffect with a function Read, which is false if there is no effect.

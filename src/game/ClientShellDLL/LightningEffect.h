@@ -59,7 +59,7 @@ class LightningEffect : public ObjectEffect
 		Lightning		m_Lightning;				// +0xbc
 };
 
-class LightningCreator : public SfxListCreator<LightningEffect>
+class LightningCreator : public SfxCreator
 {
 	public:
 
@@ -73,10 +73,11 @@ class LightningCreator : public SfxListCreator<LightningEffect>
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20060c50
 		virtual void	Update(float fTime);						// 0x20061130
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x20061250
-		// Clear: 0x200612c0
+		virtual void	Clear()			{m_List.DeleteAll();}		// 0x200612c0
 
 		bool			RemoveNumber(int nNumber);					// 0x20061300
 
+		OwnerPtrList<LightningEffect>	m_List;			// +0x04, ~: 0x20061600
 		DDWORD			m_nFrame;					// +0x10
 };
 

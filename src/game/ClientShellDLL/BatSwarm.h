@@ -56,6 +56,6 @@ class BatSwarm : public ObjectEffect
 // Update: 0x20072950
 // OnObjectRemove: 0x20072980
 // Clear: 0x20072a00
-typedef SfxObjectCreator<BatSwarm, 40> BatSwarmCreator;
+typedef SfxObjectCreator<BatSwarm, 40> BatSwarmCreator;	// ~OwnerPtrList<BatSwarm>: 0x20072810
 
 #endif  // __BATSWARM_H__

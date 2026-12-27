@@ -956,3 +956,13 @@ Not fixed, because there is no modern build yet.
 bytes. The function gives it the address of a variable of one byte.
 
 Not fixed, because there is no modern build yet.
+
+### The list of jumps frees only its last node
+
+`object.lto` 0x1007bcf0 (`JumpList::Clear`, `src/game/ObjectDLL/JumpList.h`).
+The loop goes from the last node to its next node, and not to the node before
+it. The next node of the last node is always 0, thus the loop stops after one
+node. The effect is small: the list exists only while the Blade Master
+selects a jump.
+
+Not fixed, because there is no modern build yet.

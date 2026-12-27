@@ -13,6 +13,7 @@ class CGenericTarget : public CBaseClass
 	public:
 
 						CGenericTarget(DBYTE nType=0);					// 0x100db240
+		virtual			~CGenericTarget();	// 0x100db280
 
 		void			PreCreate(ObjectCreate *pCreate, int nType);	// 0x100db290
 		void			InitialUpdate(int nType);						// 0x10094b50

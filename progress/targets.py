@@ -59,6 +59,7 @@ nolf2src did. No third-party library is placed inside `app` yet
 import glob
 import os
 import re
+import struct
 
 
 class SourceAddresses(dict):
@@ -71,15 +72,40 @@ class SourceAddresses(dict):
 
         virtual void    Update();       // 0x10005fd0
 
-    and for the free functions after the first line of the definition. This
+    and for the free functions after the declaration, or after the first line
+    of the definition. This
     is only a preference: a pair needs bytes that agree. A name with two
     addresses in one class (an overload) gives no address. The source that
     the two DLLs share gives two addresses, `// 0x10005fd0, 0x20005fd0`:
     digit is the first digit of the addresses of this DLL.
+
+    A destructor that the compiler makes has no declaration. A comment in the
+    class gives its address:
+
+        // ~BloodSpurtCreator: 0x20064660
+
+    The destructor of a list (OwnerPtrList) has one copy for each type of
+    item. Only the exception tables tell the class that uses a copy. The
+    comment of the member gives the address:
+
+        OwnerPtrList<AcidBall>  m_List;     // +0x04, ~: 0x2003df30
+        typedef SfxObjectCreator<Leak, 200> LeakCreator;    // ~OwnerPtrList<Leak>: 0x20074720
+
+    The compiler also makes the function that calls the destructor and frees
+    the memory (??_G, ??_E). Its bytes are the same for all classes but for
+    the address of the destructor. Thus the call in the retail image tells
+    which class it is of (deleting, below).
+
+    The class definitions of the game (ClassDef: the name, the parent, the
+    flags, the constructor function, the destructor function) are data in the
+    retail image. They give the address of Default<class>Constructor and
+    Default<class>Destructor (class_functions, below).
     """
 
-    def __init__(self, digit, *paths):
+    def __init__(self, digit, image, *paths):
         dict.__init__(self)
+        self.image = image
+        self.deleting = self.classes = None
         self.ADDR = r"//\s*(?:0x[0-9a-f]{8}, )?(0x%s[0-9a-f]{7})\b" % digit
         roots = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", p) for p in paths]
         twice = set()
@@ -105,6 +131,15 @@ class SourceAddresses(dict):
                 if m:
                     put("?FromObject@%s@" % m[1], int(m[2], 16))
                     continue
+                m = re.match(r"\s*// ~(\w+): (0x%s[0-9a-f]{7})\b" % digit, line)
+                if m and cls == m[1]:
+                    put("??1%s@" % cls, int(m[2], 16))
+                    continue
+                m = re.match(r"\s*OwnerPtrList<(\w+)>.*, ~: (0x%s[0-9a-f]{7})\b" % digit, line) or \
+                    re.search(r"// ~OwnerPtrList<(\w+)>: (0x%s[0-9a-f]{7})\b" % digit, line)
+                if m:
+                    put("??1?$OwnerPtrList@V%s@@" % m[1], int(m[2], 16))
+                    continue
                 m = re.search(r"(~?\w+)\(.*" + self.ADDR, line)
                 if not m or line.lstrip().startswith("//"):
                     continue
@@ -118,15 +153,88 @@ class SourceAddresses(dict):
                     m = re.search(r"(\w+) \*\w+\)", line)
                     if m and "::" not in line.split("(")[0]:
                         put("?%s@@ %s@" % (name_, m[1]), addr)
+                    if line.startswith("static "):          # each file can have one
+                        twice.add("?%s@@Y" % name_)
+                        self.setdefault("?%s@@Y" % name_, addr)
+                    elif "::" not in line.split("(")[0]:
+                        put("?%s@@Y" % name_, addr)
         for key in twice:
             del self[key]
 
+    def find_deleting(self):
+        """The address of a destructor -> the function that calls it and frees
+        the memory: push esi; mov esi,ecx; call X; test byte ptr [esp+8],1"""
+        out = {}
+        if os.path.exists(self.image):
+            data = open(self.image, "rb").read()
+            pe, = struct.unpack_from("<I", data, 60)
+            size, = struct.unpack_from("<H", data, pe + 20)
+            base, = struct.unpack_from("<I", data, pe + 52)
+            va, raw_size, raw = struct.unpack_from("<III", data, pe + 24 + size + 12)
+            text = data[raw:raw + raw_size]
+            for m in re.finditer(rb"\x56\x8b\xf1\xe8(....)\xf6\x44\x24\x08\x01", text, re.S):
+                call = base + va + m.start() + 8
+                out.setdefault(call + struct.unpack("<i", m[1])[0], []).append(base + va + m.start())
+        return {k: v[0] for k, v in out.items() if len(v) == 1}
+
+    def class_functions(self):
+        """Default<class>Constructor, Default<class>Destructor -> the address,
+        from the class definitions in the data of the retail image."""
+        out = {}
+        if not os.path.exists(self.image):
+            return out
+        data = open(self.image, "rb").read()
+        pe, = struct.unpack_from("<I", data, 60)
+        count, = struct.unpack_from("<H", data, pe + 6)
+        size, = struct.unpack_from("<H", data, pe + 20)
+        base, = struct.unpack_from("<I", data, pe + 52)
+        heads = [struct.unpack_from("<III", data, pe + 24 + size + 40 * i + 12) for i in range(count)]
+
+        def offset(addr):
+            for va, raw_size, raw in heads:
+                if va <= addr - base < va + raw_size:
+                    return raw + addr - base - va
+            return None
+
+        def in_text(addr):
+            return heads[0][0] <= addr - base < heads[0][0] + heads[0][1]
+
+        for va, raw_size, raw in heads[1:3]:            # .rdata, .data
+            for at in range(raw, raw + raw_size - 20, 4):
+                name, parent, flags, make, term = struct.unpack_from("<5I", data, at)
+                if flags >= 0x10000 or not in_text(make) or not in_text(term):
+                    continue
+                if parent and (offset(parent) is None or in_text(parent)):
+                    continue
+                name = offset(name)
+                m = name and re.match(rb"([A-Za-z_]\w*)\0", data[name:name + 64])
+                if m:
+                    out["?Default%sConstructor@@" % m[1].decode()] = make
+                    out["?Default%sDestructor@@" % m[1].decode()] = term
+        return out
+
     def get(self, symbol, default=None):
+        m = re.match(r"\?Default\w+(Con|De)structor@@", symbol)
+        if m:
+            if self.classes is None:
+                self.classes = self.class_functions()
+            return self.classes.get(m[0], default)
+        m = re.match(r"\?\?_[GE](\w+@)@", symbol)
+        if m:
+            if self.deleting is None:
+                self.deleting = self.find_deleting()
+            return self.deleting.get(dict.get(self, "??1" + m[1]), default)
+        m = re.match(r"\?\?1\?\$OwnerPtrList@V\w+@@", symbol)
+        if m:
+            return dict.get(self, m[0], default)
         m = re.match(r"\?\?[01]\w+@|\?\w+@\w+@", symbol)
         if m:
             return dict.get(self, m[0], default)
         m = re.match(r"(\?\w+@@)Y.*PAV(\w+@)@@Z$", symbol)
-        return dict.get(self, "%s %s" % (m[1], m[2]), default) if m else default
+        if m and "%s %s" % (m[1], m[2]) in self:
+            return dict.get(self, "%s %s" % (m[1], m[2]))
+        m = re.match(r"\?\w+@@Y", symbol)
+        return dict.get(self, m[0], default) if m else default
 
 
 REFERENCE = "out/reference"     # build/reference.sh writes it
@@ -152,18 +260,20 @@ TARGETS = [
     dict(label="client.exe", what="the engine", kind="image",
          shipped=REFERENCE + "/client.exe", stem="client",
          built="src/engine/client/Release/client.exe", optional=True,
-         # 1.13 (2001-02-08). Up to the import thunks (0x1d1fe80: winmm,
+         # 1.13 (2001-02-08). Two parts: the linker writes more import thunks
+         # (0x1d1bad0) between them. Up to the thunks (0x1d1fe80: winmm,
          # DINPUT, DSOUND, ole32), which the linker writes. Then the data
          # formats of dinput.lib (0x1d1fea0: a table of 16-byte
          # elements), more import thunks, and libcmt.lib (8799's) from
          # fpinit.obj (0x1d2034c)
-         app=[(0x01ca1000, 0x01d1fe80)]),
+         app=[(0x01ca1000, 0x01d1bad0), (0x01d1bc40, 0x01d1fe80)]),
     dict(label="server.dll", what="the engine's server", kind="image",
          shipped=REFERENCE + "/server.dll", stem="server",
          built="src/engine/server/Release/server.dll", optional=True,
-         # 1.12. provisional: libcmt.lib (8447's) from fabs.obj
-         # (0x1003209c); 327 unique hits, one run
-         app=[(0x10001000, 0x1003209c)]),
+         # 1.12. Up to the import thunks (0x10032030), which the linker
+         # writes. Then libcmt.lib (8447's): atol, __fpmath and
+         # __cfltcvt_init, and from fabs.obj (0x1003209c) 327 unique hits
+         app=[(0x10001000, 0x10032030)]),
     dict(label="d3d.ren", what="the Direct3D renderer", kind="image",
          shipped=REFERENCE + "/d3d.ren", stem="d3d",
          built="src/engine/d3d/Release/d3d.ren", optional=True,
@@ -227,17 +337,19 @@ TARGETS = [
     dict(label="cshell.dll", what="the game: client", kind="image",
          shipped=REFERENCE + "/cshell.dll", stem="cshell",
          built="src/game/ClientShellDLL/Release/cshell.dll", optional=True,
-         # 1.13 (2001-02-10). provisional: libcmt.lib (8799's) from
+         # 1.13 (2001-02-10). Up to the import thunks (0x200e4f30), which the
+         # linker writes. provisional: libcmt.lib (8799's) from
          # trnsctrl.obj (0x200e4fc6); 348 unique hits, one run
-         app=[(0x20001000, 0x200e4fc6)],
-         own_symbols=SourceAddresses("2", "src/game/ClientShellDLL", "src/game/Shared")),
+         app=[(0x20001000, 0x200e4f30)],
+         own_symbols=SourceAddresses("2", REFERENCE + "/cshell.dll", "src/game/ClientShellDLL", "src/game/Shared")),
     dict(label="object.lto", what="the game: server objects", kind="image",
          shipped=REFERENCE + "/object.lto", stem="object",
          built="src/game/ObjectDLL/Release/object.lto", optional=True,
-         # 1.13 (2001-02-09). provisional: libcmt.lib (8799's) from
+         # 1.13 (2001-02-09). Up to __fpmath and __cfltcvt_init of the C
+         # runtime (0x10104c40). provisional: libcmt.lib (8799's) from
          # trnsctrl.obj (0x10104c90); 260 unique hits, one run
-         app=[(0x10001000, 0x10104c90)],
-         own_symbols=SourceAddresses("1", "src/game/ObjectDLL", "src/game/Shared")),
+         app=[(0x10001000, 0x10104c40)],
+         own_symbols=SourceAddresses("1", REFERENCE + "/object.lto", "src/game/ObjectDLL", "src/game/Shared")),
     dict(label="cres.dll", what="the game's client resources", kind="resources",
          shipped=REFERENCE + "/cres.dll", stem="cres",
          built="src/game/ClientRes/Release/cres.dll", optional=True),

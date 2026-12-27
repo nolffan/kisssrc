@@ -1,0 +1,2 @@
+# The functions that progress/inlineaudit.py copies: "File: statement;" (see there).
+portals: Emit(&ViewParams::SetMirror);

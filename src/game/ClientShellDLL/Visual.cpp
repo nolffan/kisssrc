@@ -16,7 +16,7 @@
 #define ORBIT_STEPS			256
 #define ORBIT_STEP			(MATH_PI*2.0f/ORBIT_STEPS)
 
-static DVector	g_OrbitPoints[NUM_ORBITS][ORBIT_STEPS];		// 0x201a1090
+static VectorObject	g_OrbitPoints[NUM_ORBITS][ORBIT_STEPS];		// 0x201a1090
 static DVector	g_OrbitAxes[NUM_ORBITS];					// 0x201bf090
 
 
@@ -120,7 +120,7 @@ void TrailVisual::Update(float fTime, DVector *pPos, DRotation *pRot)
 	DVector vMove = *pPos - m_vPolyPos;
 	m_fPolyTime += fTime;
 
-	if(vMove.Mag() > m_fLength || m_fPolyTime > 0.05f)
+	if(((Vector3*)&vMove)->Length() > m_fLength || m_fPolyTime > 0.05f)
 	{
 		if(m_Strip.AddPoly(m_Object.m_hObject, m_pSprite))
 		{

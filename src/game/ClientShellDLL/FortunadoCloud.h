@@ -40,7 +40,7 @@ class FortunadoCloudCreator : public SfxCreator
 
 		void			AddCloud(DVector *pPos);					// 0x2004d3b0
 
-		OwnerPtrList<FortunadoSmoke>	m_Smokes;	// +0x04
+		OwnerPtrList<FortunadoSmoke>	m_Smokes;	// +0x04, ~: 0x2004d780
 		EffectList		m_Effects;					// +0x10
 };
 

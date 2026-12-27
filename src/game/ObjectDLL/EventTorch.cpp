@@ -13,6 +13,7 @@ class CCinematicEventTorchOn : public CCinematicEvent
 	public:
 
 						CCinematicEventTorchOn();
+						~CCinematicEventTorchOn();	// 0x100bdbf0
 
 		virtual char*	GetName()	{return "CCinematicEventTorchOn";}	// 0x100bdba0
 		virtual void	Start();				// 0x100bdc00
@@ -33,6 +34,14 @@ REGISTER_EVENT(CCinematicEventTorchOn)
 CCinematicEventTorchOn::CCinematicEventTorchOn()
 {
 
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventTorchOn::~CCinematicEventTorchOn   [0x100bdbf0]
+// ----------------------------------------------------------------------- //
+CCinematicEventTorchOn::~CCinematicEventTorchOn()
+{
 }
 
 
@@ -93,6 +102,7 @@ class CCinematicEventTorchOff : public CCinematicEvent
 	public:
 
 						CCinematicEventTorchOff();
+						~CCinematicEventTorchOff();	// 0x100bde60
 
 		virtual char*	GetName()	{return "CCinematicEventTorchOff";}	// 0x100bde10
 		virtual void	Start();				// 0x100bde70
@@ -113,6 +123,14 @@ REGISTER_EVENT(CCinematicEventTorchOff)
 CCinematicEventTorchOff::CCinematicEventTorchOff()
 {
 
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventTorchOff::~CCinematicEventTorchOff   [0x100bde60]
+// ----------------------------------------------------------------------- //
+CCinematicEventTorchOff::~CCinematicEventTorchOff()
+{
 }
 
 

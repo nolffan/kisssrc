@@ -28,6 +28,7 @@ class Curve
 
 		void		SetLine(float x1, float y1, float x2, float y2);	// 0x10102c70, 0x200e2230
 		void		AddPoint(float x, float y);						// 0x10102ca0, 0x200e2260
+		float		GetEnd();										// 0x200e2210: the x of the last point
 		float		Get(float x);									// 0x10102db0
 
 		CurvePoint	*m_pPoints;

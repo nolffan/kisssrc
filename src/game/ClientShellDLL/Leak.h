@@ -52,7 +52,7 @@ class Leak : public ObjectEffect
 // Update: 0x20074860
 // OnObjectRemove: 0x20074890
 // Clear: 0x20074910
-typedef SfxObjectCreator<Leak, 200> LeakCreator;
+typedef SfxObjectCreator<Leak, 200> LeakCreator;	// ~OwnerPtrList<Leak>: 0x20074720
 
 // Makes the object too. No function that we know calls it.
 Leak*	CreateLeak(LeakInfo *pInfo, DVector *pDir);				// 0x20074100

@@ -55,7 +55,7 @@ class PlasmaExplosionCreator : public PoolCreatorBase<PlasmaExplosion>
 	public:
 
 						PlasmaExplosionCreator()	{m_pPool = new ActivePool<PlasmaExplosion>(16);}	// 0x20076380
-						~PlasmaExplosionCreator()	{DeletePool();}			// 0x200764a0
+						~PlasmaExplosionCreator();		// 0x200764a0
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x200764d0
 		virtual void	Update(float fTime);						// 0x200765f0

@@ -23,7 +23,7 @@ ConnectScreen::~ConnectScreen()
 
 void ConnectScreen::SetDisplay()
 {
-	Screen::SetDisplay();
+	m_pDisplay = g_pClientShell->m_pDisplay;
 }
 
 

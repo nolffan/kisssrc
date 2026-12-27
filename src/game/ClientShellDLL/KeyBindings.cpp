@@ -130,6 +130,18 @@ void KeyBindings::Clear()
 }
 
 
+KeyAction* KeyBindings::GetFirstAction()
+{
+	return m_Actions.GetFirst();
+}
+
+
+KeyAction* KeyBindings::GetNextAction(KeyAction *pAction)
+{
+	return m_Actions.GetNext(pAction);
+}
+
+
 int CompareActions(KeyAction *p1, KeyAction *p2)
 {
 	if(p1->m_nCode < p2->m_nCode)

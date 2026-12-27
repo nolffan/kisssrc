@@ -14,6 +14,7 @@ class CCinematicEventModelAnimLoop : public CCinematicEvent
 
 						CCinematicEventModelAnimLoop()	{}
 						CCinematicEventModelAnimLoop(char *pName, char *pAnim);
+						~CCinematicEventModelAnimLoop();	// 0x100b9aa0
 
 		virtual char*	GetName()	{return "CCinematicEventModelAnimLoop";}	// 0x100b9a10
 		virtual void	Start();				// 0x100b9ab0
@@ -36,6 +37,14 @@ CCinematicEventModelAnimLoop::CCinematicEventModelAnimLoop(char *pName, char *pA
 {
 	m_Name.Set(pName);
 	m_Anim.Set(pAnim);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventModelAnimLoop::~CCinematicEventModelAnimLoop   [0x100b9aa0]
+// ----------------------------------------------------------------------- //
+CCinematicEventModelAnimLoop::~CCinematicEventModelAnimLoop()
+{
 }
 
 
@@ -98,6 +107,7 @@ class CCinematicEventModelAnim : public CCinematicEvent
 
 						CCinematicEventModelAnim()	{}
 						CCinematicEventModelAnim(char *pName, char *pAnim);
+						~CCinematicEventModelAnim();	// 0x100b9de0
 
 		virtual char*	GetName()	{return "CCinematicEventModelAnim";}	// 0x100b9d50
 		virtual void	Start();				// 0x100b9df0
@@ -120,6 +130,14 @@ CCinematicEventModelAnim::CCinematicEventModelAnim(char *pName, char *pAnim)
 {
 	m_Name.Set(pName);
 	m_Anim.Set(pAnim);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventModelAnim::~CCinematicEventModelAnim   [0x100b9de0]
+// ----------------------------------------------------------------------- //
+CCinematicEventModelAnim::~CCinematicEventModelAnim()
+{
 }
 
 
@@ -182,6 +200,7 @@ class CCinematicEventModelAppear : public CCinematicEvent
 
 						CCinematicEventModelAppear()	{}
 						CCinematicEventModelAppear(char *pName);
+						~CCinematicEventModelAppear();	// 0x100ba0b0
 
 		virtual char*	GetName()	{return "CCinematicEventModelAppear";}	// 0x100ba050
 		virtual void	Start();				// 0x100ba0c0
@@ -202,6 +221,14 @@ REGISTER_EVENT(CCinematicEventModelAppear)
 CCinematicEventModelAppear::CCinematicEventModelAppear(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventModelAppear::~CCinematicEventModelAppear   [0x100ba0b0]
+// ----------------------------------------------------------------------- //
+CCinematicEventModelAppear::~CCinematicEventModelAppear()
+{
 }
 
 
@@ -261,6 +288,7 @@ class CCinematicEventModelDisappear : public CCinematicEvent
 
 						CCinematicEventModelDisappear()	{}
 						CCinematicEventModelDisappear(char *pName);
+						~CCinematicEventModelDisappear();	// 0x100ba360
 
 		virtual char*	GetName()	{return "CCinematicEventModelDisappear";}	// 0x100ba300
 		virtual void	Start();				// 0x100ba370
@@ -281,6 +309,14 @@ REGISTER_EVENT(CCinematicEventModelDisappear)
 CCinematicEventModelDisappear::CCinematicEventModelDisappear(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventModelDisappear::~CCinematicEventModelDisappear   [0x100ba360]
+// ----------------------------------------------------------------------- //
+CCinematicEventModelDisappear::~CCinematicEventModelDisappear()
+{
 }
 
 

@@ -21,7 +21,7 @@ class CNodeVolume : public CBaseClass
 {
 	public:
 
-						CNodeVolume(DBYTE nType=OT_WORLDMODEL);			// 0x10094f00
+						CNodeVolume(DBYTE nType=OT_CONTAINER);			// 0x10094f00
 						~CNodeVolume();									// 0x10094f70
 
 		DECLARE_CLASSHANDLE(CNodeVolume)

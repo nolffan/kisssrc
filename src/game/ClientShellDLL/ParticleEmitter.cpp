@@ -14,6 +14,12 @@ static ParticleEmitterCreator	g_ParticleEmitters;
 static SfxRegister				g_RegisterParticleEmitters(SFX_PARTICLEEMITTER, &g_ParticleEmitters);
 
 
+ParticleEmitterCreator::~ParticleEmitterCreator()
+{
+	DeletePool();
+}
+
+
 void ParticleEmitterCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vDir, vGravity;

@@ -64,21 +64,22 @@ class ActivePool : public Pool<T>
 			if(m_nActive > m_nMaxActive)
 				return 0;
 
-			T *pItem = Pool<T>::Alloc();
-			if(pItem)
+			T *pItem = 0;
+			if(m_pFree)
+				pItem = Pool<T>::Alloc();
+			if(!pItem)
+				return 0;
+			if(!m_pActive)
 			{
-				if(!m_pActive)
-				{
-					m_pActive = pItem;
-					pItem->m_pNextActive = 0;
-				}
-				else
-				{
-					pItem->m_pNextActive = m_pActive;
-					m_pActive = pItem;
-				}
-				m_nActive++;
+				m_pActive = pItem;
+				pItem->m_pNextActive = 0;
 			}
+			else
+			{
+				pItem->m_pNextActive = m_pActive;
+				m_pActive = pItem;
+			}
+			m_nActive++;
 			return pItem;
 		}
 

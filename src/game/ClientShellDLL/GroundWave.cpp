@@ -16,6 +16,12 @@ static void DebugPrint(char *pFormat, ...);
 #define IS_SIDE(fColumn)	((fColumn) == 0.0f || (fColumn) == (float)WAVE_COLUMNS)
 
 
+GroundWaveCreator::~GroundWaveCreator()
+{
+	DeletePool();
+}
+
+
 void GroundWaveCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPos, vDir, vUp;

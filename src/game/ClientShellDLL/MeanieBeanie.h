@@ -57,7 +57,7 @@ class MeanieBeanieCreator : public SfxPoolCreator<MeanieBeanie>
 	public:
 
 						MeanieBeanieCreator()	{m_pPool = new ActivePool<MeanieBeanie>(16);}	// 0x2003b0f0
-						~MeanieBeanieCreator()	{DeletePool();}		// 0x2003b210
+						~MeanieBeanieCreator();		// 0x2003b210
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2003b240
 		// Update: 0x2003b310, OnObjectRemove: 0x2003b340, Clear: 0x2003b420

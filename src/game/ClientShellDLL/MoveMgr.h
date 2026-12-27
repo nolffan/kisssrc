@@ -140,7 +140,7 @@ class MoveMgr
 		float			GetFriction();								// 0x200bb400
 		void			ApplyLadder(MoveContainer *pItem, DVector *pVel);	// 0x200bb410
 		void			ApplyLiquid(MoveContainer *pItem, DVector *pVel);	// 0x200bb440
-		bool			IsClimbing()		{return m_bClimbing;}	// 0x200bb834
+		bool			IsClimbing()		{return m_bClimbing;}	// 0x200bb830
 		int				GetDepth(HLOCALOBJ hContainer);				// 0x200bb840: 0 to 5
 		void			UpdateContainers();							// 0x200bb950
 		void			ApplyContainers(DVector *pVel);				// 0x200bba20

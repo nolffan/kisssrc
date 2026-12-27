@@ -16,7 +16,7 @@ class CGroundPound : public CBaseClass
 {
 	public:
 
-						CGroundPound(DBYTE nType=OT_NORMAL);			// 0x1008ad30
+						CGroundPound(DBYTE nType=OT_MODEL);			// 0x1008ad30
 						~CGroundPound();								// 0x1008ade0
 
 		static CGroundPound*	Create(ObjectCreateStruct *pStruct);	// 0x1008ace0

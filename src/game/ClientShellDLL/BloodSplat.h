@@ -46,7 +46,7 @@ class BloodSplatCreator : public SfxTimedPoolCreator<BloodSplat>
 	public:
 
 						BloodSplatCreator()		{m_pPool = new ActivePool<BloodSplat>(32);}	// 0x2005e280
-						~BloodSplatCreator()	{DeletePool();}		// 0x2005e3a0
+						~BloodSplatCreator();		// 0x2005e3a0
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2005e3d0
 		// Update: 0x2005e4c0

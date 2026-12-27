@@ -26,11 +26,6 @@ CTriggerBrush_Secret::CTriggerBrush_Secret()
 }
 
 
-CTriggerBrush_Secret::~CTriggerBrush_Secret()
-{
-}
-
-
 void CTriggerBrush_Secret::PreCreate(ObjectCreate *pCreate, int nType)
 {
 	CTriggerBrush::PreCreate(pCreate, nType);

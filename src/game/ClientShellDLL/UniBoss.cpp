@@ -428,9 +428,8 @@ bool PipeFire::IsDone()
 }
 
 
-static Curve	s_BallRed;			// 0x201288f8
-static Curve	s_BallGreen;		// 0x201288f0
-static Curve	s_BallBlue;			// 0x201288e8
+// One declaration: they have one initializer (0x20049980) and one destructor (0x200499b0).
+static Curve	s_BallRed, s_BallGreen, s_BallBlue;		// 0x201288f8, 0x201288f0, 0x201288e8
 static Curve	s_BallAlpha;		// 0x201288e0
 
 // Fills the curves of the ball before the game starts.

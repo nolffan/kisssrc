@@ -49,6 +49,14 @@ Curve::~Curve()
 }
 
 
+float Curve::GetEnd()
+{
+	if(m_nPoints < 1)
+		return 0.0f;
+	return m_pPoints[m_nPoints-1].x;
+}
+
+
 void Curve::SetLine(float x1, float y1, float x2, float y2)
 {
 	AddPoint(x1, y1);

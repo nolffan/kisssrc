@@ -41,7 +41,7 @@ class TicklerHead : public ActiveItem
 		virtual void	Term()				{Clear();}				// 0x20043db0
 
 		void			AddPart(HLOCALOBJ hObject, HLOCALOBJ hLines, TicklerPart *pPart);	// 0x20043dd0
-		void			Setup(HLOCALOBJ hObject);					// 0x20043eb0
+		void			Setup(ObjectRef object);					// 0x20043eb0
 		void			Clear();									// 0x20044020
 		bool			IsDone();									// 0x20044060
 		void			UpdatePart(HDELINE hLine, TicklerPart *pPart, float fAlpha, float fTurn, float fTime);	// 0x20044080
@@ -58,7 +58,7 @@ class TicklerHeadCreator : public SfxTimedObjectPoolCreator<TicklerHead>
 	public:
 
 						TicklerHeadCreator()	{m_pPool = new ActivePool<TicklerHead>(16);}	// 0x200438b0
-						~TicklerHeadCreator()	{DeletePool();}		// 0x200439d0
+						~TicklerHeadCreator();		// 0x200439d0
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20043a00
 		// Update: 0x20043af0, OnObjectRemove: 0x20043bf0, Clear: 0x20043ce0

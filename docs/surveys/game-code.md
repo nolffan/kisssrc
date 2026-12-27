@@ -23,7 +23,7 @@ This survey is about `cshell.dll` and `object.lto`, the two DLLs of the game
 |---|---|---|
 | Functions, code | 6,909; 1,016 KB | 5,666; 892 KB |
 | C++ files (Rich header) | about 287 | about 266 |
-| Code of the game | 0x10001000 to 0x10104c90 | 0x20001000 to 0x200e4fc6 |
+| Code of the game | 0x10001000 to 0x10104c40 | 0x20001000 to 0x200e4f30 |
 
 ## The map of `object.lto`
 
@@ -153,6 +153,7 @@ first, because they read its pairs. Each argument `K` is `object` or `cshell`.
 | `nearaudit.py K` | the calls, the constants and the members that each function uses |
 | `constaudit.py K` | the constants, with the data that the operands point to |
 | `flagaudit.py K` | the bits that a function tests, sets and clears |
+| `inlineaudit.py K` | the functions that our compiler expands in their callers: it makes a copy of each one, and compares the copy with retail |
 | `immaudit.py K` | the numbers in the tests and the masks: a wrong flag, limit or return code |
 | `jumpaudit.py K` | the conditions of the jumps: a condition that is the opposite |
 | `switchaudit.py K` | the block of each case of a `switch` |
@@ -228,24 +229,44 @@ bytes. Write the functions of a file in the retail sequence.
 - **A virtual function that only calls another function.** The vtable has a
   `jmp` of five bytes. Write the body in a second function
   (`CArachniClown::Unknown53`).
+- **The destructor.** An empty destructor in the source (`~X() {}`) writes the
+  vtable pointer again. If the source has no destructor, the one that the
+  compiler makes does not. The retail code shows which of the two it was.
+- **A list that a creator owns.** A creator of effects has the list as a
+  member with its own class. The destructor of that class deletes the items.
+- **The vector class of the game** (`Vector3`, `VectorNorm.h`). It has its own
+  constructor and its own `operator=`. A class with such a member is copied
+  one member at a time, and an array of it has a constructor loop.
+- **The type of an object.** The default constructor of a class gives the
+  object type to `CBaseClass`. The class table of `object.lto` names the
+  constructor of each class (`class_functions` in `progress/targets.py`).
+- **A test of a handle before an inline function.** If the test is in the
+  inline function, the compiler keeps the handle in a register. If it is in
+  the caller, the code reads the handle again (`ObjectEffect::DeleteObject`).
+- **The sequence of the global variables.** The addresses go down in the
+  sequence of the declarations. For `static` variables, the names give the
+  sequence: `s_pFont` (`MonsterHealth.cpp`) comes after `s_Bars`, as in retail.
 - **A table that no function uses.** The compiler removes it if it is static.
   If retail has it, it is not static (`InputCommands.h`).
 
 ## Open
 
-- `ObjectCreate`'s constructors (0x100525d0, 0x10052780) call
-  `ObjectCreateStruct::Clear` (0x1000a480). Our compiler expands it. The
-  cause is not known.
 - All of the functions of the two DLLs are written, and the DLLs link. About
-  720 functions of `object.lto` and 820 of `cshell.dll` are near: the
+  700 functions of `object.lto` and 780 of `cshell.dll` are near: the
   compiler makes different code for them. We examined them with the tools
-  above, but only a test of the game can prove their logic. We did not start
-  the game with these DLLs yet.
-- `cshell.dll` 0x2004cae0 to 0x2004cf20 is a second copy of the ribbon of
-  Blackwell. Nothing uses it, and we did not write it.
+  above, but only a test of the game can prove their logic.
 - Retail has functions that our compiler expands in the function that calls
-  them (for example `Pool::Clear`, `TickCounterMgr::Take`). They show as not
-  written.
+  them (for example `TickCounterMgr::Take`). The cause is not known: the
+  compiler has a limit for this, and the limit depends on the full file.
+  `inlineaudit.py` proves such a function with a copy. If the copy is equal to
+  retail, the function has the status `inlined` (`progress/inlined.csv`).
+- For a small number of these functions, the copy is not equal yet:
+  `ObjectCreateStruct::Clear` (0x1000a480), `TraceInfo::Trace` (0x1000eb20,
+  0x200cc690), `CalcThrow` (0x10006fb0), `DeadList::Add` (0x1007d6d0),
+  `Pool<FlyingSprite>::AddFree` (0x20077550) and the constructor of the list
+  of `ScreenText` (0x200d4bc0). They show as `todo`.
+- `cshell.dll` has eight functions of 3 to 5 bytes that only return `false`
+  or 0 (for example 0x20013220). Our linker keeps one copy for all of them.
 
 ## Possible retail bugs
 

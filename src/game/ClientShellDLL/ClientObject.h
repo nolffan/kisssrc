@@ -17,6 +17,8 @@ class ObjectRef
 					ObjectRef(const ObjectRef &other)	{m_hObject = other.m_hObject;}	// 0x2005ebf0
 					operator HLOCALOBJ()				{return m_hObject;}
 
+		void		Delete();									// 0x20072a40
+
 		HLOCALOBJ	m_hObject;			// +0x00
 };
 
@@ -61,6 +63,15 @@ class ObjectHook
 };
 
 extern ObjectHook	*g_pObjectHook;		// 0x201c5d64
+
+// Deletes the object, but keeps the handle.
+inline void ObjectRef::Delete()
+{
+	if(g_pObjectHook)
+		g_pObjectHook->OnDelete(*this);
+	g_pClientDE->DeleteObject(m_hObject);
+}
+
 extern HLOCALOBJ	g_hMadeObject;		// 0x201d91e0: what MakeObject made last
 
 // The same as CreateObject. It has its own variable.

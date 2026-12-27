@@ -14,6 +14,7 @@ class CCinematicEventWindowBreak : public CCinematicEvent
 
 						CCinematicEventWindowBreak()	{}
 						CCinematicEventWindowBreak(char *pName);
+						~CCinematicEventWindowBreak();	// 0x100c0f20
 
 		virtual char*	GetName()	{return "CCinematicEventWindowBreak";}	// 0x100c0ec0
 		virtual void	Start();				// 0x100c0f30
@@ -34,6 +35,14 @@ REGISTER_EVENT(CCinematicEventWindowBreak)
 CCinematicEventWindowBreak::CCinematicEventWindowBreak(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventWindowBreak::~CCinematicEventWindowBreak   [0x100c0f20]
+// ----------------------------------------------------------------------- //
+CCinematicEventWindowBreak::~CCinematicEventWindowBreak()
+{
 }
 
 

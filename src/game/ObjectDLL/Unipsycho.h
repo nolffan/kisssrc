@@ -86,7 +86,7 @@ class CUnipsychoSeeker : public CAttractor
 	public:
 
 						CUnipsychoSeeker(DBYTE nType=OT_NORMAL);		// 0x100b1ec0
-						~CUnipsychoSeeker();							// 0x100b1f00
+						// ~CUnipsychoSeeker: 0x100b1f00
 
 		static CUnipsychoSeeker*	Create(ObjectCreateStruct *pStruct);	// 0x100b1910
 

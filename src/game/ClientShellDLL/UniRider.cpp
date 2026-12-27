@@ -20,6 +20,12 @@ static FormatName		s_WheelNode("");				// 0x20128cb0
 static FormatName		s_HeadNode("");					// 0x20128bb0
 
 
+UniRiderCreator::UniRiderCreator()
+{
+	m_pRider = 0;
+}
+
+
 void UniRiderCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DBYTE nByte = g_pClientDE->ReadFromMessageByte(hMessage);

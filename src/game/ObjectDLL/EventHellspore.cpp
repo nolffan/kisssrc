@@ -13,6 +13,7 @@ class CCinematicEventHellsporeOn : public CCinematicEvent
 	public:
 
 						CCinematicEventHellsporeOn();
+						~CCinematicEventHellsporeOn();	// 0x100b5f40
 
 		virtual char*	GetName()	{return "CCinematicEventHellsporeOn";}	// 0x100b5ef0
 		virtual void	Start();				// 0x100b5f50
@@ -33,6 +34,14 @@ REGISTER_EVENT(CCinematicEventHellsporeOn)
 CCinematicEventHellsporeOn::CCinematicEventHellsporeOn()
 {
 
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventHellsporeOn::~CCinematicEventHellsporeOn   [0x100b5f40]
+// ----------------------------------------------------------------------- //
+CCinematicEventHellsporeOn::~CCinematicEventHellsporeOn()
+{
 }
 
 
@@ -93,6 +102,7 @@ class CCinematicEventHellsporeOff : public CCinematicEvent
 	public:
 
 						CCinematicEventHellsporeOff();
+						~CCinematicEventHellsporeOff();	// 0x100b61b0
 
 		virtual char*	GetName()	{return "CCinematicEventHellsporeOff";}	// 0x100b6160
 		virtual void	Start();				// 0x100b61c0
@@ -113,6 +123,14 @@ REGISTER_EVENT(CCinematicEventHellsporeOff)
 CCinematicEventHellsporeOff::CCinematicEventHellsporeOff()
 {
 
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventHellsporeOff::~CCinematicEventHellsporeOff   [0x100b61b0]
+// ----------------------------------------------------------------------- //
+CCinematicEventHellsporeOff::~CCinematicEventHellsporeOff()
+{
 }
 
 

@@ -11,6 +11,11 @@ static AcidSplashCreator	g_AcidSplashes;
 static SfxRegister			g_RegisterAcidSplashes(SFX_ACIDSPLASH, &g_AcidSplashes);
 
 
+AcidSplashCreator::AcidSplashCreator()
+{
+}
+
+
 void AcidSplashCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPos, vDir;

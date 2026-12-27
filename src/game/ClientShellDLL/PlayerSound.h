@@ -18,17 +18,8 @@ class PlayerSoundCreator : public SfxCreator
 {
 	public:
 
-						PlayerSoundCreator()						// 0x20081340
-		{
-			memset(m_hObjects, 0, sizeof(m_hObjects));
-			for(int i=0; i < MAX_PLAYERSOUNDS; i++)
-			{
-				m_hObjects[i] = 0;
-				m_nSounds[i] = -1;
-				m_hSounds[i] = 0;
-			}
-		}
-						~PlayerSoundCreator()	{}					// 0x20081380
+						PlayerSoundCreator();		// 0x20081340
+						~PlayerSoundCreator();		// 0x20081380
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20081390
 		virtual void	Update(float fTime);						// 0x20081580

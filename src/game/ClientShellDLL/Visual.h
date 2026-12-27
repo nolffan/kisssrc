@@ -12,6 +12,7 @@
 #include "PolyStrip.h"
 #include "PtrList.h"
 #include "Rotation.h"
+#include "VectorNorm.h"
 
 class Canvas;
 class CanvasSprite;
@@ -74,6 +75,15 @@ class TrailVisual : public Visual
 TrailVisual*	CreateTrailVisual(TrailVisualInfo *pInfo);			// 0x20067ed0
 
 
+// The name of a sprite file: a structure, because the copy of a SpriteInfo
+// copies it as one block (0x2006d510).
+struct SpriteName
+{
+				operator char*()	{return m_Text;}
+
+	char		m_Text[0x100];
+};
+
 // The sprite of a visual. The size is 0x114.
 class SpriteInfo
 {
@@ -95,8 +105,8 @@ class SpriteInfo
 		void			Fill(ObjectCreate *pCreate);			// 0x2006d570
 		void			Apply(ObjectRef *pObject);				// 0x2006d5e0
 
-		DVector			m_vScale;					// +0x000: 1, 1, 1
-		char			m_Filename[0x100];			// +0x00c
+		VectorObject	m_vScale;					// +0x000: 1, 1, 1
+		SpriteName		m_Filename;					// +0x00c
 		bool			m_bLoop;					// +0x10c: true
 		bool			m_bRandomFrame;				// +0x10d
 		DDWORD			m_dwFlags;					// +0x110: 0x201

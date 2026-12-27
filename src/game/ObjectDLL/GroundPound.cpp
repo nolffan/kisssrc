@@ -157,7 +157,6 @@ void CGroundPound::Update()
 		if(((nGround & 1) && (nUnder & 1)) || ((nGround & 1) && (nGround & 2)) || ((nUnder & 1) && (nUnder & 2)))
 		{
 			DamageInfo damage;
-			damage.Reset();
 			damage.m_fDamage = g_fGroundPoundDamage * fFrame;
 			VEC_COPY(damage.m_vDir, m_vDir);
 			damage.m_hAttacker = m_hOwner;

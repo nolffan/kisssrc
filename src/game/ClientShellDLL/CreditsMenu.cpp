@@ -326,7 +326,7 @@ bool CreditsMenu::OnKey(int nKey, bool bFirst)
 void CreditsMenu::Start()
 {
 	if(m_bActive)
-		m_nSelected = 0;
+		m_nState = 0;
 }
 
 

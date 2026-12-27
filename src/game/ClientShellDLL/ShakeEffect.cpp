@@ -9,6 +9,11 @@ static ShakeCreator	g_Shakes;
 static SfxRegister	g_RegisterShakes(SFX_SHAKE, &g_Shakes);
 
 
+ShakeCreator::ShakeCreator()
+{
+}
+
+
 void ShakeCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPos;

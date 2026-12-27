@@ -35,7 +35,7 @@ class StrutterBeamCreator : public SfxTimedPoolCreator<StrutterBeam>
 	public:
 
 						StrutterBeamCreator()	{m_pPool = new ActivePool<StrutterBeam>(32);}	// 0x20041ff0
-						~StrutterBeamCreator()	{DeletePool();}		// 0x20042110
+						~StrutterBeamCreator();		// 0x20042110
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20042140
 		// Update: 0x20042210, OnObjectRemove: 0x20042310, Clear: 0x20042320

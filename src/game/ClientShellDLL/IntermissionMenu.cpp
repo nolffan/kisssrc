@@ -807,7 +807,7 @@ void IntermissionMenu::StartGame()
 void IntermissionMenu::Start()
 {
 	if(m_bActive)
-		m_nButton = 0;
+		m_nButton = INTERMISSION_START;
 }
 
 

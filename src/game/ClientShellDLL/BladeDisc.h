@@ -49,7 +49,7 @@ class BladeDisc
 		NodeSprite		*m_pSprite;					// +0x54
 };
 
-class BladeDiscCreator : public SfxListCreator<BladeDisc>
+class BladeDiscCreator : public SfxCreator
 {
 	public:
 
@@ -58,8 +58,9 @@ class BladeDiscCreator : public SfxListCreator<BladeDisc>
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2003c030
 		virtual void	Update(float fTime);						// 0x2003c370
 		virtual void	OnObjectRemove(ObjectRef &object);			// 0x2003c400
-		// Clear: 0x2003c450
+		virtual void	Clear()			{m_List.DeleteAll();}		// 0x2003c450
 
+		OwnerPtrList<BladeDisc>	m_List;			// +0x04, ~: 0x2003ce00
 		DDWORD			m_nFrame;					// +0x10: of the last update
 };
 

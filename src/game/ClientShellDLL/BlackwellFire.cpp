@@ -442,3 +442,74 @@ void RisingRibbon::GetEdge(Ribbon *pRibbon, DVector *pPos1, DVector *pPos2)
 	*pPos1 = m_vPos + vForward*m_fRadius + vSide;
 	*pPos2 = m_vPos + vForward*m_fRadius - vSide;
 }
+
+
+// ----------------------------------------------------------------------- //
+//	UnusedRibbon   [0x2004cae0 to 0x2004cf20]
+//
+//	The same as RisingRibbon, but the ribbon has the default number of parts.
+//	No function uses it.
+// ----------------------------------------------------------------------- //
+
+UnusedRibbon::UnusedRibbon()
+{
+	m_Ribbon.m_Strip.m_dwObjectFlags = FLAG_SPRITECHROMAKEY;
+	m_Ribbon.m_pSource = this;
+	m_Ribbon.m_pSprite = "sprites/weapons/magmacannon/magmatrail.spr";
+}
+
+
+void UnusedRibbon::Start(DVector vPos)
+{
+	m_vPos = vPos;
+	m_vPos.x += Random(-30.0f, 30.0f);
+	m_vPos.y -= 60.0f;
+	m_vPos.z += Random(-30.0f, 30.0f);
+	m_fAngle = Random(0.0f, 359.0f);
+	m_fSpin = Random(256.0f, 512.0f);
+	m_fSpeed = Random(1.0f, 5.0f);
+	m_fAccel = Random(600.0f, 1200.0f);
+	m_fRadius = Random(-30.0f, 30.0f);
+	m_Timer.Start(Random(0.5f, 1.0f));
+	m_Ribbon.Create();
+	m_Ribbon.Start();
+}
+
+
+bool UnusedRibbon::Update(float fTime)
+{
+	float fFraction = m_Timer.GetFraction(fTime);
+	if(fFraction == 1.0f)
+	{
+		m_Ribbon.Stop();
+		m_Ribbon.Remove();
+		return false;
+	}
+
+	float fAlpha = 1.0f - fFraction;
+	m_fSpeed += fTime * m_fAccel;
+	m_vPos.y += m_fSpeed * fTime;
+	m_fAngle += fTime * m_fSpin;
+	if(m_fAngle >= 360.0f)
+		m_fAngle -= 360.0f;
+	m_Ribbon.m_Strip.m_Corners[0].SetColor(1.0f, 1.0f, 1.0f, fAlpha);
+	m_Ribbon.m_Strip.m_Corners[1].SetColor(1.0f, 1.0f, 1.0f, fAlpha);
+	m_Ribbon.m_Strip.m_Corners[2].SetColor(1.0f, 1.0f, 1.0f, fAlpha);
+	m_Ribbon.m_Strip.m_Corners[3].SetColor(1.0f, 1.0f, 1.0f, fAlpha);
+	m_Ribbon.Update(fTime);
+	return true;
+}
+
+
+void UnusedRibbon::GetEdge(Ribbon *pRibbon, DVector *pPos1, DVector *pPos2)
+{
+	DVector vAxisX, vAxisZ, vRight, vForward, vSide;
+
+	VEC_SET(vAxisX, 1.0f, 0.0f, 0.0f);
+	VEC_SET(vAxisZ, 0.0f, 0.0f, 1.0f);
+	RotateVectorY(&vAxisX, &vRight, DEG_TO_RAD(m_fAngle));
+	RotateVectorY(&vAxisZ, &vForward, DEG_TO_RAD(m_fAngle));
+	VEC_MULSCALAR(vSide, vRight, RIBBON_HALFWIDTH);
+	*pPos1 = m_vPos + vForward*m_fRadius + vSide;
+	*pPos2 = m_vPos + vForward*m_fRadius - vSide;
+}

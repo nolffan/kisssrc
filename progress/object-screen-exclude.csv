@@ -103,3 +103,4 @@ addr,reason
 0x10100813,"NOT A FUNCTION: interior block of 0x101007c0 (ServerShell::UpdateIntermission): it is in the middle of the instruction at 0x10100811; nothing calls it"
 0x10100832,"NOT A FUNCTION: interior block of 0x101007c0 (ServerShell::UpdateIntermission): it is in the middle of the instruction at 0x10100831; nothing calls it"
 0x10100ead,"NOT A FUNCTION: interior block of 0x10100ea0 (AddSessionValue): the `jne` at 0x10100ea7 goes to it; nothing calls it"
+0x10018810,"NOT A FUNCTION: interior block of 0x100187f0 (CBaseClass::SetDims): the code in front runs into it; nothing calls it"

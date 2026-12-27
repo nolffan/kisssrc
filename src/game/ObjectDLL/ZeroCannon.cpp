@@ -189,7 +189,7 @@ CBaseClass* LaunchZeroCannon(CPlayerObj *pPlayer, WeaponAttack *pAttack, DBYTE n
 		{
 			vPos = vPoint;
 			float fDot = VEC_DOT(vDir, vNormal);
-			vDir = vDir - vNormal * DVector(fDot, fDot, fDot) * 2.0f;
+			vDir = vDir - vNormal * DVector(fDot) * 2.0f;
 			nMuzzle = 0xff;
 			hOwner = hit.m_hObject;
 		}

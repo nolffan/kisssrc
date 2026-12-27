@@ -25,6 +25,11 @@ CStumpFireball::CStumpFireball(DBYTE nType) : CBaseProjectile(nType)
 }
 
 
+CStumpFireball::~CStumpFireball()
+{
+}
+
+
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	CStumpFireball::PreCreate   [0x100a9cb0]
 // ----------------------------------------------------------------------- //

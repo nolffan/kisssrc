@@ -12,6 +12,12 @@ static SfxRegister			g_RegisterMeanieBeanies(SFX_MEANIEBEANIE, &g_MeanieBeanies)
 #define BLADE_WIDTH		6.0f
 
 
+MeanieBeanieCreator::~MeanieBeanieCreator()
+{
+	DeletePool();
+}
+
+
 void MeanieBeanieCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	if(!object.m_hObject)

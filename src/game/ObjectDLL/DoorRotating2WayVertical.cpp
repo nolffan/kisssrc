@@ -11,6 +11,7 @@
 #include "Rotation.h"
 #include "SaveLoad.h"
 #include "VecMath.h"
+#include "VectorNorm.h"
 
 
 #define MAX_DOOR_FRAME_TIME		0.2f
@@ -257,20 +258,12 @@ void CDoorRotating2WayVertical::Update()
 }
 
 
-// These give a vector that is normal to v, in the plane of x and z.
+// This gives a vector that is normal to v, in the plane of x and z.
 inline void GetRightSide(DVector &vSide, DVector &v)
 {
 	vSide.x = v.z;
 	vSide.y = v.y;
 	vSide.z = -v.x;
-}
-
-
-inline void GetLeftSide(DVector &vSide, DVector &v)		// 0x1002b270
-{
-	vSide.x = -v.z;
-	vSide.y = v.y;
-	vSide.z = v.x;
 }
 
 
@@ -298,19 +291,19 @@ void CDoorRotating2WayVertical::SetupPivots()
 		{
 			m_vDir2 = m_vDir1;
 			GetRightSide(m_vSide1, m_vDir1);
-			GetLeftSide(m_vSide2, m_vDir2);
+			((Vector3*)&m_vSide2)->SetLeftSide(&m_vDir2);
 			m_bSide = true;
 		}
 		else if(-m_vDir1.z * vPivots.x + m_vDir1.y * vPivots.y + m_vDir1.x * vPivots.z <= 0.0f)
 		{
-			GetLeftSide(m_vSide1, m_vDir1);
+			((Vector3*)&m_vSide1)->SetLeftSide(&m_vDir1);
 			GetRightSide(m_vSide2, m_vDir2);
 			m_bSide = false;
 		}
 		else
 		{
 			GetRightSide(m_vSide1, m_vDir1);
-			GetLeftSide(m_vSide2, m_vDir2);
+			((Vector3*)&m_vSide2)->SetLeftSide(&m_vDir2);
 			m_bSide = true;
 		}
 

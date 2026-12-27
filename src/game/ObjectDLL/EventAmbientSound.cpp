@@ -14,6 +14,7 @@ class CCinematicEventAmbientSoundOn : public CCinematicEvent
 
 						CCinematicEventAmbientSoundOn()	{}
 						CCinematicEventAmbientSoundOn(char *pName);
+						~CCinematicEventAmbientSoundOn();	// 0x100bc740
 
 		virtual char*	GetName()	{return "CCinematicEventAmbientSoundOn";}	// 0x100bc6e0
 		virtual void	Start();				// 0x100bc750
@@ -34,6 +35,14 @@ REGISTER_EVENT(CCinematicEventAmbientSoundOn)
 CCinematicEventAmbientSoundOn::CCinematicEventAmbientSoundOn(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventAmbientSoundOn::~CCinematicEventAmbientSoundOn   [0x100bc740]
+// ----------------------------------------------------------------------- //
+CCinematicEventAmbientSoundOn::~CCinematicEventAmbientSoundOn()
+{
 }
 
 
@@ -93,6 +102,7 @@ class CCinematicEventAmbientSoundOff : public CCinematicEvent
 
 						CCinematicEventAmbientSoundOff()	{}
 						CCinematicEventAmbientSoundOff(char *pName);
+						~CCinematicEventAmbientSoundOff();	// 0x100bc9a0
 
 		virtual char*	GetName()	{return "CCinematicEventAmbientSoundOff";}	// 0x100bc940
 		virtual void	Start();				// 0x100bc9b0
@@ -113,6 +123,14 @@ REGISTER_EVENT(CCinematicEventAmbientSoundOff)
 CCinematicEventAmbientSoundOff::CCinematicEventAmbientSoundOff(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventAmbientSoundOff::~CCinematicEventAmbientSoundOff   [0x100bc9a0]
+// ----------------------------------------------------------------------- //
+CCinematicEventAmbientSoundOff::~CCinematicEventAmbientSoundOff()
+{
 }
 
 

@@ -121,7 +121,7 @@ static BarPicture	s_BarRight;				// 0x201c59c8
 static BarPicture	s_BarTop;				// 0x201c59a8
 static BarPicture	s_BarBottom;			// 0x201c5988
 static BarPicture	s_Bar;					// 0x201c5968
-static BitmapFont	*s_pBarFont;			// 0x201c5c58
+static BitmapFont	*s_pFont;			// 0x201c5c58
 
 static const DDWORD	s_nBarWidths[NUM_BAR_TYPES] = {100, 130, 180};		// 0x200ff648
 
@@ -131,10 +131,10 @@ void InitMonsterHealth()
 	for(HealthBar *pBar = s_Bars; pBar < &s_Bars[MAX_BARS]; pBar++)
 		pBar->m_nState = BAR_FREE;
 
-	if(!s_pBarFont)
+	if(!s_pFont)
 	{
-		s_pBarFont = new BitmapFont;
-		s_pBarFont->Init(g_pClientDE, g_pClientShell->m_pDisplay, "interface/fonthud_white_n.pcf", true);
+		s_pFont = new BitmapFont;
+		s_pFont->Init(g_pClientDE, g_pClientShell->m_pDisplay, "interface/fonthud_white_n.pcf", true);
 	}
 
 	s_BarBack.Load("hud/monsterhealth/monsterhealth_bg.pcx");
@@ -198,7 +198,7 @@ void UpdateMonsterHealth(float fTime)
 
 void DrawMonsterHealth()
 {
-	if(!s_pBarFont)
+	if(!s_pFont)
 		return;
 
 	HSURFACE hScreen = g_pClientDE->GetScreenSurface();
@@ -265,8 +265,8 @@ void DrawMonsterHealth()
 		{
 			DDWORD nDisplayHeight = g_pClientShell->m_pDisplay->m_nHeight;
 			int xText = (nWidth >> 1) + x;
-			int yText = ((nStep - s_pBarFont->GetHeight()) >> 1) - (int)((float)nDisplayHeight * (-1.0f/480.0f)) + nTop;
-			s_pBarFont->PrintAligned(hScreen, xText, yText, ALIGN_CENTER, "%s", (char*)pBar->m_Name);
+			int yText = ((nStep - s_pFont->GetHeight()) >> 1) - (int)((float)nDisplayHeight * (-1.0f/480.0f)) + nTop;
+			s_pFont->PrintAligned(hScreen, xText, yText, ALIGN_CENTER, "%s", (char*)pBar->m_Name);
 		}
 	}
 }
@@ -274,10 +274,10 @@ void DrawMonsterHealth()
 
 void TermMonsterHealth()
 {
-	if(s_pBarFont)
+	if(s_pFont)
 	{
-		delete s_pBarFont;
-		s_pBarFont = 0;
+		delete s_pFont;
+		s_pFont = 0;
 	}
 
 	s_BarBack.Free();

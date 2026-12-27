@@ -25,6 +25,15 @@ SaveIO	g_SaveIO;			// 0x1015b4e4
 //	SaveIO   [0x100cf510 to 0x100cf6c0]
 // ----------------------------------------------------------------------- //
 
+bool SaveIO::WriteFloat(HANDLE hFile, float fVal)
+{
+	DWORD nBytes = 0;
+
+	::WriteFile(hFile, &fVal, sizeof(fVal), &nBytes, 0);
+	return nBytes == sizeof(fVal) ? true : false;
+}
+
+
 bool SaveIO::ReadFloat(HANDLE hFile, float *pVal)
 {
 	DWORD nBytes = 0;
@@ -56,10 +65,59 @@ bool SaveIO::ReadByte(HANDLE hFile, DBYTE *pVal)
 }
 
 
-bool SaveIO::ReadDWord(HANDLE hFile, DDWORD *pVal)
+bool SaveIO::WriteInt(HANDLE hFile, int nVal)
 {
 	DWORD nBytes = 0;
-	DDWORD nVal = 0;
+
+	::WriteFile(hFile, &nVal, sizeof(nVal), &nBytes, 0);
+	return nBytes == sizeof(nVal) ? true : false;
+}
+
+
+bool SaveIO::ReadInt(HANDLE hFile, int *pVal)
+{
+	DWORD nBytes = 0;
+	int nVal = 0;
+
+	::ReadFile(hFile, &nVal, sizeof(nVal), &nBytes, 0);
+	*pVal = nVal;
+	return nBytes == sizeof(nVal) ? true : false;
+}
+
+
+bool SaveIO::WriteWord(HANDLE hFile, D_WORD nVal)
+{
+	DWORD nBytes = 0;
+
+	::WriteFile(hFile, &nVal, sizeof(nVal), &nBytes, 0);
+	return nBytes == sizeof(nVal) ? true : false;
+}
+
+
+bool SaveIO::ReadWord(HANDLE hFile, D_WORD *pVal)
+{
+	DWORD nBytes = 0;
+	D_WORD nVal = 0;
+
+	::ReadFile(hFile, &nVal, sizeof(nVal), &nBytes, 0);
+	*pVal = nVal;
+	return nBytes == sizeof(nVal) ? true : false;
+}
+
+
+bool SaveIO::WriteLong(HANDLE hFile, long nVal)
+{
+	DWORD nBytes = 0;
+
+	::WriteFile(hFile, &nVal, sizeof(nVal), &nBytes, 0);
+	return nBytes == sizeof(nVal) ? true : false;
+}
+
+
+bool SaveIO::ReadLong(HANDLE hFile, long *pVal)
+{
+	DWORD nBytes = 0;
+	long nVal = 0;
 
 	::ReadFile(hFile, &nVal, sizeof(nVal), &nBytes, 0);
 	*pVal = nVal;
@@ -76,12 +134,14 @@ bool SaveIO::WriteDWord(HANDLE hFile, DDWORD nVal)
 }
 
 
-bool SaveIO::WriteFloat(HANDLE hFile, float fVal)
+bool SaveIO::ReadDWord(HANDLE hFile, DDWORD *pVal)
 {
 	DWORD nBytes = 0;
+	DDWORD nVal = 0;
 
-	::WriteFile(hFile, &fVal, sizeof(fVal), &nBytes, 0);
-	return nBytes == sizeof(fVal) ? true : false;
+	::ReadFile(hFile, &nVal, sizeof(nVal), &nBytes, 0);
+	*pVal = nVal;
+	return nBytes == sizeof(nVal) ? true : false;
 }
 
 
@@ -598,6 +658,15 @@ void SaveFolder::GetFolder(char *pSaveName, char *pBuf, int nLen)
 }
 
 
+#ifdef CLIENTSHELL
+// 0x200aeb90. No function calls it.
+DBOOL GetFullPath(char *pName, char *pBuf, int nLen)
+{
+	return g_pClientDE->GetFullFilename(pName, pBuf, nLen) == LT_OK;
+}
+#endif
+
+
 // ----------------------------------------------------------------------- //
 //	PlayerStats and SaveItemList   [0x100d00a0 to 0x100d0580]
 // ----------------------------------------------------------------------- //
@@ -665,7 +734,7 @@ bool PlayerStats::WriteFile(HANDLE hFile)
 		return false;
 	}
 
-	g_SaveIO.WriteDWord(hFile, m_Items.m_nItems);
+	g_SaveIO.WriteInt(hFile, m_Items.m_nItems);
 	for(SaveItem *pItem = m_Items.m_pFirst; pItem; pItem = pItem->m_pNext)
 	{
 		if(!g_SaveIO.WriteByte(hFile, pItem->m_nID))
@@ -674,7 +743,7 @@ bool PlayerStats::WriteFile(HANDLE hFile)
 			return false;
 		}
 
-		if(!g_SaveIO.WriteDWord(hFile, pItem->m_nCount))
+		if(!g_SaveIO.WriteInt(hFile, pItem->m_nCount))
 		{
 			ConsolePrintf("Error writing save world object item count.");
 			return false;
@@ -712,7 +781,7 @@ bool PlayerStats::ReadFile(HANDLE hFile)
 	m_Items.Clear();
 
 	int nItems = 0;
-	if(!g_SaveIO.ReadDWord(hFile, (DDWORD*)&nItems))
+	if(!g_SaveIO.ReadInt(hFile, &nItems))
 	{
 		ConsolePrintf("Error reading save world object num items.");
 		return false;
@@ -729,7 +798,7 @@ bool PlayerStats::ReadFile(HANDLE hFile)
 			return false;
 		}
 
-		if(!g_SaveIO.ReadDWord(hFile, (DDWORD*)&nCount))
+		if(!g_SaveIO.ReadInt(hFile, &nCount))
 		{
 			ConsolePrintf("Error reading save world object item count.");
 			return false;

@@ -23,7 +23,17 @@ class MovingObject
 
 		virtual void	Update(float fTime);							// slot 0: 0x200d7130
 		virtual void	OnTouch(CollisionInfo *pInfo, float fForce);	// slot 1: 0x200d73e0
-		virtual void	Reset();										// slot 2: 0x200d7090
+		virtual void	Reset()											// slot 2: 0x200d7090
+		{
+			m_fGravity = CLIENT_GRAVITY;
+			m_bStopped = false;
+			m_Unknown20 = false;
+			m_fIdleTime = 0.0f;
+			VEC_INIT(m_vTurnSpeed);
+			VEC_INIT(m_vTurn);
+			m_Unknown24 = 0.0f;
+			m_Unknown2c = 0.0f;
+		}
 
 		void			SetMoving(MovingObject *pObject);				// 0x200d73d0: for the touch function
 

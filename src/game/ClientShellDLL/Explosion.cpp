@@ -29,6 +29,11 @@ static ExplosionCreator	g_Explosions;												// 0x201bf7d0
 static SfxRegister		g_RegisterExplosions(SFX_EXPLOSION, &g_Explosions);			// 0x201bf7c8
 
 
+ExplosionCreator::~ExplosionCreator()
+{
+}
+
+
 void ExplosionCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage)
 {
 	DVector vPos, vNormal;

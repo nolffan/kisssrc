@@ -16,6 +16,7 @@ class CCinematicEventWaterOn : public CCinematicEvent
 
 						CCinematicEventWaterOn()	{}
 						CCinematicEventWaterOn(char *pName);
+						~CCinematicEventWaterOn();	// 0x100bfe10
 
 		virtual char*	GetName()	{return "CCinematicEventWaterOn";}	// 0x100bfdb0
 		virtual void	Start();				// 0x100bfe20
@@ -36,6 +37,14 @@ REGISTER_EVENT(CCinematicEventWaterOn)
 CCinematicEventWaterOn::CCinematicEventWaterOn(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventWaterOn::~CCinematicEventWaterOn   [0x100bfe10]
+// ----------------------------------------------------------------------- //
+CCinematicEventWaterOn::~CCinematicEventWaterOn()
+{
 }
 
 
@@ -89,6 +98,7 @@ class CCinematicEventWaterOff : public CCinematicEvent
 
 						CCinematicEventWaterOff()	{}
 						CCinematicEventWaterOff(char *pName);
+						~CCinematicEventWaterOff();	// 0x100c00b0
 
 		virtual char*	GetName()	{return "CCinematicEventWaterOff";}	// 0x100c0050
 		virtual void	Start();				// 0x100c00c0
@@ -109,6 +119,14 @@ REGISTER_EVENT(CCinematicEventWaterOff)
 CCinematicEventWaterOff::CCinematicEventWaterOff(char *pName)
 {
 	m_Name.Set(pName);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventWaterOff::~CCinematicEventWaterOff   [0x100c00b0]
+// ----------------------------------------------------------------------- //
+CCinematicEventWaterOff::~CCinematicEventWaterOff()
+{
 }
 
 
@@ -162,6 +180,7 @@ class CCinematicEventWaterFrame : public CCinematicEvent
 
 						CCinematicEventWaterFrame()	{}
 						CCinematicEventWaterFrame(char *pName, int nFrame, float fTime);
+						~CCinematicEventWaterFrame();	// 0x100c0310
 
 		virtual char*	GetName()	{return "CCinematicEventWaterFrame";}	// 0x100c02a0
 		virtual void	Start();				// 0x100c0320
@@ -186,6 +205,14 @@ CCinematicEventWaterFrame::CCinematicEventWaterFrame(char *pName, int nFrame, fl
 	m_Name.Set(pName);
 	m_nFrame = nFrame;
 	m_fFrameTime = fTime;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventWaterFrame::~CCinematicEventWaterFrame   [0x100c0310]
+// ----------------------------------------------------------------------- //
+CCinematicEventWaterFrame::~CCinematicEventWaterFrame()
+{
 }
 
 
@@ -257,6 +284,7 @@ class CCinematicEventWaterTexture : public CCinematicEvent
 
 						CCinematicEventWaterTexture()	{}
 						CCinematicEventWaterTexture(char *pName, char *pTexture);
+						~CCinematicEventWaterTexture();	// 0x100c06a0
 
 		virtual char*	GetName()	{return "CCinematicEventWaterTexture";}	// 0x100c0610
 		virtual void	Start();				// 0x100c06b0
@@ -279,6 +307,14 @@ CCinematicEventWaterTexture::CCinematicEventWaterTexture(char *pName, char *pTex
 {
 	m_Name.Set(pName);
 	m_Texture.Set(pTexture);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventWaterTexture::~CCinematicEventWaterTexture   [0x100c06a0]
+// ----------------------------------------------------------------------- //
+CCinematicEventWaterTexture::~CCinematicEventWaterTexture()
+{
 }
 
 

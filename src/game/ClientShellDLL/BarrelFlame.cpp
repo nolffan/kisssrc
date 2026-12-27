@@ -33,6 +33,19 @@ void BarrelFlameCreator::Update(float fTime)
 }
 
 
+BarrelFlame::BarrelFlame()
+{
+	m_Sprite[0] = 0;
+	m_fTimeLeft = 0.0f;
+	m_fAge = 0.0f;
+}
+
+
+BarrelFlame::~BarrelFlame()
+{
+}
+
+
 bool BarrelFlame::Read(HMESSAGEREAD hMessage)
 {
 	return false;
@@ -97,11 +110,8 @@ void BarrelFlame::Update(float fTime)
 		m_fAge += fUsed;
 		AddFlames(&m_vPos, fUsed);
 		vVel.y = m_vVel.y - fUsed * 570.0f;
-		DVector vDot;
-		vDot.Init();
 		float fDot = ((Vector3*)&vVel)->DotPtr(&hit.m_Plane.m_Normal);
-		VEC_SET(vDot, fDot, fDot, fDot);
-		vVel = vVel - hit.m_Plane.m_Normal * vDot * 2.0f;
+		vVel = vVel - hit.m_Plane.m_Normal * DVector(fDot) * 2.0f;
 		m_vVel = vVel;
 		m_vVel *= 0.6f;
 	}

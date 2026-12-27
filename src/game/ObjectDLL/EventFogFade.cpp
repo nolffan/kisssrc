@@ -16,6 +16,7 @@ class CCinematicEventFogFade : public CCinematicEvent
 
 						CCinematicEventFogFade()	{}
 						CCinematicEventFogFade(float fFadeTime, bool bOn, float fNearZ, float fFarZ, float fRed, float fGreen, float fBlue, bool bSky, float fSkyNearZ, float fSkyFarZ);
+						~CCinematicEventFogFade();	// 0x100b5690
 
 		virtual char*	GetName()	{return "CCinematicEventFogFade";}	// 0x100b5600
 		virtual void	Start();				// 0x100b56a0
@@ -54,6 +55,14 @@ CCinematicEventFogFade::CCinematicEventFogFade(float fFadeTime, bool bOn, float 
 	m_bSky = bSky;
 	m_fSkyNearZ = fSkyNearZ;
 	m_fSkyFarZ = fSkyFarZ;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	CCinematicEventFogFade::~CCinematicEventFogFade   [0x100b5690]
+// ----------------------------------------------------------------------- //
+CCinematicEventFogFade::~CCinematicEventFogFade()
+{
 }
 
 

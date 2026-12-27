@@ -27,12 +27,8 @@ class HeartbeatCreator : public SfxCreator
 {
 	public:
 
-						HeartbeatCreator()							// 0x20075af0
-		{
-			for(int i=0; i < MAX_HEARTBEATS; i++)
-				m_Beats[i].m_nType = 0;
-		}
-						~HeartbeatCreator()		{}					// 0x20075b40
+						HeartbeatCreator();		// 0x20075af0
+						~HeartbeatCreator();		// 0x20075b40
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20075b50
 		virtual void	Update(float fTime);						// 0x20075c30

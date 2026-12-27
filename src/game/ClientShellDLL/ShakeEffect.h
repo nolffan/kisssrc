@@ -13,7 +13,7 @@ class ShakeCreator : public SfxCreator
 {
 	public:
 
-						ShakeCreator()		{}						// 0x20052f40
+						ShakeCreator();		// 0x20052f40
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x20052f50
 };

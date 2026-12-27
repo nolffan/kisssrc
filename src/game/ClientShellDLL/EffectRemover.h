@@ -13,7 +13,7 @@ class EffectRemover : public SfxCreator
 {
 	public:
 
-						EffectRemover()		{}						// 0x2005ebb0
+						EffectRemover();		// 0x2005ebb0
 
 		virtual void	Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessage);	// 0x2005ebc0
 };
