@@ -574,8 +574,12 @@ void d3d_TransformModelLights(DMatrix *pNormalRef)
 
 				// RETAIL BUG: this changes the radius of the light, thus the
 				// next node with deformation multiplies it again.
+#ifdef KISSSRC_MODERN
+				*pRadiusSqr = (pLight->m_Radius * fInv) * (pLight->m_Radius * fInv);
+#else
 				pLight->m_Radius *= fInv;
 				*pRadiusSqr = pLight->m_Radius * pLight->m_Radius;
+#endif
 				*pScaleSqr = fMin * fMin;
 			}
 			else

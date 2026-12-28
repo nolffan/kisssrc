@@ -212,7 +212,12 @@ void CTriggerBrushDamage::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)
 {
 	CTriggerBrush::SaveObject(hWrite, dwParam);
 	g_pServerDE->WriteToMessageString(hWrite, m_Name);
+#ifdef KISSSRC_MODERN
+	// (the first bit is what retail saves here)
+	g_pServerDE->WriteToMessageByte(hWrite, (m_bOverTime ? 1 : 0) | (m_bKillInvulnerable ? 2 : 0));
+#else
 	g_pServerDE->WriteToMessageByte(hWrite, m_bOverTime);
+#endif
 	SaveFloat(hWrite, m_fDamage);
 	SaveFloat(hWrite, m_fLastTime);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bDone);
@@ -225,7 +230,13 @@ void CTriggerBrushDamage::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 {
 	CTriggerBrush::LoadObject(hRead, dwParam);
 	m_Name.Set(g_pServerDE->ReadFromMessageString(hRead));
+#ifdef KISSSRC_MODERN
+	DBYTE nBits = g_pServerDE->ReadFromMessageByte(hRead);
+	m_bOverTime = (nBits & 1) != 0;
+	m_bKillInvulnerable = (nBits & 2) != 0;
+#else
 	m_bOverTime = g_pServerDE->ReadFromMessageByte(hRead) != 0;
+#endif
 	m_fDamage = g_pServerDE->ReadFromMessageFloat(hRead);
 	m_fLastTime = g_pServerDE->ReadFromMessageFloat(hRead);
 	m_bDone = g_pServerDE->ReadFromMessageByte(hRead) != 0;

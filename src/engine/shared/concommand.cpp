@@ -97,7 +97,13 @@ void cc_PrintStringColor(DBYTE r, DBYTE g, DBYTE b, char *pMsg, ...)
 	char msg[256];
 
 	va_start(marker, pMsg);
+#ifdef KISSSRC_MODERN
+	// M-B42.
+	_vsnprintf(msg, sizeof(msg) - 1, pMsg, marker);
+	msg[sizeof(msg) - 1] = 0;
+#else
 	vsprintf(msg, pMsg, marker);
+#endif
 	va_end(marker);
 
 	#ifdef LT_CLIENT_BUILD
@@ -723,7 +729,11 @@ int cc_RunConfigFile2(ConsoleState *pState, char *pFilename, DDWORD flags, DDWOR
 	if(flags != CC_NOVARS)
 	{
 		if(stricmp(pFilename, "default.cfg") == 0 || stricmp(pFilename, "autoexec.cfg") == 0)
+#ifdef KISSSRC_MODERN
+			dsi_PrintToConsole("Executed %s", pFilename);
+#else
 			dsi_PrintToConsole("Executed %s", fileName);
+#endif
 	}
 
 	return TRUE;

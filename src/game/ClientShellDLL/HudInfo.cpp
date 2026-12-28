@@ -12,6 +12,9 @@
 #include "Settings.h"
 #include "Sound.h"
 #include "VectorNorm.h"
+#ifdef KISSSRC_MODERN
+#include "../../modern/cshell/frametime.h"
+#endif
 
 typedef char CheckHudInfo[sizeof(HudInfo) == 0x488 ? 1 : -1];
 
@@ -528,11 +531,26 @@ void HudInfo::Draw(float fTime)
 	// The light goes around the ball, and is dark at random times.
 	pView->m_pLight->SetMove(0, 0);
 	m_FlickerTimer.Update(fTime);
+#ifdef KISSSRC_MODERN
+	if(!m_FlickerTimer.IsActive())
+	{
+		// The brightness changes 30 times in a second.
+		static float s_fBright = 1.0f;
+		bool bFlicker = Random(0.0f, 1.0f) < ModernFrames(fTime);
+		if(bFlicker)
+			s_fBright = Random(0.0f, 0.25f) + 0.75f;
+		float fBright = s_fBright;
+#else
 	if(!m_FlickerTimer.IsActive())
 	{
 		float fBright = Random(0.0f, 0.25f) + 0.75f;
+#endif
 		pView->m_pLight->SetColor(fBright, fBright, fBright);
+#ifdef KISSSRC_MODERN
+		if(bFlicker && Random(0.0f, 1.0f) >= 0.9f)
+#else
 		if(Random(0.0f, 1.0f) >= 0.9f)
+#endif
 			m_FlickerTimer.Start(Random(2.0f, 6.0f));
 	}
 	else

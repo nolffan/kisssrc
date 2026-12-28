@@ -1386,7 +1386,11 @@ static inline void RebuildWarbleTable()
 		// RETAIL BUG: the clamped scale sets the wave size, but the
 		// unclamped scale is added as the base.
 		k = (1.0f - (g_CV_WarbleScale < 0.0f ? 0.0f : (g_CV_WarbleScale > 1.0f ? 1.0f : g_CV_WarbleScale))) * 0.5f;
+#ifdef KISSSRC_MODERN
+		g_ModelWarbleTable[i] = fSin * k + (1.0f - k);
+#else
 		g_ModelWarbleTable[i] = fSin * k + (g_CV_WarbleScale + k);
+#endif
 	}
 
 	for (i=0; i < 32; i++)

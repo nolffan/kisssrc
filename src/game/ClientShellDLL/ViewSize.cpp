@@ -7,6 +7,10 @@
 #include "ClientShell.h"
 #include "DisplayMgr.h"
 #include "FogMgr.h"
+#ifdef KISSSRC_MODERN
+#include "ConVar.h"
+#include <math.h>
+#endif
 
 #define MIN_FOV		(MATH_PI / 180.0f)
 #define MAX_FOV		(MATH_PI * 179.0f / 180.0f)
@@ -22,6 +26,26 @@ static DDWORD	s_nScreenWidth;			// 0x201d170c
 static bool		s_bLetterbox;			// 0x201d1710
 
 float			g_fViewFOV = MATH_HALFPI;	// 0x2011baec
+#ifdef KISSSRC_MODERN
+
+// M-9: the field of view of the settings is that of a screen of 4:3. On a
+// wider screen the view is wider, with the same height. (Retail keeps the
+// width, and cuts the top and the bottom.) M-12: the view of a cinematic
+// has 16:9 already.
+static void GetModernView(DDWORD nWidth, DDWORD nHeight, float *pFovX, float *pFovY)
+{
+	if(s_bLetterbox || nWidth * 3 <= nHeight * 4)
+	{
+		*pFovY = *pFovX / nWidth * nHeight;
+		return;
+	}
+
+	*pFovY = *pFovX * (3.0f/4.0f);
+	*pFovX = 2.0f * (float)atan(tan(*pFovX * 0.5f) * nWidth * 3.0f / (nHeight * 4.0f));
+	if(*pFovX > MAX_FOV)
+		*pFovX = MAX_FOV;
+}
+#endif
 
 
 void StartLetterbox()
@@ -53,7 +77,13 @@ void SetViewFOV(float fFov, HLOCALOBJ *phCamera)
 		DisplayMgr *pDisplay = g_pClientShell->m_pDisplay;
 		DDWORD nWidth = pDisplay->m_nWidth;
 		DDWORD nHeight = pDisplay->m_nHeight;
+#ifdef KISSSRC_MODERN
+		float fFovY;
+		GetModernView(nWidth, nHeight, &fFov, &fFovY);
+		g_pClientDE->SetCameraFOV(*phCamera, fFov, fFovY);
+#else
 		g_pClientDE->SetCameraFOV(*phCamera, fFov, fFov / nWidth * nHeight);
+#endif
 	}
 }
 
@@ -66,8 +96,16 @@ float GetDefaultFOV()
 
 static inline void GetLetterboxSize(DDWORD *pWidth, DDWORD *pHeight)
 {
+#ifdef KISSSRC_MODERN
+	// M-12: the 4:3 option gives the picture of a 4:3 screen, with its bars.
+	*pWidth = s_nScreenWidth;
+	if(GetVarFloat("RestrictCinematicsTo4x3") != 0.0f && *pWidth * 3 > s_nScreenHeight * 4)
+		*pWidth = s_nScreenHeight * 4 / 3;
+	*pHeight = (DDWORD)(*pWidth * (9.0f/16.0f));
+#else
 	*pWidth = s_nScreenWidth;
 	*pHeight = (DDWORD)(s_nScreenWidth * (9.0f/16.0f));
+#endif
 	if(*pHeight > s_nScreenHeight)
 	{
 		*pHeight = s_nScreenHeight;
@@ -103,7 +141,11 @@ void UpdateViewRect(HLOCALOBJ *phCamera)
 		s_nBottom = s_nTop + nHeight;
 
 		GetCameraStateFOV(&s_fFovX, &s_fFovY);
+#ifdef KISSSRC_MODERN
+		GetModernView(nWidth, nHeight, &s_fFovX, &s_fFovY);
+#else
 		s_fFovY = s_fFovX / nWidth * nHeight;
+#endif
 	}
 
 	g_pClientDE->SetCameraRect(*phCamera, DFALSE, s_nLeft, s_nTop, s_nRight, s_nBottom);

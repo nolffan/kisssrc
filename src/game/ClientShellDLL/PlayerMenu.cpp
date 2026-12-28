@@ -625,7 +625,11 @@ bool PlayerMenu::OnKey(int nKey, bool bFirst)
 			m_pItems[m_nButton]->SetHighlight(true, true);
 			return true;
 		}
+#ifdef KISSSRC_MODERN
+		else if(nKey == VK_RETURN || (nKey == VK_LBUTTON && IsMouseOverItem()))
+#else
 		else if((nKey == VK_RETURN || nKey == VK_LBUTTON) && IsMouseOverItem())
+#endif
 		{
 			m_pItems[m_nButton]->OnClick(true);
 			if(m_nButton == PLAYERMENU_NAME || m_nButton == PLAYERMENU_TITLE)

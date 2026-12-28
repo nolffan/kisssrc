@@ -379,9 +379,18 @@ static DBOOL ima_AddSongToList(void *pPlayList, void *pSong)
 
 static void* ima_GetSongFromList(void *pPlayList, DDWORD dwIndex)
 {
+#ifdef KISSSRC_MODERN
+	if (!pPlayList || !g_pMusicMgr) return(NULL);
+
+	CPlayList *pList = (CPlayList*)pPlayList;
+	if (dwIndex < pList->m_Songs.GetSize()) return((void*)pList->m_Songs[dwIndex]);
+
+	return(NULL);
+#else
 	if (!pPlayList || !g_pMusicMgr) return(NULL);
 
 	return(NULL);
+#endif
 }
 
 
@@ -396,6 +405,9 @@ static void ima_RemoveList(void *pPlayList)
 	if (!g_pMusicMgr) return;
 
 	CPlayList *pList = (CPlayList*)pPlayList;
+#ifdef KISSSRC_MODERN
+	if (g_PlayLists.m_pCurPlayList == pList) g_PlayLists.m_pCurPlayList = NULL;
+#endif
 	dl_Remove(&pList->m_Link);
 	delete pList;
 }

@@ -72,6 +72,11 @@ static void OnGamma(MenuSlider *pSlider)
 }
 
 
+#ifdef KISSSRC_MODERN
+#include "../../modern/cshell/displaymenu_impl.h"
+
+
+#endif
 DisplayMenu::DisplayMenu()
 {
 	m_nButton = 0;

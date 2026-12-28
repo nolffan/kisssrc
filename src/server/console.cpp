@@ -45,6 +45,9 @@ static ConVarDef s_VarDefs[] =		// 0x40f438
 	{ "friendlykill", "2.0" },
 	{ "suicide", "1.0" },
 	{ "maplist", "maplists\\default_map_list.txt" },
+#ifdef KISSSRC_MODERN
+	{ "MasterServer", "master.333networks.com" },	// docs/MODERN.md, M-18
+#endif
 	{ "port", "42972" },
 	{ "keepitems", "0" },
 	{ "startgauntlets", "1" },
@@ -142,8 +145,25 @@ void Console_ParseCommandLine(int argc, char *argv[])
 		{
 			// Retail makes the name of each variable, but it does not
 			// compare the argument with it.
+#ifdef KISSSRC_MODERN
+			for (int j = 0; j < NUM_VARDEFS; j++)
+			{
+				sSwitch[sizeof(sSwitch) - 1] = 0;
+				_snprintf(sSwitch, sizeof(sSwitch) - 1, "+%s", s_VarDefs[j].m_pName);
+				if (stricmp(argv[i], sSwitch) != 0)
+					continue;
+
+				i++;
+				if (i >= argc)
+					printf("Error parsing \"%s\" var on command line.\n", s_VarDefs[j].m_pName);
+				else
+					g_Server.SetVar(s_VarDefs[j].m_pName, argv[i]);
+				break;
+			}
+#else
 			for (int j = 0; j < NUM_VARDEFS; j++)
 				_snprintf(sSwitch, sizeof(sSwitch) - 1, "+%s", s_VarDefs[j].m_pName);
+#endif
 		}
 	}
 }

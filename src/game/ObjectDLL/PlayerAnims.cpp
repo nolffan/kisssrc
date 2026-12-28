@@ -82,7 +82,11 @@ void PlayerAnimTable::Load(HOBJECT hObject, int nPart)
 	Set(hObject, ANIM_STANDATTACKZEROCANNON, "StandAttackZeroCannon", ANIM_STANDFIRING, nPart);
 	Set(hObject, ANIM_STANDATTACKMAGMACANNON, "StandAttackMagmaCannon", ANIM_STANDFIRING, nPart);
 	Set(hObject, ANIM_STANDATTACKWINDBLADE, "StandAttackWindblade", ANIM_STANDMELEE, nPart);
+#ifdef KISSSRC_MODERN
+	Set(hObject, ANIM_STANDATTACKDRACO, "StandAttackDraco", ANIM_STANDATTACKZEROCANNON, nPart);
+#else
 	Set(hObject, ANIM_STANDATTACKDRACO, "StandAttackZeroCannon", ANIM_STANDFIRING, nPart);
+#endif
 	Set(hObject, ANIM_STANDATTACKGALAXION, "StandAttackGalaxion", ANIM_STANDFIRING, nPart);
 	Set(hObject, ANIM_STANDATTACKSPIRITLANCE, "StandAttackSpiritLance", ANIM_STANDFIRING, nPart);
 	Set(hObject, ANIM_STANDATTACKSTARGAZE, "StandAttackStargaze", ANIM_STANDFIRING, nPart);
@@ -119,7 +123,11 @@ void PlayerAnimTable::Load(HOBJECT hObject, int nPart)
 	Set(hObject, ANIM_RUNATTACKSPIRITLANCE, "RunAttackSpiritLance", ANIM_RUNFIRING, nPart);
 	Set(hObject, ANIM_RUNATTACKSTARGAZE, "RunAttackStargaze", ANIM_RUNFIRING, nPart);
 	Set(hObject, ANIM_JUMP, "Jump", ANIM_RUN, nPart);
+#ifdef KISSSRC_MODERN
+	Set(hObject, ANIM_LAND, "Land", ANIM_JUMP, nPart);
+#else
 	Set(hObject, ANIM_LAND, "Jump", ANIM_RUN, nPart);
+#endif
 	Set(hObject, ANIM_WALK, "Walk", ANIM_STAND, nPart);
 	Set(hObject, ANIM_WALKFIRING, "WalkFiring", ANIM_WALK, nPart);
 	Set(hObject, ANIM_WALKMELEE, "WalkMelee", ANIM_WALK, nPart);

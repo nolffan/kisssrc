@@ -177,7 +177,11 @@ SettingInfo g_DisplaySettings[] =			// 0x20121580
 	{"CardDesc", "display", -1, SETTINGTYPE_TEXT, 0, 0, 0, 1},
 	{"ScreenWidth", "640", -1, SETTINGTYPE_LONG, 0, 0, 0, 1},
 	{"ScreenHeight", "480", -1, SETTINGTYPE_LONG, 0, 0, 0, 1},
+#ifdef KISSSRC_MODERN
+	{"ScreenDepth", "32", -1, SETTINGTYPE_LONG, 0, 0, 0, 1},
+#else
 	{"ScreenDepth", "16", -1, SETTINGTYPE_LONG, 0, 0, 0, 1},
+#endif
 	{"Windowed", "0", -1, SETTINGTYPE_LONG, 0, 0, 0, 1},
 	{"c_EnableOptSurf", "1", -1, SETTINGTYPE_BOOL, &g_fEnableOptSurf, 0, 0, 1},
 	{"c_EnableLightmap", "1", -1, SETTINGTYPE_BOOL, &g_fEnableLightMap, 0, 0, 1},

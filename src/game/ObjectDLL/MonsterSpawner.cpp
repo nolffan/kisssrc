@@ -208,8 +208,14 @@ void CMonsterSpawner::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)
 	g_pServerDE->WriteToMessageByte(hWrite, m_bAlertNear);
 	SaveFloat(hWrite, m_fNearAlertRange);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bDeaf);
+#ifdef KISSSRC_MODERN
+	g_pServerDE->WriteToMessageByte(hWrite, m_bInvisible);
+	// (the first bit is what retail saves here)
+	g_pServerDE->WriteToMessageByte(hWrite, (m_bUseMonsterProps ? 1 : 0) | (m_bInstantPathing ? 2 : 0));
+#else
 	g_pServerDE->WriteToMessageByte(hWrite, m_bInvisible);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bUseMonsterProps);
+#endif
 }
 
 
@@ -228,8 +234,13 @@ void CMonsterSpawner::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)		// 0x10094
 	m_bAlertNear = g_pServerDE->ReadFromMessageByte(hRead);
 	m_fNearAlertRange = g_pServerDE->ReadFromMessageFloat(hRead);
 	m_bDeaf = g_pServerDE->ReadFromMessageByte(hRead);
+#ifdef KISSSRC_MODERN
+	m_bInvisible = g_pServerDE->ReadFromMessageByte(hRead);
+	m_bInstantPathing = (g_pServerDE->ReadFromMessageByte(hRead) & 2) != 0;
+#else
 	m_bInvisible = g_pServerDE->ReadFromMessageByte(hRead);
 	m_bUseMonsterProps = g_pServerDE->ReadFromMessageByte(hRead);
+#endif
 }
 
 

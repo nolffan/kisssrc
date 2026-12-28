@@ -145,8 +145,13 @@ BOOL d3d_FindLMSpace(LMPage **ppPages, DWORD width, DWORD height,
 		// RETAIL BUG: this skips a page when its USED pixel count is
 		// less than the size of the lightmap. Thus it does not look at a
 		// new page until something else is on it.
+#ifdef KISSSRC_MODERN
+		if (LMPAGE_SIZE*LMPAGE_SIZE - pPage->m_nUsed < size)
+			continue;
+#else
 		if (pPage->m_nUsed < size)
 			continue;
+#endif
 
 		for (y=0; y < (LMPAGE_SIZE+1) - height; y += 4)
 		{

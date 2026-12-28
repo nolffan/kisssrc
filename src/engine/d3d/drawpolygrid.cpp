@@ -503,9 +503,16 @@ void d3d_SetupEnvMapCoords(LTPolyGrid *pGrid)
 		{
 			// RETAIL BUG: these are sums of the heights, not differences.
 			// Thus they do not give the slope.
+#ifdef KISSSRC_MODERN
+			fDX = (float)(pData[0] - pData[-1]);
+			fDZ = (float)(pData[0] - pData[-(int)pGrid->m_Width]);
+			fScale = fDX*fDX + fDZ*fDZ;
+			fScale = fScale > 0.0f ? 1.0f / (float)sqrt(fScale) : 0.0f;
+#else
 			fDX = (float)(pData[0] + pData[-1]);
 			fDZ = (float)(pData[0] + pData[-(int)pGrid->m_Width]);
 			fScale = 1.0f / (float)sqrt(fDX*fDX + fDZ*fDZ);
+#endif
 			pVert->m_fU = fDX * fScale + 0.5f;
 			pVert->m_fV = fDZ * fScale + 0.5f;
 			pData++;

@@ -36,6 +36,11 @@ static inline BOOL IsWhitespace(char c)
 
 BOOL CCmdLine::AddArg(char *pStart, int nLen)
 {
+#ifdef KISSSRC_MODERN
+	if (m_nArgs >= sizeof(m_Args) / sizeof(m_Args[0]))
+		return FALSE;
+
+#endif
 	char *pArg = new char[nLen + 1];
 	if (!pArg)
 		return FALSE;
@@ -70,15 +75,31 @@ int CCmdLine::Parse(char *pLine)
 		{
 			bInQuotes = !bInQuotes;
 
+#ifdef KISSSRC_MODERN
+			if (pStart && !bInSpace)
+			{
+				AddArg(pStart, pLine - pStart);
+				pStart = NULL;
+				bInSpace = TRUE;
+			}
+#else
 			if (pStart && !bInSpace)
 			{
 				AddArg(pStart, pLine - pStart);
 				bInSpace = TRUE;
 			}
+#endif
 		}
+#ifdef KISSSRC_MODERN
 		else if (IsWhitespace(*pLine) && pStart && !bInQuotes)
 		{
 			AddArg(pStart, pLine - pStart);
+			pStart = NULL;
+#else
+		else if (IsWhitespace(*pLine) && pStart && !bInQuotes)
+		{
+			AddArg(pStart, pLine - pStart);
+#endif
 			bInSpace = TRUE;
 		}
 		else if (bInSpace == TRUE && !IsWhitespace(*pLine))

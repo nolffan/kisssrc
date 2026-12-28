@@ -59,6 +59,10 @@
 		if(!pGroup || !*ppGroups)
 		{
 			pGroup = (PolyGroup*)sb_Allocate(&g_PolyGroupBank);
+#ifdef KISSSRC_MODERN
+			if(!pGroup)
+				return(NULL);
+#endif
 			pGroup->m_pTexture = pTexture;
 			pTexture->m_Unknown_0x24[iGroup] = (DDWORD)pGroup;
 			pGroup->m_pPolies = NULL;
@@ -67,6 +71,10 @@
 		}
 
 		pRef = (DeferredPoly*)sb_Allocate(&g_DeferredPolyBank);
+#ifdef KISSSRC_MODERN
+		if(!pRef)
+			return(NULL);
+#endif
 		pRef->m_pNext = pGroup->m_pPolies;
 		pGroup->m_pPolies = pRef;
 		pRef->m_pPoly = pPoly;

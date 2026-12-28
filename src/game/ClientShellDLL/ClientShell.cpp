@@ -47,6 +47,11 @@
 #include "VectorNorm.h"
 #include "ViewSize.h"
 #include "WeaponType.h"
+#ifdef KISSSRC_MODERN
+#include "../../modern/cshell/pad.h"
+#include "../../modern/cshell/space.h"
+void ModernStopMasterList();		// JoinTcpMenu.cpp
+#endif
 
 // The sizes in the retail binary.
 typedef char CheckShell[sizeof(CClientShell) == 0x17d0 ? 1 : -1];
@@ -609,6 +614,9 @@ bool CClientShell::Connect(char *pAddress)
 DRESULT CClientShell::OnEngineInitialized(struct RMode_t *pMode, DGUID *pAppGuid)
 {
 	*pAppGuid = g_AppGuid;
+#ifdef KISSSRC_MODERN
+	M22_Install(g_pClientDE);
+#endif
 
 	g_ExternalData.Load("mapdata\\external_data.txt");
 	LoadWeaponData();
@@ -755,6 +763,10 @@ void CClientShell::OnEngineTerm()
 	TermEffects();
 	TermCamera();
 	SaveProfile();
+#ifdef KISSSRC_MODERN
+	M22_Uninstall();
+	ModernStopMasterList();
+#endif
 }
 
 
@@ -958,7 +970,11 @@ void CClientShell::ReadLevelVars()
 
 	// The second name is wrong in retail.
 	ReadVar(&m_fPanSkyOffsetX, "PanSkyOffsetX");
+#ifdef KISSSRC_MODERN
+	ReadVar(&m_fPanSkyOffsetZ, "PanSkyOffsetZ");
+#else
 	ReadVar(&m_fPanSkyOffsetZ, "PanSkyOffsetX");
+#endif
 	ReadVar(&m_fPanSkyScaleX, "PanSkyScaleX");
 	ReadVar(&m_fPanSkyScaleZ, "PanSkyScaleZ");
 
@@ -1216,6 +1232,9 @@ void CClientShell::Update()
 {
 	if(m_nState == CLIENTSTATE_NONE)
 		return;
+#ifdef KISSSRC_MODERN
+	ModernPadUpdate(this);
+#endif
 
 	m_fFrameTime = g_pClientDE->GetFrameTime();
 	if(m_fFrameTime > 0.2f)
@@ -2968,7 +2987,12 @@ void CClientShell::OnKeyDown(int key, int rep)
 
 	if(g_PamphletViewer.m_bOpen)
 	{
+#ifdef KISSSRC_MODERN
+		MODERN_PAGE
 		g_PamphletViewer.OnKey(key);
+#else
+		g_PamphletViewer.OnKey(key);
+#endif
 		return;
 	}
 
@@ -3402,8 +3426,15 @@ void CClientShell::Draw()
 		g_pClientDE->Start3D();
 		if(g_pClientDE->StartOptimized2D() == DE_OK)
 		{
+#ifdef KISSSRC_MODERN
+			// The sides of a wide screen, beside the page.
+			g_pClientDE->ClearScreen(0, CLEARSCREEN_SCREEN | CLEARSCREEN_RENDER, (HDECOLOR)&g_vZero);
 			m_pMenuMgr->Update();
 			g_pClientDE->EndOptimized2D();
+#else
+			m_pMenuMgr->Update();
+			g_pClientDE->EndOptimized2D();
+#endif
 		}
 		g_pClientDE->End3D();
 		m_pDisplay->Flip(FLIPSCREEN_CANDRAWCONSOLE);
@@ -3415,7 +3446,13 @@ void CClientShell::Draw()
 		g_pClientDE->Start3D();
 		if(g_pClientDE->StartOptimized2D() == DE_OK)
 		{
+#ifdef KISSSRC_MODERN
+			g_pClientDE->ClearScreen(0, CLEARSCREEN_SCREEN | CLEARSCREEN_RENDER, (HDECOLOR)&g_vZero);
+			MODERN_PAGE
 			g_PamphletViewer.Draw();
+#else
+			g_PamphletViewer.Draw();
+#endif
 			g_pClientDE->EndOptimized2D();
 		}
 		g_pClientDE->End3D();
@@ -3449,13 +3486,29 @@ void CClientShell::Draw()
 	{
 		if(m_nState != CLIENTSTATE_LOADSCREEN)
 		{
+#ifdef KISSSRC_MODERN
+			{
+				MODERN_HUD
+				m_pDisplay->Draw();
+				m_pHudMgr->Update(fTime);
+				DrawMonsterHealth();
+				DrawMapErrors();
+			}
+			DrawBlackBars();
+#else
 			m_pDisplay->Draw();
 			m_pHudMgr->Update(fTime);
 			DrawMonsterHealth();
 			DrawMapErrors();
 			DrawBlackBars();
+#endif
 		}
 
+#ifdef KISSSRC_MODERN
+		MODERN_PAGE
+		if(m_nState == CLIENTSTATE_LOADSCREEN)
+			g_pClientDE->ClearScreen(0, CLEARSCREEN_SCREEN | CLEARSCREEN_RENDER, (HDECOLOR)&g_vZero);
+#endif
 		bool bDraw = true;
 		if(m_nState == CLIENTSTATE_LOADSCREEN && m_pScreenMgr->m_nType == SCREEN_INTERMISSION)
 			bDraw = false;

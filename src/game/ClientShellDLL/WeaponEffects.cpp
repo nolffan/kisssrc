@@ -495,7 +495,11 @@ void BeastClawsEffect::GetEdge(Ribbon *pRibbon, DVector *pPos1, DVector *pPos2)
 {
 	// This uses the size of Ribbon, and not of TimedRibbon: from the eighth ribbon,
 	// the number is too large, and the last one is not in the table. (Retail.)
+#ifdef KISSSRC_MODERN
+	int nRibbon = (TimedRibbon*)pRibbon - m_Ribbons;
+#else
 	int nRibbon = pRibbon - m_Ribbons;
+#endif
 	char *pNodes[NUM_CLAW_RIBBONS] =
 	{
 		"#rnode1", "#rnode2", "#rnode3", "#rnode4", "#rnode5",

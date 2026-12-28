@@ -12,6 +12,9 @@
 #include "Random.h"
 #include "Rotation.h"
 #include "TrigTable.h"
+#ifdef KISSSRC_MODERN
+#include "../../modern/cshell/frametime.h"
+#endif
 
 // The sprites of a character.
 struct PowerUpSprites
@@ -135,7 +138,11 @@ inline void PowerUp_UpdateRays(PowerUp *pPowerUp, float fTime)
 	{
 		pNext = (OrbitTrail*)pRay->m_pNextActive;
 		pRay->Update(fTime);
+#ifdef KISSSRC_MODERN
+		if(Random(0.0f, 1.0f) < ModernChance(0.1f, fTime) && pPowerUp->m_fAge - pPowerUp->m_fSparkleTime > 0.05f && pPowerUp->m_vAccel.y == 0.0f)
+#else
 		if(RandomInt(0, 99) < 10 && pPowerUp->m_fAge - pPowerUp->m_fSparkleTime > 0.05f && pPowerUp->m_vAccel.y == 0.0f)
+#endif
 		{
 			DVector vPos;
 			pRay->GetPos(&vPos);

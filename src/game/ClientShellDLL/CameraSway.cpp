@@ -273,7 +273,11 @@ void CameraSway::Load(HMESSAGEREAD hRead)
 	*(DBYTE*)&m_bContainer = g_pClientDE->ReadFromMessageByte(hRead);
 	g_pClientDE->ReadFromMessageVector(hRead, &m_vContainer);
 	g_pClientDE->ReadFromMessageVector(hRead, &m_vFlash);
+#ifdef KISSSRC_MODERN
+	m_FlashTimer.Load(hRead);
+#else
 	m_FlashTimer.Save((HMESSAGEWRITE)hRead);
+#endif
 	m_fCurveTime = g_pClientDE->ReadFromMessageFloat(hRead);
 }
 

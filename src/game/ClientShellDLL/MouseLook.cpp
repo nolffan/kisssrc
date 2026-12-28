@@ -10,6 +10,10 @@
 #include "Settings.h"
 #include "ShellParts.h"
 #include "SaveLoad.h"
+#ifdef KISSSRC_MODERN
+#include "../../modern/cshell/frametime.h"
+#include "../../modern/cshell/pad.h"
+#endif
 
 #define MAX_PITCH			1.55079639f
 #define MOUSE_SCALE			0.05f
@@ -57,6 +61,9 @@ void UpdateLook()
 {
 	DDWORD dwFlags = g_pClientShell->GetControlFlags();
 	float fFrameTime = g_pClientDE->GetFrameTime();
+#ifdef KISSSRC_MODERN
+	float fAxisFrames = ModernFrames(fFrameTime);
+#endif
 	float fYaw, fPitch;
 
 	if(GetSceneAngles(&fYaw, &fPitch) == true)
@@ -84,8 +91,17 @@ void UpdateLook()
 			if(hVar)
 				fDeadZone = g_pCommonLT->GetVarValueFloat(hVar);
 
+#ifdef KISSSRC_MODERN
+			// The value of an axis is a speed: retail turns faster at a higher frame rate.
+			float fAxis[2] = {0.0f, 0.0f};
+			READ_AXIS("AxisYaw", fAxis[0])
+			READ_AXIS("AxisPitch", fAxis[1])
+			s_fOffsets[0] += fAxis[0] * fAxisFrames;
+			s_fOffsets[1] += fAxis[1] * fAxisFrames;
+#else
 			READ_AXIS("AxisYaw", s_fOffsets[0])
 			READ_AXIS("AxisPitch", s_fOffsets[1])
+#endif
 
 			// The engine moves the player: the values have no effect here.
 			hVar = g_pCommonLT->GetConVar("AxisLeftRight");
@@ -147,6 +163,12 @@ void UpdateLook()
 			fUp = fFrameTime * MATH_HALFPI;
 
 	Zoom:
+#ifdef KISSSRC_MODERN
+		float fPadYaw, fPadPitch;
+		ModernPadLook(&fPadYaw, &fPadPitch, fFrameTime);
+		fTurn += fPadYaw;
+		fUp += fPadPitch;
+#endif
 		if(g_pClientShell->m_pWeaponMgr->m_Zoom.IsOn())
 		{
 			fTurn *= 0.25f;

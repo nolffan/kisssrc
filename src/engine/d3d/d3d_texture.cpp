@@ -167,6 +167,10 @@ inline WORD RoundW(float f)
 //				also makes the DirectDraw palette.
 // ----------------------------------------------------------------------- //
 
+#ifdef KISSSRC_MODERN
+static void d3d_FreePaletteData(PaletteData *pData);
+
+#endif
 PaletteData* d3d_GetPaletteData(void *pTexture, BOOL bCreateDDPalette)
 {
 	PaletteData *pData;
@@ -258,8 +262,17 @@ PaletteData* d3d_GetPaletteData(void *pTexture, BOOL bCreateDDPalette)
 
 		// RETAIL BUG: If CreatePalette fails, the palette data stays on
 		// the texture and in g_PaletteList, but this returns NULL.
+#ifdef KISSSRC_MODERN
+		if(g_pDirectDraw->CreatePalette(DDPCAPS_8BIT|DDPCAPS_ALLOW256, entries, &pData->m_pDDPalette, NULL) != DD_OK)
+		{
+			pData->m_pDDPalette = NULL;
+			d3d_FreePaletteData(pData);
+			return(NULL);
+		}
+#else
 		if(g_pDirectDraw->CreatePalette(DDPCAPS_8BIT|DDPCAPS_ALLOW256, entries, &pData->m_pDDPalette, NULL) != DD_OK)
 			return(NULL);
+#endif
 	}
 
 	return(pData);
@@ -355,9 +368,16 @@ static void d3d_CreateLMTextures()
 			// RETAIL BUG: This is in the loop. It makes g_LMCounts[i]
 			// system memory textures and keeps only the last one. The
 			// others are not freed.
+#ifdef KISSSRC_MODERN
+		}
+
+		g_pLMTextures[i] = d3d_CreateLMTexture(i, DDSCAPS_SYSTEMMEMORY);
+	}
+#else
 			g_pLMTextures[i] = d3d_CreateLMTexture(i, DDSCAPS_SYSTEMMEMORY);
 		}
 	}
+#endif
 }
 
 
@@ -618,10 +638,18 @@ static inline TextureFormat* d3d_FindLightmapFormat()
 static void d3d_FreePaletteData(PaletteData *pData)
 {
 	// RETAIL BUG: This does not decrement g_PaletteList.m_nElements.
+#ifdef KISSSRC_MODERN
+	dl_Remove(&pData->m_Link);
+	g_PaletteList.m_nElements--;
+
+	if(pData->m_pDDPalette)
+		pData->m_pDDPalette->Release();
+#else
 	dl_Remove(&pData->m_Link);
 
 	if(pData->m_pDDPalette)
 		pData->m_pDDPalette->Release();
+#endif
 
 	if(pData->m_pSharedTexture)
 		g_pStruct->SetTextureRenderData(pData->m_pSharedTexture, NULL);
@@ -1496,8 +1524,13 @@ inline RTexture* d3d_CreateRTexture(TextureSource *pSource, DWORD flags)
 
 	// The scale and the angle of the detail texture.
 	// RETAIL BUG: the sine is a cosine.
+#ifdef KISSSRC_MODERN
+	fCos = (float)cos((float)pData->m_Header.GetDetailAngle() * 0.01745329f);
+	fSin = (float)sin((float)pData->m_Header.GetDetailAngle() * 0.01745329f);
+#else
 	fCos = (float)cos((float)pData->m_Header.GetDetailAngle());
 	fSin = (float)cos((float)pData->m_Header.GetDetailAngle());
+#endif
 	pTexture->m_DetailMat[0][0] = pData->m_Header.GetDetailScale() * fCos;
 	pTexture->m_DetailMat[0][1] = -(pData->m_Header.GetDetailScale() * fSin);
 	pTexture->m_DetailMat[1][0] = pData->m_Header.GetDetailScale() * fSin;
@@ -1506,6 +1539,10 @@ inline RTexture* d3d_CreateRTexture(TextureSource *pSource, DWORD flags)
 	// 16-bit formats use two bytes for each pixel.
 	// RETAIL BUG: so do the 32-bit formats here.
 	shift = !(g_TextureFormats[iFormat]->m_PF.dwFlags & DDPF_PALETTEINDEXED8);
+#ifdef KISSSRC_MODERN
+	if(shift && g_TextureFormats[iFormat]->m_PF.dwRGBBitCount == 32)
+		shift = 2;
+#endif
 	pTexture->m_MemoryUse = 0;
 	for(i=startMip; i < (DWORD)(startMip + nMips); i++)
 	{

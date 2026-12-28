@@ -21,6 +21,21 @@
 static int	s_nEditBoxes[] = {JOINTCPMENU_PORT, JOINTCPMENU_ADDRESS};
 
 static char	s_Address[MAX_ADDRESS] = "0.0.0.0";
+#ifdef KISSSRC_MODERN
+
+#include "../../modern/gamespy/masterlist.h"
+
+void ModernStopMasterList()
+{
+	M18_StopMasterList();
+}
+
+static const char* MasterSetting()
+{
+	HCONSOLEVAR hVar = g_pCommonLT->GetConVar("MasterServer");
+	return hVar ? g_pCommonLT->GetVarValueString(hVar) : "";
+}
+#endif
 
 
 // 0x20017580
@@ -86,6 +101,9 @@ void JoinTcpMenu::Load()
 		{
 			g_pClientDE->SelectService(pService->m_handle);
 			m_bService = true;
+#ifdef KISSSRC_MODERN
+			M18_StartMasterList(MasterSetting());
+#endif
 		}
 	}
 
@@ -352,8 +370,14 @@ bool JoinTcpMenu::OnKey(int nKey, bool bFirst)
 	}
 	else if(nKey == VK_RETURN || nKey == VK_LBUTTON)
 	{
+#ifdef KISSSRC_MODERN
+		// Return (and a controller) needs no mouse on the item.
+		if(nKey == VK_LBUTTON && !IsMouseOverItem())
+			return true;
+#else
 		if(!IsMouseOverItem())
 			return true;
+#endif
 
 		m_pItems[m_nButton]->OnClick(true);
 
@@ -367,7 +391,11 @@ bool JoinTcpMenu::OnKey(int nKey, bool bFirst)
 		if(m_nButton == JOINTCPMENU_ADD)
 		{
 			// This is the number of servers, and not the number of addresses. (Retail.)
+#ifdef KISSSRC_MODERN
+			if(m_pAddresses->m_nServers >= MAX_SERVERS)
+#else
 			if(m_pServers->m_nServers == MAX_SERVERS)
+#endif
 				m_pMenuMgr->ShowMessage(GetTableString(519));
 			else
 			{
@@ -423,11 +451,23 @@ void JoinTcpMenu::StartQuery()
 
 	g_pClientDE->EndQuery();
 
+#ifdef KISSSRC_MODERN
+	// The typed addresses, the servers of the masters, and the local network.
+	static char pQuery[MAX_QUERY + M18_LIST_LEN];
+	pQuery[0] = 0;
+	if(m_pAddresses)
+		m_pAddresses->GetAddresses(pQuery, MAX_QUERY);
+	if(pQuery[0])
+		strcat(pQuery, ";");
+	strcat(pQuery, M18_GetMasterList());
+	strcat(pQuery, "*");
+#else
 	char *pQuery = new char[MAX_QUERY];
 	if(m_pAddresses)
 		m_pAddresses->GetAddresses(pQuery, MAX_QUERY);
 	if(strlen(pQuery) + 2 < MAX_QUERY)
 		strcat(pQuery, ";*");
+#endif
 	g_pClientDE->StartQuery(pQuery);
 	m_fNextQuery = g_pClientDE->GetTime() + 0.5f;
 }
@@ -440,6 +480,12 @@ void JoinTcpMenu::UpdateQuery()
 	if(!m_bService || !m_bQuery)
 		return;
 
+#ifdef KISSSRC_MODERN
+	const char *pList;
+	int nServers;
+	if(M18_TakeMasterList(&pList, &nServers) && nServers > 0)
+		StartQuery();
+#endif
 	g_pClientDE->UpdateQuery();
 	if(g_pClientDE->GetTime() < m_fNextQuery)
 		return;

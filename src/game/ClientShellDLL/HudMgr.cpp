@@ -10,6 +10,9 @@
 #include "HudInventory.h"
 #include "HudItems.h"
 #include "Sound.h"
+#ifdef KISSSRC_MODERN
+#include "../../modern/cshell/space.h"
+#endif
 
 typedef char CheckHudMgr[sizeof(HudMgr) == 0x11c ? 1 : -1];
 
@@ -105,6 +108,10 @@ HudMgr::~HudMgr()
 
 void HudMgr::Init(CClientShell *pShell)
 {
+#ifdef KISSSRC_MODERN
+	MODERN_HUD
+
+#endif
 	m_pShell = pShell;
 	m_bEnabled = true;
 	m_bOn = true;
@@ -129,6 +136,10 @@ void HudMgr::Init(CClientShell *pShell)
 
 void HudMgr::Update(float fTime)
 {
+#ifdef KISSSRC_MODERN
+	MODERN_HUD
+
+#endif
 	if(!IsOn())
 		return;
 
@@ -154,6 +165,10 @@ void HudMgr::Update(float fTime)
 
 void HudMgr::Draw(float fTime)
 {
+#ifdef KISSSRC_MODERN
+	MODERN_HUD
+
+#endif
 	if(!IsOn())
 		return;
 
@@ -216,6 +231,10 @@ void HudMgr::Command(int nItem, char *pCommand)
 
 void HudMgr::Command(int nItem, char *pCommand, void *pData)
 {
+#ifdef KISSSRC_MODERN
+	MODERN_HUD
+
+#endif
 	if(!m_bEnabled)
 		return;
 	if(m_pItems[nItem])
@@ -384,6 +403,10 @@ void HudMgr::Save(HMESSAGEWRITE hWrite)
 
 void HudMgr::Load(HMESSAGEREAD hRead)
 {
+#ifdef KISSSRC_MODERN
+	MODERN_HUD
+
+#endif
 	for(int i=0; i < NUM_HUDITEMS; i++)
 	{
 		if(m_pItems[i])

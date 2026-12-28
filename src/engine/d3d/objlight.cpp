@@ -273,6 +273,16 @@ void d3d_GetFogColor(DVector *pPos, unsigned char *pColor)
 		v.y *= FOG_INV_CELLSIZE;
 		v.z *= FOG_INV_CELLSIZE;
 
+#ifdef KISSSRC_MODERN
+		// (a position out of the grid gets the value of its edge)
+		if(v.x > pTable->m_XSize - 1.01f) v.x = pTable->m_XSize - 1.01f;
+		if(v.y > pTable->m_YSize - 1.01f) v.y = pTable->m_YSize - 1.01f;
+		if(v.z > pTable->m_ZSize - 1.01f) v.z = pTable->m_ZSize - 1.01f;
+		if(v.x < 0.0f) v.x = 0.0f;
+		if(v.y < 0.0f) v.y = 0.0f;
+		if(v.z < 0.0f) v.z = 0.0f;
+
+#endif
 		iPos[0] = (int)v.x;
 		iPos[1] = (int)v.y;
 		iPos[2] = (int)v.z;

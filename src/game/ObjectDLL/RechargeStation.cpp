@@ -52,7 +52,11 @@ void CRechargeStation::PreCreate(ObjectCreate *pCreate, int nType)
 
 	// Retail reads Emitter1 two times.
 	prop.GetVector(&m_vEmitter1, "Emitter1");
+#ifdef KISSSRC_MODERN
+	prop.GetVector(&m_vEmitter2, "Emitter2");
+#else
 	prop.GetVector(&m_vEmitter2, "Emitter1");
+#endif
 	prop.GetString(&pName, "DeathScriptObj");
 	COPY_SCRIPTNAME(m_DeathScriptObj, pName)
 	prop.GetString(&pName, "HalfDeadScriptObj");

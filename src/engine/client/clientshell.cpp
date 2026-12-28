@@ -1138,7 +1138,11 @@ FileIDInfo* CClientShell::GetClientFileIDInfo(D_WORD wFileID)
 	{
 		// RETAIL BUG: the memory comes from a struct bank, but dfree
 		// frees it (3.x has the same code).
+#ifdef KISSSRC_MODERN
+		sb_Free(&g_pClientMgr->m_FileIDInfoBank, pFileIDInfo);	// M-B25
+#else
 		dfree(pFileIDInfo);
+#endif
 		return DNULL;
 	}
 

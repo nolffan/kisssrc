@@ -323,6 +323,12 @@ DBOOL MyServerInterface::InitNetworking(char *pDriver, DDWORD dwFlags)
 // m_pServerMgr. Server 0x10020b47.
 DBOOL MyServerInterface::GetServiceList(NetService *&pListHead)
 {
+#ifdef KISSSRC_MODERN
+	// M-B45.
+	if (!m_pServerMgr)
+		return FALSE;
+
+#endif
 	return m_pServerMgr->m_NetMgr.GetServiceList(pListHead) == DE_OK;
 }
 
@@ -330,6 +336,12 @@ DBOOL MyServerInterface::GetServiceList(NetService *&pListHead)
 // Server 0x10020b61.
 DBOOL MyServerInterface::FreeServiceList(NetService *pListHead)
 {
+#ifdef KISSSRC_MODERN
+	// M-B45.
+	if (!m_pServerMgr)
+		return FALSE;
+
+#endif
 	return m_pServerMgr->m_NetMgr.FreeServiceList(pListHead) == DE_OK;
 }
 
@@ -337,6 +349,12 @@ DBOOL MyServerInterface::FreeServiceList(NetService *pListHead)
 // Server 0x10020b7b.
 DBOOL MyServerInterface::SelectService(HNETSERVICE hNetService)
 {
+#ifdef KISSSRC_MODERN
+	// M-B45.
+	if (!m_pServerMgr)
+		return FALSE;
+
+#endif
 	return m_pServerMgr->m_NetMgr.SelectService(hNetService) == DE_OK;
 }
 
@@ -344,6 +362,12 @@ DBOOL MyServerInterface::SelectService(HNETSERVICE hNetService)
 // Server 0x10020b95.
 DBOOL MyServerInterface::UpdateSessionName(const char* sName)
 {
+#ifdef KISSSRC_MODERN
+	// M-B45.
+	if (!m_pServerMgr)
+		return FALSE;
+
+#endif
 	return m_pServerMgr->m_NetMgr.UpdateSessionName((char*)sName) == DE_OK;
 }
 
@@ -388,6 +412,12 @@ DRESULT MyServerInterface::SendTo(const void *pData, DDWORD len, const char *sAd
 	DDWORD i;
 	CBaseDriver *pDriver;
 
+#ifdef KISSSRC_MODERN
+	// M-B45.
+	if (!m_pServerMgr)
+		return LT_NOTINITIALIZED;
+
+#endif
 	for (i=0; i < m_pServerMgr->m_NetMgr.m_Drivers.GetSize(); i++)
 	{
 		pDriver = m_pServerMgr->m_NetMgr.m_Drivers[i];

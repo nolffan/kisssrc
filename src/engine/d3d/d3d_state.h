@@ -19,6 +19,11 @@
 	#include <windows.h>
 	#include <ddraw.h>
 	#include <d3d.h>
+#ifdef KISSSRC_MODERN
+	// M-21 (docs/MODERN.md): the modern d3d.ren makes its DirectDraw objects
+	// itself, on Direct3D 9.
+	#include "../d3d9/ddemu.h"
+#endif
 	#include "r_types.h"
 	#include "common_stuff.h"
 	#include "counter.h"
@@ -378,6 +383,12 @@
 		DDSURFACEDESC2			m_Desc;				// 0x04
 		DWORD					m_TransparentColor;	// 0x80 (the color key that is set)
 		OptimizedSurface		*m_pOptimized;		// 0x84
+#ifdef KISSSRC_MODERN
+		// M-7: the 32-bit copy that the screen gets its blits from.
+		LPDIRECTDRAWSURFACE4	m_pMirror;
+		DWORD					m_bMirrorDirty;		// the 5-6-5 pixels changed
+		DWORD					m_MirrorKey;		// the 5-6-5 color key of the copy (0xFFFFFFFF: none)
+#endif
 		DWORD					m_bOptTransparent;	// 0x88 KISS: the tiles have transparent pixels
 	};
 
@@ -399,4 +410,7 @@
 	void	d3d_FreeOptimizedSurface(D3DSurface *pSurface);			// 0x10015480
 	void	d3d_BlitOptimized(BlitRequest *pRequest);				// 0x10015fc0
 
+#ifdef KISSSRC_MODERN
+	#include "d3d_modern.h"
+#endif
 #endif  // __D3D_STATE_H__

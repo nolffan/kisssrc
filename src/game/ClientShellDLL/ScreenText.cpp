@@ -59,7 +59,11 @@ void ScreenText::Init(char *pFont, int x, int y, int nWidth, int nHeight, int nE
 {
 	LoadFonts(pFont, nExtraSpace);
 	SetArea(x, y, nWidth, nHeight);
+#ifdef KISSSRC_MODERN
+	m_nMaxLines = m_pFonts[0]->GetHeight() ? nHeight / m_pFonts[0]->GetHeight() : 0;
+#else
 	m_nMaxLines = nHeight / m_pFonts[0]->GetHeight();
+#endif
 }
 
 
@@ -531,7 +535,11 @@ void ScreenText::DrawLineUp(HSURFACE hDest, ScreenLine *pLine, int y, DDWORD nWi
 			FindBreak(m_pFonts[nFont], ends[i - 1], true, &starts[i], &ends[i], nWidth);
 	}
 
+#ifdef KISSSRC_MODERN
+	for(i = (pLine->m_nLines < MAX_SCREEN_LINES ? pLine->m_nLines : MAX_SCREEN_LINES) - 1; i >= 0 && nMaxLines > 0; i--, nMaxLines--)
+#else
 	for(i = pLine->m_nLines - 1; i >= 0 && nMaxLines > 0; i--, nMaxLines--)
+#endif
 	{
 		y -= m_pFonts[0]->GetHeight();
 		if(!ends[i])

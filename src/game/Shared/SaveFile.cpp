@@ -427,6 +427,9 @@ int SaveFolder::SetPlayer(char *pPlayer)
 				Add(0, pFile->m_pBaseFilename);
 			pFile = pFile->m_pNext;
 		}
+#ifdef KISSSRC_MODERN
+		g_pGameDE->FreeFileList(pList);
+#endif
 
 		return SAVEFOLDER_OK;
 	}
@@ -594,9 +597,19 @@ int SaveFolder::DeleteGame(char *pPlayer, char *pSaveName)
 		{
 			_snprintf(path, SAVEPATH_LEN-1, "%s\\%s", folder, pFile->m_pBaseFilename);
 			if(pFile->m_Type == TYPE_FILE && remove(path) == -1)
+#ifdef KISSSRC_MODERN
+			{
+				g_pGameDE->FreeFileList(pList);
 				return SAVEFOLDER_CANNOTDELETE;
+			}
+#else
+				return SAVEFOLDER_CANNOTDELETE;
+#endif
 			pFile = pFile->m_pNext;
 		}
+#ifdef KISSSRC_MODERN
+		g_pGameDE->FreeFileList(pList);
+#endif
 	}
 
 	return _rmdir(folder) == -1 ? SAVEFOLDER_CANNOTDELETEFOLDER : SAVEFOLDER_OK;

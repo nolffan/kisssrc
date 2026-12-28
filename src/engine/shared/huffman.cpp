@@ -245,6 +245,15 @@ BOOL CCompressTable::Uncompress(DBYTE *pIn, DDWORD inLen, DBYTE *pOut, DDWORD *p
 	DBYTE *pOutPos;
 	CHuffNode *pNode;
 
+#ifdef KISSSRC_MODERN
+	// M-B36: the size of the output buffer, and an empty table.
+	DDWORD maxLen;
+
+	maxLen = *pOutLen;
+	if (!m_Nodes.GetSize() || !m_Nodes[0].m_pChildren[0])
+		return FALSE;
+
+#endif
 	pOutPos = pOut;
 	curBit = 3;
 	nBits = (inLen << 3) - (pIn[0] & 7);
@@ -256,10 +265,23 @@ BOOL CCompressTable::Uncompress(DBYTE *pIn, DDWORD inLen, DBYTE *pOut, DDWORD *p
 		{
 			bit = (pIn[curBit >> 3] >> (curBit & 7)) & 1;
 			curBit++;
+#ifdef KISSSRC_MODERN
+			pNode = pNode->m_pChildren[bit];
+			if (!pNode)
+				return FALSE;
+		}
+#else
 			pNode = pNode->m_pChildren[bit];
 		}
+#endif
 		while (pNode->m_pChildren[0]);
 
+#ifdef KISSSRC_MODERN
+		// M-B36.
+		if ((DDWORD)(pOutPos - pOut) >= maxLen)
+			return FALSE;
+
+#endif
 		*pOutPos = pNode->m_Value;
 		pOutPos++;
 	}
@@ -353,6 +375,20 @@ DRESULT CHuffCounter::AddData(DBYTE *pData, DDWORD len)
 }
 
 
+#ifdef KISSSRC_MODERN
+// M-B51: frees a node and the nodes below it.
+static void huf_FreeTree(CHuffBuildNode *pNode)
+{
+	if (pNode)
+	{
+		huf_FreeTree(pNode->m_pChildren[0]);
+		huf_FreeTree(pNode->m_pChildren[1]);
+		delete pNode;
+	}
+}
+
+
+#endif
 // Client 0x4266a0, server 0x1000e65d.
 BOOL CHuffCounter::SaveTree(DStream *pStream)
 {
@@ -385,6 +421,9 @@ BOOL CHuffCounter::SaveTree(DStream *pStream)
 	nNodes = nodes[0]->CountNodes();
 	pStream->Write(&nNodes, sizeof(D_WORD));
 	nodes[0]->Save(pStream);
+#ifdef KISSSRC_MODERN
+	huf_FreeTree(nodes[0]);	// M-B51
+#endif
 	return TRUE;
 }
 

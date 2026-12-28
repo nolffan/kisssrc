@@ -29,6 +29,9 @@
 #ifdef KISSSRC_DEBUG
 #include "../../kisssrc/kisssrc_crash.h"
 #endif
+#ifdef KISSSRC_MODERN
+#include "m28_dpi.h"
+#endif
 
 
 // Defined in other files (to headers at integration)
@@ -83,7 +86,12 @@
 
 // The command line that launch.dll can give.
 #define MAX_ARGS			150
+#ifdef KISSSRC_MODERN
+// Retail cuts a path that is longer.
+#define MAX_ARG_LEN			520
+#else
 #define MAX_ARG_LEN			200
+#endif
 
 // The tilde key, the console key.
 #define VK_TILDE			0xC0
@@ -173,6 +181,13 @@ static char* GetCommandLineParameter(char *pName)
 // examine the size of the buffer.
 static void AddKeyDown(DDWORD key, DDWORD rep)
 {
+#ifdef KISSSRC_MODERN
+	// Retail writes past the end of the buffer (a button that stays down
+	// adds a message for each window message).
+	if (g_ClientGlob.m_nKeyDowns >= MAX_KEYBUFFER)
+		return;
+
+#endif
 	g_ClientGlob.m_KeyDowns[g_ClientGlob.m_nKeyDowns] = key;
 	g_ClientGlob.m_KeyDownReps[g_ClientGlob.m_nKeyDowns] = rep;
 	++g_ClientGlob.m_nKeyDowns;
@@ -215,6 +230,22 @@ static int RunClientApp(HINSTANCE hInstance, CommandLineArgs *pArgs)
 		goto END_MAINLOOP;
 	}
 
+#ifdef KISSSRC_MODERN
+	// M-3 (docs/MODERN.md): the files that the engine and the game write
+	// (autoexec.cfg, the saved games, the logs) have paths relative to the
+	// current directory. Make it the directory of Client.exe, also when
+	// it starts from another directory. "-workingdir" can change it after.
+	{
+		char exeDir[MAX_PATH];
+		DWORD exeLen = GetModuleFileName(DNULL, exeDir, sizeof(exeDir));
+		char *pSlash = (exeLen > 0 && exeLen < sizeof(exeDir)) ? strrchr(exeDir, '\\') : DNULL;
+		if (pSlash)
+		{
+			pSlash[1] = 0;
+			SetCurrentDirectory(exeDir);
+		}
+	}
+#endif
 	// Set the working directory.
 	pArg = GetParameter("workingdir", pArgs->m_Argc, pArgs->m_Argv);
 	if (pArg)
@@ -621,8 +652,13 @@ static LRESULT WINAPI MainWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM
 						g_LastMButtonUp = time;
 					}
 
+#ifdef KISSSRC_MODERN
+					if (button != (DDWORD)-1)
+						AddKeyDown(button, 0);
+#else
 					if (button > 0)
 						AddKeyDown(button, 0);
+#endif
 				}
 			}
 			break;
@@ -762,6 +798,16 @@ static BOOL BuildCommandLine(CommandLineArgs *pArgs)
 	}
 	else
 	{
+#ifdef KISSSRC_MODERN
+		// M-B23 (docs/MODERN.md): retail does not test the number of
+		// arguments. More than MAX_ARGS write past the arrays.
+		nArgs = MIN(__argc, MAX_ARGS);
+		for (i=0; i < nArgs; i++)
+		{
+			strncpy(args[i], __argv[i], MAX_ARG_LEN);
+			args[i][MAX_ARG_LEN-1] = 0;
+		}
+#else
 		for (i=0; i < __argc; i++)
 		{
 			strncpy(args[i], __argv[i], MAX_ARG_LEN);
@@ -769,6 +815,7 @@ static BOOL BuildCommandLine(CommandLineArgs *pArgs)
 		}
 
 		nArgs = __argc;
+#endif
 	}
 
 	// Put all the strings in one block.
@@ -812,6 +859,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	args.m_pArgBuffer = DNULL;
 
 	g_EngineStartMS = timeGetTime();
+#ifdef KISSSRC_MODERN
+	M28_SetDpiAware();
+#endif
 
 	if (!cl_InitInstance(hInstance))
 	{

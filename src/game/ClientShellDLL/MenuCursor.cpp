@@ -4,6 +4,9 @@
 
 #include <stdio.h>
 #include "MenuCursor.h"
+#ifdef KISSSRC_MODERN
+#include "../../modern/cshell/space.h"
+#endif
 
 #define MOUSE_SPEED		50.0f
 #define TEXT_OFFSET		12			// the text is above the pointer
@@ -188,6 +191,11 @@ void MenuCursor::GetTextSize(char *pText, int *pWidth, int *pHeight)
 
 void MenuCursor::RestoreBackground(HSURFACE hDest)
 {
+#ifdef KISSSRC_MODERN
+	// The modern build draws all of the screen in each frame.
+	return;
+
+#endif
 	int nBuffer = m_pDisplay->m_nBuffer;
 
 	if(m_bSaved[nBuffer])
@@ -199,6 +207,12 @@ void MenuCursor::RestoreBackground(HSURFACE hDest)
 
 void MenuCursor::SaveBackground(HSURFACE hDest)
 {
+#ifdef KISSSRC_MODERN
+	if(m_bToolTip && m_pToolTip)
+		GetTextSize(m_pToolTip, &m_nTextWidth, &m_nTextHeight);
+	return;
+
+#endif
 	DRect rect;
 	int nBuffer = m_pDisplay->m_nBuffer;
 
@@ -266,10 +280,31 @@ void MenuCursor::Draw(HSURFACE hDest)
 		rect.bottom--;
 		rect.left++;
 		rect.right--;
+#ifdef KISSSRC_MODERN
+		// The text of a system font does not scale: a surface does.
+		HSURFACE hText = g_pClientDE->CreateSurface(m_nTextWidth, m_nTextHeight);
+		if(hText)
+		{
+			DRect text;
+			text.left = 0;
+			text.top = 0;
+			text.right = m_nTextWidth;
+			text.bottom = m_nTextHeight;
+			g_pClientDE->FillRect(hText, &text, m_hBackColor);
+			g_pClientDE->DrawStringToSurface(hText, m_hFont, m_hText, &text, m_hTextColor, m_hBackColor);
+			g_pClientDE->DrawSurfaceToSurface(hDest, hText, &text, rect.left, rect.top);
+			g_pClientDE->DeleteSurface(hText);
+		}
+#else
 		g_pClientDE->DrawStringToSurface(hDest, m_hFont, m_hText, &rect, m_hTextColor, m_hBackColor);
+#endif
 	}
 
+#ifdef KISSSRC_MODERN
+	M22_DrawAt(hDest, m_hPictures[m_nPicture], m_fX, m_fY, 0);
+#else
 	g_pClientDE->DrawSurfaceToSurfaceTransparent(hDest, m_hPictures[m_nPicture], 0, (int)m_fX, (int)m_fY, 0);
+#endif
 	m_bToolTip = false;
 }
 

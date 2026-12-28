@@ -773,7 +773,11 @@ bool CTickler::CanCharge()
 {
 	if(m_fTime >= m_fNextCharge && m_hEnemy)
 	{
+#ifdef KISSSRC_MODERN
+		if(Random(0.0f, 99.0f) >= s_fChargeChance)
+#else
 		if(Random(0.0f, 99.0f) < s_fChargeChance)
+#endif
 		{
 			SetNextCharge(false);
 			return false;

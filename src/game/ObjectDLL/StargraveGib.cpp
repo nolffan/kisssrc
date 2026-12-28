@@ -121,8 +121,13 @@ void CStargraveGib::Update()
 	// Retail turns the X axis for the three parts of the spin.
 	g_pServerDE->GetObjectRotation(m_hObject, &rRot);
 	g_pServerDE->EulerRotateX(&rRot, fDelta * m_vSpin.x);
+#ifdef KISSSRC_MODERN
+	g_pServerDE->EulerRotateY(&rRot, fDelta * m_vSpin.y);
+	g_pServerDE->EulerRotateZ(&rRot, fDelta * m_vSpin.z);
+#else
 	g_pServerDE->EulerRotateX(&rRot, fDelta * m_vSpin.y);
 	g_pServerDE->EulerRotateX(&rRot, fDelta * m_vSpin.z);
+#endif
 	g_pServerDE->SetObjectRotation(m_hObject, &rRot);
 
 	float fTime = g_pServerDE->GetTime();

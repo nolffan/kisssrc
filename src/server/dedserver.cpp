@@ -66,10 +66,21 @@ void CMapList::ReadLine(FILE *fp, char *sBuf, int nMaxLen)
 		if (feof(fp) || c == '\n')
 			break;
 
+#ifdef KISSSRC_MODERN
+		// (the end of a line that is too long is not used)
+		if (c != '\r' && nMaxLen > 1)
+		{
+			*sBuf++ = c;
+			nMaxLen--;
+		}
+	}
+	while (1);
+#else
 		if (c != '\r')
 			*sBuf++ = c;
 	}
 	while (nMaxLen > 0);
+#endif
 
 	*sBuf = 0;
 }

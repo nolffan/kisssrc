@@ -82,8 +82,12 @@ void MusicPlayer::Term()
 
 	if(m_pPerformance)
 	{
+#ifdef KISSSRC_MODERN
+		m_pPerformance->Stop(0, 0, 0, 0);
+#else
 		m_pPerformance->Stop(0, 0, 0, 0);
 		m_pPerformance = 0;
+#endif
 	}
 
 	for(i=0; m_Segments.GetCount(); i++)
@@ -197,6 +201,9 @@ bool MusicPlayer::CreatePort()
 
 				// RETAIL BUG: dwSize stays 0.
 				memset(&params, 0, sizeof(params));
+#ifdef KISSSRC_MODERN
+				params.dwSize = sizeof(params);
+#endif
 				params.dwChannelGroups = 1;
 				params.dwValidParams = DMUS_PORTPARAMS_CHANNELGROUPS;
 				m_hResult = m_pDirectMusic->CreatePort(guid, &params, &m_pPort, 0);
@@ -207,6 +214,10 @@ bool MusicPlayer::CreatePort()
 		}
 	}
 
+#ifdef KISSSRC_MODERN
+	if(!m_pPort)
+		return false;
+#endif
 	m_pPort->Activate(TRUE);
 	return true;
 }
@@ -821,11 +832,41 @@ int MusicPlayer::LoadMotifs(int nStyle, SongFile *pMotifs)
 
 int MusicPlayer::LoadMotifs(MusicStyle *pStyle, SongFile *pMotifs)
 {
+#ifdef KISSSRC_MODERN
+	MusicSegment *pItem;
+	int nMotifs = 0;
+
+	// (retail tries a motif that does not load again and again)
+	for(int nIndex=0; nIndex < 8; nIndex++)
+	{
+		m_hResult = pStyle->m_pStyle->EnumMotif(nIndex, m_WideText);
+		if(m_hResult != S_OK)
+			break;
+
+		int nItem = AddSegment(MUSIC_MOTIF);
+		if(nItem == -1)
+			break;
+		pItem = m_Segments.Get(nItem);
+		if(pStyle->m_pStyle->GetMotif(m_WideText, &pItem->m_pSegment) != S_OK)
+		{
+			FreeSegment(nItem, false);
+			continue;
+		}
+		pMotifs->m_nItem = nItem;
+		pMotifs++;
+		nMotifs++;
+	}
+	return nMotifs;
+
+	for(; nMotifs < 8; pMotifs++)
+	{
+#else
 	MusicSegment *pItem;
 	int nMotifs = 0;
 
 	for(; nMotifs < 8; pMotifs++)
 	{
+#endif
 		m_hResult = pStyle->m_pStyle->EnumMotif(nMotifs, m_WideText);
 		if(m_hResult != S_OK)
 		{
@@ -1132,5 +1173,10 @@ void MusicPlayer::ToChar(WCHAR *pText)
 // RETAIL BUG: the size of the buffer is in bytes, but it must be in characters.
 void MusicPlayer::ToWide(char *pText)
 {
+#ifdef KISSSRC_MODERN
+	if(!MultiByteToWideChar(CP_ACP, 0, pText, -1, m_WideText, sizeof(m_WideText) / sizeof(m_WideText[0])))
+		m_WideText[0] = 0;
+#else
 	MultiByteToWideChar(CP_ACP, 0, pText, MAX_MUSIC_PATH, m_WideText, sizeof(m_WideText));
+#endif
 }

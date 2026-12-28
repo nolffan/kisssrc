@@ -87,6 +87,10 @@ DEFINES
 ********/
 #define MASTER_PORT 27900
 #define MASTER_ADDR "master.gamespy.com"
+#ifdef KISSSRC_MODERN
+struct sockaddr_in qr_modern_masters[4];	/* docs/MODERN.md, M-18 */
+int qr_modern_num_masters = 0;
+#endif
 #define FIRST_HB_TIME 30000 /* 30 sec */
 #define HB_TIME 300000 /* 5 minutes */
 #define MAX_FIRST_COUNT 10 /* 10 tries = 5 minutes */
@@ -235,7 +239,11 @@ int qr_init(qr_t *qrec, const char *ip, int baseport, const char *gamename, cons
 	current_rec->qr_players_callback = qr_players_callback;
 	current_rec->qr_rules_callback = qr_rules_callback;
 	
+#ifdef KISSSRC_MODERN
+	return 0;	/* gamespymgr.cpp sets the masters */
+#else
 	return do_connect(hbsock, MASTER_ADDR, MASTER_PORT);
+#endif
 
 }
 
@@ -709,7 +717,12 @@ static void send_heartbeat(qr_t qrec, int statechanged)
 			send(qrec->hbsock, buf, strlen(buf), 0); /* try again */
 	}
 #else
+#ifdef KISSSRC_MODERN
+	for (ret = 0; ret < qr_modern_num_masters; ret++)
+		sendto(qrec->hbsock, buf, strlen(buf), 0, (struct sockaddr *)&qr_modern_masters[ret], sizeof(struct sockaddr_in));
+#else
 	ret = sendto(qrec->hbsock, buf, strlen(buf), 0, (struct sockaddr *)&hbaddr, sizeof(struct sockaddr_in));
+#endif
 #endif
 
 	qrec->lastheartbeat = current_time();

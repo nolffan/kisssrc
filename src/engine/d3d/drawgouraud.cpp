@@ -93,7 +93,11 @@ inline float d3d_SignLightColor(float color)
 //
 // RETAIL BUG: the loop uses m_nVertices, not the vertex count of
 // d3d_GetGouraudPolyVertices. With FixTJunc the two counts are different.
+#ifdef KISSSRC_MODERN
+inline void d3d_LightGouraudPoly(WorldPoly *pPoly, ClipVert *pVerts, DWORD nVerts)
+#else
 inline void d3d_LightGouraudPoly(WorldPoly *pPoly, ClipVert *pVerts)
+#endif
 {
 	ClipVert *pOut;
 	DWORD i;
@@ -130,9 +134,15 @@ inline void d3d_LightGouraudPoly(WorldPoly *pPoly, ClipVert *pVerts)
 			oneOverRadius = 1.0f / ((DynamicLight*)pLight)->m_LightRadius;
 
 			pOut = pVerts;
+#ifdef KISSSRC_MODERN
+			for(i=nVerts; i > 0; i--)
+			{
+				vDelta.x = pOut->m_vPos.x - vLightPos.x;
+#else
 			for(i=pPoly->m_nVertices; i > 0; i--)
 			{
 				vDelta.x = pOut->m_vPos.x - vLightPos.x;
+#endif
 				vDelta.y = pOut->m_vPos.y - vLightPos.y;
 				vDelta.z = pOut->m_vPos.z - vLightPos.z;
 				distSqr = vDelta.x*vDelta.x + vDelta.y*vDelta.y + vDelta.z*vDelta.z;
@@ -240,7 +250,11 @@ void d3d_DrawGouraudPoly(WorldPoly *pPoly)
 
 	pVerts = verts;
 
+#ifdef KISSSRC_MODERN
+	d3d_LightGouraudPoly(pPoly, verts, nVerts);
+#else
 	d3d_LightGouraudPoly(pPoly, verts);
+#endif
 
 	if(!d3d_XFormClip(&pVerts, (int*)&nVerts, &g_ViewParams, 0))
 		return;

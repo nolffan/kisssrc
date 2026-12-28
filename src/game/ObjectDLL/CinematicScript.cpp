@@ -324,6 +324,9 @@ CinematicScript* LoadScript(char *pName)
 	if(!pScript->LoadFile(pName))
 	{
 		PrintAll("Could not load script with name: %s", pName);
+#ifdef KISSSRC_MODERN
+		delete pScript;
+#endif
 		return 0;
 	}
 	if(!s_Scripts.AddItem(pScript))

@@ -29,6 +29,11 @@ static inline BOOL IsDelimiter(char c)
 
 BOOL CCmdLineArgs::AddArg(char *pStart, int nLen)
 {
+#ifdef KISSSRC_MODERN
+	// Retail does not test for a full table (docs/RETAIL_BUGS.md)
+	if (m_nArgs >= sizeof(m_pArgs) / sizeof(m_pArgs[0]))
+		return FALSE;
+#endif
 	char *pArg = new char[nLen + 1];
 	if (!pArg)
 		return FALSE;
@@ -61,12 +66,19 @@ int CCmdLineArgs::Parse(char *szCmdLine)
 			if (pStart)
 			{
 				AddArg(pStart, p - pStart);
+#ifdef KISSSRC_MODERN
+				// Retail keeps the start, and adds the argument again
+				pStart = NULL;
+#endif
 				bBetween = TRUE;
 			}
 		}
 		else if (IsDelimiter(*p) && pStart && !bQuote)
 		{
 			AddArg(pStart, p - pStart);
+#ifdef KISSSRC_MODERN
+			pStart = NULL;
+#endif
 			bBetween = TRUE;
 		}
 		else if (bBetween == TRUE && !IsDelimiter(*p))

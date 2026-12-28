@@ -66,6 +66,9 @@ void d3d_UpdateGammaRamp()
 					g_bGammaSet = TRUE;
 					g_LastGamma = g_CV_Gamma;
 				}
+#ifdef KISSSRC_MODERN
+				pGammaControl->Release();
+#endif
 			}
 		}
 	}

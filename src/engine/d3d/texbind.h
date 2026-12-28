@@ -105,8 +105,13 @@
 		if(g_pCurTexture[g_CurTextureStage])
 		{
 			// RETAIL BUG: this clears stage 0, not g_CurTextureStage.
+#ifdef KISSSRC_MODERN
+			g_pD3DDevice->SetTexture(g_CurTextureStage, NULL);
+			g_pCurTexture[g_CurTextureStage] = NULL;
+#else
 			g_pD3DDevice->SetTexture(0, NULL);
 			g_pCurTexture[g_CurTextureStage] = NULL;
+#endif
 		}
 	}
 

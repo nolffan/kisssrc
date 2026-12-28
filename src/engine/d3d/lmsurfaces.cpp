@@ -230,6 +230,10 @@ void d3d_DrawLightmapPoly(WorldPoly *pPoly)
 			D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 
 		pRef = d3d_QueuePolyGroup(pPoly, &g_pPolyGroups, POLYGROUP_TEXTURE);
+#ifdef KISSSRC_MODERN
+		if(!pRef)
+			return;
+#endif
 		pRef->m_iVert = g_nTLVertPool14;
 		pRef->m_nVerts = nVerts;
 		pRef->m_bTransform = (pVerts != verts);
@@ -282,6 +286,10 @@ void d3d_DrawLightmapPoly(WorldPoly *pPoly)
 			D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 
 		pRef = d3d_QueuePolyGroup(pPoly, &g_pPolyGroups, POLYGROUP_TEXTURE);
+#ifdef KISSSRC_MODERN
+		if(!pRef)
+			return;
+#endif
 		pRef->m_iVert = g_nTLVertPool14;
 		pRef->m_nVerts = nVerts;
 		pRef->m_bTransform = FALSE;

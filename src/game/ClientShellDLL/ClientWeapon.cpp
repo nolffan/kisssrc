@@ -273,7 +273,12 @@ bool ClientWeapon::CreateFlash()
 			create.m_Flags = 0x40;
 			// Retail bug: the name of the skin is the name of the model.
 			strcpy(create.m_Filename, m_pType->m_pModels[m_nFlashModel].m_pModel);
+#ifdef KISSSRC_MODERN
+			if(m_pType->m_pModels[m_nFlashModel].m_pSkin)
+				strcpy(create.m_SkinName, m_pType->m_pModels[m_nFlashModel].m_pSkin);
+#else
 			strcpy(create.m_SkinName, m_pType->m_pModels[m_nFlashModel].m_pModel);
+#endif
 			break;
 
 		case OT_SPRITE:

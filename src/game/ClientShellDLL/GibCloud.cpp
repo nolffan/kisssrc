@@ -45,8 +45,16 @@ void GibCloudCreator::CreateCloud(DVector *pPos, DVector *pMin, DVector *pMax, f
 	DVector vSize;
 
 	g_TickCounters.Start(g_nGibCloudTicks);
+#ifdef KISSSRC_MODERN
+	if(!GORE_LEVEL())
+	{
+		g_TickCounters.Stop(g_nGibCloudTicks);
+		return;
+	}
+#else
 	if(!GORE_LEVEL())
 		return;
+#endif
 
 	VEC_MULSCALAR(*pMin, *pMin, fScale);
 	VEC_MULSCALAR(*pMax, *pMax, fScale);

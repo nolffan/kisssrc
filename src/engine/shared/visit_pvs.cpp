@@ -69,6 +69,15 @@ int vis_DefaultFilter(LTObject *pObject)
 }
 
 
+#ifdef KISSSRC_MODERN
+// M-B44: for the list callbacks of other files.
+BOOL vis_IsListFull(LTObject **pNext)
+{
+	return pNext >= g_pVisitEnd;
+}
+
+
+#endif
 // Adds the client objects of a list (the server objects are at the
 // start of the list: the walk goes from the end and stops at the first
 // server object). Client 0x464340, server 0x1002b55a.
@@ -85,7 +94,11 @@ void vis_AddObjects(DLink *pListHead, LTObject ***pppList, DDWORD *pCount)
 
 		// RETAIL BUG: the test uses the start of the list, not the
 		// next free entry. A list can go past MAX_VISIT_OBJECTS.
+#ifdef KISSSRC_MODERN
+		if (&(*pppList)[*pCount] < g_pVisitEnd)	// M-B44
+#else
 		if (*pppList < g_pVisitEnd)
+#endif
 		{
 			if (pObj->m_FrameCode != g_pVisitRequest->m_FrameCode)
 			{
@@ -111,7 +124,11 @@ void vis_AddServerObjects(DLink *pListHead, LTObject ***pppList, DDWORD *pCount)
 			break;
 
 		// RETAIL BUG: the same test as in vis_AddObjects.
+#ifdef KISSSRC_MODERN
+		if (&(*pppList)[*pCount] >= g_pVisitEnd)	// M-B44
+#else
 		if (*pppList >= g_pVisitEnd)
+#endif
 			break;
 
 		if (pObj->m_FrameCode != g_pVisitRequest->m_FrameCode)

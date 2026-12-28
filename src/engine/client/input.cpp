@@ -32,6 +32,11 @@
 
 #include "console.h"
 #include "input.h"
+#ifdef KISSSRC_MODERN
+
+#include "m16_rawmouse.h"	// M-16: raw mouse input (shogosrc docs/MODERN.md)
+#include "m17_gamepad.h"		// M-17: ##gamepad, an XInput pad
+#endif
 
 
 // Defined in other files (to headers at integration)
@@ -764,6 +769,12 @@ static TriggerObject* input_AddTrigger(DeviceDef *pDevice, char *pTriggerName)
 	// RETAIL BUG: the memset clears the values that the constructor
 	// set (m_bJustWentDown is FALSE, not TRUE).
 	pTrigger = new TriggerObject;
+#ifdef KISSSRC_MODERN
+	// M-B30 (docs/MODERN.md). The memset stays: m_bJustWentDown must be
+	// FALSE, or a new binding runs its console command at once.
+	if( !pTrigger )
+		return NULL;
+#endif
 	memset( pTrigger, 0, sizeof(TriggerObject) );
 
 	pDevice->m_Triggers.AddHead(pTrigger);
@@ -971,7 +982,14 @@ static BOOL CALLBACK DeviceEnumCallback( LPCDIDEVICEINSTANCE pDevice, LPVOID pvR
 	// RETAIL BUG: the memset clears the values that the constructor
 	// set (m_dwLastTime is 0, not the time).
 	pDef = new DeviceDef;
+#ifdef KISSSRC_MODERN
+	if( !pDef )
+		return DIENUM_STOP;		// M-B30 (docs/MODERN.md)
+#endif
 	memset( pDef, 0, sizeof(DeviceDef) );
+#ifdef KISSSRC_MODERN
+	pDef->m_dwLastTime = GetTickCount();	// M-B30
+#endif
 	strncpy( pDef->m_InstanceName, pDevice->tszInstanceName, INPUTNAME_LEN );
 	memcpy( &pDef->m_InstanceGuid, &pDevice->guidInstance, sizeof(GUID) );
 	pDef->m_DeviceType = pDevice->dwDevType;
@@ -1065,6 +1083,10 @@ static void input_Term(InputMgr *pMgr)
 	ActionDef		*pCurAction, *pNextAction;
 	CJoystickEffect	*pEffect, *pPrev;
 
+#ifdef KISSSRC_MODERN
+	// M-16: remove the raw input registration and the subclass.
+	M16Raw_Stop();
+#endif
 	g_pInputConsoleState = NULL;
 
 	// Clear the device defs.
@@ -1124,6 +1146,32 @@ static void input_Term(InputMgr *pMgr)
 }
 
 
+#ifdef KISSSRC_MODERN
+// --------------------------------------------------------------------- //
+// M-17: add the record of a system device (the keyboard or the mouse)
+// without EnumDevices. GetDeviceInfo gives the same name, GUID and type
+// as the enumeration.
+// --------------------------------------------------------------------- //
+
+static void input_AddSystemDevice( REFGUID guid )
+{
+	LPDIRECTINPUTDEVICE pDIDevice;
+	DIDEVICEINSTANCE instance;
+
+	if( g_pDirectInput->CreateDevice( guid, &pDIDevice, NULL ) != DI_OK )
+		return;
+
+	memset( &instance, 0, sizeof(instance) );
+	instance.dwSize = sizeof(instance);
+
+	if( pDIDevice->GetDeviceInfo( &instance ) == DI_OK )
+		DeviceEnumCallback( &instance, NULL );
+
+	pDIDevice->Release();
+}
+
+
+#endif
 // --------------------------------------------------------------------- //
 // Init input. Client 0x42adc0.
 // --------------------------------------------------------------------- //
@@ -1144,8 +1192,29 @@ static BOOL input_Init(InputMgr *pMgr, ConsoleState *pState)
 			return FALSE;
 	}
 
+#ifdef KISSSRC_MODERN
+	// M-17: no enumeration of the DirectInput devices. The devices are
+	// the keyboard, the mouse and ##gamepad, the XInput pad: the
+	// DirectInput joysticks are not used (under Wine, one of them is
+	// the same pad), and on some Windows 11 machines EnumDevices crashes
+	// in dinput.dll.
+	input_AddSystemDevice( GUID_SysKeyboard );
+	input_AddSystemDevice( GUID_SysMouse );
+
+	if( M17Pad_Available() )
+	{
+		DIDEVICEINSTANCE padInstance;
+
+		M17Pad_GetInstance( &padInstance );
+		DeviceEnumCallback( &padInstance, NULL );
+	}
+
+	// M-16: raw input for the mouse axes.
+	M16Raw_Start( g_InputHWND );
+#else
 	// Enumerate devices so we know what's there.
 	g_pDirectInput->EnumDevices( 0, DeviceEnumCallback, NULL, DIEDFL_ATTACHEDONLY );
+#endif
 
 	return TRUE;
 }
@@ -1166,6 +1235,9 @@ static void input_ListDevices(InputMgr *pMgr)
 	if(!g_pDirectInput)
 	{
 		dsi_ConsolePrint("Input not initialized");
+#ifdef KISSSRC_MODERN
+		return;		// M-B30
+#endif
 	}
 
 	dsi_ConsolePrint("------------ Input devices ------------");
@@ -1219,7 +1291,12 @@ static BOOL input_EnableDevice( InputMgr *pMgr, char *pDeviceName )
 			theGuid = GUID_SysKeyboard;
 		}
 
+#ifdef KISSSRC_MODERN
+		// M-17: ##gamepad is ours, not a DirectInput device.
+		hResult = M17Pad_CreateDevice( g_pDirectInput, theGuid, &pDIDevice );
+#else
 		hResult = g_pDirectInput->CreateDevice( theGuid, &pDIDevice, NULL );
+#endif
 		if( hResult != DI_OK )
 			return FALSE;
 
@@ -1231,6 +1308,9 @@ static BOOL input_EnableDevice( InputMgr *pMgr, char *pDeviceName )
 			pDIDevice->Release();
 			return FALSE;
 		}
+#ifdef KISSSRC_MODERN
+		pDIDevice->Release();		// M-B30: m_pDevice has its own reference
+#endif
 
 		// KISS: the version of Windows 2000 and later. The game does not use it.
 		if( LOBYTE(LOWORD(GetVersion())) == 5 )
@@ -1316,6 +1396,25 @@ static void input_ReadInput( InputMgr *pMgr, DBYTE *pActionsOn, float axisOffset
 	long delta;
 	GPOS pos;
 	CTriggerActionConsoleVar* pTrigConVar;
+#ifdef KISSSRC_MODERN
+	BOOL bRawMouse, bRawGiven, bRawWheel;
+	LONG rawDX, rawDY, rawDZ;
+	DWORD iRaw;
+
+	// M-16: the raw motion of the mouse since the last frame.
+	rawDX = rawDY = rawDZ = 0;
+	bRawGiven = bRawWheel = FALSE;
+	bRawMouse = M16Raw_IsActive( g_pInputConsoleState );
+	if( bRawMouse )
+	{
+		M16Raw_Take( &rawDX, &rawDY );
+
+		// M-19: and the wheel, when raw input gives it.
+		bRawWheel = M16Raw_TakeWheel( &rawDZ );
+	}
+	else
+		M16Raw_Reset();
+#endif
 
 	// clear the axis array
 	axisOffsets[0] = axisOffsets[1] = axisOffsets[2] = 0.0f;
@@ -1339,8 +1438,15 @@ static void input_ReadInput( InputMgr *pMgr, DBYTE *pActionsOn, float axisOffset
 		while( pDevice->m_pDevice )
 		{
 			// Check for JoystickDisable..
+#ifdef KISSSRC_MODERN
+			// M-17: JoystickDisable is for the DirectInput joysticks. It
+			// does not apply to ##gamepad.
+			if(LOBYTE(pDevice->m_DeviceType) == DIDEVTYPE_JOYSTICK && g_CV_JoystickDisable && !M17Pad_IsPad(pDevice->m_InstanceGuid))
+				break;
+#else
 			if(LOBYTE(pDevice->m_DeviceType) == DIDEVTYPE_JOYSTICK && g_CV_JoystickDisable)
 				break;
+#endif
 
 			dwFrameTime = dwTickCount - pDevice->m_dwLastTime;
 
@@ -1391,6 +1497,17 @@ static void input_ReadInput( InputMgr *pMgr, DBYTE *pActionsOn, float axisOffset
 				// get the trigger associated with this event
 				pTrigger = pDevice->m_TriggerTable[data[i].dwOfs >> 2];
 
+#ifdef KISSSRC_MODERN
+				// M-16: raw input gives the X and Y axes of the mouse.
+				if(bRawMouse && pDevice->m_bSysMouse && pTrigger &&
+					(pTrigger->m_diGuid == GUID_XAxis || pTrigger->m_diGuid == GUID_YAxis))
+					continue;
+
+				// M-19: and the wheel, when it gives the wheel.
+				if(bRawWheel && pDevice->m_bSysMouse && pTrigger && pTrigger->m_diGuid == GUID_ZAxis)
+					continue;
+
+#endif
 				if(g_CV_InputDebug)
 				{
 					dsi_ConsolePrint("%s (%s) generated %d", pTrigger->m_TriggerName, pTrigger->m_RealName, data[i].dwData);
@@ -1435,6 +1552,22 @@ static void input_ReadInput( InputMgr *pMgr, DBYTE *pActionsOn, float axisOffset
 					pTrigger->m_fRate = pTrigger->m_dwTimeLeft * pTrigger->m_fRate;
 				}
 
+#ifdef KISSSRC_MODERN
+				// M-B31 (docs/MODERN.md): the time stamp can be before the
+				// last time of the device. At a high frame rate the time
+				// of the frame can be 0, and retail then divides by a time
+				// of 0.
+				dwTime = data[i].dwTimeStamp - pTrigger->m_dwLastTimeStamp;
+				if((long)dwTime < 0)
+					dwTime = 0;
+				if(pTrigger->m_dwTimeLeft < dwFrameTime*2 || pTrigger->m_dwTimeLeft + dwTime == 0)
+				{
+					if(dwTime <= (DWORD)g_CV_InputRate)
+						dwTime = g_CV_InputRate;
+					if(pTrigger->m_dwTimeLeft + dwTime == 0)
+						dwTime = 1;
+				}
+#else
 				if(pTrigger->m_dwTimeLeft < dwFrameTime*2)
 				{
 					dwTime = data[i].dwTimeStamp - pTrigger->m_dwLastTimeStamp;
@@ -1445,6 +1578,7 @@ static void input_ReadInput( InputMgr *pMgr, DBYTE *pActionsOn, float axisOffset
 				{
 					dwTime = data[i].dwTimeStamp - pTrigger->m_dwLastTimeStamp;
 				}
+#endif
 
 				pTrigger->m_dwTimeLeft += dwTime;
 				pTrigger->m_dwLastTimeStamp = data[i].dwTimeStamp;
@@ -1462,6 +1596,38 @@ static void input_ReadInput( InputMgr *pMgr, DBYTE *pActionsOn, float axisOffset
 			}
 
 
+#ifdef KISSSRC_MODERN
+			// M-16: all of the raw motion of the frame goes to the X and
+			// Y axis triggers of the mouse in one step, with no spread
+			// over the time. The first pass of the frame gets it; the
+			// passes after it get 0.
+			if(bRawMouse && pDevice->m_bSysMouse)
+			{
+				for(iRaw = 0; iRaw < MAX_OBJECT_BINDINGS; iRaw++)
+				{
+					pTrigger = pDevice->m_TriggerTable[iRaw];
+					if(!pTrigger || pTrigger->m_InputType != Input_RelAxis)
+						continue;
+
+					if(pTrigger->m_diGuid == GUID_XAxis)
+						pTrigger->m_State = (DWORD)(rawDX * STATE_SCALE);
+					else if(pTrigger->m_diGuid == GUID_YAxis)
+						pTrigger->m_State = (DWORD)(rawDY * STATE_SCALE);
+					else if(bRawWheel && pTrigger->m_diGuid == GUID_ZAxis)
+						pTrigger->m_State = (DWORD)(rawDZ * STATE_SCALE);	// M-19
+					else
+						continue;
+
+					pTrigger->m_bInterpolating = FALSE;
+					pTrigger->m_dwTimeLeft = 0;
+					pTrigger->m_fRate = 0.0f;
+				}
+
+				rawDX = rawDY = rawDZ = 0;
+				bRawGiven = TRUE;
+			}
+
+#endif
 			// Go thru each trigger and check the state.
 			for(pos=pDevice->m_Triggers; pos; )
 			{
@@ -1655,6 +1821,15 @@ static void input_ReadInput( InputMgr *pMgr, DBYTE *pActionsOn, float axisOffset
 
 		pDevice = pDevice->m_pNext;
 	}
+#ifdef KISSSRC_MODERN
+
+	// M-16: the mouse was not read in this frame (an error of
+	// DirectInput): its raw motion goes to the next frame.
+	if( bRawMouse && !bRawGiven && (rawDX || rawDY) )
+		M16Raw_PutBack( rawDX, rawDY );
+	if( bRawWheel && !bRawGiven && rawDZ )
+		M16Raw_PutBackWheel( rawDZ );		// M-19
+#endif
 }
 
 
@@ -1692,6 +1867,11 @@ static DRESULT input_ClearInput()
 {
 	DeviceDef *pDevice;
 
+#ifdef KISSSRC_MODERN
+	// M-16: the raw motion from before (a focus change) is not used.
+	M16Raw_Reset();
+
+#endif
 	pDevice = g_pDeviceHead;
 	while( pDevice )
 	{
@@ -1825,6 +2005,10 @@ static BOOL input_AddBinding(InputMgr *pMgr,
 		{
 			// make a new console var
 			pConVar = new CTriggerActionConsoleVar;
+#ifdef KISSSRC_MODERN
+			if( !pConVar )
+				return FALSE;		// M-B30
+#endif
 
 			// add to list of console vars for trigger actions
 			pConVar->m_pNext = g_lstTriggerActionConsoleVariables;
@@ -1834,6 +2018,13 @@ static BOOL input_AddBinding(InputMgr *pMgr,
 
 	// Add the action.
 	pAction = new TriggerAction;
+#ifdef KISSSRC_MODERN
+	if( !pAction )
+	{
+		delete pConVar;		// M-B30
+		return FALSE;
+	}
+#endif
 	pAction->m_pNext = pTrigger->m_pActionHead;
 	pAction->m_RangeLow = rangeLow;
 	pAction->m_RangeHigh = rangeHigh;
@@ -1973,6 +2164,22 @@ void input_SaveBindings( FILE *fp )
 			{
 				pTrigger = pDevice->m_Triggers.GetNext(triggerPos);
 
+#ifdef KISSSRC_MODERN
+				// M-B34 (docs/MODERN.md): write the parts to the file.
+				// Retail joins them in str (1024 bytes) with no test of
+				// the length, and then uses str as a format string.
+				fprintf(fp, "rangebind \"%s\" \"%s\" ", pDeviceName, pTrigger->m_RealName);
+
+				for( pAction = pTrigger->m_pActionHead; pAction; pAction = pAction->m_pNext )
+				{
+					if(pAction->m_pAction)
+						fprintf( fp, "%f %f \"%s\" ", pAction->m_RangeLow, pAction->m_RangeHigh, pAction->m_pAction->m_ActionName );
+					else if(pAction->m_pConsoleString)
+						fprintf( fp, "%f %f \"*%s\" ", pAction->m_RangeLow, pAction->m_RangeHigh, pAction->m_pConsoleString );
+				}
+
+				fprintf( fp, "\n" );
+#else
 				sprintf(str, "rangebind \"%s\" \"%s\" ", pDeviceName, pTrigger->m_RealName);
 
 				pAction = pTrigger->m_pActionHead;
@@ -1991,6 +2198,7 @@ void input_SaveBindings( FILE *fp )
 
 				strcat( str, "\n" );
 				fprintf( fp, str );
+#endif
 
 				if( (pTrigger->m_fRangeScaleMin != 0.0f) || (pTrigger->m_fRangeScaleMax != 0.0f)  || (pTrigger->m_fRangeScalePreCenterOffset != 0.0f))
 					fprintf( fp, "rangescale \"%s\" \"%s\" %f %f %f %f\n", pDeviceName, pTrigger->m_RealName, pTrigger->m_Scale, pTrigger->m_fRangeScaleMin, pTrigger->m_fRangeScaleMax, pTrigger->m_fRangeScalePreCenterOffset );
@@ -2102,6 +2310,11 @@ static DeviceBinding* input_GetDeviceBindings ( DDWORD nDevice )
 				{
 					// RETAIL BUG: pBinding is not in the list yet, so
 					// it is not freed.
+#ifdef KISSSRC_MODERN
+					pBinding->pActionHead = pActionHead;	// M-B30
+					pBinding->pNext = pBindingsHead;
+					pBindingsHead = pBinding;
+#endif
 					input_FreeDeviceBindings(pBindingsHead);
 					return NULL;
 				}
@@ -2425,6 +2638,16 @@ static BOOL input_EndDeviceTrack()
 			}
 			else
 			{
+#ifdef KISSSRC_MODERN
+				// M-B30: retail keeps the list of a device that was on
+				// before, and the next track loses it.
+				if( pDef->m_pTrackObjects )
+				{
+					delete [] pDef->m_pTrackObjects;
+					pDef->m_pTrackObjects = NULL;
+				}
+
+#endif
 				// re-setup the device
 				input_SetupDeviceFormats( pDef );
 			}

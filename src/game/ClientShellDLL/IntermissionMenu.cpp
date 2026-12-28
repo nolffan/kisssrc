@@ -356,7 +356,11 @@ void IntermissionMenu::LoadPictures()
 		g_pClientDE->OptimizeSurface(m_hRealmGlows[1], hColor);
 	m_hRealmGlows[2] = g_pClientDE->CreateSurfaceFromBitmap("interface/worldmap/int_air_glow.pcx");
 	if(m_hRealmGlows[2])
+#ifdef KISSSRC_MODERN
+		g_pClientDE->OptimizeSurface(m_hRealmGlows[2], hColor);
+#else
 		g_pClientDE->OptimizeSurface(m_hRealmGlows[3], hColor);	// The wrong picture. (Retail.)
+#endif
 	m_hRealmGlows[3] = g_pClientDE->CreateSurfaceFromBitmap("interface/worldmap/int_fire_glow.pcx");
 	if(m_hRealmGlows[3])
 		g_pClientDE->OptimizeSurface(m_hRealmGlows[3], hColor);

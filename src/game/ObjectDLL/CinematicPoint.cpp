@@ -43,8 +43,20 @@ CCinematicPoint::CCinematicPoint(DBYTE nType) : CBaseClass(nType)
 
 CCinematicPoint::~CCinematicPoint()
 {
+#ifdef KISSSRC_MODERN
+	// (retail clears the full list)
+	for(CCinematicPoint **ppPoint = &s_pFirst; *ppPoint; ppPoint = &(*ppPoint)->m_pNext)
+	{
+		if(*ppPoint == this)
+		{
+			*ppPoint = m_pNext;
+			break;
+		}
+	}
+#else
 	// This clears the full list.
 	ClearCinematicPoints();
+#endif
 }
 
 

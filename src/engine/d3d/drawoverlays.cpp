@@ -114,6 +114,10 @@ static inline void d3d_DrawPanPoly(WorldPoly *pPoly)
 		D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 
 	pRef = d3d_QueuePolyGroup(pPoly, &g_pPolyGroups, POLYGROUP_TEXTURE);
+#ifdef KISSSRC_MODERN
+	if(!pRef)
+		return;
+#endif
 	pRef->m_iVert = g_nTLVertPool14;
 	pRef->m_nVerts = nVerts;
 	pRef->m_bTransform = (pVerts != verts);
@@ -249,9 +253,15 @@ void d3d_LightPoly(WorldPoly *pPoly, ClipVert *pVerts, int nVerts)
 			oneOverRadius = 1.0f / ((DynamicLight*)pLight)->m_LightRadius;
 
 			pOut = pVerts;
+#ifdef KISSSRC_MODERN
+			for(i=(DWORD)nVerts; i > 0; i--)
+			{
+				VEC_SUB(vDelta, pOut->m_vPos, vLightPos);
+#else
 			for(i=pPoly->m_nVertices; i > 0; i--)
 			{
 				VEC_SUB(vDelta, pOut->m_vPos, vLightPos);
+#endif
 				distSqr = VEC_MAGSQR(vDelta);
 				if(distSqr < radiusSqr)
 				{

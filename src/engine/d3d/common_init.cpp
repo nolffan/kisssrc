@@ -184,6 +184,13 @@ void d3d_ListDevices()
 
 void* d3d_GetHook(char *pHook)
 {
+#ifdef KISSSRC_MODERN
+	// M-7: the movies get stand-ins for the 32-bit screen.
+	void *pModernHook = d3dm_GetHook(pHook);
+	if(pModernHook)
+		return(pModernHook);
+
+#endif
 	if(strcmp(pHook, "LPDIRECTDRAW") == 0)
 		return(g_pDirectDraw);
 	else if(strcmp(pHook, "BACKBUFFER") == 0)
@@ -201,6 +208,9 @@ void* d3d_GetHook(char *pHook)
 
 void d3d_TermDirectDraw()
 {
+#ifdef KISSSRC_MODERN
+	d3dm_Term();
+#endif
 	ShowCursor(TRUE);
 	d3d_TermD3D();
 
@@ -332,7 +342,13 @@ extern "C" RMode* GetSupportedModes()
 			if(pDD->QueryInterface(IID_IDirectDraw4, (LPVOID*)&pDD4) == DD_OK)
 			{
 				g_pEnumDevice = pDevice;
+#ifdef KISSSRC_MODERN
+				// M-5: each size one time, in order.
+				pDD4->EnumDisplayModes(0, NULL, NULL, d3dm_EnumModesCallback);
+				d3dm_EndDeviceModes();
+#else
 				pDD4->EnumDisplayModes(0, NULL, NULL, d3d_EnumModesCallback);
+#endif
 				pDD4->Release();
 			}
 
@@ -413,6 +429,9 @@ extern "C" void RenderDLLSetup(RenderStruct *pStruct)
 	pStruct->SetShadowTexture = d3d_SetShadowTexture;
 	pStruct->SetSkyBoxTextures = d3d_SetSkyBoxTextures;
 	pStruct->UnknownF8 = d3d_UnknownF8;
+#ifdef KISSSRC_MODERN
+	d3dm_SetupPerf(pStruct);
+#endif
 }
 
 
@@ -430,6 +449,9 @@ static inline D3DDeviceInfo* d3d_FindDevice(char *pName)
 	D3DDeviceInfo *pTest;
 
 	strncpy(deviceName, pName, sizeof(deviceName));
+#ifdef KISSSRC_MODERN
+	deviceName[sizeof(deviceName)-1] = 0;
+#endif
 	MyStrUpr(deviceName);
 
 	for(pCur=g_Devices.m_pNext; pCur != &g_Devices; pCur=pCur->m_pNext)
@@ -437,6 +459,9 @@ static inline D3DDeviceInfo* d3d_FindDevice(char *pName)
 		pTest = (D3DDeviceInfo*)pCur->m_pData;
 
 		strncpy(testName, pTest->m_Name, sizeof(testName));
+#ifdef KISSSRC_MODERN
+		testName[sizeof(testName)-1] = 0;
+#endif
 		MyStrUpr(testName);
 		if(strcmp(deviceName, testName) == 0)
 			return(pTest);
@@ -512,7 +537,12 @@ int d3d_Init(RenderStructInit *pInit)
 	g_bSysMem = (DWORD)g_pStruct->GetParameterValueFloat(g_pStruct->GetParameter("SysMem"));
 
 	g_hWnd = pInit->m_hWnd;
+#ifdef KISSSRC_MODERN
+	// M-5: the depth of the mode (32 by default).
+	g_ScreenBitDepth = d3dm_GetBitDepth(pInit);
+#else
 	g_ScreenBitDepth = 16;
+#endif
 	g_bNoLightmaps = 0;
 	g_SurfaceMemFlag = DDSCAPS_VIDEOMEMORY;
 	g_ScreenScaleX = g_ScreenScaleY = 1;
@@ -575,6 +605,12 @@ int d3d_Init(RenderStructInit *pInit)
 	g_bWarbleScaleSet = 0;
 	g_WarbleTable.Reset();
 
+#ifdef KISSSRC_MODERN
+	// M-6: a window with a frame, a borderless window, or full screen.
+	if(!d3d_IsNullRender())
+		d3dm_PlaceWindow(pInit);
+	else
+#endif
 	if(g_bWindowed || d3d_IsNullRender())
 	{
 		// 1.0 centers the window on the desktop. KISS reads the size of the
@@ -595,7 +631,11 @@ int d3d_Init(RenderStructInit *pInit)
 		SetWindowPos(g_hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE|SWP_NOSIZE);
 	}
 
+#ifdef KISSSRC_MODERN
+	if(!d3dm_InitScreen() && !d3d_InitScreenFormat(g_pFrontBuffer))
+#else
 	if(!d3d_InitScreenFormat(g_pFrontBuffer))
+#endif
 	{
 		d3d_Term();
 		AddDebugMessage(0, "Unknown DirectDraw surface format.");

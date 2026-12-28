@@ -2716,7 +2716,14 @@ void CBaseMonster::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)
 	g_pServerDE->WriteToMessageByte(hWrite, m_Unknown2bc);
 	g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)m_nState);
 	g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)m_Unknown2c4);
+#ifdef KISSSRC_MODERN
+	// (bit 7: two values follow, which retail does not save)
+	g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)(m_nSavedState | 0x80));
+	SaveFloat(hWrite, m_fPathRetryTime);
+	SaveFloat(hWrite, m_fGibDamage);
+#else
 	g_pServerDE->WriteToMessageByte(hWrite, (DBYTE)m_nSavedState);
+#endif
 }
 
 
@@ -2797,7 +2804,17 @@ void CBaseMonster::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 	LoadBool(hRead, &m_Unknown2bc);
 	m_nState = g_pServerDE->ReadFromMessageByte(hRead);
 	m_Unknown2c4 = g_pServerDE->ReadFromMessageByte(hRead);
+#ifdef KISSSRC_MODERN
 	m_nSavedState = g_pServerDE->ReadFromMessageByte(hRead);
+	if(m_nSavedState & 0x80)
+	{
+		m_nSavedState &= 0x7f;
+		m_fPathRetryTime = g_pServerDE->ReadFromMessageFloat(hRead);
+		m_fGibDamage = g_pServerDE->ReadFromMessageFloat(hRead);
+	}
+#else
+	m_nSavedState = g_pServerDE->ReadFromMessageByte(hRead);
+#endif
 
 	if(m_nState == MSTATE_DEAD)
 		g_DeadList.Add(m_hObject, true);

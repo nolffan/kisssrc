@@ -11,6 +11,41 @@
 // Includes....
 #include <windows.h>
 #include "gamespymgr.h"
+#ifdef KISSSRC_MODERN
+#include <stdio.h>
+#include "dedserver.h"
+#include "../modern/gamespy/master.h"
+
+extern "C" struct sockaddr_in qr_modern_masters[M18_MAX_MASTERS];
+extern "C" int qr_modern_num_masters;
+
+// The masters of the variable MasterServer (docs/MODERN.md, M-18).
+static void FindMasters()
+{
+	char sSetting[256];
+	char sHost[M18_MASTER_LEN];
+	unsigned long nIP;
+	int nPort;
+
+	sSetting[0] = 0;
+	g_Server.GetVar("MasterServer", sSetting, sizeof(sSetting) - 1);
+	sSetting[sizeof(sSetting) - 1] = 0;
+	qr_modern_num_masters = 0;
+	for (int i = 0; i < M18_MAX_MASTERS && M18_GetMaster(sSetting, i, sHost, sizeof(sHost)); i++)
+	{
+		if (!M18_Resolve(sHost, M18_HEARTBEAT_PORT, &nIP, &nPort))
+		{
+			printf("The master server %s has no address.\n", sHost);
+			continue;
+		}
+		struct sockaddr_in *pAddr = &qr_modern_masters[qr_modern_num_masters++];
+		memset(pAddr, 0, sizeof(*pAddr));
+		pAddr->sin_family = AF_INET;
+		pAddr->sin_port = htons((unsigned short)nPort);
+		pAddr->sin_addr.s_addr = nIP;
+	}
+}
+#endif
 
 
 #define GAMESPY_GAME_NAME	"kiss"
@@ -52,6 +87,9 @@ void CGameSpyMgr::Init(const char *sIP, int nPort, qr_querycallback_t pBasicFn, 
 	sKey[6] = 0;
 
 	qr_init(NULL, sIP, nPort, GAMESPY_GAME_NAME, sKey, m_pBasicFn, m_pInfoFn, m_pRulesFn, m_pPlayersFn, NULL);
+#ifdef KISSSRC_MODERN
+	FindMasters();
+#endif
 
 	m_bInitted = TRUE;
 }

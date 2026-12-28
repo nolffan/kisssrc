@@ -178,6 +178,10 @@ void d3d_SetGamma()
 			g_pD3DDevice->SetTextureStageState(0, D3DTSS_MINFILTER, g_CV_Bilinear ? D3DTFN_LINEAR : D3DTFN_POINT);
 			g_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, g_CV_Bilinear ? D3DTFG_LINEAR : D3DTFG_POINT);
 			g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_POINT);
+#ifdef KISSSRC_MODERN
+			// M-8: trilinear and anisotropic filtering.
+			d3dm_SetFilters(TRUE);
+#endif
 			g_bBilinearSet = TRUE;
 			g_LastBilinear = g_CV_Bilinear;
 		}
@@ -654,6 +658,9 @@ DBOOL d3d_Start3D()
 	if(hResult == D3D_OK)
 	{
 		g_bIn3D = TRUE;
+#ifdef KISSSRC_MODERN
+		d3dm_SetFilters(FALSE);
+#endif
 		return(TRUE);
 	}
 

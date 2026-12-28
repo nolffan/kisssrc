@@ -310,7 +310,11 @@ void CStrutterFire::InitialUpdate(int nType)
 		m_fYawRate = m_vTurnRate.y;
 
 		// Each one has a different size and color.
+#ifdef KISSSRC_MODERN
+		float fScale = Random(1.0f, 1.1f);
+#else
 		float fScale = Random(1.1f, 1.0f);
+#endif
 		g_pServerDE->GetModelAnimUserDims(m_hObject, &m_vMin, &m_vMax, g_pServerDE->GetModelAnimation(m_hObject));
 		VEC_MULSCALAR(m_vMin, m_vMin, fScale);
 		VEC_MULSCALAR(m_vMax, m_vMax, fScale);

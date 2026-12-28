@@ -30,8 +30,16 @@ void BloodSplatCreator::Create(ObjectRef &object, DBYTE nId, HMESSAGEREAD hMessa
 	g_pClientDE->ReadFromMessageCompPosition(hMessage, &vPos);
 	g_pClientDE->ReadFromMessageCompVector(hMessage, &vVel);
 	g_pClientDE->ReadFromMessageCompVector(hMessage, &vDir);
+#ifdef KISSSRC_MODERN
+	if(!GORE_LEVEL())
+	{
+		g_TickCounters.Stop(g_nBloodSplatTicks);
+		return;
+	}
+#else
 	if(!GORE_LEVEL())
 		return;
+#endif
 	g_TickCounters.Stop(g_nBloodSplatTicks);
 }
 

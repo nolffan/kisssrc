@@ -335,8 +335,13 @@ bool LoadGameMenu::OnKey(int nKey, bool bFirst)
 
 	if(nKey == VK_RETURN || nKey == VK_LBUTTON)
 	{
+#ifdef KISSSRC_MODERN
+		if(nKey == VK_LBUTTON && !IsMouseOverItem())
+			return true;
+#else
 		if(!IsMouseOverItem())
 			return true;
+#endif
 		m_Items[m_nButton].OnClick(true);
 
 		if(m_bInList == true && nKey == VK_RETURN && m_nButton == LOADGAMEMENU_BACK)
@@ -665,7 +670,12 @@ bool LoadGameMenu::IsGame(char *pName)
 	char sExt[_MAX_EXT];
 
 	sprintf(sFolder, "save\\%s\\%s", g_pSettings->m_Group0444[1].m_Text, pName);
+#ifdef KISSSRC_MODERN
+	FileEntry *pFiles = g_pClientDE->GetFileList(sFolder);
+	for(FileEntry *pFile=pFiles; pFile; pFile=pFile->m_pNext)
+#else
 	for(FileEntry *pFile=g_pClientDE->GetFileList(sFolder); pFile; pFile=pFile->m_pNext)
+#endif
 	{
 		if(pFile->m_Type == TYPE_FILE)
 		{
@@ -674,6 +684,10 @@ bool LoadGameMenu::IsGame(char *pName)
 				bGame = file.Load(pName, g_pSettings->m_Group0444[1].m_Text, 0, 4);
 		}
 	}
+#ifdef KISSSRC_MODERN
+	if(pFiles)
+		g_pClientDE->FreeFileList(pFiles);
+#endif
 	return bGame;
 }
 
@@ -701,6 +715,10 @@ void LoadGameMenu::FillGames()
 			}
 		}
 	}
+#ifdef KISSSRC_MODERN
+	if(pFiles)
+		g_pClientDE->FreeFileList(pFiles);
+#endif
 	FillList();
 }
 

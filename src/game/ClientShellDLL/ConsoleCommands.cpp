@@ -268,7 +268,11 @@ static void LeakFile(int argc, char **argv)
 {
 	char name[0x104];
 
+#ifdef KISSSRC_MODERN
+	if(argc < 1)
+#else
 	if(argc < 0)
+#endif
 	{
 		g_pClientDE->CPrint("LeakFile <filename>");
 		return;

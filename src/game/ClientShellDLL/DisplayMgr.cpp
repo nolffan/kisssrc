@@ -5,8 +5,28 @@
 #include "DisplayMgr.h"
 #include "Settings.h"
 #include "StrCopy.h"
+#ifdef KISSSRC_MODERN
+#include "ClientShell.h"
+#define M22_UISCALE_IMPLEMENTATION
+#include "../../modern/cshell/displaymenu.h"
+#include "../../modern/cshell/space.h"
+#endif
 
 
+#ifdef KISSSRC_MODERN
+void ModernSpace::UpdateDisplay()
+{
+	DisplayMgr *pDisplay = g_pClientShell ? g_pClientShell->m_pDisplay : 0;
+	if(!pDisplay)
+		return;
+
+	DRect rect;
+	pDisplay->m_hScreen = g_pClientDE->GetScreenSurface();
+	pDisplay->GetScreenRect(&rect);
+}
+
+
+#endif
 DisplayMgr::DisplayMgr()
 {
 	Reset();
@@ -93,6 +113,9 @@ int DisplayMgr::RestoreMode(int nReason)
 
 	if(nReason == 1)
 		nReason = 0;
+#ifdef KISSSRC_MODERN
+	ModernRestoreWindow();
+#endif
 
 	g_pSettings->SetFloat(SETTINGS_DISPLAY, 5, m_bOldWindowed == true ? 1.0f : 0.0f);
 	m_nReason = nReason;
@@ -139,6 +162,9 @@ void DisplayMgr::ShowTitle(HLOCALOBJ hCamera)
 
 	DDWORD nWidth, nHeight;
 	DRect rcTitle;
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+#endif
 
 	g_pClientDE->GetSurfaceDims(hTitle, &nWidth, &nHeight);
 	rcTitle.top = 0;

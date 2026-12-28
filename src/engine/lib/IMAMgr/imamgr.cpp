@@ -405,7 +405,11 @@ BOOL CIMAMgr::InitInstruments(char *szDLSFile, char *szStyleFile)
 
 	int iPersonality = 0;
 	BOOL bRet = TRUE;
+#ifdef KISSSRC_MODERN
+	while (iPersonality < 8 && m_pPersonalities[iPersonality] && bRet)
+#else
 	while (m_pPersonalities[iPersonality] && bRet && iPersonality < 8)
+#endif
 	{
 		HRESULT hr = m_pPersonalities[iPersonality]->Load(0);
 		if (FAILED(hr)) bRet = FALSE;
@@ -414,7 +418,11 @@ BOOL CIMAMgr::InitInstruments(char *szDLSFile, char *szStyleFile)
 		{
 			IAAPersonality *pPrev = m_pPersonalities[iPersonality];
 			iPersonality++;
+#ifdef KISSSRC_MODERN
+			if (iPersonality < 8) m_pPersonalities[iPersonality] = pStyle->GetNextPersonality(pPrev);
+#else
 			m_pPersonalities[iPersonality] = pStyle->GetNextPersonality(pPrev);
+#endif
 		}
 	}
 
@@ -525,6 +533,9 @@ CMotif* CIMAMgr::GetMotif(char *szName)
 	IAAStyle *pStyle = m_pCurSong->m_pSection->GetStyle();
 	if (!pStyle) return(NULL);
 
+#ifdef KISSSRC_MODERN
+	pMotif = NULL;
+#endif
 	IAAMotif *pAAMotif = pStyle->FindMotif(szName);
 	pStyle->Release();
 

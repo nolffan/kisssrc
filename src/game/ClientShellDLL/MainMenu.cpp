@@ -59,8 +59,13 @@ void MainMenu::Load()
 	if(m_hBracketOn)
 		m_pClientDE->GetSurfaceDims(m_hBracketOn, &m_nBracketWidth, &m_nBracketHeight);
 	// Retail looks at the size of the wrong picture.
+#ifdef KISSSRC_MODERN
+	if(m_hBracketOff)
+		m_pClientDE->GetSurfaceDims(m_hBracketOff, &m_nBracketWidth, &m_nBracketHeight);
+#else
 	if(m_hBracketOff)
 		m_pClientDE->GetSurfaceDims(m_hBracketOn, &m_nBracketWidth, &m_nBracketHeight);
+#endif
 	m_bBracketOn = false;
 
 	m_Buttons[MAINMENU_GAME].LoadGlow("menu/main_g_n.pcx", "menu/main_g_mo.pcx", "menu/main_g_s.pcx", "menu/main_g_glow.pcx");

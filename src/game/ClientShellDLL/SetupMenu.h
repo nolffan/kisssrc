@@ -10,6 +10,9 @@
 #include "KeysMenu.h"
 #include "MouseMenu.h"
 #include "DisplayMenu.h"
+#ifdef KISSSRC_MODERN
+#include "../../modern/cshell/displaymenu.h"
+#endif
 #include "SoundMenu.h"
 #include "PreferencesMenu.h"
 #include "JoystickMenu.h"
@@ -48,7 +51,11 @@ class SetupMenu : public Menu
 		MenuControl		m_Items[NUM_SETUPMENU_ITEMS];	// +0x64
 		KeysMenu		m_KeysMenu;			// +0x710
 		MouseMenu		m_MouseMenu;			// +0x12c4
+#ifdef KISSSRC_MODERN
+		ModernDisplayMenu	m_DisplayMenu;
+#else
 		DisplayMenu		m_DisplayMenu;			// +0x1350
+#endif
 		SoundMenu		m_SoundMenu;			// +0x623c
 		PreferencesMenu		m_PreferencesMenu;			// +0x62c4
 		JoystickMenu		m_JoystickMenu;			// +0x6b80

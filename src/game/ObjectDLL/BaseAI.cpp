@@ -425,8 +425,13 @@ float CBaseAI::CanSeeObject(HOBJECT hObject, bool bCheckCone)
 	float fRange = m_fSightRange - fNear;
 	float fScale;
 
+#ifdef KISSSRC_MODERN
+	if(fDist <= fNear)
+		fScale = 1.0f;
+#else
 	if(fNear <= fDist)
 		fScale = 1.0f;
+#endif
 	else if(fRange == 0.0f)
 		fScale = 0.5f;
 	else

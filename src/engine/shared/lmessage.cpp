@@ -56,8 +56,15 @@ class MainWorld;
 // PACKETFLAG_NOREWIND is set.
 inline void lmsg_AfterRead(LMessageImpl *pMsg)
 {
+#ifdef KISSSRC_MODERN
+	// M-B35: not after a read past the end. The next reads must also give
+	// 0, not the start of the message.
+	if(pMsg->m_pPacket->BytesLeft() <= 0 &&
+		!(pMsg->m_pPacket->m_Flags & (PACKETFLAG_NOREWIND | PACKETFLAG_READOVERFLOW)))
+#else
 	if(pMsg->m_pPacket->BytesLeft() <= 0 &&
 		!(pMsg->m_pPacket->m_Flags & PACKETFLAG_NOREWIND))
+#endif
 	{
 		pMsg->m_pPacket->m_Pos = 1;
 	}
@@ -184,8 +191,23 @@ DRESULT LMessageImpl::ReadHStringFL(HSTRING &hString)
 		}
 		else
 		{
+#ifdef KISSSRC_MODERN
+			// M-B35: the string must stop in the message. The next
+			// position comes from the length, as in retail.
+			int nextPos;
+
+			nextPos = (int)m_pPacket->m_Pos + len;
+			hString = str_CreateStringAnsi(m_pPacket->ReadStringPtr());
+			if(nextPos > (int)m_pPacket->m_DataLen)
+			{
+				m_pPacket->m_Flags |= PACKETFLAG_READOVERFLOW;
+				nextPos = m_pPacket->m_DataLen;
+			}
+			m_pPacket->m_Pos = (D_WORD)nextPos;
+#else
 			hString = str_CreateStringAnsi((char*)&m_pPacket->m_Data[m_pPacket->m_Pos]);
 			m_pPacket->m_Pos += len;
+#endif
 		}
 	}
 
@@ -299,6 +321,15 @@ DRESULT LMessageImpl::ReadMessageFL(LMessage* &pMsg)
 		return LT_OK;
 	}
 
+#ifdef KISSSRC_MODERN
+	// M-B35: a length that is more than the message has.
+	if((int)len > m_pPacket->BytesLeft())
+	{
+		len = (m_pPacket->BytesLeft() > 0) ? (D_WORD)m_pPacket->BytesLeft() : 0;
+		m_pPacket->m_Flags |= PACKETFLAG_READOVERFLOW;
+	}
+
+#endif
 	while(len--)
 	{
 		ref->WriteType(m_pPacket->ReadType((DBYTE)0));
@@ -443,6 +474,10 @@ DRESULT LMessageImpl::WriteMessage(LMessage &msg)
 // Client 0x433380, server 0x10012e02.
 DRESULT LMessageImpl::ResetPos()
 {
+#ifdef KISSSRC_MODERN
+	// M-B35: a new start, thus no overrun now.
+	m_pPacket->m_Flags &= ~PACKETFLAG_READOVERFLOW;
+#endif
 	m_pPacket->m_Pos = 1;
 	return LT_OK;
 }

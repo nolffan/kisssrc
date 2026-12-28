@@ -63,8 +63,13 @@ void FireLight::Update(float fTime)
 			m_vFlicker.z = 1.0f;
 		g_pClientDE->SetObjectColor(m_hLight, m_vFlicker.x, m_vFlicker.y, m_vFlicker.z, 1.0f);
 		// Retail bug: this does not add the time, and thus the light changes in each frame.
+#ifdef KISSSRC_MODERN
+		m_fNextTime = g_pClientDE->GetTime() + Random(0.01f, 0.1f);
+	}
+#else
 		m_fNextTime = Random(0.01f, 0.1f);
 	}
+#endif
 }
 
 

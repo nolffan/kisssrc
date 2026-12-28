@@ -15,6 +15,9 @@
 #include "Sound.h"
 #include "VectorNorm.h"
 #include "WeaponMgr.h"
+#ifdef KISSSRC_MODERN
+#include "../../modern/cshell/frametime.h"
+#endif
 
 typedef char CheckZeroCannon[sizeof(ZeroCannonClientWeapon) == 0x3c0 ? 1 : -1];
 typedef char CheckZeroCannonShot[sizeof(ZeroCannonShot) == 0x180 ? 1 : -1];
@@ -158,7 +161,11 @@ void ZeroCannonClientWeapon::Update(float fTime, DVector *pPos, Rotation *pRot)
 
 	if(m_bAttacking)
 	{
+#ifdef KISSSRC_MODERN
+		m_fKick += ModernFrames(fTime) * 20.0f;
+#else
 		m_fKick += 20.0f;
+#endif
 		if(m_fKick > 84.0f)
 			m_fKick = 84.0f;
 	}
@@ -167,7 +174,11 @@ void ZeroCannonClientWeapon::Update(float fTime, DVector *pPos, Rotation *pRot)
 		m_fKick = 0.0f;
 		if(m_Unknown58 < 0.0f)
 		{
+#ifdef KISSSRC_MODERN
+			m_Unknown58 += ModernFrames(fTime) * 0.25f;
+#else
 			m_Unknown58 += 0.25f;
+#endif
 			if(m_Unknown58 > 0.0f)
 				m_Unknown58 = 0.0f;
 		}
@@ -483,6 +494,11 @@ bool ZeroCannonShot::Start(bool bServer)
 		_snprintf(name, sizeof(name)-1, "sounds/weapons/zerocannon/metalhit%d.wav", RandomInt(3) + 1);
 	else if(m_nHitFlags & HIT_RICOCHET)
 		_snprintf(name, sizeof(name)-1, g_ZeroCannon.m_pSounds[8 + RandomInt(6)]);
+#ifdef KISSSRC_MODERN
+	else
+		return true;
+	name[sizeof(name)-1] = 0;
+#endif
 	sound.Play3D(name, &m_vEnd, 1, SOUNDRADIUS_LARGE, 0);
 	return true;
 }

@@ -105,7 +105,11 @@ void wt_AddNodeObjects(ObjectTreeNode *pNode, LTObject ***pppList, int *pnObject
 		if (pObject->sd)
 			return;
 
+#ifdef KISSSRC_MODERN
+		if (*pppList + *pnObjects < g_pObjListEnd && pObject->m_FrameCode != g_pFindInfo->m_FrameCode)
+#else
 		if (*pppList < g_pObjListEnd && pObject->m_FrameCode != g_pFindInfo->m_FrameCode)
+#endif
 		{
 			(*pppList)[(*pnObjects)++] = pObject;
 		}

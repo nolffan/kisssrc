@@ -359,7 +359,11 @@ bool CMeanieBeanie::DamageLimb(DamageInfo damage, float fMin, float fMinDead, in
 	}
 
 	g_pServerDE->GetModelNodeHideStatus(m_hObject, "l_foot", &bNoLeftFoot);
+#ifdef KISSSRC_MODERN
+	g_pServerDE->GetModelNodeHideStatus(m_hObject, "r_foot", &bNoRightFoot);
+#else
 	g_pServerDE->GetModelNodeHideStatus(m_hObject, "l_foot", &bNoRightFoot);
+#endif
 	if(bNoRightFoot == true || bNoLeftFoot == true)
 		m_bCanHit = false;
 
@@ -920,8 +924,13 @@ void CMeanieBeanie::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)		// 0x10092
 	SaveFloat(hWrite, m_fNextHeight);
 	SaveFloat(hWrite, m_fHeight);
 	g_pServerDE->WriteToMessageByte(hWrite, m_nStrafe);
+#ifdef KISSSRC_MODERN
+	SaveFloat(hWrite, m_fNextStrafe);
+	SaveFloat(hWrite, m_fStrafeEnd);
+#else
 	SaveFloat(hWrite, m_fNextStrafe);
 	SaveFloat(hWrite, m_fNextStrafe);
+#endif
 	g_pServerDE->WriteToMessageByte(hWrite, m_bCanHit);
 }
 
@@ -935,8 +944,13 @@ void CMeanieBeanie::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)		// 0x10092be
 	m_fNextHeight = g_pServerDE->ReadFromMessageFloat(hRead);
 	m_fHeight = g_pServerDE->ReadFromMessageFloat(hRead);
 	m_nStrafe = g_pServerDE->ReadFromMessageByte(hRead);
+#ifdef KISSSRC_MODERN
+	m_fNextStrafe = g_pServerDE->ReadFromMessageFloat(hRead);
+	m_fStrafeEnd = g_pServerDE->ReadFromMessageFloat(hRead);
+#else
 	m_fNextStrafe = g_pServerDE->ReadFromMessageFloat(hRead);
 	m_fNextStrafe = g_pServerDE->ReadFromMessageFloat(hRead);
+#endif
 	m_bCanHit = g_pServerDE->ReadFromMessageByte(hRead);
 }
 

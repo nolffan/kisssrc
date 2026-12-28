@@ -10,6 +10,9 @@
 #include "NetClient.h"
 #include "Random.h"
 #include "Sound.h"
+#ifdef KISSSRC_MODERN
+#include "../../modern/cshell/frametime.h"
+#endif
 
 #define NUM_SOURCES			4
 
@@ -142,6 +145,9 @@ PickupItem::PickupItem()
 	m_fAngle = 0.0f;
 	m_bStill = false;
 	m_nStillFrames = 0;
+#ifdef KISSSRC_MODERN
+	m_fStillTime = 0.0f;
+#endif
 	VEC_INIT(m_vPos);
 	VEC_INIT(m_vLastPos);
 }
@@ -266,7 +272,15 @@ void PickupItem::Update(float fTime)
 		g_pClientDE->GetObjectPos(m_Object.m_hObject, &vNow);
 		if(VEC_DISTSQR(vNow, m_vLastPos) < 0.1f)
 		{
+#ifdef KISSSRC_MODERN
+			// The time of four frames at 30 frames in a second, and four
+			// frames. (At a high frame rate, an item at the start of its
+			// fall moves less than this distance in four frames.)
+			m_fStillTime += fTime;
+			if(++m_nStillFrames > 3 && m_fStillTime > 0.13f)
+#else
 			if(++m_nStillFrames > 3)
+#endif
 			{
 				m_vPos = vNow;
 				m_bStill = true;
@@ -274,8 +288,14 @@ void PickupItem::Update(float fTime)
 		}
 		else
 		{
+#ifdef KISSSRC_MODERN
 			m_vLastPos = vNow;
 			m_nStillFrames = 0;
+			m_fStillTime = 0.0f;
+#else
+			m_vLastPos = vNow;
+			m_nStillFrames = 0;
+#endif
 		}
 	}
 	if(m_bStill == true)

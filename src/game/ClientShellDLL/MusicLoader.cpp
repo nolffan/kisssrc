@@ -20,9 +20,24 @@ MusicLoader::MusicLoader()
 
 
 // RETAIL BUG: it does not release the objects and the critical section.
+#ifdef KISSSRC_MODERN
+MusicLoader::~MusicLoader()
+{
+	while(m_pObjects)
+	{
+		MusicObjectRef *pRef = m_pObjects;
+		m_pObjects = pRef->m_pNext;
+		if(pRef->m_pObject)
+			pRef->m_pObject->Release();
+		delete pRef;
+	}
+	DeleteCriticalSection(&m_CriticalSection);
+}
+#else
 MusicLoader::~MusicLoader()
 {
 }
+#endif
 
 
 HRESULT MusicLoader::Init()
@@ -387,11 +402,19 @@ STDMETHODIMP MusicFileStream::Seek(LARGE_INTEGER nMove, DWORD nOrigin, ULARGE_IN
 		{
 			m_pStream->GetPos(&nPos);
 			pNewPos->HighPart = 0;
+#ifdef KISSSRC_MODERN
+			pNewPos->LowPart = nPos;
+		}
+		return S_OK;
+	}
+	return E_FAIL;
+#else
 			pNewPos->LowPart = nPos;
 		}
 		return S_OK;
 	}
 	return S_OK;
+#endif
 }
 
 

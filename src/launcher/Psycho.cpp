@@ -17,6 +17,9 @@
 #include "Launch.h"
 #include "Settings.h"
 #include "StringMgr.h"
+#ifdef KISSSRC_MODERN
+#include "../modern/launcher/m1_launch.h"
+#endif
 
 BEGIN_MESSAGE_MAP(CPsychoApp, CWinApp)
 	ON_COMMAND(ID_HELP, CWinApp::OnHelp)
@@ -63,6 +66,19 @@ BOOL CPsychoApp::InitInstance()
 	ParseCmdLine(m_lpCmdLine);
 	g_Settings.Load();
 
+#ifdef KISSSRC_MODERN
+	// M-1, M-2 (docs/MODERN.md): the disc is not necessary, and all the
+	// files are in the directory of the program. psycho.exe starts the game
+	// directly; it makes no change to the settings.
+	SetCurrentDirectory(M1ProgramFile(""));
+	if (g_bM1Direct)
+	{
+		LaunchGame(NULL);
+		return FALSE;
+	}
+
+	if (g_Globals.m_bConnect == TRUE)
+#else
 	// Started from the disc, and not installed: run the setup
 	CCDCheck cd;
 	char cDrive = cd.GetDrive();
@@ -82,6 +98,7 @@ BOOL CPsychoApp::InitInstance()
 	}
 
 	if (g_Globals.m_bConnect == TRUE)
+#endif
 	{
 		LaunchGame(NULL);
 	}

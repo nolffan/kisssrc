@@ -107,13 +107,21 @@ void CScriptRunner::PreCreate(ObjectCreate *pCreate, int nType)
 
 		props.GetString(&pName, "TargetMonster");
 		if(strlen(pName) > 127)
+#ifdef KISSSRC_MODERN
+			PrintAll("CScriptRunner: TargetMonster name is longer than %i characters.", 127);
+#else
 			PrintAll("CScriptRunner: TargetGroup name is longer than %i characters.", 127);
+#endif
 		strncpy(m_TargetMonster, pName, sizeof(m_TargetMonster)-1);
 		m_TargetMonster[sizeof(m_TargetMonster)-1] = 0;
 
 		props.GetString(&pName, "ScriptName");
 		if(strlen(pName) > 64)
+#ifdef KISSSRC_MODERN
+			PrintAll("CScriptRunner: ScriptName name is longer than %i characters.", 64);
+#else
 			PrintAll("CScriptRunner: ScriptName name is longer than %i characters.", 127);
+#endif
 		strncpy(m_ScriptName, pName, sizeof(m_ScriptName)-1);
 		m_ScriptName[sizeof(m_ScriptName)-1] = 0;
 	}

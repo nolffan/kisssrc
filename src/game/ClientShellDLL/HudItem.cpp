@@ -332,10 +332,14 @@ void HudItem::DrawMax(int nFont, int x, int y, int nMax, char *pFormat)
 	if(!pFormat)
 		return;
 
+#ifdef KISSSRC_MODERN
+	strncpy(s_Text, pFormat, HUD_TEXT_SIZE-1);
+#else
 	va_list marker;
 	va_start(marker, pFormat);
 	_vsnprintf(s_Text, HUD_TEXT_SIZE-1, pFormat, marker);
 	va_end(marker);
+#endif
 	g_HudFonts.m_Fonts[nFont].DrawMaxWidth(m_hScreen, x + (int)m_fSlideX, y + (int)m_fSlideY, s_Text, nMax);
 }
 

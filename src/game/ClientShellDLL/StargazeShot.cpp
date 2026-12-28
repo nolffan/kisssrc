@@ -10,6 +10,9 @@
 #include "Random.h"
 #include "Settings.h"
 #include "VectorNorm.h"
+#ifdef KISSSRC_MODERN
+#include "../../modern/cshell/frametime.h"
+#endif
 
 typedef char CheckHandStar[sizeof(HandStar) == 0xb84 ? 1 : -1];
 typedef char CheckStargaze[sizeof(StargazeWeapon) == 0x504 ? 1 : -1];
@@ -325,10 +328,18 @@ bool HandStar::Update(float fTime)
 	m_Ribbon.m_Strip.UpdateColors();
 
 	if(m_pWeapon->m_bFast)
+#ifdef KISSSRC_MODERN
+		m_fSpeed *= (float)pow(1.06f, ModernFrames(fTime));
+#else
 		m_fSpeed *= 1.06f;
+#endif
 	else if(m_fSpeed > 1.0f)
 	{
+#ifdef KISSSRC_MODERN
+		m_fSpeed *= (float)pow(0.96f, ModernFrames(fTime));
+#else
 		m_fSpeed *= 0.96f;
+#endif
 		if(m_fSpeed < 1.0f)
 			m_fSpeed = 1.0f;
 	}
@@ -734,7 +745,11 @@ bool StarHit::Update(float fTime)
 	m_Strip.AddStar(&m_Top, &m_Bottom);
 	g_pClientDE->SetObjectPos(m_Strip.m_hStrip, &vTarget);
 
+#ifdef KISSSRC_MODERN
+	m_Top.m_fAngle += ModernFrames(fTime) * 10.0f;
+#else
 	m_Top.m_fAngle += 10.0f;
+#endif
 	if(m_Top.m_fAngle >= 360.0f)
 		m_Top.m_fAngle -= 360.0f;
 	return true;

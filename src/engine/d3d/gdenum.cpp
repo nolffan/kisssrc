@@ -119,6 +119,12 @@ BOOL d3d_EnumDevices()
 
 	d3d_FreeDeviceList();
 
+#ifdef KISSSRC_MODERN
+	// M-21: one device, the display (ddemu_DirectDrawEnumerateA).
+	hDDraw = NULL;
+	fn = NULL;
+	return(DirectDrawEnumerate(d3d_EnumDDrawCallback, NULL) == DD_OK);
+#endif
 	hDDraw = GetModuleHandle("DDRAW.DLL");
 	if (hDDraw)
 	{

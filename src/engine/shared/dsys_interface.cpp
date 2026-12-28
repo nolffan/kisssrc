@@ -683,7 +683,13 @@ RMode* dsi_GetRenderModes()
 			{
 				dsi_GetDLLModes(fileInfo.name, &pList);
 			}
+#ifdef KISSSRC_MODERN
 		} while(_findnext(handle, &fileInfo) != -1);
+
+		_findclose(handle);	// M-B51
+#else
+		} while(_findnext(handle, &fileInfo) != -1);
+#endif
 	}
 
 	return pList;
@@ -909,8 +915,12 @@ DRESULT dsi_InitClientShellDE(CClientMgr *pClientMgr)
 		}
 		else
 		{
+#ifdef KISSSRC_MODERN
+			sprintf(g_ClientTimeStamp, "Unknown");
+#else
 			// RETAIL BUG: this must be g_ClientTimeStamp.
 			sprintf(g_ClientBuild, "Unkown");
+#endif
 		}
 
 		getVersion = (GetVersionFn)bm_GetFunctionPointer(shb_GetModule((ShellBinding*)pClientMgr->m_hShellModule), "GetClientBuild");
@@ -1110,7 +1120,13 @@ void dsi_PrintToConsole(char *pMsg, ...)
 	char msg[500];
 
 	va_start(marker, pMsg);
+#ifdef KISSSRC_MODERN
+	// M-B42.
+	_vsnprintf(msg, sizeof(msg) - 1, pMsg, marker);
+	msg[sizeof(msg) - 1] = 0;
+#else
 	vsprintf(msg, pMsg, marker);
+#endif
 	va_end(marker);
 
 	con_PrintString(0xFFFF, 0, msg);
@@ -1167,7 +1183,13 @@ void dsi_PrintToConsole(char *pMsg, ...)
 	if (g_pServerMgr && g_pServerMgr->m_pServerAppHandler)
 	{
 		va_start(marker, pMsg);
+#ifdef KISSSRC_MODERN
+		// M-B42.
+		_vsnprintf(msg, sizeof(msg) - 1, pMsg, marker);
+		msg[sizeof(msg) - 1] = 0;
+#else
 		vsprintf(msg, pMsg, marker);
+#endif
 		va_end(marker);
 
 		g_pServerMgr->m_pServerAppHandler->ConsoleOutputFn(msg);

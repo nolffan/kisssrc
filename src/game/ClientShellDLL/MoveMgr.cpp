@@ -21,6 +21,10 @@
 #include "Sound.h"
 #include "StrCopy.h"
 #include "ViewSize.h"
+#ifdef KISSSRC_MODERN
+#include "../../modern/cshell/frametime.h"
+#include "../../modern/cshell/pad.h"
+#endif
 
 #define MAX_MOVE_CONTAINERS		32
 #define PLAYER_CLIP_TO			0x4007
@@ -189,6 +193,23 @@ void MoveMgr::ReadCommands()
 		m_dwFlags |= CONTROL_LOOKDOWN;
 	if(g_pClientDE->IsCommandOn(0x20))
 		m_dwFlags |= CONTROL_USE;
+#ifdef KISSSRC_MODERN
+
+	// The flags tell the server and the sounds of the steps that the player moves.
+	float fRight, fForward, fPadSpeed;
+	if(ModernPadMove(&fRight, &fForward, &fPadSpeed))
+	{
+		m_dwFlags &= ~(CONTROL_FORWARD | CONTROL_BACKWARD | CONTROL_STRAFELEFT | CONTROL_STRAFERIGHT);
+		if(fForward > 0.38f)
+			m_dwFlags |= CONTROL_FORWARD;
+		else if(fForward < -0.38f)
+			m_dwFlags |= CONTROL_BACKWARD;
+		if(fRight > 0.38f)
+			m_dwFlags |= CONTROL_STRAFERIGHT;
+		else if(fRight < -0.38f)
+			m_dwFlags |= CONTROL_STRAFELEFT;
+	}
+#endif
 }
 
 
@@ -403,6 +424,18 @@ void MoveMgr::GetWishMove(DVector *pForward, DVector *pRight, DVector *pUp, DVec
 		VEC_ADDSCALED(*pWish, *pWish, *pRight, fSide);
 	}
 
+#ifdef KISSSRC_MODERN
+	float fPadRight, fPadForward, fPadSpeed = 1.0f;
+	bool bPad = !m_bScene && !g_InputLock.m_dwLocks[IT_COMMANDS] &&
+		ModernPadMove(&fPadRight, &fPadForward, &fPadSpeed);
+	if(!bPad)
+		fPadSpeed = 1.0f;
+	else if(!m_bClimbing)
+	{
+		VEC_MULSCALAR(*pWish, *pForward, fPadForward * fAccel);
+		VEC_ADDSCALED(*pWish, *pWish, *pRight, fPadRight * fAccel);
+	}
+#endif
 	if(m_bSpectator || m_bNoClip || (m_bInContainer == true && !m_bInLiquid) || m_bClimbing ||
 		(m_bInLiquid == true && m_bWasUnderWater == true))
 	{
@@ -426,6 +459,9 @@ void MoveMgr::GetWishMove(DVector *pForward, DVector *pRight, DVector *pUp, DVec
 	}
 	else
 		*pSpeed = m_fMaxSpeed;
+#ifdef KISSSRC_MODERN
+	*pSpeed *= fPadSpeed;
+#endif
 }
 
 
@@ -455,6 +491,10 @@ void MoveMgr::ApplyLiquid(MoveContainer *pItem, DVector *pVel)
 		nDepth = 5;
 
 	float fDrag = s_fDepthDrag[nDepth] * s_fDrag[pItem->m_nDrag];
+#ifdef KISSSRC_MODERN
+	// A part of the speed in each frame.
+	fDrag = ModernChance(fDrag, m_fFrameTime);
+#endif
 	float fMax = s_fCodeSpeed[pItem->m_nCode] * m_fMaxSpeed;
 
 	if(pItem->m_nCode != CC_QUICKSAND && pItem->m_nCode != CC_COLDTAR)
@@ -966,7 +1006,16 @@ void MoveMgr::ApplyVelocity()
 	info.m_dt = m_fFrameTime;
 	((CPhysicsLT*)g_pPhysicsLT)->UpdateMovement(&info);
 
+#ifdef KISSSRC_MODERN
+	// Retail drops a move of less than 0.1 units in a frame. At a high frame
+	// rate a slow move is less than that in each frame.
+	float fLeast = m_fFrameTime * MODERN_REFERENCE_FPS * 0.1f;
+	if(fLeast > 0.1f)
+		fLeast = 0.1f;
+	if(VEC_MAGSQR(info.m_Offset) > fLeast * fLeast)
+#else
 	if(VEC_MAGSQR(info.m_Offset) > 0.01f)
+#endif
 	{
 		DVector vPos, vMove;
 		g_pClientDE->GetObjectPos(m_hObject, &vPos);

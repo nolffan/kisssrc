@@ -115,7 +115,11 @@ static void CommandElderJump(HCLIENT hClient, float fValue, DBYTE nValue, char *
 
 	if(fValue <= 0.0f)
 	{
+#ifdef KISSSRC_MODERN
+		CommandPrint("%.2f is not a valid jump velocity.", fValue);
+#else
 		CommandPrint("%.2f is not a valid jump velocity.");
+#endif
 		return;
 	}
 
@@ -146,7 +150,11 @@ static void CommandAvatarJump(HCLIENT hClient, float fValue, DBYTE nValue, char 
 
 	if(fValue <= 0.0f)
 	{
+#ifdef KISSSRC_MODERN
+		CommandPrint("%.2f is not a valid jump velocity.", fValue);
+#else
 		CommandPrint("%.2f is not a valid jump velocity.");
+#endif
 		return;
 	}
 
@@ -177,7 +185,11 @@ static void CommandElderRun(HCLIENT hClient, float fValue, DBYTE nValue, char *p
 
 	if(fValue <= 0.0f)
 	{
+#ifdef KISSSRC_MODERN
+		CommandPrint("%.2f is not a valid run velocity.", fValue);
+#else
 		CommandPrint("%.2f is not a valid run velocity.");
+#endif
 		return;
 	}
 
@@ -208,7 +220,11 @@ static void CommandAvatarRun(HCLIENT hClient, float fValue, DBYTE nValue, char *
 
 	if(fValue <= 0.0f)
 	{
+#ifdef KISSSRC_MODERN
+		CommandPrint("%.2f is not a valid run velocity.", fValue);
+#else
 		CommandPrint("%.2f is not a valid run velocity.");
+#endif
 		return;
 	}
 
@@ -239,7 +255,11 @@ static void CommandElderWalk(HCLIENT hClient, float fValue, DBYTE nValue, char *
 
 	if(fValue <= 0.0f)
 	{
+#ifdef KISSSRC_MODERN
+		CommandPrint("%.2f is not a valid walk velocity.", fValue);
+#else
 		CommandPrint("%.2f is not a valid walk velocity.");
+#endif
 		return;
 	}
 
@@ -270,7 +290,11 @@ static void CommandAvatarWalk(HCLIENT hClient, float fValue, DBYTE nValue, char 
 
 	if(fValue <= 0.0f)
 	{
+#ifdef KISSSRC_MODERN
+		CommandPrint("%.2f is not a valid walk velocity.", fValue);
+#else
 		CommandPrint("%.2f is not a valid walk velocity.");
+#endif
 		return;
 	}
 
@@ -396,7 +420,11 @@ static void CommandTeamplay(HCLIENT hClient, float fValue, DBYTE nValue, char *p
 		if(nNew < 0 || nNew > 3)
 			nNew = 0;
 		pInfo->m_nTeams = nNew;
+#ifdef KISSSRC_MODERN
+		CommandPrint("Teamplay set to %i.", nNew);
+#else
 		CommandPrint("Teamplay set to %i.", nValue);
+#endif
 	}
 }
 
@@ -428,7 +456,11 @@ static void CommandRespawnMode(HCLIENT hClient, float fValue, DBYTE nValue, char
 		if(nNew < 0 || nNew > 2)
 			nNew = 0;
 		pInfo->m_nRespawnMode = nNew;
+#ifdef KISSSRC_MODERN
+		CommandPrint("RespawnMode set to %i.", nNew);
+#else
 		CommandPrint("RespawnMode set to %i.", nValue);
+#endif
 	}
 }
 
@@ -447,7 +479,11 @@ static void CommandRespawnType(HCLIENT hClient, float fValue, DBYTE nValue, char
 		if(nNew < 0 || nNew > 5)
 			nNew = 0;
 		pInfo->m_nRespawnType = nNew;
+#ifdef KISSSRC_MODERN
+		CommandPrint("RespawnType set to %i.", nNew);
+#else
 		CommandPrint("RespawnType set to %i.", nValue);
+#endif
 	}
 }
 
@@ -514,7 +550,11 @@ static void CommandCharacterSelection(HCLIENT hClient, float fValue, DBYTE nValu
 		if(nNew < 0 || nNew > 3)
 			nNew = 0;
 		pInfo->m_nCharacterSelection = nNew;
+#ifdef KISSSRC_MODERN
+		CommandPrint("CharacterSelection set to %i.", nNew);
+#else
 		CommandPrint("CharacterSelection set to %i.", nValue);
+#endif
 	}
 }
 
@@ -533,7 +573,11 @@ static void CommandCharacterChange(HCLIENT hClient, float fValue, DBYTE nValue, 
 		if(nNew < 0 || nNew > 3)
 			nNew = 0;
 		pInfo->m_nCharacterChange = nNew;
+#ifdef KISSSRC_MODERN
+		CommandPrint("CharacterChange set to %i.", nNew);
+#else
 		CommandPrint("CharacterChange set to %i.", nValue);
+#endif
 	}
 }
 
@@ -584,6 +628,9 @@ static void CommandPlayerBrightness(HCLIENT hClient, float fValue, DBYTE nValue,
 	HueToColor(pPlayer->m_fColor, pPlayer->m_fBrightness, &vColor);
 	g_pServerDE->SetObjectColor(pPlayer->m_hObject, vColor.x, vColor.y, vColor.z, 1.0f);
 	CommandPrintClient(hClient, "PlayerBrightness set to %.1f.", pPlayer->m_fBrightness);
+#ifdef KISSSRC_MODERN
+	pPlayer->m_nChanged |= PLAYERCHANGE_COLOR;
+#endif
 }
 
 
@@ -1004,7 +1051,11 @@ static void CommandForce(HCLIENT hClient, float fValue, DBYTE nValue, char *pVal
 		{
 			pPlayer->GiveItem(nID, nCount - nHas, true);
 			if(nID == ITEM_HEALTH)
+#ifdef KISSSRC_MODERN
+				CommandPrint("Forced health to %i.", (int)pPlayer->m_fHealth);
+#else
 				CommandPrint("Forced health to %i.", pPlayer->m_fHealth);
+#endif
 			else
 				CommandPrint("Forced %s to %i.", args[0], nCount);
 		}
@@ -1056,8 +1107,13 @@ static void CommandListItems(HCLIENT hClient, float fValue, DBYTE nValue, char *
 		}
 	}
 
+#ifdef KISSSRC_MODERN
+	if(nColumn > 0)
+		ConsolePrintf("%s", line);
+#else
 	if(nColumn >= 5)
 		ConsolePrintf("%s", line);
+#endif
 }
 
 
@@ -1315,7 +1371,11 @@ void HandleConsoleCommand(HCLIENT hClient, HMESSAGEREAD hMessage)
 	int nCommand = g_pServerDE->ReadFromMessageByte(hMessage);
 	s_bPrint = g_pServerDE->ReadFromMessageByte(hMessage);
 
+#ifdef KISSSRC_MODERN
+	if(nCommand >= NUM_COMMANDS)
+#else
 	if(nCommand > NUM_COMMANDS)
+#endif
 	{
 		ConsolePrintf("Invalid command msg received from client.");
 		return;

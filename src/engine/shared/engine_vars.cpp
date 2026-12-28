@@ -52,6 +52,12 @@ float	g_fLodScale = 1.0f;							// Client 0x4827f0, server 0x10046cd0
 float	g_ServerFPS = 30.0f;						// Client 0x4827f4, server 0x10046cd4 (not in the table)
 float	g_ServerTimeScale = 1.0f;					// Client 0x4827f8, server 0x10046cd8 ("TimeScale")
 float	g_DebugMaxDims = 3000.0f;					// Client 0x4827fc, server 0x10046cdc
+#ifdef KISSSRC_MODERN
+// M-10 (docs/MODERN.md): the most frames a second that the client draws
+// (0: no limit). The game's display options set 60, 120, 144, 240 or 0.
+// MaxFPS (retail) also stays: the lower of the two limits applies.
+long	g_CV_FramerateLimit = 240;
+#endif
 
 
 // ------------------------------------------------------------------ //
@@ -187,6 +193,9 @@ LTEngineVar g_EngineVars[] =
 	EV_LONG("SaveLog", &g_CV_SaveLog),
 	EV_FLOAT("DefaultDrawIndexedDist", &g_DefaultDrawIndexedDist),
 	EV_FLOAT("MaxFPS", &g_CV_MaxFPS),
+#ifdef KISSSRC_MODERN
+	EV_LONG("FramerateLimit", &g_CV_FramerateLimit),
+#endif
 	EV_FLOAT("LightTableRes", &g_LightTableRes),
 	EV_FLOAT("LatencySim", &g_CV_LatencySim),
 	EV_FLOAT("DropRate", &g_CV_DropRate),

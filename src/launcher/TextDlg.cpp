@@ -44,6 +44,10 @@ BOOL CTextDlg::LoadFile(char *szFile)
 	{
 		wsprintf(szMsg, "Could not open help text file: '%s'", szFile);
 		m_sText = (CString)szMsg;
+#ifdef KISSSRC_MODERN
+		// Then the callers try the directory psycho (docs/RETAIL_BUGS.md)
+		return FALSE;
+#endif
 	}
 	else
 	{

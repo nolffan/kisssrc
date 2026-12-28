@@ -18,6 +18,9 @@
 #include "client_de.h"
 #include "render.h"
 #include "clientsurface.h"
+#ifdef KISSSRC_MODERN
+#include "m20_screenlock.h"
+#endif
 #include "stringmgr.h"
 
 
@@ -116,6 +119,15 @@ HDEFONT cf_CreateFont(char *pFontName, int width, int height, DBOOL bItalic, DBO
 
 	// RETAIL BUG: the code does not test the malloc result.
 	pFont = (FontNode*)malloc(sizeof(FontNode));
+#ifdef KISSSRC_MODERN
+	// M-B25 (docs/MODERN.md)
+	if (!pFont)
+	{
+		DeleteObject(hFont);
+		return DNULL;
+	}
+
+#endif
 	pFont->m_hFont = hFont;
 	g_FontList.AddHead(pFont);
 	return (HDEFONT)pFont;
@@ -233,6 +245,14 @@ void cf_CopyText(CisSurface *pDest, DRect *pSrcRect, DRect *pDestRect, HDECOLOR 
 		pDest->m_Width, pDest->m_Height, pDestRect->left, pDestRect->top, &srcRect, (CisPoint*)&destRect))
 		return;
 
+#ifdef KISSSRC_MODERN
+	// M-20: lock only the destination rectangle of the screen.
+	if (pDest == &g_ScreenSurface)
+		pData = m20_LockScreenArea(destRect.left, destRect.top,
+			destRect.left + (srcRect.right - srcRect.left),
+			destRect.top + (srcRect.bottom - srcRect.top), &pitch);
+	else
+#endif
 	pData = cf_Lock(pDest, &pitch);
 	if (!pData)
 		return;

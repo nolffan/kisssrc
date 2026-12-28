@@ -147,6 +147,9 @@ DRESULT spr_Load(CClientMgr *pClientMgr, FileRef *pFilename, Sprite **ppSprite)
 
 			if (!pSprite)
 			{
+#ifdef KISSSRC_MODERN
+				pStream->Release();	// M-B29 (docs/MODERN.md)
+#endif
 				cm_SetupError(pClientMgr, DE_INVALIDSPRITEFILE, pFilenameString);
 				RETURN_ERROR_PARAM(1, LoadSprite, DE_INVALIDSPRITEFILE, pFilenameString);
 			}

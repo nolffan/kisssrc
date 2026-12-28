@@ -16,6 +16,9 @@
 #include "IndexFile.h"
 #include "ObjectCreate.h"
 #include "Sound.h"
+#ifdef KISSSRC_MODERN
+#include "../../modern/cshell/space.h"
+#endif
 
 #define PAMPHLET_PRESS_TIME		0.2f
 #define PAMPHLET_CAMERA_DIST	150.0f
@@ -87,6 +90,10 @@ void PamphletViewer::Reset()
 
 bool PamphletViewer::Open()
 {
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+
+#endif
 	DDWORD nWidth, nHeight;
 
 	g_pCommonLT->SetConVar2("pam_vars", "0.0", 0);

@@ -142,6 +142,11 @@ DRESULT ServerShell::ServerAppMessageFn(char *pMsg)
 	if(strcmp(pMsg, "GAMEINIT") == 0)
 	{
 		InitGame();
+#ifdef KISSSRC_MODERN
+		// PostStartWorld made the name of the session before the settings
+		// of the game were there: "Unknown", 0 of 4 players.
+		UpdateSessionName();
+#endif
 		return LT_OK;
 	}
 

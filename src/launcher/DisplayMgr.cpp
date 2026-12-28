@@ -218,7 +218,12 @@ BOOL CRenderer::Init(char *szFile)
 			pDisplay = AddDisplay(pMode);
 		if (pDisplay)
 		{
+#ifdef KISSSRC_MODERN
+			// M-4, M-5 (docs/MODERN.md): the modes of 32 bits
+			if (pMode->m_BitDepth == 32 && pMode->m_Height >= 480 && pMode->m_Width >= 640)
+#else
 			if (pMode->m_BitDepth <= 16 && pMode->m_Height >= 480 && pMode->m_Width >= 640)
+#endif
 				pDisplay->AddMode(pMode->m_Width, pMode->m_Height, pMode->m_BitDepth);
 		}
 		pMode = pMode->m_pNext;
@@ -523,6 +528,10 @@ int CDisplayMgr::FindRenderers(char *szDir)
 		if (_findnext(hFind, &fd) == -1)
 			bFound = FALSE;
 	}
+#ifdef KISSSRC_MODERN
+	if (hFind != -1)
+		_findclose(hFind);
+#endif
 	return nFound;
 }
 
@@ -561,7 +570,11 @@ BOOL CDisplayMgr::LoadConfig(char *szConfig)
 
 	strcpy(szWidth, "640");
 	strcpy(szHeight, "480");
+#ifdef KISSSRC_MODERN
+	strcpy(szDepth, "32");
+#else
 	strcpy(szDepth, "16");
+#endif
 
 	BOOL bRenderDll = FALSE;
 	BOOL bRenderer = FALSE;
@@ -747,6 +760,20 @@ CString CDisplayMgr::GetCmdLine()
 // Gives each display a mode of 16 bits, by preference 640x480 in hardware.
 void CDisplayMgr::SetDefaults()
 {
+#ifdef KISSSRC_MODERN
+	// M-5: the size of the desktop, and 32 bits
+	for (CRenderer *pR = GetFirst(); pR; pR = GetNext())
+	{
+		for (CDisplay *pD = pR->GetFirst(); pD; pD = pR->GetNext())
+		{
+			if (!pD->m_pCurMode)
+				pD->m_pCurMode = pD->FindMode(GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), 32);
+			if (!pD->m_pCurMode)
+				pD->m_pCurMode = pD->FindMode(640, 480, 32);
+		}
+	}
+	return;
+#endif
 	for (CRenderer *pRenderer = GetFirst(); pRenderer; pRenderer = GetNext())
 	{
 		for (CDisplay *pDisplay = pRenderer->GetFirst(); pDisplay; pDisplay = pRenderer->GetNext())

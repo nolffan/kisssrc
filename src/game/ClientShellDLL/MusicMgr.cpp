@@ -469,6 +469,9 @@ int MusicMgr::CreateSong(char *pName)
 	sprintf(name, "music/%s/", pName);
 
 	FileEntry *pFile = g_pClientDE->GetFileList(name);
+#ifdef KISSSRC_MODERN
+	FileEntry *pFileList = pFile;
+#endif
 	while(pFile)
 	{
 		char ext[8];
@@ -536,6 +539,11 @@ int MusicMgr::CreateSong(char *pName)
 		pFile = pFile->m_pNext;
 	}
 
+#ifdef KISSSRC_MODERN
+	if(pFileList)
+		g_pClientDE->FreeFileList(pFileList);
+
+#endif
 	if(!bChordMap || !bStyle)
 	{
 		FreeSong(pSong);

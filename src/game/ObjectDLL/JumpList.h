@@ -47,7 +47,11 @@ class JumpList : public Pool<JumpNode>
 				JumpNode *pNode = m_pTail;
 				while(pNode)
 				{
+#ifdef KISSSRC_MODERN
+					JumpNode *pNext = pNode->m_pPrev;
+#else
 					JumpNode *pNext = m_pTail->m_pNext;
+#endif
 					FreeInUse(pNode);
 					pNode = pNext;
 				}

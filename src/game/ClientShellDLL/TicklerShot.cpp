@@ -175,8 +175,10 @@ void TicklerShot::Update(float fTime)
 		return;
 
 	// Retail bug: nothing sets the position.
+#ifndef KISSSRC_MODERN
 	DVector vPos;
 	g_pClientDE->SetObjectPos(m_hLines, &vPos);
+#endif
 
 	float fFade = m_fTime * 2.0f;
 	for(int i=0; i < m_Lines.m_nLines; i++)

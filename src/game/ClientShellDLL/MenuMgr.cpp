@@ -17,6 +17,9 @@
 #include "Random.h"
 #include "StringTable.h"
 #include "TitleMenu.h"
+#ifdef KISSSRC_MODERN
+#include "../../modern/cshell/space.h"
+#endif
 
 #define MAX_HIDDEN_TEXT		256
 #define DIALOG_PICTURES		"menu/dialog"
@@ -86,6 +89,10 @@ void MenuMgr::Term()
 
 bool MenuMgr::Init(ClientDE *pClientDE, CClientShell *pShell)
 {
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+
+#endif
 	if(!pClientDE || !pShell)
 		return false;
 
@@ -123,6 +130,10 @@ bool MenuMgr::Init(ClientDE *pClientDE, CClientShell *pShell)
 
 bool MenuMgr::Open(int nType, int nMode)
 {
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+
+#endif
 	if(m_pClientDE && m_nState != MENUSTATE_NONE)
 	{
 		if(m_nState == MENUSTATE_OPEN)
@@ -440,6 +451,10 @@ void MenuMgr::Draw()
 
 bool MenuMgr::OnKey(int nKey)
 {
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+
+#endif
 	if(m_bIgnoreKeys == true || !m_pRoot || !m_pCurrent)
 		return true;
 
@@ -518,6 +533,10 @@ bool MenuMgr::OnKey(int nKey)
 
 void MenuMgr::Update()
 {
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+
+#endif
 	float x = m_pCursor->m_fX;
 	float y = m_pCursor->m_fY;
 
@@ -586,6 +605,10 @@ void MenuMgr::GetDialogPos(int *pX, int *pY)
 
 void MenuMgr::ShowMessage(char *pText)
 {
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+
+#endif
 	if(m_pDialog)
 		CloseDialog();
 	m_pDialog = new MenuDialog;
@@ -603,6 +626,10 @@ void MenuMgr::ShowMessage(char *pText)
 
 void MenuMgr::ShowIntermissionMessage(char *pText)
 {
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+
+#endif
 	if(m_pDialog)
 		CloseDialog();
 	m_pDialog = new MenuDialog;
@@ -623,6 +650,10 @@ void MenuMgr::ShowIntermissionMessage(char *pText)
 
 void MenuMgr::ShowDialog(int nDialog)
 {
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+
+#endif
 	if(m_pDialog)
 		CloseDialog();
 	m_pDialog = new MenuDialog;
@@ -728,6 +759,10 @@ void MenuMgr::SendMessage5()
 
 void MenuMgr::OnMessage(int nMessage)
 {
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+
+#endif
 	if(m_pCurrent)
 		m_pCurrent->OnMessage(nMessage);
 	if(m_pRoot)
@@ -843,6 +878,10 @@ void MenuMgr::DrawFrame(HSURFACE hDest, DDWORD x, DDWORD y, DDWORD nWidth, DDWOR
 
 void MenuMgr::OnNewMode()
 {
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+
+#endif
 	if(!m_pDisplay)
 		return;
 
@@ -868,6 +907,10 @@ void MenuMgr::OnNewMode()
 
 void MenuMgr::OpenDisplayMenu(int bAsk)
 {
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+
+#endif
 	if(m_nType == MENUTYPE_MAIN)
 		((MainMenu*)m_pRoot)->OpenDisplayMenu();
 	if(bAsk == 1)
@@ -877,6 +920,10 @@ void MenuMgr::OpenDisplayMenu(int bAsk)
 
 void MenuMgr::OpenLoadMenu()
 {
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+
+#endif
 	if(m_nType == MENUTYPE_MAIN)
 		((MainMenu*)m_pRoot)->OpenLoadMenu();
 }
@@ -884,6 +931,10 @@ void MenuMgr::OpenLoadMenu()
 
 void MenuMgr::OpenSaveMenu()
 {
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+
+#endif
 	if(m_nType == MENUTYPE_MAIN)
 		((MainMenu*)m_pRoot)->OpenSaveMenu();
 }
@@ -891,6 +942,10 @@ void MenuMgr::OpenSaveMenu()
 
 void MenuMgr::OpenGameMenu()
 {
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+
+#endif
 	if(m_nType == MENUTYPE_MAIN)
 		((MainMenu*)m_pRoot)->OpenGameMenu();
 }
@@ -898,6 +953,10 @@ void MenuMgr::OpenGameMenu()
 
 void MenuMgr::OpenViewMenu()
 {
+#ifdef KISSSRC_MODERN
+	MODERN_PAGE
+
+#endif
 	if(m_nType == MENUTYPE_MAIN)
 		((MainMenu*)m_pRoot)->OpenViewMenu();
 }

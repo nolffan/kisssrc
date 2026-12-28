@@ -70,11 +70,13 @@ HCURSOR CPsychoDlg::OnQueryDragIcon()
 void CPsychoDlg::OnPlay()
 {
 	PlayResSound("CLICK_WAV", TRUE);
+#ifndef KISSSRC_MODERN
 	if (!g_Settings.m_DisplayWarned.m_nValue)
 	{
 		MessageBox(GetResString(IDS_CHOOSE_DISPLAY), GetResString(IDS_CHOOSE_DISPLAY_TITLE), MB_OK);
 		return;
 	}
+#endif
 	if (LaunchGame(m_hWnd) == TRUE)
 		EndDialog(0);
 }
@@ -93,8 +95,13 @@ void CPsychoDlg::OnOK()
 		OnUpdates();
 	else if ((m_Help.GetState() & BST_FOCUS) == BST_FOCUS)
 		OnReadMe();
+#ifdef KISSSRC_MODERN
+	else if ((m_Quit.GetState() & BST_FOCUS) == BST_FOCUS)
+		OnQuit();
+#else
 	else if ((m_Quit.GetState() & BST_FOCUS) == BST_FOCUS)
 		OnGetLatest();
+#endif
 	else if ((m_GetLatest.GetState() & BST_FOCUS) == BST_FOCUS)
 		OnGetLatest();
 }
@@ -102,6 +109,7 @@ void CPsychoDlg::OnOK()
 void CPsychoDlg::OnDisplay()
 {
 	PlayResSound("CLICK_WAV", TRUE);
+#ifndef KISSSRC_MODERN
 	if (!g_Settings.m_DisplayWarned.m_nValue)
 	{
 		char szText[256];
@@ -109,6 +117,7 @@ void CPsychoDlg::OnDisplay()
 		if (MessageBox(GetResString(IDS_ENUM_DISPLAYS), "!", MB_OKCANCEL) != IDOK)
 			return;
 	}
+#endif
 
 	CDisplayDlg dlg;
 	g_Globals.m_bUseDisplay = (dlg.DoModal() == IDOK);
@@ -261,7 +270,11 @@ void CPsychoDlg::OnPaletteChanged(CWnd* pFocusWnd)
 
 		// Not a call, but the address of the function: always TRUE, and
 		// the palette is not realized.
+#ifdef KISSSRC_MODERN
+		if (dc.RealizePalette())
+#else
 		if (dc.RealizePalette)
+#endif
 			Invalidate();
 		dc.SelectPalette(pOldPalette, FALSE);
 	}

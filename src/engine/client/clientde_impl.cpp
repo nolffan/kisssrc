@@ -50,6 +50,9 @@
 #include "videomgr.h"
 #include "animtracker.h"
 #include "ltdirectmusicloader.h"
+#ifdef KISSSRC_MODERN
+#include "m20_screenlock.h"
+#endif
 
 
 // ------------------------------------------------------------------ //
@@ -571,6 +574,9 @@ DRESULT CLTPhysicsClient::UpdateMovement(MoveInfo *pInfo)
 		// RETAIL BUG: pInfo->m_Offset is not set here. The caller
 		// keeps its own old value.
 		MOTION_OFFSET(pMotion).Init();
+#ifdef KISSSRC_MODERN
+		pInfo->m_Offset.Init();		// M-B26 (docs/MODERN.md)
+#endif
 		return DE_OK;
 	}
 
@@ -588,7 +594,11 @@ DRESULT CLTPhysicsClient::SetObjectDims(HOBJECT hObj, DVector *pNewMin, DVector 
 	CClientShell *pShell;
 
 	// RETAIL BUG: the error names "SPhysicsLT" (a copy of the server's code).
+#ifdef KISSSRC_MODERN
+	CHECK_PARAMS(hObj && pNewMin && pNewMax, CPhysicsLT::SetObjectDims);
+#else
 	CHECK_PARAMS(hObj && pNewMin && pNewMax, SPhysicsLT::SetObjectDims);
+#endif
 
 	pShell = m_pClientMgr->m_pCurShell;
 	if (!pShell || !pShell->m_pWorld)
@@ -746,7 +756,11 @@ DRESULT CLTPhysicsClient::RotatePushObjects(HOBJECT hToMove, DRotation &newRot,
 	CClientShell *pShell;
 
 	// RETAIL BUG: the error names MovePushObjects (a copy of the code above).
+#ifdef KISSSRC_MODERN
+	CHECK_PARAMS(hToMove && hPushObjects, CPhysicsLT::RotatePushObjects);
+#else
 	CHECK_PARAMS(hToMove && hPushObjects, CPhysicsLT::MovePushObjects);
+#endif
 
 	pShell = m_pClientMgr->m_pCurShell;
 	if (!pShell || !pShell->m_pWorld)
@@ -923,7 +937,11 @@ DRESULT CLTCommonClient::GetPointShade(DVector *pPoint, DVector *pColor)
 	CClientShell *pShell;
 
 	if (!pPoint || !pColor)
+#ifdef KISSSRC_MODERN
+		RETURN_ERROR(1, ClientDE::GetPointShade, DE_INVALIDPARAMS);
+#else
 		RETURN_ERROR(1, ClientDE::OpenFile, DE_INVALIDPARAMS);
+#endif
 
 	pShell = m_pClientMgr->m_pCurShell;
 	if (!pShell || !pShell->m_pWorld)
@@ -1769,7 +1787,11 @@ DRESULT ci_GetServiceList(NetService* &pListHead)
 DRESULT ci_FreeServiceList(NetService *pListHead)
 {
 	// RETAIL BUG: the error names GetServiceList.
+#ifdef KISSSRC_MODERN
+	CHECK_PARAMS(pListHead, ClientDE::FreeServiceList);
+#else
 	CHECK_PARAMS(pListHead, ClientDE::GetServiceList);
+#endif
 
 	return CLIENT_NETMGR(g_pClientMgr)->FreeServiceList(pListHead);
 }
@@ -2401,6 +2423,16 @@ DRESULT ci_RenderCamera(HLOCALOBJ hCamera)
 DRESULT ci_RenderObjects(HLOCALOBJ hCamera, HLOCALOBJ *pObjects, int nObjects)
 {
 	// RETAIL BUG: the checks name RenderCamera.
+#ifdef KISSSRC_MODERN
+	if (!g_RenderStruct.m_bInitted)
+		RETURN_ERROR(1, RenderObjects, LT_NOTINITIALIZED);
+
+	if (!RENDER_ISIN3D())
+		RETURN_ERROR(1, RenderObjects, LT_NOTIN3D);
+
+	if (!hCamera || hCamera->m_ObjectType != OT_CAMERA)
+		RETURN_ERROR(1, RenderObjects, DE_INVALIDPARAMS);
+#else
 	if (!g_RenderStruct.m_bInitted)
 		RETURN_ERROR(1, RenderCamera, LT_NOTINITIALIZED);
 
@@ -2409,6 +2441,7 @@ DRESULT ci_RenderObjects(HLOCALOBJ hCamera, HLOCALOBJ *pObjects, int nObjects)
 
 	if (!hCamera || hCamera->m_ObjectType != OT_CAMERA)
 		RETURN_ERROR(1, RenderCamera, DE_INVALIDPARAMS);
+#endif
 
 	if (!pObjects || nObjects <= 0)
 		return DE_OK;
@@ -2989,7 +3022,16 @@ void ci_SetListener(DBOOL bListenerInClient, DVector *pPos, DRotation *pRot)
 		// listener (soundmgr.cpp, CSoundMgr::SetListener). Retail gives
 		// the forward vector (column 2) first, then the up vector
 		// (column 1) (Client 0x4086df).
+#ifdef KISSSRC_MODERN
+		// M-B88: the right vector is column 0.
+		DVector vRight;
+		vRight.x = mat.m[0][0];
+		vRight.y = mat.m[1][0];
+		vRight.z = mat.m[2][0];
+		GetSoundMgr()->SetListener(FALSE, pPos, &vForward, &vRight, bTeleport);
+#else
 		GetSoundMgr()->SetListener(FALSE, pPos, &vForward, &vUp, bTeleport);
+#endif
 	}
 	else
 	{
@@ -3615,6 +3657,21 @@ void ci_GetObjectColor(HLOCALOBJ hObject, float *r, float *g, float *b, float *a
 {
 	if (hObject)
 	{
+#ifdef KISSSRC_MODERN
+		// M-B26. SetObjectColor gives back the same byte for each of
+		// the 256 values.
+		if (r)
+			*r = (float)hObject->m_ColorR / 255.0f;
+
+		if (g)
+			*g = (float)hObject->m_ColorG / 255.0f;
+
+		if (b)
+			*b = (float)hObject->m_ColorB / 255.0f;
+
+		if (a)
+			*a = (float)hObject->m_ColorA / 255.0f;
+#else
 		if (r)
 			*r = (float)hObject->m_ColorR * (1.0f / 255.0f);
 
@@ -3626,6 +3683,7 @@ void ci_GetObjectColor(HLOCALOBJ hObject, float *r, float *g, float *b, float *a
 
 		if (a)
 			*a = (float)hObject->m_ColorA * (1.0f / 255.0f);
+#endif
 	}
 }
 
@@ -4393,8 +4451,13 @@ void ci_SetLightColor(HLOCALOBJ hObj, float r, float g, float b)
 // KISS client 0x1caf260. RETAIL BUG: hObj is not tested for NULL.
 float ci_GetLightRadius(HLOCALOBJ hObj)
 {
+#ifdef KISSSRC_MODERN
+	if (hObj && hObj->m_ObjectType == OT_LIGHT)
+		return ((DynamicLight*)hObj)->m_LightRadius;
+#else
 	if (hObj->m_ObjectType == OT_LIGHT)
 		return ((DynamicLight*)hObj)->m_LightRadius;
+#endif
 
 	return 1.0f;
 }
@@ -4406,7 +4469,11 @@ void ci_SetLightRadius(HLOCALOBJ hObj, float radius)
 {
 	DynamicLight *pLight;
 
+#ifdef KISSSRC_MODERN
+	if (hObj && hObj->m_ObjectType == OT_LIGHT)	// M-B26
+#else
 	if (hObj->m_ObjectType == OT_LIGHT)
+#endif
 	{
 		pLight = (DynamicLight*)hObj;
 		if (radius > pLight->m_LightRadius)
@@ -4929,15 +4996,29 @@ void cis_DrawBitmapToSurface(CisSurface *pDest, LoadedBitmap *pBitmap, DRect *pS
 
 	if (pSrcRect)
 	{
+#ifdef KISSSRC_MODERN
+		if (!cr_ClipRect(pBitmap->m_Width, pBitmap->m_Height,
+			pSrcRect->left, pSrcRect->top, pSrcRect->right, pSrcRect->bottom,
+			pDest->m_Width, pDest->m_Height, destX, destY, &srcRect, (CisPoint*)&destRect))
+			return;	// M-B26
+#else
 		cr_ClipRect(pBitmap->m_Width, pBitmap->m_Height,
 			pSrcRect->left, pSrcRect->top, pSrcRect->right, pSrcRect->bottom,
 			pDest->m_Width, pDest->m_Height, destX, destY, &srcRect, (CisPoint*)&destRect);
+#endif
 	}
 	else
 	{
+#ifdef KISSSRC_MODERN
+		if (!cr_ClipRect(pBitmap->m_Width, pBitmap->m_Height,
+			0, 0, pBitmap->m_Width, pBitmap->m_Height,
+			pDest->m_Width, pDest->m_Height, destX, destY, &srcRect, (CisPoint*)&destRect))
+			return;	// M-B26
+#else
 		cr_ClipRect(pBitmap->m_Width, pBitmap->m_Height,
 			0, 0, pBitmap->m_Width, pBitmap->m_Height,
 			pDest->m_Width, pDest->m_Height, destX, destY, &srcRect, (CisPoint*)&destRect);
+#endif
 	}
 
 	pDestData = cis_Lock(pDest, &destPitch);
@@ -5065,6 +5146,15 @@ DRESULT ci_SetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR color)
 	CisSurface *pSurface;
 	D_WORD *pData;
 
+#ifdef KISSSRC_MODERN
+	pSurface = (CisSurface*)hSurface;
+	if (!pSurface || x >= pSurface->m_Width || y >= pSurface->m_Height)
+		RETURN_ERROR(1, ClientDE::SetPixel, DE_INVALIDPARAMS);
+
+	pData = (D_WORD*)g_pCisRender->LockSurface(pSurface->m_hBuffer);
+	if (!pData)
+		RETURN_ERROR(1, ClientDE::SetPixel, DE_ERROR);
+#else
 	pSurface = (CisSurface*)hSurface;
 	if (!pSurface || x >= pSurface->m_Width || y >= pSurface->m_Height)
 		RETURN_ERROR(1, ClientDE::GetPixel, DE_INVALIDPARAMS);
@@ -5072,6 +5162,7 @@ DRESULT ci_SetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR color)
 	pData = (D_WORD*)g_pCisRender->LockSurface(pSurface->m_hBuffer);
 	if (!pData)
 		RETURN_ERROR(1, ClientDE::GetPixel, DE_ERROR);
+#endif
 
 	pData[y * pSurface->m_Pitch + x] = CIS_TO16(color);
 	g_pCisRender->UnlockSurface(pSurface->m_hBuffer);
@@ -5444,8 +5535,16 @@ void ci_GetSurfaceDims(HSURFACE hSurf, DDWORD *pWidth, DDWORD *pHeight)
 	}
 	else
 	{
+#ifdef KISSSRC_MODERN
+		// M-B26
+		if (pHeight)
+			*pHeight = 0;
+		if (pWidth)
+			*pWidth = 0;
+#else
 		*pHeight = 0;
 		*pWidth = 0;
+#endif
 	}
 }
 
@@ -5569,6 +5668,14 @@ DRESULT cis_DrawSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DRect *pSr
 	pSrcData = cis_Lock(pSrc, &srcPitch);
 	if (pSrcData)
 	{
+#ifdef KISSSRC_MODERN
+		// M-20: lock only the destination rectangle of the screen.
+		if (pDest == &g_ScreenSurface)
+			pDestData = m20_LockScreenArea(destRect.left, destRect.top,
+				destRect.left + (srcRect.right - srcRect.left),
+				destRect.top + (srcRect.bottom - srcRect.top), &destPitch);
+		else
+#endif
 		pDestData = cis_Lock(pDest, &destPitch);
 		if (pDestData)
 		{
@@ -5857,20 +5964,39 @@ DRESULT ci_ScaleSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc, DRect 
 DRESULT ci_WarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords)
 {
 	if (!g_pCisRender)
+#ifdef KISSSRC_MODERN
+		RETURN_ERROR(1, WarpSurfaceToSurface, LT_NOTINITIALIZED);
+#else
 		RETURN_ERROR(1, WarpSurfaceToSurfaceTransparent, LT_NOTINITIALIZED);
+#endif
 
 	return cis_WarpSurfaceToSurface((CisSurface*)hDest, (CisSurface*)hSrc, pCoords, nCoords, cr_WarpNormal);
 }
 
 
 // The number of lines in the edge tables of a warp.
+#ifdef KISSSRC_MODERN
+// M-B09. RETAIL BUG: the tables are DDWORD[1500][2] (12000 bytes), but
+// cr_SetupWarp writes one WarpCoords (12 bytes) for each line: 1000 lines
+// fit. A screen higher than 1000 lines writes into the other table, and
+// one higher than 2000 lines (2160, 4K) writes past the stack frame. The
+// modern tables have room for 8192 lines of 12 bytes, and the warp is
+// clipped to them.
+#define MAX_WARP_LINES		8192
+#else
 #define MAX_WARP_LINES		1500
+#endif
 
 // Client 0x40ca60.
 DRESULT cis_WarpSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DWarpPt *pCoords, int nCoords, WarpFn fn)
 {
+#ifdef KISSSRC_MODERN
+	static DDWORD leftEdges[MAX_WARP_LINES][3];
+	static DDWORD rightEdges[MAX_WARP_LINES][3];
+#else
 	DDWORD leftEdges[MAX_WARP_LINES][2];
 	DDWORD rightEdges[MAX_WARP_LINES][2];
+#endif
 	int minY, maxY;
 	int i;
 
@@ -5892,8 +6018,16 @@ DRESULT cis_WarpSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DWarpPt *p
 		pCoords[i].source_y = DCLAMP(pCoords[i].source_y, 0.0f, (float)(pSrc->m_Height - 1));
 	}
 
+#ifdef KISSSRC_MODERN
+	{
+		DDWORD clipHeight = pDest->m_Height < MAX_WARP_LINES ? pDest->m_Height : MAX_WARP_LINES;
+		if (!cr_ClipWarpPoly(&pCoords, &nCoords, 0.0f, 0.0f, (float)(pDest->m_Width - 1), (float)(clipHeight - 1)))
+			return DE_OK;
+	}
+#else
 	if (!cr_ClipWarpPoly(&pCoords, &nCoords, 0.0f, 0.0f, (float)(pDest->m_Width - 1), (float)(pDest->m_Height - 1)))
 		return DE_OK;
+#endif
 
 	cr_SetupWarp(rightEdges, leftEdges, pCoords, nCoords, &minY, &maxY);
 	return fn(pDest, pSrc, rightEdges, leftEdges, minY, maxY);
@@ -6060,6 +6194,12 @@ DRESULT ci_FillRect(HSURFACE hDest, DRect *pRect, HDECOLOR hColor)
 		rect.bottom = pDest->m_Height;
 	}
 
+#ifdef KISSSRC_MODERN
+	// M-20: lock only the rectangle of the screen.
+	if (pDest == &g_ScreenSurface)
+		pData = m20_LockScreenArea(rect.left, rect.top, rect.right, rect.bottom, &pitch);
+	else
+#endif
 	pData = cis_Lock(pDest, &pitch);
 	if (!pData)
 		RETURN_ERROR(1, FillRect, LT_ERROR);

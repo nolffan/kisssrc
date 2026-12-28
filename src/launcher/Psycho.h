@@ -56,4 +56,8 @@ protected:
 	DECLARE_MESSAGE_MAP()
 };
 
+#ifdef KISSSRC_MODERN
+extern CPsychoApp theApp;
+
+#endif
 #endif  // __PSYCHO_H__

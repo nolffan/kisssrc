@@ -17,6 +17,9 @@
 #include "Settings.h"
 #include "StringMgr.h"
 #include "Resource.h"
+#ifdef KISSSRC_MODERN
+#include "../modern/launcher/m1_launch.h"
+#endif
 
 #define LAUNCHER_KEY	"Software\\Third Law Interactive\\Psycho Circus Launcher\\1.0"
 
@@ -86,12 +89,25 @@ BOOL LaunchGame(HWND hWnd)
 	CRegKey key;
 	char szPath[MAX_PATH];
 	char szPatchRez[MAX_PATH];
+#ifdef KISSSRC_MODERN
+	char szCmdLine[4096];
+#else
 	char szCmdLine[1024];
+#endif
 
+#ifdef KISSSRC_MODERN
+	// M-2, M-3 (docs/MODERN.md): all the files are beside the program. There
+	// is no disc, and nothing comes from the registry.
+	BOOL bMovies = TRUE;
+	BOOL bMusic = TRUE;
+	BOOL bRez = TRUE;
+	char cDrive = 0;
+#else
 	BOOL bMovies = IsMoviesInstalled();
 	BOOL bMusic = IsMusicInstalled();
 	BOOL bRez = IsRezInstalled();
 	char cDrive = 0;
+#endif
 
 	if (!bMovies || !bMusic || !bRez)
 	{
@@ -103,13 +119,19 @@ BOOL LaunchGame(HWND hWnd)
 		}
 	}
 
+#ifndef KISSSRC_MODERN
 	if (g_Globals.m_bCheckCD == TRUE)
 	{
 		if (!cd.Check(hWnd))
 			return FALSE;
 	}
+#endif
 
+#ifdef KISSSRC_MODERN
+	BOOL bInstalled = M1ProgramDir(szPath, MAX_PATH);
+#else
 	BOOL bInstalled = GetInstallPath(szPath, MAX_PATH);
+#endif
 	if (!bInstalled)
 	{
 		if (!GetCurrentDirectory(MAX_PATH, szPath))
@@ -128,6 +150,13 @@ BOOL LaunchGame(HWND hWnd)
 	if (strlen(szPath) == 3)
 		bRoot = TRUE;
 
+#ifdef KISSSRC_MODERN
+	// Retail clears szPatchRez only when its key opens (docs/RETAIL_BUGS.md).
+	// The name is that of the retail patches.
+	strcpy(szPatchRez, "KPCPatch.rez");
+	if (GetFileAttributes(M1ProgramFile(szPatchRez)) == 0xFFFFFFFF)
+		szPatchRez[0] = 0;
+#else
 	LONG lRes = key.Open(HKEY_CURRENT_USER, LAUNCHER_KEY);
 	if (lRes == ERROR_SUCCESS)
 	{
@@ -135,6 +164,7 @@ BOOL LaunchGame(HWND hWnd)
 		DWORD dwSize = MAX_PATH;
 		key.QueryValue(szPatchRez, "PatchRez", &dwSize);
 	}
+#endif
 
 	sCmdLine += " -exedir \"";
 	sCmdLine += szPath;
@@ -210,6 +240,20 @@ BOOL LaunchGame(HWND hWnd)
 		}
 	}
 
+#ifdef KISSSRC_MODERN
+	// psycho.exe gives its own arguments to the game (Steam's launch options)
+	if (g_bM1Direct && g_Globals.m_bConnect != TRUE && theApp.m_lpCmdLine[0])
+	{
+		sCmdLine += " ";
+		sCmdLine += theApp.m_lpCmdLine;
+	}
+	if (sCmdLine.GetLength() >= sizeof(szCmdLine))
+	{
+		::MessageBox(hWnd, "The command line of the game is too long.", GetResString(IDS_APP_TITLE), MB_OK);
+		return FALSE;
+	}
+
+#endif
 	// Shift: show the command line, and let the player stop
 	if (GetAsyncKeyState(VK_SHIFT) & 0x80000000)
 	{
@@ -227,5 +271,11 @@ BOOL LaunchGame(HWND hWnd)
 		::MessageBox(NULL, GetResString(IDS_NO_CLIENT_EXE), GetResString(IDS_APP_TITLE), MB_OK);
 		return FALSE;
 	}
+#ifdef KISSSRC_MODERN
+	// M-1: stay until the game stops
+	if (hWnd)
+		ShowWindow(hWnd, SW_HIDE);
+	M1WaitForGame(&pi);
+#endif
 	return TRUE;
 }

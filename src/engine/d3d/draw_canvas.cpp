@@ -423,9 +423,15 @@ DRESULT CanvasDraw::SetTexture(HCANVASSPRITE hSprite)
 		if(g_pCurTexture[g_CurTextureStage])
 		{
 			// RETAIL BUG: as d3d_DisableStageTexture.
+#ifdef KISSSRC_MODERN
+			g_pD3DDevice->SetTexture(g_CurTextureStage, NULL);
+			g_pCurTexture[g_CurTextureStage] = NULL;
+			return(DE_OK);
+#else
 			g_pD3DDevice->SetTexture(0, NULL);
 			g_pCurTexture[g_CurTextureStage] = NULL;
 			return(DE_OK);
+#endif
 		}
 
 		return(DE_OK);
@@ -540,7 +546,11 @@ void d3d_DrawSolidCanvases()
 	pVisibleSet = d3d_GetVisibleSet();
 	// RETAIL BUG: the two sets are in the wrong order. The pass of the
 	// really close objects draws the canvases that are not really close.
+#ifdef KISSSRC_MODERN
+	pSet = (g_bReallyClose == 1) ? &pVisibleSet->m_CloseCanvases : &pVisibleSet->m_SolidCanvases;
+#else
 	pSet = (g_bReallyClose == 1) ? &pVisibleSet->m_SolidCanvases : &pVisibleSet->m_CloseCanvases;
+#endif
 	pSet->Draw(&g_ViewParams, d3d_DrawCanvas);
 
 	g_CanvasDraw.RestoreStates();

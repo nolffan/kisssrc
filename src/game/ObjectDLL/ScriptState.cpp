@@ -1245,5 +1245,13 @@ void ScriptState::OnLoaded()
 	if(m_pScriptLine)
 		PrintAll("Restoring script from save but m_pScriptLine already exists!!");
 	m_pScript = g_pScriptMgr->FindScript(m_LoadName);
+#ifdef KISSSRC_MODERN
+	if(!m_pScript)
+	{
+		PrintAll("Could not find the script %s of the save.", (char*)m_LoadName);
+		m_pScriptLine = 0;
+		return;
+	}
+#endif
 	m_pScriptLine = m_pScript->m_Lines.m_pItems[m_nLine];
 }

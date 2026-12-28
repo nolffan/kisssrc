@@ -724,7 +724,12 @@ bool SaveGameMenu::IsGame(char *pName)
 	char sExt[_MAX_EXT];
 
 	sprintf(sFolder, "save\\%s\\%s", g_pSettings->m_Group0444[1].m_Text, pName);
+#ifdef KISSSRC_MODERN
+	FileEntry *pFiles = g_pClientDE->GetFileList(sFolder);
+	for(FileEntry *pFile=pFiles; pFile; pFile=pFile->m_pNext)
+#else
 	for(FileEntry *pFile=g_pClientDE->GetFileList(sFolder); pFile; pFile=pFile->m_pNext)
+#endif
 	{
 		if(pFile->m_Type == TYPE_FILE)
 		{
@@ -733,6 +738,10 @@ bool SaveGameMenu::IsGame(char *pName)
 				bGame = file.Load(pName, g_pSettings->m_Group0444[1].m_Text, 0, 4);
 		}
 	}
+#ifdef KISSSRC_MODERN
+	if(pFiles)
+		g_pClientDE->FreeFileList(pFiles);
+#endif
 	return bGame;
 }
 
@@ -760,6 +769,10 @@ void SaveGameMenu::FillGames()
 			}
 		}
 	}
+#ifdef KISSSRC_MODERN
+	if(pFiles)
+		g_pClientDE->FreeFileList(pFiles);
+#endif
 	FillList();
 }
 

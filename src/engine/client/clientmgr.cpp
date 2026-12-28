@@ -49,6 +49,10 @@
 #include "soundmgr.h"
 #include "input.h"
 #include "sprite.h"
+#ifdef KISSSRC_MODERN
+#include "m20_perf.h"
+M20_DEFINE();
+#endif
 
 
 // ------------------------------------------------------------------ //
@@ -360,7 +364,14 @@ void _GetRModeFromConsoleVariables(RMode *pMode)
 	memset(pMode, 0, sizeof(*pMode));
 	pMode->m_Width = g_ScreenWidth;
 	pMode->m_Height = g_ScreenHeight;
+#ifdef KISSSRC_MODERN
+	// M-5 (docs/MODERN.md): the bit depth of "ScreenDepth" (the launcher
+	// writes it), 32 if it is not 16. Retail always asks for 16.
+	pVar = cc_FindConsoleVar(&g_ClientConsoleState, "screendepth");
+	pMode->m_BitDepth = (pVar && (int)pVar->floatVal == 16) ? 16 : 32;
+#else
 	pMode->m_BitDepth = 16;
+#endif
 
 	// The render DLL.
 	pVar = cc_FindConsoleVar(&g_ClientConsoleState, "renderdll");
@@ -875,6 +886,83 @@ void CClientMgr::SetGlobals()
 }
 
 
+#ifdef KISSSRC_MODERN
+#include <mmsystem.h>
+
+// M-10 (docs/MODERN.md): the frame limiter of the modern build. The
+// limit is FramerateLimit (0: none; the game's display options set 60,
+// 120, 144 or 240) or the retail MaxFPS (10 to 200), the lower of the two
+// that are set. The retail limiter measured only the time in
+// CClientMgr::Update and slept in steps of a scheduler tick, so it did
+// not get near the limit above about 60. This one measures the time
+// from the end of the previous frame with the performance counter,
+// sleeps in steps of 1 ms while more than 2 ms remain, and then waits in
+// a loop. It keeps the cadence: a frame that is a little late does not
+// make the next one late. After a long frame (a hitch, a load) it starts
+// again from now. The game time does not depend on the limit (the frame
+// time is measured), only the frame rate does.
+void cm_HandleMaxFPS(DDWORD frameTicks)
+{
+	static BOOL bInit = FALSE;
+	static BOOL bHaveLast = FALSE;
+	static LARGE_INTEGER freq, last;
+	LARGE_INTEGER now;
+	float limit;
+	LONGLONG period, target, leftMs;
+
+	if (!bInit)
+	{
+		bInit = TRUE;
+		if (!QueryPerformanceFrequency(&freq) || freq.QuadPart <= 0)
+			freq.QuadPart = 0;
+
+		// Sleep(1) then sleeps about 1 ms, not a full scheduler tick.
+		// For the life of the process.
+		timeBeginPeriod(1);
+	}
+
+	limit = (g_CV_FramerateLimit > 0) ? (float)g_CV_FramerateLimit : 0.0f;
+	if (g_CV_MaxFPS != 0.0f)
+	{
+		if (g_CV_MaxFPS < 10.0f)
+			g_CV_MaxFPS = 10.0f;
+		else if (g_CV_MaxFPS > 200.0f)
+			g_CV_MaxFPS = 200.0f;
+
+		if (limit == 0.0f || g_CV_MaxFPS < limit)
+			limit = g_CV_MaxFPS;
+	}
+
+	if (limit == 0.0f || !freq.QuadPart)
+	{
+		// No limit: start again when a limit comes back.
+		bHaveLast = FALSE;
+		return;
+	}
+
+	QueryPerformanceCounter(&now);
+	if (!bHaveLast)
+	{
+		last = now;
+		bHaveLast = TRUE;
+		return;
+	}
+
+	period = (LONGLONG)((double)freq.QuadPart / (double)limit);
+	target = last.QuadPart + period;
+	while (now.QuadPart < target)
+	{
+		leftMs = ((target - now.QuadPart) * 1000) / freq.QuadPart;
+		Sleep(leftMs > 2 ? 1 : 0);
+		QueryPerformanceCounter(&now);
+	}
+
+	if (now.QuadPart - target > period)
+		last = now;
+	else
+		last.QuadPart = target;
+}
+#else
 // Waits at the end of a frame for the MaxFPS limit. Client 0x40e6a0.
 void cm_HandleMaxFPS(DDWORD frameTicks)
 {
@@ -904,6 +992,7 @@ void cm_HandleMaxFPS(DDWORD frameTicks)
 		}
 	}
 }
+#endif
 
 
 // KISS client 0x1cb3660.
@@ -996,12 +1085,21 @@ DRESULT CClientMgr::Update()
 	}
 
 	// Gather and send current input.
+#ifdef KISSSRC_MODERN
+	M20_BEGIN(m20Input);
+#endif
 	if (dsi_IsClientActive())
 	{
 		ProcessAllInput(FALSE);
 	}
+#ifdef KISSSRC_MODERN
+	M20_END(m20Input, 0, "input");
+#endif
 
 	// Update client shells.
+#ifdef KISSSRC_MODERN
+	M20_BEGIN(m20Shell);
+#endif
 	if (m_pCurShell)
 	{
 		dResult = m_pCurShell->Update();
@@ -1017,10 +1115,17 @@ DRESULT CClientMgr::Update()
 		m_pClientShell->PostUpdate(m_pClientShell);
 	}
 
+#ifdef KISSSRC_MODERN
+	M20_END(m20Shell, 1, "shell");
+	M20_BEGIN(m20Sound);
+#endif
 	// Update all sounds.
 	cnt_StartCounter(cnt);
 	UpdateAllSounds(m_FrameTime);
 	g_Ticks_Sound += cnt_EndCounter(cnt);
+#ifdef KISSSRC_MODERN
+	M20_END(m20Sound, 2, "sound");
+#endif
 
 	// Update the console if it's up.
 	if (CM_DEMOMGR(this)->IsConsoleUp())
@@ -1053,7 +1158,14 @@ DRESULT CClientMgr::Update()
 	mw_ShowMemoryWatches();
 
 	cm_DrawForcedConsole(this);
+#ifdef KISSSRC_MODERN
+	M20_BEGIN(m20Wait);
+#endif
 	cm_HandleMaxFPS(frameTicks);	// Lock framerate if they want.
+#ifdef KISSSRC_MODERN
+	M20_END(m20Wait, 3, "limiter");
+	M20_Frame("perf-client.log");
+#endif
 
 	return DE_OK;
 }
@@ -1449,6 +1561,13 @@ void cm_RunCommandLine(CClientMgr *pClientMgr, DDWORD flags)
 	{
 		if (__argv[i][0] == '+')
 		{
+#ifdef KISSSRC_MODERN
+			// M-B23 (docs/MODERN.md): a pair that is longer than the
+			// buffer is not used.
+			if (strlen(&__argv[i][1]) + strlen(__argv[i+1]) + 6 > sizeof(tempStr))
+				continue;
+
+#endif
 			sprintf(tempStr, "\"%s\" \"%s\"", &__argv[i][1], __argv[i+1]);
 			cc_HandleCommand2(&g_ClientConsoleState, tempStr, flags, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ALL);
 		}
@@ -1469,7 +1588,29 @@ void cm_RunDefaultConfig(CClientMgr *pClientMgr, char *pFilename, DDWORD flags)
 void cm_RunAutoConfig(CClientMgr *pClientMgr, char *pFilename, DDWORD flags)
 {
 	g_pConClientMgr = pClientMgr;
+#ifdef KISSSRC_MODERN
+	// M-5 (docs/MODERN.md): the first start, with no autoexec.cfg yet: a
+	// borderless window with the size of the desktop. The command line
+	// comes later, thus it can change this. (+: the engine saves it.)
+	if (!cc_RunConfigFile(&g_ClientConsoleState, pFilename, flags, VARFLAG_SAVE) && (flags & CC_NOCOMMANDS))
+	{
+		static const char *pNames[] = { "+ScreenWidth", "+ScreenHeight", "+Windowed", "+WindowMode" };
+		int nValues[4], i;
+		char tempStr[64];
+
+		nValues[0] = GetSystemMetrics(SM_CXSCREEN);
+		nValues[1] = GetSystemMetrics(SM_CYSCREEN);
+		nValues[2] = 1;
+		nValues[3] = 2;
+		for (i=0; i < 4; i++)
+		{
+			sprintf(tempStr, "\"%s\" \"%d\"", pNames[i], nValues[i]);
+			cc_HandleCommand2(&g_ClientConsoleState, tempStr, flags, VAROWNER_CLIENT, VARSETTER_CLIENT, VARCREATE_ALL);
+		}
+	}
+#else
 	cc_RunConfigFile(&g_ClientConsoleState, pFilename, flags, VARFLAG_SAVE);
+#endif
 }
 
 

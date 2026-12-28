@@ -856,6 +856,10 @@ bool JoystickMenu::SelectAxisAction(MenuOptionList *pList, DeviceBinding *pBindi
 			}
 			if(!pAction)
 				pAction = pLast;
+#ifdef KISSSRC_MODERN
+			if(!pAction)
+				return false;
+#endif
 
 			for(int i=0; i < pList->m_nOptions; i++)
 				{

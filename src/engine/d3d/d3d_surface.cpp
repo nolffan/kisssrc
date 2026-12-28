@@ -73,6 +73,10 @@ void* d3d_CreateSurface(int width, int height)
 	desc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
 	desc.dwWidth = width;
 	desc.dwHeight = height;
+#ifdef KISSSRC_MODERN
+	// M-7: 5-6-5 on a 32-bit screen.
+	d3dm_SurfaceDesc(&desc);
+#endif
 
 	if(g_pDirectDraw->CreateSurface(&desc, &pDDSurface, NULL) != DD_OK)
 		return(NULL);
@@ -110,6 +114,9 @@ void d3d_DeleteSurface(void *hSurface)
 		return;
 
 	d3d_FreeOptimizedSurface(pSurface);
+#ifdef KISSSRC_MODERN
+	d3dm_FreeSurface(pSurface);
+#endif
 	pSurface->m_pSurface->Release();
 	dfree(pSurface);
 }
@@ -168,6 +175,10 @@ void d3d_UnlockSurface(void *hSurface)
 	if(!pSurface)
 		return;
 
+#ifdef KISSSRC_MODERN
+	// M-7: the 32-bit copy must be made again.
+	pSurface->m_bMirrorDirty = TRUE;
+#endif
 	pSurface->m_pSurface->Unlock(NULL);
 }
 
@@ -180,6 +191,10 @@ DBOOL d3d_LockScreen(int left, int top, int right, int bottom, void **pData, lon
 {
 	DDSURFACEDESC2 desc;
 
+#ifdef KISSSRC_MODERN
+	if(g_bScreen32)
+		return((DBOOL)d3dm_LockScreen(left, top, right, bottom, pData, pPitch));
+#endif
 	if(!g_pBackBuffer || g_bScreenLocked)
 		return(FALSE);
 
@@ -213,6 +228,13 @@ DBOOL d3d_LockScreen(int left, int top, int right, int bottom, void **pData, lon
 
 void d3d_UnlockScreen()
 {
+#ifdef KISSSRC_MODERN
+	if(g_bScreen32)
+	{
+		d3dm_UnlockScreen();
+		return;
+	}
+#endif
 	if(!g_pBackBuffer || !g_bScreenLocked)
 		return;
 
@@ -242,6 +264,13 @@ void d3d_BlitNormal(BlitRequest *pRequest)
 	DDBLTFX fx;
 	DWORD flags;
 
+#ifdef KISSSRC_MODERN
+	if(g_bScreen32)
+	{
+		d3dm_BlitNormal(pRequest);
+		return;
+	}
+#endif
 	pSurface = pRequest->m_pSurface;
 
 	if(g_bIn3D)
@@ -325,6 +354,13 @@ void d3d_MakeScreenShot(char *pFilename)
 	WORD color;
 	unsigned char r, g, b;
 
+#ifdef KISSSRC_MODERN
+	if(g_bScreen32)
+	{
+		d3dm_MakeScreenShot(pFilename);
+		return;
+	}
+#endif
 	if(!g_pBackBuffer)
 		return;
 
@@ -443,6 +479,11 @@ void d3d_SwapBuffers()
 	if(!g_pFrontBuffer)
 		return;
 
+#ifdef KISSSRC_MODERN
+	// M-21: Direct3D 9 shows the screen, for all the kinds of window.
+	ddemu_Present();
+	return;
+#endif
 	d3d_UpdateGammaRamp();
 
 	if(g_pWindowPrimary)
@@ -541,11 +582,20 @@ void d3d_WriteScreenPCX(char *pFilename, DWORD width, DWORD height)
 	screenWidth = desc.dwWidth;
 	screenHeight = desc.dwHeight;
 
+#ifdef KISSSRC_MODERN
+	// M-7: the 5-6-5 copy of the 32-bit screen. The copy stays after the
+	// screen is unlocked, thus the retail bug below is not here.
+	if(!d3dm_LockScreen(0, 0, screenWidth, screenHeight, &desc.lpSurface, &desc.lPitch))
+		return;
+
+	d3dm_UnlockScreen();
+#else
 	desc.dwSize = sizeof(desc);
 	if(g_pBackBuffer->Lock(NULL, &desc, DDLOCK_WAIT, NULL) != DD_OK)
 		return;
 
 	g_pBackBuffer->Unlock(NULL);
+#endif
 
 	nPixels = width * height;
 	pBits = desc.lpSurface;

@@ -8,6 +8,10 @@
 #define MAX_DEVICE_NAME		0x80
 
 Joystick	g_Joystick;
+#ifdef KISSSRC_MODERN
+
+#include "../../modern/cshell/pad_impl.h"
+#endif
 
 
 Joystick::Joystick()
@@ -30,9 +34,15 @@ bool Joystick::IsOn()
 	if(g_pClientDE->GetDeviceName(DEVICETYPE_JOYSTICK, sName, MAX_DEVICE_NAME-1) != LT_OK)
 		return false;
 
+#ifdef KISSSRC_MODERN
+	DBOOL bEnabled = DFALSE;
+	g_pClientDE->IsDeviceEnabled(sName, &bEnabled);
+	return bEnabled != DFALSE;
+#else
 	bool bEnabled = false;
 	g_pClientDE->IsDeviceEnabled(sName, (DBOOL*)&bEnabled);
 	return bEnabled;
+#endif
 }
 
 

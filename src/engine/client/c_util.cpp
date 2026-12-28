@@ -34,6 +34,9 @@
 #include "render.h"
 #include "sprite.h"
 #include "model.h"
+#ifdef KISSSRC_MODERN
+#include "lt_frametime.h"
+#endif
 
 
 // Defined in other files (to headers at integration)
@@ -241,7 +244,13 @@ static void cm_UpdateParticleSystems(CClientMgr *pClientMgr)
 	DDWORD flags;
 	int bChanged;
 
+#ifdef KISSSRC_MODERN
+	// M-10 (docs/MODERN.md): keep the fraction of a millisecond.
+	static float s_Carry = 0.0f;
+	msFrameTime = (int)lt_FrameMs(pClientMgr->m_FrameTime, &s_Carry);
+#else
 	msFrameTime = (int)(pClientMgr->m_FrameTime * 1000.0f);
+#endif
 	if (msFrameTime > 0)
 	{
 		pListHead = &CM_OBJECTMGR(pClientMgr)->m_ObjectLists[OT_PARTICLESYSTEM].m_Head;
@@ -293,7 +302,13 @@ static void cm_UpdateAnimations(CClientMgr *pClientMgr)
 	LTAnimTracker *pTracker;
 	int msFrameTime;
 
+#ifdef KISSSRC_MODERN
+	// M-10 (docs/MODERN.md): keep the fraction of a millisecond.
+	static float s_Carry = 0.0f;
+	msFrameTime = (int)lt_FrameMs(pClientMgr->m_FrameTime, &s_Carry);
+#else
 	msFrameTime = (int)(pClientMgr->m_FrameTime * 1000.0f);
+#endif
 	if (msFrameTime > 0)
 	{
 		// The models.
@@ -374,7 +389,13 @@ static void cm_UpdateSurfaceSprites(CClientMgr *pClientMgr)
 
 	if (pClientMgr->m_pCurShell)
 	{
+#ifdef KISSSRC_MODERN
+		// M-10 (docs/MODERN.md): keep the fraction of a millisecond.
+		static float s_Carry = 0.0f;
+		msFrameTime = (DDWORD)lt_FrameMs(pClientMgr->m_pCurShell->m_FrameTime, &s_Carry);
+#else
 		msFrameTime = (DDWORD)(pClientMgr->m_pCurShell->m_FrameTime * 1000.0f);
+#endif
 		if (msFrameTime > 0)
 		{
 			for (pSprite=CM_SURFACESPRITES(pClientMgr); pSprite; pSprite=pSprite->m_pNext)
@@ -395,7 +416,13 @@ static void cm_UpdatePolyGrids(CClientMgr *pClientMgr)
 	LTPolyGrid *pGrid;
 	DDWORD flags, msFrameTime;
 
+#ifdef KISSSRC_MODERN
+	// M-10 (docs/MODERN.md): keep the fraction of a millisecond.
+	static float s_Carry = 0.0f;
+	msFrameTime = (DDWORD)lt_FrameMs(pClientMgr->m_FrameTime, &s_Carry);
+#else
 	msFrameTime = (DDWORD)(pClientMgr->m_FrameTime * 1000.0f);
+#endif
 	if (msFrameTime)
 	{
 		pListHead = &CM_OBJECTMGR(pClientMgr)->m_ObjectLists[OT_POLYGRID].m_Head;
@@ -760,6 +787,10 @@ DRESULT cm_GetSharedTextureFromFile(CClientMgr *pClientMgr, ClientFileIdent *pFi
 		// RETAIL BUG: no test for a failed allocation (memset on NULL).
 		// The memset also clears what the constructor did.
 		*ppTexture = CM_SHAREDTEXTUREBANK(pClientMgr).Allocate();
+#ifdef KISSSRC_MODERN
+		if (!*ppTexture)
+			return DE_ERROR;	// M-B25
+#endif
 		memset(*ppTexture, 0, sizeof(**ppTexture));
 		dl_AddHead(&CM_SHAREDTEXTURES(pClientMgr), &(*ppTexture)->m_Link, *ppTexture);
 		(*ppTexture)->m_pFile = pFile;

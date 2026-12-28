@@ -162,9 +162,16 @@ void CTriggerBrush_Generic::SaveObject(HMESSAGEWRITE hWrite, DDWORD dwParam)
 	g_pServerDE->WriteToMessageByte(hWrite, m_bOnExit);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bOnce);
 	SaveFloat(hWrite, m_fRetriggerTime);
+#ifdef KISSSRC_MODERN
+	g_pServerDE->WriteToMessageByte(hWrite, m_bInvalid);
+	// (the first bit is what retail saves here)
+	g_pServerDE->WriteToMessageByte(hWrite, (m_bOnEnter ? 1 : 0) | (m_bEntered ? 2 : 0));
+	g_pServerDE->WriteToMessageByte(hWrite, (m_bOnExit ? 1 : 0) | (m_bExited ? 2 : 0));
+#else
 	g_pServerDE->WriteToMessageByte(hWrite, m_bInvalid);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bOnEnter);
 	g_pServerDE->WriteToMessageByte(hWrite, m_bOnExit);
+#endif
 }
 
 
@@ -177,7 +184,13 @@ void CTriggerBrush_Generic::LoadObject(HMESSAGEREAD hRead, DDWORD dwParam)
 	m_bOnExit = g_pServerDE->ReadFromMessageByte(hRead) != 0;
 	m_bOnce = g_pServerDE->ReadFromMessageByte(hRead) != 0;
 	m_fRetriggerTime = g_pServerDE->ReadFromMessageFloat(hRead);
+#ifdef KISSSRC_MODERN
+	m_bInvalid = g_pServerDE->ReadFromMessageByte(hRead) != 0;
+	m_bEntered = (g_pServerDE->ReadFromMessageByte(hRead) & 2) != 0;
+	m_bExited = (g_pServerDE->ReadFromMessageByte(hRead) & 2) != 0;
+#else
 	m_bInvalid = g_pServerDE->ReadFromMessageByte(hRead) != 0;
 	m_bOnEnter = g_pServerDE->ReadFromMessageByte(hRead) != 0;
 	m_bOnExit = g_pServerDE->ReadFromMessageByte(hRead) != 0;
+#endif
 }

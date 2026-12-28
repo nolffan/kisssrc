@@ -71,6 +71,9 @@ class PickupItem
 		DVector			m_vLastPos;					// +0x38
 		int				m_nStillFrames;				// +0x44
 		DVector			m_vShownPos;				// +0x48
+#ifdef KISSSRC_MODERN
+		float			m_fStillTime;
+#endif
 };
 
 // Sprites that go around the item from the top to the bottom.

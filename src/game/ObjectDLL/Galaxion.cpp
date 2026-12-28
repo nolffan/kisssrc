@@ -253,6 +253,10 @@ void galaxionProjectile_t::RemoveTarget(CBaseClass *pObject, int nTarget)
 	{
 		m_Targets[i].m_hObject.Set(m_Targets[i + 1].m_hObject.m_hObject);
 		m_Targets[i].m_nType = m_Targets[i + 1].m_nType;
+#ifdef KISSSRC_MODERN
+		m_Targets[i].m_vSwirl = m_Targets[i + 1].m_vSwirl;
+		m_Targets[i].m_fRadius = m_Targets[i + 1].m_fRadius;
+#endif
 	}
 }
 

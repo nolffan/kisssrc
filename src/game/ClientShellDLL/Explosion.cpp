@@ -9,6 +9,9 @@
 #include "Random.h"
 #include "Sound.h"
 #include "WeaponType.h"
+#ifdef KISSSRC_MODERN
+#include "../../modern/cshell/frametime.h"
+#endif
 
 typedef char CheckWindRing[sizeof(WindRing) == 0x1b8 ? 1 : -1];
 typedef char CheckWindBolt[sizeof(WindBolt) == 0xa4 ? 1 : -1];
@@ -613,7 +616,11 @@ bool WindSphere::Update(float fTime)
 			else
 				pBolt->m_pLightning->Update(fTime, &m_vPos, &pBolt->m_vEnd);
 		}
+#ifdef KISSSRC_MODERN
+		else if(Random(0.0f, 1.0f) < ModernChance(0.5f, fTime))
+#else
 		else if(RandomInt(2) == 0)
+#endif
 		{
 			float fAngle = Random(0.0f, 359.0f);
 			DVector vUp = m_Outer.m_Frame.m_vUp * fRadius * SinDegrees(fAngle);

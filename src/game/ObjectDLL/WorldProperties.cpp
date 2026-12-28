@@ -203,6 +203,9 @@ void WorldProperties::PreCreate(ObjectCreate *pCreate, int nType)
 				reader.GetFloat(&fVal, pVar->m_pProp);
 				SetConVarFloat(pVar->m_pVar, fVal);
 				// Retail has no break here. Refer to RETAIL_BUGS.md.
+#ifdef KISSSRC_MODERN
+				break;
+#endif
 			}
 
 			case WORLDVAR_STRING:

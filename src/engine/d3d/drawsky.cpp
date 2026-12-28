@@ -27,6 +27,9 @@ void	d3d_DrawSkyObjects();					// 0x1001eed0
 #define CPLANE_ALL		0x3f
 
 #define MAX_SKYPORTAL_VERTS		50
+#ifdef KISSSRC_MODERN
+#define MAX_SKYPORTAL_IN		(MAX_SKYPORTAL_VERTS - 6)	// each of the six planes can add a vertex
+#endif
 #define SKY_BOX_BIG				10000.0f
 #define SKY_NEARZ				0.01f
 
@@ -71,13 +74,22 @@ BOOL d3d_GetSkyPortalBox()
 	{
 		pPoly = pVisibleSet->m_SkyPortalPolies[iPoly];
 
+#ifdef KISSSRC_MODERN
+		// RETAIL BUG (M-B10): no test of the vertex count.
+		for(i=0; i < pPoly->m_nVertices && i < MAX_SKYPORTAL_IN; i++)
+#else
 		for(i=0; i < pPoly->m_nVertices; i++)
+#endif
 		{
 			MatVMul_H(&verts[i].m_vPos, &g_ViewParams.m_mWorldToCamera, &pPoly->m_Vertices[i].m_Vertex->m_Vec);
 		}
 
 		pVerts = verts;
+#ifdef KISSSRC_MODERN
+		nVerts = i;
+#else
 		nVerts = pPoly->m_nVertices;
+#endif
 		if(ClipPoly(CPLANE_ALL, &pVerts, &nVerts))
 		{
 			pEnd = &pVerts[nVerts];

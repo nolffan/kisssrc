@@ -292,7 +292,11 @@ int CompareColors(const void *p1, const void *p2)
 	switch(g_iSortAxis)
 	{
 		case 2:
+#ifdef KISSSRC_MODERN
+			val1 = g_pSortImage->BlueOf(color1);
+#else
 			val1 = g_pSortImage->BlueOf(color2);
+#endif
 			val2 = g_pSortImage->BlueOf(color2);
 			break;
 
