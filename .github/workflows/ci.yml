@@ -1,0 +1,235 @@
+# The four builds without the retail game, their public archives, the byte
+# check, and the nightly and tagged releases.
+#
+# The runner has no disc image. Thus each build is `make NODISCS=1 <target>`:
+# it compiles the same binaries as a build with the disc, and it makes the
+# same public archive (build/package.py). The archive has no data of the disc:
+# its install scripts copy that from the player's own image
+# (build/mkinstall.py). The data files of the free patches and the art of the
+# launcher are in assets/.
+#
+# The legacy release build is also checked for byte regressions without the
+# retail binaries (`make progress-ci`): it compares the build with the hashes
+# in progress/hashes/. It finds no new match: only a local
+# `make progress-update` does.
+#
+# The job "prepare" builds the docker image one time into the layer cache. The
+# four builds then run at the same time.
+#
+# A tag v* (for example v0.1.0-alpha) makes a GitHub release with the archives
+# of the two modern builds, kisssrc-<tag>.tar.gz and
+# kisssrc-debug-<tag>.tar.gz. A tag with a hyphen is a pre-release. If the
+# release is there already, its text stays, and the job replaces the archives.
+# The text is .github/release_notes.md, then GitHub's list of changes.
+#
+# A push to master, when the four builds pass, updates the pre-release
+# "nightly" in the same way: the tag moves to the commit, and the archives have
+# the first 7 digits of its hash in their names. The new archives go up before
+# the old ones are deleted. The text is .github/nightly_notes.md, then
+# release_notes.md. A run of a commit that is not the head of master changes
+# nothing.
+name: CI
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # Written to the layer cache here, once; the builds only read it.
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: docker
+          tags: kisssrc-build
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  build:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false         # one build failing still lets the others finish
+      matrix:
+        include:
+          # Every build needs ext/tools (the scripts) and ext/toolchains (the
+          # compilers, Microsoft's DirectMusic). The modern builds also need
+          # the sources of OpenMiles and FFmpeg (build/ext.sh).
+          - name: kiss-legacy-release
+            target: all
+            submodules: ext/tools ext/toolchains
+          - name: kiss-legacy-debug
+            target: debug
+            submodules: ext/tools ext/toolchains
+          - name: kiss-modern-release
+            target: modern
+            submodules: ext/tools ext/toolchains ext/openmiles ext/ffmpeg
+          - name: kiss-modern-debug
+            target: modern-debug
+            submodules: ext/tools ext/toolchains ext/openmiles ext/ffmpeg
+    name: ${{ matrix.name }}
+    env:
+      IMAGE_BUILD: 0           # the step "Build image" loads it, cached
+    steps:
+      # The runner's preinstalled SDKs we never use: about 30 GB, where a
+      # build needs a few (the image, the compilers, a build tree).
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      # .gitmodules names the submodules by SSH; all of them are public, so
+      # fetch them over HTTPS instead, at the commit this one records. Only
+      # that commit (--depth 1): FFmpeg's history is large. (The commit of
+      # ext/openmiles, on the fork's branch miles6-fixes, must be pushed.)
+      - name: Submodules
+        run: |
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git submodule sync
+          git submodule update --init --depth 1 --jobs 4 ${{ matrix.submodules }}
+
+      # Loaded as kisssrc-build, which the Makefile then uses (IMAGE_BUILD=0).
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: docker
+          tags: kisssrc-build
+          load: true
+          cache-from: type=gha
+
+      - name: Build ${{ matrix.name }}
+        run: make NODISCS=1 ${{ matrix.target }}
+
+      # Fails if a function recorded in progress/identical.txt is no longer
+      # byte-identical, by its hash in progress/hashes/
+      - name: Byte regressions (make progress-ci)
+        if: matrix.name == 'kiss-legacy-release'
+        run: make progress-ci
+
+      # Uploaded as the .tar.gz itself (archive: false), not zipped again;
+      # the artifact takes the file's name.
+      - uses: actions/upload-artifact@v7
+        with:
+          path: out/${{ matrix.name }}-public.tar.gz
+          archive: false
+          if-no-files-found: error
+
+  release:
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/master')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write          # create the release and upload to it
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          sparse-checkout-cone-mode: false
+
+      # Each by its name: the build jobs upload the .tar.gz itself
+      # (archive: false), which download-artifact reads from v8 on.
+      - uses: actions/download-artifact@v8
+        with:
+          name: kiss-modern-release-public.tar.gz
+          path: dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: kiss-modern-debug-public.tar.gz
+          path: dist
+
+      - name: Release ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'nightly' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'nightly' }}
+        run: |
+          # The archives' names after kisssrc-: the tag, or for the nightly
+          # the commit it was built from.
+          ARCHIVE="$TAG"
+          if [ "$TAG" = nightly ]; then ARCHIVE="nightly-${SHA:0:7}"; fi
+
+          find dist -type f -ls
+          notes() {   # the release text for $TAG, into notes.md
+            sed -e "s|{{TAG}}|$TAG|g" -e "s|{{ARCHIVE}}|$ARCHIVE|g" -e "s|{{REPO}}|$GH_REPO|g" \
+                .github/release_notes.md | sed '/^<!--/,/^-->/d' > body.md
+            if [ "$TAG" = nightly ]; then
+              sed -e "s|{{SHA}}|$SHA|g" -e "s|{{SHORT}}|${SHA:0:7}|g" \
+                  -e "s|{{REPO}}|$GH_REPO|g" -e "s|{{DATE}}|$(date -u '+%Y-%m-%d %H:%M UTC')|g" \
+                  .github/nightly_notes.md | cat - body.md > notes.md
+            else
+              mv body.md notes.md
+            fi
+          }
+          if [ "$TAG" = nightly ]; then
+            head="$(gh api "repos/$GH_REPO/git/ref/heads/master" --jq .object.sha)"
+            if [ "$head" != "$SHA" ]; then
+              echo "master is at $head now, not $SHA: the nightly is left as it is"
+              exit 0
+            fi
+            notes
+            if gh release view nightly >/dev/null 2>&1; then
+              # Moved, or made again if it was deleted by hand.
+              gh api -X PATCH "repos/$GH_REPO/git/refs/tags/nightly" \
+                  -f sha="$SHA" -F force=true >/dev/null ||
+                gh api -X POST "repos/$GH_REPO/git/refs" \
+                    -f ref=refs/tags/nightly -f sha="$SHA" >/dev/null
+              gh release edit nightly --prerelease --latest=false \
+                  --title "Nightly (${SHA:0:7})" --notes-file notes.md
+            else
+              gh release create nightly --target "$SHA" --prerelease --latest=false \
+                  --title "Nightly (${SHA:0:7})" --notes-file notes.md
+            fi
+          elif ! gh release view "$TAG" >/dev/null 2>&1; then
+            pre=; case "$TAG" in *-*) pre=--prerelease ;; esac
+            notes
+            gh release create "$TAG" --verify-tag --notes-file notes.md \
+                --generate-notes $pre --title "$TAG"
+          fi
+          # Repacked so that each unpacks to a directory of its own name,
+          # not the build's kiss-modern-release/ or kiss-modern-debug/.
+          repack() {   # <build name> <release name>
+            rm -rf x && mkdir x
+            tar -C x -xzpf "$(find dist -name "$1-public.tar.gz")"
+            mv "x/$1" "x/$2"
+            tar -C x -cf - "$2" | gzip -6 > "up/$2.tar.gz"
+          }
+          mkdir up
+          repack kiss-modern-release "kisssrc-$ARCHIVE"
+          repack kiss-modern-debug "kisssrc-debug-$ARCHIVE"
+          for f in up/*.tar.gz; do echo "$f: $(tar -tzf "$f" | head -1)"; done
+          gh release upload "$TAG" up/*.tar.gz --clobber
+          # The nightly keeps only this commit's archives, deleted once the
+          # new ones are up so the page is never without a download.
+          if [ "$TAG" = nightly ]; then
+            gh release view nightly --json assets --jq '.assets[].name' |
+              while read -r a; do
+                case "$a" in "kisssrc-nightly-${SHA:0:7}.tar.gz"|"kisssrc-debug-nightly-${SHA:0:7}.tar.gz") ;;
+                  *) echo "deleting $a"; gh release delete-asset nightly "$a" --yes < /dev/null ;;
+                esac
+              done
+          fi
