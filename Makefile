@@ -14,6 +14,10 @@
 # throwaway container of the image docker/Dockerfile describes, with this
 # checkout mounted at /repo, as you.
 
+# NODISCS=1: build without the retail game, any variant, as CI does: into
+# out/<name>-nodiscs/, which does not play, and out/<name>-public.tar.gz.
+NODISCS ?=
+
 IMAGE     ?= kisssrc-build
 CONTAINER ?= kisssrc-build
 
@@ -27,12 +31,13 @@ ISO_MOUNT := $(if $(KISSSRC_ISOS),-v $(abspath $(KISSSRC_ISOS)):/isos:ro -e KISS
 DOCKER_RUN = $(call DOCKER_OPTS,$(CONTAINER)) $(IMAGE)
 DOCKER_OPTS = docker run --rm --init --name $(1) \
 	-u $(shell id -u):$(shell id -g) -e HOME=/tmp/home \
+	$(if $(filter 1,$(NODISCS)),-e KISSSRC_NODISCS=1) \
 	$(if $(KISSSRC_IMAGE_CHECK),-e KISSSRC_IMAGE_CHECK=$(KISSSRC_IMAGE_CHECK)) \
 	$(if $(KISSSRC_SKIP_RETAIL_CHECK),-e KISSSRC_SKIP_RETAIL_CHECK=$(KISSSRC_SKIP_RETAIL_CHECK)) \
 	-v $(CURDIR):/repo -w /repo $(ISO_MOUNT)
 
-.PHONY: all debug compile image retail retail-list reference progress progress-update progress-ci test sweep \
-	check-tools check-toolchain shell clean distclean help
+.PHONY: all debug modern modern-debug compile image retail retail-list reference progress progress-update progress-ci test mptest sweep package ci \
+	check-tools check-ext check-toolchain shell clean distclean help
 
 all: check-tools check-toolchain retail
 	$(DOCKER_RUN) bash build/all.sh
@@ -40,6 +45,22 @@ all: check-tools check-toolchain retail
 # The debug build (build/variant.sh), into out/kiss-legacy-debug/.
 debug: check-tools check-toolchain retail
 	$(DOCKER_RUN) bash build/variant.sh debug
+
+# The modern build (docs/MODERN.md), into out/kiss-modern-release/ and, with
+# symbols and a crash log, out/kiss-modern-debug/.
+modern modern-debug: check-tools check-toolchain check-ext retail
+	$(DOCKER_RUN) bash build/variant.sh $@
+
+# What CI runs for the legacy build (.github/workflows/ci.yml).
+ci:
+	$(MAKE) --no-print-directory NODISCS=1 all
+	$(MAKE) --no-print-directory progress-ci
+
+# The two archives of a game directory that is there (build/package.py).
+# PACKAGE: which game directory. The private one has the data of your disc.
+PACKAGE ?= out/kiss-modern-release
+package: image
+	$(DOCKER_RUN) python3 build/package.py $(PACKAGE) public private
 
 # The compilers the build uses (progress/COMPILERS.md, build/build.mk):
 # Visual C++ 6.0 RTM, SP3 and SP4, the msvcrt.dll of VC5 SP3 (for the
@@ -53,6 +74,11 @@ help:
 	@echo "make            make retail, then build/all.sh: compile everything and make the"
 	@echo "                game directory out/kiss-legacy-release/, which you can play"
 	@echo "make debug      the same with symbols and a crash log, out/kiss-legacy-debug/"
+	@echo "make modern     the modern build (docs/MODERN.md), out/kiss-modern-release/"
+	@echo "make modern-debug  the same with symbols and a crash log, out/kiss-modern-debug/"
+	@echo "make package    the public and the private archive of PACKAGE=<game directory>"
+	@echo "                (out/kiss-modern-release)"
+	@echo "make ci         what CI runs for the legacy build: make NODISCS=1, make progress-ci"
 	@echo "make compile    compile and link what has source, in src/ (TARGETS=<build/build.mk's"
 	@echo "                targets>, e.g. TARGETS=server; all by default)"
 	@echo "make retail     install the retail game, KISS Psycho Circus (Europe) with the"
@@ -71,6 +97,8 @@ help:
 	@echo "make test       start the game under Wine with the binaries of our build: the menu,"
 	@echo "                a level, save and load, the movies, the launcher, a dedicated server"
 	@echo "                (TESTS=<tests>, TEST_OURS=<binaries>; screenshots in out/play/)"
+	@echo "                (TEST_GAME=out/kiss-modern-release: the modern build)"
+	@echo "make mptest     the server list and the master server of the modern build"
 	@echo "make sweep      play each level of the debug build for a short time, to find crashes"
 	@echo "                (SWEEP=<pattern> SWEEP_JOBS=5)"
 	@echo "make shell      a shell in the build container"
@@ -78,7 +106,8 @@ help:
 	@echo "make clean      remove out/ (and with it the installed retail game)"
 	@echo "make distclean  clean, and remove the docker image too"
 	@echo
-	@echo "Variables: KISSSRC_ISOS=<dir> (your disc image and patches, if not in isos/)"
+	@echo "Variables: NODISCS=1 (build without the retail game: only the public archive)"
+	@echo "           KISSSRC_ISOS=<dir> (your disc image and patches, if not in isos/)"
 	@echo "           KISSSRC_IMAGE_CHECK=0 (accept a disc image not in isos/SHA256SUMS)"
 	@echo "           KISSSRC_SKIP_RETAIL_CHECK=1 (do not check the installed game again)"
 	@echo "           IMAGE_BUILD=0 (use the docker image as it is, as CI does)"
@@ -106,7 +135,7 @@ compile: check-tools check-toolchain image
 # build/discs.py the first time, checked against build/retail-files.txt
 # every time.
 retail: image
-	@$(DOCKER_RUN) bash -c 'source build/retail.sh && retail_install && retail_verify'
+	@[ "$(NODISCS)" = 1 ] || $(DOCKER_RUN) bash -c 'source build/retail.sh && retail_install && retail_verify'
 
 retail-list: image
 	$(DOCKER_RUN) python3 build/discs.py scan
@@ -136,7 +165,10 @@ progress-ci: check-tools image
 # The runtime tests (build/playtest.sh, build/playtest-<test>.txt), three at a
 # time, each in its own container. TEST_OURS: the binaries that come from our
 # build, "all" or a list; empty for the retail game. TESTS: which tests.
-TEST_OURS ?= all
+# TEST_GAME: a game directory in place of the retail one, for example
+# out/kiss-modern-release (then TEST_OURS is empty: it has our binaries).
+TEST_GAME ?= out/retail/kiss-eu-1.13/game
+TEST_OURS ?= $(if $(filter out/retail/%,$(TEST_GAME)),all)
 TESTS ?= menu level save movies launcher server
 TEST_WORLD_level = WORLDS\REALM0\TUTORIAL
 TEST_WORLD_save  = WORLDS\REALM2\R2M1A
@@ -151,17 +183,28 @@ test: image
 test-%:
 	@$(call DOCKER_OPTS,$(CONTAINER)-test-$*) -e PLAYTEST_NAME=$* -e PLAYTEST_OURS="$(TEST_OURS)" \
 	  -e PLAYTEST_SCRIPT=build/playtest-$*.txt $(TEST_ENV_$*) $(IMAGE) \
-	  timeout 300 build/playtest.sh out/retail/kiss-eu-1.13/game \
+	  timeout 300 build/playtest.sh $(TEST_GAME) \
 	  '$(or $(TEST_WORLD_$*),-)' > out/play-$*.log 2>&1; rc=$$?; \
 	  echo "== test $*: $$(tail -n 1 out/play-$*.log)"; exit $$rc
 
+# The server list and the master server of the modern build (build/mptest.sh).
+# The container has no network.
+mptest: image
+	@$(call DOCKER_OPTS,$(CONTAINER)-mptest) --network none $(IMAGE) build/mptest.sh $(MPTEST_GAME)
+
 # Plays each level of the debug build for a short time (build/sweep.sh).
-# SWEEP: a pattern for the names of the levels; SWEEP_JOBS: how many at a time.
+# SWEEP: a pattern for the names of the levels; SWEEP_JOBS: how many at a time;
+# SWEEP_GAME: a different debug game directory (out/kiss-modern-debug).
 sweep: image
-	@SWEEP="$(SWEEP)" SWEEP_JOBS="$(or $(SWEEP_JOBS),5)" build/sweep.sh run $(IMAGE) $(CONTAINER)
+	@SWEEP="$(SWEEP)" SWEEP_GAME="$(SWEEP_GAME)" SWEEP_JOBS="$(or $(SWEEP_JOBS),5)" build/sweep.sh run $(IMAGE) $(CONTAINER)
 
 check-tools:
 	@[ -f ext/tools/progress.py ] || { echo "error: ext/tools/ is empty -- run git submodule update --init" >&2; exit 1; }
+
+check-ext:
+	@for d in ext/openmiles/build.zig ext/ffmpeg/configure; do \
+	  [ -f "$$d" ] || { echo "error: $$(dirname $$d)/ is empty -- run git submodule update --init" >&2; exit 1; }; \
+	done
 
 check-toolchain:
 	@for f in $(TOOLCHAIN_FILES); do \

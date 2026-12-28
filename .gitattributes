@@ -1,0 +1,3 @@
+# The files of the release's patches, byte for byte (build/assets.py)
+assets/update/** -text -diff
+assets/art/** -text -diff

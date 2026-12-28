@@ -52,6 +52,9 @@ q = $(foreach w,$(1),'$(subst ','\'',$(w))')
 KISSSRC_CFLAGS  ?=
 KISSSRC_LDFLAGS ?=
 KISSSRC_RCFLAGS ?=
+# The modern build (KISSSRC_MODERN, build/variant.sh) adds objects and
+# programs (docs/MODERN.md). In the legacy build, this is empty.
+MODERN := $(if $(findstring KISSSRC_MODERN,$(KISSSRC_CFLAGS)),1)
 
 # ---------------------------------------------------------------------------
 # Wine and the toolchains
@@ -224,6 +227,17 @@ endef
 # ---------------------------------------------------------------------------
 # The projects (ext/tools/dsp2mk.py)
 
+# M-21 (docs/MODERN.md): the modern d3d.ren draws with Direct3D 9. The
+# drawing code is the same; src/engine/d3d9/ has the DirectDraw 6 and
+# Direct3D 6 objects that it uses. ddemu.cpp includes the DirectX 6 headers,
+# d9_device.cpp the DirectX 9 headers (the two sets have the same names).
+D3D9_DIR := src/engine/d3d9
+XLIBS_d3d := $(if $(MODERN),src/engine/d3d/Release/d3d_modern.obj $(D3D9_DIR)/Release/ddemu.obj $(D3D9_DIR)/Release/d9_device.obj)
+
+# M-1: psycho.exe starts the game, PsychoLauncher.exe is the launcher.
+M1_DIR := src/modern/launcher
+XLIBS_launcher := $(if $(MODERN),$(M1_DIR)/Release/m1_game.obj)
+
 DEPDIR := $(ROOT)/out/build
 $(shell mkdir -p $(DEPDIR)/engine)
 PROJECTS :=
@@ -233,6 +247,20 @@ ifneq ($(DSP_OK),ok)
 $(error ext/tools/dsp2mk.py failed: $(file <$(DEPDIR)/dsp2mk.log))
 endif
 include $(DEPDIR)/Kiss.mk
+
+ifneq ($(MODERN),)
+D3D9_CL := /nologo /MT /W3 /O2 /Ob2 /I ..\inc /I ..\..\AppHeaders /I ..\lib\StdLith /D WIN32 /D NDEBUG /D _WINDOWS /D LT_RENDER_BUILD
+$(eval $(call compile,src/engine/d3d/Release/d3d_modern.obj,src/engine/d3d,d3d_modern.cpp,$(ENV_d3d),$(CL_d3d),$(D3D9_CL) /FoRelease\d3d_modern.obj /c,wine-drives))
+$(eval $(call compile,$(D3D9_DIR)/Release/ddemu.obj,$(D3D9_DIR),ddemu.cpp,$(ENV_d3d),$(CL_d3d),$(D3D9_CL) /FoRelease\ddemu.obj /c,wine-drives))
+$(eval $(call compile,$(D3D9_DIR)/Release/d9_device.obj,$(D3D9_DIR),d9_device.cpp,$(call vc_env,$(SP3),$(TC)/dxsdk-9.0,$(TC)/dxsdk-9.0),$(CL_d3d),$(D3D9_CL) /FoRelease\d9_device.obj /c,wine-drives))
+
+M1_CL := /nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS
+$(eval $(call compile,$(M1_DIR)/Release/m1_game.obj,$(M1_DIR),m1_direct.cpp,$(ENV_launcher),$(CL_launcher),$(M1_CL) /D M1_DIRECT=1 /FoRelease\m1_game.obj /c,wine-drives))
+$(eval $(call compile,$(M1_DIR)/Release/m1_launcher.obj,$(M1_DIR),m1_direct.cpp,$(ENV_launcher),$(CL_launcher),$(M1_CL) /D M1_DIRECT=0 /FoRelease\m1_launcher.obj /c,wine-drives))
+M1_OBJS := $(P_launcher_OBJS) src/launcher/Release/Psycho.res $(M1_DIR)/Release/m1_launcher.obj
+$(eval $(call binary,src/launcher/Release/PsychoLauncher.exe,src/launcher,winmm.lib /nologo /subsystem:windows /machine:I386 /out:Release/PsychoLauncher.exe,$(M1_OBJS),$(foreach o,$(M1_OBJS),$(call ws,$(ROOT)/$(o))),,$(ENV_launcher),$(LINK_launcher)))
+WANTED += src/launcher/Release/PsychoLauncher.exe
+endif
 
 .PHONY: all game
 all: game

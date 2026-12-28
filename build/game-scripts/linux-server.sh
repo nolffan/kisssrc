@@ -5,8 +5,9 @@
 #   ./linux-server.sh [dedicated.exe args...]
 #   ./linux-server.sh --help        this text
 #
-# Without arguments, the server starts with: -nogamespy -exec server.cfg
-# (server.cfg holds the settings; the GameSpy master server is gone).
+# Without arguments, the server starts with: -exec server.cfg (it holds the
+# settings). The legacy build also gets -nogamespy: the GameSpy master server
+# is gone. The modern build uses the server of the variable MasterServer.
 #
 # Press a key when the script asks for it. Then type the commands of the
 # server (dedicated.txt), for example:
@@ -28,13 +29,16 @@ cd "$(dirname "$0")"
 case "${1:-}" in
 --help|-h) sed -n '2,/^set -e$/{/^set -e$/d;p}' "./${0##*/}" | sed 's/^# \{0,1\}//'; exit 0 ;;
 esac
-[ -f PSYCHO.REZ ] || { echo "linux-server.sh: no PSYCHO.REZ here: this is not a complete game directory" >&2; exit 1; }
+[ -f PSYCHO.REZ ] || { echo "linux-server.sh: no PSYCHO.REZ here: run ./linux-install.sh first" >&2; exit 1; }
 [ -t 0 ] || { echo "linux-server.sh: this needs a terminal (use screen or tmux)" >&2; exit 1; }
 export WINEPREFIX="${WINEPREFIX:-$HOME/.wine-kiss-server}" WINEDEBUG="${WINEDEBUG:--all}"
 WINE="${WINE:-wine}"
 command -v "$WINE" >/dev/null 2>&1 || { echo "linux-server.sh: '$WINE' not found: install Wine (with 32-bit support)" >&2; exit 1; }
 [ -d "$WINEPREFIX/dosdevices" ] || "$WINE" wineboot -i >/dev/null 2>&1 || true
-[ $# -gt 0 ] || set -- -nogamespy -exec server.cfg
+if [ $# -eq 0 ]; then
+    set -- -exec server.cfg
+    [ -f PsychoLauncher.exe ] || set -- -nogamespy "$@"
+fi
 # Wine reads the terminal only after a console read that waits. The server
 # never waits for a key (_kbhit), thus "pause" does the first read.
 echo "Press a key to start the server."

@@ -21,7 +21,9 @@
 #
 # PLAYTEST_PROGRAM  "client" (the default): the engine, client.exe.
 #           "launcher": psycho.exe -nocd, with the registry values that the
-#           retail setup writes. The script then clicks Play.
+#           retail setup writes. The script then clicks Play. In a modern
+#           game directory it is PsychoLauncher.exe, and it needs no registry.
+#           "game" (modern only): psycho.exe, which starts the game directly.
 # PLAYTEST_MOVIES=1  the movies are on.
 #
 # The engine is started as the launcher (psycho.exe, src/launcher/Launch.cpp)
@@ -54,6 +56,8 @@
 #   key <keysym>...    tap keys (X keysyms: Up Down Return Escape F6 ...)
 #   hold <keysym> <secs>  hold a key down; down <keysym> / up <keysym>
 #   shot <name>        a screenshot, shots/<name>.png
+#   pad <buttons> <lx> <ly> <rx> <ry> <lt> <rt>  the state of the test
+#                      controller (modern; PLAYTEST_PAD=1 in the environment): XInput's numbers
 #   expect <file>      fail unless the game wrote <file> (in the run directory)
 #   turn <dx> <dy> [steps]  move the mouse by dx, dy counts, in steps
 #   click <button>...  click mouse buttons (1 left, 2 middle, 3 right)
@@ -61,7 +65,8 @@
 #                      game to stop; then the result is QUIT
 #
 # Settings: PLAYTEST_ARGS="..." more engine arguments; PLAYTEST_RES=WxH the
-# screen mode (default 640x480); PLAYTEST_DEPTH=16 or 32 (default 16);
+# screen mode (default 640x480); PLAYTEST_DEPTH=16 or 32 (default 16;
+# 32 in a modern game directory);
 # PLAYTEST_WINEDEBUG the Wine channels (default -all,+seh).
 set -u
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -116,12 +121,13 @@ done
 
 EXE=client.exe
 # The screen mode: PLAYTEST_RES (default 640x480) and PLAYTEST_DEPTH
-# (default 16).
+# (default 16, or 32 in a modern game directory: it has PsychoLauncher.exe).
 # The Xvfb screen has the size of the mode.
 RES="${PLAYTEST_RES:-640x480}"
 RES_W="${RES%x*}"; RES_H="${RES#*x}"
 case "$RES_W$RES_H" in *[!0-9]*|"") echo "PLAYTEST_RES=$RES: not <width>x<height>"; exit 2 ;; esac
-DEPTH="${PLAYTEST_DEPTH:-16}"
+MODERN=""; [ -f "$RUN/PsychoLauncher.exe" ] && MODERN=1
+DEPTH="${PLAYTEST_DEPTH:-$([ -n "$MODERN" ] && echo 32 || echo 16)}"
 W="$(echo "Z:$RUN" | tr / '\\')"
 ARGV=(-windowtitle "The Nightmare Child" -exedir "$W" -rez "$W\\psycho.rez" -rez "$W")
 [ -f "$RUN/KPCPatch.rez" ] && ARGV+=(-rez "$W\\KPCPatch.rez")
@@ -134,8 +140,12 @@ ARGV+=(++RenderDll "${PLAYTEST_RENDERER:-d3d.ren}" ++screenwidth "$RES_W" ++scre
 PROGRAM="${PLAYTEST_PROGRAM:-client}"
 case "$PROGRAM" in
     client) ;;
-    launcher) EXE=psycho.exe; ARGV=(-nocd) ;;
-    *) echo "PLAYTEST_PROGRAM=$PROGRAM: not client or launcher"; exit 2 ;;
+    launcher) EXE=psycho.exe; ARGV=(-nocd)
+              [ -z "$MODERN" ] || { EXE=PsychoLauncher.exe; ARGV=(); } ;;
+    game) [ -n "$MODERN" ] || { echo "PLAYTEST_PROGRAM=game: $GAMEDIR is not a modern build"; exit 2; }
+          # shellcheck disable=SC2206
+          EXE=psycho.exe; ARGV=(${PLAYTEST_ARGS:-}) ;;
+    *) echo "PLAYTEST_PROGRAM=$PROGRAM: not client, launcher or game"; exit 2 ;;
 esac
 printf '%s\n' "${ARGV[@]}" > "$RUN/argv.txt"
 echo "$EXE" > "$RUN/exe.txt"
@@ -145,7 +155,7 @@ cat > "$RUN/runner.sh" <<'RUNNER'
 SECS=$1
 mapfile -t ARGV < argv.txt
 EXE="$(cat exe.txt)"
-if [ "$EXE" = psycho.exe ]; then
+if [ "$EXE" = psycho.exe ] && [ ! -f PsychoLauncher.exe ]; then
     # what the retail setup and the 1.12 patch write (docs/INSTALL.md)
     KEY='HKCU\Software\Third Law Interactive\Psycho Circus Launcher\1.0'
     wine reg delete "$KEY" /f >/dev/null 2>&1
@@ -198,6 +208,7 @@ if [ -f script.txt ]; then
             down) xdotool keydown "$1" ;;
             up)   xdotool keyup "$1" ;;
             shot) import -window root "shots/$1.png" ;;
+            pad)  echo "$*" > pad.tmp; mv pad.tmp pad.txt ;;
             expect) [ -s "$1" ] || { STOPPED="script: $1 was not written"; break; } ;;
             turn) st=${3:-10}; dx=$(( $1 / st )); dy=$(( $2 / st ))
                   for _ in $(seq "$st"); do xdotool mousemove_relative -- $dx $dy; sleep 0.03; done ;;
@@ -227,6 +238,7 @@ fi
 wineserver -k 2>/dev/null
 RUNNER
 
+[ -z "${PLAYTEST_PAD:-}" ] || { echo "0 0 0 0 0 0 0" > "$RUN/pad.txt"; export KISSSRC_PADTEST=pad.txt; }
 export WINEDEBUG="${PLAYTEST_WINEDEBUG:--all,+seh}"
 prefix
 cd "$RUN"

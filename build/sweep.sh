@@ -5,6 +5,7 @@
 #
 #   make sweep                        all levels, five at a time
 #   make sweep SWEEP=R1M SWEEP_JOBS=8 the levels with R1M in the name
+#   make sweep SWEEP_GAME=out/kiss-modern-debug  the modern build
 #
 # On the host, `build/sweep.sh run IMAGE` starts one container for each level.
 # In the container, `build/sweep.sh level NAME WORLD` starts the level under
@@ -22,7 +23,7 @@
 # (hard links), and its two pictures are there too.
 set -eu
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-GAME=out/kiss-legacy-debug
+GAME="${SWEEP_GAME:-out/kiss-legacy-debug}"
 
 level() {
     cd "out/play/$1"
@@ -79,7 +80,7 @@ case "${1:-}" in
     run)
         export IMAGE="$2" CONTAINER="$3" GAME
         export SWEEP_TIME="${SWEEP_TIME:-35}" SWEEP_SEED="${SWEEP_SEED:-7}"
-        [ -f "$GAME/client.pdb" ] || { echo "error: $GAME is not there: run make debug" >&2; exit 1; }
+        [ -f "$GAME/client.pdb" ] || { echo "error: $GAME is not there: run make debug (or make modern-debug)" >&2; exit 1; }
         export -f one
         grep -i -E "${SWEEP:-.}" build/worlds.txt | tr '\\' '/' \
             | xargs -d '\n' -P "${SWEEP_JOBS:-5}" -I{} bash -c 'one "$1"' _ {} | tee out/sweep.txt
