@@ -10,66 +10,52 @@ describes the retail bugs.
 
 ## Unreleased
 
-There is no release and no modern build yet. No code is
-behind `KISSSRC_MODERN`. The work is on the legacy build
-(`docs/PLAN.md`, packages 2 to 8). The modern build is package 9.
-
-## The modern build, compared with retail
-
-This is the plan ([`docs/MODERN.md`](docs/MODERN.md), "Planned";
-[`docs/PLAN.md`](docs/PLAN.md), package 9). None of it is done. Each
-item is to be checked against the game's code before it is made.
+The first modern build. It is for testing: it was tested only under Wine,
+in the build container.
 
 ### Launcher and settings
 
-- **`psycho.exe` is to start the game at once**, as if the launcher's
-  play button had been clicked. The launcher is to be
-  `PsychoLauncher.exe`.
-- **The launcher is to stay open until the game stops**, so that Steam's
-  overlay and Remote Play continue to work.
-- **No registry and no APPDATA.** The settings (the launcher's registry
-  values under `Software\Third Law Interactive\Psycho Circus Launcher\1.0`,
-  the 1.12 patch's `PatchRez`, `autoexec.cfg`) and the saved games are to
-  go beside the executable.
-- **32-bit colour by default**, in place of the 16-bit default.
+- `psycho.exe` starts the game at once. The launcher is
+  `PsychoLauncher.exe`. It stays open until the game stops, for Steam's
+  overlay and Remote Play.
+- No registry and no `APPDATA`: settings and saved games are in the game
+  directory.
+- No disc is necessary.
+- Install scripts for Linux, Windows and a Mac. They use your image of the
+  European or the USA disc, or the files that you copy from an installed
+  game.
 
 ### Display
 
-- **Widescreen**, with modern resolutions: the menus, the HUD and the
-  field of view at all aspect ratios.
-- **A borderless window** at the desktop's resolution, in place of the
-  full screen mode.
-- **Field of view**: a setting.
-- **4:3 cinematics**: an option to keep the cinematics at 4:3 on a wide
-  screen.
-- **Antialiasing up to 8x and anisotropic filtering up to 16x**, through a
-  new renderer, as in nolfsrc.
+- All modern resolutions, in 32-bit colour. The first start uses a borderless
+  window with the size of the desktop.
+- Widescreen: a wide screen shows more at the sides. The menus and the HUD
+  keep their shape and become larger with the screen.
+- A field-of-view setting, and an option for 4:3 cinematics.
+- Direct3D 9, with antialiasing up to 8x and anisotropic filtering up to 16x.
+- A new video menu with all these settings.
 
 ### Frame rate
 
-- **Frame rates above 60**, with a limit of 60, 120, 144, 240 or none,
-  in single player and multiplayer.
-- **Physics and animation are not to change with the frame rate.**
+- A limit of 60, 120, 144, 240 or none. The speed of the game does not change
+  with the frame rate.
 
 ### Input
 
-- **Raw mouse input**, with no pointer acceleration.
-- **Controllers through XInput**, in place of the DirectInput joysticks.
+- Raw mouse input.
+- XInput controllers, in the game and in the menus.
 
-### Sound, music and movies
+### Sound and movies
 
-- **Open-source middleware** in place of the proprietary libraries:
-  Miles (`mss32.dll` and its providers; OpenMiles, as in nolfsrc) and
-  Smacker (`smackw32.dll`; a player on FFmpeg). The music driver
-  `ima.dll` and the IMA music engine that it needs are to be examined.
+- OpenMiles in place of Miles, and a player on FFmpeg in place of Smacker.
 
 ### Multiplayer
 
-- **Internet play through 333networks**, in place of
-  GameSpy's master server, which no longer exists.
+- The dedicated server and the join menu use a master server that you can
+  select. No public master server has the game yet. The local network and
+  addresses operate.
 
 ### Bug fixes
 
-- **The retail bugs are to be fixed.** [`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md)
-  lists none yet: an entry needs a function of ours that is
-  byte-identical to the retail one.
+- All the bugs of [`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md) but four, and
+  many faults of the engine that shogosrc found.

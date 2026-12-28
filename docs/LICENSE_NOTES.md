@@ -17,6 +17,10 @@ grants nothing.
 | `src/launcher/` | a reconstruction of `psycho.exe` from the retail binary. No source of it was released. `CRegKey` follows the class of that name in Microsoft's ATL | no licence is declared; the original is Third Law Interactive's |
 | `assets/art/launcher/` | the retail art and sounds that `psycho.exe` is compiled with, as the resources of the retail binary hold them: bitmaps, a palette, an icon and four sounds. About 1.7 MB, not changed. They are committed so that each build makes a complete binary | Third Law Interactive's: the end-user licence of the game |
 | `assets/art/client/` | the icon and the font of the console (a PCX image) that `client.exe` is compiled with, as the retail binary holds them. About 11 kB, not changed | Third Law Interactive's and Monolith Productions': the end-user licence of the game |
+| `assets/update/` | the data files that Third Law's free patches 1.12 and 1.13 install: `KPCPatch.rez`, settings, map lists and texts. No program | Third Law Interactive's: the end-user licence of the game |
+| `src/engine/d3d9/`, `src/engine/client/m*.h`, `src/engine/d3d/d3d_modern.*`, `src/modern/` | written for the modern build; most of it is from our shogosrc | no licence is declared |
+| `ext/openmiles` (submodule) | OpenMiles, a free implementation of the Miles interface | its own licence, in the submodule |
+| `ext/ffmpeg` (submodule) | FFmpeg. `smackw32.dll` of the modern build contains its Smacker demuxer and decoders | LGPL 2.1 or later. The archives have the text of the licence |
 | `build/rtpatch.py` | a port of `rtptool` (github.com/bwrsandman/rtptool), with more of the RTPatch format | MIT, as `rtptool` |
 | `src/game/ObjectDLL/` | a reconstruction of `object.lto` from the retail binary, started. No source of it was released | no licence is declared; the original is Third Law Interactive's |
 
@@ -30,11 +34,19 @@ take these from it:
 | What | Origin | Where it goes |
 |---|---|---|
 | the game data: `PSYCHO.REZ`, `KPCPatch.rez`, `Movies/`, `Music/`, `default.cfg`, `server.cfg` | Third Law Interactive | the game directories in `out/` |
-| `smackw32.dll` | Smacker, RAD Game Tools | the game directories |
-| `mss32.dll`, `MSS16.DLL`, `MSSB16.TSK` and the 3D providers (`*.M3D`) | Miles Sound System, RAD Game Tools | the game directories |
+| `smackw32.dll` | Smacker, RAD Game Tools | the legacy game directories |
+| `mss32.dll`, `MSS16.DLL`, `MSSB16.TSK` and the 3D providers (`*.M3D`) | Miles Sound System, RAD Game Tools | the legacy game directories |
 
 The build also puts Microsoft's DirectMusic (`ms_*.dll`) in the game
-directories. It comes from `ext/toolchains/directmusic-5.3.1.904/`.
+directories and in the public archives. It comes from
+`ext/toolchains/directmusic-5.3.1.904/`, under Microsoft's terms.
+
+## In the public archives
+
+The archives have no file from the disc and no program of Third Law's. They
+have our binaries, `assets/update/`, Microsoft's DirectMusic, and in the
+modern build OpenMiles and our `smackw32.dll`. `licenses/` in the archive has
+this file and the licences of FFmpeg and OpenMiles.
 
 `make reference` copies the retail binaries into `out/reference/` to
 compare our build with them. They are never run and they never go into a

@@ -10,6 +10,7 @@ what it builds.
 * **The submodules**: `git submodule update --init`.
   * `ext/toolchains/`, the compilers (`progress/COMPILERS.md` tells which).
   * `ext/tools/`, the reconstruction tools.
+  * `ext/openmiles/` and `ext/ffmpeg/`, for the modern builds only.
 * **Your own image of the European disc, and the two English patches.**
   This repository does not supply them. Put them in `isos/` at the root of
   the checkout, or set `KISSSRC_ISOS=<directory>` (make mounts that
@@ -171,6 +172,11 @@ make test         # start the game under Wine with the binaries of our build
                   #   (build/playtest.sh); screenshots in out/play/
 make shell        # a shell in the build container, at /repo
 make image        # (re)build the docker image
+make modern       # the modern build, and its archive
+make modern-debug # the modern build with debug information
+make mptest       # the multiplayer test of the modern build
+make package      # the public archives again
+make ci           # the CI build of the legacy release, without the retail game
 make clean        # remove out/ (and with it the installed retail game)
 make distclean    # clean, and remove the docker image
 ```
@@ -212,10 +218,14 @@ never change.
   writes `kisssrc.log` in its directory: all console output, and after a crash
   the place of the crash and the functions that called it, with file and line
   (`src/kisssrc/`).
-- `make modern` (`KISSSRC_MODERN`: the fixes and features of the modern build)
-  and `make modern-debug` do not exist yet. [`MODERN.md`](MODERN.md) gives what
-  is planned, and [`RETAIL_BUGS.md`](RETAIL_BUGS.md) the retail bugs that the
-  modern build is to fix.
+- `make modern` (`KISSSRC_MODERN`: the fixes and features of
+  [`MODERN.md`](MODERN.md)) makes `out/kiss-modern-release/`, and the archive
+  for the player, `out/kiss-modern-release-public.tar.gz`.
+- `make modern-debug` makes `out/kiss-modern-debug/` with the two defines.
+
+The modern builds first build the open-source libraries (`build/ext.sh`):
+OpenMiles from `ext/openmiles` and our `smackw32.dll` with FFmpeg from
+`ext/ffmpeg`. The results are in `out/ext/`, and a later build uses them again.
 
 Code for the debug build is only in `#ifdef KISSSRC_DEBUG` blocks.
 
@@ -224,27 +234,53 @@ keys to the game for a short time, and tells which levels crashed and where
 (`build/sweep.sh`). It does not find other mistakes: compare those with the
 retail game.
 
+`make mptest` tests the multiplayer of the modern build: a local master
+server, `dedicated.exe` and a client that joins.
+
 ## Playing your build
 
-`out/kiss-legacy-release/linux-run.sh` starts the game with Wine.
+`linux-run.sh` in each game directory starts the game with Wine.
 [`INSTALL.md`](INSTALL.md) tells the options, the launcher and the dedicated
-server. There are no archives and no install scripts yet (`docs/PLAN.md`,
-package 10).
+server.
+
+## Archives and install scripts
+
+`make package` makes the public archives again from the game directories
+(`build/package.py`). A public archive has no data from the disc. It has:
+
+- our binaries, and for the modern build the open-source libraries;
+- the data files of the patches 1.12 and 1.13 (`assets/update/`);
+- Microsoft's DirectMusic;
+- the install scripts, which `build/mkinstall.py` makes from
+  `build/install/`. They contain the list of the disc's files: for each disc,
+  the position in the image and the SHA-256;
+- `SHA256SUMS` (the files of the archive), `RETAIL.sha256` (the files from the
+  disc) and the licences.
+
+`build/disc-usa.txt` gives the positions of the files on the USA disc.
+`build/mkinstall.py --scan-usa <USA .iso>` writes it. The two discs have the
+same game data. **`make retail` needs the European disc**: the English patches
+change the European `client.exe`. With the USA disc only, use a public archive
+and its install script.
 
 ## Without the retail game: the CI build
 
-This does not exist yet. There is no `NODISCS=1`, no `make ci` and no CI
-workflow. They are planned for the release package (`docs/PLAN.md`,
-package 10), as in the other projects: a build without the retail game, and a
-CI that builds the variants and runs `make progress-ci`.
+`NODISCS=1` builds without the retail game: `make NODISCS=1`,
+`make debug NODISCS=1`, `make modern NODISCS=1`. The game directory
+(`out/kiss-<variant>-nodiscs/`) has no data from the disc, and you cannot
+play it. The public archive is the same as that of a build with the disc.
 
-What exists now: the retail art of the launcher is committed in
-`assets/art/launcher/` (`LICENSE_NOTES.md`). The build copies it to
-`src/launcher/res/`, because the compilers see only `src/`. The icon and the
-console font of `client.exe` are in `assets/art/client/`, with a copy in
-`src/engine/client/res/`.
+`make ci` does what the CI does for the legacy release: it builds with
+`NODISCS=1`, then runs `make progress-ci`, which checks the build against the
+hashes in `progress/hashes/` (`progress/README.md`, "The check without the
+retail game").
 
-`make progress-ci` checks a build against the hashes
-that `make progress-update` records in `progress/hashes/`, without the
-retail binaries (`progress/README.md`, "The check without the retail
-game").
+`.github/workflows/ci.yml` builds the four variants for each push and each
+pull request, and keeps the archives as artifacts:
+
+- a push to `master` makes the `nightly` release again;
+- a tag `v*` makes a release with the two modern archives.
+
+The art of the launcher and the console, and the data files of the patches, are
+in `assets/` ([`assets/README.md`](../assets/README.md)), because a build
+without the retail game needs them.

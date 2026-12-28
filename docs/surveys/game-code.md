@@ -296,6 +296,11 @@ bytes. Write the functions of a file in the retail sequence.
 These mistakes are in functions that are not byte-identical yet. Put an entry
 in `docs/RETAIL_BUGS.md` when the function is identical.
 
+- `cshell.dll` 0x20018270, 0x2001ff40, 0x20028ef0 (`JoinTcpMenu::OnKey`,
+  `LoadGameMenu::OnKey`, `PlayerMenu::OnKey`). The Return key operates the
+  selected item only if the mouse pointer is on an item. The other menus do
+  not need the pointer. The modern build corrects this (M-B108).
+
 - `d3d.ren`: the window mode (`++windowed 1`) on a 32-bit desktop draws the
   menus at half width and with incorrect colours. The 2D drawing probably
   uses 16-bit pixels on a 32-bit surface. The retail binaries do the same

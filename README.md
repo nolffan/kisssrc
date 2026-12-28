@@ -52,6 +52,7 @@ Nightmare Child (Europe)*, and the two English patches,
 git submodule update --init
 ln <your disc image> <the two patches> isos/   # isos/SHA256SUMS
 make            # the retail game (out/retail/), then the game directory out/kiss-legacy-release/
+make modern     # the modern build: out/kiss-modern-release/
 make progress   # how much of the build matches the retail binaries
 ```
 
@@ -65,17 +66,23 @@ build in detail.
 
 ## Play
 
-There is no release to download. Build the game, then start it with
-`out/kiss-legacy-release/linux-run.sh`. See [`docs/INSTALL.md`](docs/INSTALL.md). What the
-modern build is to change is listed in [`CHANGELOG.md`](CHANGELOG.md),
-and in detail in [`docs/MODERN.md`](docs/MODERN.md). The retail bugs that
-it is to fix are to go in [`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md).
-The console and its commands are in [`docs/CONSOLE.md`](docs/CONSOLE.md),
-and the console variables in [`docs/VARIABLES.md`](docs/VARIABLES.md).
+Download a modern build from the
+[releases](https://github.com/nolffan/kisssrc/releases), and install it with
+your own image of the European or the USA disc.
+[`docs/INSTALL.md`](docs/INSTALL.md) is the guide for Linux, the Steam Deck,
+Windows and a Mac. It also tells how to install without a redump image. The
+`nightly` release has the newest changes.
+
+[`CHANGELOG.md`](CHANGELOG.md) lists what the modern build changes, and
+[`docs/MODERN.md`](docs/MODERN.md) gives the details and what was tested.
+[`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md) describes the retail bugs that it
+fixes. The console and its commands are in
+[`docs/CONSOLE.md`](docs/CONSOLE.md), and the console variables in
+[`docs/VARIABLES.md`](docs/VARIABLES.md).
 
 ## Contributing
 
-Most of the work that is left is byte-matching and the modern build.
+Most of the work that is left is byte-matching, and tests of the modern build.
 [`docs/PLAN.md`](docs/PLAN.md) gives the plan, package by package, the
 sources, and the open questions. `ext/tools/guides/` explains the
 method, from reading the retail machine code to the compiler quirks that
@@ -83,9 +90,10 @@ decide the last few bytes. `make progress` (after `make`) shows where
 things stand, and it fails when a change breaks a function that matched
 before. When a change makes more functions identical, run `make
 progress-update` and commit `progress/` with the subject `progress: N ->
-M identical`. There is no CI yet: `make progress-ci` checks a build
-against the hashes that `make progress-update` records, but it finds no
-new matches (`progress/README.md`).
+M identical`. The CI builds the four variants without the retail game, and
+checks the legacy release with `make progress-ci` against the hashes that
+`make progress-update` records. It finds no new matches
+(`progress/README.md`).
 
 ## Credits
 
@@ -97,6 +105,7 @@ This project builds on the work of others:
   code of _Shogo_ and the 1998 LithTech SDK.
 - **rtptool** (bwrsandman), the reader of the RTPatch format that
   `build/rtpatch.py` is a port of.
+- **FFmpeg**, whose decoders play the movies of the modern build.
 - **Wine**, which runs the compilers on Linux.
-- **redump.org**, for the verified disc image that the install checks
+- **redump.org**, for the verified disc images that the install checks
   against.

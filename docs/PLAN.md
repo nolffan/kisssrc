@@ -89,6 +89,8 @@ the Aphex installer that the 1.12 patch adds.
   `RETAIL_BUGS.md`, `CONSOLE.md`, `VARIABLES.md`, `LICENSE_NOTES.md`.
 * `ext/tools/`, `ext/toolchains/` -- the reconstruction tools and the
   compilers (submodules).
+* `assets/` -- the art and the patch data that a build without the retail
+  game needs (`assets/README.md`).
 * `isos/` -- your disc image and the two patches (not committed;
   `isos/SHA256SUMS` is).
 
@@ -127,8 +129,8 @@ the Aphex installer that the 1.12 patch adds.
 | 6 | `launcher`: `psycho.exe` (MFC) and the dedicated server `dedicated.exe` | 3 | `psycho.exe` is written (`src/launcher/`); `dedicated.exe` is written (below) |
 | 7 | `boot`: the built binaries in the game under Wine, to the menu, a level, saving and loading (`make test`, `build/playtest.sh`) | 4-6 | done for the main parts: the menus, three levels, quick save and load, the movies, the launcher and a network game run as retail does (`make test`); the sound, Windows and a complete game are not tested yet |
 | 8 | `match`: byte-matching, module by module, held by `make progress` | 4-6 | |
-| 9 | `modern`: the modern build (`KISSSRC_MODERN`, `MODERN.md`) | 7 | |
-| 10 | `release`: `-private`/`-public` archives, install scripts from the player's own disc and patches (`ext/tools/mkinstall.py`), and the workflow that builds the public archives with `make progress` on the legacy release | 7, 9 | |
+| 9 | `modern`: the modern build (`KISSSRC_MODERN`, `MODERN.md`) | 7 | done; to be tested on real computers |
+| 10 | `release`: the archives (`build/package.py`), the install scripts for the player's own disc (`build/mkinstall.py`), and the CI with tag and nightly releases | 7, 9 | done (`BUILDING.md`) |
 
 ## Notes per package
 
@@ -295,26 +297,10 @@ patterns of the source, and the open questions.
 
 ### 9. modern
 
-What the modern build is to have, in addition to the fixes in
-`RETAIL_BUGS.md` (`MODERN.md` keeps the list as items are done):
-
-- widescreen with modern resolutions, with an option to keep the
-  cinematics at 4:3; a field-of-view setting;
-- borderless windowed full screen;
-- frame rates above 60, with limits of 60, 120, 144, 240 and no limit,
-  with no effect on physics, animation or multiplayer;
-- up to 16x anisotropic filtering and up to 8x antialiasing (a new
-  renderer, as nolfsrc's);
-- raw mouse input; XInput for controllers, in place of DirectInput
-  joysticks;
-- 32-bit colour by default;
-- open-source replacements for Miles and Smacker;
-- multiplayer through 333networks in place of GameSpy;
-- the launcher as `PsychoLauncher.exe`, which does not stop after it
-  starts the game, and `psycho.exe` that starts the game directly, as if
-  Play had been clicked;
-- settings and saved games beside the executables, not in the registry or
-  `APPDATA`.
+Done. [`MODERN.md`](MODERN.md) gives the inventory, and what was tested.
+What is left: tests on Windows, on a Mac, with Proton and with a real
+controller; the sound and the music with a sound card; a complete game; and a
+public master server that has the game.
 
 ## Open questions
 
@@ -341,11 +327,6 @@ What the modern build is to have, in addition to the fixes in
   and runs it. `make retail` does not run it. What it installs (probably
   the Aphex Aural Exciter, an audio enhancer for Miles) and whether the
   game needs it is not known.
-- **`PatchRez`.** The 1.12 patch writes the registry value `PatchRez`
-  (`KPCPatch.rez`). The launcher reads it and adds `KPCPatch.rez` to the
-  command line as the last `-rez` ([`INSTALL.md`](INSTALL.md), "The command
-  line of the engine"). The modern launcher must do this without the
-  registry.
 - **File names.** The patches write names in lower case. On a
   case-sensitive file system, it is not known yet whether the game opens
   each file by the name the disc gives or by the name the patch gives.
