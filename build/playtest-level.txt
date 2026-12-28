@@ -3,7 +3,7 @@
 window
 wait 25
 shot 1-start
-hold Up 2
+hold Up+w 2
 shot 2-forward
 hold Left 1
 shot 3-left
@@ -13,6 +13,6 @@ shot 4-mouse
 click 1
 wait 1
 shot 5-fired
-hold Up 3
+hold Up+w 3
 shot 6-forward
 wait 5

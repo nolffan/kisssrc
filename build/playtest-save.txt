@@ -11,10 +11,10 @@ wait 6
 shot 2-saved
 expect Save/test/QuickSave/objects.nco
 turn 600 0
-hold Up 2
+hold Up+w 2
 shot 3-moved
 key F3
 wait 15
 shot 4-loaded
-hold Up 1
+hold Up+w 1
 shot 5-play

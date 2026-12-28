@@ -39,6 +39,9 @@ into the folder of the game. The files from your disc, your saved games
 server (`server.cfg`, `server_bighead.cfg`, `MapLists/default_map_list.txt`)
 and `default.cfg`. If you changed one of these files, make a copy first.
 
+In the modern build, W, A, S and D move the player, and E uses. See
+[the keys](MODERN.md#the-keys-m-19).
+
 ## What you need
 
 - **Your image of the disc.** One of these two is sufficient:

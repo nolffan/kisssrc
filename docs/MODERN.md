@@ -77,7 +77,7 @@ Each of the 53 levels ran for a short time with random keys and no crash
 | M-16 | Raw mouse input. `OldMouseLook 1` gives the retail mouse | `src/engine/client/input.cpp`, `m16_rawmouse.h` | the level test turns with the mouse |
 | M-17 | Controllers through XInput, as the device `##gamepad`. The DirectInput joysticks are not used | `src/engine/client/m17_gamepad.h`, `m17_padread.h`, `src/modern/cshell/pad.h` | a simulated controller: move, look, fire, menus |
 | M-18 | A master server of the player's choice (`MasterServer`) in place of GameSpy's: `dedicated.exe` sends its heartbeat to it, and the join menu gets the list from it | `src/server/gamespymgr.cpp`, `src/modern/gamespy/` | `make mptest`, with a local master server (below) |
-| M-19 | The mouse wheel comes from raw input | `src/engine/client/input.cpp` | compiled |
+| M-19 | The mouse wheel comes from raw input. W, A, S and D move ([the keys](#the-keys-m-19)) | `src/engine/client/input.cpp`, `src/engine/client/clientmgr.cpp`, `src/modern/cshell/keys.h` | the wheel: compiled; the keys: a level, old settings, old profiles |
 | M-20 | Faster 2D: only the necessary part of the screen is locked. `VSync` 0 or 1 | `src/engine/client/m20_screenlock.h`, `src/engine/d3d/d3d_modern.cpp` | levels |
 | M-21 | `d3d.ren` draws with Direct3D 9. Its drawing code is the retail code. Our own DirectDraw 6 and Direct3D 6 objects are below it. Antialiasing 2x, 4x and 8x (`Antialiasing`) | `src/engine/d3d9/` | 8x; the levels of the play tests |
 | M-22 | The menus and the HUD become larger with the screen. `HUDScale` 0 is automatic | `src/engine/client/m22_uiscale.h`, `src/modern/cshell/space.h` | 640x480 to 1920x1080 |
@@ -125,6 +125,35 @@ values for each second, with 30 frames in a second as the reference.
 In the menus: the D-pad or the left stick selects, A accepts, B goes back.
 The game sets this layout one time (`PadLayout`). `PadLookSpeed`,
 `PadLookCurve`, `PadLookDeadZone` and `PadMoveDeadZone` change the sticks.
+
+### The keys (M-19)
+
+These default keys are different from retail:
+
+| Key | Modern | Retail |
+|---|---|---|
+| W | forward | hawk eyes |
+| S | backward | step left |
+| A | step left | look up |
+| D | step right | backward |
+| E | use | forward |
+| F | hawk eyes | step right |
+| Page Up, Page Down | look up, look down | none |
+| X, Z | none | use, look down |
+| Up arrow, Down arrow | none | forward, backward |
+
+All the other keys are those of retail. The left and right arrow keys turn
+the player. A key is a position on the keyboard, not a letter.
+
+`default.cfg` is a retail file and does not change. The game changes the keys
+one time, and then sets the variable `KeyLayout` to 1. It also does this for
+the settings and the profiles of retail or of an older build. But if you
+changed one of these keys, all of them stay. To get the modern keys then, type
+`+KeyLayout 0` in the console, and start the game again.
+
+Retail runs `default.cfg` at each start, and it does not save a key that has
+no action. Thus a key that you cleared gets its default action again. The
+modern build keeps it clear.
 
 ### M-18: multiplayer
 

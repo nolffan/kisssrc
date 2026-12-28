@@ -34,7 +34,7 @@ level() {
     Xvfb :9 -screen 0 640x480x24 > /dev/null 2>&1 &
     sleep 1
     ./linux-run.sh --windowed +c_DisableMovies 1 +c_ProfileName test +runworld "$2" > game.log 2>&1 &
-    local game=$! end key result keys=(Up Up Up Left Right Down space c)
+    local game=$! end key result keys=(Up+w Up+w Up+w Left Right Down+s space c)
     for _ in $(seq 90); do
         ! grep -q 'Master palette' kisssrc.log 2> /dev/null || break
         kill -0 $game 2> /dev/null || break

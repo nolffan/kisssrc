@@ -9,7 +9,7 @@ log 40 Server started on
 window
 wait 30
 shot 1-joined
-hold Up 2
+hold Up+w 2
 shot 2-forward
 console list_ids
 wait 2

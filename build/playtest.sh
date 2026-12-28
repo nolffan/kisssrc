@@ -54,7 +54,8 @@
 #   mkdir <dir>        make a directory in the run directory
 #   wait <secs>        sleep (fractions allowed)
 #   key <keysym>...    tap keys (X keysyms: Up Down Return Escape F6 ...)
-#   hold <keysym> <secs>  hold a key down; down <keysym> / up <keysym>
+#   hold <keysym> <secs>  hold a key down (Up+w: two keys, for the retail and
+#                      the modern keys); down <keysym> / up <keysym>
 #   shot <name>        a screenshot, shots/<name>.png
 #   pad <buttons> <lx> <ly> <rx> <ry> <lt> <rt>  the state of the test
 #                      controller (modern; PLAYTEST_PAD=1 in the environment): XInput's numbers

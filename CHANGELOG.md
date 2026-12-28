@@ -43,6 +43,9 @@ in the build container.
 ### Input
 
 - Raw mouse input.
+- W, A, S and D move. E uses. If you did not change these keys, your settings
+  and profiles get the new keys one time.
+- A key that you clear stays clear after a restart.
 - XInput controllers, in the game and in the menus.
 
 ### Sound and movies

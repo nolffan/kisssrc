@@ -49,6 +49,7 @@
 #include "WeaponType.h"
 #ifdef KISSSRC_MODERN
 #include "../../modern/cshell/pad.h"
+#include "../../modern/cshell/keys.h"
 #include "../../modern/cshell/space.h"
 void ModernStopMasterList();		// JoinTcpMenu.cpp
 #endif
@@ -1233,6 +1234,12 @@ void CClientShell::Update()
 	if(m_nState == CLIENTSTATE_NONE)
 		return;
 #ifdef KISSSRC_MODERN
+	static bool bKeys = false;
+	if(!bKeys)
+	{
+		bKeys = true;
+		ModernKeyLayout();
+	}
 	ModernPadUpdate(this);
 #endif
 
@@ -2779,11 +2786,18 @@ void CClientShell::LoadProfile()
 		strcat(folder, "\\");
 
 	sprintf(path, "%sprofiles\\%s.cfg", folder, g_pSettings->m_Group0444[1].m_Text);
+#ifdef KISSSRC_MODERN
+	// A profile of retail, or of an older build, has no KeyLayout.
+	g_pCommonLT->RunConsoleString("\"+KeyLayout\" \"2\"");
+#endif
 	if(g_pClientDE->ReadConfigFile(path) == DE_ERROR)
 		g_pClientDE->CPrint("Could not execute user profile %s", path);
 	else
 		g_pClientDE->CPrint("Executed user profile %s", path);
 
+#ifdef KISSSRC_MODERN
+	ModernKeyLayout();
+#endif
 	if(g_pSettings)
 		g_pSettings->ReadAll();
 

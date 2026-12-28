@@ -340,6 +340,9 @@ void cm_OnEnterServer(CClientMgr *pClientMgr);
 void cm_OnExitServer(CClientMgr *pClientMgr, CClientShell *pShell);
 void cm_RunCommandLine(CClientMgr *pClientMgr, DDWORD flags);
 void cm_RunDefaultConfig(CClientMgr *pClientMgr, char *pFilename, DDWORD flags);
+#ifdef KISSSRC_MODERN
+void cm_ClearDefaultKeys(CClientMgr *pClientMgr, char *pConfigFile);
+#endif
 void cm_RunAutoConfig(CClientMgr *pClientMgr, char *pFilename, DDWORD flags);
 DRESULT so_OnModelLoaded(CClientMgr *pClientMgr, Model *pModel, ClientFileIdent *pFile);	// setupobject.cpp
 void cm_SaveAutoConfig(CClientMgr *pClientMgr, char *pFilename);
@@ -492,6 +495,9 @@ DRESULT CClientMgr::Init(char **pResTrees, DDWORD nResTrees, char *pConfigFile)
 
 	// Rerun the config stuff with commands only.
 	cm_RunDefaultConfig(this, "default.cfg", CC_NOVARS);
+#ifdef KISSSRC_MODERN
+	cm_ClearDefaultKeys(this, pConfigFile);
+#endif
 	cm_RunAutoConfig(this, pConfigFile, CC_NOVARS);
 	cm_RunCommandLine(this, CC_NOVARS);
 	m_bCanSaveConfigFile = TRUE;
@@ -1575,6 +1581,26 @@ void cm_RunCommandLine(CClientMgr *pClientMgr, DDWORD flags)
 }
 
 
+#ifdef KISSSRC_MODERN
+// M-19 (docs/MODERN.md): the config file with KeyLayout 1 has all the keys
+// of the player, but no line for a key that the player cleared. Without
+// this, such a key gets the action of default.cfg again at each start.
+void cm_ClearDefaultKeys(CClientMgr *pClientMgr, char *pConfigFile)
+{
+	LTCommandVar *pVar;
+	DeviceBinding *pBindings, *pBinding;
+
+	pVar = cc_FindConsoleVar(&g_ClientConsoleState, "KeyLayout");
+	if (!pVar || pVar->floatVal != 1.0f || !pConfigFile || GetFileAttributes(pConfigFile) == 0xFFFFFFFF)
+		return;
+
+	pBindings = pClientMgr->m_InputMgr->GetDeviceBindings(DEVICETYPE_KEYBOARD);
+	for (pBinding=pBindings; pBinding; pBinding=pBinding->pNext)
+		pClientMgr->m_InputMgr->ClearBindings(pClientMgr->m_InputMgr, pBinding->strDeviceName, pBinding->strRealName);
+	if (pBindings)
+		pClientMgr->m_InputMgr->FreeDeviceBindings(pBindings);
+}
+#endif
 // KISS client 0x1cb4600 (name ours). Runs a config file. It is not the
 // file that the client saves.
 void cm_RunDefaultConfig(CClientMgr *pClientMgr, char *pFilename, DDWORD flags)

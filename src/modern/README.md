@@ -6,7 +6,7 @@ compiles nothing here.
 | Directory | What |
 |---|---|
 | `launcher/` | `psycho.exe` as a direct start, and `PsychoLauncher.exe` (M-1, M-3) |
-| `cshell/` | headers for `cshell.dll`: the video menu, the controller, the frame time, the scale of the menus and the HUD |
+| `cshell/` | headers for `cshell.dll`: the video menu, the controller, the default keys, the frame time, the scale of the menus and the HUD |
 | `gamespy/` | the master server for `dedicated.exe` and the join menu (M-18) |
 | `smackw32/` | the Smacker player on FFmpeg (M-13). `build/ext.sh` builds it |
 
