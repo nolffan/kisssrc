@@ -56,6 +56,9 @@ many of the ideas do.
 container, with a software renderer. **Nobody has tested the modern build on
 Windows, on a Mac, with Steam or Proton, or with a real controller yet.**
 
+Each of the 53 levels ran for a short time with random keys and no crash
+(`make sweep SWEEP_GAME=out/kiss-modern-debug`, 28 December 2026).
+
 | Id | What | Files | Checked |
 |---|---|---|---|
 | M-1 | `psycho.exe` starts the game directly, as if Play had been clicked, and gives its own arguments to the game. `PsychoLauncher.exe` is the launcher. The two programs stay until the game stops (Steam's overlay and Remote Play) | `src/modern/launcher/`, `src/launcher/Psycho.cpp`, `Launch.cpp` | the two programs start the game |
